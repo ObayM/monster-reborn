@@ -1,141 +1,137 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x595780, CDECLCALL, uint32_t, Ask_TailorOfTheFickle, (uint32_t param_1, uint32_t param_2))
+/* Asks which equip card to move and which monster to attach it to, for Tailor of the Fickle. */
+
+GAME_FN(0x595780, CDECLCALL, uint32_t, Ask_TailorOfTheFickle, (Effect *effect, Effect *cause))
 {
     uint32_t state = GAME_VAR(uint32_t, ADDR(Ask_TargetStep));
-    uint32_t uStack_104 = 0;
-    uint32_t uVar2 = 0;
-    uint32_t iVar3 = 0;
-    uint32_t iVar4 = 0;
-    uint32_t uVar6 = 0;
-    uint32_t outer = 0;
-    uint32_t ret2 = 0;
-    uint32_t r = 0;
-    uint32_t idx1 = 0;
-    uint32_t idx2 = 0;
-    uint32_t addr = 0;
-    uint16_t val = 0;
-    uint8_t *buf = 0;
-    uint32_t g = 0;
-    uint8_t b = 0;
-    uint8_t diff = 0;
+    uint32_t player = 0;
+    uint32_t picked_player = 0;
+    uint32_t count = 0;
+    uint32_t ok = 0;
+    uint32_t place = 0;
+    uint32_t current_player = 0;
+    uint32_t holder_target = 0;
+    uint32_t spot = 0;
+    uint32_t spot_place = 0;
+    uint32_t spot_player = 0;
+    uint32_t card_addr = 0;
+    uint16_t card_word = 0;
+    uint8_t *text = 0;
+    uint32_t step = 0;
+    uint8_t low = 0;
+    uint8_t changed = 0;
 
     switch (state & 0xff) {
     case 0:
-        *(uint16_t *)(param_1 + 4) = (uint16_t)(*(uint16_t *)(param_1 + 4) & 0x1fff);
-        iVar3 = CALL(Effect_CountTargets, param_1);
-        if (iVar3 == 0) {
+        effect->flags = (uint16_t)(effect->flags & 0x1fff);
+        count = CALL(Effect_CountTargets, effect);
+        if (count == 0) {
             return 0;
         }
-        if ((((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3) >> (*(uint8_t *)(param_1 + 2) & 1) & 1) == 0) {
+        if ((((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3) >> (effect->player & 1) & 1) == 0) {
             CALL(Dialog_SetText, 0x8b);
         } else {
-            iVar3 = CALL(Cpu_AskTarget, param_1, param_2, 0);
-            if (iVar3 != 0) {
+            count = CALL(Cpu_AskTarget, effect, cause, 0);
+            if (count != 0) {
                 GAME_VAR(uint32_t, ADDR(Ask_TargetStep)) =
                     (GAME_VAR(uint32_t, ADDR(Ask_TargetStep)) & 0xffffff02u) | 2u;
                 return 0;
             }
         }
-        goto LAB_inc;
+        goto next_step;
 
     case 1:
         CALL(Hint_WrongTarget);
-        iVar3 = CALL(Pick_ClickedOn, 0xff00ff);
-        uVar2 = Cursor_Player;
-        if (iVar3 == 0) {
+        count = CALL(Pick_ClickedOn, 0xff00ff);
+        picked_player = Cursor_Player;
+        if (count == 0) {
             return 0;
         }
-        iVar3 = Cursor_Index + Cursor_Place;
-        iVar4 = CALL(Target_TailorOfTheFickle, param_1,
-                           ((uint32_t)(uint8_t)Cursor_Player) |
-                           ((iVar3 & 0xffu) << 8));
+        count = Cursor_Index + Cursor_Place;
+        ok = CALL(Target_TailorOfTheFickle, effect, ((uint32_t)(uint8_t)Cursor_Player) | ((count & 0xffu) << 8));
         break;
 
     case 2:
-        iVar3 = 0;
-        uStack_104 = 0;
+        count = 0;
+        player = 0;
         do {
-            outer = (uint8_t)uStack_104;
-            uVar6 = 0;
+            current_player = (uint8_t)player;
+            place = 0;
             do {
-                iVar4 = CALL(Target_NewEquipHolder, param_1, param_2,
-                                   ((uVar6 & 0xffu) << 8) | outer);
-                if (iVar4 != 0) {
-                    iVar3 = iVar3 + 1;
+                ok = CALL(Target_NewEquipHolder, effect, cause, ((place & 0xffu) << 8) | current_player);
+                if (ok != 0) {
+                    count = count + 1;
                 }
-                uVar6 = uVar6 + 1;
-            } while ((int32_t)uVar6 < 5);
-            uStack_104 = uStack_104 + 1;
-        } while ((int32_t)uStack_104 < 2);
+                place = place + 1;
+            } while ((int32_t)place < 5);
+            player = player + 1;
+        } while ((int32_t)player < 2);
 
-        if (iVar3 == 0) {
+        if (count == 0) {
             return 1;
         }
 
-        if ((((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3) >> (*(uint8_t *)(param_1 + 2) & 1) & 1) != 0) {
-            uStack_104 = CALL(Effect_GetTarget, param_1, 0);
-            uStack_104 = uStack_104 & 0xffu;
-            ret2 = CALL(Effect_GetTarget, param_1, 0);
-            CALL(Place_AttachedTo, uStack_104, (uint8_t)(ret2 >> 8));
-            iVar3 = 0;
+        if ((((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3) >> (effect->player & 1) & 1) != 0) {
+            player = CALL(Effect_GetTarget, effect, 0);
+            player = player & 0xffu;
+            holder_target = CALL(Effect_GetTarget, effect, 0);
+            CALL(Place_AttachedTo, player, (uint8_t)(holder_target >> 8));
+            count = 0;
             do {
-                uStack_104 = uStack_104 ^ 1u;
-                uVar6 = 0;
+                player = player ^ 1u;
+                place = 0;
                 do {
-                    iVar4 = CALL(Target_NewEquipHolder, param_1, param_2,
-                                       ((uVar6 & 0xffu) << 8) | uStack_104);
-                    if (iVar4 != 0) {
-                        CALL(Effect_AddTarget, param_1, uStack_104, uVar6);
+                    ok = CALL(Target_NewEquipHolder, effect, cause, ((place & 0xffu) << 8) | player);
+                    if (ok != 0) {
+                        CALL(Effect_AddTarget, effect, player, place);
                         return 1;
                     }
-                    uVar6 = uVar6 + 1;
-                } while ((int32_t)uVar6 < 5);
-                iVar3 = iVar3 + 1;
-            } while (iVar3 < 2);
+                    place = place + 1;
+                } while ((int32_t)place < 5);
+                count = count + 1;
+            } while (count < 2);
             return 1;
         }
 
-        r = CALL(Effect_GetTarget, param_1, 0);
-        idx1 = (r >> 8) & 0xffu;
-        idx2 = r & 1u;
-        addr = ADDR(Place_Card) + idx1 * 0x90u + idx2 * 0xd44u;
-        val = *(uint16_t *)addr;
-        uVar2 = CALL(Card_Name, (uint32_t)(val & 0xfffu));
-        buf = (uint8_t *)guest_frame() + 0x14;
-        CALL(Format_ExpandString, buf, 0x8c, uVar2);
-        CALL(Dialog_SetText, buf);
-        goto LAB_inc;
+        spot = CALL(Effect_GetTarget, effect, 0);
+        spot_place = (spot >> 8) & 0xffu;
+        spot_player = spot & 1u;
+        card_addr = ADDR(Place_Card) + spot_place * 0x90u + spot_player * 0xd44u;
+        card_word = *(uint16_t *)card_addr;
+        picked_player = CALL(Card_Name, (uint32_t)(card_word & 0xfffu));
+        text = (uint8_t *)guest_frame() + 0x14;
+        CALL(Format_ExpandString, text, 0x8c, picked_player);
+        CALL(Dialog_SetText, text);
+        goto next_step;
 
     case 3:
         CALL(Hint_WrongTarget);
-        iVar3 = CALL(Pick_ClickedOn, 0xe000e0);
-        uVar2 = Cursor_Player;
-        if (iVar3 == 0) {
+        count = CALL(Pick_ClickedOn, 0xe000e0);
+        picked_player = Cursor_Player;
+        if (count == 0) {
             return 0;
         }
-        iVar3 = Cursor_Index + Cursor_Place;
-        iVar4 = CALL(Target_NewEquipHolder, param_1, param_2,
-                           ((uint32_t)(uint8_t)Cursor_Player) |
-                           ((iVar3 & 0xffu) << 8));
+        count = Cursor_Index + Cursor_Place;
+        ok = CALL(Target_NewEquipHolder, effect, cause, ((uint32_t)(uint8_t)Cursor_Player) | ((count & 0xffu) << 8));
         break;
 
     default:
         return 1;
     }
 
-    if (iVar4 == 0) {
+    if (ok == 0) {
         return 0;
     }
-    iVar3 = CALL(Ask_ConfirmTarget, param_1, uVar2, iVar3);
-    if (iVar3 == 0) {
+    count = CALL(Ask_ConfirmTarget, effect, picked_player, count);
+    if (count == 0) {
         return 0;
     }
 
-LAB_inc:
-    g = GAME_VAR(uint32_t, ADDR(Ask_TargetStep));
-    b = (uint8_t)g;
-    diff = (uint8_t)((uint8_t)(b + 1) ^ b);
-    GAME_VAR(uint32_t, ADDR(Ask_TargetStep)) = g ^ (uint32_t)diff;
+next_step:
+    step = GAME_VAR(uint32_t, ADDR(Ask_TargetStep));
+    low = (uint8_t)step;
+    changed = (uint8_t)((uint8_t)(low + 1) ^ low);
+    GAME_VAR(uint32_t, ADDR(Ask_TargetStep)) = step ^ (uint32_t)changed;
     return 0;
 }

@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* destination rectangle for one strip, the way the drawing methods take it */
 typedef struct TileRect {
@@ -33,6 +33,10 @@ static int32_t Div256(uint32_t x) {
     return (int32_t)((x >> 8) | ((x & 0x80000000u) ? 0xff000000u : 0u));
 }
 
+/* drawing slots of the surface object */
+enum { SURFACE_Draw = 0x08, SURFACE_DrawFast = 0x0c, SURFACE_DrawKeyed = 0x20,
+       SURFACE_DrawMasked = 0x4c, SURFACE_GetSize = 0x38 };
+
 /* Strips of columns open one after another. */
 GAME_FN(0x558600, CDECLCALL, uint32_t, Wipe_ColumnStripsRun,
         (uint32_t dst, uint32_t src, uint32_t srcX, uint32_t srcY, int32_t progress,
@@ -43,37 +47,36 @@ GAME_FN(0x558600, CDECLCALL, uint32_t, Wipe_ColumnStripsRun,
 
     /* already done: draw the whole source once, with no strip rectangle */
     if (progress >= 0x100 && (uint32_t)mode <= 3) {
-        uint32_t vtbl = *(uint32_t *)src;
         switch ((uint32_t)mode) {
         case 0:
-            return CALL_THIS(*(uint32_t *)(vtbl + 0x0c), src, dst, srcX, srcY, 0u, 0u, param);
+            return VCALL((void *)src, SURFACE_DrawFast, dst, srcX, srcY, 0, 0, param);
         case 1:
-            return CALL_THIS(*(uint32_t *)(vtbl + 0x08), src, dst, srcX, srcY, 0u, 0u, param);
+            return VCALL((void *)src, SURFACE_Draw, dst, srcX, srcY, 0, 0, param);
         case 2:
-            return CALL_THIS(*(uint32_t *)(vtbl + 0x20), src, dst, srcX, srcY, modeArg, 0u, 0u, param);
+            return VCALL((void *)src, SURFACE_DrawKeyed, dst, srcX, srcY, modeArg, 0, 0, param);
         case 3:
-            return CALL_THIS(*(uint32_t *)(vtbl + 0x4c), src, dst, srcX, srcY, 0u, 0u, param);
+            return VCALL((void *)src, SURFACE_DrawMasked, dst, srcX, srcY, 0, 0, param);
         }
     }
 
     WipeFrame *frame = (WipeFrame *)guest_frame();
-    frame->arg[0] = (int32_t)dst;
-    frame->arg[1] = (int32_t)src;
-    frame->arg[2] = (int32_t)srcX;
-    frame->arg[3] = (int32_t)srcY;
+    frame->arg[0] = dst;
+    frame->arg[1] = src;
+    frame->arg[2] = srcX;
+    frame->arg[3] = srcY;
     frame->arg[4] = progress;
-    frame->arg[5] = (int32_t)toRight;
+    frame->arg[5] = toRight;
     frame->arg[6] = mode;
-    frame->arg[7] = (int32_t)modeArg;
+    frame->arg[7] = modeArg;
     frame->arg[8] = stripWidth;
-    frame->arg[9] = (int32_t)param;
+    frame->arg[9] = param;
     frame->height = 0;
 
-    CALL_THIS(*(uint32_t *)(*(uint32_t *)dst + 0x38), dst, frame->arg, &frame->height);
+    /* asks the surface how wide the picture is, into arg[0], and how tall, into height */
+    VCALL((void *)dst, SURFACE_GetSize, frame->arg, &frame->height);
 
     int32_t width = frame->arg[0];
     stripWidth = frame->arg[8];
-    int32_t height = frame->height;
 
     frame->rect.top = 0;
     frame->count = 0;
@@ -83,15 +86,15 @@ GAME_FN(0x558600, CDECLCALL, uint32_t, Wipe_ColumnStripsRun,
 
     int32_t step = Div256(((uint32_t)stripCount + (uint32_t)stripWidth) * (uint32_t)progress);
     frame->step = step;
-    frame->rect.bottom = height;
+    frame->rect.bottom = frame->height;
 
     if (stripCount <= 0) {
         return 0;
     }
 
-    src = (uint32_t)frame->arg[1];
-    srcY = (uint32_t)frame->arg[3];
-    param = (uint32_t)frame->arg[9];
+    src = frame->arg[1];
+    srcY = frame->arg[3];
+    param = frame->arg[9];
     frame->arg[4] = 0;
     frame->remaining = step;
 
@@ -133,20 +136,19 @@ GAME_FN(0x558600, CDECLCALL, uint32_t, Wipe_ColumnStripsRun,
         mode = frame->arg[6];
         if ((uint32_t)mode <= 3) {
             uint32_t drawX = (uint32_t)left + (uint32_t)frame->arg[2];
-            uint32_t vtbl = *(uint32_t *)src;
             switch ((uint32_t)mode) {
             case 0:
-                CALL_THIS(*(uint32_t *)(vtbl + 0x0c), src, dst, drawX, srcY, &frame->rect, 0u, param);
+                VCALL((void *)src, SURFACE_DrawFast, dst, drawX, srcY, &frame->rect, 0, param);
                 break;
             case 1:
-                CALL_THIS(*(uint32_t *)(vtbl + 0x08), src, dst, drawX, srcY, &frame->rect, 0u, param);
+                VCALL((void *)src, SURFACE_Draw, dst, drawX, srcY, &frame->rect, 0, param);
                 break;
             case 2:
-                CALL_THIS(*(uint32_t *)(vtbl + 0x20), src, dst, drawX, srcY,
-                          (uint32_t)frame->arg[7], &frame->rect, 0u, param);
+                VCALL((void *)src, SURFACE_DrawKeyed, dst, drawX, srcY, frame->arg[7],
+                      &frame->rect, 0, param);
                 break;
             case 3:
-                CALL_THIS(*(uint32_t *)(vtbl + 0x4c), src, dst, drawX, srcY, &frame->rect, 0u, param);
+                VCALL((void *)src, SURFACE_DrawMasked, dst, drawX, srcY, &frame->rect, 0, param);
                 break;
             }
         }

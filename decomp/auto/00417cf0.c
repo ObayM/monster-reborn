@@ -1,58 +1,38 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
+#include "../types/bust_up.h"
+#include "../types/game.h"
 
-/* Advances a per-object counter, lazily initializing a shared object and clearing an entry when the counter is zero. */
-GAME_FN(0x417cf0, THISCALL, uint32_t, TrialPanel_Update, (uint8_t *self)) {
-    uint8_t *g = GAME_VAR(uint8_t *, ADDR(Game_Instance));
-    uint8_t *sub = g + 0x38c;
-
-    if (*(uint32_t *)(sub + 0x28) == 0) {
-        uint32_t objret = CALL(Surface_MakeNew);
-        uint8_t *emb = sub + 0x24;
-        uint8_t *vt = *(uint8_t **)emb;
-        CALL_THIS(*(uint32_t *)(vt + 4), emb);
-
-        if (objret != 0) {
-            *(uint32_t *)(emb + 4) = objret;
-            *(uint8_t **)(emb + 0xc) = emb;
-            *(uint8_t **)(emb + 8) = emb;
+/* Draws the panel's picture onto the third layer of the stage while the time is 0, then moves the time on. */
+GAME_FN(0x417cf0, THISCALL, uint32_t, TrialPanel_Update, (TrialPanel *self)) {
+    Game *game = Game_Instance;
+    Stage *stage = &game->stage;
+    if (stage->layers[2].obj == NULL) {
+        uint32_t surface = CALL(Surface_MakeNew);
+        uint8_t *layer = (uint8_t *)&stage->layers[2];
+        VCALL(layer, 4);
+        if (surface != 0) {
+            FIELD(uint32_t, layer, 4) = surface;
+            FIELD(uint8_t *, layer, 0xc) = layer;
+            FIELD(uint8_t *, layer, 8) = layer;
         }
-
-        uint8_t *obj = *(uint8_t **)(sub + 0x28);
-        uint8_t *ovt = *(uint8_t **)obj;
-        CALL_THIS(*(uint32_t *)(ovt + 0x68), obj, 800, 600, 0);
-
-        uint8_t *obj2 = *(uint8_t **)(sub + 0x28);
-        *(uint8_t *)(obj2 + 0x7a) = 1;
+        VCALL(stage->layers[2].obj, SURFACE_CREATE_CLEARED, 800, 600, 0);
+        ((Surface *)stage->layers[2].obj)->keep_pixels = 1;
     }
 
-    uint32_t cnt = *(uint32_t *)(self + 0x10);
-    uint8_t *globalObj = *(uint8_t **)(sub + 0x28);
-
-    if (cnt == 0) {
-        uint8_t *obj64 = *(uint8_t **)(self + 0x64);
-        uint8_t *obj14 = self + 0x14;
-        uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0xc);
-
-        *slot = 0;
-        uint8_t *vt0 = *(uint8_t **)obj64;
-        CALL_THIS(*(uint32_t *)vt0, obj64, slot);
-
-        uint32_t idx = *slot;
-        uint8_t *vt14 = *(uint8_t **)obj14;
-        CALL_THIS(*(uint32_t *)(vt14 + 8), obj14, idx, 0xffffffffu);
-
-        uint8_t *arr = *(uint8_t **)(obj14 + 0x28);
-        uint32_t idx2 = *slot;
-        *(uint32_t *)(arr + idx2 * 4) = 0;
-
-        uint8_t *base = *(uint8_t **)(obj14 + 0x60);
-        uint32_t idx3 = *slot;
-        uint8_t *gvt = *(uint8_t **)globalObj;
-        uint32_t arg = *(uint32_t *)(base + idx3 * 8 + 4);
-        CALL_THIS(*(uint32_t *)(gvt + 0xc), globalObj, arg, 0, 0, 0, 0, 0);
+    uint32_t time = self->time;
+    void *backdrop = stage->layers[2].obj;
+    if (time == 0) {
+        void *loader = self->pictures.list.ref.obj;
+        uint32_t *index = (uint32_t *)(guest_frame() + 0xc);
+        *index = 0;
+        VCALL(loader, 0, index);
+        VCALL(&self->pictures, ASSETLIST_USE, *index, 0xffffffff);
+        FIELD(uint32_t *, self, 0x3c)[*index] = 0;
+        void *shown = ((OwnedPtr *)self->pictures.list.images.first)[*index].ptr;
+        VCALL(backdrop, SURFACE_DRAW, shown, 0, 0, 0, 0, 0);
     }
 
-    uint32_t newcnt = *(uint32_t *)(self + 0x10) + 4;
-    *(uint32_t *)(self + 0x10) = newcnt;
-    return newcnt;
+    time = self->time + 4;
+    self->time = time;
+    return time;
 }

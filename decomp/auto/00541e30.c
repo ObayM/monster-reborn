@@ -1,14 +1,15 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* In-place MBCS-aware lowercase of a ref-counted string object (copy-on-write first) */
-GAME_FN(0x541e30, CDECLCALL, void, String_MakeLower, (uint8_t *self)) {
-    uint8_t *text = FIELD(uint8_t *, self, 4);
+GAME_FN(0x541e30, CDECLCALL, void, String_MakeLower, (String *self)) {
+    /* if the text is still shared with another string, get a copy of our own first */
+    uint8_t *text = (uint8_t *)self->text;
     if (text != NULL && text[-1] != 0 && text[-1] != 0xff) {
-        uint32_t length = FIELD(uint32_t, self, 8);
+        uint32_t length = self->length;
         if (length > 0xfffffffd) {
             CALL(String_ThrowLengthError);
         }
-        uint8_t *reloaded = FIELD(uint8_t *, self, 4);
+        uint8_t *reloaded = (uint8_t *)self->text;
         if (reloaded != NULL && reloaded[-1] != 0 && reloaded[-1] != 0xff) {
             if (length == 0) {
                 reloaded[-1]--;
@@ -21,32 +22,34 @@ GAME_FN(0x541e30, CDECLCALL, void, String_MakeLower, (uint8_t *self)) {
                 if (reloaded != NULL) {
                     CALL(String_SetLength, self, length);
                 }
-            } else if (FIELD(uint32_t, self, 0xc) < length) {
+            } else if (self->room < length) {
                 CALL(String_Grow, self, length);
             }
         }
     }
 frozen:
-    if (FIELD(uint8_t *, self, 4) != NULL) {
-        FIELD(uint8_t *, self, 4)[-1] = 0xff;
+    /* from here on the text is ours alone */
+    text = (uint8_t *)self->text;
+    if (text != NULL) {
+        text[-1] = 0xff;
     }
-    uint8_t *pos = FIELD(uint8_t *, self, 4);
+    uint8_t *pos = (uint8_t *)self->text;
     uint8_t lead = 0;   /* set after a lead byte, so its trail byte is left alone */
     for (;;) {
-        uint8_t *text = FIELD(uint8_t *, self, 4);
+        text = (uint8_t *)self->text;
         if (text != NULL && text[-1] != 0 && text[-1] != 0xff) {
-            CALL(String_Reserve, self, FIELD(uint32_t, self, 8), 0);
+            CALL(String_Reserve, self, self->length, 0);
         }
-        text = FIELD(uint8_t *, self, 4);
+        text = (uint8_t *)self->text;
         if (text != NULL) {
             text[-1] = 0xff;
         }
-        text = FIELD(uint8_t *, self, 4);
+        text = (uint8_t *)self->text;
         uint8_t *end;
         if (text == NULL) {
             end = NULL;
         } else {
-            end = text + FIELD(uint32_t, self, 8);
+            end = text + self->length;
         }
         if (pos == end) break;
         if (lead) {

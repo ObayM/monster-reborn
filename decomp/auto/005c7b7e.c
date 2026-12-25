@@ -1,110 +1,78 @@
-#include "../decomp.h"
+#include "../types/crt_file.h"
 
-typedef struct GameFile {
-    uint32_t ptr;       /* 0x00 */
-    uint32_t cnt;       /* 0x04 */
-    uint32_t base;      /* 0x08 */
-    uint32_t flag;      /* 0x0c */
-    uint32_t fd;        /* 0x10 */
-    uint32_t charbuf;   /* 0x14 */
-    uint32_t bufsiz;    /* 0x18 */
-    uint32_t tmpfname;  /* 0x1c */
-} GameFile;
-
-_Static_assert(offsetof(GameFile, ptr) == 0x00 &&
-               offsetof(GameFile, cnt) == 0x04 &&
-               offsetof(GameFile, base) == 0x08 &&
-               offsetof(GameFile, flag) == 0x0c &&
-               offsetof(GameFile, fd) == 0x10 &&
-               offsetof(GameFile, charbuf) == 0x14 &&
-               offsetof(GameFile, bufsiz) == 0x18 &&
-               offsetof(GameFile, tmpfname) == 0x1c, "GameFile");
-
-static int32_t Sar32(int32_t v, unsigned n) {
-    n &= 31u;
-    if (v < 0) {
-        return (int32_t)~((~(uint32_t)v) >> n);
-    }
-    return (int32_t)((uint32_t)v >> n);
-}
-
-/* Writes one character to a CRT FILE stream, handling buffering and flushing. */
-GAME_FN(0x5c7b7e, CDECLCALL, uint32_t, CRT_Fputc, (uint32_t c, GameFile *file)) {
-    uint32_t flag0 = file->flag;
+/* The C library's fputc once the buffer can't simply take the character: sets the stream up and flushes it. */
+GAME_FN(0x5c7b7e, CDECLCALL, uint32_t, CRT_Fputc, (uint32_t c, CrtFile *file)) {
+    uint32_t flags = file->flags;
     uint32_t fd = file->fd;
-    uint32_t cslot = c;
+    uint32_t ch = c;
     uint32_t written = 0;
-    int32_t edi;
+    int32_t pending;
 
-    if ((flag0 & 0x82) == 0 || (flag0 & 0x40) != 0) {
-        file->flag = flag0 | 0x20;
+    if ((flags & 0x82) == 0 || (flags & CRT_FILE_STRING) != 0) {
+        file->flags = flags | 0x20;
         return 0xffffffff;
     }
 
-    if (flag0 & 1) {
-        file->cnt = 0;
-        if ((flag0 & 0x10) == 0) {
-            file->flag = flag0 | 0x20;
+    if (flags & CRT_FILE_READ) {
+        file->count = 0;
+        if ((flags & 0x10) == 0) {
+            file->flags = flags | 0x20;
             return 0xffffffff;
         }
-        uint32_t base_tmp = file->base;
-        file->ptr = base_tmp;
-        file->flag = flag0 & ~1u;
+        file->next = file->base;
+        file->flags = flags & ~(uint32_t)CRT_FILE_READ;
     }
 
-    {
-        uint32_t f = file->flag;
-        file->cnt = 0;
-        uint32_t f2 = (f & ~0x10u) | 0x2u;
-        file->flag = f2;
+    flags = file->flags;
+    file->count = 0;
+    flags = (flags & ~0x10u) | CRT_FILE_WRITE;
+    file->flags = flags;
 
-        if ((f2 & 0x10c) == 0) {
-            int skip = 0;
-            if (file == (GameFile *)0x5f1c38 || file == (GameFile *)0x5f1c58) {
-                if (CALL(CRT_FdIsDevice, fd) != 0)
-                    skip = 1;
+    if ((flags & 0x10c) == 0) {
+        /* stdout and stderr stay unbuffered on a console */
+        int console = 0;
+        if (file == (CrtFile *)Stdio_Files + 1 || file == (CrtFile *)Stdio_Files + 2) {
+            if (CALL(CRT_FdIsDevice, fd) != 0) {
+                console = 1;
             }
-            if (!skip) {
-                CALL(CRT_GetBuf, file);
-            }
+        }
+        if (!console) {
+            CALL(CRT_GetBuf, file);
         }
     }
 
-    if ((file->flag & 0x108) == 0) {
-        edi = 1;
-        written = CALL(Crt_WriteFile, fd, (uint32_t)&cslot, 1);
+    if ((file->flags & 0x108) == 0) {
+        pending = 1;
+        written = CALL(Crt_WriteFile, fd, &ch, 1);
     } else {
-        uint32_t base = file->base;
-        uint32_t ptr = file->ptr;
+        uint8_t *base = file->base;
+        pending = (int32_t)(file->next - base);
+        file->next = base + 1;
+        file->count = file->buffer_size - 1;
 
-        edi = (int32_t)(ptr - base);
-        file->ptr = base + 1u;
-        file->cnt = file->bufsiz - 1u;
-
-        if (edi > 0) {
-            written = CALL(Crt_WriteFile, fd, base, (uint32_t)edi);
+        if (pending > 0) {
+            written = CALL(Crt_WriteFile, fd, base, pending);
         } else {
-            uint32_t eax;
+            uint32_t handle;
             if (fd == 0xffffffff) {
-                eax = ADDR(Stdio_ConsoleFile);
+                handle = ADDR(Stdio_ConsoleFile);
             } else {
-                int32_t idx = Sar32((int32_t)fd, 5);
-                uint32_t entry = GAME_VAR(uint32_t, ADDR(Lowio_Blocks) + (uint32_t)idx * 4u);
-                uint32_t off = fd & 0x1f;
-                eax = entry + off * 0x24u;
+                int32_t block = (int32_t)fd >> 5;
+                handle = GAME_VAR(uint32_t, ADDR(Lowio_Blocks) + (uint32_t)block * 4) + (fd & 0x1f) * 0x24;
             }
-            if ((*(uint8_t *)(uintptr_t)(eax + 4u) & 0x20) != 0) {
+            /* append mode: move to the end first */
+            if (GAME_VAR(uint8_t, handle + offsetof(CrtHandle, flags)) & 0x20) {
                 CALL(Crt_SeekFile, fd, 0, 2);
             }
         }
 
-        *(uint8_t *)(uintptr_t)file->base = (uint8_t)cslot;
+        *file->base = (uint8_t)ch;
     }
 
-    if (written == (uint32_t)edi) {
-        return cslot & 0xff;
+    if (written == (uint32_t)pending) {
+        return ch & 0xff;
     }
 
-    file->flag |= 0x20;
+    file->flags |= 0x20;
     return 0xffffffff;
 }

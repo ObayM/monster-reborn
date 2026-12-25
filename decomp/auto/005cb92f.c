@@ -1,92 +1,111 @@
-#include "../decomp.h"
+#include "../types/crt_file.h"
 
-/* CRT _openfile-style helper: parses fopen mode string, opens the file, and initializes the FILE stream */
-GAME_FN(0x5cb92f, CDECLCALL, uint32_t *, Crt_OpenStream, (uint32_t path, const char *mode, uint32_t shflag, uint32_t *stream)) {
-    uint32_t sflags = Crt_StreamShareFlags;
-    uint32_t oflag;
-    uint32_t cont;
-    int32_t seqrand = 0;
-    int32_t cn = 0;
-    int32_t fd;
+/* The C library's _openfile: opens the file as the fopen mode says and sets the stream up. */
+GAME_FN(0x5cb92f, CDECLCALL, uint32_t *, Crt_OpenStream,
+        (uint32_t path, const char *mode, uint32_t share, uint32_t *stream)) {
+    uint32_t stream_flags = Crt_StreamShareFlags;
+    uint32_t open_flags;
     char c = *mode;
 
     if (c == 'a') {
-        oflag = 0x109;
-        sflags |= 2;
+        open_flags = 0x109;
+        stream_flags |= CRT_FILE_WRITE;
     } else if (c == 'r') {
-        oflag = 0;
-        sflags |= 1;
+        open_flags = 0;
+        stream_flags |= CRT_FILE_READ;
     } else if (c == 'w') {
-        oflag = 0x301;
-        sflags |= 2;
+        open_flags = 0x301;
+        stream_flags |= CRT_FILE_WRITE;
     } else {
-        return (uint32_t *)0;
+        return NULL;
     }
-    cont = 1;
 
+    uint32_t valid = 1;
+    int32_t access_set = 0;
+    int32_t commit_set = 0;
     for (;;) {
-        c = mode[1];
-        mode++;
-        if (c == 0 || cont == 0)
+        c = *++mode;
+        if (c == 0 || valid == 0) {
             break;
-        switch ((int32_t)c) {
+        }
+        switch (c) {
         case 'T':
-            if (oflag & 0x1000) goto fail;
-            oflag |= 0x1000;
+            if (open_flags & 0x1000) {
+                goto invalid;
+            }
+            open_flags |= 0x1000;
             break;
         case '+':
-            if (oflag & 2) goto fail;
-            oflag = (oflag & 0xfffffffe) | 2;
-            sflags = (sflags & 0xfffffffc) | 0x80;
+            if (open_flags & 2) {
+                goto invalid;
+            }
+            open_flags = (open_flags & 0xfffffffe) | 2;
+            stream_flags = (stream_flags & 0xfffffffc) | 0x80;
             break;
         case 'D':
-            if (oflag & 0x40) goto fail;
-            oflag |= 0x40;
+            if (open_flags & 0x40) {
+                goto invalid;
+            }
+            open_flags |= 0x40;
             break;
         case 'R':
-            if (seqrand) goto fail;
-            seqrand = 1;
-            oflag |= 0x10;
+            if (access_set) {
+                goto invalid;
+            }
+            access_set = 1;
+            open_flags |= 0x10;
             break;
         case 'S':
-            if (seqrand) goto fail;
-            seqrand = 1;
-            oflag |= 0x20;
+            if (access_set) {
+                goto invalid;
+            }
+            access_set = 1;
+            open_flags |= 0x20;
             break;
         case 'b':
-            if (oflag & 0xc000) goto fail;
-            oflag |= 0x8000;
+            if (open_flags & 0xc000) {
+                goto invalid;
+            }
+            open_flags |= 0x8000;
             break;
         case 'c':
-            if (cn) goto fail;
-            cn = 1;
-            sflags |= 0x4000;
+            if (commit_set) {
+                goto invalid;
+            }
+            commit_set = 1;
+            stream_flags |= 0x4000;
             break;
         case 'n':
-            if (cn) goto fail;
-            cn = 1;
-            sflags &= 0xffffbfff;
+            if (commit_set) {
+                goto invalid;
+            }
+            commit_set = 1;
+            stream_flags &= 0xffffbfff;
             break;
         case 't':
-            if (oflag & 0xc000) goto fail;
-            oflag |= 0x4000;
+            if (open_flags & 0xc000) {
+                goto invalid;
+            }
+            open_flags |= 0x4000;
             break;
         default:
-        fail:
-            cont = 0;
+        invalid:
+            valid = 0;
             break;
         }
     }
 
-    fd = (int32_t)CALL(CRT_OpenFile, path, oflag, shflag, 0x1a4);
-    if (fd < 0)
-        return (uint32_t *)0;
+    int32_t fd = (int32_t)CALL(CRT_OpenFile, path, open_flags, share, 0x1a4);
+    if (fd < 0) {
+        return NULL;
+    }
     Crt_OpenStreamCount++;
-    stream[3] = sflags;
-    stream[1] = 0;
-    stream[0] = 0;
-    stream[2] = 0;
-    stream[7] = 0;
-    stream[4] = (uint32_t)fd;
+    CrtFile *file = (CrtFile *)stream;
+    file->flags = stream_flags;
+    file->count = 0;
+    file->next = NULL;
+    file->base = NULL;
+    file->temp_name = NULL;
+    file->fd = fd;
     return stream;
 }

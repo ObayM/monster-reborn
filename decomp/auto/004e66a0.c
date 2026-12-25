@@ -25,21 +25,21 @@ GAME_FN(0x4e66a0, CDECLCALL, int32_t, Surface_MosaicRect32, (uint32_t unused, Mo
     }
 
     uint32_t row_offset = (uint32_t)top * (uint32_t)stride;
-    int32_t rows_left = (int32_t)((uint32_t)bottom - (uint32_t)top);
+    int32_t rows_left = bottom - top;
     uint32_t stride_step = (uint32_t)stride * (uint32_t)step;
     int32_t y = top;
 
     do {
-        y = (int32_t)((uint32_t)y + (uint32_t)step);
+        y += step;
         int32_t block_h = (y > bottom) ? rows_left : step;
 
         if (left < right) {
-            int32_t cols_left = (int32_t)((uint32_t)right - (uint32_t)left);
+            int32_t cols_left = right - left;
             uint32_t block = base + row_offset + (uint32_t)left * 4u;
             int32_t x = left;
 
             do {
-                x = (int32_t)((uint32_t)x + (uint32_t)step);
+                x += step;
                 int32_t block_w = (x > right) ? cols_left : step;
                 uint32_t pixel = *(uint32_t *)block;
 
@@ -59,12 +59,12 @@ GAME_FN(0x4e66a0, CDECLCALL, int32_t, Surface_MosaicRect32, (uint32_t unused, Mo
                     } while (--rows != 0);
                 }
 
-                cols_left = (int32_t)((uint32_t)cols_left - (uint32_t)step);
+                cols_left -= step;
                 block += (uint32_t)step * 4u;
             } while (x < right);
         }
 
-        rows_left = (int32_t)((uint32_t)rows_left - (uint32_t)step);
+        rows_left -= step;
         row_offset += stride_step;
     } while (y < bottom);
 

@@ -5,23 +5,21 @@
 GAME_FN(0x417db0, THISCALL, void, TrialPanel_Draw, (TrialPanel *self, void *arg)) {
     Game *game = Game_Instance;
 
-    if (FIELD(uint32_t, game, 0x3b4) == 0) {
+    /* the surface lives in the stage's third layer, made the first time it is asked for */
+    if (game->stage.layers[2].obj == NULL) {
         uint32_t surface = CALL(Surface_MakeNew);
-        uint32_t holder_vtbl = FIELD(uint32_t, game, 0x3b0);
-        uint32_t holder = (uint32_t)(uintptr_t)&FIELD(uint32_t, game, 0x3b0);
-        CALL_THIS(*(uint32_t *)(uintptr_t)(holder_vtbl + 4), holder);
+        SharedRef *ref = &game->stage.layers[2];
+        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ref, 0), 4), ref);
         if (surface != 0) {
-            FIELD(uint32_t, game, 0x3b4) = surface;
-            FIELD(uint32_t, game, 0x3bc) = holder;
-            FIELD(uint32_t, game, 0x3b8) = holder;
+            ref->obj = (void *)(uintptr_t)surface;
+            ref->prev = ref;
+            ref->next = ref;
         }
-        Surface *surf = (Surface *)(uintptr_t)FIELD(uint32_t, game, 0x3b4);
-        VCALL(surf, SURFACE_CREATE_CLEARED, 800, 600, 0);
-        surf = (Surface *)(uintptr_t)FIELD(uint32_t, game, 0x3b4);
-        surf->keep_pixels = 1;
+        VCALL((Surface *)game->stage.layers[2].obj, SURFACE_CREATE_CLEARED, 800, 600, 0);
+        ((Surface *)game->stage.layers[2].obj)->keep_pixels = 1;
     }
 
-    uint32_t surface = FIELD(uint32_t, game, 0x3b4);
+    Surface *surface = game->stage.layers[2].obj;
     VCALL(arg, BUSTUP_DRAW, surface, 0, 0, 0, 0, 0);
 
     if (self->time >= 0x300) {

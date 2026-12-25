@@ -1,36 +1,36 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x58f2d0, CDECLCALL, uint16_t, Run_MatterTransporter, (uint8_t *param_1)) {
-    if (param_1[4] & 0x4) return 0;
-    if (CALL(Effect_TargetIsThere, param_1, 0, 0) == 0) return 0;
+/* Matter Transporter: banish its target and mark the player that the card comes back, unless it is a token */
+GAME_FN(0x58f2d0, CDECLCALL, uint16_t, Run_MatterTransporter, (Effect *effect)) {
+    if (effect->negated) return 0;
+    if (CALL(Effect_TargetIsThere, effect, 0, 0) == 0) return 0;
 
-    uint32_t v = CALL(Effect_GetTarget, param_1, 0);
-    uint32_t esi = v & 0xff;
-    uint32_t edi = (v >> 8) & 0xff;
-    if (CALL(Effect_GetsPastBigShieldGardna, param_1, esi, edi) == 0) return 0;
+    uint32_t target = CALL(Effect_GetTarget, effect, 0);
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
+    if (CALL(Effect_GetsPastBigShieldGardna, effect, player, place) == 0) return 0;
 
-    uint8_t *entry_ptr = (uint8_t *)ADDR(Place_Card) + edi * 0x90 + (esi & 1) * 0xd44;
-    uint32_t entry = *(const uint32_t *)entry_ptr;
-    if ((entry & 0xfff) == 0) return entry & 0xffff0000u;
+    Place *spot = PLACE_OF(player, place);
+    uint32_t word = spot->card.word;
+    if (spot->card.id == 0) return word & 0xffff0000u;
 
-    uint32_t idx = ((entry >> 12) & 1) + ((entry >> 24) & 0x7f) * 2;
-    *(uint32_t *)((uint8_t *)guest_frame() + 0x14) = idx;
+    /* the mark's value keeps the card's serial number in the original's stack slot */
+    *(uint32_t *)((uint8_t *)guest_frame() + 0x14) = Card_Serial(word);
 
-    if (CALL(Place_BanishBy, param_1, esi, edi, 0x40) == 0) return 0;
+    if (CALL(Place_BanishBy, effect, player, place, KIND_SILVER_FANG) == 0) return 0;
 
+    uint32_t kind = CALL(Card_Kind, spot->card.id);
     uint32_t last;
-    uint32_t id1 = CALL(Card_Kind, (uint32_t)(*(const uint16_t *)entry_ptr) & 0xfffu);
-    if ((id1 & 0xffffu) < 0x780u) {
-        last = id1;
+    if ((uint16_t)kind < KIND_INSECT_MONSTER_TOKEN) {
+        last = kind;
     } else {
-        uint32_t id2 = CALL(Card_Kind, (uint32_t)(*(const uint16_t *)entry_ptr) & 0xfffu);
-        if ((id2 & 0xffffu) <= 0x783u) return id2 & 0xffff0000u;
-        last = id2;
+        kind = CALL(Card_Kind, spot->card.id);
+        if ((uint16_t)kind <= KIND_SLIME_TOKEN) return kind & 0xffff0000u;
+        last = kind;
     }
 
-    uint32_t arg1 = param_1[2] & 1;
-    uint32_t arg2 = (last & 0xffff0000u) | (uint32_t)(*(const uint16_t *)param_1);
-    uint32_t arg3 = ((uint32_t)(*(const uint8_t *)((uint8_t *)guest_frame() + 0x14)) << 8) | 0x23u;
-    uint32_t r = CALL(Player_AddMark, arg1, arg2, arg3);
-    return r & 0xffff0000u;
+    uint32_t result = CALL(Player_AddMark, effect->player,
+                           (last & 0xffff0000u) | effect->id,
+                           ((uint32_t)*(uint8_t *)((uint8_t *)guest_frame() + 0x14) << 8) | KIND_THE_SNAKE_HAIR);
+    return result & 0xffff0000u;
 }

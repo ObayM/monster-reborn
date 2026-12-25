@@ -1,27 +1,31 @@
 #include "../types/asset_list.h"
 #include "../types/bust_up.h"
 
-/* constructs the main object and its embedded container, then initializes a global mode */
+/* the duel transition screen; only the fields this touches are known */
+typedef struct DuelTransition {
+    uint32_t vtbl;          /* 0x00 */
+    uint8_t unknown_04;     /* 0x04 */
+    uint8_t unknown_05;     /* 0x05 */
+    uint8_t unknown_06[2];
+    uint32_t unknown_08;    /* 0x08 */
+    uint32_t unknown_0c;    /* 0x0c */
+    uint32_t unknown_10;    /* 0x10 */
+} DuelTransition;
+
+/* constructs the trial panel, loads its pictures and arms the duel transition */
 GAME_FN(0x417a50, THISCALL, uint32_t, TrialPanel_Construct, (void *self_))
 {
-    uint32_t path_buf[4];
     TrialPanel *panel = (TrialPanel *)self_;
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *path = (uint8_t *)path_buf;
-    Layout *layout;
-    uint8_t *title;
-    uint8_t *folder;
-    uint8_t *vt;
-    uint32_t fn;
-    uint32_t word0, word1, word2, word3;
+    uint32_t path[4];
+    uint32_t *vtable;
     int32_t count;
     int32_t index;
-    uint8_t *transition;
 
     FIELD(uint32_t, frame, 0x14) = (uint32_t)(uintptr_t)panel;
     CALL(ScreenObject_Construct, panel, 2);
 
-    layout = &panel->pictures;
+    Layout *layout = &panel->pictures;
     panel->time = 0;
     FIELD(uint32_t, frame, 0x18) = (uint32_t)(uintptr_t)layout;
 
@@ -40,47 +44,42 @@ GAME_FN(0x417a50, THISCALL, uint32_t, TrialPanel_Construct, (void *self_))
     layout->list.vtbl = ADDR(Layout_Vtable);
 
     panel->vtbl = ADDR(TrialPanel_Vtable);
-    title = (uint8_t *)CALL(String_Construct, frame + 0x2c, (const char *)STR(0x5eb860, "title/trial.txt"), frame + 0x12);
-    folder = (uint8_t *)CALL(String_Construct, frame + 0x1c, (const char *)STR(0x5eb5e0, "Mege/y/"), frame + 0x13);
+
+    String *title = (String *)CALL(String_Construct, frame + 0x2c, STR(0x5eb860, "title/trial.txt"), frame + 0x12);
+    String *folder = (String *)CALL(String_Construct, frame + 0x1c, STR(0x5eb5e0, "Mege/y/"), frame + 0x13);
 
     FIELD(uint32_t, frame, 0x18) = (uint32_t)(uintptr_t)path;
     CALL(String_Concat, path, folder, title);
 
-    vt = (uint8_t *)FIELD(uint32_t, layout, 0);
-    fn = FIELD(uint32_t, vt, 0);
-    word0 = FIELD(uint32_t, path, 0);
-    word1 = FIELD(uint32_t, path, 4);
-    word2 = FIELD(uint32_t, path, 8);
-    word3 = FIELD(uint32_t, path, 12);
-    CALL_THIS(fn, layout, word0, word1, word2, word3);
+    /* the load slot takes the file name by value, as four words */
+    vtable = (uint32_t *)(uintptr_t)layout->list.vtbl;
+    CALL_THIS(vtable[ASSETLIST_LOAD_FROM_FILE / 4], layout, path[0], path[1], path[2], path[3]);
 
     CALL(String_Tidy, frame + 0x1c, 1);
     CALL(String_Tidy, frame + 0x2c, 1);
 
-    vt = (uint8_t *)FIELD(uint32_t, layout, 0);
-    fn = FIELD(uint32_t, vt, 0x24);
-    count = (int32_t)CALL_THIS(fn, layout);
+    vtable = (uint32_t *)(uintptr_t)layout->list.vtbl;
+    count = (int32_t)CALL_THIS(vtable[0x24 / 4], layout);   /* entry count */
     if (count > 0) {
         index = 0;
         do {
-            vt = (uint8_t *)FIELD(uint32_t, layout, 0);
-            fn = FIELD(uint32_t, vt, ASSETLIST_USE);
-            CALL_THIS(fn, layout, index, 0xffffffff);
+            vtable = (uint32_t *)(uintptr_t)layout->list.vtbl;
+            CALL_THIS(vtable[ASSETLIST_USE / 4], layout, index, 0xffffffff);
 
-            vt = (uint8_t *)FIELD(uint32_t, layout, 0);
-            fn = FIELD(uint32_t, vt, 0x24);
+            vtable = (uint32_t *)(uintptr_t)layout->list.vtbl;
+            count = (int32_t)CALL_THIS(vtable[0x24 / 4], layout);
             index = index + 1;
-            count = (int32_t)CALL_THIS(fn, layout);
         } while (index < count);
     }
 
-    transition = (uint8_t *)(uintptr_t)DuelTransition_Instance;
-    if (transition != 0 && FIELD(uint8_t, transition, 4) == 0) {
-        FIELD(uint8_t, transition, 5) = 1;
-        transition = (uint8_t *)(uintptr_t)DuelTransition_Instance;
-        FIELD(uint32_t, transition, 0x08) = 3;
-        transition = (uint8_t *)(uintptr_t)DuelTransition_Instance;
-        FIELD(uint32_t, transition, 0x10) = 0x20;
+    DuelTransition *transition = (DuelTransition *)(uintptr_t)DuelTransition_Instance;
+    if (transition != NULL && transition->unknown_04 == 0) {
+        transition = (DuelTransition *)(uintptr_t)DuelTransition_Instance;
+        transition->unknown_05 = 1;
+        transition = (DuelTransition *)(uintptr_t)DuelTransition_Instance;
+        transition->unknown_08 = 3;
+        transition = (DuelTransition *)(uintptr_t)DuelTransition_Instance;
+        transition->unknown_10 = 0x20;
     }
 
     return (uint32_t)(uintptr_t)panel;

@@ -1,415 +1,258 @@
-#include "../decomp.h"
+#include "../types/card_pile.h"
 
-static int32_t sar32(int32_t v, int n) {
-    uint32_t u = (uint32_t)v;
-    if (v < 0) {
-        return (int32_t)((u >> n) | (0xffffffffu << (32 - n)));
+/* loads picture *slot of a list and notes it was used. The shared object may change the number first,
+ * number is left for PICTURE_OF */
+#define SELECT_PICTURE(list, slot, number) \
+    { VCALL(FIELD(uint32_t, list, 0x50), 0x00, slot); } \
+    uint32_t number = *(slot); \
+    { \
+        VCALL(list, 0x08, number, 0xffffffff); \
+        FIELD(uint32_t *, list, 0x28)[number] = 0; \
     }
-    return (int32_t)(u >> n);
+#define PICTURE_OF(list, number) FIELD(uint32_t, FIELD(uint32_t, list, 0x60), (number) * 8 + 4)
+
+/* value >> shift, keeping the sign */
+static int32_t Pile_ShiftDown(int32_t value, int shift)
+{
+    uint32_t bits = (uint32_t)value;
+    if (value < 0) {
+        return (int32_t)((bits >> shift) | (0xffffffffu << (32 - shift)));
+    }
+    return (int32_t)(bits >> shift);
 }
 
-GAME_FN(0x43c980, THISCALL, void, Pile_Draw, (uint8_t *self, uint32_t arg)) {
-    uint8_t *F = (uint8_t *)guest_frame();
-    uint32_t *s10 = (uint32_t *)(F + 0x10);
-    uint32_t *s14 = (uint32_t *)(F + 0x14);
-    uint32_t *s18 = (uint32_t *)(F + 0x18);
-    uint32_t *s1c = (uint32_t *)(F + 0x1c);
-    uint32_t *s20 = (uint32_t *)(F + 0x20);
-    uint32_t *s24 = (uint32_t *)(F + 0x24);
-    uint32_t *s28 = (uint32_t *)(F + 0x28);
-    uint32_t *s2c = (uint32_t *)(F + 0x2c);
-    uint32_t *s30 = (uint32_t *)(F + 0x30);
-    uint32_t *s34 = (uint32_t *)(F + 0x34);
-    uint32_t *s38 = (uint32_t *)(F + 0x38);
-    uint32_t *s3c = (uint32_t *)(F + 0x3c);
-    uint32_t *s40 = (uint32_t *)(F + 0x40);
-    uint32_t *s44 = (uint32_t *)(F + 0x44);
-    uint32_t *s48 = (uint32_t *)(F + 0x48);
-    uint32_t *s4c = (uint32_t *)(F + 0x4c);
-    uint32_t *s54 = (uint32_t *)(F + 0x54);
+/* draws a pile: its stack as thick as the card count, the card on top, and the count on two of the piles */
+GAME_FN(0x43c980, THISCALL, void, Pile_Draw, (Pile *self, uint32_t arg)) {
+    uint8_t *frame = (uint8_t *)guest_frame();
+    uint32_t *number_slot = (uint32_t *)(frame + 0x10);
+    uint32_t *slot_out = (uint32_t *)(frame + 0x14);
+    uint32_t *saved_slot = (uint32_t *)(frame + 0x18);
+    uint32_t *height_slot = (uint32_t *)(frame + 0x1c);
+    uint32_t *pile_x = (uint32_t *)(frame + 0x20);
+    uint32_t *pile_y = (uint32_t *)(frame + 0x24);
+    uint32_t *home_x_slot = (uint32_t *)(frame + 0x28);
+    uint32_t *card_y_slot = (uint32_t *)(frame + 0x2c);
+    /* source rectangles: the stack, and a picture drawn half transparent under it */
+    uint32_t *stack_left = (uint32_t *)(frame + 0x30);
+    uint32_t *stack_top = (uint32_t *)(frame + 0x34);
+    uint32_t *stack_right = (uint32_t *)(frame + 0x38);
+    uint32_t *stack_bottom = (uint32_t *)(frame + 0x3c);
+    uint32_t *under_left = (uint32_t *)(frame + 0x40);
+    uint32_t *under_top = (uint32_t *)(frame + 0x44);
+    uint32_t *under_right = (uint32_t *)(frame + 0x48);
+    uint32_t *under_bottom = (uint32_t *)(frame + 0x4c);
+    uint32_t *target_slot = (uint32_t *)(frame + 0x54);
 
-    uint32_t w0 = *(uint16_t *)(self + 0x24);
-    uint32_t seed = (((uint8_t)w0 & 0x3e) == 0x1c) ? 2u : 0u;
-    uint32_t a1 = w0 & 1u;
-    uint32_t a2 = (w0 >> 1) & 0x1fu;
+    uint32_t spot = self->spot;
+    uint32_t stack_picture = (((uint8_t)spot & 0x3e) == 0x1c) ? 2 : 0;
+    uint32_t player = spot & 1;
+    uint32_t place = (spot >> 1) & 0x1f;
 
-    *s18 = seed;
-    uint64_t q = CALL64(Place_GetZonePos, a1, a2, 0);
-    uint32_t qlo = (uint32_t)q;
-    uint32_t qhi = (uint32_t)(q >> 32);
+    *saved_slot = stack_picture;
+    uint64_t home = CALL64(Place_GetZonePos, player, place, 0);
+    uint32_t home_x = (uint32_t)home;
+    uint32_t home_y = (uint32_t)(home >> 32);
 
-    *s20 = qlo;
-    int32_t width0 = CardArt_MiniWidth;
-    int32_t wh0 = width0 / 2;
-    uint32_t adjx = qlo - (uint32_t)wh0;
-    *s20 = adjx;
+    *pile_x = home_x;
+    int32_t width = CardArt_MiniWidth;
+    *pile_x = home_x - width / 2;
+    int32_t height = CardArt_MiniHeight;
+    *pile_y = home_y - height / 2;
 
-    int32_t height0 = CardArt_MiniHeight;
-    int32_t hh0 = height0 / 2;
-    uint32_t adjy = qhi - (uint32_t)hh0;
-    *s24 = adjy;
-
-    uint8_t *mgr = (uint8_t *)(uintptr_t)(uint32_t)Pile_Pictures;
-    uint32_t r417 = CALL(ImageList_Get, mgr, 1);
-    uint8_t *p417 = (uint8_t *)(uintptr_t)(r417 + 0x18u);
-
-    *s10 = seed;
-    *s40 = *(uint32_t *)(p417 + 0);
-    *s44 = *(uint32_t *)(p417 + 4);
-    *s48 = *(uint32_t *)(p417 + 8);
-    *s4c = *(uint32_t *)(p417 + 12);
+    uint32_t pictures = (uint32_t)Pile_Pictures;
+    uint32_t under = CALL(ImageList_Get, pictures, 1);
+    *number_slot = stack_picture;
+    *under_left = FIELD(uint32_t, under, 0x18);
+    *under_top = FIELD(uint32_t, under, 0x1c);
+    *under_right = FIELD(uint32_t, under, 0x20);
+    *under_bottom = FIELD(uint32_t, under, 0x24);
 
     {
-        uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(mgr + 0x50);
-        uint32_t avt = *(uint32_t *)alloc;
-        uint32_t afn = *(uint32_t *)((uint8_t *)(uintptr_t)avt);
-        CALL_THIS(afn, alloc, s10);
+        SELECT_PICTURE(pictures, number_slot, number)
     }
+    uint32_t number_again = *number_slot;
+    uint32_t stack = PICTURE_OF(pictures, number_again);
+    *stack_left = FIELD(uint32_t, stack, 0x18);
+    *stack_top = FIELD(uint32_t, stack, 0x1c);
+    *stack_right = FIELD(uint32_t, stack, 0x20);
 
-    {
-        uint32_t idx = *s10;
-        uint32_t mvt = *(uint32_t *)mgr;
-        CALL_THIS(*(uint32_t *)((uint8_t *)(uintptr_t)mvt + 8), mgr, idx, 0xffffffffu);
-        uint32_t arr = *(uint32_t *)(mgr + 0x28);
-        *(uint32_t *)((uint8_t *)(uintptr_t)arr + idx * 4u) = 0;
-    }
+    int32_t mode = self->mode;
+    int32_t count = self->count;
+    *stack_bottom = FIELD(uint32_t, stack, 0x24);
+    *number_slot = count;
 
-    uint8_t *p2;
-    {
-        uint32_t idx = *s10;
-        uint32_t tbl = *(uint32_t *)(mgr + 0x60);
-        uint32_t ent = *(uint32_t *)((uint8_t *)(uintptr_t)tbl + idx * 8u + 4u);
-        p2 = (uint8_t *)(uintptr_t)(ent + 0x18u);
-    }
-    *s30 = *(uint32_t *)(p2 + 0);
-    *s34 = *(uint32_t *)(p2 + 4);
-    *s38 = *(uint32_t *)(p2 + 8);
-
-    uint32_t type = *(uint32_t *)(self + 0x18);
-    int32_t edi_val = *(int32_t *)(self + 0xb8);
-    *s3c = *(uint32_t *)(p2 + 12);
-    *s10 = (uint32_t)edi_val;
-
-    if (type == 6) {
-        uint16_t *wp = (uint16_t *)(self + 0x24);
-        *wp = (uint16_t)(*wp & 0x7fffu);
-        CALL(CardView_MoveTo, self, wp);
+    if (mode == PILE_SHUFFLE) {
+        self->spot &= 0x7fff;
+        CALL(CardView_MoveTo, self, &self->spot);
         CALL(CardView_SnapToSpot, self);
-        int32_t angle = *(int32_t *)(self + 0x1c);
-        int32_t ev;
-        if (angle < 0x40) {
-            ev = 0x40 - angle;
+        int32_t timer = self->timer;
+        int32_t swing;
+        if (timer < 0x40) {
+            swing = 0x40 - timer;
+        } else if (timer < 0x100) {
+            return;
         } else {
-            if (angle < 0x100) {
-                return;
-            }
-            ev = angle - 0x100;
+            swing = timer - 0x100;
         }
-        uint32_t prod = (uint32_t)ev * (uint32_t)edi_val;
-        int32_t comp = (int32_t)prod / 64;
-        *s10 = (uint32_t)comp;
-        edi_val = comp;
+        count = (int32_t)((uint32_t)swing * (uint32_t)count) / 64;
+        *number_slot = count;
     }
 
-    if (edi_val == 0) {
+    if (count == 0) {
         return;
     }
 
-    int32_t step;
-    if (edi_val < 0x28) {
-        step = (edi_val - 1) / 4;
+    /* how thick the pile is drawn, up to 10 */
+    int32_t step = (count < 0x28) ? (count - 1) / 4 : 10;
+    int32_t shrink = 10 - step;
+    uint32_t target = 0;
+
+    if ((int32_t)*pile_x > 0x190) {
+        *stack_right = (int32_t)*stack_right / 2;
+        *under_right -= shrink;
+        *stack_bottom -= shrink;
+        uint32_t bottom = *under_bottom - shrink;
+        *under_bottom = bottom;
+        *slot_out = 1;
+        *under_top = bottom - step * 2;
+        *stack_left += shrink;
+
+        uint32_t list = (uint32_t)Pile_Pictures;
+        SELECT_PICTURE(list, slot_out, under_number)
+
+        target = *target_slot;
+
+        VCALL(target, 0x10, PICTURE_OF(list, under_number), *pile_x, *under_top + *pile_y, 0x80, under_left, 0, 0);
+
+        *target_slot = *saved_slot;
+        list = (uint32_t)Pile_Pictures;
+        SELECT_PICTURE(list, target_slot, stack_number)
+
+        VCALL(target, 0x08, PICTURE_OF(list, stack_number), *pile_x, (int32_t)*pile_y - step, stack_left, 0, 0);
     } else {
-        step = 10;
-    }
-    int32_t d = 10 - step;
+        uint32_t right = *stack_right;
+        *under_right -= shrink;
+        *stack_bottom -= shrink;
+        *stack_left = (int32_t)right / 2;
+        *under_bottom -= shrink;
+        *stack_right = right - shrink;
+        *slot_out = 1;
 
-    uint8_t *argp = (uint8_t *)0;
-
-    if ((int32_t)*s20 > 0x190) {
-        *s38 = (uint32_t)((int32_t)*s38 / 2);
-        *s48 = *s48 - (uint32_t)d;
-        *s3c = *s3c - (uint32_t)d;
-        uint32_t v4c = *s4c - (uint32_t)d;
-        *s4c = v4c;
-        *s14 = 1;
-        *s44 = v4c - ((uint32_t)step * 2u);
-        *s30 = *s30 + (uint32_t)d;
-
-        uint8_t *m2 = (uint8_t *)(uintptr_t)(uint32_t)Pile_Pictures;
+        uint32_t list = (uint32_t)Pile_Pictures;
+        { VCALL(FIELD(uint32_t, list, 0x50), 0x00, slot_out); }
+        uint32_t under_number = *slot_out;
         {
-            uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(m2 + 0x50);
-            uint32_t avt = *(uint32_t *)alloc;
-            uint32_t afn = *(uint32_t *)((uint8_t *)(uintptr_t)avt);
-            CALL_THIS(afn, alloc, s14);
+            VCALL(list, 0x08, under_number, 0xffffffff);
+            uint32_t *used = FIELD(uint32_t *, list, 0x28);
+            target = *target_slot;
+            used[under_number] = 0;
         }
 
-        uint32_t ix1 = *s14;
-        {
-            uint32_t mvt = *(uint32_t *)m2;
-            CALL_THIS(*(uint32_t *)((uint8_t *)(uintptr_t)mvt + 8), m2, ix1, 0xffffffffu);
-            uint32_t arr = *(uint32_t *)(m2 + 0x28);
-            *(uint32_t *)((uint8_t *)(uintptr_t)arr + ix1 * 4u) = 0;
-        }
+        VCALL(target, 0x10, PICTURE_OF(list, under_number), *pile_x, *pile_y, 0x80, under_left, 0, 0);
 
-        argp = (uint8_t *)(uintptr_t)*s54;
+        *target_slot = *saved_slot;
+        list = (uint32_t)Pile_Pictures;
+        SELECT_PICTURE(list, target_slot, stack_number)
 
-        uint32_t tbl = *(uint32_t *)(m2 + 0x60);
-        uint32_t obj1 = *(uint32_t *)((uint8_t *)(uintptr_t)tbl + ix1 * 8u + 4u);
-        uint32_t avt = *(uint32_t *)argp;
-        uint32_t fn10 = *(uint32_t *)((uint8_t *)(uintptr_t)avt + 0x10);
-        uint32_t sum = *s44 + *s24;
-        CALL_THIS(fn10, argp, obj1, *s20, sum, 0x80u, s40, 0, 0);
-
-        *s54 = *s18;
-        m2 = (uint8_t *)(uintptr_t)(uint32_t)Pile_Pictures;
-        {
-            uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(m2 + 0x50);
-            uint32_t avt2 = *(uint32_t *)alloc;
-            uint32_t afn2 = *(uint32_t *)((uint8_t *)(uintptr_t)avt2);
-            CALL_THIS(afn2, alloc, s54);
-        }
-
-        uint32_t ix2 = *s54;
-        {
-            uint32_t mvt = *(uint32_t *)m2;
-            CALL_THIS(*(uint32_t *)((uint8_t *)(uintptr_t)mvt + 8), m2, ix2, 0xffffffffu);
-            uint32_t arr = *(uint32_t *)(m2 + 0x28);
-            *(uint32_t *)((uint8_t *)(uintptr_t)arr + ix2 * 4u) = 0;
-        }
-
-        uint32_t tbl2 = *(uint32_t *)(m2 + 0x60);
-        uint32_t obj2 = *(uint32_t *)((uint8_t *)(uintptr_t)tbl2 + ix2 * 8u + 4u);
-        uint32_t avt3 = *(uint32_t *)argp;
-        uint32_t fn8 = *(uint32_t *)((uint8_t *)(uintptr_t)avt3 + 8);
-        int32_t y2 = (int32_t)*s24 - step;
-        CALL_THIS(fn8, argp, obj2, *s20, y2, s30, 0, 0);
-    } else {
-        uint32_t old38u = *s38;
-        *s48 = *s48 - (uint32_t)d;
-        *s3c = *s3c - (uint32_t)d;
-        *s30 = (uint32_t)((int32_t)old38u / 2);
-        *s4c = *s4c - (uint32_t)d;
-        *s38 = old38u - (uint32_t)d;
-        *s14 = 1;
-
-        uint8_t *m2 = (uint8_t *)(uintptr_t)(uint32_t)Pile_Pictures;
-        {
-            uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(m2 + 0x50);
-            uint32_t avt = *(uint32_t *)alloc;
-            uint32_t afn = *(uint32_t *)((uint8_t *)(uintptr_t)avt);
-            CALL_THIS(afn, alloc, s14);
-        }
-
-        uint32_t ix1 = *s14;
-        {
-            uint32_t mvt = *(uint32_t *)m2;
-            CALL_THIS(*(uint32_t *)((uint8_t *)(uintptr_t)mvt + 8), m2, ix1, 0xffffffffu);
-            uint32_t arr = *(uint32_t *)(m2 + 0x28);
-            argp = (uint8_t *)(uintptr_t)*s54;
-            *(uint32_t *)((uint8_t *)(uintptr_t)arr + ix1 * 4u) = 0;
-        }
-
-        uint32_t tbl = *(uint32_t *)(m2 + 0x60);
-        uint32_t obj1 = *(uint32_t *)((uint8_t *)(uintptr_t)tbl + ix1 * 8u + 4u);
-        uint32_t avt = *(uint32_t *)argp;
-        uint32_t fn10 = *(uint32_t *)((uint8_t *)(uintptr_t)avt + 0x10);
-        CALL_THIS(fn10, argp, obj1, *s20, *s24, 0x80u, s40, 0, 0);
-
-        *s54 = *s18;
-        m2 = (uint8_t *)(uintptr_t)(uint32_t)Pile_Pictures;
-        {
-            uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(m2 + 0x50);
-            uint32_t avt2 = *(uint32_t *)alloc;
-            uint32_t afn2 = *(uint32_t *)((uint8_t *)(uintptr_t)avt2);
-            CALL_THIS(afn2, alloc, s54);
-        }
-
-        uint32_t ix2 = *s54;
-        {
-            uint32_t mvt = *(uint32_t *)m2;
-            CALL_THIS(*(uint32_t *)((uint8_t *)(uintptr_t)mvt + 8), m2, ix2, 0xffffffffu);
-            uint32_t arr = *(uint32_t *)(m2 + 0x28);
-            *(uint32_t *)((uint8_t *)(uintptr_t)arr + ix2 * 4u) = 0;
-        }
-
-        uint32_t tbl2 = *(uint32_t *)(m2 + 0x60);
-        uint32_t obj2 = *(uint32_t *)((uint8_t *)(uintptr_t)tbl2 + ix2 * 8u + 4u);
-        uint32_t avt2 = *(uint32_t *)argp;
-        uint32_t fn8 = *(uint32_t *)((uint8_t *)(uintptr_t)avt2 + 8);
-        int32_t x2 = (int32_t)*s20 - step;
-        int32_t y2 = (int32_t)*s24 - step;
-        CALL_THIS(fn8, argp, obj2, x2, y2, s30, 0, 0);
+        VCALL(target, 0x08, PICTURE_OF(list, stack_number), (int32_t)*pile_x - step, (int32_t)*pile_y - step, stack_left, 0, 0);
     }
 
-    uint32_t w1 = *(uint16_t *)(self + 0x24);
-    uint32_t a1b = w1 & 1u;
-    uint32_t a2b = (w1 >> 1) & 0x1fu;
-    uint64_t q2 = CALL64(Place_GetZonePos, a1b, a2b, 0);
-    uint32_t low2 = (uint32_t)q2;
-    uint32_t high2 = (uint32_t)(q2 >> 32);
+    /* the top card sits on the pile, moved towards the middle of the table */
+    uint32_t spot_now = self->spot;
+    uint64_t home_now = CALL64(Place_GetZonePos, spot_now & 1, (spot_now >> 1) & 0x1f, 0);
+    *home_x_slot = (uint32_t)home_now;
+    int32_t card_x = (int32_t)(uint32_t)home_now;
+    int32_t card_y = (int32_t)(uint32_t)(home_now >> 32) - step;
+    card_x += (card_x >= 0x190) ? step : -step;
 
-    *s28 = low2;
+    *card_y_slot = card_y;
+    FIELD(int32_t, self, 0x3c) = card_y;
+    FIELD(int32_t, self, 0x38) = card_x;
+    int32_t to_y = FIELD(int32_t, self, 0x3c);
+    self->x = card_x;
+    FIELD(int32_t, self, 0x30) = card_x;
+    FIELD(int32_t, self, 0x34) = to_y;
+    int32_t mode_now = self->mode;
+    FIELD(uint8_t, self, 0x22) = 1;
+    self->y = to_y;
 
-    int32_t low2s = (int32_t)low2;
-    int32_t highcoord = (int32_t)high2 - step;
-    int32_t lowcoord = low2s + ((low2s >= 0x190) ? step : -step);
+    if (mode_now == PILE_NEW_TOP) {
+        /* the arriving card swings out to the side and back: under the top card in the first half, over it after */
+        int32_t card_height = CardArt_MiniHeight;
+        int32_t card_width = CardArt_MiniWidth;
+        *height_slot = card_height;
+        int32_t timer = self->timer;
+        *saved_slot = card_width;
 
-    *s2c = (uint32_t)highcoord;
-    *(int32_t *)(self + 0x3c) = highcoord;
-    *(int32_t *)(self + 0x38) = lowcoord;
-
-    int32_t f3c = *(int32_t *)(self + 0x3c);
-    *(int32_t *)(self + 0x28) = lowcoord;
-    *(int32_t *)(self + 0x30) = lowcoord;
-    *(int32_t *)(self + 0x34) = f3c;
-
-    uint32_t type2 = *(uint32_t *)(self + 0x18);
-    *(uint8_t *)(self + 0x22) = 1;
-    *(int32_t *)(self + 0x2c) = f3c;
-
-    if (type2 == 7) {
-        int32_t height = CardArt_MiniHeight;
-        int32_t width = CardArt_MiniWidth;
-        *s1c = (uint32_t)height;
-        int32_t angle = *(int32_t *)(self + 0x1c);
-        *s18 = (uint32_t)width;
-
-        int32_t ev = (angle < 0x80) ? angle : (0x100 - angle);
-        uint32_t prod = (uint32_t)ev * (uint32_t)width;
-        int32_t off = sar32((int32_t)prod, 7);
-        *s54 = (uint32_t)off;
-        if (lowcoord < 0x190) {
-            off = -off;
-            *s54 = (uint32_t)off;
+        int32_t lean = (timer < 0x80) ? timer : (0x100 - timer);
+        int32_t offset = Pile_ShiftDown((int32_t)((uint32_t)lean * (uint32_t)card_width), 7);
+        *target_slot = offset;
+        if (card_x < 0x190) {
+            offset = -offset;
+            *target_slot = offset;
         }
 
-        int call_before = (angle >= 0x80);
-        if (call_before) {
-            CALL(CardView_Draw, self, argp);
+        int second_half = timer >= 0x80;
+        if (second_half) {
+            CALL(CardView_Draw, self, target);
         }
 
-        uint8_t *m3 = (uint8_t *)(uintptr_t)(uint32_t)CardArt_MiniList;
-        *s14 = *(uint32_t *)(self + 0xbc);
-        {
-            uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(m3 + 0x50);
-            uint32_t avt = *(uint32_t *)alloc;
-            uint32_t afn = *(uint32_t *)((uint8_t *)(uintptr_t)avt);
-            CALL_THIS(afn, alloc, s14);
+        uint32_t list = (uint32_t)CardArt_MiniList;
+        *slot_out = self->new_top;
+        SELECT_PICTURE(list, slot_out, number)
+
+        uint8_t seats = Duel_Seats;
+        uint32_t turned = (~seats & 1) ^ (~self->spot & 1);
+        int32_t y = (int32_t)*card_y_slot - card_height / 2 - offset / 4;
+        int32_t x = card_x - card_width / 2 - offset;
+        CALL(Sprite_DrawRotated, target, PICTURE_OF(list, number), x, y, turned * 180, 0x10000);
+
+        if (!second_half) {
+            CALL(CardView_Draw, self, target);
         }
+    } else if (mode_now == PILE_FLIP) {
+        if ((int32_t)*number_slot > 1) {
+            int32_t card_height = CardArt_MiniHeight;
+            int32_t card_width = CardArt_MiniWidth;
+            *height_slot = card_height;
+            *saved_slot = card_width;
+            *target_slot = 0;
 
-        uint32_t ix = *s14;
-        {
-            uint32_t mvt = *(uint32_t *)m3;
-            CALL_THIS(*(uint32_t *)((uint8_t *)(uintptr_t)mvt + 8), m3, ix, 0xffffffffu);
-            uint32_t arr = *(uint32_t *)(m3 + 0x28);
-            *(uint32_t *)((uint8_t *)(uintptr_t)arr + ix * 4u) = 0;
+            uint32_t list = (uint32_t)CardArt_MiniList;
+            SELECT_PICTURE(list, target_slot, number)
+
+            uint8_t seats = Duel_Seats;
+            uint32_t turned = (~seats & 1) ^ (~self->spot & 1);
+            int32_t y = (int32_t)*card_y_slot - card_height / 2;
+            int32_t x = card_x - card_width / 2;
+            CALL(Sprite_DrawRotated, target, PICTURE_OF(list, number), x, y, turned * 180, 0x10000);
         }
-
-        uint8_t g = Duel_Seats;
-        uint32_t ww = *(uint16_t *)(self + 0x24);
-        uint32_t bit = (((uint32_t)(uint8_t)~g) & 1u) ^ (((uint32_t)(uint8_t)~ww) & 1u);
-        uint32_t rot = (((bit * 5u) * 9u) << 2);
-
-        int32_t hhalf = height / 2;
-        int32_t off4 = off / 4;
-        int32_t y = (int32_t)*s2c - hhalf - off4;
-
-        int32_t whalf = width / 2;
-        int32_t x = lowcoord - whalf - off;
-
-        uint32_t tbl = *(uint32_t *)(m3 + 0x60);
-        uint32_t obj = *(uint32_t *)((uint8_t *)(uintptr_t)tbl + ix * 8u + 4u);
-        CALL(Sprite_DrawRotated, argp, obj, x, y, rot, 0x10000);
-
-        if (!call_before) {
-            CALL(CardView_Draw, self, argp);
-        }
-    } else if (type2 == 8) {
-        if ((int32_t)*s10 > 1) {
-            int32_t height = CardArt_MiniHeight;
-            int32_t width = CardArt_MiniWidth;
-            *s1c = (uint32_t)height;
-            *s18 = (uint32_t)width;
-            *s54 = 0;
-
-            uint8_t *m3 = (uint8_t *)(uintptr_t)(uint32_t)CardArt_MiniList;
-            {
-                uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(m3 + 0x50);
-                uint32_t avt = *(uint32_t *)alloc;
-                uint32_t afn = *(uint32_t *)((uint8_t *)(uintptr_t)avt);
-                CALL_THIS(afn, alloc, s54);
-            }
-
-            uint32_t ix = *s54;
-            {
-                uint32_t mvt = *(uint32_t *)m3;
-                CALL_THIS(*(uint32_t *)((uint8_t *)(uintptr_t)mvt + 8), m3, ix, 0xffffffffu);
-                uint32_t arr = *(uint32_t *)(m3 + 0x28);
-                *(uint32_t *)((uint8_t *)(uintptr_t)arr + ix * 4u) = 0;
-            }
-
-            uint8_t g = Duel_Seats;
-            uint32_t ww = *(uint16_t *)(self + 0x24);
-            uint32_t bit = (((uint32_t)(uint8_t)~g) & 1u) ^ (((uint32_t)(uint8_t)~ww) & 1u);
-            uint32_t rot = (((bit * 5u) * 9u) << 2);
-
-            int32_t hhalf = height / 2;
-            int32_t y = (int32_t)*s2c - hhalf;
-
-            int32_t whalf = width / 2;
-            int32_t x = lowcoord - whalf;
-
-            uint32_t tbl = *(uint32_t *)(m3 + 0x60);
-            uint32_t obj = *(uint32_t *)((uint8_t *)(uintptr_t)tbl + ix * 8u + 4u);
-            CALL(Sprite_DrawRotated, argp, obj, x, y, rot, 0x10000);
-        }
-        CALL(CardView_Draw, self, argp);
+        CALL(CardView_Draw, self, target);
     } else {
-        CALL(CardView_Draw, self, argp);
+        CALL(CardView_Draw, self, target);
     }
 
-    uint16_t ax2 = *(uint16_t *)(self + 0x24);
-    ax2 = (uint16_t)(ax2 & 0x3eu);
-    if (ax2 == 0x1c || ax2 == 0x1a) {
-        uint8_t *mf = (uint8_t *)(uintptr_t)(uint32_t)NumberFont_Pictures;
-        int32_t height = CardArt_MiniHeight;
-        int32_t width = CardArt_MiniWidth;
+    uint16_t where = self->spot & 0x3e;
+    if (where == 0x1c || where == 0x1a) {
+        uint32_t font = (uint32_t)NumberFont_Pictures;
+        int32_t card_height = CardArt_MiniHeight;
+        int32_t card_width = CardArt_MiniWidth;
 
-        *s2c = (uint32_t)height;
-        *s54 = 0;
+        *card_y_slot = card_height;
+        *target_slot = 0;
+        SELECT_PICTURE(font, target_slot, number)
 
-        {
-            uint8_t *alloc = (uint8_t *)(uintptr_t)*(uint32_t *)(mf + 0x50);
-            uint32_t avt = *(uint32_t *)alloc;
-            uint32_t afn = *(uint32_t *)((uint8_t *)(uintptr_t)avt);
-            CALL_THIS(afn, alloc, s54);
+        /* the pile carries its own NumberFont */
+        self->number_digits = PICTURE_OF(font, number);
+        int32_t columns = FIELD(int32_t, FIELD(uint32_t, font, 8), 4);
+        self->number_width = columns;
+        if (columns == 0) {
+            columns = 10;
         }
+        self->number_width = columns;
 
-        uint32_t ix = *s54;
-        {
-            uint32_t mvt = *(uint32_t *)mf;
-            CALL_THIS(*(uint32_t *)((uint8_t *)(uintptr_t)mvt + 8), mf, ix, 0xffffffffu);
-            uint32_t arr = *(uint32_t *)(mf + 0x28);
-            *(uint32_t *)((uint8_t *)(uintptr_t)arr + ix * 4u) = 0;
-        }
-
-        uint32_t tbl = *(uint32_t *)(mf + 0x60);
-        uint32_t obj = *(uint32_t *)((uint8_t *)(uintptr_t)tbl + ix * 8u + 4u);
-        *(uint32_t *)(self + 0xb0) = obj;
-
-        uint32_t p8 = *(uint32_t *)(mf + 8);
-        int32_t val = *(int32_t *)((uint8_t *)(uintptr_t)p8 + 4);
-        *(int32_t *)(self + 0xb4) = val;
-        if (val == 0) {
-            val = 10;
-        }
-        *(int32_t *)(self + 0xb4) = val;
-
-        int32_t initialY = (int32_t)*s24;
-        int32_t yarg = height + initialY;
-        int32_t width_half = width / 2;
-        int32_t xarg = width_half + (int32_t)*s20 + 7;
-
-        CALL(NumberFont_Draw, self + 0xac, argp, xarg, yarg, *s10, 0, 7);
+        int32_t y = card_height + (int32_t)*pile_y;
+        int32_t x = card_width / 2 + (int32_t)*pile_x + 7;
+        CALL(NumberFont_Draw, &self->number_vtbl, target, x, y, *number_slot, 0, 7);
     }
 }

@@ -16,25 +16,28 @@ GAME_FN(0x4597d0, THISCALL, void, TextLayout_Destruct, (TextLayout *layout)) {
     layout->object.vtbl = ADDR(TextObjectRef_Vtable);
     CALL(SharedRef_Release, &layout->object);
     layout->object.vtbl = ADDR(BaseRef_Vtable);
+
     CALL(String_Tidy, &FIELD(String, layout, 0x364), 1);
 
-    CALL(Mem_Free, FIELD(uint32_t, layout, 0x358));
-    FIELD(uint32_t, layout, 0x358) = 0;
-    FIELD(uint32_t, layout, 0x35c) = 0;
-    FIELD(uint32_t, layout, 0x360) = 0;
+    Vector *extra = &FIELD(Vector, layout, 0x354);
+    CALL(Mem_Free, extra->first);
+    extra->first = NULL;
+    extra->last = NULL;
+    extra->end = NULL;
 
-    CALL(Mem_Free, FIELD(uint32_t, layout, 0x200));
-    FIELD(uint32_t, layout, 0x200) = 0;
-    FIELD(uint32_t, layout, 0x204) = 0;
-    FIELD(uint32_t, layout, 0x208) = 0;
+    CALL(Mem_Free, layout->unknown_1fc.first);
+    layout->unknown_1fc.first = NULL;
+    layout->unknown_1fc.last = NULL;
+    layout->unknown_1fc.end = NULL;
 
     CALL(Array_DestructEach, layout->unknown_fc, 0x10, 0x10, AT_Vector_Free);
 
-    CALL_THIS(AT_Vector_FreeOwnedRange, &layout->words, layout->words.first, layout->words.last);
-    CALL(Mem_Free, layout->words.first);
-    layout->words.first = NULL;
-    layout->words.last = NULL;
-    layout->words.end = NULL;
+    Vector *words = &layout->words;
+    CALL_THIS(AT_Vector_FreeOwnedRange, words, words->first, words->last);
+    CALL(Mem_Free, words->first);
+    words->first = NULL;
+    words->last = NULL;
+    words->end = NULL;
 
     CALL(TextStyle_Destroy, &layout->current);
     CALL(TextStyle_Destroy, &layout->start);

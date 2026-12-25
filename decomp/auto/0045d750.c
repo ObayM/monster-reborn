@@ -1,216 +1,248 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
-typedef uint32_t U45d750;
-#define NIL45d750 (GAME_VAR(U45d750, ADDR(ObjectSet_Nil)))
+/* A tree node is five words: left child, parent, right child, one not used here, color (1 black, 0 red).
+ * The set's second word is the header node: its parent is the root, its left and right the two ends. */
+#define NODE(n) ((uint32_t *)(n))
+#define LEFT(n) (NODE(n)[0])
+#define PARENT(n) (NODE(n)[1])
+#define RIGHT(n) (NODE(n)[2])
+#define COLOR(n) (NODE(n)[4])
+#define HEAD(set) ((set)[1])
+#define NIL (GAME_VAR(uint32_t, ADDR(ObjectSet_Nil)))
 
-static void rotL_45d750(U45d750 *self, U45d750 *x) {
-    U45d750 slot;
-    U45d750 *y;
-    CALL(CritSec_Enter, &slot);
-    y = (U45d750 *)x[2];
-    x[2] = y[0];
-    if (y[0] != NIL45d750) ((U45d750 *)y[0])[1] = (U45d750)x;
-    y[1] = x[1];
-    U45d750 *head = (U45d750 *)self[1];   /* read after the stores above */
-    if (x == (U45d750 *)head[1]) {
-        head[1] = (U45d750)y;
-    } else {
-        U45d750 *p = (U45d750 *)x[1];
-        if (x == (U45d750 *)p[0]) p[0] = (U45d750)y;
-        else p[2] = (U45d750)y;
+/* lifts x's right child into x's place */
+static void RotateLeft(uint32_t *set, uint32_t *x)
+{
+    uint32_t lock;
+    CALL(CritSec_Enter, &lock);
+    uint32_t *y = NODE(RIGHT(x));
+    RIGHT(x) = LEFT(y);
+    if (LEFT(y) != NIL) {
+        PARENT(LEFT(y)) = (uint32_t)x;
     }
-    y[0] = (U45d750)x;
-    x[1] = (U45d750)y;
+    PARENT(y) = PARENT(x);
+
+    uint32_t *head = NODE(HEAD(set));
+    if ((uint32_t)x == PARENT(head)) {
+        PARENT(head) = (uint32_t)y;
+    } else {
+        uint32_t *parent = NODE(PARENT(x));
+        if ((uint32_t)x == LEFT(parent)) {
+            LEFT(parent) = (uint32_t)y;
+        } else {
+            RIGHT(parent) = (uint32_t)y;
+        }
+    }
+    LEFT(y) = (uint32_t)x;
+    PARENT(x) = (uint32_t)y;
     CALL(CritSec_Leave);
 }
 
-static void rotR_45d750(U45d750 *self, U45d750 *x) {
-    U45d750 slot;
-    U45d750 *y;
-    CALL(CritSec_Enter, &slot);
-    y = (U45d750 *)x[0];
-    x[0] = y[2];
-    if (y[2] != NIL45d750) ((U45d750 *)y[2])[1] = (U45d750)x;
-    y[1] = x[1];
-    U45d750 *head = (U45d750 *)self[1];   /* read after the stores above */
-    if (x == (U45d750 *)head[1]) {
-        head[1] = (U45d750)y;
-    } else {
-        U45d750 *p = (U45d750 *)x[1];
-        if (x == (U45d750 *)p[2]) p[2] = (U45d750)y;
-        else p[0] = (U45d750)y;
+/* lifts x's left child into x's place */
+static void RotateRight(uint32_t *set, uint32_t *x)
+{
+    uint32_t lock;
+    CALL(CritSec_Enter, &lock);
+    uint32_t *y = NODE(LEFT(x));
+    LEFT(x) = RIGHT(y);
+    if (RIGHT(y) != NIL) {
+        PARENT(RIGHT(y)) = (uint32_t)x;
     }
-    y[2] = (U45d750)x;
-    x[1] = (U45d750)y;
+    PARENT(y) = PARENT(x);
+
+    uint32_t *head = NODE(HEAD(set));
+    if ((uint32_t)x == PARENT(head)) {
+        PARENT(head) = (uint32_t)y;
+    } else {
+        uint32_t *parent = NODE(PARENT(x));
+        if ((uint32_t)x == RIGHT(parent)) {
+            RIGHT(parent) = (uint32_t)y;
+        } else {
+            LEFT(parent) = (uint32_t)y;
+        }
+    }
+    RIGHT(y) = (uint32_t)x;
+    PARENT(x) = (uint32_t)y;
     CALL(CritSec_Leave);
 }
 
-/* red-black tree (std::map/set) erase of one node; writes the iterator to *ret and returns ret */
-GAME_FN(0x45d750, THISCALL, U45d750 *, ObjectSet_EraseNode, (U45d750 *self, U45d750 *ret, U45d750 *it)) {
-    U45d750 lockOuter, lockA;
-    U45d750 *node, *x, *esi, *local1c, *head;
+/* std::set erase of one node: writes the iterator to the next one into result and returns result */
+GAME_FN(0x45d750, THISCALL, uint32_t *, ObjectSet_EraseNode, (uint32_t *self, uint32_t *result, uint32_t *it))
+{
+    uint32_t outer_lock, inner_lock;
+    uint32_t *x, *y;
 
-    node = it;
+    uint32_t *node = it;
     CALL(ObjectSet_NextNode, &it);
-    local1c = node;
-    CALL(CritSec_Enter, &lockOuter);
-    x = (U45d750 *)node[0];
-    if (x == (U45d750 *)NIL45d750) {
-        x = (U45d750 *)node[2];
-        goto A;
+    uint32_t *gone = node;
+    CALL(CritSec_Enter, &outer_lock);
+
+    x = NODE(LEFT(node));
+    if (x == NODE(NIL)) {
+        x = NODE(RIGHT(node));
+        goto splice;
     }
-    esi = (U45d750 *)node[2];
-    if (esi == (U45d750 *)NIL45d750) goto A;
-    CALL(CritSec_Enter, &lockA);
-    {
-        U45d750 e = esi[0];
-        if (e != NIL45d750) {
-            do {
-                esi = (U45d750 *)e;
-                e = esi[0];
-            } while (e != NIL45d750);
-        }
+    y = NODE(RIGHT(node));
+    if (y == NODE(NIL)) {
+        goto splice;
+    }
+
+    /* two children: the lowest node of the right side takes node's place */
+    CALL(CritSec_Enter, &inner_lock);
+    uint32_t next = LEFT(y);
+    if (next != NIL) {
+        do {
+            y = NODE(next);
+            next = LEFT(y);
+        } while (next != NIL);
     }
     CALL(CritSec_Leave);
-    x = (U45d750 *)esi[2];
-    local1c = esi;
-    if (esi == node) goto A;
-    ((U45d750 *)node[0])[1] = (U45d750)esi;
-    esi[0] = node[0];
-    if (esi == (U45d750 *)node[2]) {
-        x[1] = (U45d750)esi;
+    x = NODE(RIGHT(y));
+    gone = y;
+    if (y == node) {
+        goto splice;
+    }
+    PARENT(LEFT(node)) = (uint32_t)y;
+    LEFT(y) = LEFT(node);
+    if (y == NODE(RIGHT(node))) {
+        PARENT(x) = (uint32_t)y;
     } else {
-        x[1] = esi[1];
-        ((U45d750 *)esi[1])[0] = (U45d750)x;
-        esi[2] = node[2];
-        ((U45d750 *)node[2])[1] = (U45d750)esi;
+        PARENT(x) = PARENT(y);
+        LEFT(PARENT(y)) = (uint32_t)x;
+        RIGHT(y) = RIGHT(node);
+        PARENT(RIGHT(node)) = (uint32_t)y;
     }
-    head = (U45d750 *)self[1];
-    if (head[1] == (U45d750)node) {
-        head[1] = (U45d750)esi;
+    uint32_t *head = NODE(HEAD(self));
+    if (PARENT(head) == (uint32_t)node) {
+        PARENT(head) = (uint32_t)y;
     } else {
-        U45d750 *p = (U45d750 *)node[1];
-        if (p[0] == (U45d750)node) p[0] = (U45d750)esi;
-        else p[2] = (U45d750)esi;
-    }
-    local1c = node;
-    esi[1] = node[1];
-    {
-        U45d750 c = node[4];
-        U45d750 d = esi[4];
-        esi[4] = c;
-        node[4] = d;
-    }
-    goto C;
-
-A:
-    x[1] = local1c[1];
-    head = (U45d750 *)self[1];
-    if (head[1] == (U45d750)node) {
-        head[1] = (U45d750)x;
-    } else {
-        U45d750 *p = (U45d750 *)node[1];
-        if (p[0] == (U45d750)node) p[0] = (U45d750)x;
-        else p[2] = (U45d750)x;
-    }
-    head = (U45d750 *)self[1];
-    if (head[0] == (U45d750)node) {
-        if (node[2] == NIL45d750) {
-            head[0] = node[1];
+        uint32_t *parent = NODE(PARENT(node));
+        if (LEFT(parent) == (uint32_t)node) {
+            LEFT(parent) = (uint32_t)y;
         } else {
-            U45d750 e;
-            esi = x;
-            CALL(CritSec_Enter, &lockA);
-            e = x[0];
-            if (e != NIL45d750) {
-                do {
-                    esi = (U45d750 *)e;
-                    e = esi[0];
-                } while (e != NIL45d750);
-            }
-            CALL(CritSec_Leave);
-            ((U45d750 *)self[1])[0] = (U45d750)esi;
+            RIGHT(parent) = (uint32_t)y;
         }
     }
-    head = (U45d750 *)self[1];
-    if (head[2] == (U45d750)node) {
-        if (node[0] == NIL45d750) {
-            head[2] = node[1];
+    gone = node;
+    PARENT(y) = PARENT(node);
+    uint32_t color = COLOR(node);
+    uint32_t other = COLOR(y);
+    COLOR(y) = color;
+    COLOR(node) = other;
+    goto rebalance;
+
+splice:
+    /* x takes node's place */
+    PARENT(x) = PARENT(gone);
+    head = NODE(HEAD(self));
+    if (PARENT(head) == (uint32_t)node) {
+        PARENT(head) = (uint32_t)x;
+    } else {
+        uint32_t *parent = NODE(PARENT(node));
+        if (LEFT(parent) == (uint32_t)node) {
+            LEFT(parent) = (uint32_t)x;
         } else {
-            U45d750 e;
-            esi = x;
-            CALL(CritSec_Enter, &lockA);
-            e = x[2];
-            if (e != NIL45d750) {
+            RIGHT(parent) = (uint32_t)x;
+        }
+    }
+    head = NODE(HEAD(self));
+    if (LEFT(head) == (uint32_t)node) {
+        if (RIGHT(node) == NIL) {
+            LEFT(head) = PARENT(node);
+        } else {
+            y = x;
+            CALL(CritSec_Enter, &inner_lock);
+            uint32_t next = LEFT(y);
+            if (next != NIL) {
                 do {
-                    esi = (U45d750 *)e;
-                    e = esi[2];
-                } while (e != NIL45d750);
+                    y = NODE(next);
+                    next = LEFT(y);
+                } while (next != NIL);
             }
             CALL(CritSec_Leave);
-            ((U45d750 *)self[1])[2] = (U45d750)esi;
+            LEFT(HEAD(self)) = (uint32_t)y;
+        }
+    }
+    head = NODE(HEAD(self));
+    if (RIGHT(head) == (uint32_t)node) {
+        if (LEFT(node) == NIL) {
+            RIGHT(head) = PARENT(node);
+        } else {
+            y = x;
+            CALL(CritSec_Enter, &inner_lock);
+            uint32_t next = RIGHT(y);
+            if (next != NIL) {
+                do {
+                    y = NODE(next);
+                    next = RIGHT(y);
+                } while (next != NIL);
+            }
+            CALL(CritSec_Leave);
+            RIGHT(HEAD(self)) = (uint32_t)y;
         }
     }
 
-C:
-    if (local1c[4] == 1) {
-        head = (U45d750 *)self[1];
-        if (x != (U45d750 *)head[1]) {
-            while (x[4] == 1) {
-                U45d750 *par = (U45d750 *)x[1];
-                if (x == (U45d750 *)par[0]) {
-                    esi = (U45d750 *)par[2];
-                    if (esi[4] == 0) {
-                        esi[4] = 1;
-                        ((U45d750 *)x[1])[4] = 0;
-                        rotL_45d750(self, (U45d750 *)x[1]);
-                        esi = (U45d750 *)((U45d750 *)x[1])[2];
+rebalance:
+    if (COLOR(gone) == 1) {
+        head = NODE(HEAD(self));
+        if (x != NODE(PARENT(head))) {
+            while (COLOR(x) == 1) {
+                uint32_t *parent = NODE(PARENT(x));
+                if (x == NODE(LEFT(parent))) {
+                    y = NODE(RIGHT(parent));
+                    if (COLOR(y) == 0) {
+                        COLOR(y) = 1;
+                        COLOR(PARENT(x)) = 0;
+                        RotateLeft(self, NODE(PARENT(x)));
+                        y = NODE(RIGHT(PARENT(x)));
                     }
-                    if (!(((U45d750 *)esi[0])[4] == 1 && ((U45d750 *)esi[2])[4] == 1)) {
-                        if (((U45d750 *)esi[2])[4] == 1) {
-                            ((U45d750 *)esi[0])[4] = 1;
-                            esi[4] = 0;
-                            rotR_45d750(self, esi);
-                            esi = (U45d750 *)((U45d750 *)x[1])[2];
+                    if (COLOR(LEFT(y)) != 1 || COLOR(RIGHT(y)) != 1) {
+                        if (COLOR(RIGHT(y)) == 1) {
+                            COLOR(LEFT(y)) = 1;
+                            COLOR(y) = 0;
+                            RotateRight(self, y);
+                            y = NODE(RIGHT(PARENT(x)));
                         }
-                        esi[4] = ((U45d750 *)x[1])[4];
-                        ((U45d750 *)x[1])[4] = 1;
-                        ((U45d750 *)esi[2])[4] = 1;
-                        rotL_45d750(self, (U45d750 *)x[1]);
+                        COLOR(y) = COLOR(PARENT(x));
+                        COLOR(PARENT(x)) = 1;
+                        COLOR(RIGHT(y)) = 1;
+                        RotateLeft(self, NODE(PARENT(x)));
                         break;
                     }
                 } else {
-                    esi = (U45d750 *)par[0];
-                    if (esi[4] == 0) {
-                        esi[4] = 1;
-                        ((U45d750 *)x[1])[4] = 0;
-                        rotR_45d750(self, (U45d750 *)x[1]);
-                        esi = (U45d750 *)((U45d750 *)x[1])[0];
+                    y = NODE(LEFT(parent));
+                    if (COLOR(y) == 0) {
+                        COLOR(y) = 1;
+                        COLOR(PARENT(x)) = 0;
+                        RotateRight(self, NODE(PARENT(x)));
+                        y = NODE(LEFT(PARENT(x)));
                     }
-                    if (!(((U45d750 *)esi[2])[4] == 1 && ((U45d750 *)esi[0])[4] == 1)) {
-                        if (((U45d750 *)esi[0])[4] == 1) {
-                            ((U45d750 *)esi[2])[4] = 1;
-                            esi[4] = 0;
-                            rotL_45d750(self, esi);
-                            esi = (U45d750 *)((U45d750 *)x[1])[0];
+                    if (COLOR(RIGHT(y)) != 1 || COLOR(LEFT(y)) != 1) {
+                        if (COLOR(LEFT(y)) == 1) {
+                            COLOR(RIGHT(y)) = 1;
+                            COLOR(y) = 0;
+                            RotateLeft(self, y);
+                            y = NODE(LEFT(PARENT(x)));
                         }
-                        esi[4] = ((U45d750 *)x[1])[4];
-                        ((U45d750 *)x[1])[4] = 1;
-                        ((U45d750 *)esi[0])[4] = 1;
-                        rotR_45d750(self, (U45d750 *)x[1]);
+                        COLOR(y) = COLOR(PARENT(x));
+                        COLOR(PARENT(x)) = 1;
+                        COLOR(LEFT(y)) = 1;
+                        RotateRight(self, NODE(PARENT(x)));
                         break;
                     }
                 }
-                esi[4] = 0;
-                x = (U45d750 *)x[1];
-                if (x == (U45d750 *)((U45d750 *)self[1])[1]) break;
+                COLOR(y) = 0;
+                x = NODE(PARENT(x));
+                if (x == NODE(PARENT(HEAD(self)))) {
+                    break;
+                }
             }
         }
-        x[4] = 1;
+        COLOR(x) = 1;
     }
-    CALL(Mem_Free, local1c);
-    self[3] = self[3] - 1;
-    *ret = (U45d750)it;
+    CALL(Mem_Free, gone);
+    self[3] -= 1;
+    *result = (uint32_t)it;
     CALL(CritSec_Leave);
-    return ret;
+    return result;
 }

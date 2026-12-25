@@ -1,54 +1,57 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x58f1a0, CDECLCALL, uint16_t, Run_InsectImitation, (uint32_t param))
+/* Runs one ask step of Insect Imitation: pick a monster from the deck and special summon it. */
+GAME_FN(0x58f1a0, CDECLCALL, uint16_t, Run_InsectImitation, (Effect *effect))
 {
-    uint32_t eax;
-    uint16_t h;
-    uint32_t v;
-    eax = CALL(Table_GetEntry);
-    h = *(uint16_t *)(param + 4);
-    eax = (eax & 0xffff0000u) | (uint32_t)h;
-    if (eax & 4u)
-        return eax & 0xffff0000u;
-    v = (uint32_t)Ask_RunStep - 0x7cu;
-    if (v > 4u)
-        return eax & 0xffff0000u;
-    switch (v) {
+    uint32_t entry;
+    uint16_t flags;
+    uint32_t step;
+
+    entry = CALL(Table_GetEntry);
+    flags = effect->flags;
+    entry = (entry & 0xffff0000u) | flags;
+    if (entry & 4u)
+        return entry & 0xffff0000u;
+
+    step = (uint32_t)Ask_RunStep - 0x7cu;
+    if (step > 4u)
+        return entry & 0xffff0000u;
+
+    switch (step) {
     case 0: {
-        uint32_t w = (uint32_t)*(uint16_t *)(param + 2);
-        uint32_t arg = (((w << 15) & 0xffffu) | 0x60u);
-        CALL(Event_Post, arg, 0, 0, 0);
+        uint32_t from = effect->from;
+        uint32_t number = ((from << 15) & 0xffffu) | EVENT_SHUFFLE_DECK;
+        CALL(Event_Post, number, 0, 0, 0);
         return 100;
     }
     case 1:
     case 2: {
-        uint32_t bit = (uint32_t)*(uint8_t *)(param + 2) & 1u;
-        uint32_t u = CALL(Table_GetEntry);
-        CALL(Summon_SpecialAsk, bit, u, 1, 0, 0xd, bit);
+        uint32_t player = FIELD(uint8_t, effect, 2) & 1u;
+        uint32_t card = CALL(Table_GetEntry);
+        CALL(Summon_SpecialAsk, player, card, 1, 0, PLACE_DECK, player);
         return 0x7c;
     }
     case 3: {
-        uint32_t bit = (uint32_t)*(uint8_t *)(param + 2) & 1u;
-        CALL(Selection_Open, bit, 6, 0x526, (uint32_t)*(uint16_t *)(param + 6));
+        uint32_t player = FIELD(uint8_t, effect, 2) & 1u;
+        CALL(Selection_Open, player, 6, KIND_INSECT_IMITATION, effect->targets[0]);
         return 0x7e;
     }
-    case 4: {
-        uint32_t bit;
-        if (((uint32_t)h & 0xe000u) != 0x2000u)
-            return eax & 0xffff0000u;
-        bit = (uint32_t)*(uint8_t *)(param + 2) & 1u;
-        eax = CALL(Player_CanSpecialSummon, bit);
-        if (eax == 0)
+    case 4:
+        if ((flags & 0xe000u) != 0x2000u)
+            return entry & 0xffff0000u;
+        uint32_t player = FIELD(uint8_t, effect, 2) & 1u;
+        entry = CALL(Player_CanSpecialSummon, player);
+        if (entry == 0)
             return 0;
-        eax = CALL(Field_CountFreeZones, bit);
-        if (eax == 0)
+        entry = CALL(Field_CountFreeZones, player);
+        if (entry == 0)
             return 0;
-        eax = CALL(Selection_Build, bit, 0x526, (uint32_t)*(uint16_t *)(param + 6));
-        if (eax == 0)
+        entry = CALL(Selection_Build, player, KIND_INSECT_IMITATION, effect->targets[0]);
+        if (entry == 0)
             return 0;
+        /* "Please select a monster from the list that you wish to Special-Summon from your deck" */
         CALL(Dialog_SetText, 0x30);
         return 0x7f;
     }
-    }
-    return eax & 0xffff0000u;
+    return entry & 0xffff0000u;
 }

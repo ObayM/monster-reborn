@@ -7,11 +7,11 @@ GAME_FN(0x564af0, THISCALL, uint32_t, TextSprite_Draw2x, (uint8_t *self)) {
     uint32_t width = ORIG_STACK(uint32_t, 0x04);
     uint32_t height = ORIG_STACK(uint32_t, 0x08);
     uint32_t vertical = ORIG_STACK(uint32_t, 0x0c);
+
     /* a TextImage built on the stack for this one draw: a CanvasRef head, then the Font at 0x0c */
     uint32_t obj[25];
-    uint8_t *ob = (uint8_t *)obj;
-    CanvasRef *image = (CanvasRef *)ob;
-    Font *image_font = (Font *)(ob + 0x0c);
+    CanvasRef *image = (CanvasRef *)obj;
+    Font *image_font = (Font *)(obj + 3);
 
     obj[0]  = ORIG_STACK(uint32_t, 0x10);
     obj[1]  = ORIG_STACK(uint32_t, 0x14);
@@ -38,7 +38,7 @@ GAME_FN(0x564af0, THISCALL, uint32_t, TextSprite_Draw2x, (uint8_t *self)) {
     obj[22] = ORIG_STACK(uint32_t, 0x68);
     obj[23] = ORIG_STACK(uint32_t, 0x6c);
 
-    if ((uint8_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0x3c), self) == 0) {
+    if ((uint8_t)VCALL(self, 0x3c) == 0) {
         CALL(Font_Measure, font, &width, &height);
 
         if (width == 0 || height == 0) {
@@ -52,31 +52,28 @@ GAME_FN(0x564af0, THISCALL, uint32_t, TextSprite_Draw2x, (uint8_t *self)) {
             height = swapped;
         }
 
-        if (CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0x68), self, width, height, 1) != 0)
+        if (VCALL(self, 0x68, width, height, 1) != 0)
             return 1;
     }
 
     CALL(TextImage_Init, image);
-
     CALL(String_AssignSub, &image_font->text, &font->text, 0, String_NoPosition);
     image_font->quality = font->quality;
     image_font->color1 = font->color1;
     image_font->back_color = font->back_color;
     image_font->color2 = font->color2;
     image_font->height = font->height;
-
     CALL(String_AssignSub, &image_font->face, &font->face, 0, String_NoPosition);
-
     image_font->weight = font->weight;
     image_font->line_height = font->line_height;
     image_font->strikeout = font->strikeout;
     image_font->italic = font->italic;
-    FIELD(uint32_t, ob, 0x58) = FIELD(uint32_t, self, 0xcc);
+    FIELD(uint32_t, image, 0x58) = FIELD(uint32_t, self, 0xcc);
     image_font->underline = font->underline;
     vertical = (vertical & 0xffffff00) | FIELD(uint8_t, self, 0xd4);
     image_font->offset_x = font->offset_x;
     image_font->offset_y = font->offset_y;
-    FIELD(uint32_t, ob, 0x5c) = FIELD(uint32_t, self, 0xd0);
+    FIELD(uint32_t, image, 0x5c) = FIELD(uint32_t, self, 0xd0);
 
     CALL(TextImage_SetVertical, image, vertical);
     CALL(TextImage_Draw2x, image);

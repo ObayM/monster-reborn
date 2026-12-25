@@ -1,9 +1,10 @@
 #include "../cards.h"
 
-/* card 0x1da's kind of effect: both players draw a card, see it, and may use it at once */
 #define SIDE_BIT(side) ((side) ? 0x8000 : 0)
 #define WAIT Ask_CostStep
 #define ASKING GAME_VAR(uint16_t, ADDR(Ask_RunStep))    /* the step, and the player in the upper half */
+
+/* Cyber Jar: destroy all monsters, then each player draws five cards and may summon them. */
 GAME_FN(0x58a880, CDECLCALL, uint16_t, Run_CyberJar, (uint8_t *effect))
 {
     if (effect[4] & 4) return 0;
@@ -38,7 +39,9 @@ GAME_FN(0x58a880, CDECLCALL, uint16_t, Run_CyberJar, (uint8_t *effect))
             CALL(Event_Post, SIDE_BIT(side) | 0x20, kind, 0xd, 0);
         }
         CALL(Event_Post, SIDE_BIT(side) | 0xf1, 0x1e, 0, 0);
-        if (!CALL(Card_IsMonster, id, SIDE_BIT(side) | 0xf1, 0x1e, 0, 0) || (uint16_t)CALL(Card_Level, id) >= 5 || CALL(Card_IsSpecialSummonOnly, id)) return 0x7c;
+        if (!CALL(Card_IsMonster, id, SIDE_BIT(side) | 0xf1, 0x1e, 0, 0) || (uint16_t)CALL(Card_Level, id) >= 5
+            || CALL(Card_IsSpecialSummonOnly, id))
+            return 0x7c;
         if ((int)CALL(Field_CountFreeZones, owner) > 0 && FIELD(uint16_t, effect, 10 + owner * 2)) {
             CALL(Card_Copy, ADDR(Run_Card), card);
             return 0x7d;
@@ -49,7 +52,8 @@ GAME_FN(0x58a880, CDECLCALL, uint16_t, Run_CyberJar, (uint8_t *effect))
     case 0x7d:
         owner = GAME_VAR(uint32_t, ADDR(Run_Card)) >> 12 & 1;
         CALL(Summon_SpecialAsk, owner, ADDR(Run_Card), 0, 0, 0xd, side);
-        FIELD(uint16_t, effect, 6 + owner * 2) |= 1 << (CALL(Field_FindFreeZone, owner, owner, ADDR(Run_Card), 0, 0, 0xd, side) & 31);
+        FIELD(uint16_t, effect, 6 + owner * 2) |=
+            1 << (CALL(Field_FindFreeZone, owner, owner, ADDR(Run_Card), 0, 0, 0xd, side) & 31);
         return 0x7a;
     case 0x7c:
         CALL(Event_Post, SIDE_BIT(side) | 0x61, 1, 1, 0);
@@ -61,8 +65,12 @@ GAME_FN(0x58a880, CDECLCALL, uint16_t, Run_CyberJar, (uint8_t *effect))
         ASKING = ((1 - side) & 0xff) << 8 | (ASKING & 0xff);
         return (uint8_t)(ASKING >> 8) != TURN_OF ? 0x7e : 0x78;
     case 0x78:
-        for (int i = 0; i < 2; i++) { side = TURN_OF ^ i; CALL(Field_ShuffleSetMonsters, side, FIELD(uint16_t, effect, 6 + side * 2)); }
-        for (int i = 0; i < 2; i++) CALL(Hand_PostShuffle, TURN_OF ^ i);
+        for (int i = 0; i < 2; i++) {
+            side = TURN_OF ^ i;
+            CALL(Field_ShuffleSetMonsters, side, FIELD(uint16_t, effect, 6 + side * 2));
+        }
+        for (int i = 0; i < 2; i++)
+            CALL(Hand_PostShuffle, TURN_OF ^ i);
         CALL(Trigger_Release);
     }
     return 0;

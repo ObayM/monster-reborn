@@ -1,10 +1,10 @@
+#include "../types/card_view.h"
 #include "../types/help_tip.h"
 #include "../pictures.h"
-#include "../types/surface.h"
 
 /* Exact arithmetic shift right by n bits. */
 static int32_t sar_32_exact(int32_t v, uint32_t n) {
-    uint32_t sh = n & 31u;
+    uint32_t sh = n & 31;
     uint32_t u = (uint32_t)v;
     if (v < 0) {
         return (int32_t)~((~u) >> sh);
@@ -12,104 +12,80 @@ static int32_t sar_32_exact(int32_t v, uint32_t n) {
     return (int32_t)(u >> sh);
 }
 
+/* Division by 2 rounding towards zero, the way the compiler writes it. */
 static int32_t div2_trunc(int32_t v) {
     uint32_t u = (uint32_t)v;
     uint32_t adjusted = u + (u >> 31);
     return sar_32_exact((int32_t)adjusted, 1);
 }
 
+/* The picture of an image list's OwnedPtr slot, read straight out of the vector. */
+static Surface *list_picture(ImageList *list, int32_t index) {
+    return (Surface *)((uint32_t *)list->images.first)[index * 2 + 1];
+}
+
+/* The stack slots this function shares with the calls it hands pointers to. */
+struct DrawSlots {
+    uint32_t unused_00;     /* 0x00 */
+    uint32_t index;         /* 0x04  which picture the card art picked */
+    int32_t height;         /* 0x08 */
+    int32_t width;          /* 0x0c */
+    uint32_t unused_10;     /* 0x10 */
+    int32_t top;            /* 0x14 */
+    int32_t draw_width;     /* 0x18 */
+    int32_t draw_height;    /* 0x1c */
+};
+
 /* Draws the picture for the shown help text over the duel, sliding in from the left while fading. */
 GAME_FN(0x45e4a0, THISCALL, uint32_t, HelpTip_Draw, (HelpTip *self, Surface *target)) {
-    uint8_t *frame = (uint8_t *)guest_frame();
-    int32_t shown = self->shown;
-    if (shown < 0)
-        return (uint32_t)shown;
+    struct DrawSlots *slot = (struct DrawSlots *)guest_frame();
+    if (self->shown < 0)
+        return self->shown;
 
-    uint16_t spot = self->spot;
-    uint64_t pos = CALL64(Place_GetScreenPos, (uint32_t)(spot & 1u),
-                          (uint32_t)((spot >> 1) & 0x1fu), (uint32_t)((spot >> 6) & 0xffu));
-    int32_t x = (int32_t)(uint32_t)pos;
-    int32_t y = (int32_t)(uint32_t)(pos >> 32);
+    CardSpot spot;
+    spot.word = self->spot;
+    uint64_t pos = CALL64(Place_GetScreenPos, spot.player, spot.place, spot.index);
+    int32_t x = (int32_t)pos;
+    int32_t y = (int32_t)(pos >> 32);
 
-    /* place 11 (bits 1 to 5 of the spot, read again after the call) uses the full-sized card */
-    int32_t card_height;
-    if ((*(uint8_t *)&self->spot & 0x3e) == 0x16) {
-        card_height = div2_trunc(CardArt_FullHeight);
-    } else {
-        card_height = CardArt_MiniHeight;
-    }
-    *(int32_t *)(frame + 0x14) = y;
-    card_height = div2_trunc(card_height);
-    *(int32_t *)(frame + 0x14) = (int32_t)((uint32_t)y - (uint32_t)card_height);
+    /* place 11 uses the full-sized card; the spot is read again after the call */
+    CardSpot placed;
+    placed.word = self->spot;
+    int32_t card_height = (placed.place == 11) ? div2_trunc(CardArt_FullHeight) : CardArt_MiniHeight;
+
+    slot->top = y - div2_trunc(card_height);
 
     int32_t fade = 0x100;
     if (self->time < 0x10) {
-        uint32_t angle = ((uint32_t)self->time * 8u - 0x80u) & 0x1ffu;
+        uint32_t angle = ((uint32_t)self->time * 8 - 0x80) & 0x1ff;
         fade = sar_32_exact(Math_Cosines[angle], 8);
     }
 
-    *(uint32_t *)(frame + 0x04) = (uint32_t)self->shown;
-    void *art = self->pictures.list.ref.obj;
-    uint32_t *art_vtbl = *(uint32_t **)art;
-    CALL_THIS(art_vtbl[0], art, frame + 0x04);
+    slot->index = self->shown;
+    Surface *measure_picture = (Surface *)picture(&self->pictures.list, (int *)&slot->index);
+    VCALL(measure_picture, SURFACE_GET_SIZE, &slot->width, &slot->height);
 
-    uint32_t index = *(uint32_t *)(frame + 0x04);
-    uint32_t *list_vtbl = (uint32_t *)self->pictures.list.vtbl;
-    CALL_THIS(list_vtbl[2], &self->pictures.list, index, 0xffffffffu);
-
-    uint32_t *list_flags = (uint32_t *)FIELD(uint32_t, &self->pictures.list, 0x28);
-    index = *(uint32_t *)(frame + 0x04);
-    list_flags[index] = 0;
-
-    uint8_t *images = self->pictures.list.images.first;
-    index = *(uint32_t *)(frame + 0x04);
-    Surface *picture = (Surface *)*(uint32_t *)(images + index * 8u + 4u);
-    VCALL(picture, SURFACE_GET_SIZE, frame + 0x0c, frame + 0x08);
-
-    int32_t limit = (int32_t)(800u - (uint32_t)div2_trunc(*(int32_t *)(frame + 0x0c)));
+    int32_t limit = 800 - div2_trunc(slot->width);
     if (x >= limit)
         x = limit;
 
-    int32_t height = *(int32_t *)(frame + 0x08);
-    int32_t top = *(int32_t *)(frame + 0x14);
-    if (top <= height) {
-        top = height;
-        *(int32_t *)(frame + 0x14) = top;
-    }
+    if (slot->top <= slot->height)
+        slot->top = slot->height;
 
-    uint32_t product = (uint32_t)height * (uint32_t)fade;
-    uint32_t rounding = (product >> 31) ? 0xffu : 0u;
-    *(int32_t *)(frame + 0x18) = *(int32_t *)(frame + 0x0c);
-    *(int32_t *)(frame + 0x1c) = sar_32_exact((int32_t)(product + rounding), 8);
+    uint32_t product = (uint32_t)slot->height * (uint32_t)fade;
+    uint32_t rounding = (product >> 31) ? 0xff : 0;
+    slot->draw_width = slot->width;
+    slot->draw_height = sar_32_exact(product + rounding, 8);
 
-    *(uint32_t *)(frame + 0x04) = (uint32_t)self->shown;
-    art = self->pictures.list.ref.obj;
-    art_vtbl = *(uint32_t **)art;
-    CALL_THIS(art_vtbl[0], art, frame + 0x04);
+    slot->index = self->shown;
+    Surface *draw_picture = (Surface *)picture(&self->pictures.list, (int *)&slot->index);
 
-    index = *(uint32_t *)(frame + 0x04);
-    list_vtbl = (uint32_t *)self->pictures.list.vtbl;
-    CALL_THIS(list_vtbl[2], &self->pictures.list, index, 0xffffffffu);
+    int32_t scaled_height = div2_trunc(slot->draw_height);
+    int32_t height_half = div2_trunc(slot->height);
+    int32_t draw_y = slot->top - height_half - scaled_height;
+    int32_t draw_x = x - div2_trunc(slot->draw_width);
 
-    list_flags = (uint32_t *)FIELD(uint32_t, &self->pictures.list, 0x28);
-    index = *(uint32_t *)(frame + 0x04);
-    list_flags[index] = 0;
+    draw_picture = list_picture(&self->pictures.list, slot->index);
 
-    images = self->pictures.list.images.first;
-    index = *(uint32_t *)(frame + 0x04);
-    picture = (Surface *)*(uint32_t *)(images + index * 8u + 4u);
-
-    int32_t scaled_height = div2_trunc(*(int32_t *)(frame + 0x1c));
-    int32_t height_half = div2_trunc(*(int32_t *)(frame + 0x08));
-    int32_t draw_y = (int32_t)((uint32_t)*(int32_t *)(frame + 0x14)
-                               - (uint32_t)height_half - (uint32_t)scaled_height);
-    int32_t width_half = div2_trunc(*(int32_t *)(frame + 0x18));
-    int32_t draw_x = (int32_t)((uint32_t)x - (uint32_t)width_half);
-
-    index = *(uint32_t *)(frame + 0x04);
-    images = self->pictures.list.images.first;
-    picture = (Surface *)*(uint32_t *)(images + index * 8u + 4u);
-
-    uint32_t *vtbl = (uint32_t *)target->vtbl;
-    return CALL_THIS(vtbl[19], target, picture, draw_x, draw_y, 0u, frame + 0x18, 0u);
+    return CALL_THIS(VIRTUAL(target, 0x4c), target, draw_picture, draw_x, draw_y, 0, &slot->draw_width, 0);
 }

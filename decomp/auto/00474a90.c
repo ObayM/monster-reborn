@@ -1,71 +1,63 @@
-#include "../decomp.h"
+#include "../types/deck_windows.h"
 
 /* Destructor: releases the text layout reference, the buttons, both picture sets and the control base */
-GAME_FN(0x474a90, THISCALL, uint32_t, WarningWindow_Destruct, (uint8_t *self)) {
-    CALL(Surface_Destruct, self + 0x2c8);
+GAME_FN(0x474a90, THISCALL, uint32_t, WarningWindow_Destruct, (WarningWindow *self)) {
+    CALL(Surface_Destruct, &self->text);
 
     /* the text layout reference: unlink it, or drop the object it still owns when it is empty */
-    FIELD(uint32_t, self, 0x2b8) = ADDR(SharedRef_TextLayoutVtable);
-    uint32_t next = FIELD(uint32_t, self, 0x2c0);
-    if (next != 0) {
-        if (next == (uint32_t)(self + 0x2b8)) {
-            uint32_t obj = FIELD(uint32_t, self, 0x2bc);
-            if (obj != 0) {
-                uint32_t vtable = FIELD(uint32_t, (void *)(uint32_t)obj, 0);
-                uint32_t dtor = FIELD(uint32_t, (void *)(uint32_t)vtable, 0);
-                CALL_THIS(dtor, (void *)(uint32_t)obj, 1);
+    TextLayoutRef *ref = &self->text_layout;
+    SharedRef *layout = &ref->layout;
+    layout->vtbl = ADDR(SharedRef_TextLayoutVtable);
+    if (layout->next != NULL) {
+        if (layout->next == layout) {
+            if (layout->obj != NULL) {
+                uint32_t vtable = *(uint32_t *)layout->obj;
+                CALL_THIS(*(uint32_t *)vtable, layout->obj, 1);
             }
         } else {
-            uint32_t prev = FIELD(uint32_t, self, 0x2c4);
-            FIELD(uint32_t, (void *)(uint32_t)next, 0xc) = prev;
-            prev = FIELD(uint32_t, self, 0x2c4);
-            next = FIELD(uint32_t, self, 0x2c0);
-            FIELD(uint32_t, (void *)(uint32_t)prev, 0x8) = next;
+            layout->next->prev = layout->prev;
+            layout->prev->next = layout->next;
         }
-        FIELD(uint32_t, self, 0x2c4) = 0;
-        FIELD(uint32_t, self, 0x2c0) = 0;
+        layout->prev = NULL;
+        layout->next = NULL;
     }
-    FIELD(uint32_t, self, 0x2bc) = 0;
-    FIELD(uint32_t, self, 0x2b8) = ADDR(BaseRef_Vtable);
-    FIELD(uint32_t, self, 0x2b4) = ADDR(TextLayoutRef_BaseVtable);
+    layout->obj = NULL;
+    layout->vtbl = ADDR(BaseRef_Vtable);
+    ref->vtbl = ADDR(TextLayoutRef_BaseVtable);
 
-    CALL(Array_DestructEach, (uint32_t)(self + 0x1e8), 0xc8, 1, AT_Button_Destruct);
+    CALL(Array_DestructEach, &self->ok, 0xc8, 1, AT_Button_Destruct);
 
-    CALL(String_Tidy, self + 0x1d0, 1);
-    FIELD(uint32_t, self, 0x154) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x154, 0x7fffffff);
+    CALL(String_Tidy, &self->scroll.pictures.name, 1);
+    self->scroll.pictures.list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(ImageList_Vtable[5], &self->scroll.pictures, 0x7fffffff);
+    CALL(OwnVec_DeleteAll, &self->scroll.pictures.list.images);
+    CALL(OwnVec_Clear, &self->scroll.pictures.list.images);
+    CALL(AssetList_Destruct, &self->scroll.pictures);
 
-    CALL(OwnVec_DeleteAll, self + 0x1b0);
-    CALL(OwnVec_Clear, self + 0x1b0);
-    CALL(AssetList_Destruct, self + 0x154);
+    self->scroll.control.vtbl = ADDR(Control_Vtable);
+    self->scroll.control.game.vtbl = ADDR(MouseRef_Vtable);
+    CALL(SharedRef_Unlink, &self->scroll.control.game);
+    self->scroll.control.game.vtbl = ADDR(BaseRef_Vtable);
 
-    FIELD(uint32_t, self, 0xf0) = ADDR(Control_Vtable);
-    FIELD(uint32_t, self, 0xf4) = ADDR(MouseRef_Vtable);
-    CALL(SharedRef_Unlink, self + 0xf4);
-    FIELD(uint32_t, self, 0xf4) = ADDR(BaseRef_Vtable);
-
-    uint32_t last = FIELD(uint32_t, self, 0xe4);
-    uint32_t entry = FIELD(uint32_t, self, 0xe0);
+    SharedRef *last = (SharedRef *)self->panel.buttons.last;
+    SharedRef *entry = (SharedRef *)self->panel.buttons.first;
     while (entry != last) {
-        uint32_t vtable = FIELD(uint32_t, (void *)(uint32_t)entry, 0);
-        uint32_t dtor = FIELD(uint32_t, (void *)(uint32_t)vtable, 0);
-        CALL_THIS(dtor, (void *)(uint32_t)entry, 0);
-        entry += 0x10;
+        uint32_t vtable = entry->vtbl;
+        CALL_THIS(*(uint32_t *)vtable, entry, 0);
+        entry++;
     }
 
-    uint32_t first = FIELD(uint32_t, self, 0xe0);
-    CALL(Mem_Free, first);
-    FIELD(uint32_t, self, 0xe0) = 0;
-    FIELD(uint32_t, self, 0xe4) = 0;
-    FIELD(uint32_t, self, 0xe8) = 0;
+    CALL(Mem_Free, self->panel.buttons.first);
+    self->panel.buttons.first = NULL;
+    self->panel.buttons.last = NULL;
+    self->panel.buttons.end = NULL;
 
-    CALL(String_Tidy, self + 0x8c, 1);
-    FIELD(uint32_t, self, 0x10) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x10, 0x7fffffff);
-
-    CALL(OwnVec_DeleteAll, self + 0x6c);
-    CALL(OwnVec_Clear, self + 0x6c);
-    CALL(AssetList_Destruct, self + 0x10);
+    CALL(String_Tidy, &self->panel.pictures.name, 1);
+    self->panel.pictures.list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(ImageList_Vtable[5], &self->panel.pictures, 0x7fffffff);
+    CALL(OwnVec_DeleteAll, &self->panel.pictures.list.images);
+    CALL(OwnVec_Clear, &self->panel.pictures.list.images);
+    CALL(AssetList_Destruct, &self->panel.pictures);
 
     return CALL(ScreenObject_Destruct, self);
 }

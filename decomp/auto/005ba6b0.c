@@ -1,65 +1,54 @@
 #include "../decomp.h"
 
+/* like Effect_QueueInResponse, but Chain_Add gets 1 and Effect_CanActivate its second argument from the caller */
 GAME_FN(0x5ba6b0, CDECLCALL, uint32_t, Chain_AddInResponse,
-        (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4))
-{
-    uint16_t buf[10]; /* 20-byte key block at stack offsets 0x10..0x23 */
-    uint32_t edx, eax;
-    uint32_t cfg;
-    int k;
+        (uint32_t desc, uint32_t serial, uint32_t can_arg, uint32_t can_data)) {
+    uint16_t effect[10];    /* an Effect */
+    for (int i = 0; i < 10; i++)
+        effect[i] = 0;
 
-    for (k = 0; k < 10; k++) buf[k] = 0;
+    uint32_t from = (desc >> 24) & 1;
+    from <<= 2;
+    from |= (desc >> 21) & 3;
+    from <<= 11;
+    from |= (desc >> 16) & 0x1f;
+    from <<= 1;
+    from |= (desc >> 31) & 1 & 0x8fc1;
 
-    edx = (param_1 >> 24) & 1;
-    edx <<= 2;
-    edx |= (param_1 >> 21) & 3;
-    edx <<= 11;
-    edx |= (param_1 >> 16) & 0x1f;
-    edx <<= 1;
-    eax = (param_1 >> 31) & 1;
-    eax &= 0x8fc1;
-    edx |= eax;
+    effect[0] = (uint16_t)desc;
+    effect[1] = (uint16_t)from;
+    effect[2] = (uint16_t)((serial & 0xff) << 5);
 
-    buf[0] = (uint16_t)param_1;
-    buf[1] = (uint16_t)edx;
-    buf[2] = (uint16_t)((param_2 & 0xff) << 5);
-
-    cfg = Trigger_State;
-    if ((cfg & 0x7f00) == 0) {
-        if (CALL(Effect_CanActivate, &buf[0], param_3, param_4) == 0)
+    if ((Trigger_State & 0x7f00) == 0) {
+        if (CALL(Effect_CanActivate, effect, can_arg, can_data) == 0)
             return 0;
-        {
-            uint32_t x = buf[1];
-            uint32_t c = (x & 0x3e) | (x << 16);
-            c = (c << 5) | (x & 0x4000);
-            c = (c << 1) | (x & 0x3000);
-            c = (c << 9) | (uint32_t)buf[0];
-            return CALL(Chain_Add, 1, c, param_2, 0);
+        from = effect[1];
+        uint32_t answer = (from & 0x3e) | (from << 16);
+        answer = (answer << 5) | (from & 0x4000);
+        answer = (answer << 1) | (from & 0x3000);
+        answer = (answer << 9) | effect[0];
+        return CALL(Chain_Add, 1, answer, serial, 0);
+    }
+
+    uint32_t i = 0;
+    for (;;) {
+        uint8_t kind = ((uint8_t *)&Trigger_Kinds)[i];
+        uint32_t place = ((uint32_t *)&Trigger_Places)[i];
+        effect[1] = (uint16_t)((effect[1] & 0xf03f) | ((kind & 0x3f) << 6));
+        effect[8] = (uint16_t)place;
+        effect[9] = (uint16_t)(place >> 16);
+        if (CALL(Effect_CanActivate, effect, can_arg, can_data) != 0) {
+            place = ((uint32_t *)&Trigger_Places)[i];
+            from = effect[1];
+            uint32_t answer = (from & 0xfc0) | (from << 12);
+            answer = (answer << 4) | (from & 0x3e);
+            answer = (answer << 5) | (from & 0x4000);
+            answer = (answer << 1) | (from & 0x3000);
+            answer = (answer << 9) | effect[0];
+            return CALL(Chain_Add, 1, answer, serial, place);
         }
-    } else {
-        uint32_t i = 0;
-        for (;;) {
-            uint8_t  b = ((uint8_t *)&Trigger_Kinds)[i];
-            uint32_t t = ((uint32_t *)&Trigger_Places)[i];
-            buf[1] = (uint16_t)((buf[1] & 0xf03f) | (((uint32_t)b & 0x3f) << 6));
-            buf[8] = (uint16_t)t;
-            buf[9] = (uint16_t)(t >> 16);
-            if (CALL(Effect_CanActivate, &buf[0], param_3, param_4) != 0) {
-                uint32_t found = ((uint32_t *)&Trigger_Places)[i];
-                uint32_t x = buf[1];
-                uint32_t c = (x & 0xfc0) | (x << 12);
-                c = (c << 4) | (x & 0x3e);
-                c = (c << 5) | (x & 0x4000);
-                c = (c << 1) | (x & 0x3000);
-                c = (c << 9) | (uint32_t)buf[0];
-                return CALL(Chain_Add, 1, c, param_2, found);
-            }
-            i++;
-            {
-                uint32_t lim = (Trigger_State >> 8) & 0x7f;
-                if ((int32_t)i >= (int32_t)lim)
-                    return 0;
-            }
-        }
+        i++;
+        if ((int32_t)i >= (int32_t)((Trigger_State >> 8) & 0x7f))
+            return 0;
     }
 }

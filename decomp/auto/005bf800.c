@@ -1,76 +1,73 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-GAME_FN(0x5bf800, CDECLCALL, void, Dialog_SetText, (uint32_t param_1)) {
-    uint32_t local[4];
-    uint32_t *r;
-    uint32_t esi, ebp;
-
+/* formats the text of the coming dialog and takes it over into the dialog's own string */
+GAME_FN(0x5bf800, CDECLCALL, void, Dialog_SetText, (uint32_t message)) {
+    String formatted;
     Dialog_Answer = 0;
     Dialog_Kind = 0;
-    r = (uint32_t *)CALL(Dialog_FormatText, (uint32_t)local, param_1);
-    esi = String_NoPosition;
-    ebp = r[2];
-    if (esi < ebp) ebp = esi;
+    String *source = (String *)CALL(Dialog_FormatText, (uint32_t)&formatted, message);
+    String *dialog = (String *)ADDR(Dialog_NextText);
+    uint32_t npos = String_NoPosition;
+    uint32_t count = source->length;
+    if (npos < count)
+        count = npos;
 
-    if ((uint32_t)r == ADDR(Dialog_NextText)) {
-        uint32_t eax, ecx;
-        if (Dialog_NextTextLength < ebp) {
+    if (source == dialog) {
+        /* assigned to itself: cut off what follows the first count characters */
+        if (Dialog_NextTextLength < count)
             CALL(String_ThrowOutOfRange);
+        CALL(Str_Unshare, dialog);
+        uint32_t length = Dialog_NextTextLength;
+        uint32_t tail = npos;
+        if (length - count < tail)
+            tail = length - count;
+        if (tail != 0) {
+            uint32_t end = Dialog_NextTextStart + count;
+            CALL(Mem_MoveBytes, end, end + tail, length - tail - count);
+            uint32_t new_length = Dialog_NextTextLength - tail;
+            if (CALL(String_Reserve, dialog, new_length, 0) & 0xff)
+                CALL(String_SetLength, dialog, new_length);
         }
-        CALL(Str_Unshare, ADDR(Dialog_NextText));
-        eax = Dialog_NextTextLength;
-        ecx = eax - ebp;
-        if (!(ecx >= esi)) esi = ecx;
-        if (esi != 0) {
-            uint32_t edx = Dialog_NextTextStart;
-            uint32_t p = edx + ebp;
-            uint32_t edi;
-            CALL(Mem_MoveBytes, p, p + esi, eax - esi - ebp);
-            edi = Dialog_NextTextLength - esi;
-            if (CALL(String_Reserve, ADDR(Dialog_NextText), edi, 0) & 0xff) {
-                CALL(String_SetLength, ADDR(Dialog_NextText), edi);
-            }
-        }
-        CALL(String_Erase, ADDR(Dialog_NextText), 0, 0);
+        CALL(String_Erase, dialog, 0, 0);
     } else {
-        int done = 0;
-        if (ebp != 0 && ebp == r[2]) {
-            uint32_t p = r[1];
-            if (p == 0) p = ADDR(String_Empty);
-            if (*(uint8_t *)(p - 1) < 0xfe) {
-                uint32_t q;
-                CALL(String_Tidy, ADDR(Dialog_NextText), 1);
-                q = r[1];
-                if (q == 0) q = ADDR(String_Empty);
-                Dialog_NextTextStart = q;
-                Dialog_NextTextLength = r[2];
-                Dialog_NextTextRoom = r[3];
-                *(uint8_t *)(q - 1) = (uint8_t)(*(uint8_t *)(q - 1) + 1);
-                done = 1;
+        int shared = 0;
+        if (count != 0 && count == source->length) {
+            uint32_t text = FIELD(uint32_t, source, 4);
+            if (text == 0)
+                text = ADDR(String_Empty);
+            if (*(uint8_t *)(text - 1) < 0xfe) {
+                /* share the source's text and count one more user */
+                CALL(String_Tidy, dialog, 1);
+                uint32_t taken = FIELD(uint32_t, source, 4);
+                if (taken == 0)
+                    taken = ADDR(String_Empty);
+                Dialog_NextTextStart = taken;
+                Dialog_NextTextLength = source->length;
+                Dialog_NextTextRoom = source->room;
+                *(uint8_t *)(taken - 1) += 1;
+                shared = 1;
             }
         }
-        if (!done) {
-            if (CALL(String_Reserve, ADDR(Dialog_NextText), ebp, 1) & 0xff) {
-                uint8_t *src = (uint8_t *)r[1];
-                uint8_t *dst;
-                uint32_t i;
-                if (src == 0) src = (uint8_t *)ADDR(String_Empty);
-                dst = (uint8_t *)Dialog_NextTextStart;
-                for (i = 0; i < ebp; i++) dst[i] = src[i];
-                CALL(String_SetLength, ADDR(Dialog_NextText), ebp);
-            }
+        if (!shared && (CALL(String_Reserve, dialog, count, 1) & 0xff)) {
+            uint8_t *from = (uint8_t *)source->text;
+            if (from == NULL)
+                from = (uint8_t *)ADDR(String_Empty);
+            uint8_t *to = (uint8_t *)Dialog_NextTextStart;
+            for (uint32_t i = 0; i < count; i++)
+                to[i] = from[i];
+            CALL(String_SetLength, dialog, count);
         }
     }
 
-    if (local[1] != 0) {
-        uint8_t *cp = (uint8_t *)(local[1] - 1);
-        uint8_t c = *cp;
-        if (c != 0 && c != 0xff) {
-            *cp = (uint8_t)(c - 1);
+    if (formatted.text != NULL) {
+        uint8_t *users = (uint8_t *)formatted.text - 1;
+        uint8_t left = *users;
+        if (left != 0 && left != 0xff) {
+            *users = (uint8_t)(left - 1);
             Dialog_IsWaiting = 1;
             return;
         }
-        CALL(Mem_Free, (uint32_t)cp);
+        CALL(Mem_Free, users);
     }
     Dialog_IsWaiting = 1;
 }

@@ -1,61 +1,49 @@
 #include "../decomp.h"
 
-/* Builds and normalizes a 3-dword accumulator from a byte string, then stores a 16-bit exponent field. */
-GAME_FN(0x5ce951, CDECLCALL, uint32_t, Float12_PackDigits, (char *str, uint32_t count, uint32_t *out)) {
-    uint32_t tmp[3];
-    uint32_t exp = 0x404eu;
-    uint32_t eax_val = count;
+/* Turns a string of digit values into a normalized 96-bit float: the mantissa with the exponent on top. */
+GAME_FN(0x5ce951, CDECLCALL, uint32_t, Float12_PackDigits, (char *digits, uint32_t count, uint32_t *out)) {
+    uint32_t term[3];
+    uint32_t exponent = 0x404e;
+    uint32_t result = count;
 
     out[0] = 0;
     out[1] = 0;
     out[2] = 0;
 
-    if (count != 0) {
-        uint32_t remaining = count;
-        do {
-            tmp[0] = out[0];
-            tmp[1] = out[1];
-            tmp[2] = out[2];
+    for (uint32_t i = 0; i < count; i++) {
+        term[0] = out[0];
+        term[1] = out[1];
+        term[2] = out[2];
 
-            CALL(UInt96_Shl1, out);
-            CALL(UInt96_Shl1, out);
-            CALL(UInt96_Add, out, tmp);
-            CALL(UInt96_Shl1, out);
+        /* times 10: (x * 4 + x) * 2 */
+        CALL(UInt96_Shl1, out);
+        CALL(UInt96_Shl1, out);
+        CALL(UInt96_Add, out, term);
+        CALL(UInt96_Shl1, out);
 
-            tmp[1] = 0;
-            tmp[2] = 0;
-            tmp[0] = (uint32_t)(int32_t)(*(signed char *)str);
+        term[1] = 0;
+        term[2] = 0;
+        term[0] = (uint32_t)(int32_t)(signed char)digits[i];
 
-            eax_val = CALL(UInt96_Add, out, tmp);
-
-            str++;
-            remaining--;
-        } while (remaining != 0);
+        result = CALL(UInt96_Add, out, term);
     }
 
     while (out[2] == 0) {
-        uint32_t ecx_val = out[1];
-        uint32_t eax_tmp = ecx_val >> 16;
-        out[2] = eax_tmp;
-
-        uint32_t old0 = out[0];
-        uint32_t esi_val = old0 >> 16;
-        ecx_val <<= 16;
-        esi_val |= ecx_val;
-        uint32_t new0 = old0 << 16;
-
-        exp += 0xfff0u;
-        out[1] = esi_val;
-        out[0] = new0;
-        eax_val = new0;
+        uint32_t middle = out[1];
+        out[2] = middle >> 16;
+        uint32_t low = out[0];
+        exponent += 0xfff0;
+        out[1] = (low >> 16) | (middle << 16);
+        out[0] = low << 16;
+        result = low << 16;
     }
 
-    while ((out[2] & 0x8000u) == 0) {
-        eax_val = CALL(UInt96_Shl1, out);
-        exp += 0xffffu;
+    while ((out[2] & 0x8000) == 0) {
+        result = CALL(UInt96_Shl1, out);
+        exponent += 0xffff;
     }
 
-    uint32_t final_eax = (eax_val & 0xFFFF0000u) | (exp & 0xFFFFu);
-    FIELD(uint16_t, out, 0xa) = (uint16_t)exp;
-    return final_eax;
+    result = (result & 0xffff0000) | (exponent & 0xffff);
+    FIELD(uint16_t, out, 0xa) = (uint16_t)exponent;
+    return result;
 }

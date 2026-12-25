@@ -199,7 +199,7 @@ typedef struct Effect {
     union {
         uint16_t flags;             /* 0x04 */
         struct {
-            uint16_t : 1;
+            uint16_t targets_picked : 1;    /* or it needs none */
             uint16_t destroyed : 1; /* negated and its card destroyed */
             uint16_t negated : 1;   /* it no longer does anything */
             uint16_t to_grave : 1;  /* its card goes to the graveyard though it would stay */

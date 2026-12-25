@@ -1,38 +1,19 @@
-#include "../decomp.h"
+#include "../types/lan_screen.h"
 
-typedef struct GameIdentity {
-    uint8_t pad00[0xa8];      /* 0x00 */
-    uint32_t playerRes;       /* 0xa8 */
-    uint8_t *playerName;      /* 0xac */
-    uint32_t playerLen;       /* 0xb0 */
-    uint32_t padB4;           /* 0xb4 */
-    uint32_t port;            /* 0xb8 */
-    uint32_t hostRes;         /* 0xbc */
-    uint8_t *hostName;        /* 0xc0 */
-    uint32_t hostLen;         /* 0xc4 */
-} GameIdentity;
-_Static_assert(offsetof(GameIdentity, playerRes) == 0xa8 &&
-               offsetof(GameIdentity, playerName) == 0xac &&
-               offsetof(GameIdentity, playerLen) == 0xb0 &&
-               offsetof(GameIdentity, port) == 0xb8 &&
-               offsetof(GameIdentity, hostRes) == 0xbc &&
-               offsetof(GameIdentity, hostName) == 0xc0 &&
-               offsetof(GameIdentity, hostLen) == 0xc4, "GameIdentity");
-
-static uint32_t Identity_StrLen(const uint8_t *s) {
+static uint32_t Text_Length(const uint8_t *s) {
     uint32_t n = 0;
     while (s[n] != 0) n++;
     return n;
 }
 
-static void Identity_CopyBytes(uint8_t *dst, const uint8_t *src, uint32_t n) {
+static void Text_Copy(uint8_t *dst, const uint8_t *src, uint32_t n) {
     while (n != 0) {
         *dst++ = *src++;
         n--;
     }
 }
 
-static void Identity_CopyCStrIncludingNull(uint8_t *dst, const uint8_t *src) {
+static void Text_CopyAll(uint8_t *dst, const uint8_t *src) {
     for (;;) {
         uint8_t c = *src++;
         *dst++ = c;
@@ -40,66 +21,64 @@ static void Identity_CopyCStrIncludingNull(uint8_t *dst, const uint8_t *src) {
     }
 }
 
-/* initializes player name, host name and port from the registry or fallbacks */
-GAME_FN(0x41ff50, THISCALL, uint32_t, LanScreen_LoadSettings, (GameIdentity *client)) {
+/* Reads the player name, host name and port from the registry, with fallbacks. */
+GAME_FN(0x41ff50, THISCALL, uint32_t, LanScreen_LoadSettings, (LanScreen *screen)) {
     uint32_t registry = (uint32_t)Registry_Instance;
-    uint8_t nameBuf[256];
-    uint8_t allocDummy = 0;
-    uint32_t tmpName[4] = {0, 0, 0, 0};
-    uint32_t tmpSystem[4] = {0, 0, 0, 0};
-    uint32_t tmpPort[4] = {0, 0, 0, 0};
+    uint8_t user_name[256];
+    uint8_t alloc = 0;
+    uint32_t value_name[4] = {0, 0, 0, 0};
+    uint32_t section[4] = {0, 0, 0, 0};
+    uint32_t port_name[4] = {0, 0, 0, 0};
 
-    CALL(String_Construct, tmpName, (uint32_t)STR(0x5eb978, "PlayerName"), (uint32_t)&allocDummy);
-    CALL(String_Construct, tmpSystem, (uint32_t)STR(0x5eb720, "system"), (uint32_t)&allocDummy);
+    CALL(String_Construct, value_name, STR(0x5eb978, "PlayerName"), &alloc);
+    CALL(String_Construct, section, STR(0x5eb720, "system"), &alloc);
 
     if (CALL(Registry_QueryString, registry,
-                  tmpSystem[0], tmpSystem[1], tmpSystem[2], tmpSystem[3],
-                  tmpName[0], tmpName[1], tmpName[2], tmpName[3],
-                  (uint32_t)&client->playerRes, 0x100) != 0) {
+             section[0], section[1], section[2], section[3],
+             value_name[0], value_name[1], value_name[2], value_name[3],
+             &screen->player_name, 0x100) != 0) {
         uint32_t size = 0x100;
-        uint32_t userNameOk = WIN32(GetUserNameA,
-                                       (uint32_t)nameBuf, (uint32_t)&size);
-        if (userNameOk == 0) {
-            Identity_CopyCStrIncludingNull(nameBuf, (const uint8_t *)STR(0x5eb96c, "Nameless"));
+        if (WIN32(GetUserNameA, user_name, &size) == 0) {
+            Text_CopyAll(user_name, (const uint8_t *)STR(0x5eb96c, "Nameless"));
         }
 
-        uint32_t len = Identity_StrLen(nameBuf);
-        uint8_t ok = (uint8_t)CALL(String_Reserve, &client->playerRes, len, 1);
+        uint32_t len = Text_Length(user_name);
+        uint8_t ok = (uint8_t)CALL(String_Reserve, &screen->player_name, len, 1);
         if (ok != 0) {
-            uint8_t *dst = client->playerName;
-            Identity_CopyBytes(dst, nameBuf, len);
-            client->playerLen = len;
+            uint8_t *dst = (uint8_t *)screen->player_name.text;
+            Text_Copy(dst, user_name, len);
+            screen->player_name.length = len;
             dst[len] = 0;
         }
     }
 
-    CALL(String_Construct, tmpName, (uint32_t)STR(0x5eb960, "HostName"), (uint32_t)&allocDummy);
-    CALL(String_Construct, tmpSystem, (uint32_t)STR(0x5eb720, "system"), (uint32_t)&allocDummy);
+    CALL(String_Construct, value_name, STR(0x5eb960, "HostName"), &alloc);
+    CALL(String_Construct, section, STR(0x5eb720, "system"), &alloc);
 
     if (CALL(Registry_QueryString, registry,
-                  tmpSystem[0], tmpSystem[1], tmpSystem[2], tmpSystem[3],
-                  tmpName[0], tmpName[1], tmpName[2], tmpName[3],
-                  (uint32_t)&client->hostRes, 0x100) != 0) {
+             section[0], section[1], section[2], section[3],
+             value_name[0], value_name[1], value_name[2], value_name[3],
+             &screen->host_name, 0x100) != 0) {
         const uint8_t *src = (const uint8_t *)ADDR(String_Blank);
-        uint32_t len = Identity_StrLen(src);
-        uint8_t ok = (uint8_t)CALL(String_Reserve, &client->hostRes, len, 1);
+        uint32_t len = Text_Length(src);
+        uint8_t ok = (uint8_t)CALL(String_Reserve, &screen->host_name, len, 1);
         if (ok != 0) {
-            uint8_t *dst = client->hostName;
-            Identity_CopyBytes(dst, src, len);
-            client->hostLen = len;
+            uint8_t *dst = (uint8_t *)screen->host_name.text;
+            Text_Copy(dst, src, len);
+            screen->host_name.length = len;
             dst[len] = 0;
         }
     }
 
-    CALL(String_Construct, tmpPort, (uint32_t)STR(0x5eb958, "PortNo"), (uint32_t)&allocDummy);
-    CALL(String_Construct, tmpSystem, (uint32_t)STR(0x5eb720, "system"), (uint32_t)&allocDummy);
+    CALL(String_Construct, port_name, STR(0x5eb958, "PortNo"), &alloc);
+    CALL(String_Construct, section, STR(0x5eb720, "system"), &alloc);
 
-    uint32_t portResult = CALL(Registry_QueryDword, registry,
-                                    tmpSystem[0], tmpSystem[1], tmpSystem[2], tmpSystem[3],
-                                    tmpPort[0], tmpPort[1], tmpPort[2], tmpPort[3],
-                                    (uint32_t)&client->port);
-    if (portResult != 0) {
-        client->port = 0xa0d;
+    uint32_t failed = CALL(Registry_QueryDword, registry,
+                          section[0], section[1], section[2], section[3],
+                          port_name[0], port_name[1], port_name[2], port_name[3],
+                          &screen->port);
+    if (failed != 0) {
+        screen->port = 0xa0d;
     }
-    return portResult;
+    return failed;
 }

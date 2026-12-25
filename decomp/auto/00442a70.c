@@ -1,126 +1,78 @@
-#include "../decomp.h"
+#include "../types/dialogs.h"
+#include "../types/keys.h"
+#include "../pictures.h"
+#include "../types/surface.h"
 
-/* selects a matching region and advances the object's state and event handling */
-GAME_FN(0x442a70, THISCALL, void, AttributeDialog_HandleInput, (uint8_t *self, uint8_t *arg2)) {
+/* finds the attribute icon under the pointer and picks it when confirmed, until enough are picked */
+GAME_FN(0x442a70, THISCALL, void, AttributeDialog_HandleInput, (AttributeDialog *dialog, uint32_t mouse)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t old_value, vtbl, fn, ret, idx, obj, addr, elem;
-    uint32_t mask, bit, flags, counter, target, global_ctx;
-    int32_t i, px, py, rx, ry, q, divisor;
-    int32_t bound_x, bound_y, dividend;
+    uint8_t *self = (uint8_t *)dialog;
+    int32_t i;
 
-    vtbl = *(uint32_t *)arg2;
-    fn = *(uint32_t *)(uintptr_t)(vtbl + 4u);
-    CALL_THIS(fn, arg2, frame + 0x18, frame + 0x1c);
+    VCALL(mouse, 0x04, frame + 0x18, frame + 0x1c);
 
-    old_value = *(uint32_t *)(self + 0x188);
-    *(uint32_t *)(self + 0x18c) = old_value;
-    *(uint32_t *)(self + 0x188) = 0xffffffffu;
-
-    vtbl = *(uint32_t *)self;
-    fn = *(uint32_t *)(uintptr_t)(vtbl + 0x18u);
-    ret = CALL_THIS(fn, self);
-    if ((uint8_t)ret == 0) {
+    dialog->shown = dialog->current;
+    dialog->current = -1;
+    if (!(uint8_t)VCALL(dialog, POPUP_HIT_TEST)) {
         return;
     }
 
-    obj = *(uint32_t *)(self + 0x138);
-    *(uint32_t *)(frame + 0x0c) = 0;
+    uint32_t shared = FIELD(uint32_t, self, 0x138);
+    FIELD(uint32_t, frame, 0x0c) = 0;
+    VCALL(shared, 0x00, frame + 0x0c);
 
-    vtbl = *(uint32_t *)(uintptr_t)obj;
-    fn = *(uint32_t *)(uintptr_t)vtbl;
-    CALL_THIS(fn, (uint8_t *)(uintptr_t)obj, frame + 0x0c);
+    VCALL(self + 0xe8, 0x08, FIELD(uint32_t, frame, 0x0c), 0xffffffff);
+    FIELD(uint32_t *, self, 0x110)[FIELD(uint32_t, frame, 0x0c)] = 0;
+    uint32_t picture = FIELD(uint32_t, FIELD(uint32_t, self, 0x148), FIELD(uint32_t, frame, 0x0c) * 8 + 4);
+    VCALL(picture, SURFACE_GET_SIZE, frame + 0x14, frame + 0x20);
+    /* the picture is a strip of icons, as many as the layout says */
+    FIELD(int32_t, frame, 0x14) /= FIELD(int32_t, dialog->icons.list.names, 4);
 
-    idx = *(uint32_t *)(frame + 0x0c);
-    vtbl = *(uint32_t *)(self + 0xe8);
-    fn = *(uint32_t *)(uintptr_t)(vtbl + 8u);
-    CALL_THIS(fn, self + 0xe8, idx, 0xffffffffu);
+    for (i = 0; i < 6; i++) {
+        uint32_t spot = CALL(AttributeDialog_GetSlotPos, dialog, frame + 0x0c, i);
+        int32_t x = FIELD(int32_t, frame, 0x18);
+        int32_t left = FIELD(int32_t, spot, 0);
+        int32_t top = FIELD(int32_t, spot, 4);
+        if (x < left || x >= (int32_t)(left + FIELD(uint32_t, frame, 0x14) * 2)) {
+            continue;
+        }
+        int32_t y = FIELD(int32_t, frame, 0x1c);
+        if (y < top || y >= (int32_t)(top + FIELD(uint32_t, frame, 0x20) * 2)) {
+            continue;
+        }
 
-    addr = *(uint32_t *)(self + 0xe8 + 0x28);
-    idx = *(uint32_t *)(frame + 0x0c);
-    *(uint32_t *)(uintptr_t)(addr + idx * 4u) = 0;
-
-    addr = *(uint32_t *)(self + 0xe8 + 0x60);
-    idx = *(uint32_t *)(frame + 0x0c);
-    elem = *(uint32_t *)(uintptr_t)(addr + idx * 8u + 4u);
-    vtbl = *(uint32_t *)(uintptr_t)elem;
-    fn = *(uint32_t *)(uintptr_t)(vtbl + 0x38u);
-    CALL_THIS(fn, (uint8_t *)(uintptr_t)elem, frame + 0x14, frame + 0x20);
-
-    dividend = *(int32_t *)(frame + 0x14);
-    addr = *(uint32_t *)(self + 0xf0);
-    divisor = *(int32_t *)(uintptr_t)(addr + 4u);
-    *(int32_t *)(frame + 0x14) = dividend / divisor;
-
-    i = 0;
-    for (;;) {
-        addr = CALL(AttributeDialog_GetSlotPos, self, frame + 0x0c, (uint32_t)i);
-
-        px = *(int32_t *)(frame + 0x18);
-        rx = *(int32_t *)(uintptr_t)addr;
-        ry = *(int32_t *)(uintptr_t)(addr + 4u);
-
-        if (px >= rx) {
-            q = *(int32_t *)(frame + 0x14);
-            bound_x = (int32_t)((uint32_t)rx + (uint32_t)q * 2u);
-            if (px < bound_x) {
-                py = *(int32_t *)(frame + 0x1c);
-                if (py >= ry) {
-                    q = *(int32_t *)(frame + 0x20);
-                    bound_y = (int32_t)((uint32_t)ry + (uint32_t)q * 2u);
-                    if (py < bound_y) {
-                        mask = *(uint32_t *)(self + 0x19c);
-                        bit = 1u << ((uint32_t)i & 31u);
-                        *(uint32_t *)(self + 0x188) = (uint32_t)i;
-
-                        if ((mask & bit) != 0) {
-                            vtbl = *(uint32_t *)arg2;
-                            fn = *(uint32_t *)(uintptr_t)(vtbl + 0x2cu);
-                            ret = CALL_THIS(fn, arg2);
-                            if ((uint8_t)ret == 0) {
-                                global_ctx = (uint32_t)Keys_Object;
-                                ret = CALL(Keys_IsPressed,
-                                                (uint8_t *)(uintptr_t)global_ctx,
-                                                6);
-                            }
-                            if ((uint8_t)ret != 0) {
-                                goto success;
-                            }
-                        }
-                    }
-                }
+        uint32_t allowed = dialog->allowed;
+        dialog->current = i;
+        if (allowed & (1u << (i & 31))) {
+            uint32_t confirmed = VCALL(mouse, 0x2c);
+            if (!(uint8_t)confirmed) {
+                confirmed = CALL(Keys_IsPressed, Keys_Object, KEY_CONFIRM);
+            }
+            if ((uint8_t)confirmed) {
+                goto chosen;
             }
         }
+    }
+    return;
 
-        i = i + 1;
-        if (i >= 6) {
-            return;
-        }
+chosen:;
+    uint32_t allowed = dialog->allowed;
+    uint32_t bit = 1u << (i & 31);
+    uint32_t picked = dialog->picked;
+    uint32_t answer = dialog->dialog.popup.answer;
+
+    dialog->chosen_time = 0;
+    answer |= bit;
+    picked++;
+    dialog->allowed = allowed ^ bit;
+    uint32_t wanted = dialog->wanted;
+    dialog->dialog.popup.answer = answer;
+    dialog->picked = picked;
+    if (picked == wanted) {
+        dialog->dialog.popup.done = 1;
+        dialog->dialog.popup.answer = answer;
     }
 
-success:
-    mask = *(uint32_t *)(self + 0x19c);
-    bit = 1u << ((uint32_t)i & 31u);
-    counter = *(uint32_t *)(self + 0x194);
-    flags = *(uint32_t *)(self + 0x10);
-
-    *(uint32_t *)(self + 0x190) = 0;
-    mask ^= bit;
-    flags |= bit;
-    counter += 1u;
-
-    *(uint32_t *)(self + 0x19c) = mask;
-    target = *(uint32_t *)(self + 0x198);
-    *(uint32_t *)(self + 0x10) = flags;
-    *(uint32_t *)(self + 0x194) = counter;
-
-    if (counter == target) {
-        *(uint8_t *)(self + 0x19) = 1;
-        *(uint32_t *)(self + 0x10) = flags;
-    }
-
-    vtbl = *(uint32_t *)arg2;
-    fn = *(uint32_t *)(uintptr_t)(vtbl + 0x18u);
-    CALL_THIS(fn, arg2);
-
+    VCALL(mouse, 0x18);
     CALL(Sound_PlayMenu, 1);
 }

@@ -18,14 +18,18 @@ static uint32_t BlendPixel_49b300(uint32_t src, uint32_t dst)
     return (dst | generate) - (src | generate);
 }
 
+/* byte addresses are kept as numbers, so they can step off the front of a row while sampling backwards */
+static uint32_t Pixel_Load(const void *addr) { return *(const uint32_t *)addr; }
+static void Pixel_Store(void *addr, uint32_t value) { *(uint32_t *)addr = value; }
+
 /* blends a clipped source surface into the destination with stepped sampling */
 GAME_FN(0x49b300, THISCALL, uint32_t, Canvas_FlipSub,
-        (Canvas *self, CanvasRef *src_ref, uint32_t arg2, uint32_t arg3,
-         int32_t *arg4, int32_t *arg5, int32_t *arg6))
+        (Canvas *self, CanvasRef *src_ref, uint32_t dst_x, uint32_t dst_y,
+         int32_t *src_rect, int32_t *dst_size, int32_t *clip))
 {
-    Canvas *src = (Canvas *)(uintptr_t)src_ref->canvas;
+    Canvas *src = src_ref->canvas;
 
-    if (CALL(Canvas_ClipFlipBlit, self, src_ref, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Canvas_ClipFlipBlit, self, src_ref, dst_x, dst_y, src_rect, dst_size, clip) != 0) {
         return 0;
     }
 
@@ -42,12 +46,8 @@ GAME_FN(0x49b300, THISCALL, uint32_t, Canvas_FlipSub,
     uint32_t src_pitch = src->pitch;
     uint32_t src_right = self->src_right;
 
-    uint32_t src_addr = (uint32_t)(uintptr_t)src->pixels
-                      + self->src_top * src_pitch
-                      + (src_right << 2);
-    uint32_t dst_addr = (uint32_t)(uintptr_t)self->pixels
-                      + dst_pitch * dst_top
-                      + (dst_left << 2);
+    uint8_t *src_addr = (uint8_t *)src->pixels + self->src_top * src_pitch + (src_right << 2);
+    uint8_t *dst_addr = (uint8_t *)self->pixels + dst_pitch * dst_top + (dst_left << 2);
 
     if (self->unscaled == 1) {
         uint32_t src_left = self->src_left;
@@ -58,11 +58,11 @@ GAME_FN(0x49b300, THISCALL, uint32_t, Canvas_FlipSub,
         do {
             uint32_t cols = col_count;
             do {
-                uint32_t src_word = *(uint32_t *)(uintptr_t)(src_addr - 4);
+                uint32_t src_word = Pixel_Load(src_addr - 4);
                 src_addr -= 4;
 
-                uint32_t dst_word = *(uint32_t *)(uintptr_t)dst_addr;
-                *(uint32_t *)(uintptr_t)dst_addr = BlendPixel_49b300(src_word, dst_word);
+                uint32_t dst_word = Pixel_Load(dst_addr);
+                Pixel_Store(dst_addr, BlendPixel_49b300(src_word, dst_word));
                 dst_addr += 4;
             } while (--cols != 0);
 
@@ -73,8 +73,8 @@ GAME_FN(0x49b300, THISCALL, uint32_t, Canvas_FlipSub,
         return 0;
     }
 
-    uint32_t src_back_step = (0u - (uint32_t)self->x_step) << 2;
-    uint32_t row_src_step = (uint32_t)self->y_step * src_pitch;
+    uint32_t src_back_step = (0u - self->x_step) << 2;
+    uint32_t row_src_step = self->y_step * src_pitch;
 
     uint32_t x_error_start = self->x_error;
     uint32_t y_error = self->y_error;
@@ -87,13 +87,13 @@ GAME_FN(0x49b300, THISCALL, uint32_t, Canvas_FlipSub,
 
     do {
         uint32_t x_error = x_error_start;
-        uint32_t row_src_addr = src_addr;
+        uint8_t *row_src_addr = src_addr;
         uint32_t cols = col_count;
 
         do {
-            uint32_t src_word = *(uint32_t *)(uintptr_t)(src_addr - 4);
-            uint32_t dst_word = *(uint32_t *)(uintptr_t)dst_addr;
-            *(uint32_t *)(uintptr_t)dst_addr = BlendPixel_49b300(src_word, dst_word);
+            uint32_t src_word = Pixel_Load(src_addr - 4);
+            uint32_t dst_word = Pixel_Load(dst_addr);
+            Pixel_Store(dst_addr, BlendPixel_49b300(src_word, dst_word));
 
             src_addr += src_back_step;
             dst_addr += 4;

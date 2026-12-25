@@ -1,33 +1,26 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5A6AB0, CDECLCALL, uint32_t, Standby_SnatchSteal, (uint32_t param_1)) {
-    if ((GAME_VAR(uint16_t, ADDR(Duel_ListState)) & 0x7f00u) >= 0x500u) {
+/* Snatch Steal: in every standby phase its controller's opponent gains 1000 life */
+GAME_FN(0x5A6AB0, CDECLCALL, uint32_t, Standby_SnatchSteal, (uint32_t player)) {
+    uint32_t controller = 1 - player;
+
+    if (DUEL.list_step >= 5) {
         return 1;
     }
 
     for (;;) {
-        uint32_t side = 1u - param_1;
-        uint32_t g = GAME_VAR(uint16_t, ADDR(Duel_ListState));
-        uint32_t slot = ((g >> 8) & 0x7fu) + 5u;
-        uint32_t value = *(uint32_t *)(ADDR(Place_Card)
-                                       + slot * 0x90u
-                                       + (side & 1u) * 0xD44u) & 0xfffu;
+        uint32_t place = DUEL.list_step + PLACE_SPELL;
+        uint32_t kind = PLACE_OF(controller, place)->card.id;
 
-        if (CALL(Place_HasActive, side, slot, 0x42cu) != 0) {
-            CALL(Event_ShowEffect, side, value, slot);
-            CALL(Player_GainLife, 1u - side, 1000u);
-
-            g = GAME_VAR(uint16_t, ADDR(Duel_ListState));
-            uint32_t mask = (((g & 0xff00u) + 0x100u) ^ g) & 0x7f00u;
-            GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)(g ^ mask);
+        if (CALL(Place_HasActive, controller, place, KIND_SNATCH_STEAL)) {
+            CALL(Event_ShowEffect, controller, kind, place);
+            CALL(Player_GainLife, player, 1000);
+            DUEL.list_step++;
             return 0;
         }
 
-        g = GAME_VAR(uint16_t, ADDR(Duel_ListState));
-        uint32_t mask = (((g & 0xff00u) + 0x100u) ^ g) & 0x7f00u;
-        GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)(g ^ mask);
-
-        if ((GAME_VAR(uint16_t, ADDR(Duel_ListState)) & 0x7f00u) >= 0x500u) {
+        DUEL.list_step++;
+        if (DUEL.list_step >= 5) {
             return 1;
         }
     }

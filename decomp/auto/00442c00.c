@@ -1,132 +1,121 @@
-#include "../decomp.h"
+#include "../types/dialogs.h"
+#include "../types/keys.h"
+#include "../types/text_layout.h"
 
 /* moves the attribute selection with the arrow keys and redraws the name of the chosen attribute */
-GAME_FN(0x442c00, THISCALL, void, AttributeDialog_Update, (uint8_t *self)) {
-    CALL(Dialog_Update, (uint32_t)(uintptr_t)self);
+GAME_FN(0x442c00, THISCALL, void, AttributeDialog_Update, (AttributeDialog *self)) {
+    CALL(Dialog_Update, self);
 
-    if (*(uint32_t *)(self + 0x194) != 0) {
-        *(uint32_t *)(self + 0x190) += 1;
+    if (self->picked != 0) {
+        self->chosen_time += 1;
     }
 
-    if (*(uint8_t *)(self + 0x19) != 0) {
+    if (self->dialog.popup.done) {
         return;
     }
 
-    if (*(uint32_t *)(self + 0x14) == 0) {
-        int has;
+    if (self->dialog.popup.fade == 0) {
+        int moved;
 
-        has = ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 3) != 0);
-        if (!has) {
-            has = ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 4) != 0);
+        moved = (uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_LEFT) != 0;
+        if (!moved) {
+            moved = (uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_RIGHT) != 0;
         }
 
-        if (has) {
-            uint32_t idx;
-            uint32_t out[2];
-            uint32_t pair;
-            uint8_t *pairp;
-            uint32_t a, b;
-            uint32_t ctx;
+        if (moved) {
+            uint32_t slot_pos[2];
+            uint32_t new_current;
+            uint32_t *slot;
+            uint32_t x;
+            uint32_t y;
 
-            if ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 3) != 0) {
-                int32_t v = *(int32_t *)(self + 0x188);
-                if (v < 1) {
-                    idx = 5;
+            if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_LEFT) != 0) {
+                if (self->current < 1) {
+                    new_current = 5;
                 } else {
-                    idx = (uint32_t)v - 1u;
+                    new_current = (uint32_t)self->current - 1u;
                 }
-            } else if ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 4) != 0) {
-                int32_t v = *(int32_t *)(self + 0x188);
-                if (v < 5) {
-                    idx = (uint32_t)v + 1u;
+            } else if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_RIGHT) != 0) {
+                if (self->current < 5) {
+                    new_current = (uint32_t)self->current + 1u;
                 } else {
-                    idx = 0;
+                    new_current = 0;
                 }
             } else {
-                idx = out[0];   /* never set if neither key answers twice */
+                new_current = slot_pos[0];   /* both keys came up again between the checks */
             }
 
-            pair = CALL(AttributeDialog_GetSlotPos, (uint32_t)(uintptr_t)self,
-                             (uint32_t)(uintptr_t)out, idx);
-            pairp = (uint8_t *)(uintptr_t)pair;
-            a = *(uint32_t *)pairp + 0x10u;
-            b = *(uint32_t *)(pairp + 4) + 0x10u;
+            slot = (uint32_t *)CALL(AttributeDialog_GetSlotPos, self, slot_pos, new_current);
+            x = *slot + 0x10u;
+            y = slot[1] + 0x10u;
 
-            ctx = Pointer_Object;
-            CALL(PointerGlide_StartIfKeysUsed, ctx, 0, a, b);
+            CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, 0, x, y);
             CALL(Sound_PlayMenu, 0);
         }
     }
 
-    if ((*(int32_t *)(self + 0x188) >= 0) &&
-        (*(int32_t *)(self + 0x188) != *(int32_t *)(self + 0x18c))) {
-        /* a list node: table, object, next, prev */
-        volatile uint32_t w[4];
-        uint32_t obj_initial;
-        uint32_t idx1;
-        uint32_t r;
-        uint32_t obj;
-        uint32_t r2;
-        uint32_t obj2;
-        uint32_t obj3;
-        uint32_t obj4;
-        uint8_t *vec;
-        uint32_t vt;
+    if (self->current >= 0 && self->current != self->shown) {
+        volatile uint32_t style[4];   /* a list node: vtable, object, next, prev */
+        TextStyle *text_style;
+        uint32_t text_id;
+        uint32_t attribute_text;
+        uint8_t *name_style;
+        uint32_t vtbl;
         uint32_t arg;
+        uint32_t obj;
         uint32_t next;
         uint32_t prev;
 
-        CALL(TextLayout_CreateStyle, (uint32_t)(uintptr_t)w);
+        CALL(TextLayout_CreateStyle, (uint32_t)(uintptr_t)style);
 
-        obj_initial = w[1];
-        idx1 = *(uint32_t *)(self + 0x188) + 1u;
-        r = CALL(Card_AttributeText, idx1);
-        CALL(TextStyle_SetText, obj_initial, r);
+        text_style = (TextStyle *)style[1];
+        text_id = (uint32_t)self->current + 1u;
+        attribute_text = CALL(Card_AttributeText, text_id);
+        CALL(TextStyle_SetText, text_style, attribute_text);
 
-        obj = w[1];
-        r2 = CALL(Language_AdjustId, 1);
-        *(uint32_t *)(obj + 0x1c) = r2;
+        text_style = (TextStyle *)style[1];
+        text_style->font = CALL(Language_AdjustId, 1);
 
-        obj2 = w[1];
-        *(uint8_t *)(obj2 + 0x58) = 1;
+        text_style = (TextStyle *)style[1];
+        text_style->bold = 1;
 
-        obj3 = w[1];
-        CALL(TextStyle_SetSize, obj3, 0x12);
+        text_style = (TextStyle *)style[1];
+        CALL(TextStyle_SetSize, text_style, 0x12);
 
-        obj4 = w[1];
-        *(uint32_t *)(obj4 + 0x24) = 0x80ff80;
+        text_style = (TextStyle *)style[1];
+        text_style->color = 0x80ff80;
 
-        obj = w[1];
-        *(uint32_t *)(obj + 0x04) = *(uint32_t *)(self + 0x2c);
+        text_style = (TextStyle *)style[1];
+        text_style->width = self->dialog.popup.width;
 
-        vec = self + 0x174;
+        name_style = self->name_style;
 
-        vt = *(uint32_t *)vec;
-        arg = w[1];
-        CALL_THIS(((uint32_t *)(uintptr_t)vt)[1], (uint32_t)(uintptr_t)vec, arg);
+        vtbl = *(uint32_t *)name_style;
+        arg = style[1];
+        CALL_THIS(((uint32_t *)(uintptr_t)vtbl)[1], name_style, arg);
 
-        vt = *(uint32_t *)vec;
-        CALL_THIS(((uint32_t *)(uintptr_t)vt)[3], (uint32_t)(uintptr_t)vec);
+        vtbl = *(uint32_t *)name_style;
+        CALL_THIS(((uint32_t *)(uintptr_t)vtbl)[3], name_style);
 
-        vt = *(uint32_t *)vec;
-        CALL_THIS(((uint32_t *)(uintptr_t)vt)[4], (uint32_t)(uintptr_t)vec, 0xffffffffu);
+        vtbl = *(uint32_t *)name_style;
+        CALL_THIS(((uint32_t *)(uintptr_t)vtbl)[4], name_style, 0xffffffff);
 
-        w[0] = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
-        next = w[2];
+        style[0] = ADDR(TextLayoutRef_BaseVtable) + 0x28;
+        next = style[2];
 
         if (next != 0) {
-            if (next == (uint32_t)(uintptr_t)&w[0]) {
-                obj = w[1];
+            if (next == (uint32_t)(uintptr_t)&style[0]) {
+                obj = style[1];
                 if (obj != 0) {
-                    vt = *(uint32_t *)(uintptr_t)obj;
-                    CALL_THIS(((uint32_t *)(uintptr_t)vt)[0], obj, 1);
+                    vtbl = *(uint32_t *)(uintptr_t)obj;
+                    CALL_THIS(((uint32_t *)(uintptr_t)vtbl)[0], obj, 1);
                 }
             } else {
-                prev = w[3];
+                prev = style[3];
                 *(uint32_t *)(next + 0x0c) = prev;
 
-                prev = w[3];
-                next = w[2];
+                prev = style[3];
+                next = style[2];
                 *(uint32_t *)(prev + 0x08) = next;
             }
         }

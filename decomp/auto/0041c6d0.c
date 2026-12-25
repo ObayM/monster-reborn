@@ -1,131 +1,118 @@
-#include "../decomp.h"
+#include "../types/card_info.h"
+#include "../pictures.h"
 
-static uint32_t r32_41c6d0(uint32_t a) { return *(volatile uint32_t *)(uintptr_t)a; }
-static void w32_41c6d0(uint32_t a, uint32_t v) { *(volatile uint32_t *)(uintptr_t)a = v; }
-static uint8_t r8_41c6d0(uint32_t a) { return *(volatile uint8_t *)(uintptr_t)a; }
-static void w8_41c6d0(uint32_t a, uint8_t v) { *(volatile uint8_t *)(uintptr_t)a = v; }
+static uint32_t read32(uint32_t a) { return *(volatile uint32_t *)(uintptr_t)a; }
+static void write32(uint32_t a, uint32_t v) { *(volatile uint32_t *)(uintptr_t)a = v; }
+static uint8_t read8(uint32_t a) { return *(volatile uint8_t *)(uintptr_t)a; }
+static void write8(uint32_t a, uint8_t v) { *(volatile uint8_t *)(uintptr_t)a = v; }
 
-/* updates a panel's scroll position and transfers two selected entries, blitting one surface onto another */
-GAME_FN(0x41c6d0, THISCALL, uint32_t, DuelDetail_Update, (uint8_t *self)) {
-    uint32_t s = (uint32_t)(uintptr_t)self;
+/* the two arrows of the detail panel's scroll bar, offsets as in DetailScrollBar */
+static void ScrollUp(uint32_t self)
+{
+    uint32_t bar = read32(self + offsetof(DuelDetail, info.scroll));
+    if (read8(bar + offsetof(DetailScrollBar, shown)) != 0) {
+        uint32_t value = read32(bar + offsetof(DetailScrollBar, value)) - read32(bar + offsetof(DetailScrollBar, step));
+        uint32_t limit = read32(bar + offsetof(DetailScrollBar, minimum));
+        write32(bar + offsetof(DetailScrollBar, value), (int32_t)value > (int32_t)limit ? value : limit);
+    }
+}
+
+static void ScrollDown(uint32_t self)
+{
+    uint32_t bar = read32(self + offsetof(DuelDetail, info.scroll));
+    if (read8(bar + offsetof(DetailScrollBar, shown)) != 0) {
+        uint32_t value = read32(bar + offsetof(DetailScrollBar, value)) + read32(bar + offsetof(DetailScrollBar, step));
+        uint32_t limit = read32(bar + offsetof(DetailScrollBar, maximum));
+        write32(bar + offsetof(DetailScrollBar, value), (int32_t)value < (int32_t)limit ? value : limit);
+    }
+}
+
+/* Scrolls the detail panel with the wheel or keys. When another card is asked for (0x10), its picture from the
+ * full art list is blitted onto a picture of the panel. */
+GAME_FN(0x41c6d0, THISCALL, uint32_t, DuelDetail_Update, (DuelDetail *self)) {
+    uint32_t base = (uint32_t)self;
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t slot8 = (uint32_t)(uintptr_t)(frame + 0x8);
-    uint32_t slotc = (uint32_t)(uintptr_t)(frame + 0xc);
+    uint32_t index_slot = (uint32_t)(frame + 0x8);
+    uint32_t panel_slot = (uint32_t)(frame + 0xc);
 
-    uint32_t p = r32_41c6d0(s + 0x1dc);
-    uint32_t vt = r32_41c6d0(p);
-    CALL_THIS(r32_41c6d0(vt + 0x34), p);
+    uint32_t scroll_bar = read32(base + offsetof(DuelDetail, info.scroll));
+    uint32_t vt = read32(scroll_bar);
+    CALL_THIS(read32(vt + 0x34), scroll_bar);
 
-    uint32_t obj = (uint32_t)Mouse_Object;
-    vt = r32_41c6d0(obj);
-    CALL_THIS(r32_41c6d0(vt + 4), obj,
-              (uint32_t)(uintptr_t)(frame + 0x14),
-              (uint32_t)(uintptr_t)(frame + 0x10));
+    uint32_t mouse = (uint32_t)Mouse_Object;
+    vt = read32(mouse);
+    CALL_THIS(read32(vt + 4), mouse, frame + 0x14, frame + 0x10);
 
-    uint32_t esi = s + 0x1e0;
-    uint32_t r = CALL(ImageList_Get, esi, 0);
+    uint32_t layout = base + offsetof(DuelDetail, pictures);
+    uint32_t panel = CALL(ImageList_Get, layout, 0);
 
-    vt = r32_41c6d0(r);
-    CALL_THIS(r32_41c6d0(vt + 0x38), r,
-              (uint32_t)(uintptr_t)(frame + 0x1c),
-              (uint32_t)(uintptr_t)(frame + 0x18));
+    vt = read32(panel);
+    CALL_THIS(read32(vt + 0x38), panel, frame + 0x1c, frame + 0x18);
 
-    obj = (uint32_t)Mouse_Object;
-    vt = r32_41c6d0(obj);
-    int32_t dir = (int32_t)CALL_THIS(r32_41c6d0(vt + 0x44), obj);
+    mouse = (uint32_t)Mouse_Object;
+    vt = read32(mouse);
+    int32_t wheel = (int32_t)CALL_THIS(read32(vt + 0x44), mouse);
 
-    if (dir > 0) {
-        p = r32_41c6d0(s + 0x1dc);
-        if (r8_41c6d0(p + 0x3c) != 0) {
-            uint32_t v = r32_41c6d0(p + 0x54) - r32_41c6d0(p + 0x60);
-            uint32_t lim = r32_41c6d0(p + 0x58);
-            w32_41c6d0(p + 0x54, ((int32_t)v > (int32_t)lim) ? v : lim);
-        }
-    } else if (dir < 0) {
-        p = r32_41c6d0(s + 0x1dc);
-        if (r8_41c6d0(p + 0x3c) != 0) {
-            uint32_t v = r32_41c6d0(p + 0x54) + r32_41c6d0(p + 0x60);
-            uint32_t lim = r32_41c6d0(p + 0x5c);
-            w32_41c6d0(p + 0x54, ((int32_t)v < (int32_t)lim) ? v : lim);
-        }
-    }
+    if (wheel > 0) ScrollUp(base);
+    else if (wheel < 0) ScrollDown(base);
 
-    uint32_t t = CALL(Keys_IsPressed, (uint32_t)Keys_Object, 0x17);
-    if ((uint8_t)t != 0) {
-        p = r32_41c6d0(s + 0x1dc);
-        if (r8_41c6d0(p + 0x3c) != 0) {
-            uint32_t v = r32_41c6d0(p + 0x54) - r32_41c6d0(p + 0x60);
-            uint32_t lim = r32_41c6d0(p + 0x58);
-            w32_41c6d0(p + 0x54, ((int32_t)v > (int32_t)lim) ? v : lim);
-        }
-    } else {
-        t = CALL(Keys_IsPressed, (uint32_t)Keys_Object, 0x18);
-        if ((uint8_t)t != 0) {
-            p = r32_41c6d0(s + 0x1dc);
-            if (r8_41c6d0(p + 0x3c) != 0) {
-                uint32_t v = r32_41c6d0(p + 0x54) + r32_41c6d0(p + 0x60);
-                uint32_t lim = r32_41c6d0(p + 0x5c);
-                w32_41c6d0(p + 0x54, ((int32_t)v < (int32_t)lim) ? v : lim);
-            }
-        }
-    }
+    if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 0x17)) ScrollUp(base);
+    else if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 0x18)) ScrollDown(base);
 
-    uint32_t v14 = r32_41c6d0(s + 0x14);
-    uint32_t v10 = r32_41c6d0(s + 0x10);
-    if (v14 == v10) {
-        return v14;
-    }
+    uint32_t shown = read32(base + offsetof(DuelDetail, info.shown_card));
+    uint32_t asked = read32(base + offsetof(DuelDetail, info.card));
+    if (shown == asked) return shown;
 
-    uint32_t objA = r32_41c6d0(s + 0x230);
-    w32_41c6d0(slot8, 0);
-    uint32_t vtA = r32_41c6d0(objA);
-    CALL_THIS(r32_41c6d0(vtA), objA, slot8);
+    uint32_t loader = read32(base + offsetof(DuelDetail, pictures.list.ref.obj));
+    write32(index_slot, 0);
+    uint32_t loader_vt = read32(loader);
+    CALL_THIS(read32(loader_vt), loader, index_slot);
 
-    uint32_t idx = r32_41c6d0(slot8);
-    uint32_t vtB = r32_41c6d0(esi);
-    CALL_THIS(r32_41c6d0(vtB + 8), esi, idx, 0xffffffffu);
+    uint32_t index = read32(index_slot);
+    uint32_t layout_vt = read32(layout);
+    CALL_THIS(read32(layout_vt + 8), layout, index, 0xffffffff);
 
-    uint32_t base1 = r32_41c6d0(s + 0x208);
-    idx = r32_41c6d0(slot8);
-    w32_41c6d0(base1 + idx * 4, 0);
-    uint32_t base2 = r32_41c6d0(s + 0x240);
-    idx = r32_41c6d0(slot8);
-    uint32_t ptr = r32_41c6d0(base2 + idx * 8 + 4);
-    w8_41c6d0(ptr + 0x7a, 1);
+    uint32_t ages = read32(base + 0x208);
+    index = read32(index_slot);
+    write32(ages + index * 4, 0);
+    uint32_t pictures = read32(base + offsetof(DuelDetail, pictures.list.images.first));
+    index = read32(index_slot);
+    uint32_t picture = read32(pictures + index * 8 + 4);
+    write8(picture + 0x7a, 1);
 
-    uint32_t g2 = (uint32_t)CardArt_FullList;
-    uint32_t sel = r32_41c6d0(s + 0x10);
-    uint32_t objC = r32_41c6d0(g2 + 0x50);
-    w32_41c6d0(slot8, sel);
-    uint32_t vtC = r32_41c6d0(objC);
-    CALL_THIS(r32_41c6d0(vtC), objC, slot8);
+    uint32_t art = (uint32_t)CardArt_FullList;
+    uint32_t card = read32(base + offsetof(DuelDetail, info.card));
+    uint32_t art_loader = read32(art + 0x50);
+    write32(index_slot, card);
+    uint32_t art_loader_vt = read32(art_loader);
+    CALL_THIS(read32(art_loader_vt), art_loader, index_slot);
 
-    idx = r32_41c6d0(slot8);
-    uint32_t vtG2 = r32_41c6d0(g2);
-    CALL_THIS(r32_41c6d0(vtG2 + 8), g2, idx, 0xffffffffu);
+    index = read32(index_slot);
+    uint32_t art_vt = read32(art);
+    CALL_THIS(read32(art_vt + 8), art, index, 0xffffffff);
 
-    uint32_t gbase1 = r32_41c6d0(g2 + 0x28);
-    idx = r32_41c6d0(slot8);
-    w32_41c6d0(slotc, 0);
-    w32_41c6d0(gbase1 + idx * 4, 0);
-    uint32_t gbase2 = r32_41c6d0(g2 + 0x60);
-    idx = r32_41c6d0(slot8);
-    uint32_t src = r32_41c6d0(gbase2 + idx * 8 + 4);
+    uint32_t art_ages = read32(art + 0x28);
+    index = read32(index_slot);
+    write32(panel_slot, 0);
+    write32(art_ages + index * 4, 0);
+    uint32_t art_pictures = read32(art + 0x60);
+    index = read32(index_slot);
+    uint32_t source = read32(art_pictures + index * 8 + 4);
 
-    uint32_t objA2 = r32_41c6d0(s + 0x230);
-    uint32_t vtA2 = r32_41c6d0(objA2);
-    CALL_THIS(r32_41c6d0(vtA2), objA2, slotc);
+    uint32_t panel_loader = read32(base + offsetof(DuelDetail, pictures.list.ref.obj));
+    uint32_t panel_loader_vt = read32(panel_loader);
+    CALL_THIS(read32(panel_loader_vt), panel_loader, panel_slot);
 
-    idx = r32_41c6d0(slotc);
-    vtB = r32_41c6d0(esi);
-    CALL_THIS(r32_41c6d0(vtB + 8), esi, idx, 0xffffffffu);
+    index = read32(panel_slot);
+    layout_vt = read32(layout);
+    CALL_THIS(read32(layout_vt + 8), layout, index, 0xffffffff);
 
-    base1 = r32_41c6d0(s + 0x208);
-    idx = r32_41c6d0(slotc);
-    w32_41c6d0(base1 + idx * 4, 0);
-    base2 = r32_41c6d0(s + 0x240);
-    idx = r32_41c6d0(slotc);
-    uint32_t dst = r32_41c6d0(base2 + idx * 8 + 4);
+    ages = read32(base + 0x208);
+    index = read32(panel_slot);
+    write32(ages + index * 4, 0);
+    pictures = read32(base + offsetof(DuelDetail, pictures.list.images.first));
+    index = read32(panel_slot);
+    uint32_t target = read32(pictures + index * 8 + 4);
 
-    return CALL(Surface_BlitConvert, dst, src, 2, 0x4a, 0, 0, 0);
+    return CALL(Surface_BlitConvert, target, source, 2, 0x4a, 0, 0, 0);
 }

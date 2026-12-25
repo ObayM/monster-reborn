@@ -1,29 +1,21 @@
-#include "../decomp.h"
+#include "../cards.h"
+#include "../types/field_view.h"
 
 /* sets the duel's terrain from the command's argument and shows it on the field view, which answers whether it has finished */
 GAME_FN(0x4086c0, THISCALL, uint32_t, Command_SetTerrain, (void *self)) {
-    uint16_t oldTerrain = GAME_VAR(uint16_t, ADDR(Duel_Terrain));
-    uint16_t terrain = Event_Arg1;
-    uint32_t delta = ((uint32_t)(uint8_t)oldTerrain ^ (uint32_t)(uint8_t)terrain) & 0xf;
-    GAME_VAR(uint16_t, ADDR(Duel_Terrain)) = (uint16_t)(oldTerrain ^ (uint16_t)delta);
+    DUEL.terrain = Event_Arg1;
 
-    uint32_t state = Command_State;
-    if ((state & 0x7f) == 0) {
-        state ^= ((state + 1) ^ state) & 0x7f;
-        Command_State = state;
-        uint32_t obj = (uint32_t)DuelField_Instance;
-        return CALL(FieldView_SetTerrain, (void *)(obj + 0x310), (uint32_t)terrain);
+    FieldView *view = (FieldView *)((uint8_t *)DuelField_Instance + 0x310);
+    if (STEP == 0) {
+        NEXT_STEP();
+        return CALL(FieldView_SetTerrain, view, Event_Arg1);
     }
 
-    uint32_t obj = (uint32_t)DuelField_Instance;
-    uint32_t view = obj + 0x310;
-    uint32_t vtbl = FIELD(uint32_t, (void *)obj, 0x310);
-    uint32_t fn = FIELD(uint32_t, (void *)vtbl, 4);
-    uint32_t result = CALL_THIS(fn, (void *)view);
-    if ((result & 0xff) != 0)
+    /* the field view keeps going until its animation has finished */
+    uint32_t vtbl = FIELD(uint32_t, view, 0);
+    uint32_t result = CALL_THIS(FIELD(uint32_t, (void *)vtbl, 4), view);
+    if (result & 0xff)
         return result;
-    state = Command_State;
-    state &= 0xffffbfffu;
-    Command_State = state;
-    return state;
+    END_COMMAND();
+    return Command_State;
 }

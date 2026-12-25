@@ -1,16 +1,17 @@
 #include "../cards.h"
 
-GAME_FN(0x595f20, CDECLCALL, uint32_t, Ask_Prohibition, (uint8_t *card))
+/* Prohibition: the computer forbids a random card of its hand, the player picks a card type and then a card */
+GAME_FN(0x595f20, CDECLCALL, uint32_t, Ask_Prohibition, (Effect *effect))
 {
     switch (ASKED) {
     case 0:
-        if (COMPUTER(OWNER(card))) {
-            uint32_t other = -1 - OWNER(card) & 1, count = COUNT(other, 4) & 0xff;
-            ANSWER = count ? GAME_VAR(uint16_t, ADDR(Player_Hand) + other * SIDE + CALL(Rand_Range, count) * 4) & 0xfff : CALL(Card_FromKind, 0x3f0);
+        if (IS_COMPUTER(effect->player)) {
+            uint32_t opponent = 1 - effect->player, count = PLAYER_OF(opponent)->hand_count;
+            ANSWER = count ? PLAYER_OF(opponent)->hand[CALL(Rand_Range, count)].id : CALL(Card_FromKind, KIND_MONSTER_REBORN);
             GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) = (GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) & 0xff05) | 5;
             return 0;
         }
-        FIELD(uint16_t, card, 4) &= 0x1fff;
+        effect->flags &= 0x1fff;    /* forget the card picked before */
         SHOW(0x91);
         break;
     case 1:
@@ -19,24 +20,26 @@ GAME_FN(0x595f20, CDECLCALL, uint32_t, Ask_Prohibition, (uint8_t *card))
         break;
     case 2:
         if (!ANSWER) { SHOW(0x105); YES_OR_NO(3, -1); break; }
-        if (ANSWER == 1) FIELD(uint16_t, card, 6) = 0x2d;
-        if (ANSWER == 2) FIELD(uint16_t, card, 6) = 0x2e;
+        if (ANSWER == 1) effect->targets[0] = KIND_GRIFFORE;
+        if (ANSWER == 2) effect->targets[0] = KIND_TORIKE;
         ASK_STEP(ASKED + 2);
         return 0;
     case 3:
-        if (ANSWER == 0) FIELD(uint16_t, card, 6) = 0x2a;
-        if (ANSWER == 1) FIELD(uint16_t, card, 6) = 0x2b;
-        if (ANSWER == 2) FIELD(uint16_t, card, 6) = 0x2c;
+        if (ANSWER == 0) effect->targets[0] = KIND_KARBONALA_WARRIOR;
+        if (ANSWER == 1) effect->targets[0] = KIND_ROGUE_DOLL;
+        if (ANSWER == 2) effect->targets[0] = KIND_OSCILLO_HERO_2;
         break;
     case 4:
-        CALL(Selection_Open, OWNER(card), FIELD(uint16_t, card, 6), KIND(EFFECT_ID(card)), 0);
+        CALL(Selection_Open, effect->player, effect->targets[0], KIND(effect->id), 0);
         break;
     case 5:
-        FIELD(uint16_t, card, 4) &= 0x1fff;
-        CALL(Effect_PushTarget, card, ANSWER);
-        CALL(Event_AddLink, OWNER(card), FIELD(uint16_t, card, 6), (EFFECT_AT(card) >> 1 & 0x1f) << 8 | OWNER(card), 9);
+        effect->flags &= 0x1fff;
+        CALL(Effect_PushTarget, effect, ANSWER);
+        CALL(Event_AddLink, effect->player, effect->targets[0], TABLE_SPOT(effect->player, effect->place), LINK_PROHIBITED);
         break;
-    case 6: CALL(Question_YesNoAbout, 1 - OWNER(card), 0x48a, ANSWER);
+    case 6:
+        CALL(Question_YesNoAbout, 1 - effect->player, KIND_PROHIBITION, ANSWER);
+        return 1;
     default: return 1;
     }
     ASK_STEP(ASKED + 1);

@@ -1,173 +1,179 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
-static uint32_t ReadU32_4a1ea0(uint32_t addr) {
+/* reads one unaligned pixel */
+static uint32_t ReadPixel(uint32_t addr) {
     return *(uint32_t *)(uintptr_t)addr;
 }
 
-static void WriteU32_4a1ea0(uint32_t addr, uint32_t val) {
-    *(uint32_t *)(uintptr_t)addr = val;
+static void WritePixel(uint32_t addr, uint32_t pixel) {
+    *(uint32_t *)(uintptr_t)addr = pixel;
 }
 
-static uint32_t BlendPixel_4a1ea0(uint32_t px, uint32_t d, uint32_t t4, uint32_t t5, uint32_t t9) {
-    uint32_t a1 = ((px >> 8) | (px << 24)) & 0xff0000ffu;
-    uint64_t p1 = (uint64_t)a1 * (uint64_t)t4;
-    uint32_t v4 = ((uint32_t)p1 & 0xff00u) | ((uint32_t)(p1 >> 32) >> 24);
+/* half of the table-scaled source color plus the table-scaled destination color, rounded up per byte */
+static uint32_t BlendPixel(uint32_t px, uint32_t dest, uint32_t src_weight, uint32_t dest_weight, uint32_t green_weight) {
+    uint32_t src_ends = ((px >> 8) | (px << 24)) & 0xff0000ffu;
+    uint64_t prod = (uint64_t)src_ends * (uint64_t)src_weight;
+    uint32_t scaled_ends = ((uint32_t)prod & 0xff00u) | ((uint32_t)(prod >> 32) >> 24);
 
-    uint32_t b2 = ((px & 0xff0000u) >> 16) | ((d & 0xff0000u) << 8);
-    uint64_t p2 = (uint64_t)b2 * (uint64_t)t9;
-    uint32_t lo2 = (uint32_t)p2;
-    uint32_t hi2 = (uint32_t)(p2 >> 32);
-    uint32_t r1 = ((lo2 & 0xff00u) << 8) | v4;
-    uint32_t c2 = (hi2 & 0xff000000u) >> 8;
+    uint32_t greens = ((px & 0xff0000u) >> 16) | ((dest & 0xff0000u) << 8);
+    prod = (uint64_t)greens * (uint64_t)green_weight;
+    uint32_t src_part = (((uint32_t)prod & 0xff00u) << 8) | scaled_ends;
+    uint32_t dest_part = ((uint32_t)(prod >> 32) & 0xff000000u) >> 8;
 
-    uint32_t d3 = ((d >> 8) | (d << 24)) & 0xff0000ffu;
-    uint64_t p3 = (uint64_t)d3 * (uint64_t)t5;
-    uint32_t r2 = (((uint32_t)p3 & 0xff00u) | ((uint32_t)(p3 >> 32) >> 24)) | c2;
+    uint32_t dest_ends = ((dest >> 8) | (dest << 24)) & 0xff0000ffu;
+    prod = (uint64_t)dest_ends * (uint64_t)dest_weight;
+    uint32_t dest_sum = (((uint32_t)prod & 0xff00u) | ((uint32_t)(prod >> 32) >> 24)) | dest_part;
 
-    uint32_t x = (r1 & r2) << 1;
-    uint32_t y = (r1 ^ r2) & 0xfefefeu;
-    uint32_t s = (x + y) & 0x1010100u;
-    s >>= 8;
-    uint32_t e = (s + 0x7f7f7fu) ^ 0x7f7f7fu;
-    return ((r1 + r2) - e) | e;
+    uint32_t both = (src_part & dest_sum) << 1;
+    uint32_t either = (src_part ^ dest_sum) & 0xfefefeu;
+    uint32_t carry = ((both + either) & 0x1010100u) >> 8;
+    uint32_t round = (carry + 0x7f7f7fu) ^ 0x7f7f7fu;
+    return ((src_part + dest_sum) - round) | round;
 }
 
-/* renders a rectangle of blended pixels using precomputed 256-entry color tables */
+/* draws the source rectangle over the destination right to left, blending every pixel through
+ * three 256-entry weight tables built from two colors */
 GAME_FN(0x4a1ea0, THISCALL, uint32_t, Canvas_FlipAlphaMix,
-        (uint8_t *self, uint8_t *arg1, uint32_t arg2, uint32_t arg3,
-         uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8))
+        (Canvas *self, CanvasRef *src_ref, int32_t dst_x, int32_t dst_y,
+         uint32_t color_a, uint32_t color_b, int32_t *src_rect, int32_t *dst_size, int32_t *clip))
 {
-    uint32_t img2 = FIELD(uint32_t, arg1, 0x08);
+    Canvas *src = src_ref->canvas;
 
-    if (CALL(Canvas_ClipFlipBlit, self, arg1, arg2, arg3, arg6, arg7, arg8) != 0)
+    if (CALL(Canvas_ClipFlipBlit, self, src_ref, dst_x, dst_y, src_rect, dst_size, clip) != 0)
         return 0;
 
-    uint32_t v84 = FIELD(uint32_t, self, 0x84);
-    uint32_t v68 = FIELD(uint32_t, self, 0x68);
-    uint32_t v7c = FIELD(uint32_t, self, 0x7c);
-    uint32_t v78 = FIELD(uint32_t, self, 0x78);
-    uint32_t v80 = FIELD(uint32_t, self, 0x80);
-    uint32_t v70 = FIELD(uint32_t, self, 0x70);
-    uint32_t stride = FIELD(uint32_t, self, 0x28);
-    uint32_t v6c = FIELD(uint32_t, self, 0x6c);
-    uint32_t v08 = FIELD(uint32_t, self, 0x08);
+    uint32_t dst_bottom = self->dst_bottom;
+    uint32_t src_left = self->src_left;
+    uint32_t dst_top = self->dst_top;
+    uint32_t dst_left = self->dst_left;
+    uint32_t dst_right = self->dst_right;
+    uint32_t src_right = self->src_right;
+    uint32_t pitch = self->pitch;
+    uint32_t src_top = self->src_top;
+    uint32_t dest_pixels = (uint32_t)self->pixels;
 
-    uint8_t *img2p = (uint8_t *)(uintptr_t)img2;
-    uint32_t s2_pre = FIELD(uint32_t, img2p, 0x28);
-    uint32_t img2data = FIELD(uint32_t, img2p, 0x08);
+    uint32_t src_pitch = src->pitch;
+    uint32_t src_pixels = (uint32_t)src->pixels;
 
-    uint32_t outer = v84 - v7c;
-    uint32_t inner = v80 - v78;
-    uint32_t baseStep = ((v68 << 30) - v68 + v70) << 2;
-    uint32_t rowSkip = stride - (inner << 2);
+    uint32_t rows = dst_bottom - dst_top;
+    uint32_t cols = dst_right - dst_left;
+    uint32_t src_row_width = ((src_left << 30) - src_left + src_right) << 2;
+    uint32_t dst_row_skip = pitch - (cols << 2);
 
-    uint32_t srcBase = img2data + v6c * s2_pre + v70 * 4;
-    uint32_t destBase = v08 + stride * v7c + v78 * 4;
+    /* the source is walked right to left, so it starts one pixel before its right edge */
+    uint32_t src_base = src_pixels + src_top * src_pitch + src_right * 4;
+    uint32_t dst_base = dest_pixels + pitch * dst_top + dst_left * 4;
 
-    uint32_t *T5134 = (uint32_t *)0x5f5134u;
-    uint32_t *T4d34 = (uint32_t *)0x5f4d34u;
-    uint32_t *T4934 = (uint32_t *)0x5f4934u;
+    /* three 256-entry blend tables in static memory */
+    uint32_t *t5_table = (uint32_t *)0x5f5134u;
+    uint32_t *t4_table = (uint32_t *)0x5f4d34u;
+    uint32_t *t9_table = (uint32_t *)0x5f4934u;
 
-    uint32_t inc0 = 0xffu - (arg4 >> 16);
-    uint32_t inc1 = 0xffu - ((arg4 >> 8) & 0xffu);
-    uint32_t inc2 = 0xffu - (arg4 & 0xffu);
-    uint32_t inc3 = arg5 >> 16;
-    uint32_t inc4 = (arg5 >> 8) & 0xffu;
-    uint32_t inc5 = arg5 & 0xffu;
+    uint32_t t9_high_step = 0xffu - (color_a >> 16);
+    uint32_t t5_low_step = 0xffu - ((color_a >> 8) & 0xffu);
+    uint32_t t5_high_step = 0xffu - (color_a & 0xffu);
+    uint32_t t9_low_step = color_b >> 16;
+    uint32_t t4_low_step = (color_b >> 8) & 0xffu;
+    uint32_t t4_high_step = color_b & 0xffu;
 
-    uint32_t acc8 = 0, accC = 0, acc10 = 0, acc1C = 0, acc20 = 0, acc24 = 0;
+    /* each entry is an 8.8 ramp of its step; entry 0xff gets one extra step to reach full strength */
+    uint32_t t9_high = 0;
+    uint32_t t5_low = 0;
+    uint32_t t5_high = 0;
+    uint32_t t9_low = 0;
+    uint32_t t4_low = 0;
+    uint32_t t4_high = 0;
     for (uint32_t i = 0; i < 0x100; i++) {
         if (i == 0xff) {
-            acc8 += inc0;
-            acc24 += inc1;
-            acc20 += inc2;
-            acc1C += inc3;
-            acc10 += inc4;
-            accC += inc5;
+            t9_high += t9_high_step;
+            t5_low += t5_low_step;
+            t5_high += t5_high_step;
+            t9_low += t9_low_step;
+            t4_low += t4_low_step;
+            t4_high += t4_high_step;
         }
-        T5134[i] = ((~(acc24 >> 8)) & 0xffu) | ((~(acc20 >> 8)) << 24);
-        T4d34[i] = ((accC & 0xffffff00u) << 16) | (acc10 >> 8);
-        T4934[i] = ((~(acc8 >> 8)) << 24) | (acc1C >> 8);
+        t5_table[i] = ((~(t5_low >> 8)) & 0xffu) | ((~(t5_high >> 8)) << 24);
+        t4_table[i] = ((t4_high & 0xffffff00u) << 16) | (t4_low >> 8);
+        t9_table[i] = ((~(t9_high >> 8)) << 24) | (t9_low >> 8);
 
-        acc8 += inc0;
-        acc24 += inc1;
-        acc20 += inc2;
-        acc1C += inc3;
-        acc10 += inc4;
-        accC += inc5;
+        t9_high += t9_high_step;
+        t5_low += t5_low_step;
+        t5_high += t5_high_step;
+        t9_low += t9_low_step;
+        t4_low += t4_low_step;
+        t4_high += t4_high_step;
     }
 
-    if (FIELD(uint8_t, self, 0x89) == 1) {
-        uint32_t s2 = FIELD(uint32_t, (uint8_t *)(uintptr_t)img2, 0x28);
-        uint32_t rowStride = baseStep + s2;
-        uint32_t src = srcBase;
-        uint32_t dst = destBase;
-        uint32_t outerCnt = outer;
+    if (self->unscaled == 1) {
+        uint32_t row_stride = src_row_width + src->pitch;
+        uint32_t src_p = src_base;
+        uint32_t dst_p = dst_base;
+        uint32_t rows_left = rows;
         do {
-            uint32_t innerCnt = inner;
+            uint32_t cols_left = cols;
             do {
-                uint32_t px = ReadU32_4a1ea0(src - 4);
+                uint32_t px = ReadPixel(src_p - 4);
                 uint32_t idx = px >> 24;
-                uint32_t t4 = T4d34[idx];
-                uint32_t t5 = T5134[idx];
-                uint32_t t9 = T4934[idx];
-                src -= 4;
-                uint32_t d = ReadU32_4a1ea0(dst);
-                uint32_t res = BlendPixel_4a1ea0(px, d, t4, t5, t9);
-                WriteU32_4a1ea0(dst, res);
-                dst += 4;
-            } while (--innerCnt != 0);
-            dst += rowSkip;
-            src += rowStride;
-        } while (--outerCnt != 0);
+                uint32_t t4 = t4_table[idx];
+                uint32_t t5 = t5_table[idx];
+                uint32_t t9 = t9_table[idx];
+                src_p -= 4;
+                uint32_t dest = ReadPixel(dst_p);
+                uint32_t blended = BlendPixel(px, dest, t4, t5, t9);
+                WritePixel(dst_p, blended);
+                dst_p += 4;
+            } while (--cols_left != 0);
+            dst_p += dst_row_skip;
+            src_p += row_stride;
+        } while (--rows_left != 0);
     } else {
-        uint32_t vA8 = FIELD(uint32_t, self, 0xa8);
-        uint32_t v98 = FIELD(uint32_t, self, 0x98);
-        uint32_t s2 = FIELD(uint32_t, (uint8_t *)(uintptr_t)img2, 0x28);
-        uint32_t xStep = (0u - v98) << 2;
-        uint32_t xAccInit = FIELD(uint32_t, self, 0x8c);
-        uint32_t yAccInit = FIELD(uint32_t, self, 0x9c);
-        uint32_t xInc = FIELD(uint32_t, self, 0x90);
-        uint32_t yInc = FIELD(uint32_t, self, 0xa0);
-        uint32_t xSub = FIELD(uint32_t, self, 0x94);
-        uint32_t ySub = FIELD(uint32_t, self, 0xa4);
-        uint32_t rowStride = vA8 * s2;
-        uint32_t src = srcBase;
-        uint32_t dst = destBase;
-        uint32_t yAcc = yAccInit;
-        uint32_t outerCnt = outer;
+        uint32_t y_step = self->y_step;
+        uint32_t x_step = self->x_step;
+        uint32_t scaled_pitch = src->pitch;
+        uint32_t x_step4 = (0u - x_step) << 2;
+        uint32_t x_acc = self->x_error;
+        uint32_t y_acc = self->y_error;
+        uint32_t x_inc = self->x_add;
+        uint32_t y_inc = self->y_add;
+        uint32_t x_wrap = self->x_wrap;
+        uint32_t y_wrap = self->y_wrap;
+        uint32_t row_stride = y_step * scaled_pitch;
+        uint32_t src_p = src_base;
+        uint32_t dst_p = dst_base;
+        uint32_t y_pos = y_acc;
+        uint32_t rows_left = rows;
         do {
-            uint32_t rowStart = src;
-            uint32_t xAcc = xAccInit;
-            uint32_t innerCnt = inner;
+            uint32_t row_start = src_p;
+            uint32_t x_pos = x_acc;
+            uint32_t cols_left = cols;
             do {
-                uint32_t px = ReadU32_4a1ea0(src - 4);
+                uint32_t px = ReadPixel(src_p - 4);
                 uint32_t idx = px >> 24;
-                uint32_t t4 = T4d34[idx];
-                uint32_t t5 = T5134[idx];
-                uint32_t t9 = T4934[idx];
-                src += xStep;
-                uint32_t d = ReadU32_4a1ea0(dst);
-                uint32_t res = BlendPixel_4a1ea0(px, d, t4, t5, t9);
-                WriteU32_4a1ea0(dst, res);
-                dst += 4;
-                uint32_t newX = xAcc + xInc;
-                if (newX < xAcc) {
-                    src -= 4;
-                    newX -= xSub;
+                uint32_t t4 = t4_table[idx];
+                uint32_t t5 = t5_table[idx];
+                uint32_t t9 = t9_table[idx];
+                src_p += x_step4;
+                uint32_t dest = ReadPixel(dst_p);
+                uint32_t blended = BlendPixel(px, dest, t4, t5, t9);
+                WritePixel(dst_p, blended);
+                dst_p += 4;
+                uint32_t next = x_pos + x_inc;
+                if (next < x_pos) {
+                    src_p -= 4;
+                    next -= x_wrap;
                 }
-                xAcc = newX;
-            } while (--innerCnt != 0);
-            src = rowStart;
-            dst += rowSkip;
-            src += rowStride;
-            uint32_t newY = yAcc + yInc;
-            if (newY < yAcc) {
-                src += s2;
-                newY -= ySub;
+                x_pos = next;
+            } while (--cols_left != 0);
+            src_p = row_start;
+            dst_p += dst_row_skip;
+            src_p += row_stride;
+            uint32_t next = y_pos + y_inc;
+            if (next < y_pos) {
+                src_p += scaled_pitch;
+                next -= y_wrap;
             }
-            yAcc = newY;
-        } while (--outerCnt != 0);
+            y_pos = next;
+        } while (--rows_left != 0);
     }
     return 0;
 }

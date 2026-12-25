@@ -16,13 +16,13 @@ GAME_FN(0x584040, CDECLCALL, uint16_t, Run_CastleOfDarkIllusions, (SlotEntry_584
         return 0;
 
     uint16_t spot = slot->spot;
-    uint32_t spot_player = (uint32_t)spot & 1u;
-    uint32_t spot_place = ((uint32_t)spot >> 1) & 0x1fu;
-    uint32_t offset = spot_player * 0xd44u + spot_place * 0x90u;
+    uint32_t spot_player = spot & 1u;
+    uint32_t spot_place = (spot >> 1) & 0x1fu;
+    Place *self = PLACE_OF(spot_player, spot_place);
 
-    if ((*(uint32_t *)(uintptr_t)(ADDR(Place_Card) + offset) & 0xfffu) != (uint32_t)slot->card_id)
+    if (self->card.id != slot->card_id)
         return 0;
-    if ((*(uint8_t *)(uintptr_t)(ADDR(Place_Flags) + offset) & 2u) == 0)
+    if (!self->face_up)
         return 0;
 
     CALL(Event_Post, ((uint32_t)spot << 15) | EVENT_SET_EFFECT_READY, spot_place, 0, 0);
@@ -31,14 +31,13 @@ GAME_FN(0x584040, CDECLCALL, uint16_t, Run_CastleOfDarkIllusions, (SlotEntry_584
     for (uint32_t player = 0; player < 2; player++) {
         result = player;
         for (uint32_t place = 0; place < 5; place++) {
-            uint32_t there = ADDR(Place_Card) + player * 0xd44u + place * 0x90u;
-            if ((*(uint32_t *)(uintptr_t)there & 0xfffu) != 0u &&
-                (*(uint8_t *)(uintptr_t)(there + 6u) & 2u) != 0u) {
+            Place *there = &PLAYERS[player].places[place];
+            if (there->card.id != 0 && there->face_up) {
                 result = CALL(Monster_Race, player, place);
                 if ((uint16_t)result == KIND_HITOTSU_ME_GIANT) {
                     uint16_t giant_spot = slot->spot;
                     result = CALL(Event_AddLink, (uint32_t)giant_spot & 1u,
-                                  ((((uint32_t)giant_spot >> 1) & 0x1fu) << 8) | ((uint32_t)giant_spot & 1u),
+                                  TABLE_SPOT(giant_spot & 1u, (giant_spot >> 1) & 0x1fu),
                                   TABLE_SPOT(player, place), LINK_WHILE_OUT);
                 }
             }

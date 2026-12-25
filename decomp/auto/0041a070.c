@@ -1,95 +1,91 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
+#include "../types/card_view.h"
 
-/* draws a card's icon/overlay sprites using the surface manager at CardView_Icons */
-GAME_FN(0x41a070, THISCALL, void, CardView_DrawTurnCounter, (char *self, uint32_t *param)) {
-    uint32_t cx = *(uint16_t *)(self + 0x24);
-    uint32_t idx = (((cx >> 6) & 0xff) + ((cx >> 1) & 0x1f)) * 0x90 + (cx & 1) * 0xd44;
-    int32_t tile = (FIELD(uint8_t, (char *)ADDR(Place_Flags), idx) >> 2) & 0xf;
-    int32_t flip = ((~Duel_Seats) & 1) ^ ((~cx) & 1);
-    int32_t e = CardArt_MiniWidth;
-    int32_t edi = (1 - flip * 2) * (CardArt_MiniHeight / 2 - 5) + FIELD(int32_t, self, 0x34);
-    int32_t a, b, c, d, esi, cell;
+/* Draws the turn counter on a card: an icon with the number beside it, and with effect 3 a second strip once
+ * the effect's timer has passed 0x100. */
+GAME_FN(0x41a070, THISCALL, void, CardView_DrawTurnCounter, (CardView *self, uint32_t target)) {
+    uint32_t spot = self->spot.word;
+    uint32_t place = ((spot >> 6) & 0xff) + ((spot >> 1) & 0x1f);    /* the place plus the index */
+    uint32_t offset = place * 0x90 + (spot & 1) * 0xd44;
+    int32_t tile = (FIELD(uint8_t, ADDR(Place_Flags), offset) >> 2) & 0xf;
+    int32_t flip = ((~Duel_Seats) & 1) ^ ((~spot) & 1);
+    int32_t size = CardArt_MiniWidth;
+    int32_t y = (1 - flip * 2) * (CardArt_MiniHeight / 2 - 5) + self->y;
+
+    int32_t index, width, turns, height, x, frame;
     int32_t rect[4];
-    uint32_t *g, *obj;
+    turns = tile;
+    if (tile == 0 && self->effect != 3) return;
 
-    c = tile;
-    if (tile == 0 && FIELD(int32_t, self, 0x18) != 3) return;
+    Layout *icons = CardView_Icons;
+    index = 6;
+    void *loader = icons->list.ref.obj;
+    VCALL(loader, 0, &index);
+    VCALL(icons, ASSETLIST_USE, index, -1);
+    FIELD(uint32_t *, icons, 0x28)[index] = 0;
+    void *image = ((OwnedPtr *)icons->list.images.first)[index].ptr;
+    VCALL(image, SURFACE_GET_SIZE, &width, &height);
 
-    g = GAME_VAR(uint32_t *, ADDR(CardView_Icons));
-    a = 6;
-    obj = FIELD(uint32_t *, g, 0x50);
-    CALL_THIS(((uint32_t *)obj[0])[0], obj, (uint32_t)&a);
-    CALL_THIS(((uint32_t *)g[0])[2], g, a, -1);
-    FIELD(uint32_t *, g, 0x28)[a] = 0;
-    obj = (uint32_t *)FIELD(uint32_t *, g, 0x60)[a * 2 + 1];
-    CALL_THIS(((uint32_t *)obj[0])[14], obj, (uint32_t)&b, (uint32_t)&d);
-
-    g = GAME_VAR(uint32_t *, ADDR(CardView_Icons));
-    b = b / FIELD(int32_t, FIELD(char *, g, 8), 0x34);
-    if (FIELD(int32_t, self, 0x18) == 3 && FIELD(int32_t, self, 0x1c) < 0x100) {
-        int32_t v = FIELD(int32_t, self, 0x1c);
-        cell = ((v + ((v >> 31) & 0x3f)) >> 6) + 2;
+    icons = CardView_Icons;
+    /* the picture holds as many frames side by side as its entry says */
+    width = width / ((AssetEntry *)icons->list.names)[6].priority;
+    if (self->effect == 3 && self->effect_timer < 0x100) {
+        int32_t timer = self->effect_timer;
+        frame = ((timer + ((timer >> 31) & 0x3f)) >> 6) + 2;    /* timer / 64 + 2 */
     } else {
-        cell = (int32_t)((Game_FrameCount >> 4) % 3);
+        frame = (Game_FrameCount >> 4) % 3;
     }
-    esi = FIELD(int32_t, self, 0x30);
-    rect[0] = cell * b;
-    rect[3] = d;
-    rect[2] = (cell + 1) * b;
+    x = self->x;
+    rect[0] = frame * width;
+    rect[3] = height;
+    rect[2] = (frame + 1) * width;
     rect[1] = 0;
-    esi -= e / 2;
-    a = 6;
-    obj = FIELD(uint32_t *, g, 0x50);
-    CALL_THIS(((uint32_t *)obj[0])[0], obj, (uint32_t)&a);
-    CALL_THIS(((uint32_t *)g[0])[2], g, a, -1);
-    FIELD(uint32_t *, g, 0x28)[a] = 0;
-    e = (int32_t)param[0];
-    CALL_THIS(((uint32_t *)e)[0x4c / 4], param,
-              FIELD(uint32_t *, g, 0x60)[a * 2 + 1],
-              esi, edi - (d + 1) / 2, (uint32_t)rect, 0, 0);
+    x -= size / 2;
+    index = 6;
+    loader = icons->list.ref.obj;
+    VCALL(loader, 0, &index);
+    VCALL(icons, ASSETLIST_USE, index, -1);
+    FIELD(uint32_t *, icons, 0x28)[index] = 0;
+    size = FIELD(int32_t, target, 0);
+    image = ((OwnedPtr *)icons->list.images.first)[index].ptr;
+    CALL_THIS(FIELD(uint32_t, size, 0x4c), target, image, x, y - (height + 1) / 2, rect, 0, 0);
 
-    esi += b;
-    FIELD(uint32_t, self, 0xb0) = CALL(ImageList_Get, (uint32_t)NumberFont_Pictures, 8);
-    {
-        uint32_t t = FIELD(uint32_t, FIELD(char *, GAME_VAR(char *, ADDR(NumberFont_Pictures)), 8), 0x44);
-        FIELD(uint32_t, self, 0xb4) = t;
-        if (t == 0) t = 10;
-        FIELD(uint32_t, self, 0xb4) = t;
-    }
-    CALL(NumberFont_DrawCentered, (uint32_t)(self + 0xac), (uint32_t)param, esi + 6, edi, c, 0, 0);
+    x += width;
+    self->number_digits = CALL(ImageList_Get, NumberFont_Pictures, 8);
+    uint32_t digit_width = ((AssetEntry *)NumberFont_Pictures->list.names)[8].priority;
+    self->number_width = digit_width;
+    if (digit_width == 0) digit_width = 10;
+    self->number_width = digit_width;
+    CALL(NumberFont_DrawCentered, &self->number_vtbl, target, x + 6, y, turns, 0, 0);
 
-    if (FIELD(int32_t, self, 0x18) == 3 && FIELD(int32_t, self, 0x1c) >= 0x100) {
-        uint32_t *g2 = GAME_VAR(uint32_t *, ADDR(CardView_Icons));
-        uint32_t k;
-        int32_t cw;
-        a = 7;
-        obj = FIELD(uint32_t *, g2, 0x50);
-        CALL_THIS(((uint32_t *)obj[0])[0], obj, (uint32_t)&a);
-        CALL_THIS(((uint32_t *)g2[0])[2], g2, a, -1);
-        FIELD(uint32_t *, g2, 0x28)[a] = 0;
-        obj = (uint32_t *)FIELD(uint32_t *, g2, 0x60)[a * 2 + 1];
-        CALL_THIS(((uint32_t *)obj[0])[14], obj, (uint32_t)&c, (uint32_t)&e);
+    if (self->effect == 3 && self->effect_timer >= 0x100) {
+        icons = CardView_Icons;
+        index = 7;
+        loader = icons->list.ref.obj;
+        VCALL(loader, 0, &index);
+        VCALL(icons, ASSETLIST_USE, index, -1);
+        FIELD(uint32_t *, icons, 0x28)[index] = 0;
+        image = ((OwnedPtr *)icons->list.images.first)[index].ptr;
+        /* the strip's size goes into two variables that are done with */
+        VCALL(image, SURFACE_GET_SIZE, &turns, &size);
 
-        g2 = GAME_VAR(uint32_t *, ADDR(CardView_Icons));
-        a = 7;
-        cw = c / FIELD(int32_t, FIELD(char *, g2, 8), 0x3c);
-        k = ((uint32_t)(-FIELD(int32_t, self, 0x1c)) >> 4) & 7;
-        /* arithmetic shift of negated value, masked to 3 bits: same low bits */
-        k = (uint32_t)((-FIELD(int32_t, self, 0x1c)) >> 4) & 7;
-        c = cw;
-        rect[0] = (int32_t)k * cw;
+        icons = CardView_Icons;
+        index = 7;
+        int32_t step_width = turns / ((AssetEntry *)icons->list.names)[7].priority;
+        uint32_t step = (-self->effect_timer >> 4) & 7;
+        turns = step_width;
+        rect[0] = step * step_width;
         rect[1] = 0;
-        rect[2] = (int32_t)(k + 1) * cw;
-        rect[3] = e;
-        obj = FIELD(uint32_t *, g2, 0x50);
-        CALL_THIS(((uint32_t *)obj[0])[0], obj, (uint32_t)&a);
-        CALL_THIS(((uint32_t *)g2[0])[2], g2, a, -1);
-        FIELD(uint32_t *, g2, 0x28)[a] = 0;
-        edi -= e / 2;
-        esi -= c / 2;
-        esi += 6;
-        CALL_THIS(((uint32_t *)param[0])[0x4c / 4], param,
-                  FIELD(uint32_t *, g2, 0x60)[a * 2 + 1],
-                  esi, edi, (uint32_t)rect, 0, 0);
+        rect[2] = (step + 1) * step_width;
+        rect[3] = size;
+        loader = icons->list.ref.obj;
+        VCALL(loader, 0, &index);
+        VCALL(icons, ASSETLIST_USE, index, -1);
+        FIELD(uint32_t *, icons, 0x28)[index] = 0;
+        y -= size / 2;
+        x -= turns / 2;
+        x += 6;
+        image = ((OwnedPtr *)icons->list.images.first)[index].ptr;
+        VCALL(target, 0x4c, image, x, y, rect, 0, 0);
     }
 }

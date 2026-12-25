@@ -1,30 +1,32 @@
-#include "../decomp.h"
+#include "../types/music.h"
 
-/* Releases the DirectSound buffer, the audio reader and the stream buffer, then clears the flag bytes. */
+/* Releases the DirectSound buffer, the audio reader and the stream buffer, then clears the flags. */
 GAME_FN(0x490e60, THISCALL, uint32_t, Music_Close, (uint8_t *self)) {
-    uint32_t vbtable = FIELD(uint32_t, self, -0x5c);
-    uint32_t base_offset = FIELD(uint32_t, vbtable, 4);
-    uint8_t *music = (uint8_t *)(base_offset + (uint32_t)self - 0x5c);
-    uint32_t *music_vtable = (uint32_t *)FIELD(uint32_t, music, 0);
-    CALL_THIS(music_vtable[2], music, 0);
+    /* this is the virtual base at 0x6c; the complete object starts 0x6c earlier */
+    Music *music = (Music *)(self - 0x6c);
 
-    uint32_t *dsound_buffer = (uint32_t *)FIELD(uint32_t, self, -0x18);
+    uint32_t base_offset = FIELD(uint32_t, music->vbtable, 4);
+    void *base = (void *)(base_offset + (uint32_t)self - 0x5c);
+    VCALL(base, MUSIC_STOP, 0);
+
+    uint32_t dsound_buffer = music->dsound_buffer;
     if (dsound_buffer != 0) {
-        uint32_t buffer = dsound_buffer[0];
-        CALL_THIS(((uint32_t *)buffer)[2], buffer, (uint32_t)dsound_buffer);
-        FIELD(uint32_t, self, -0x18) = 0;
+        uint32_t buffer_vtbl = FIELD(uint32_t, dsound_buffer, 0);
+        /* the original passes the vtable pointer as the first argument here */
+        CALL_THIS(FIELD(uint32_t, buffer_vtbl, 8), buffer_vtbl, dsound_buffer);
+        music->dsound_buffer = 0;
     }
-    uint32_t *reader = (uint32_t *)FIELD(uint32_t, self, -0x3c);
+    uint32_t reader = music->reader;
     if (reader != 0) {
-        CALL_THIS(((uint32_t *)reader[0])[1], reader);
-        FIELD(uint32_t, self, -0x3c) = 0;
+        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, reader, 0), 0x04), reader);
+        music->reader = 0;
     }
-    uint32_t *stream = (uint32_t *)FIELD(uint32_t, self, -0x1c);
+    StreamBuffer *stream = music->stream;
     if (stream != 0) {
-        CALL_THIS(((uint32_t *)stream[0])[0], stream, 1);
-        FIELD(uint32_t, self, -0x1c) = 0;
+        VCALL(stream, STREAMBUFFER_DELETE, 1);
+        music->stream = 0;
     }
-    FIELD(uint8_t, self, -0x55) = 0;
-    FIELD(uint8_t, self, -0x56) = 0;
+    music->prepared = 0;
+    music->opened = 0;
     return 0;
 }

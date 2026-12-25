@@ -1,104 +1,104 @@
-#include "../decomp.h"
+#include "../types/game.h"
+#include "../pictures.h"
+#include "../types/tutorial.h"
 
-/* scans on-screen items for the current point, updates the selected index, and triggers the selection sound */
-GAME_FN(0x48ddd0, THISCALL, uint32_t, TutorialMenu_HitTest, (uint8_t *self)) {
-    uint32_t v = Game_FrameCount;
-    if (v < 0x10u)
-        return v;
+/* the scratch frame the original keeps on its own stack while hit testing */
+struct HitTestFrame {
+    uint32_t unused_00;
+    uint32_t index;         /* 0x04  menu item index in, picture index out */
+    int32_t x;              /* 0x08  cursor */
+    int32_t y;              /* 0x0c */
+    int32_t width;          /* 0x10  picture under the item */
+    int32_t height;         /* 0x14 */
+    uint32_t old_selected;  /* 0x18 */
+};
 
-    uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *g = (uint8_t *)(uint32_t)Pointer_Object;
+/* finds which menu item the cursor is over and shows that item's description balloon */
+GAME_FN(0x48ddd0, THISCALL, uint32_t, TutorialMenu_HitTest, (TutorialMenu *menu)) {
+    uint32_t frame_count = Game_FrameCount;
+    if (frame_count < 0x10)
+        return frame_count;
 
-    if (FIELD(uint8_t, g, 0x40) != 0) {
-        uint32_t a = FIELD(uint32_t, g, 0x4c);
-        uint32_t b = FIELD(uint32_t, g, 0x44);
-        uint32_t c = FIELD(uint32_t, g, 0x50);
-        uint32_t d = FIELD(uint32_t, g, 0x48);
-        FIELD(uint32_t, frame, 0x08) = a + b;
-        FIELD(uint32_t, frame, 0x0c) = c + d;
+    struct HitTestFrame *frame = (struct HitTestFrame *)guest_frame();
+    uint8_t *cursor = (uint8_t *)(uint32_t)Pointer_Object;
+
+    if (FIELD(uint8_t, cursor, 0x40) != 0) {
+        uint32_t offset_x = FIELD(uint32_t, cursor, 0x4c);
+        uint32_t cursor_x = FIELD(uint32_t, cursor, 0x44);
+        uint32_t offset_y = FIELD(uint32_t, cursor, 0x50);
+        uint32_t cursor_y = FIELD(uint32_t, cursor, 0x48);
+        FIELD(uint32_t, frame, 0x08) = offset_x + cursor_x;
+        FIELD(uint32_t, frame, 0x0c) = offset_y + cursor_y;
     } else {
-        uint32_t op = FIELD(uint32_t, self, 0x0c);
-        uint8_t *obj = (uint8_t *)(op + 0x248u);
-        uint32_t vt = FIELD(uint32_t, obj, 0);
-        CALL_THIS(FIELD(uint32_t, (uint8_t *)vt, 4), obj,
-                  (void *)(frame + 0x08), (void *)(frame + 0x0c));
+        Game *game = (Game *)(uint32_t)menu->screen.game;
+        VCALL(&game->mouse, 4, &frame->x, &frame->y);
     }
 
-    uint32_t oldsel = FIELD(uint32_t, self, 0x10);
-    FIELD(uint32_t, frame, 0x18) = oldsel;
-    uint32_t n = FIELD(uint32_t, self, 0x18) + 1u;
-    FIELD(uint32_t, self, 0x10) = 0xffffffffu;
+    frame->old_selected = (uint32_t)menu->selected;
+    uint32_t count = menu->item_count + 1;
+    menu->selected = -1;
 
-    uint32_t i = 0;
-    if ((int32_t)n > 0) {
+    if ((int32_t)count > 0) {
+        uint32_t i = 0;
         for (;;) {
-            uint32_t idx = n + i;
-            FIELD(uint32_t, frame, 0x04) = idx;
+            uint32_t item = count + i;
+            frame->index = item;
 
-            uint32_t arr24 = FIELD(uint32_t, self, 0x24);
-            uint32_t item = FIELD(uint32_t, (uint8_t *)arr24, idx * 8u + 4u);
+            uint32_t *names = (uint32_t *)(uintptr_t)menu->pictures.list.names;
+            uint32_t position = names[item * 2 + 1];
 
-            uint32_t obj6c = FIELD(uint32_t, self, 0x6c);
-            uint32_t vt6c = FIELD(uint32_t, (uint8_t *)obj6c, 0);
-            CALL_THIS(FIELD(uint32_t, (uint8_t *)vt6c, 0), (void *)obj6c,
-                      (void *)(frame + 0x04));
+            VCALL(menu->pictures.list.ref.obj, 0, &frame->index);
 
-            uint32_t cur = FIELD(uint32_t, frame, 0x04);
-            uint32_t vt1c = FIELD(uint32_t, self, 0x1c);
-            CALL_THIS(FIELD(uint32_t, (uint8_t *)vt1c, 8), (void *)(self + 0x1c),
-                      cur, 0xffffffffu);
+            uint32_t picture_index = frame->index;
+            VCALL(&menu->pictures, 8, picture_index, 0xffffffffu);
 
-            cur = FIELD(uint32_t, frame, 0x04);
-            uint32_t arr44 = FIELD(uint32_t, self, 0x44);
-            FIELD(uint32_t, (uint8_t *)arr44, cur * 4u) = 0;
+            picture_index = frame->index;
+            uint32_t *picture_flags = (uint32_t *)(uintptr_t)FIELD(uint32_t, menu, 0x44);
+            picture_flags[picture_index] = 0;
 
-            cur = FIELD(uint32_t, frame, 0x04);
-            uint32_t arr7c = FIELD(uint32_t, self, 0x7c);
-            uint32_t obj7c = FIELD(uint32_t, (uint8_t *)arr7c, cur * 8u + 4u);
-            uint32_t vt7c = FIELD(uint32_t, (uint8_t *)obj7c, 0);
-            CALL_THIS(FIELD(uint32_t, (uint8_t *)vt7c, 0x38), (void *)obj7c,
-                      (void *)(frame + 0x10), (void *)(frame + 0x14));
+            picture_index = frame->index;
+            OwnedPtr *images = (OwnedPtr *)(uintptr_t)menu->pictures.list.images.first;
+            Surface *picture = (Surface *)images[picture_index].ptr;
+            VCALL(picture, SURFACE_GET_SIZE, &frame->width, &frame->height);
 
-            int32_t si = (int32_t)item;
-            int32_t xi = si / 1000;
-            int32_t X = FIELD(int32_t, frame, 0x08);
-            int32_t w = FIELD(int32_t, frame, 0x10);
-            if (xi <= X && X < (int32_t)((uint32_t)xi + (uint32_t)w)) {
-                int32_t yi = si % 1000;
-                int32_t Y = FIELD(int32_t, frame, 0x0c);
-                int32_t h = FIELD(int32_t, frame, 0x14);
-                if (yi <= Y && Y < (int32_t)((uint32_t)yi + (uint32_t)h)) {
-                    FIELD(uint32_t, self, 0x10) = i;
+            int32_t px = (int32_t)position / 1000;
+            int32_t x = frame->x;
+            int32_t width = frame->width;
+            if (px <= x && x < (int32_t)((uint32_t)px + (uint32_t)width)) {
+                int32_t py = (int32_t)position % 1000;
+                int32_t y = frame->y;
+                int32_t height = frame->height;
+                if (py <= y && y < (int32_t)((uint32_t)py + (uint32_t)height)) {
+                    menu->selected = (int32_t)i;
                     break;
                 }
             }
 
             i++;
-            n = FIELD(uint32_t, self, 0x18) + 1u;
-            if ((int32_t)i >= (int32_t)n)
+            count = menu->item_count + 1;
+            if ((int32_t)i >= (int32_t)count)
                 break;
         }
     }
 
-    uint32_t newsel = FIELD(uint32_t, self, 0x10);
-    uint32_t oldsel2 = FIELD(uint32_t, frame, 0x18);
-    if (newsel == oldsel2)
-        return newsel;
+    uint32_t new_selected = (uint32_t)menu->selected;
+    if (new_selected == frame->old_selected)
+        return new_selected;
 
-    if (newsel > 3u) {
-        FIELD(uint8_t, self, 0xb8) = 0;
-        return newsel;
+    if (new_selected > 3) {
+        menu->balloon.active = 0;
+        return new_selected;
     }
 
-    uint32_t p1, delay;
-    if (newsel < 2u) {
-        p1 = 0;
-        delay = 500;
+    uint32_t y, mode;
+    if (new_selected < 2) {
+        y = 500;
+        mode = 0;
     } else {
-        p1 = 1;
-        delay = 100;
+        y = 100;
+        mode = 1;
     }
 
-    uint32_t res = CALL(Dialog_Text, newsel + 0x105eu);
-    return CALL(Balloon_Show, (void *)(self + 0xa8), 0x104u, delay, res, p1, 0);
+    uint32_t text = CALL(Dialog_Text, new_selected + 0x105e);
+    return CALL(Balloon_Show, &menu->balloon, 0x104, y, text, mode, 0);
 }

@@ -1,48 +1,42 @@
-#include "../decomp.h"
+#include "../types/net.h"
 
-typedef struct Entry20 {
-    uint16_t f0;        /* 0x00 */
-    uint16_t f1;        /* 0x02 */
-    uint16_t f2;        /* 0x04 */
-    uint16_t rest[7];   /* 0x06 */
-} Entry20;
-_Static_assert(offsetof(Entry20, f0) == 0 && offsetof(Entry20, f1) == 2 && offsetof(Entry20, f2) == 4, "Entry20");
-_Static_assert(sizeof(Entry20) == 20, "Entry20 size");
-
-static void advance_state_low(uint32_t add) {
-    uint16_t st = Chain_BuildState;
-    uint32_t al = (uint32_t)(st & 0xffu);
-    uint32_t delta = (((al & 0xfeu) + add) ^ al) & 0xfeu;
-    Chain_BuildState = (uint16_t)((uint32_t)st ^ delta);
+/* moves the step of the chain being built (bits 1 to 7 of Chain_BuildState) on, add is twice the number of steps */
+static void BuildStep_Skip(uint32_t add) {
+    uint16_t state = Chain_BuildState;
+    uint32_t low = state & 0xff;
+    Chain_BuildState = (uint16_t)(state ^ ((((low & 0xfe) + add) ^ low) & 0xfe));
 }
 
-GAME_FN(0x5bafd0, THISCALL, uint32_t, Chain_Build, (uint32_t ecx_in)) {
-    uint16_t state0 = Chain_BuildState;
-    uint32_t idx = (uint32_t)(state0 >> 8);
-    Entry20 *entry_cur = (Entry20 *)(uintptr_t)(ADDR(Chain_Links) + idx * 20u);
-    Entry20 *entry_prev = (state0 & 0xff00u) ? (Entry20 *)(uintptr_t)(0xa55b2cu + idx * 20u) : (Entry20 *)0;
-    uint16_t count0 = Chain_Count;
-    Entry20 *entry_last = (Entry20 *)(uintptr_t)(0xa55b2cu + (uint32_t)count0 * 20u);
+/* one step of building the chain: costs, targets and then the answers to the newest link */
+GAME_FN(0x5bafd0, THISCALL, uint32_t, Chain_Build, (uint32_t self)) {
+    uint16_t state = Chain_BuildState;
+    uint32_t index = state >> 8;
+    Effect *link = (Effect *)(ADDR(Chain_Links) + index * sizeof(Effect));
+    /* 0xa55b2c is one link below Chain_Links */
+    Effect *cause = (state & 0xff00) ? (Effect *)(0xa55b2cu + index * sizeof(Effect)) : NULL;
+    uint16_t count = Chain_Count;
+    Effect *last = (Effect *)(0xa55b2cu + (uint32_t)count * sizeof(Effect));
 
     uint8_t packet[0x54];
-    uint8_t localbuf[0x28];
+    uint8_t both[2 * sizeof(Effect)];    /* the link and the one it answers */
 
-    uint32_t r, val, i, cnt, n, plen, case1_hi;
-    uint16_t f1, f2, tmp;
-    Entry20 *p;
+    uint32_t answer, value, i, links, triggers, length, id_high;
+    uint16_t from, flags, word;
+    Effect *to;
 
-    if (count0 == 0) {
+    if (count == 0) {
         Chain_ResolveState = (uint16_t)(Chain_ResolveState & 0xfffeu);
-        Trigger_State = Trigger_State & 0xffff7fffu;
-        Chain_BuildState = (uint16_t)(state0 & 0xfffeu);
+        Trigger_State &= 0xffff7fff;
+        Chain_BuildState = (uint16_t)(state & 0xfffeu);
         return 1;
     }
 
-    val = ((uint32_t)state0 >> 1) & 0x7fu;
-    if (val > 0x0eu) goto L_default;
-    switch (val) {
+    value = (state >> 1) & 0x7f;       /* the step */
+    if (value > 14)
+        goto L_done;
+    switch (value) {
     case 0:  goto L_case0;
-    case 1:  case1_hi = ecx_in & 0xffff0000u; goto L_case1;
+    case 1:  id_high = self & 0xffff0000; goto L_case1;
     case 2:  goto L_case2;
     case 3:  goto L_case3;
     case 4:  goto L_case4;
@@ -56,243 +50,237 @@ GAME_FN(0x5bafd0, THISCALL, uint32_t, Chain_Build, (uint32_t ecx_in)) {
     case 12: goto L_case12;
     case 13: goto L_case13;
     case 14: goto L_case14;
-    default: goto L_default;
+    default: goto L_done;
     }
 
 L_case0:
-    Trigger_State = Trigger_State | 0x8000u;
-    Chain_BuildState = (uint16_t)(state0 & 0x00ffu);
-    if (CALL(Duel_CheckWin) != 0) return 1;
-    if ((Duel_Phase & 0x10u) != 0) {
-        val = Trigger_State;
-        n = (val >> 8) & 0x7fu;
-        packet[0] = (uint8_t)n;
-        plen = 1;
-        for (i = 0; i < n; ++i) {
-            packet[plen] = GAME_VAR(uint8_t, ADDR(Trigger_Kinds) + i);
-            ++plen;
-            val = GAME_VAR(uint32_t, ADDR(Trigger_Places) + i * 4u);
-            packet[plen + 0] = (uint8_t)(val);
-            packet[plen + 1] = (uint8_t)(val >> 8);
-            packet[plen + 2] = (uint8_t)(val >> 16);
-            packet[plen + 3] = (uint8_t)(val >> 24);
-            plen += 4;
+    Trigger_State |= 0x8000;
+    Chain_BuildState = (uint16_t)(state & 0x00ffu);
+    if (CALL(Duel_CheckWin) != 0)
+        return 1;
+    if (DUEL.phase.over_net) {
+        triggers = (Trigger_State >> 8) & 0x7f;
+        packet[0] = (uint8_t)triggers;
+        length = 1;
+        for (i = 0; i < triggers; ++i) {
+            packet[length] = GAME_VAR(uint8_t, ADDR(Trigger_Kinds) + i);
+            ++length;
+            value = GAME_VAR(uint32_t, ADDR(Trigger_Places) + i * 4);
+            packet[length + 0] = (uint8_t)value;
+            packet[length + 1] = (uint8_t)(value >> 8);
+            packet[length + 2] = (uint8_t)(value >> 16);
+            packet[length + 3] = (uint8_t)(value >> 24);
+            length += 4;
         }
-        CALL(Net_Send, 0xf059u, (uint32_t)(uintptr_t)packet, plen);
+        CALL(Net_Send, NET_TRIGGER_LIST, packet, length);
     }
-    advance_state_low(2);
-    case1_hi = 0;
+    BuildStep_Skip(2);
+    id_high = 0;
     goto L_case1;
 
 L_case1:
-    f2 = entry_cur->f2;
-    f1 = entry_cur->f1;
-    CALL(Event_ShowEffectAt,
-               (uint32_t)(f1 & 1u),
-               (uint32_t)((f1 >> 1) & 0x1fu),
-               case1_hi | (uint32_t)entry_cur->f0,
-               (uint32_t)((f2 >> 5) & 0xffu));
-    val = Pending_Questions;
+    flags = link->flags;
+    from = link->from;
+    CALL(Event_ShowEffectAt, from & 1, (from >> 1) & 0x1f, id_high | (uint32_t)link->id, (flags >> 5) & 0xff);
+    value = Pending_Questions;
     Ask_CostStep = (uint16_t)(Ask_CostStep & 0x00ffu);
-    val &= 0xfffaffffu;
-    GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) = (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) & 0xff00u);
-    Pending_Questions = val;
-    goto L_adv2_ret;
+    value &= 0xfffaffff;                    /* the cost and target answers */
+    GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) &= 0xff00;
+    Pending_Questions = value;
+    goto L_next_step;
 
 L_case2:
-    r = CALL(Effect_Find, (uint32_t)entry_cur->f0);
-    f1 = entry_cur->f1;
-    if ((f1 & 0x8000u) != 0u ||
-        (int32_t)r == -1 ||
-        GAME_VAR(uint32_t, ADDR(Effect_CostFn) + r * 24u) == 0u) {
-        entry_cur->f1 = (uint16_t)(f1 | 0x8000u);
-        advance_state_low(4);
+    answer = CALL(Effect_Find, link->id);
+    from = link->from;
+    if ((from & 0x8000) != 0 || (int32_t)answer == -1 || GAME_VAR(uint32_t, ADDR(Effect_CostFn) + answer * 24) == 0) {
+        link->from = (uint16_t)(from | 0x8000);
+        BuildStep_Skip(4);
         return 1;
     }
-    if (CALL(Chain_IsTheirs, (uint32_t)(uintptr_t)entry_cur) != 0) {
-        CALL(MemCopy, (uint32_t)(uintptr_t)localbuf, (uint32_t)(uintptr_t)entry_cur, 0x14u);
-        val = 0x14u;
-        if (entry_prev != (Entry20 *)0) {
-            CALL(MemCopy, (uint32_t)(uintptr_t)(localbuf + 0x14), (uint32_t)(uintptr_t)entry_prev, 0x14u);
-            val = 0x28u;
+    if (CALL(Chain_IsTheirs, link) != 0) {
+        CALL(MemCopy, both, link, sizeof(Effect));
+        value = sizeof(Effect);
+        if (cause != NULL) {
+            CALL(MemCopy, both + sizeof(Effect), cause, sizeof(Effect));
+            value = 2 * sizeof(Effect);
         }
-        CALL(Net_Send, 0xf091u, (uint32_t)(uintptr_t)localbuf, val);
+        CALL(Net_Send, NET_ASK_COST, both, value);
     }
-    advance_state_low(2);
-    GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) = (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) & 0x00ffu);
+    BuildStep_Skip(2);
+    GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) &= 0x00ff;
     goto L_case3;
 
 L_case3:
-    r = CALL(Chain_IsTheirs, (uint32_t)(uintptr_t)entry_cur);
-    if (r == 0) {
-        r = CALL(Effect_AskCost, (uint32_t)(uintptr_t)entry_cur, (uint32_t)(uintptr_t)entry_prev);
-        if (r != 0) {
-            f1 = entry_cur->f1;
-            entry_cur->f1 = (uint16_t)((f1 & 0x7fffu) | (((int32_t)r > 0) ? 0x8000u : 0u));
-            Pending_Questions = Pending_Questions | 0x40000u;
+    answer = CALL(Chain_IsTheirs, link);
+    if (answer == 0) {
+        answer = CALL(Effect_AskCost, link, cause);
+        if (answer != 0) {
+            from = link->from;
+            link->from = (uint16_t)((from & 0x7fff) | ((int32_t)answer > 0 ? 0x8000 : 0));
+            Pending_Questions |= 0x40000;        /* NET.cost_answered */
         }
     }
-    if ((Pending_Questions & 0x40000u) == 0u) return 1;
-    if ((entry_cur->f1 & 0x8000u) == 0u) goto L_ret_3b5;
-    goto L_adv2_ret;
+    if ((Pending_Questions & 0x40000) == 0)
+        return 1;
+    if (!link->cost_paid)
+        goto L_cancel_cost;
+    goto L_next_step;
 
 L_case4:
-    r = CALL(Effect_Find, (uint32_t)entry_cur->f0);
-    f2 = entry_cur->f2;
-    if ((f2 & 1u) != 0u ||
-        (int32_t)r == -1 ||
-        GAME_VAR(uint32_t, ADDR(Effect_AskFn) + r * 24u) == 0u) {
-        entry_cur->f2 = (uint16_t)(f2 | 1u);
-        advance_state_low(4);
+    answer = CALL(Effect_Find, link->id);
+    flags = link->flags;
+    if ((flags & 1) != 0 || (int32_t)answer == -1 || GAME_VAR(uint32_t, ADDR(Effect_AskFn) + answer * 24) == 0) {
+        link->flags = (uint16_t)(flags | 1);
+        BuildStep_Skip(4);
         return 1;
     }
-    if (CALL(Chain_IsTheirs, (uint32_t)(uintptr_t)entry_cur) != 0) {
-        CALL(MemCopy, (uint32_t)(uintptr_t)localbuf, (uint32_t)(uintptr_t)entry_cur, 0x14u);
-        val = 0x14u;
-        if (entry_prev != (Entry20 *)0) {
-            CALL(MemCopy, (uint32_t)(uintptr_t)(localbuf + 0x14), (uint32_t)(uintptr_t)entry_prev, 0x14u);
-            val = 0x28u;
+    if (CALL(Chain_IsTheirs, link) != 0) {
+        CALL(MemCopy, both, link, sizeof(Effect));
+        value = sizeof(Effect);
+        if (cause != NULL) {
+            CALL(MemCopy, both + sizeof(Effect), cause, sizeof(Effect));
+            value = 2 * sizeof(Effect);
         }
-        CALL(Net_Send, 0xf081u, (uint32_t)(uintptr_t)localbuf, val);
+        CALL(Net_Send, NET_ASK_TARGET, both, value);
     }
-    advance_state_low(2);
-    GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) = (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) & 0x00ffu);
+    BuildStep_Skip(2);
+    GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) &= 0x00ff;
     goto L_case5;
 
 L_case5:
-    r = CALL(Chain_IsTheirs, (uint32_t)(uintptr_t)entry_cur);
-    if (r == 0) {
-        r = CALL(Effect_AskTarget, (uint32_t)(uintptr_t)entry_cur, (uint32_t)(uintptr_t)entry_prev);
-        if (r != 0) {
-            f2 = entry_cur->f2;
-            entry_cur->f2 = (uint16_t)((f2 & 0xfffeu) | (((int32_t)r > 0) ? 1u : 0u));
-            Pending_Questions = Pending_Questions | 0x10000u;
+    answer = CALL(Chain_IsTheirs, link);
+    if (answer == 0) {
+        answer = CALL(Effect_AskTarget, link, cause);
+        if (answer != 0) {
+            flags = link->flags;
+            link->flags = (uint16_t)((flags & 0xfffe) | ((int32_t)answer > 0 ? 1 : 0));
+            Pending_Questions |= 0x10000;        /* NET.target_answered */
         }
     }
-    if ((Pending_Questions & 0x10000u) == 0u) return 1;
-    if ((entry_cur->f2 & 1u) == 0u) goto L_ret_3b5;
-    goto L_adv2_ret;
+    if ((Pending_Questions & 0x10000) == 0)
+        return 1;
+    if ((link->flags & 1) == 0)
+        goto L_cancel_cost;
+    goto L_next_step;
 
 L_case6:
-    f1 = entry_cur->f1;
-    if ((f1 & 0x8000u) != 0u && (entry_cur->f2 & 1u) != 0u) {
-        tmp = Chain_BuildState;
-        tmp = (uint16_t)((((uint32_t)(tmp & 0xff00u) + 0x100u) ^ (uint32_t)(tmp & 0x00ffu)) & 0xffffu);
-        Chain_BuildState = tmp;
-        goto L_case6_check;
+    from = link->from;
+    if ((from & 0x8000) != 0 && (link->flags & 1) != 0) {
+        word = Chain_BuildState;
+        word = (uint16_t)(((uint32_t)(word & 0xff00) + 0x100) ^ (word & 0x00ff));      /* on to the next link */
+        Chain_BuildState = word;
+        goto L_more_links;
     }
 
-    if ((f1 & 0x3eu) <= 0x14u) {
-        CALL(Place_ChangeFlag,
-                   (uint32_t)(f1 & 1u),
-                   (uint32_t)((f1 >> 1) & 0x1fu),
-                   1u,
-                   0u);
-    }
+    /* not paid or no target: take the link out of the chain */
+    if ((from & 0x3e) <= PLACE_FIELD << 1)
+        CALL(Place_ChangeFlag, from & 1, (from >> 1) & 0x1f, PLACE_FLAG_IN_USE, 0);
 
-    tmp = (uint16_t)(Chain_Count - 1u);
-    Chain_Count = tmp;
-    if (tmp == 0) {
-        if ((Trigger_State & 0x7f00u) != 0u) {
-            f2 = Chain_AskState;
-            Chain_AskState = (uint16_t)((f2 & 0xbfffu) | 0x2000u);
+    word = (uint16_t)(Chain_Count - 1);
+    Chain_Count = word;
+    if (word == 0) {
+        if ((Trigger_State & 0x7f00) != 0) {
+            flags = Chain_AskState;
+            Chain_AskState = (uint16_t)((flags & 0xbfff) | 0x2000);
         }
     }
 
-    tmp = Chain_BuildState;
-    i = (uint32_t)(tmp >> 8);
-    cnt = Chain_Count;
-    while ((int32_t)i < (int32_t)cnt) {
-        p = (Entry20 *)(uintptr_t)(ADDR(Chain_Links) + i * 20u);
-        CALL(MemCopy, (uint32_t)(uintptr_t)p, (uint32_t)(uintptr_t)(p + 1), 0x14u);
-        cnt = Chain_Count;
+    word = Chain_BuildState;
+    i = word >> 8;
+    links = Chain_Count;
+    while ((int32_t)i < (int32_t)links) {
+        to = (Effect *)(ADDR(Chain_Links) + i * sizeof(Effect));
+        CALL(MemCopy, to, to + 1, sizeof(Effect));
+        links = Chain_Count;
         ++i;
     }
 
-L_case6_check:
-    tmp = (uint16_t)((Chain_BuildState >> 8) & 0xffu);
-    if ((uint32_t)tmp < (uint32_t)Chain_Count) goto L_ret_686;
-    advance_state_low(2);
+L_more_links:
+    word = (uint16_t)((Chain_BuildState >> 8) & 0xff);
+    if ((uint32_t)word < (uint32_t)Chain_Count)
+        goto L_next_link;
+    BuildStep_Skip(2);
     goto L_case7;
 
 L_case7:
-    if (CALL(Field_Settle) != 0) return 1;
-    if (CALL(Duel_CheckWin) != 0) return 1;
-    if ((uint32_t)Chain_Count >= 2u) goto L_adv2_ret;
-    tmp = Chain_BuildState;
-    Chain_BuildState = (uint16_t)((tmp & 0xff17u) | 0x0016u);
+    if (CALL(Field_Settle) != 0)
+        return 1;
+    if (CALL(Duel_CheckWin) != 0)
+        return 1;
+    if (Chain_Count >= 2)
+        goto L_next_step;
+    word = Chain_BuildState;
+    Chain_BuildState = (uint16_t)((word & 0xff17) | 0x0016);
     return 1;
 
 L_case8:
-    CALL(Chain_ShowLinks, ADDR(Chain_Links), 0u);
-    goto L_adv2_ret;
+    CALL(Chain_ShowLinks, ADDR(Chain_Links), 0);
+    goto L_next_step;
 
 L_case9:
-    if (CALL(Windows_AreIdle) == 0) return 1;
-    goto L_adv2_ret;
+    if (CALL(Windows_AreIdle) == 0)
+        return 1;
+    goto L_next_step;
 
 L_case10:
-    advance_state_low(2);
+    BuildStep_Skip(2);
     goto L_case11_check;
 
 L_case11_check:
-    if ((uint32_t)Chain_Count >= 0x10u) goto L_default;
-    r = CALL(Player_HasChainable,
-                   (uint32_t)(uintptr_t)entry_last,
-                   1u - (uint32_t)(entry_last->f1 & 1u));
-    if (r == 0) {
-        advance_state_low(2);
-    } else {
+    if (Chain_Count >= 16)
+        goto L_done;
+    answer = CALL(Player_HasChainable, last, 1 - (uint32_t)last->player);
+    if (answer == 0)
+        BuildStep_Skip(2);
+    else
         Chain_AskState = (uint16_t)(Chain_AskState & 0xbfe0u);
-    }
-    advance_state_low(2);
+    BuildStep_Skip(2);
     return 1;
 
 L_case12:
-    val = 1u - (uint32_t)(entry_last->f1 & 1u);
-    goto L_call_aab0;
+    value = 1 - (uint32_t)last->player;
+    goto L_ask;
 
 L_case13:
-    r = CALL(Player_HasChainable,
-                   (uint32_t)(uintptr_t)entry_last,
-                   (uint32_t)(entry_last->f1 & 1u));
-    if (r == 0) {
-        advance_state_low(2);
-    } else {
+    answer = CALL(Player_HasChainable, last, last->player);
+    if (answer == 0)
+        BuildStep_Skip(2);
+    else
         Chain_AskState = (uint16_t)(Chain_AskState & 0xbfe0u);
-    }
-    advance_state_low(2);
+    BuildStep_Skip(2);
     return 1;
 
 L_case14:
-    val = (uint32_t)(entry_last->f1 & 1u);
-    goto L_call_aab0;
+    value = last->player;
+    goto L_ask;
 
-L_call_aab0:
-    if (CALL(Chain_AskPlayer, (uint32_t)(uintptr_t)entry_last, val) == 0) return 1;
-    if ((Chain_AskState & 0x4000u) != 0u) goto L_ret_686;
-    goto L_adv2_ret;
+L_ask:
+    if (CALL(Chain_AskPlayer, last, value) == 0)
+        return 1;
+    if (Chain_AskState & 0x4000)        /* a card was used */
+        goto L_next_link;
+    goto L_next_step;
 
-L_ret_3b5:
-    tmp = Chain_BuildState;
-    Chain_BuildState = (uint16_t)((tmp & 0xff0du) | 0x000cu);
+L_cancel_cost:
+    word = Chain_BuildState;
+    Chain_BuildState = (uint16_t)((word & 0xff0d) | 0x000c);
     return 1;
 
-L_ret_686:
-    tmp = Chain_BuildState;
-    Chain_BuildState = (uint16_t)((tmp & 0xff03u) | 0x0002u);
+L_next_link:
+    word = Chain_BuildState;
+    Chain_BuildState = (uint16_t)((word & 0xff03) | 0x0002);
     return 1;
 
-L_adv2_ret:
-    advance_state_low(2);
+L_next_step:
+    BuildStep_Skip(2);
     return 1;
 
-L_default:
-    Trigger_State = Trigger_State & 0xffff00ffu;
+L_done:
+    Trigger_State &= 0xffff00ff;
     Chain_AskState = (uint16_t)(Chain_AskState & 0xdfffu);
     Chain_BuildState = (uint16_t)(Chain_BuildState & 0xfffeu);
-    tmp = Chain_Count;
-    Chain_ResolveState = 1u;
-    Chain_Length = tmp;
+    word = Chain_Count;
+    Chain_ResolveState = 1;
+    Chain_Length = word;
     return 1;
 }

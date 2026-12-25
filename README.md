@@ -15,7 +15,7 @@ This isn't Wine. A small 32-bit loader maps the original `Yugi Reborn - Normal.e
 
 - `core/` is the 32-bit game core: PE loader, Win32/DirectX shims, deterministic runtime, and an x86 interpreter for WebAssembly.
 - `frontend/` is the 64-bit SDL2 launcher. It embeds the stripped static 32-bit core so the native build ships as a single executable.
-- `decomp/` is C rewrites of the game's functions, patched over the originals at startup. Currently at **5,526 / 5,550 functions (99.6%)** and **99.93% of game code bytes**. The other 24 are small pieces of Microsoft's C library that were assembly to begin with (exception handling mostly) or a single `ret` with no room for a jump, listed in `re/not_c.tsv`.
+- `decomp/` is the game itself in readable C, patched over the original functions at startup ([what's where](#decomp)). Currently at **5,526 / 5,550 functions (99.6%)** and **99.93% of game code bytes**. The other 24 are small pieces of Microsoft's C library that were assembly to begin with (exception handling mostly) or a single `ret` with no room for a jump, listed in `re/not_c.tsv`.
 - `tools/aot/` translates the original x86 functions into C mechanically. The web build needed it for speed until everything was decompiled, now it's only for comparing against the original there (`make aot`, then build with `AOT=1`).
 - `web/` is the Emscripten browser build (canvas renderer, AudioWorklet output, lazy HTTP range-fetching for `Mege.dat`, IndexedDB save sync with export/import, and touch right-click support).
 
@@ -75,7 +75,28 @@ Then open `http://127.0.0.1:8080`. The launcher supports fast mode, bundled deck
 
 ## Decomp
 
-Each decompiled function is declared with `GAME_FN(address, convention, return_type, name, (args))`. At startup the loader patches a jump over the original entry point so the game always stays playable while C replaces it piece by piece. Run `python3 tools/progress.py` to check current progress. The names of functions and globals are in `re/names.tsv`: change or add one there and `python3 tools/decomp/names.py` puts it into the sources (`CALL(Name, ...)` calls the function, `GAME_VAR(type, Name)` is the global).
+The game's code is in folders by what it's about:
+
+| Folder | What's in it |
+| --- | --- |
+| `decomp/duel/` | the rules: turns, chains, battles, summons, events. `effects/` has what the single cards do |
+| `decomp/cards/` | card data, saved decks and the player's collection |
+| `decomp/cpu/` | the opponent's decisions |
+| `decomp/net/` | LAN duels |
+| `decomp/scenes/` | title menu, deck building, card album, LAN screen, prizes, endings |
+| `decomp/view/` | how a duel looks: field, cards, effects, animations, the tutorial |
+| `decomp/ui/` | buttons, windows, dialogs, lists, text |
+| `decomp/engine/` | files, pictures, sound, music, movies, input, DirectX |
+| `decomp/std/`, `decomp/crt/` | the C++ and C libraries that were compiled into the game |
+| `decomp/types/` | the structs and enums all of them share, one header per topic |
+
+A function is declared with `GAME_FN(address, convention, return_type, name, (args))`. At startup the loader patches a jump over the original entry point, so C and original code can be mixed freely. `CALL(Name, ...)` calls another function of the game, `CALL_THIS`/`VCALL` go through a pointer or an object's table, `ADDR(Name)` is where a global is. `python3 tools/progress.py` shows the current progress. The names of functions and globals are in `re/names.tsv`: change or add one there and `python3 tools/decomp/names.py` puts it into the sources.
+
+Cleaning up a function shouldn't change what it does, and `tools/decomp/same.py` proves that it doesn't. It compiles both versions of every function that differs and compares the machine code, then the optimized LLVM code in a normal form, then every path through both:
+
+```sh
+git worktree add ../before main && python3 tools/decomp/same.py ../before .
+```
 
 Correctness is verified by deterministic replay. Under `YGO_DET=1`, the core runs with a virtual clock, cooperative single-thread scheduling, and fixed heap/stack layouts, so the same input script produces identical frames, memory, and audio on every run. `YGO_STATE_TRACE=file` hashes them per frame, and every decompiled function must reproduce the original binary's trace byte-for-byte.
 

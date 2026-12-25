@@ -1,108 +1,90 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-static int32_t Sar16_5571f0(uint32_t v) {
-    if (v & 0x80000000u)
-        return (int32_t)((v >> 16) | 0xffff0000u);
-    return (int32_t)(v >> 16);
+/* the scratch frame Wipe_SwayRows2 fills in on its own stack: the surface's size and the clip rect */
+struct SwayFrame {
+    int32_t rows;        /* 0x00 how many scanlines to draw */
+    uint32_t row_bias;   /* 0x04 1 - y_offset, so bias + (row + y_offset) lands on the bottom edge */
+    uint32_t width;      /* 0x08 */
+    uint8_t rect[0x10];  /* 0x0c the RECT SetRect fills in for each scanline */
+};
+
+/* arithmetic right shift by 16 of a 32-bit value, as the original wrote it out */
+static int32_t Sar16(uint32_t value) {
+    if (value & 0x80000000u)
+        return (int32_t)((value >> 16) | 0xffff0000u);
+    return (int32_t)(value >> 16);
 }
 
-static uint32_t ShadedArg_5571f0(uint32_t row, uint32_t amount, uint32_t base) {
-    int32_t ramp = FIELD(int32_t, (void *)(uintptr_t)ADDR(Math_Cosines),
-                         (uint32_t)((row & 0x3fu) << 5));
-    uint32_t product = (uint32_t)ramp * (0xffu - amount);
-    return (uint32_t)Sar16_5571f0(product) + base;
+/* the sway ramp for this row (entries sit 0x20 bytes apart), faded by the remaining shade and added to the base */
+static uint32_t ShadedArg(uint32_t row, uint32_t shade, uint32_t base) {
+    int32_t ramp = FIELD(int32_t, (void *)(uintptr_t)ADDR(Math_Cosines), (uint32_t)((row & 0x3fu) << 5));
+    uint32_t product = (uint32_t)ramp * (0xffu - shade);
+    return (uint32_t)Sar16(product) + base;
 }
 
 /* draws one-pixel-high shaded scanlines from a source surface into a destination surface */
 GAME_FN(0x5571f0, CDECLCALL, uint32_t, Wipe_SwayRows2,
-        (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4,
-         uint32_t p5, uint32_t p6, uint32_t p7, uint32_t p8))
+        (void *dst, void *src, uint32_t base, uint32_t y_offset,
+         uint32_t shade, uint32_t mode, void *clip, uint32_t flags))
 {
-    if ((int32_t)p5 <= 0)
+    if ((int32_t)shade <= 0)
         return 0;
 
-    if ((int32_t)p5 >= 0x100 && p6 <= 3u) {
-        uint32_t vtable = FIELD(uint32_t, (void *)(uintptr_t)p1, 0);
-        switch (p6) {
-        case 0:
-            return CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vtable, 0x0c),
-                             p1, p2, p3, p4, 0u, 0u, p8);
-        case 1:
-            return CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vtable, 0x08),
-                             p1, p2, p3, p4, 0u, 0u, p8);
-        case 2:
-            return CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vtable, 0x20),
-                             p1, p2, p3, p4, p7, 0u, 0u, p8);
-        case 3:
-            return CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vtable, 0x4c),
-                             p1, p2, p3, p4, 0u, 0u, p8);
+    /* no shading left: plain blits of the whole area */
+    if ((int32_t)shade >= 0x100 && mode <= 3) {
+        switch (mode) {
+        case 0: return VCALL(dst, 0x0c, src, base, y_offset, 0u, 0u, flags);
+        case 1: return VCALL(dst, 0x08, src, base, y_offset, 0u, 0u, flags);
+        case 2: return VCALL(dst, 0x20, src, base, y_offset, clip, 0u, 0u, flags);
+        case 3: return VCALL(dst, 0x4c, src, base, y_offset, 0u, 0u, flags);
         }
         return 0;
     }
 
-    uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t src_vtable = FIELD(uint32_t, (void *)(uintptr_t)p2, 0);
-    CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)src_vtable, 0x38),
-              p2,
-              (uint32_t)(uintptr_t)(frame + 0x08),
-              (uint32_t)(uintptr_t)frame);
+    struct SwayFrame *frame = (struct SwayFrame *)guest_frame();
+    VCALL(src, 0x38, &frame->width, frame);
 
-    uint8_t flags = Wipe_Cosines2Ready;
-    if ((flags & 1u) == 0) {
-        Wipe_Cosines2Ready = (uint8_t)(flags | 1u);
-        CALL(Cosines_Init, (void *)(uintptr_t)ADDR(Wipe_Cosines));
-        CALL(Exit_Register, (const char *)AT_Cosines_Destruct3);
+    if (!(Wipe_Cosines2Ready & 1)) {
+        Wipe_Cosines2Ready |= 1;
+        CALL(Cosines_Init, &Wipe_Cosines);
+        CALL(Exit_Register, AT_Cosines_Destruct3);
     }
 
-    if (FIELD(int32_t, frame, 0x00) > 0) {
-        FIELD(uint32_t, frame, 0x04) = 1u - p4;
-        int32_t y = 0;
+    if (frame->rows > 0) {
+        frame->row_bias = 1u - y_offset;
 
-        do {
-            uint32_t width = FIELD(uint32_t, frame, 0x08);
-            uint32_t ycoord = (uint32_t)y + p4;
-            uint32_t bottom = FIELD(uint32_t, frame, 0x04) + ycoord;
+        for (int32_t row = 0; row < frame->rows; row++) {
+            uint32_t width = frame->width;
+            uint32_t dst_y = (uint32_t)row + y_offset;
+            uint32_t bottom = frame->row_bias + dst_y;
 
-            WIN32(SetRect,
-                     (uint32_t)(uintptr_t)(frame + 0x0c),
-                     0u, (uint32_t)y, width, bottom);
+            WIN32(SetRect, frame->rect, 0u, (uint32_t)row, width, bottom);
 
-            if (p6 <= 3u) {
-                uint32_t dst_vtable = FIELD(uint32_t, (void *)(uintptr_t)p1, 0);
-                switch (p6) {
+            if (mode <= 3) {
+                switch (mode) {
                 case 0: {
-                    uint32_t shaded = ShadedArg_5571f0((uint32_t)y, p5, p3);
-                    CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)dst_vtable, 0x0c),
-                              p1, p2, shaded, ycoord,
-                              (uint32_t)(uintptr_t)(frame + 0x0c), 0u, p8);
+                    uint32_t shaded = ShadedArg((uint32_t)row, shade, base);
+                    VCALL(dst, 0x0c, src, shaded, dst_y, frame->rect, 0u, flags);
                     break;
                 }
                 case 1: {
-                    uint32_t shaded = ShadedArg_5571f0((uint32_t)y, p5, p3);
-                    CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)dst_vtable, 0x08),
-                              p1, p2, shaded, ycoord,
-                              (uint32_t)(uintptr_t)(frame + 0x0c), 0u, p8);
+                    uint32_t shaded = ShadedArg((uint32_t)row, shade, base);
+                    VCALL(dst, 0x08, src, shaded, dst_y, frame->rect, 0u, flags);
                     break;
                 }
                 case 2: {
-                    uint32_t shaded = ShadedArg_5571f0((uint32_t)y, p5, p3);
-                    CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)dst_vtable, 0x20),
-                              p1, p2, shaded, ycoord, p7,
-                              (uint32_t)(uintptr_t)(frame + 0x0c), 0u, p8);
+                    uint32_t shaded = ShadedArg((uint32_t)row, shade, base);
+                    VCALL(dst, 0x20, src, shaded, dst_y, clip, frame->rect, 0u, flags);
                     break;
                 }
                 case 3: {
-                    uint32_t shaded = ShadedArg_5571f0((uint32_t)y, p5, p3);
-                    CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)dst_vtable, 0x4c),
-                              p1, p2, shaded, ycoord,
-                              (uint32_t)(uintptr_t)(frame + 0x0c), 0u, p8);
+                    uint32_t shaded = ShadedArg((uint32_t)row, shade, base);
+                    VCALL(dst, 0x4c, src, shaded, dst_y, frame->rect, 0u, flags);
                     break;
                 }
                 }
             }
-
-            y++;
-        } while (y < FIELD(int32_t, frame, 0x00));
+        }
     }
 
     return 0;

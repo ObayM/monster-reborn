@@ -1,306 +1,244 @@
-#include "../decomp.h"
+#include "../types/net.h"
+#include "../types/summon.h"
 
-/* takes one message from the other player */
+/* takes one message from the other player and does what it asks for */
 GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
-    uint32_t cmd0;
-    uint32_t saved_esi;
-    uint32_t cmd;
-
-    if ((GAME_VAR(uint8_t, ADDR(Pending_Questions)) & 0x20u) != 0u) {
+    if (NET.other_finished) {
         CALL(NetPeer_Disconnect);
-        return 1u;
+        return 1;
     }
 
-    GAME_VAR(uint16_t, ADDR(Net_Message)) = 0xf000u;
-    saved_esi = CALL(Net_ReadPacket, ADDR(Net_Message));
-
-    if (saved_esi == 0u) {
-        if (CALL(NetPeer_HasBothPlayers) == 0u) {
-            goto fail;
-        }
-        if (CALL(Net_IsLost) != 0u) {
-            goto fail;
-        }
-        return 1u;
+    NET.message = NET_NONE;
+    uint32_t length = CALL(Net_ReadPacket, ADDR(Net_Message));
+    if (length == 0) {
+        if (CALL(NetPeer_HasBothPlayers) == 0)
+            goto lost;
+        if (CALL(Net_IsLost) != 0)
+            goto lost;
+        return 1;
     }
 
-    cmd0 = Net_Message & 0xffffu;
-    CALL(Net_CountUnanswered, cmd0, 0u);
-    cmd = Net_Message & 0xffffu;
+    CALL(Net_CountUnanswered, NET.message, 0);
+    uint32_t message = NET.message;
 
-    if (cmd > 0xf056u) {
-        switch (cmd) {
-        case 0xf057u: {
-            uint32_t w62, w64, w66, w68;
-            w62 = (uint32_t)Net_Data;
-            w64 = (uint32_t)Net_Data1;
-            w66 = (uint32_t)Net_Data2;
-            w68 = (uint32_t)Net_Data3;
-            CALL(Trigger_Post, w62, w64, (w68 << 16) | w66);
-            return 1u;
+    if (message > NET_CHAINED) {
+        switch (message) {
+        case NET_TRIGGER: {
+            uint32_t player = Net_Data;
+            uint32_t kind = Net_Data1;
+            uint32_t places_low = Net_Data2;
+            uint32_t places_high = Net_Data3;
+            CALL(Trigger_Post, player, kind, places_high << 16 | places_low);
+            return 1;
         }
-        case 0xf058u: {
-            uint16_t v;
-            v = Net_Data;
-            if (v == 0u) {
+        case NET_TRIGGER_HOLD: {
+            uint16_t hold = Net_Data;
+            if (hold == 0)
                 CALL(Trigger_Release);
-            } else if (v == 1u) {
+            else if (hold == 1)
                 CALL(Trigger_Hold);
-            }
-            return 1u;
+            return 1;
         }
-        case 0xf059u: {
-            uint32_t count, oldv, i;
-            count = (uint32_t)GAME_VAR(uint8_t, ADDR(Net_Data));
-            oldv = Trigger_State & 0x80ffu;
-            GAME_VAR(uint16_t, ADDR(Trigger_State)) =
-                (uint16_t)(oldv | ((count & 0x7fu) << 8));
-            for (i = 0u; i < count; ++i) {
-                uint8_t bv;
-                uint32_t dv, rec;
-                rec = ADDR(Net_DataByte1) + i * 5u;
-                bv = FIELD(uint8_t, (uint8_t *)rec, 0u);
-                dv = FIELD(uint32_t, (uint8_t *)rec, 1u);
-                FIELD(uint8_t, (uint8_t *)ADDR(Trigger_Kinds), i) = bv;
-                FIELD(uint32_t, (uint8_t *)ADDR(Trigger_Places), i * 4u) = dv;
+        case NET_TRIGGER_LIST: {
+            uint32_t count = NET.data[0];
+            uint32_t others = Trigger_State & 0x80ff;
+            GAME_VAR(uint16_t, ADDR(Trigger_State)) = (uint16_t)(others | (count & 0x7f) << 8);
+            for (uint32_t i = 0; i < count; i++) {
+                uint8_t *record = &NET.data[1 + i * 5];
+                uint8_t kind = record[0];
+                uint32_t place = FIELD(uint32_t, record, 1);
+                FIELD(uint8_t, ADDR(Trigger_Kinds), i) = kind;
+                FIELD(uint32_t, ADDR(Trigger_Places), i * 4) = place;
             }
-            return 1u;
+            return 1;
         }
-        case 0xf05au:
-            CALL(MemCopy, ADDR(Summon_Target), ADDR(Net_Data), 0x14u);
+        case NET_SUMMON:
+            CALL(MemCopy, ADDR(Summon_Target), NET.data, sizeof(Summon));
             CALL(Summon_StartReceived);
-            return 1u;
-        case 0xf05bu:
-            Pending_Questions |= 0x40u;
-            return 1u;
-        case 0xf071u: {
-            uint32_t count, oldv, shifted, tmp, cond;
-            uint16_t w1, w2;
-            count = (uint32_t)GAME_VAR(uint8_t, ADDR(Net_Data));
-            shifted = (count & 0x7fu) << 1;
-            oldv = GAME_VAR(uint32_t, ADDR(Pending_HasCause)) & 0xff01u;
-            w1 = (uint16_t)(oldv | shifted);
-            Pending_HasCause = w1;
-            tmp = (uint32_t)w1 & 0xfeu;
-            cond = (2u < tmp) ? 1u : 0u;
-            w2 = (uint16_t)(w1 ^ (uint16_t)((cond ^ ((uint32_t)w1 & 1u)) & 1u));
-            Pending_HasCause = w2;
-            CALL(MemCopy, ADDR(Pending_Card), ADDR(Net_Data1), 0x28u);
-            GAME_VAR(uint16_t, ADDR(Pending_TargetStep)) &= 0x00ffu;
-            Pending_Questions |= 0x80000u;
-            return 1u;
+            return 1;
+        case NET_SUMMON_DONE:
+            NET.summon_done = 1;
+            return 1;
+        case NET_RUN_EFFECT: {
+            uint32_t number = NET.data[0];
+            NET.link_number = number;
+            NET.has_cause = NET.link_number > 1;
+            CALL(MemCopy, &NET.card, &NET.data[2], 2 * sizeof(Effect));
+            GAME_VAR(uint16_t, ADDR(Pending_TargetStep)) &= 0x00ff;     /* NET.run_step */
+            NET.effect_came = 1;
+            return 1;
         }
-        case 0xf072u: {
-            uint32_t w62, w6c, d64, d68;
-            w62 = (uint32_t)Net_Data;
-            d64 = GAME_VAR(uint32_t, ADDR(Net_Data1));
-            w6c = (uint32_t)Net_Data5;
-            d68 = GAME_VAR(uint32_t, ADDR(Net_Data3));
-            CALL(Chain_Add, w62, d64, w6c, d68);
-            return 1u;
+        case NET_CHAIN_ADD: {
+            uint32_t arg1 = Net_Data;
+            uint32_t arg2 = GAME_VAR(uint32_t, ADDR(Net_Data1));
+            uint32_t arg3 = Net_Data5;
+            uint32_t arg4 = GAME_VAR(uint32_t, ADDR(Net_Data3));
+            CALL(Chain_Add, arg1, arg2, arg3, arg4);
+            return 1;
         }
-        case 0xf073u: {
-            uint16_t idx1, idx2, check;
-            Pending_Questions |= 0x100000u;
-            idx1 = (uint16_t)GAME_VAR(uint32_t, ADDR(Chain_Count));
-            CALL(MemCopy, 0xa55b2cu + (uint32_t)idx1 * 20u,
-                       ADDR(Net_Data), 0x14u);
-            check = Chain_Count;
-            if (check > 1u) {
-                idx2 = (uint16_t)GAME_VAR(uint32_t, ADDR(Chain_Count));
-                CALL(MemCopy, ADDR(Chain_LinkStack) + (uint32_t)idx2 * 20u,
-                           ADDR(Net_ReceiveBuffer), 0x14u);
+        case NET_EFFECT_DONE: {
+            NET.effect_done = 1;
+            uint16_t links = (uint16_t)GAME_VAR(uint32_t, ADDR(Chain_Count));
+            /* 0xa55b2c is one link below Chain_Links */
+            CALL(MemCopy, 0xa55b2cu + (uint32_t)links * sizeof(Effect), NET.data, sizeof(Effect));
+            if (Chain_Count > 1) {
+                links = (uint16_t)GAME_VAR(uint32_t, ADDR(Chain_Count));
+                CALL(MemCopy, ADDR(Chain_LinkStack) + (uint32_t)links * sizeof(Effect), &NET.data[sizeof(Effect)],
+                     sizeof(Effect));
             }
-            return 1u;
+            return 1;
         }
-        case 0xf081u: {
-            Pending_Cause = 0u;
-            CALL(MemCopy, ADDR(Pending_Card), ADDR(Net_Data), saved_esi);
-            GAME_VAR(uint16_t, ADDR(Pending_TargetStep)) &= 0xff00u;
-            Pending_Questions |= 0x8000u;
-            return 1u;
+        case NET_ASK_TARGET:
+            Pending_Cause = 0;
+            CALL(MemCopy, &NET.card, NET.data, length);
+            GAME_VAR(uint16_t, ADDR(Pending_TargetStep)) &= 0xff00;
+            NET.target_asked = 1;
+            return 1;
+        case NET_TARGET: {
+            NET.target_answered = 1;
+            uint32_t index = Chain_BuildState >> 8;
+            CALL(MemCopy, &CHAIN[index], NET.data, sizeof(Effect));
+            return 1;
         }
-        case 0xf082u: {
-            uint32_t idx;
-            Pending_Questions |= 0x10000u;
-            idx = (uint32_t)Chain_BuildState >> 8;
-            CALL(MemCopy, ADDR(Chain_Links) + idx * 20u, ADDR(Net_Data), 0x14u);
-            return 1u;
+        case NET_ASK_COST:
+            Pending_Cause = 0;
+            CALL(MemCopy, &NET.card, NET.data, length);
+            GAME_VAR(uint16_t, ADDR(Net_EventStep)) &= 0xff;            /* NET.cost_step */
+            NET.cost_asked = 1;
+            return 1;
+        case NET_COST: {
+            NET.cost_answered = 1;
+            uint32_t index = Chain_BuildState >> 8;
+            CALL(MemCopy, &CHAIN[index], NET.data, sizeof(Effect));
+            return 1;
         }
-        case 0xf091u: {
-            Pending_Cause = 0u;
-            CALL(MemCopy, ADDR(Pending_Card), ADDR(Net_Data), saved_esi);
-            GAME_VAR(uint16_t, ADDR(Net_EventStep)) &= 0xffu;
-            Pending_Questions |= 0x20000u;
-            return 1u;
+        case NET_QUESTION: {
+            uint32_t viewer = SEATS.viewer;
+            uint32_t what = Net_Data;
+            CALL(Question_AskWith, viewer, what, &NET.data[2], 8);
+            GAME_VAR(uint8_t, ADDR(Question_State)) |= 1;        /* DUEL.question.over_net */
+            return 1;
         }
-        case 0xf092u: {
-            uint32_t idx;
-            Pending_Questions |= 0x40000u;
-            idx = (uint32_t)Chain_BuildState >> 8;
-            CALL(MemCopy, ADDR(Chain_Links) + idx * 20u, ADDR(Net_Data), 0x14u);
-            return 1u;
-        }
-        case 0xf0a1u: {
-            uint32_t flag, w62;
-            flag = GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1u;
-            w62 = (uint32_t)Net_Data;
-            CALL(Question_AskWith, flag, w62, ADDR(Net_Data1), 8u);
-            GAME_VAR(uint8_t, ADDR(Question_State)) |= 0x01u;
-            return 1u;
-        }
-        case 0xf0a2u:
-            CALL(MemCopy, ADDR(Question_Result), ADDR(Net_Data), 0x10u);
-            Pending_Questions |= 0x4000u;
-            return 1u;
+        case NET_ANSWER:
+            CALL(MemCopy, DUEL.question.results, NET.data, sizeof(DUEL.question.results));
+            NET.question_answered = 1;
+            return 1;
         default:
-            goto dispatch_fail;
+            goto bad_message;
         }
-    } else if (cmd == 0xf056u) {
-        CALL(Chain_Receive, 1u, ADDR(Net_Data));
-        Chain_AskStateHigh |= 0x40u;
-        Pending_Questions |= 0x400u;
-        return 1u;
-    } else if (cmd > 0xf041u) {
-        switch (cmd) {
-        case 0xf042u:
-            Pending_Questions |= 0x100u;
-            return 1u;
-        case 0xf051u:
-            Chain_AskStep &= 0xff00u;
-            Pending_Questions |= 0x200u;
-            return 1u;
-        case 0xf052u:
-        case 0xf055u:
-            Pending_Questions |= 0x400u;
-            return 1u;
-        case 0xf053u:
-            CALL(Chain_Receive, 0u, ADDR(Net_Data));
-            Chain_AskStateHigh |= 0x40u;
-            Pending_Questions |= 0x400u;
-            return 1u;
-        case 0xf054u: {
-            uint16_t w;
-            CALL(MemCopy, ADDR(Chain_AnsweredCard), ADDR(Net_Data), 0x14u);
-            w = Chain_AskStep;
-            Chain_AskStep = (uint16_t)((w & 0xff80u) | 0x80u);
-            Pending_Questions |= 0x200u;
-            return 1u;
+    } else if (message == NET_CHAINED) {
+        CALL(Chain_Receive, 1, NET.data);
+        Chain_AskStateHigh |= 0x40;
+        NET.chain_answered = 1;
+        return 1;
+    } else if (message > NET_EVENT) {
+        switch (message) {
+        case NET_EVENT_DONE:
+            NET.event_done = 1;
+            return 1;
+        case NET_ASK_TRIGGERED:
+            Chain_AskStep &= 0xff00;
+            NET.chain_asked = 1;
+            return 1;
+        case NET_NO_TRIGGERED:
+        case NET_NO_CHAIN:
+            NET.chain_answered = 1;
+            return 1;
+        case NET_TRIGGERED:
+            CALL(Chain_Receive, 0, NET.data);
+            Chain_AskStateHigh |= 0x40;
+            NET.chain_answered = 1;
+            return 1;
+        case NET_ASK_CHAIN: {
+            CALL(MemCopy, ADDR(Chain_AnsweredCard), NET.data, sizeof(Effect));
+            uint16_t step = Chain_AskStep;
+            Chain_AskStep = (uint16_t)((step & 0xff80) | 0x80);
+            NET.chain_asked = 1;
+            return 1;
         }
         default:
-            goto dispatch_fail;
+            goto bad_message;
         }
-    } else if (cmd == 0xf041u) {
-        uint32_t w62, w64, w66, w68;
-        w62 = (uint32_t)Net_Data;
-        w64 = (uint32_t)Net_Data1;
-        w66 = (uint32_t)Net_Data2;
-        w68 = (uint32_t)Net_Data3;
-        CALL(Event_Receive, w62, w64, w66, w68);
-        return 1u;
-    } else if (cmd > 0xf003u) {
-        if (cmd == 0xf004u) {
-            uint16_t c1, c2;
-            uint32_t esi;
+    } else if (message == NET_EVENT) {
+        uint32_t number = Net_Data;
+        uint32_t arg1 = Net_Data1;
+        uint32_t arg2 = Net_Data2;
+        uint32_t arg3 = Net_Data3;
+        CALL(Event_Receive, number, arg1, arg2, arg3);
+        return 1;
+    } else if (message > NET_RESULT_SEEN) {
+        if (message == NET_DECK) {
+            uint16_t my_count = NET.data[0];
+            uint16_t their_count = NET.data[1];
+            Net_DeckCount = my_count;
+            Deck_OpponentCount = their_count;
+            Net_SideCount = 0;
+            uint32_t words = 1;
 
-            c1 = (uint16_t)GAME_VAR(uint8_t, ADDR(Net_Data));
-            c2 = (uint16_t)Net_DataByte1;
-            Net_DeckCount = c1;
-            Deck_OpponentCount = c2;
-            Net_SideCount = 0u;
-            esi = 1u;
-
-            if (c1 != 0u) {
-                uint32_t src, dst, idx;
-                src = ADDR(Net_Data1);
-                dst = ADDR(Deck_Opponent);
-                idx = 0u;
+            if (my_count != 0) {
+                uint32_t from = ADDR(Net_Data1);
+                uint32_t to = ADDR(Deck_Opponent);
+                uint32_t i = 0;
                 do {
-                    uint16_t val;
-                    int32_t bound;
-                    val = FIELD(uint16_t, (uint8_t *)src, 0u);
-                    ++esi;
-                    FIELD(uint16_t, (uint8_t *)dst, 0u) = val;
-                    bound = (int32_t)(uint32_t)Net_DeckCount;
-                    ++idx;
-                    src += 2u;
-                    dst += 2u;
-                    if (!((int32_t)idx < bound)) {
-                        break;
-                    }
-                } while (1);
+                    uint16_t card = GAME_VAR(uint16_t, from);
+                    ++words;
+                    GAME_VAR(uint16_t, to) = card;
+                    ++i;
+                    from += 2;
+                    to += 2;
+                } while ((int32_t)i < (int32_t)(uint32_t)Net_DeckCount);
             }
 
-            if (Deck_OpponentCount != 0u) {
-                uint32_t src, dst, idx;
-                src = ADDR(Net_Data) + esi * 2u;
-                dst = ADDR(Net_DeckBuffer);
-                idx = 0u;
+            if (Deck_OpponentCount != 0) {
+                uint32_t from = ADDR(Net_Data) + words * 2;
+                uint32_t to = ADDR(Net_DeckBuffer);
+                uint32_t i = 0;
                 do {
-                    uint16_t val;
-                    int32_t bound;
-                    val = FIELD(uint16_t, (uint8_t *)src, 0u);
-                    src += 2u;
-                    FIELD(uint16_t, (uint8_t *)dst, 0u) = val;
-                    bound = (int32_t)(uint32_t)Deck_OpponentCount;
-                    ++idx;
-                    dst += 2u;
-                    if (!((int32_t)idx < bound)) {
-                        break;
-                    }
-                } while (1);
+                    uint16_t card = GAME_VAR(uint16_t, from);
+                    from += 2;
+                    GAME_VAR(uint16_t, to) = card;
+                    ++i;
+                    to += 2;
+                } while ((int32_t)i < (int32_t)(uint32_t)Deck_OpponentCount);
             }
 
-            Pending_Questions |= 0x08u;
-            return 1u;
+            NET.deck_came = 1;
+            return 1;
         }
-        if (cmd == 0xf005u) {
-            uint32_t packed;
-            packed = ((GAME_VAR(uint32_t, ADDR(Net_Data1)) & 0xffffu) << 16) |
-                     (uint32_t)Net_Data;
-            CALL(Duel_SetSeed, packed);
-            Pending_Questions |= 0x10u;
-            return 1u;
+        if (message == NET_SEED) {
+            uint32_t seed = (GAME_VAR(uint32_t, ADDR(Net_Data1)) & 0xffff) << 16 | (uint32_t)Net_Data;
+            CALL(Duel_SetSeed, seed);
+            NET.seed_came = 1;
+            return 1;
         }
-        if (cmd == 0xf006u) {
-            uint32_t idx, r;
-            idx = (uint32_t)Net_Data;
-            idx += 0x9c4u;
-            r = CALL(Dialog_Text, idx);
-            CALL(Chat_AddLine, 1u, r);
-            return 1u;
+        if (message == NET_CHAT) {
+            uint32_t text = CALL(Dialog_Text, (uint32_t)Net_Data + 0x9c4);
+            CALL(Chat_AddLine, 1, text);
+            return 1;
         }
-        goto dispatch_fail;
-    } else if (cmd == 0xf003u) {
-        Pending_Questions |= 0x20u;
-        return 1u;
-    } else if (cmd == 0xef00u) {
-        goto fail;
-    } else if (cmd == 0xf000u) {
-        return 1u;
-    } else if (cmd == 0xf002u) {
-        uint16_t ax, oldw, neww;
-        uint32_t v;
-        ax = Net_Data;
-        Pending_Questions |= 0x20u;
-        if (ax < 3u) {
-            v = 3u - (uint32_t)ax;
-        } else {
-            v = 3u;
-        }
-        oldw = GAME_VAR(uint16_t, ADDR(Duel_Phase));
-        neww = (uint16_t)((oldw & 0xff3fu) | ((v & 3u) << 6));
-        GAME_VAR(uint16_t, ADDR(Duel_Phase)) = neww;
-        CALL(Match_AddResult, ((uint32_t)neww >> 6) & 3u);
-        CALL(Net_SendWords, 0xf003u, 0u, 0u, 0u);
-        return 1u;
+        goto bad_message;
+    } else if (message == NET_RESULT_SEEN) {
+        NET.other_finished = 1;
+        return 1;
+    } else if (message == NET_ERROR) {
+        goto lost;
+    } else if (message == NET_NONE) {
+        return 1;
+    } else if (message == NET_RESULT) {
+        uint16_t theirs = Net_Data;
+        NET.other_finished = 1;
+        uint32_t result = theirs < 3 ? 3 - (uint32_t)theirs : 3;
+        DUEL.phase.result = result;
+        CALL(Match_AddResult, DUEL.phase.result);
+        CALL(Net_SendWords, NET_RESULT_SEEN, 0, 0, 0);
+        return 1;
     } else {
-        goto dispatch_fail;
+        goto bad_message;
     }
 
-dispatch_fail:
-    CALL(Net_SendWords, 0xef00u, 0u, 0u, 0u);
-fail:
-    GAME_VAR(uint16_t, ADDR(Duel_Phase)) |= 0x20u;
-    return 0u;
+bad_message:
+    CALL(Net_SendWords, NET_ERROR, 0, 0, 0);
+lost:
+    DUEL.phase.net_lost = 1;
+    return 0;
 }

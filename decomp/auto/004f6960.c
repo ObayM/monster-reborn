@@ -1,5 +1,12 @@
 #include "../decomp.h"
 
+/* the 16-bit canvas this blend draws on; only the fields it touches are known */
+typedef struct {
+    uint32_t vtbl;              /* 0x00 */
+    uint8_t *pixels;            /* 0x04 */
+    int32_t pitch;              /* 0x08 */
+} Canvas555;
+
 /* the fixed lighten blend for one 32-bit word (two 555 pixels) */
 static uint32_t lighten_555_32(uint32_t pixels, uint32_t color) {
     uint32_t t = (((pixels ^ color) & 0x7bde7bdeu) + (pixels & color) * 2u) >> 5;
@@ -19,13 +26,13 @@ static uint16_t lighten_555_16(uint16_t pixels, uint16_t color) {
 
 /* applies a masked 16-bit color blend to a rectangle of pixels in a surface */
 GAME_FN(0x4f6960, CDECLCALL, uint32_t, Surface_LightenRect555,
-        (uint32_t unused1, uint8_t *canvas, uint32_t unused2, uint32_t color16, uint32_t color32,
+        (uint32_t unused1, Canvas555 *canvas, uint32_t unused2, uint32_t color16, uint32_t color32,
          int32_t *source_rect)) {
     int32_t rect[4];
-    int32_t *bounds = (int32_t *)(uintptr_t)CALL(Canvas_ClipRect, canvas, rect, source_rect);
+    int32_t *bounds = (int32_t *)CALL(Canvas_ClipRect, canvas, rect, source_rect);
 
-    uint32_t base = FIELD(uint32_t, canvas, 4);
-    int32_t stride = (int32_t)FIELD(uint32_t, canvas, 8);
+    uint8_t *pixels = canvas->pixels;
+    int32_t pitch = canvas->pitch;
     int32_t left = bounds[0];
     int32_t top = bounds[1];
     int32_t right = bounds[2];
@@ -44,29 +51,29 @@ GAME_FN(0x4f6960, CDECLCALL, uint32_t, Surface_LightenRect555,
     int32_t tail = rest & 1;
     int32_t head = left & 1;
 
-    uint32_t row = base + (uint32_t)top * (uint32_t)stride + left * 2u;
+    uint8_t *row = pixels + top * pitch + left * 2;
     for (int32_t y = top; y < bottom; y++) {
-        uint8_t *p = (uint8_t *)(uintptr_t)row;
+        uint16_t *pixel = (uint16_t *)row;
         if (head) {
-            *(uint16_t *)p = lighten_555_16(*(uint16_t *)p, color);
-            p += 2;
+            *pixel = lighten_555_16(*pixel, color);
+            pixel++;
         }
+        uint32_t *word = (uint32_t *)pixel;
         for (int32_t i = 0; i < chunks; i++) {
-            uint32_t *q = (uint32_t *)p;
-            q[0] = lighten_555_32(q[0], color32);
-            q[1] = lighten_555_32(q[1], color32);
-            q[2] = lighten_555_32(q[2], color32);
-            q[3] = lighten_555_32(q[3], color32);
-            p += 16;
+            word[0] = lighten_555_32(word[0], color32);
+            word[1] = lighten_555_32(word[1], color32);
+            word[2] = lighten_555_32(word[2], color32);
+            word[3] = lighten_555_32(word[3], color32);
+            word += 4;
         }
         for (int32_t i = 0; i < words; i++) {
-            *(uint32_t *)p = lighten_555_32(*(uint32_t *)p, color32);
-            p += 4;
+            *word = lighten_555_32(*word, color32);
+            word++;
         }
         if (tail) {
-            *(uint16_t *)p = lighten_555_16(*(uint16_t *)p, color);
+            *(uint16_t *)word = lighten_555_16(*(uint16_t *)word, color);
         }
-        row += (uint32_t)stride;
+        row += pitch;
     }
     return 0;
 }

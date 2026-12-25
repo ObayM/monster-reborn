@@ -1,8 +1,9 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
-/* The whole length in bytes. */
+/* The whole length in bytes. This runs on the trailing virtual base, 0x3c into the DShowReader. */
 GAME_FN(0x491f80, THISCALL, uint32_t, DShowReader_GetSize, (uint8_t *self)) {
-    uint32_t stream = *(uint32_t *)(self - 0x20); /* the multimedia stream, a trailing virtual base */
+    DShowReader *reader = (DShowReader *)(self - 0x3c);
+    uint32_t stream = reader->stream_1c;
     if (stream == 0) {
         return 0;
     }
@@ -14,8 +15,8 @@ GAME_FN(0x491f80, THISCALL, uint32_t, DShowReader_GetSize, (uint8_t *self)) {
         return 0;
     }
 
-    uint32_t block_align = *(uint16_t *)(self - 0x2c);
-    uint32_t bytes_per_second = (uint32_t)(*(int32_t *)(self - 0x34)) * block_align;
+    uint32_t block_align = reader->format.block_align;
+    uint32_t bytes_per_second = reader->format.samples_per_second * block_align;
     uint64_t duration = ((uint64_t)*(uint32_t *)(slot + 4) << 32) | (uint64_t)*(uint32_t *)slot;
     int64_t bytes = (int64_t)((uint64_t)bytes_per_second * duration);
     bytes = bytes / 1000;

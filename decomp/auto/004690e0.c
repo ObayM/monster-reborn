@@ -1,12 +1,15 @@
-#include "../decomp.h"
+#include "../types/card_tile.h"
+#include "../types/deck_table.h"
+#include "../types/keys.h"
+#include "../types/pad.h"
 
 /* a card on screen: +4 face up, +8 number across the rows, +0xc its height in the pile, +0x18 kind of place,
  * +0x44 picked out, +0x4c, +0x50 card id */
-typedef struct { uint32_t first, obj, x, y; } Item_4690e0;
-typedef struct { uint32_t pad; Item_4690e0 *first, *end, *cap; } Row_4690e0;
+typedef struct { uint32_t first, obj, x, y; } OldItem;
+typedef struct { uint32_t pad; OldItem *first, *end, *cap; } OldRow;
 
-#define ROW(p) ((Row_4690e0 *)(self + 0x20) + (p))
-#define OBJ(a) FIELD(uint8_t *, self, a)
+#define ROW(p) ((OldRow *)(me + 0x20) + (p))
+#define OBJ(a) FIELD(uint8_t *, me, a)
 #define HELD OBJ(0xbf4)
 #define SEL GAME_VAR(uint8_t *, ADDR(DeckTable_SelectedTile))
 #define LAST GAME_VAR(uint8_t *, ADDR(DeckTable_PointedTile))
@@ -15,124 +18,152 @@ typedef struct { uint32_t pad; Item_4690e0 *first, *end, *cap; } Row_4690e0;
 #define KEY(k) CALL(Keys_IsHeld, (uint32_t)Keys_Object, k)
 #define PRESSED(b) CALL(Keys_IsPressed, (uint32_t)Keys_Object, b)
 
-static int count_4690e0(Row_4690e0 *row)
+static int OldCount(OldRow *row)
 {
     return row->first ? (int)((uint8_t *)row->end - (uint8_t *)row->first) >> 4 : 0;
 }
 
-static void drop_4690e0(uint8_t *self)
+static void OldDrop(uint8_t *me)
 {
     SEL = 0;
     HELD = 0;
-    self[0x208] = 0;
+    me[0x208] = 0;
 }
 
-static void mark_seen_4690e0(uint8_t *card)
+static void OldMark(uint8_t *card)
 {
     GAME_VAR(uint8_t, 0xa53ccd + FIELD(int, card, 0x50) * 2) |= 0x40;
 }
 
 /* the duel screen's controls for one frame: reads mouse and keys, picks up, puts down and points at cards */
-GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (uint8_t *self))
-{
-    if (FIELD(uint32_t, self, 0xa4c)) return 0;
-    uint32_t input = (uint32_t)Mouse_Object;
-    uint32_t state = 0;
-    uint8_t click, cancel, second, other, found = 0, on_selected = 0, was_chosen = 0;
-    int x, y;
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, input, 0), 0x14), input, &click, &cancel);
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, input, 0), 0x30), input, &second, &other);
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, input, 0), 4), input, &x, &y);
-    uint32_t key15 = KEY(0x15);
-    uint8_t key16 = KEY(0x16), key14 = KEY(0x14);
-    int hit = CALL(DeckTable_RowAt, self, x, y);
-    if (!HELD) LAST = 0;
 
-    if (!BUSY && (uint8_t)KEY(0x16)) {
-        uint32_t pad = CALL(KeyBindings_GetDevice, (uint32_t)Keys_Object, 0);
-        if ((uint8_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, pad, 0), 0xc), pad, 0x2c)) {
-            uint32_t way = KEY(0x15);
+/* the duel screen's controls for one frame: reads mouse and keys, picks up, puts down and points at cards */
+
+#define T_KEY(k) CALL(Keys_IsHeld, Keys_Object, k)
+#define T_PRESSED(b) CALL(Keys_IsPressed, Keys_Object, b)
+#define T_ROW(area) (&self->rows[area])
+#define T_TILES(row) ((SharedRef *)(row)->first)
+#define T_HELD FIELD(uint8_t *, self, 0xbf4)
+#define T_SELECTED ((CardTile *)DeckTable_SelectedTile)
+
+static int row_count(Vector *row)
+{
+    return row->first ? (int)((uint8_t *)row->last - (uint8_t *)row->first) >> 4 : 0;
+}
+
+static void drop_pickup(DeckTable *self)
+{
+    DeckTable_SelectedTile = 0;
+    T_HELD = 0;
+    self->holding = 0;
+}
+
+static void mark_seen(CardTile *card)
+{
+    GAME_VAR(uint8_t, 0xa53ccd + (int)card->card * 2) |= 0x40;
+}
+
+GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (DeckTable *self))
+{
+    uint8_t *me = (uint8_t *)self;
+    if (self->dialog.obj) return 0;
+    uint32_t mouse = (uint32_t)Mouse_Object;
+    uint32_t state = 0;
+    uint8_t click, cancel, second, other, over_tile = 0, on_selected = 0, was_dragging = 0;
+    int x, y;
+    VCALL(mouse, 0x14, &click, &cancel);
+    VCALL(mouse, 0x30, &second, &other);
+    VCALL(mouse, 4, &x, &y);
+    uint32_t shift_held = T_KEY(KEY_SHIFT);
+    uint8_t undo_held = T_KEY(0x16), cancel_held = T_KEY(KEY_CANCEL);
+    int hover_row = CALL(DeckTable_RowAt, self, x, y);
+    if (!T_HELD) DeckTable_PointedTile = 0;
+
+    if (!DeckTable_CardsMoving && (uint8_t)T_KEY(0x16)) {
+        uint32_t pad = CALL(KeyBindings_GetDevice, Keys_Object, 0);
+        if ((uint8_t)VCALL(pad, PAD_IS_PRESSED, 0x2c)) {
+            uint32_t way = T_KEY(KEY_SHIFT);
             CALL(DeckTable_UndoOrRedo, self, way);
         } else {
-            pad = CALL(KeyBindings_GetDevice, (uint32_t)Keys_Object, 0);
-            if ((uint8_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, pad, 0), 0xc), pad, 0x15))
+            pad = CALL(KeyBindings_GetDevice, Keys_Object, 0);
+            if ((uint8_t)VCALL(pad, PAD_IS_PRESSED, 0x15))
                 CALL(DeckTable_UndoOrRedo, self, 1);
         }
     }
 
     /* drop the cards that are gone, number the rest, and find the one under the mouse */
-    Item_4690e0 *item;
-    int row, i, found_row, found_i;
-    for (int p = 0, n = 1; p < 4; p++, n = 1) {
-        Row_4690e0 *r = ROW(p);
-        for (i = 0; i < count_4690e0(r); i++) {
-            Item_4690e0 *at = &r->first[i];
-            uint8_t *card = (uint8_t *)at->obj;
-            if (card[0x1c]) {
-                CALL(Vector_AssignRefs, at + 1, r->end, at);
-                CALL(Vector_DestroyRefs, r->end - 1, r->end);
-                r->end--;
+    SharedRef *item;
+    int hit_row, hit_index;
+    for (int area = 0, order = 1; area < 4; area++, order = 1) {
+        Vector *tiles = T_ROW(area);
+        for (int k = 0; k < row_count(tiles); k++) {
+            SharedRef *at = &T_TILES(tiles)[k];
+            CardTile *card = (CardTile *)at->obj;
+            if (card->remove) {
+                CALL(Vector_AssignRefs, at + 1, tiles->last, at);
+                CALL(Vector_DestroyRefs, (SharedRef *)tiles->last - 1, tiles->last);
+                tiles->last -= sizeof(SharedRef);
                 continue;
             }
             if (!on_selected && (uint8_t)CALL(CardTile_HitTest, card, x, y)) {
-                item = &r->first[i];
-                found = 1;
-                on_selected = SEL == (uint8_t *)item->obj;
-                was_chosen = CHOSEN;
-                found_i = i;
-                found_row = p;
+                item = &T_TILES(tiles)[k];
+                over_tile = 1;
+                on_selected = GAME_VAR(uint8_t *, ADDR(DeckTable_SelectedTile)) == (uint8_t *)item->obj;
+                was_dragging = DeckTable_Dragging;
+                hit_index = k;
+                hit_row = area;
             }
-            if (p != 3) FIELD(uint32_t, r->first[i].obj, 0xc) = n;
-            else FIELD(uint32_t, ROW(3)->first[i].obj, 0xc) = n + 0x7d4;
-            n++;
+            if (area != DECK_ROW_TRUNK) FIELD(uint32_t, T_TILES(tiles)[k].obj, 0x0c) = order;
+            else FIELD(uint32_t, T_TILES(T_ROW(DECK_ROW_TRUNK))[k].obj, 0x0c) = order + 0x7d4;
+            order++;
         }
     }
-    if (!was_chosen && found && !HELD) {
-        uint8_t *card = (uint8_t *)item->obj;
+    if (!was_dragging && over_tile && !HELD) {
+        CardTile *card = (CardTile *)item->obj;
         DeckTable_ShowPointed = 1;
-        LAST = card;
+        GAME_VAR(uint8_t *, ADDR(DeckTable_PointedTile)) = (uint8_t *)card;
     }
 
-    uint8_t chosen = CHOSEN, took = 0;
-    if (click && !BUSY && !FIELD(uint32_t, self, 0x1ac)) {
-        if (found && FIELD(uint8_t, item->obj, 4)) {
-            mark_seen_4690e0((uint8_t *)item->obj);
-            if (FIELD(int, self, 0xbdc) != hit) CALL(DeckTable_ClearPicked, self);
-            if (!key16) FIELD(int, self, 0xbdc) = hit;
-            if (found_row != 3) {
-                if (!(uint8_t)key15 && !key16) CHOSEN = 1;
+    uint8_t chosen = CHOSEN, grabbed = 0;
+    if (click && !BUSY && !FIELD(uint32_t, me, 0x1ac)) {
+        if (over_tile && FIELD(uint8_t, item->obj, 4)) {
+            OldMark((uint8_t *)item->obj);
+            if (FIELD(int, me, 0xbdc) != hover_row) CALL(DeckTable_ClearPicked, me);
+            if (!undo_held) FIELD(int, me, 0xbdc) = hover_row;
+            if (hit_row != 3) {
+                if (!(uint8_t)shift_held && !undo_held) CHOSEN = 1;
             } else {
-                if (FIELD(uint32_t, item->obj, 0x4c) && !(uint8_t)key15) CHOSEN = 1;
-                uint32_t card = item->obj;
+                if (FIELD(uint32_t, item->obj, 0x4c) && !(uint8_t)shift_held) CHOSEN = 1;
+                uint32_t card = (uint32_t)item->obj;
                 uint8_t few = FIELD(int, card, 0x4c) < 2;
-                CALL(DeckTable_PickUpTrunkCard, self, 3, FIELD(uint32_t, card, 0x50), found_i, few);
+                CALL(DeckTable_PickUpTrunkCard, me, 3, FIELD(uint32_t, card, 0x50), hit_index, few);
             }
-            FIELD(int, self, 0x204) = found_row;
-            FIELD(int, self, 0x1bc) = 2;
-            FIELD(int, self, 0x200) = found_i;
-            if (!(uint8_t)key15 && !key16 && (uint8_t *)item->obj == LAST && !CALL(DeckTable_CountPicked, self) && !HELD) {
+            FIELD(int, me, 0x204) = hit_row;
+            FIELD(int, me, 0x1bc) = 2;
+            FIELD(int, me, 0x200) = hit_index;
+            if (!(uint8_t)shift_held && !undo_held && (uint8_t *)item->obj == LAST && !CALL(DeckTable_CountPicked, me) && !HELD) {
                 uint8_t *card = (uint8_t *)item->obj;
                 SEL = card;
                 HELD = card;
-                self[0x208] = 1;
-                took = 1;
-                CALL(DeckTable_SetSelection, self, FIELD(uint32_t, self, 0x204), item);
+                me[0x208] = 1;
+                grabbed = 1;
+                CALL(DeckTable_SetSelection, me, FIELD(uint32_t, me, 0x204), item);
             }
             uint8_t *held = HELD;
-            if ((uint8_t *)item->obj != held) self[0xbf0] = 0;
+            if ((uint8_t *)item->obj != held) me[0xbf0] = 0;
 
-            if ((uint8_t)key15 && FIELD(int, self, 0x204) != 3) {
+            if ((uint8_t)shift_held && FIELD(int, me, 0x204) != 3) {
                 if (!chosen) {
                     int extend;
                     if (held && (uint8_t *)item->obj != held && FIELD(int, item->obj, 0x18) == FIELD(int, held, 0x18)) extend = 1;
-                    else extend = FIELD(int, self, 0x1a0) != -1 && !held;
+                    else extend = FIELD(int, me, 0x1a0) != -1 && !held;
                     if (extend && FIELD(int, item->obj, 0x18) != 3) {
-                        for (int k = 0; k < count_4690e0(ROW(FIELD(int, self, 0x204))); k++)
-                            FIELD(uint32_t, ROW(FIELD(int, self, 0x204))->first[k].obj, 0x44) = 0;
+                        for (int k = 0; k < OldCount(ROW(FIELD(int, me, 0x204))); k++)
+                            FIELD(uint32_t, ROW(FIELD(int, me, 0x204))->first[k].obj, 0x44) = 0;
                         /* pick out everything between the last one and this one */
-                        Row_4690e0 *r = ROW(found_row);
-                        uint32_t card = item->obj;
-                        Item_4690e0 *begin = r->first, *from = &begin[FIELD(int, self, 0x1a0)], *at;
+                        OldRow *r = ROW(hit_row);
+                        uint32_t card = (uint32_t)item->obj;
+                        OldItem *begin = r->first, *from = &begin[FIELD(int, me, 0x1a0)], *at;
                         int step = 0, span = 0;
                         for (at = from;; at++, span++) {
                             if (at->obj == card) { step = 1; break; }
@@ -148,17 +179,17 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (uint8_t *self))
                             for (int k = span + 1; k; k--, from += step) FIELD(uint32_t, from->obj, 0x44) = 1;
                     }
                 }
-                if (HELD && !took) {
+                if (HELD && !grabbed) {
                     FIELD(uint32_t, SEL, 0x44) = 1;
-                    drop_4690e0(self);
+                    OldDrop(me);
                 }
             } else {
                 int moved = 0;
-                if (key16 && FIELD(int, self, 0x204) != 3) {
-                    if (!chosen && FIELD(int, item->obj, 0x18) != 3 && FIELD(int, self, 0xbdc) == FIELD(int, item->obj, 0x18)) {
-                        if (held && !took) {
+                if (undo_held && FIELD(int, me, 0x204) != 3) {
+                    if (!chosen && FIELD(int, item->obj, 0x18) != 3 && FIELD(int, me, 0xbdc) == FIELD(int, item->obj, 0x18)) {
+                        if (held && !grabbed) {
                             FIELD(uint32_t, SEL, 0x44) = 1;
-                            drop_4690e0(self);
+                            OldDrop(me);
                         }
                         uint8_t *card = (uint8_t *)item->obj;
                         FIELD(uint32_t, card, 0x44) ^= 1;
@@ -166,20 +197,20 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (uint8_t *self))
                         moved = 1;
                     }
                 } else if (!chosen && SEL != (uint8_t *)item->obj && !FIELD(uint32_t, item->obj, 0x44)) {
-                    CALL(DeckTable_ClearPicked, self);
+                    CALL(DeckTable_ClearPicked, me);
                     uint8_t *card = (uint8_t *)item->obj;
                     SEL = card;
                     HELD = card;
-                    self[0x208] = 1;
+                    me[0x208] = 1;
                     LAST = (uint8_t *)item->obj;
                     DeckTable_ShowPointed = 1;
-                    FIELD(int, self, 0x200) = found_i;
-                    FIELD(int, self, 0x204) = found_row;
-                    CALL(DeckTable_SetSelection, self, found_row, item);
+                    FIELD(int, me, 0x200) = hit_index;
+                    FIELD(int, me, 0x204) = hit_row;
+                    CALL(DeckTable_SetSelection, me, hit_row, item);
                     moved = 1;
                 }
                 if (moved) {
-                    uint32_t kind = FIELD(uint32_t, self, 0x8ec);
+                    uint32_t kind = FIELD(uint32_t, me, 0x8ec);
                     if (kind == 0) {
                         uint32_t sound = DeckEdit_Current + 0xa0;
                         uint32_t card = FIELD(uint32_t, item->obj, 0x50);
@@ -192,45 +223,45 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (uint8_t *self))
                 }
             }
 
-            uint32_t over = FIELD(uint32_t, self, 0x1a8), at = FIELD(uint32_t, self, 0x1a0);
+            uint32_t over = FIELD(uint32_t, me, 0x1a8), at = FIELD(uint32_t, me, 0x1a0);
             if (over != 3) {
-                FIELD(uint32_t, self, 4) = 1;
-                FIELD(uint32_t, self, 0xc) = at;
-                FIELD(uint32_t, self, 0x1c) = over;
+                FIELD(uint32_t, me, 4) = 1;
+                FIELD(uint32_t, me, 0xc) = at;
+                FIELD(uint32_t, me, 0x1c) = over;
             } else {
-                FIELD(uint32_t, self, 4) = 2;
-                FIELD(uint32_t, self, 0x10) = at;
+                FIELD(uint32_t, me, 4) = 2;
+                FIELD(uint32_t, me, 0x10) = at;
             }
         } else {
-            if (hit != 3) {
-                FIELD(uint32_t, self, 0xa78) = 1;
-                if (!key16) FIELD(int, self, 0xbdc) = hit;
+            if (hover_row != 3) {
+                FIELD(uint32_t, me, 0xa78) = 1;
+                if (!undo_held) FIELD(int, me, 0xbdc) = hover_row;
             }
-            self[0xbf0] = 0;
-            if (hit >= 0 && hit <= 2) {
-                if (!key16) {
-                    CALL(DeckTable_ClearPicked, self);
+            me[0xbf0] = 0;
+            if (hover_row >= 0 && hover_row <= 2) {
+                if (!undo_held) {
+                    CALL(DeckTable_ClearPicked, me);
                     SEL = 0;
                     HELD = 0;
-                    self[0x208] = 0;
+                    me[0x208] = 0;
                 } else if (HELD) {
                     FIELD(uint32_t, SEL, 0x44) = 1;
-                    drop_4690e0(self);
+                    OldDrop(me);
                 }
             }
         }
     }
-    if (key14) {
+    if (cancel_held) {
         SEL = 0;
         HELD = 0;
-        self[0x208] = 0;
-        self[0xbf0] = 0;
-        CALL(DeckTable_ClearPicked, self);
+        me[0x208] = 0;
+        me[0xbf0] = 0;
+        CALL(DeckTable_ClearPicked, me);
     }
 
-    if (!BUSY && !FIELD(uint32_t, self, 0x1ac)) {
-        if ((uint8_t)KEY(6) && found) {
-            if (FIELD(uint8_t, item->obj, 4)) mark_seen_4690e0((uint8_t *)item->obj);
+    if (!BUSY && !FIELD(uint32_t, me, 0x1ac)) {
+        if ((uint8_t)KEY(6) && over_tile) {
+            if (FIELD(uint8_t, item->obj, 4)) OldMark((uint8_t *)item->obj);
             int target = -1;
             if ((uint8_t)PRESSED(3)) target = 0;
             if ((uint8_t)PRESSED(1)) target = 1;
@@ -239,122 +270,125 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (uint8_t *self))
             if ((uint8_t)PRESSED(2)) target = 3;
             else if (target == -1) go = 0;
             if (go) {
-                FIELD(int, self, 0x200) = found_i;
-                FIELD(int, self, 0x204) = found_row;
-                if (found_row != 3 || (FIELD(uint8_t, item->obj, 4) && FIELD(uint32_t, item->obj, 0x4c)))
-                    CALL(DeckTable_MovePicked, self, &target, &chosen, &state, (uint8_t)key15);
-                CALL(DeckTable_ClearPicked, self);
+                FIELD(int, me, 0x200) = hit_index;
+                FIELD(int, me, 0x204) = hit_row;
+                if (hit_row != 3 || (FIELD(uint8_t, item->obj, 4) && FIELD(uint32_t, item->obj, 0x4c)))
+                    CALL(DeckTable_MovePicked, me, &target, &chosen, &state, (uint8_t)shift_held);
+                CALL(DeckTable_ClearPicked, me);
             }
         } else {
-            CALL(DeckTable_HandleKeys, self);
+            CALL(DeckTable_HandleKeys, me);
         }
     }
 
     if (second) {
-        if (found && (uint8_t *)item->obj == SEL) self[0xbf0] ^= 1;
-        if (!self[0xbf0]) drop_4690e0(self);
-        CHOSEN = 0;
-        CALL(DeckTable_DropTrunkCard, self, 3);
-        FIELD(uint32_t, self, 0xa78) = 3;
-        FIELD(uint32_t, self, 0x1bc) = 0xa;
+        if (over_tile && (CardTile *)item->obj == T_SELECTED) self->show_details ^= 1;
+        if (!self->show_details) drop_pickup(self);
+        DeckTable_Dragging = 0;
+        CALL(DeckTable_DropTrunkCard, self, DECK_ROW_TRUNK);
+        self->select_box.state = 3;
+        self->unknown_1bc = 0xa;
     }
 
-    if (cancel || (uint8_t)PRESSED(0x1a)) {
+    if (cancel || (uint8_t)T_PRESSED(0x1a)) {
         uint32_t menu = DialogList_Current;
         if (!FIELD(uint32_t, menu, 0x14) || !((FIELD(uint32_t, menu, 0x18) - FIELD(uint32_t, menu, 0x14)) & 0xfffffff0)) {
-            if (!BUSY) {
-                if (!HELD && !CHOSEN && !FIELD(uint32_t, self, 0xa4c) && !FIELD(uint32_t, self, 0xa78)) {
+            if (!DeckTable_CardsMoving) {
+                if (!T_HELD && !DeckTable_Dragging && !self->dialog.obj && !self->select_box.state) {
                     uint32_t made = CALL(WindowStack_Open, menu, 5, 0x190, 0x12c);
-                    uint8_t *link = self + 0xa48;
-                    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, link, 0), 4), link);
-                    FIELD(uint32_t, link, 4) = made;
-                    FIELD(uint32_t, link, 0xc) = 0;
-                    FIELD(uint32_t, link, 8) = 0;
+                    SharedRef *link = &self->dialog;
+                    VCALL(link, 4);
+                    link->obj = (void *)made;
+                    link->prev = 0;
+                    link->next = 0;
                 } else {
-                    drop_4690e0(self);
-                    CHOSEN = 0;
+                    drop_pickup(self);
+                    DeckTable_Dragging = 0;
                     CALL(DeckTable_ClearPicked, self);
-                    FIELD(uint32_t, self, 0xa78) = 3;
-                    self[0xbf0] = 0;
+                    self->select_box.state = 3;
+                    self->show_details = 0;
                 }
             }
         }
     }
 
-    if (FIELD(uint32_t, (uint32_t)Keyboard_Object, 0x11c) == 2 && !second && !other && !click && !cancel)
+    if (FIELD(uint32_t, Keyboard_Object, 0x11c) == 2 && !second && !other && !click && !cancel)
         CALL(DeckTable_TypeToFind, self);
 
-    /* the four labels get their text back after 15 frames */
+    /* the four search boxes get their text back after 15 frames */
     for (int k = 0; k < 4; k++) {
-        uint8_t *label = self + 0x8fc + k * 0x1c;
-        uint32_t age = (FIELD(uint32_t, label, -8) + 1) & 0xff;
-        FIELD(uint32_t, label, -8) = age;
+        TypeAhead *ahead = &self->type_ahead[k];
+        uint32_t age = (ahead->unknown_00 + 1) & 0xff;
+        ahead->unknown_00 = age;
         if ((int)age <= 0xf) continue;
         uint32_t len = __builtin_strlen((char *)ADDR(String_Blank));
-        if ((uint8_t)CALL(String_Reserve, label - 4, len, 1)) {
-            char *text = FIELD(char *, label, 0);
+        if ((uint8_t)CALL(String_Reserve, &ahead->typed, len, 1)) {
+            char *text = ahead->typed.text;
             for (uint32_t c = 0; c < len; c++) text[c] = ((char *)ADDR(String_Blank))[c];
-            text = FIELD(char *, label, 0);
-            FIELD(uint32_t, label, 4) = len;
+            text = ahead->typed.text;
+            ahead->typed.length = len;
             text[len] = 0;
         }
     }
 
-    int now = CALL(DeckTable_RowAt, self, x, y);
+    int drop_row = CALL(DeckTable_RowAt, me, x, y);
     if (chosen) {
-        if (FIELD(int, self, 0x8f0) != now) {
-            uint32_t n = CALL(DeckTable_CountPickedInRow, self, FIELD(uint32_t, self, 0x204));
-            int src = FIELD(int, self, 0x204);
-            Row_4690e0 *r = ROW(src);
+        if (FIELD(int, me, 0x8f0) != drop_row) {
+            uint32_t n = CALL(DeckTable_CountPickedInRow, me, FIELD(uint32_t, me, 0x204));
+            int src = FIELD(int, me, 0x204);
+            OldRow *r = ROW(src);
             /* whether what is dragged is refused there */
-            uint8_t refused = key14;
-            for (Item_4690e0 *at = r->first; at != r->end; at++) {
+            uint8_t refused = cancel_held;
+            for (OldItem *at = r->first; at != r->end; at++) {
                 uint8_t *card = (uint8_t *)at->obj;
                 if (FIELD(uint32_t, card, 0x44) || LAST == card) {
-                    refused = !(now != src && (uint8_t)CALL(DeckTable_HasRoom, self, now, n)
-                                && (uint8_t)CALL(DeckTable_CanMoveCard, self, FIELD(uint32_t, at->obj, 0x50), FIELD(uint32_t, self, 0x204), now));
+                    refused = !(drop_row != src && (uint8_t)CALL(DeckTable_HasRoom, me, drop_row, n)
+                                &&
+                                (uint8_t)CALL(DeckTable_CanMoveCard, me,
+                                    FIELD(uint32_t, at->obj, 0x50), FIELD(uint32_t, me, 0x204), drop_row));
                     break;
                 }
             }
-            if (FIELD(uint32_t, self, 0x8ec) == 1) {
+            if (FIELD(uint32_t, me, 0x8ec) == 1) {
                 int fits = 0;
-                if (now != 3) {
-                    int sum = (now ? 1 : -1) * (int)n + FIELD(int, OBJ(0xa5c), 0x9c);
+                if (drop_row != 3) {
+                    int sum = (drop_row ? 1 : -1) * (int)n + FIELD(int, OBJ(0xa5c), 0x9c);
                     fits = sum <= 0xf && sum >= -0xf;
                 }
                 refused |= !fits;
             }
-            state = refused && now != FIELD(int, self, 0x204) ? 2 : 1;
-            FIELD(int, self, 0x8f0) = now;
+            state = refused && drop_row != FIELD(int, me, 0x204) ? 2 : 1;
+            FIELD(int, me, 0x8f0) = drop_row;
         }
     } else {
         state = 1;
     }
 
     if (!cancel && !click && !other) {
-        if (!second && !BUSY && !FIELD(uint32_t, self, 0x1ac) && HELD && key16) {
-            uint32_t pad = CALL(KeyBindings_GetDevice, (uint32_t)Keys_Object, 0);
-            if ((uint8_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, pad, 0), 0xc), pad, 0x1e)) {
-                Row_4690e0 *r = ROW(FIELD(uint32_t, self, 0x1a8));
-                for (int k = 0; k < count_4690e0(r); k++) FIELD(uint32_t, r->first[k].obj, 0x44) = 1;
-                FIELD(uint32_t, SEL, 0x44) = 1;
-                FIELD(uint32_t, self, 0xa78) = 3;
-                self[0xbf0] = 0;
-                drop_4690e0(self);
+        if (!second && !DeckTable_CardsMoving && !self->anim_state && T_HELD && undo_held) {
+            uint32_t pad = CALL(KeyBindings_GetDevice, Keys_Object, 0);
+            if ((uint8_t)VCALL(pad, PAD_IS_PRESSED, 0x1e)) {
+                Vector *tiles = T_ROW(self->selected_row);
+                for (int k = 0; k < row_count(tiles); k++) ((CardTile *)T_TILES(tiles)[k].obj)->picked = 1;
+                T_SELECTED->picked = 1;
+                self->select_box.state = 3;
+                self->show_details = 0;
+                drop_pickup(self);
             }
         }
     }
     if (second) {
-        int src = FIELD(int, self, 0x204);
-        if (src != -1 && src != now) {
-            if (now != -1
-                && (((uint8_t)key15 && src == 3 && HELD && FIELD(uint32_t, ROW(3)->first[FIELD(int, self, 0x200)].obj, 0x4c))
+        int src = self->source_row;
+        if (src != -1 && src != drop_row) {
+            if (drop_row != -1
+                && (((uint8_t)shift_held && src == DECK_ROW_TRUNK && T_HELD
+                     && ((CardTile *)T_TILES(T_ROW(DECK_ROW_TRUNK))[self->source].obj)->copies)
                     || chosen)) {
-                CALL(DeckTable_MovePicked, self, &now, &chosen, &state, (uint8_t)key15);
-                self[0xbf0] = 0;
-                if (FIELD(uint32_t, self, 0x204) == 3) LAST = 0;
+                CALL(DeckTable_MovePicked, self, &drop_row, &chosen, &state, (uint8_t)shift_held);
+                self->show_details = 0;
+                if (self->source_row == DECK_ROW_TRUNK) DeckTable_PointedTile = 0;
             }
-            FIELD(uint32_t, self, 0x1bc) = 0xa;
+            self->unknown_1bc = 0xa;
         }
     }
 
@@ -363,30 +397,30 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (uint8_t *self))
         FIELD(uint32_t, shown, 0x108) = state == 2 ? 0xd : 0;
         FIELD(uint8_t, shown, 0x10c) = 1;
     }
-    CALL(DeckTable_StepAnimation, self);
+    CALL(DeckTable_StepAnimation, me);
     BUSY = 0;
-    uint8_t *piece = self + 0x20c;
+    uint8_t *piece = me + 0x20c;
     for (int k = 0; k < 8; k++, piece += 0xd8) {
-        uint32_t value = FIELD(uint32_t, self, 0x8cc + k * 4), text[4];
-        CALL(String_Construct, text, STR(0x5ec3c0, "%02d"), &key14);
+        uint32_t value = FIELD(uint32_t, me, 0x8cc + k * 4), text[4];
+        CALL(String_Construct, text, STR(0x5ec3c0, "%02d"), &cancel_held);
         CALL(Label_SetNumber, piece, text[0], text[1], text[2], text[3], value);
     }
-    for (int k = 0; k < count_4690e0(ROW(3)); k++) {
-        if (k < count_4690e0((Row_4690e0 *)(self + 0xe0))) {
+    for (int k = 0; k < OldCount(ROW(3)); k++) {
+        if (k < OldCount((OldRow *)(me + 0xe0))) {
             uint32_t card = ROW(3)->first[k].obj;
             if (FIELD(uint8_t, card, 4) && !(GAME_VAR(uint16_t, ADDR(Trunk_Cards) + FIELD(int, card, 0x50) * 2) & 0x4000))
-                CALL(DeckTable_ShowNewBadge, self, k);
-            else CALL(DeckTable_HideNewBadge, self, k);
-        } else CALL(DeckTable_HideNewBadge, self, k);
-        uint32_t big = FIELD(Item_4690e0 *, self, 0xa6c)[k].obj;
+                CALL(DeckTable_ShowNewBadge, me, k);
+            else CALL(DeckTable_HideNewBadge, me, k);
+        } else CALL(DeckTable_HideNewBadge, me, k);
+        uint32_t big = FIELD(OldItem *, me, 0xa6c)[k].obj;
         if (big) {
             NewBadge_Picture = FIELD(uint32_t, big, 0x38);
             NewBadge_Frame = FIELD(uint32_t, big, 0x30);
             NewBadge_PictureInfo = FIELD(uint32_t, big, 0x44);
         }
     }
-    FIELD(uint32_t, self, 0xbd0) = FIELD(uint32_t, self, 0x1b4);
-    CALL(SelectBox_Update, self + 0xa78);
-    CALL(DeckTable_RemoveArrived, self + 0xbe0);
+    FIELD(uint32_t, me, 0xbd0) = FIELD(uint32_t, me, 0x1b4);
+    CALL(SelectBox_Update, me + 0xa78);
+    CALL(DeckTable_RemoveArrived, me + 0xbe0);
     return 0;
 }

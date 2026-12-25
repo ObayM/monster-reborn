@@ -1,31 +1,38 @@
 #include "../decomp.h"
 
-/* std::map/set iterator operator++ (in-order successor); nodes hold left, parent, right at 0/4/8 */
-GAME_FN(0x55fb20, THISCALL, uint32_t, SoundSetIterator_Increment, (uint32_t *it)) {
+/* node of the map's red-black tree: left, parent, right at 0/4/8 */
+typedef struct MapNode {
+    struct MapNode *left;       /* 0x00 */
+    struct MapNode *parent;     /* 0x04 */
+    struct MapNode *right;      /* 0x08 */
+} MapNode;
+
+/* std::map/set iterator operator++ (in-order successor) */
+GAME_FN(0x55fb20, THISCALL, uint32_t, SoundSetIterator_Increment, (MapNode **it)) {
     uint32_t guard, inner_guard;
     CALL(CritSec_Enter, &guard);
-    uint32_t node = *it;
-    uint32_t nil = Sound_SetNil;
-    uint32_t right = FIELD(uint32_t, node, 8);
+    MapNode *node = *it;
+    MapNode *nil = (MapNode *)Sound_SetNil;
+    MapNode *right = node->right;
     if (right == nil) {
-        uint32_t parent = FIELD(uint32_t, node, 4);
-        if (*it == FIELD(uint32_t, parent, 8)) {
+        MapNode *parent = node->parent;
+        if (*it == parent->right) {
             do {
                 *it = parent;
-                parent = FIELD(uint32_t, parent, 4);
-            } while (*it == FIELD(uint32_t, parent, 8));
+                parent = parent->parent;
+            } while (*it == parent->right);
         }
-        if (FIELD(uint32_t, *it, 8) != parent) {
+        if ((*it)->right != parent) {
             *it = parent;
         }
     } else {
         CALL(CritSec_Enter, &inner_guard);
-        uint32_t walk = right;
-        uint32_t child = FIELD(uint32_t, walk, 0);
-        nil = Sound_SetNil;
+        nil = (MapNode *)Sound_SetNil;
+        MapNode *walk = right;
+        MapNode *child = walk->left;
         while (child != nil) {
             walk = child;
-            child = FIELD(uint32_t, walk, 0);
+            child = walk->left;
         }
         CALL_THIS(AT_CritSec_Leave, &inner_guard);
         *it = walk;

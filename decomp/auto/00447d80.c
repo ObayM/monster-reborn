@@ -1,4 +1,5 @@
 #include "../types/button.h"
+#include "../pictures.h"
 
 /* asks the picture list's shared object for the selected item, then sets pointed_at when (x, y) falls in the item's rectangle */
 GAME_FN(0x447d80, THISCALL, uint32_t, Button_HitTest, (Button *self, int32_t x, int32_t y))
@@ -10,12 +11,12 @@ GAME_FN(0x447d80, THISCALL, uint32_t, Button_HitTest, (Button *self, int32_t x, 
     Layout *pictures = &self->pictures;
 
     *item = 0;
-    void *selector = pictures->list.ref.obj;
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, selector, 0), 0), selector, item);
-    CALL_THIS(FIELD(uint32_t, pictures->list.vtbl, 8), pictures, *item, 0xffffffffu);
-    FIELD(uint32_t, FIELD(uint32_t, &pictures->list, 0x28), *item * 4) = 0;
+    void *provider = pictures->list.ref.obj;
+    VCALL(provider, 0, item);
+    VCALL(pictures, 8, *item, -1);
+    FIELD(uint32_t *, &pictures->list, 0x28)[*item] = 0;
     OwnedPtr *entry = &((OwnedPtr *)pictures->list.images.first)[*item];
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, entry->ptr, 0), 0x38), entry->ptr, width, height);
+    PICTURE_SIZE((uint32_t)entry->ptr, width, height);
 
     int32_t edge = self->x;
     if (x > edge) {

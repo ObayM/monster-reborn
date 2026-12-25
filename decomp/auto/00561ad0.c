@@ -1,104 +1,130 @@
+#include "../types/canvas.h"
 #include "../types/font.h"
 
+/* A text image: the canvas it renders onto, the font it draws with, and where the text goes */
+typedef struct TextImage {
+    uint32_t vtbl;          /* 0x00 */
+    uint32_t unknown_04;    /* 0x04 */
+    Canvas *canvas;         /* 0x08 */
+    Font font;              /* 0x0c */
+    int32_t x;              /* 0x58 */
+    int32_t y;              /* 0x5c */
+} TextImage;
+_Static_assert(offsetof(TextImage, canvas) == 0x08, "TextImage.canvas");
+_Static_assert(offsetof(TextImage, font) == 0x0c, "TextImage.font");
+_Static_assert(offsetof(TextImage, x) == 0x58, "TextImage.x");
+
+/* what Canvas_GetBounds hands back: the clip rectangle, right and bottom being the size */
+typedef struct Bounds {
+    int32_t left;           /* 0x00 */
+    int32_t top;            /* 0x04 */
+    int32_t width;          /* 0x08 */
+    int32_t height;         /* 0x0c */
+} Bounds;
+
 /* Draws the text at four times its size, shrinks it back down onto the image and blends a copy over the result */
-GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (uint8_t *self)) {
+GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (TextImage *image)) {
     uint32_t holderStore[3];
-    uint8_t *holder = (uint8_t *)holderStore;
-    Font *font = (Font *)(self + 0x0c);
+    CanvasRef *holder = (CanvasRef *)holderStore;
+    Font *font = &image->font;
 
-    int32_t width, height;
-    int32_t workW, workH;
+    int32_t textWidth, textHeight;
+    int32_t bigWidth, bigHeight;
 
-    CALL(Font_Measure, font, &width, &height);
-    if (width == 0 || height == 0) {
-        width = 1;
-        height = 1;
+    CALL(Font_Measure, font, &textWidth, &textHeight);
+    if (textWidth == 0 || textHeight == 0) {
+        textWidth = 1;
+        textHeight = 1;
     }
 
-    uint32_t loaded = CALL(Canvas_IsLoaded, FIELD(uint32_t, self, 0x08));
-    uint32_t vtbl = FIELD(uint32_t, self, 0x00);
+    uint32_t loaded = CALL(Canvas_IsLoaded, image->canvas);
+    uint32_t vtbl = image->vtbl;
 
-    if ((loaded & 0xffu) == 0) {
-        if (CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x68), self, width, height, 0u) != 0) {
+    if ((loaded & 0xff) == 0) {
+        /* grow the canvas to fit the text */
+        if (CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x68), image, textWidth, textHeight, 0) != 0) {
             return 1;
         }
     } else {
-        CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x38), self, &width, &height);
+        /* read back the canvas size */
+        CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl, 0x38), image, &textWidth, &textHeight);
     }
 
-    uint32_t old_color2 = FIELD(uint32_t, self, 0x24);
-    uint32_t old_color1 = FIELD(uint32_t, self, 0x28);
+    uint32_t oldColor2 = image->font.color2;
+    uint32_t oldColor1 = image->font.color1;
 
-    CALL(Font_SetShadowColor, font, 0xffffffffu);
-    CALL(Font_SetColor, font, 0x00ffffffu);
+    CALL(Font_SetShadowColor, font, 0xffffffff);
+    CALL(Font_SetColor, font, 0x00ffffff);
 
-    uint32_t old_quality = FIELD(uint32_t, self, 0x20);
-    CALL(Font_SetQuality, font, 4u);
+    uint32_t oldQuality = image->font.quality;
+    CALL(Font_SetQuality, font, 4);
 
-    uint32_t old_height = FIELD(uint32_t, self, 0x30);
-    uint32_t old_line_height = FIELD(uint32_t, self, 0x44);
+    uint32_t oldHeight = image->font.height;
+    uint32_t oldLineHeight = image->font.line_height;
 
-    CALL(Font_SetHeight, font, old_height * 4u);
-    CALL(Font_SetLineHeight, font, old_line_height * 4u);
+    CALL(Font_SetHeight, font, oldHeight * 4);
+    CALL(Font_SetLineHeight, font, oldLineHeight * 4);
 
     CALL(CanvasRef_Construct, holder);
-    uint32_t surface = FIELD(uint32_t, holder, 0x08);
-    CALL(Canvas_SetUseDib, surface, 1u);
+    Canvas *work = holder->canvas;
+    CALL(Canvas_SetUseDib, work, 1);
 
-    CALL(Font_Measure, font, &workW, &workH);
-    if (workW == 0 || workH == 0) {
-        workW = 1;
-        workH = 1;
+    CALL(Font_Measure, font, &bigWidth, &bigHeight);
+    if (bigWidth == 0 || bigHeight == 0) {
+        bigWidth = 1;
+        bigHeight = 1;
     }
 
-    if (CALL(Canvas_CreateCleared, surface, workW, workH) != 0) {
+    if (CALL(Canvas_CreateCleared, work, bigWidth, bigHeight) != 0) {
         CALL(CanvasRef_Destruct, holder);
         return 2;
     }
 
-    uint32_t dc = CALL(Canvas_GetDC, surface);
-    CALL(Font_DrawText, font, dc, FIELD(uint32_t, self, 0x58) * 4u, FIELD(uint32_t, self, 0x5c) * 4u);
+    uint32_t dc = CALL(Canvas_GetDC, work);
+    CALL(Font_DrawText, font, dc, image->x * 4, image->y * 4);
 
-    workW >>= 2;
-    workH >>= 2;
-    if (workW < width) {
-        width = workW;
+    bigWidth >>= 2;
+    bigHeight >>= 2;
+    if (bigWidth < textWidth) {
+        textWidth = bigWidth;
     }
-    if (workH < height) {
-        height = workH;
+    if (bigHeight < textHeight) {
+        textHeight = bigHeight;
     }
 
-    uint32_t tint = ((old_color2 >> 16) & 0xffu) + ((old_color2 & 0xffu) << 16) + (old_color2 & 0xff00u);
+    /* oldColor2 with its red and blue channels swapped */
+    uint32_t tint = ((oldColor2 >> 16) & 0xff) + ((oldColor2 & 0xff) << 16) + (oldColor2 & 0xff00);
 
-    if (height > 0) {
+    if (textHeight > 0) {
         int32_t row;
-        for (row = 0; row < height; row++) {
-            uint32_t dstCanvas = FIELD(uint32_t, self, 0x08);
-            uint32_t dstBounds = CALL(Canvas_GetBounds, dstCanvas);
+        for (row = 0; row < textHeight; row++) {
+            uint32_t dstCanvas = (uint32_t)image->canvas;
+            Bounds *dstBounds = (Bounds *)CALL(Canvas_GetBounds, dstCanvas);
             uint32_t dstPixels = CALL(Canvas_GetPixels, dstCanvas);
-            uint32_t dstStride = FIELD(uint32_t, (uint8_t *)dstBounds, 0x08);
+            uint32_t dstStride = (uint32_t)dstBounds->width;
             uint32_t *dst = (uint32_t *)(dstPixels + (dstStride * (uint32_t)row) * 4u);
 
-            uint32_t srcBounds = CALL(Canvas_GetBounds, surface);
-            uint32_t srcPixels = CALL(Canvas_GetPixels, surface);
-            uint32_t srcStride = FIELD(uint32_t, (uint8_t *)srcBounds, 0x08);
+            Bounds *srcBounds = (Bounds *)CALL(Canvas_GetBounds, work);
+            uint32_t srcPixels = CALL(Canvas_GetPixels, work);
+            uint32_t srcStride = (uint32_t)srcBounds->width;
+            /* each output pixel averages a 4x4 block; only the blue byte is kept */
             uint32_t *row0 = (uint32_t *)(srcPixels + ((srcStride * (uint32_t)row) << 4));
-            uint32_t srcBounds1 = CALL(Canvas_GetBounds, surface);
-            uint32_t *row1 = row0 + FIELD(uint32_t, (uint8_t *)srcBounds1, 0x08);
-            uint32_t srcBounds2 = CALL(Canvas_GetBounds, surface);
-            uint32_t *row2 = row1 + FIELD(uint32_t, (uint8_t *)srcBounds2, 0x08);
-            uint32_t srcBounds3 = CALL(Canvas_GetBounds, surface);
-            uint32_t *row3 = row2 + FIELD(uint32_t, (uint8_t *)srcBounds3, 0x08);
+            Bounds *srcBounds1 = (Bounds *)CALL(Canvas_GetBounds, work);
+            uint32_t *row1 = row0 + (uint32_t)srcBounds1->width;
+            Bounds *srcBounds2 = (Bounds *)CALL(Canvas_GetBounds, work);
+            uint32_t *row2 = row1 + (uint32_t)srcBounds2->width;
+            Bounds *srcBounds3 = (Bounds *)CALL(Canvas_GetBounds, work);
+            uint32_t *row3 = row2 + (uint32_t)srcBounds3->width;
 
-            int32_t x;
-            for (x = 0; x < width; x++) {
+            int32_t column;
+            for (column = 0; column < textWidth; column++) {
                 uint32_t sum =
-                    (row3[3] & 0xffu) + (row3[2] & 0xffu) + (row3[1] & 0xffu) + (row3[0] & 0xffu) +
-                    (row2[3] & 0xffu) + (row2[2] & 0xffu) + (row2[1] & 0xffu) + (row2[0] & 0xffu) +
-                    (row1[3] & 0xffu) + (row1[2] & 0xffu) + (row1[1] & 0xffu) + (row1[0] & 0xffu) +
-                    (row0[3] & 0xffu) + (row0[2] & 0xffu) + (row0[1] & 0xffu) + (row0[0] & 0xffu);
+                    (row3[3] & 0xff) + (row3[2] & 0xff) + (row3[1] & 0xff) + (row3[0] & 0xff) +
+                    (row2[3] & 0xff) + (row2[2] & 0xff) + (row2[1] & 0xff) + (row2[0] & 0xff) +
+                    (row1[3] & 0xff) + (row1[2] & 0xff) + (row1[1] & 0xff) + (row1[0] & 0xff) +
+                    (row0[3] & 0xff) + (row0[2] & 0xff) + (row0[1] & 0xff) + (row0[0] & 0xff);
 
-                *dst = ((sum & 0xff0u) << 20) + tint;
+                *dst = ((sum & 0xff0) << 20) + tint;
 
                 dst++;
                 row0 += 4;
@@ -109,83 +135,83 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (uint8_t *self)) {
         }
     }
 
-    CALL(Font_SetHeight, font, old_height);
-    CALL(Font_SetLineHeight, font, old_line_height);
+    CALL(Font_SetHeight, font, oldHeight);
+    CALL(Font_SetLineHeight, font, oldLineHeight);
 
-    if (old_color1 != 0xffffffffu) {
+    if (oldColor1 != 0xffffffff) {
         uint32_t shadowStore[0x19];
-        uint8_t *shadow = (uint8_t *)shadowStore;
+        TextImage *shadow = (TextImage *)shadowStore;
 
         CALL(TextImage_Init, shadow);
 
-        uint32_t noPos1 = String_NoPosition;
-        CALL(String_AssignSub, shadow + 0x10, self + 0x10, 0u, noPos1);
+        uint32_t noPosition = String_NoPosition;
+        CALL(String_AssignSub, (uint32_t)&shadow->font.text, (uint32_t)&image->font.text, 0, noPosition);
 
         /* the Font at 0x0c: quality, colors, sizes, face, then the pen offsets */
-        FIELD(uint32_t, shadow, 0x20) = FIELD(uint32_t, self, 0x20);
-        FIELD(uint32_t, shadow, 0x28) = FIELD(uint32_t, self, 0x28);
-        FIELD(uint32_t, shadow, 0x24) = FIELD(uint32_t, self, 0x24);
-        FIELD(uint32_t, shadow, 0x2c) = FIELD(uint32_t, self, 0x2c);
-        FIELD(uint32_t, shadow, 0x30) = FIELD(uint32_t, self, 0x30);
+        shadow->font.quality = image->font.quality;
+        shadow->font.color1 = image->font.color1;
+        shadow->font.color2 = image->font.color2;
+        shadow->font.back_color = image->font.back_color;
+        shadow->font.height = image->font.height;
 
-        uint32_t noPos2 = String_NoPosition;
-        CALL(String_AssignSub, shadow + 0x34, self + 0x34, 0u, noPos2);
+        uint32_t noPosition2 = String_NoPosition;
+        CALL(String_AssignSub, (uint32_t)&shadow->font.face, (uint32_t)&image->font.face, 0, noPosition2);
 
-        FIELD(uint32_t, shadow, 0x44) = FIELD(uint32_t, self, 0x44);
-        FIELD(uint32_t, shadow, 0x48) = FIELD(uint32_t, self, 0x48);
-        FIELD(uint8_t, shadow, 0x4d) = FIELD(uint8_t, self, 0x4d);
-        FIELD(uint8_t, shadow, 0x4c) = FIELD(uint8_t, self, 0x4c);
-        FIELD(uint32_t, shadow, 0x54) = FIELD(uint32_t, self, 0x54);
-        FIELD(uint8_t, shadow, 0x4e) = FIELD(uint8_t, self, 0x4e);
-        FIELD(uint32_t, shadow, 0x50) = FIELD(uint32_t, self, 0x50);
+        shadow->font.line_height = image->font.line_height;
+        shadow->font.weight = image->font.weight;
+        shadow->font.underline = image->font.underline;
+        shadow->font.italic = image->font.italic;
+        shadow->font.offset_y = image->font.offset_y;
+        shadow->font.strikeout = image->font.strikeout;
+        shadow->font.offset_x = image->font.offset_x;
 
-        CALL(Font_SetColor, shadow + 0x0c, old_color1);
-        CALL(Font_SetShadowColor, shadow + 0x0c, 0xffffffffu);
+        CALL(Font_SetColor, &shadow->font, oldColor1);
+        CALL(Font_SetShadowColor, &shadow->font, 0xffffffff);
 
-        FIELD(uint32_t, shadow, 0x58) = FIELD(uint32_t, shadow, 0x50);
-        FIELD(uint32_t, shadow, 0x5c) = FIELD(uint32_t, shadow, 0x54);
+        shadow->x = shadow->font.offset_x;
+        shadow->y = shadow->font.offset_y;
 
         CALL(TextImage_Draw4x, shadow);
 
-        if (height > 0) {
+        if (textHeight > 0) {
             int32_t row;
-            for (row = 0; row < height; row++) {
-                uint32_t dstCanvas = FIELD(uint32_t, self, 0x08);
-                uint32_t dstBounds = CALL(Canvas_GetBounds, dstCanvas);
+            for (row = 0; row < textHeight; row++) {
+                uint32_t dstCanvas = (uint32_t)image->canvas;
+                Bounds *dstBounds = (Bounds *)CALL(Canvas_GetBounds, dstCanvas);
                 uint32_t dstPixels = CALL(Canvas_GetPixels, dstCanvas);
-                uint32_t dstStride = FIELD(uint32_t, (uint8_t *)dstBounds, 0x08);
+                uint32_t dstStride = (uint32_t)dstBounds->width;
                 uint32_t *dst = (uint32_t *)(dstPixels + (dstStride * (uint32_t)row) * 4u);
 
-                uint32_t srcCanvas = FIELD(uint32_t, shadow, 0x08);
-                uint32_t srcBounds = CALL(Canvas_GetBounds, srcCanvas);
+                uint32_t srcCanvas = (uint32_t)shadow->canvas;
+                Bounds *srcBounds = (Bounds *)CALL(Canvas_GetBounds, srcCanvas);
                 uint32_t srcPixels = CALL(Canvas_GetPixels, srcCanvas);
-                uint32_t srcStride = FIELD(uint32_t, (uint8_t *)srcBounds, 0x08);
+                uint32_t srcStride = (uint32_t)srcBounds->width;
                 uint32_t *src = (uint32_t *)(srcPixels + (srcStride * (uint32_t)row) * 4u);
 
-                int32_t x;
-                for (x = 0; x < width; x++) {
-                    uint32_t shadowPixel = *src;
+                int32_t column;
+                for (column = 0; column < textWidth; column++) {
+                    uint32_t shadePixel = *src;
                     uint32_t mainPixel = *dst;
 
                     uint32_t mainAlpha = mainPixel >> 24;
-                    uint32_t shadowAlpha = shadowPixel >> 24;
-                    uint32_t blend = (shadowAlpha * (255u - mainAlpha)) / 255u;
+                    uint32_t shadeAlpha = shadePixel >> 24;
+                    uint32_t blend = (shadeAlpha * (255 - mainAlpha)) / 255;
                     uint32_t alpha = mainAlpha + blend;
 
                     if (alpha != 0) {
                         if (blend == 0) {
                             *src = mainPixel;
                         } else {
-                            uint32_t r =
-                                (((mainPixel & 0xff0000u) * mainAlpha) +
-                                 ((shadowPixel & 0xff0000u) * blend)) / alpha;
-                            uint32_t g =
-                                (((mainPixel & 0xff00u) * mainAlpha) +
-                                 ((shadowPixel & 0xff00u) * blend)) / alpha;
-                            uint32_t b =
-                                (((mainPixel & 0xffu) * mainAlpha) +
-                                 ((shadowPixel & 0xffu) * blend)) / alpha;
-                            *dst = (r & 0xff0000u) + (g & 0xff00u) + b + (alpha << 24);
+                            uint32_t red =
+                                (((mainPixel & 0xff0000) * mainAlpha) +
+                                 ((shadePixel & 0xff0000) * blend)) / alpha;
+                            uint32_t green =
+                                (((mainPixel & 0xff00) * mainAlpha) +
+                                 ((shadePixel & 0xff00) * blend)) / alpha;
+                            uint32_t blue =
+                                (((mainPixel & 0xff) * mainAlpha) +
+                                 ((shadePixel & 0xff) * blend)) / alpha;
+                            *dst = (red & 0xff0000) + (green & 0xff00) + blue + (alpha << 24);
                         }
                     }
 
@@ -195,17 +221,17 @@ GAME_FN(0x561ad0, THISCALL, uint32_t, TextImage_DrawAcross4x, (uint8_t *self)) {
             }
         }
 
-        FIELD(uint32_t, shadow, 0x00) = ADDR(TextImage_Vtable);
-        CALL(Font_Destruct, shadow + 0x0c);
+        shadow->vtbl = ADDR(TextImage_Vtable);
+        CALL(Font_Destruct, &shadow->font);
         CALL(CanvasRef_Destruct, shadow);
     }
 
-    CALL(Font_SetQuality, font, old_quality);
-    CALL(Font_SetColor, font, old_color2);
-    CALL(Font_SetShadowColor, font, old_color1);
+    CALL(Font_SetQuality, font, oldQuality);
+    CALL(Font_SetColor, font, oldColor2);
+    CALL(Font_SetShadowColor, font, oldColor1);
 
-    uint32_t canvas = FIELD(uint32_t, self, 0x08);
-    uint32_t canvasVtbl = FIELD(uint32_t, (uint8_t *)canvas, 0x00);
+    Canvas *canvas = image->canvas;
+    uint32_t canvasVtbl = canvas->vtbl;
     uint8_t *flag = (uint8_t *)CALL_THIS(FIELD(uint32_t, (uint8_t *)canvasVtbl, 0x90), canvas);
     *flag = 1;
 

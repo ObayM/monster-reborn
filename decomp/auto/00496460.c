@@ -2,35 +2,41 @@
 
 /* std::map iterator ++: step to the in-order successor tree node. A node is {left, parent, right};
  * the nil sentinel is ComMap_Nil, and the iterator holds the guard while it touches the tree */
+struct MapNode {
+    uint32_t left;      /* 0x00 */
+    uint32_t parent;    /* 0x04 */
+    uint32_t right;     /* 0x08 */
+};
+
 GAME_FN(0x496460, THISCALL, uint32_t, ComMap_NextNode, (uint32_t *self)) {
     uint32_t guardA, guardB;
-    uint32_t node, parent, right, left;
+    struct MapNode *node, *parent, *right, *left;
 
     CALL(CritSec_Enter, &guardB);
-    node = *self;
-    right = FIELD(uint32_t, node, 8);
-    if (right == ComMap_Nil) {
-        parent = FIELD(uint32_t, node, 4);
-        if (node == FIELD(uint32_t, parent, 8)) {
+    node = (struct MapNode *)*self;
+    if (node->right == ComMap_Nil) {
+        parent = (struct MapNode *)node->parent;
+        if (node == (struct MapNode *)parent->right) {
             do {
                 node = parent;
-                *self = parent;
-                parent = FIELD(uint32_t, parent, 4);
-            } while (node == FIELD(uint32_t, parent, 8));
+                *self = (uint32_t)parent;
+                parent = (struct MapNode *)parent->parent;
+            } while (node == (struct MapNode *)parent->right);
         }
-        if (FIELD(uint32_t, node, 8) != parent)
-            *self = parent;
+        if (node->right != (uint32_t)parent)
+            *self = (uint32_t)parent;
     } else {
+        right = (struct MapNode *)node->right;
         CALL(CritSec_Enter, &guardA);
-        left = *(uint32_t *)right;
-        if (left != ComMap_Nil) {
+        left = (struct MapNode *)right->left;
+        if (left != (struct MapNode *)ComMap_Nil) {
             do {
                 right = left;
-                left = *(uint32_t *)left;
-            } while (left != ComMap_Nil);
+                left = (struct MapNode *)left->left;
+            } while (left != (struct MapNode *)ComMap_Nil);
         }
         CALL_THIS(AT_CritSec_Leave, &guardA);
-        *self = right;
+        *self = (uint32_t)right;
     }
     return CALL_THIS(AT_CritSec_Leave, &guardB);
 }

@@ -1,37 +1,41 @@
-#include "../decomp.h"
+#include "../types/std.h"
+
+/* the marks list a match screen keeps inside itself: which spots are taken and the entry drawn in each */
+typedef struct Marks {
+    uint32_t vtable;        /* 0x00 */
+    uint8_t rest[0x24];     /* 0x04 */
+    uint32_t *slots;        /* 0x28 */
+    uint8_t tail[0x34];     /* 0x2c */
+    uint32_t *entries;      /* 0x60  one 8-byte record per spot, the drawn object at +4 */
+} Marks;
+
+/* the display settings the match points at, only the alignment mode is used here */
+typedef struct DisplaySettings {
+    uint8_t pad[4];         /* 0x00 */
+    uint32_t mode;          /* 0x04 */
+} DisplaySettings;
 
 /* Draws a mark: looks its spot up in the marks twice, frees the slot, aligns the position by the entry's
  * size as the display mode asks and calls a draw method on the first argument. */
 GAME_FN(0x444540, THISCALL, uint32_t, Match_DrawMark,
         (uint8_t *self, uint32_t drawer, uint32_t spot_number, uint32_t x, uint32_t y, uint32_t extra))
 {
-    uint8_t *marks = self + 0x1c;
+    Marks *marks = (Marks *)(self + 0x1c);
     int32_t width = ORIG_STACK(int32_t, 0x10);
     int32_t height = ORIG_STACK(int32_t, 0x14);
-    uint32_t spot, finder, vtable, method, slot_array, entry_array, entry, entry_vtable;
-    uint32_t settings, mode, draw_x, draw_y;
+    uint32_t draw_x, draw_y;
+    uint32_t spot = spot_number;
 
-    spot = spot_number;
-    finder = FIELD(uint32_t, self, 0x6c);
-    vtable = FIELD(uint32_t, (uint8_t *)finder, 0);
-    method = FIELD(uint32_t, (uint8_t *)vtable, 0);
-    CALL_THIS(method, (void *)finder, &spot);
+    uint32_t *finder = FIELD(uint32_t *, self, 0x6c);
+    VCALL(finder, 0, &spot);
 
-    vtable = FIELD(uint32_t, marks, 0);
-    method = FIELD(uint32_t, (uint8_t *)vtable, 0x8);
-    CALL_THIS(method, marks, spot, 0xffffffff);
+    VCALL(marks, 0x8, spot, 0xffffffff);
+    marks->slots[spot] = 0;
 
-    slot_array = FIELD(uint32_t, marks, 0x28);
-    FIELD(uint32_t, (uint8_t *)slot_array, spot * 4) = 0;
+    void *entry = (void *)marks->entries[spot * 2 + 1];
+    VCALL(entry, 0x38, &width, &height);
 
-    entry_array = FIELD(uint32_t, marks, 0x60);
-    entry = FIELD(uint32_t, (uint8_t *)entry_array, spot * 8 + 4);
-    entry_vtable = FIELD(uint32_t, (uint8_t *)entry, 0);
-    method = FIELD(uint32_t, (uint8_t *)entry_vtable, 0x38);
-    CALL_THIS(method, (void *)entry, &width, &height);
-
-    settings = FIELD(uint32_t, self, 0x24);
-    mode = FIELD(uint32_t, (uint8_t *)settings, 4);
+    uint32_t mode = FIELD(DisplaySettings *, self, 0x24)->mode;
     draw_x = x;
     draw_y = y;
     switch (mode) {
@@ -49,34 +53,20 @@ GAME_FN(0x444540, THISCALL, uint32_t, Match_DrawMark,
         draw_x = x - (uint32_t)width;
         draw_y = y - (uint32_t)height;
         break;
-    default:
-        break;
     }
 
-    {
-        uint32_t spot2 = spot_number;
-        uint32_t finder2 = FIELD(uint32_t, self, 0x6c);
-        uint32_t vtable2 = FIELD(uint32_t, (uint8_t *)finder2, 0);
-        uint32_t index, marks_vtable, slot_array2, entry_array2, entry2, drawer_vtable;
+    uint32_t spot2 = spot_number;
+    uint32_t *finder2 = FIELD(uint32_t *, self, 0x6c);
+    VCALL(finder2, 0, &spot2);
+    uint32_t index = spot2;
 
-        CALL_THIS(FIELD(uint32_t, (uint8_t *)vtable2, 0), (void *)finder2, &spot2);
-        index = spot2;
+    VCALL(marks, 0x8, index, 0xffffffff);
+    marks->slots[index] = 0;
 
-        marks_vtable = FIELD(uint32_t, marks, 0);
-        CALL_THIS(FIELD(uint32_t, (uint8_t *)marks_vtable, 0x8), marks, index, 0xffffffff);
+    void *entry2 = (void *)marks->entries[index * 2 + 1];
+    uint32_t drawer_vtable = FIELD(uint32_t, drawer, 0);
 
-        slot_array2 = FIELD(uint32_t, marks, 0x28);
-        FIELD(uint32_t, (uint8_t *)slot_array2, index * 4) = 0;
-
-        entry_array2 = FIELD(uint32_t, marks, 0x60);
-        entry2 = FIELD(uint32_t, (uint8_t *)entry_array2, index * 8 + 4);
-        drawer_vtable = FIELD(uint32_t, (uint8_t *)drawer, 0);
-
-        if (extra != 0) {
-            return CALL_THIS(FIELD(uint32_t, (uint8_t *)drawer_vtable, 0xb0), (void *)drawer,
-                             entry2, draw_x, draw_y, extra, 0, 0, 0);
-        }
-        return CALL_THIS(FIELD(uint32_t, (uint8_t *)drawer_vtable, 0x4c), (void *)drawer,
-                         entry2, draw_x, draw_y, 0, 0, 0);
-    }
+    if (extra != 0)
+        return CALL_THIS(FIELD(uint32_t, drawer_vtable, 0xb0), drawer, entry2, draw_x, draw_y, extra, 0, 0, 0);
+    return CALL_THIS(FIELD(uint32_t, drawer_vtable, 0x4c), drawer, entry2, draw_x, draw_y, 0, 0, 0);
 }

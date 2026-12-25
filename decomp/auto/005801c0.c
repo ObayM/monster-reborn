@@ -1,83 +1,47 @@
-#include "../decomp.h"
+#include "../types/chain.h"
 
-GAME_FN(0x5801c0, CDECLCALL, uint32_t, CanUse_TimeMachine, (uint8_t *param_1, uint32_t param_2, uint32_t param_3)) {
-    uint8_t *self = param_1;
-    uint16_t flags;
-
-    (void)param_2;
-
-    if (param_3 != 0)
+/* Time Machine: needs exactly one monster just destroyed in battle that can be brought back */
+GAME_FN(0x5801c0, CDECLCALL, uint32_t, CanUse_TimeMachine, (Effect *effect, uint32_t cause, uint32_t flag)) {
+    (void)cause;
+    if (flag != 0)
+        return 0;
+    uint16_t from = effect->from;
+    if ((from & 0xfc0) != 0x540)
+        return 0;
+    if (!CALL(Player_CanSpecialSummon, (uint32_t)(from & 1)))
         return 0;
 
-    flags = *(uint16_t *)(self + 2);
-    if ((flags & 0xfc0) != 0x540)
+    uint32_t state = Trigger_State;
+    int32_t count = (int32_t)((state >> 8) & 0x7f);
+    int32_t found_count = 0;
+    if (count <= 0)
         return 0;
-
-    if (CALL(Player_CanSpecialSummon, (uint32_t)(flags & 1)) == 0)
-        return 0;
-
-    {
-        uint32_t state = Trigger_State;
-        int32_t count = (int32_t)((state >> 8) & 0x7f);
-        int32_t hits = 0;
-        int32_t i;
-
-        if (count <= 0)
-            return 0;
-
-        for (i = 0; i < count; ++i) {
-            uint32_t entry;
-
-            if ((&Trigger_Kinds)[i] != 0x15)
-                continue;
-
-            entry = (&Trigger_Places)[i];
-            if ((entry & 0x8000) != 0 &&
-                (entry & 0x4000) != 0 &&
-                (entry & 0x3c0000) == 0x380000) {
-                ++hits;
-            }
-        }
-
-        if (hits != 1)
-            return 0;
+    for (int32_t i = 0; i < count; ++i) {
+        if ((&Trigger_Kinds)[i] != TRIGGER_DESTROYED_IN_BATTLE)
+            continue;
+        uint32_t destroyed = (&Trigger_Places)[i];
+        if ((destroyed & 0x8000) != 0 && (destroyed & 0x4000) != 0 && (destroyed & 0x3c0000) == 0x380000)
+            ++found_count;
     }
+    if (found_count != 1)
+        return 0;
 
-    {
-        uint32_t value = (uint32_t)*(uint16_t *)(self + 0x10) |
-                         ((uint32_t)*(uint16_t *)(self + 0x12) << 16);
-        uint32_t found;
-        uint32_t side_result;
-        uint16_t *card;
+    uint32_t value = (uint32_t)FIELD(uint16_t, effect, 0x10) | ((uint32_t)FIELD(uint16_t, effect, 0x12) << 16);
+    if ((value & 0x8000) == 0 || (value & 0x4000) == 0 || (value & 0x3c0000) != 0x380000)
+        return 0;
 
-        if ((value & 0x8000) == 0 ||
-            (value & 0x4000) == 0 ||
-            (value & 0x3c0000) != 0x380000) {
-            return 0;
-        }
+    uint32_t location = CALL(Card_FindLocation, value & 0xff);
+    if ((int32_t)CALL(Field_FindFreeZone, (value >> 8) & 1) < 0)
+        return 0;
+    if (((location >> 8) & 0xff) != PLACE_GRAVE)
+        return 0;
 
-        found = CALL(Card_FindLocation, value & 0xff);
-        side_result = CALL(Field_FindFreeZone, (value >> 8) & 1);
-
-        if ((int32_t)side_result < 0)
-            return 0;
-
-        if (((found >> 8) & 0xff) != 0x0e)
-            return 0;
-
-        card = (uint16_t *)CALL(Card_At, found & 0xff, 0x0e, found >> 16);
-
-        if (CALL(Card_IsMonster, (uint32_t)(*card & 0xfff)) == 0)
-            return 0;
-
-        if (CALL(Card_CanBeRevived, card) == 0)
-            return 0;
-
-        if (CALL(Card_IsToon, (uint32_t)(*card & 0xfff)) != 0) {
-            if (CALL(Player_HasToonWorld, (uint32_t)(*(uint8_t *)(self + 2) & 1)) == 0)
-                return 0;
-        }
-
-        return 1;
-    }
+    uint16_t *card = (uint16_t *)CALL(Card_At, location & 0xff, PLACE_GRAVE, location >> 16);
+    if (!CALL(Card_IsMonster, (uint32_t)(*card & 0xfff)))
+        return 0;
+    if (!CALL(Card_CanBeRevived, card))
+        return 0;
+    if (CALL(Card_IsToon, (uint32_t)(*card & 0xfff)) && !CALL(Player_HasToonWorld, (uint32_t)(effect->player)))
+        return 0;
+    return 1;
 }

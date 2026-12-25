@@ -1,67 +1,88 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
+#include "../types/screen_object.h"
+
+/* the break effect over a card: a screen object with the card's art and a picture set loaded from a layout file */
+typedef struct BreakEffect {
+    ScreenObject object;        /* 0x00 */
+    uint32_t unknown_10;        /* 0x10 */
+    int32_t x;                  /* 0x14 */
+    int32_t y;                  /* 0x18 */
+    CardSpot spot;              /* 0x1c */
+    Layout layout;              /* 0x20 */
+    CardArt art;                /* 0xac */
+} BreakEffect;
+_Static_assert(offsetof(BreakEffect, layout) == 0x20, "BreakEffect.layout");
+_Static_assert(offsetof(BreakEffect, art) == 0xac, "BreakEffect.art");
 
 /* builds the break effect over a card, loads its picture set and plays the sound */
-GAME_FN(0x450c30, THISCALL, uint32_t, BreakEffect_Construct, (uint32_t effect, uint32_t card, uint32_t spot_ptr))
+GAME_FN(0x450c30, THISCALL, uint32_t, BreakEffect_Construct, (BreakEffect *self, uint32_t card, const CardSpot *spot_ptr))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t list, art, layer, spot_word, path, prefix, text, card_art, vtbl, fn;
+    Layout *layout;
+    CardArt *art;
+    uint32_t layer, spot_word, path, prefix, text, card_art, vtbl, fn;
     uint64_t pos;
     uint32_t joined[4];
 
-    CALL(ScreenObject_Construct, effect, 1);
-    list = effect + 0x20;
-    *(uint32_t *)(effect + 0x10) = 0;
-    CALL(AssetList_Construct, list);
-    *(uint32_t *)(list) = ADDR(ImageList_BaseVtable);
-    CALL(Vector_Construct, list + 0x5c);
-    *(uint32_t *)(list) = ADDR(ImageList_Vtable);
-    *(uint8_t *)(list + 0x6c) = 0;
-    *(uint32_t *)(list + 0x78) = 0;
-    *(uint32_t *)(list + 0x74) = 0;
-    *(uint32_t *)(list + 0x70) = 0;
-    *(uint8_t *)(list + 0x7c) = (uint8_t)spot_ptr;
-    CALL(String_Tidy, list + 0x7c, 0);
-    *(uint32_t *)(list) = ADDR(Layout_Vtable);
+    CALL(ScreenObject_Construct, self, 1);
+    layout = &self->layout;
+    self->unknown_10 = 0;
+    CALL(AssetList_Construct, layout);
+    layout->list.vtbl = ADDR(ImageList_BaseVtable);
+    CALL(Vector_Construct, &layout->list.images);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    layout->list.has_load_options = 0;
+    layout->list.load_option_c = 0;
+    layout->list.load_option_b = 0;
+    layout->list.load_option_a = 0;
+    /* the original stamps the low byte of the spot pointer into the allocator byte before tidying */
+    layout->name.alloc = (uint8_t)(uintptr_t)spot_ptr;
+    CALL(String_Tidy, &layout->name, 0);
+    layout->list.vtbl = ADDR(Layout_Vtable);
 
-    art = effect + 0xac;
+    art = &self->art;
     CALL(CardArt_ConstructBase, art);
-    *(uint32_t *)(art + 0x4) = 0xffffffff;
-    *(uint32_t *)(art + 0xc) = 0;
-    *(uint32_t *)(art + 0x8) = ADDR(CardPictureRef_Vtable);
-    *(uint32_t *)(art + 0x14) = 0;
-    *(uint32_t *)(art + 0x10) = 0;
-    CALL(SharedRef_InitCardPicture, art + 0x18, 0, 0);
-    CALL(SharedRef_InitCardPicture, art + 0x28, 0, 0);
-    CALL(SharedRef_InitCardPicture, art + 0x38, 0, 0);
-    CALL(SharedRef_InitCardPicture, art + 0x48, 0, 0);
+    art->card = -1;
+    art->field_turned[0].obj = NULL;
+    art->field_turned[0].vtbl = ADDR(CardPictureRef_Vtable);
+    art->field_turned[0].prev = NULL;
+    art->field_turned[0].next = NULL;
+    CALL(SharedRef_InitCardPicture, &art->field_turned[1], 0, 0);
+    CALL(SharedRef_InitCardPicture, &art->field_turned[2], 0, 0);
+    CALL(SharedRef_InitCardPicture, &art->hand, 0, 0);
+    CALL(SharedRef_InitCardPicture, &art->hand_turned, 0, 0);
 
-    *(uint32_t *)(effect) = ADDR(BreakEffect_Vtable);
+    self->object.vtbl = ADDR(BreakEffect_Vtable);
 
-    spot_word = *(uint16_t *)spot_ptr;
+    /* place 0xb layers its cards by index, every other place shares one layer */
+    spot_word = spot_ptr->word;
     if ((spot_word & 0x3e) == 0x16)
         layer = ((spot_word >> 6) & 0xff) * 0x10 + 0x201;
     else
         layer = 0x110;
-    *(uint32_t *)(effect + 0xc) = layer;
+    self->object.layer = layer;
 
-    spot_word = *(uint16_t *)spot_ptr;
+    spot_word = spot_ptr->word;
     pos = CALL64(Place_GetScreenPos, spot_word & 1, (spot_word >> 1) & 0x1f, (spot_word >> 6) & 0xff);
-    *(uint32_t *)(effect + 0x14) = (uint32_t)pos;
-    *(uint32_t *)(effect + 0x18) = (uint32_t)(pos >> 32);
+    self->x = (uint32_t)pos;
+    self->y = (uint32_t)(pos >> 32);
 
-    spot_word = *(uint16_t *)spot_ptr;
-    *(uint16_t *)(effect + 0x1c) = (uint16_t)spot_word;
+    spot_word = spot_ptr->word;
+    self->spot.word = (uint16_t)spot_word;
+
+    /* the file name and the directory are built in String locals of the original stack frame */
     path = CALL(String_Construct, frame + 0x30, STR(0x5ebd30, "duel/effect/break.txt"), frame + 0x54);
     *(uint32_t *)(frame + 0x14) = path;
     prefix = CALL(String_Construct, frame + 0x20, STR(0x5eb5e0, "Mege/y/"), frame + 0x13);
 
     CALL(String_Concat, joined, prefix, path);
-    vtbl = *(uint32_t *)(list);
+    vtbl = layout->list.vtbl;
     fn = *(uint32_t *)vtbl;
-    CALL_THIS(fn, list, joined[0], joined[1], joined[2], joined[3]);
+    CALL_THIS(fn, layout, joined[0], joined[1], joined[2], joined[3]);
 
     CALL(String_Tidy, frame + 0x20, 1);
 
+    /* lets go of the file name's text */
     text = *(uint32_t *)(frame + 0x34);
     if (text != 0) {
         uint8_t users = *(uint8_t *)(text - 1);
@@ -71,9 +92,9 @@ GAME_FN(0x450c30, THISCALL, uint32_t, BreakEffect_Construct, (uint32_t effect, u
             *(uint8_t *)(text - 1) = (uint8_t)(users - 1);
     }
 
-    spot_word = *(uint16_t *)spot_ptr;
-    card_art = ((spot_word & 0x8000) != 0) ? card : 0;
-    CALL(CardArt_SetCard, effect + 0xac, card_art);
+    spot_word = spot_ptr->word;
+    card_art = (spot_word & 0x8000) ? card : 0;
+    CALL(CardArt_SetCard, art, card_art);
     CALL(Sound_Play, 0x10000008, 0);
-    return effect;
+    return (uint32_t)self;
 }

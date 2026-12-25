@@ -1,12 +1,12 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
 /* Allocates/creates the pixel buffer (DIB section or heap) for a bitmap surface and sets up its row table and rect info */
-GAME_FN(0x496ab0, THISCALL, uint32_t, Canvas_Create, (uint8_t *self, int32_t width, int32_t height)) {
+GAME_FN(0x496ab0, THISCALL, uint32_t, Canvas_Create, (Canvas *self, int32_t width, int32_t height)) {
     uint32_t bmi[11];
     uint32_t hdc, dc;
     uint32_t i, row;
-    uint8_t *rect;
-    uint8_t *locked;
+    uint32_t *rect;
+    uint32_t *locked;
     int32_t k;
 
     CALL(Canvas_Release, self);
@@ -17,49 +17,48 @@ GAME_FN(0x496ab0, THISCALL, uint32_t, Canvas_Create, (uint8_t *self, int32_t wid
     for (k = 0; k < 11; k++) {
         bmi[k] = 0;
     }
-    if (FIELD(uint8_t, self, 0x58) != 0) {
+    if (self->use_dib != 0) {
         bmi[0] = 0x28;
         bmi[1] = (uint32_t)width;
         bmi[2] = (uint32_t)(-height);
         bmi[3] = 0x00200001;    /* 1 plane, 32 bits per pixel */
         bmi[4] = 0;
         hdc = WIN32(GetDC, 0);
-        FIELD(uint32_t, self, 0x5c) = WIN32(CreateDIBSection, hdc, (uint32_t)bmi, 0, (uint32_t)(self + 8), 0, 0);
+        self->bitmap = WIN32(CreateDIBSection, hdc, (uint32_t)bmi, 0, (uint32_t)&self->pixels, 0, 0);
         WIN32(ReleaseDC, 0, hdc);
-        if (FIELD(uint32_t, self, 0x5c) == 0) {
+        if (self->bitmap == 0) {
             return 1;
         }
         dc = WIN32(CreateCompatibleDC, 0);
-        FIELD(uint32_t, self, 0x60) = dc;
-        WIN32(SelectObject, dc, FIELD(uint32_t, self, 0x5c));
+        self->dc = dc;
+        WIN32(SelectObject, dc, self->bitmap);
     } else {
         row = CALL(Mem_Alloc, (uint32_t)(width * height * 4 + 7));
-        FIELD(uint32_t, self, 4) = row;
-        FIELD(uint32_t, self, 8) = (row + 7) & 0xfffffff8u;
+        self->memory = (void *)row;
+        self->pixels = (uint32_t *)((row + 7) & 0xfffffff8u);
     }
 
-    rect = self + 0xc;
+    rect = &self->clip_left;
     WIN32(SetRect, (uint32_t)rect, 0, 0, (uint32_t)width, (uint32_t)height);
-    FIELD(uint32_t, self, 0x28) = FIELD(uint32_t, self, 0x14) << 2;
-    CALL(AutoArray_Allocate, self + 0x1c, (uint32_t)height);
+    self->pitch = self->clip_right << 2;
+    CALL(AutoArray_Allocate, (uint8_t *)&self->rows, height);
 
-    row = FIELD(uint32_t, self, 8);
+    row = (uint32_t)self->pixels;
     for (i = 0; (int32_t)i < height; i++) {
-        FIELD(uint32_t, FIELD(uint32_t, self, 0x20), i * 4) = row;
-        row += FIELD(uint32_t, self, 0x28);
+        ((uint32_t *)self->rows.data)[i] = row;
+        row += self->pitch;
     }
 
-    uint32_t stride = FIELD(uint32_t, self, 0x28);
-    FIELD(uint32_t, self, 0x30) = FIELD(uint32_t, self, 8);
-    FIELD(uint32_t, self, 0x34) = stride;
+    self->locked_pixels = self->pixels;
+    self->locked_pitch = self->pitch;
 
-    locked = self + 0x38;
-    FIELD(uint32_t, locked, 0) = FIELD(uint32_t, rect, 0);
-    FIELD(uint32_t, locked, 4) = FIELD(uint32_t, rect, 4);
-    FIELD(uint32_t, locked, 8) = FIELD(uint32_t, rect, 8);
-    uint32_t bottom = FIELD(uint32_t, rect, 0xc);
-    FIELD(uint8_t, self, 0x2c) = 1;
-    FIELD(uint32_t, self, 0x4c) = 0;
-    FIELD(uint32_t, locked, 0xc) = bottom;
+    locked = self->locked_rect;
+    locked[0] = rect[0];
+    locked[1] = rect[1];
+    locked[2] = rect[2];
+    int32_t clip_bottom = rect[3];
+    self->ready = 1;
+    self->unknown_4c = 0;
+    locked[3] = clip_bottom;
     return 0;
 }

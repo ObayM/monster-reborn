@@ -1,74 +1,71 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
+#include "../types/image_list.h"
+#include "../types/screen_object.h"
+
+/* the chain-disable display: a ScreenObject with a card word and a Layout of its own */
+typedef struct DisableEffect {
+    ScreenObject object;        /* 0x00 */
+    uint32_t unknown_10;        /* 0x10 */
+    uint16_t card_word;         /* 0x14 */
+    Layout layout;              /* 0x18 */
+} DisableEffect;
+_Static_assert(offsetof(DisableEffect, layout) == 0x18, "DisableEffect.layout");
 
 /* Builds the chain-disable display: a Layout whose pictures come from "Mege/y/duel/chain/disable.txt". */
-GAME_FN(0x452f20, THISCALL, uint32_t, DisableEffect_Construct, (uint8_t *self, uint8_t *source)) {
-    uint8_t *layout;
-    uint32_t layout_addr;
+GAME_FN(0x452f20, THISCALL, uint32_t, DisableEffect_Construct, (DisableEffect *self, const uint16_t *source)) {
+    Layout *layout = &self->layout;
     uint32_t layout_alloc;
+    String file_name;
+    String folder_name;
+    uint32_t full_name[4];      /* a String the concatenation fills */
+    uint8_t *file_ref, *folder_ref;
     uint8_t stack_alloc;
-    uint32_t file_name[4];
-    uint32_t folder_name[4];
-    uint32_t full_name[4];
-    uint32_t file_ref, folder_ref;
-    uint32_t vtbl, load_fn;
-    uint16_t card_word;
-    int32_t i, count;
+    int32_t count, i;
 
-    CALL(ScreenObject_Construct, self, 1);
+    CALL(ScreenObject_Construct, &self->object, 1);
 
-    FIELD(uint32_t, self, 0x10) = 0;
-    layout = self + 0x18;
-    layout_addr = (uint32_t)(uintptr_t)layout;
+    self->unknown_10 = 0;
+    self->card_word = *source;
 
-    card_word = *(const uint16_t *)source;
-    FIELD(uint16_t, self, 0x14) = card_word;
-
-    layout_alloc = layout_addr;
+    layout_alloc = (uint32_t)(uintptr_t)layout;
     CALL(AssetList_Construct, layout);
 
-    FIELD(uint32_t, layout, 0x00) = ADDR(ImageList_BaseVtable);
-    CALL(Vector_Construct, layout + 0x5c);
+    layout->list.vtbl = ADDR(ImageList_BaseVtable);
+    CALL(Vector_Construct, &layout->list.images);
 
-    FIELD(uint32_t, layout, 0x00) = ADDR(ImageList_Vtable);
-    FIELD(uint8_t, layout, 0x6c) = 0;
-    FIELD(uint32_t, layout, 0x78) = 0;
-    FIELD(uint32_t, layout, 0x74) = 0;
-    FIELD(uint32_t, layout, 0x70) = 0;
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    layout->list.has_load_options = 0;
+    layout->list.load_option_c = 0;
+    layout->list.load_option_b = 0;
+    layout->list.load_option_a = 0;
 
-    FIELD(uint8_t, layout, 0x7c) = (uint8_t)layout_alloc;
-    CALL(String_Tidy, layout + 0x7c, 0);
+    layout->name.alloc = (uint8_t)layout_alloc;
+    CALL(String_Tidy, &layout->name, 0);
 
-    FIELD(uint32_t, layout, 0x00) = ADDR(Layout_Vtable);
-    FIELD(uint32_t, self, 0x00) = ADDR(DisableEffect_Vtable);
+    layout->list.vtbl = ADDR(Layout_Vtable);
+    self->object.vtbl = ADDR(DisableEffect_Vtable);
 
-    file_ref = CALL(String_Construct, file_name, (const char *)STR(0x5ebdb0, "duel/chain/disable.txt"), &layout_alloc);
+    file_ref = (uint8_t *)CALL(String_Construct, &file_name, STR(0x5ebdb0, "duel/chain/disable.txt"), (uint8_t *)&layout_alloc);
 
     /* Keep this read at this point: it observes a byte in the original stack frame. */
     stack_alloc = ORIG_STACK(uint8_t, 0x13);
-    folder_ref = CALL(String_Construct, folder_name, (const char *)STR(0x5eb5e0, "Mege/y/"), &stack_alloc);
+    folder_ref = (uint8_t *)CALL(String_Construct, &folder_name, STR(0x5eb5e0, "Mege/y/"), &stack_alloc);
 
-    CALL(String_Concat, full_name, folder_ref, file_ref);
+    CALL(String_Concat, &full_name, folder_ref, file_ref);
 
-    vtbl = FIELD(uint32_t, layout, 0x00);
-    load_fn = *(uint32_t *)(uintptr_t)vtbl;
-    CALL_THIS(load_fn, layout, full_name[0], full_name[1], full_name[2], full_name[3]);
+    VCALL(layout, ASSETLIST_LOAD_FROM_FILE, full_name[0], full_name[1], full_name[2], full_name[3]);
 
-    CALL(String_Tidy, folder_name, 1);
-    CALL(String_Tidy, file_name, 1);
+    CALL(String_Tidy, &folder_name, 1);
+    CALL(String_Tidy, &file_name, 1);
 
-    vtbl = FIELD(uint32_t, layout, 0x00);
-    count = (int32_t)CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 0x24), layout);
-    if (count > 0) {
-        i = 0;
-        do {
-            vtbl = FIELD(uint32_t, layout, 0x00);
-            CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 0x08), layout, (uint32_t)i, 0xffffffffu);
-            i++;
-            vtbl = FIELD(uint32_t, layout, 0x00);
-            count = (int32_t)CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 0x24), layout);
-        } while (i < count);
+    count = (int32_t)VCALL(layout, 0x24);
+    i = 0;
+    while (i < count) {
+        VCALL(layout, ASSETLIST_USE, i, 0xffffffffu);
+        i++;
+        count = (int32_t)VCALL(layout, 0x24);
     }
 
-    FIELD(uint32_t, self, 0x0c) = 0x111;
-    return layout_addr - 0x18;
+    self->object.layer = 0x111;
+    return (uint32_t)(uintptr_t)self;
 }

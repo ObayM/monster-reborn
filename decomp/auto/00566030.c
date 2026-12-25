@@ -1,31 +1,38 @@
 #include "../decomp.h"
 
+/* One node of the balanced tree behind TimerSet, as far as the iterator needs it */
+typedef struct TimerNode {
+    uint32_t left;
+    uint32_t parent;
+    uint32_t right;
+} TimerNode;
+
 /* Steps the iterator in *self on to the in-order successor of the node it holds */
 GAME_FN(0x566030, THISCALL, uint32_t, TimerSet_Next, (uint32_t *self)) {
     uint32_t guard1, guard2;
     uint32_t nil;
-    uint32_t node, next, parent;
+    TimerNode *node, *next, *parent;
 
     CALL(CritSec_Enter, &guard1);
-    node = *self;
+    node = (TimerNode *)*self;
     nil = TimerSet_Nil;
-    next = FIELD(uint32_t, node, 8);
-    if (next != nil) {
+    next = (TimerNode *)node->right;
+    if ((uint32_t)next != nil) {
         CALL(CritSec_Enter, &guard2);
         nil = TimerSet_Nil;
-        while (FIELD(uint32_t, next, 0) != nil) {
-            next = FIELD(uint32_t, next, 0);
+        while ((uint32_t)next->left != nil) {
+            next = (TimerNode *)next->left;
         }
         CALL_THIS(AT_CritSec_Leave, &guard2);
-        *self = next;
+        *self = (uint32_t)next;
     } else {
-        parent = FIELD(uint32_t, node, 4);
-        while (*self == FIELD(uint32_t, parent, 8)) {
-            *self = parent;
-            parent = FIELD(uint32_t, parent, 4);
+        parent = (TimerNode *)node->parent;
+        while (*self == (uint32_t)parent->right) {
+            *self = (uint32_t)parent;
+            parent = (TimerNode *)parent->parent;
         }
-        if (FIELD(uint32_t, *self, 8) != parent) {
-            *self = parent;
+        if (((TimerNode *)*self)->right != (uint32_t)parent) {
+            *self = (uint32_t)parent;
         }
     }
     return CALL_THIS(AT_CritSec_Leave, &guard1);

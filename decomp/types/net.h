@@ -61,7 +61,7 @@ typedef struct NetState {
             uint32_t cost_answered : 1;
             uint32_t effect_came : 1;       /* to be run */
             uint32_t effect_done : 1;
-            uint32_t unanswered : 4;        /* messages, see Net_CountUnanswered */
+            int32_t unanswered : 4;         /* messages, see Net_CountUnanswered */
             uint32_t : 7;
         };
     };

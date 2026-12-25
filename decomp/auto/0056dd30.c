@@ -1,62 +1,61 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-typedef struct EvalOut EvalOut;
-struct EvalOut {
+typedef struct MonsterStats MonsterStats;
+struct MonsterStats {
     uint16_t id;    /* 0x00 */
-    uint16_t flags; /* 0x02 */
+    uint16_t flags; /* 0x02  low byte the race, high byte the attribute */
     int32_t atk;    /* 0x04 */
     int32_t def;    /* 0x08 */
 };
-_Static_assert(offsetof(EvalOut, id) == 0 && offsetof(EvalOut, flags) == 2 && offsetof(EvalOut, atk) == 4 && offsetof(EvalOut, def) == 8, "EvalOut");
+_Static_assert(offsetof(MonsterStats, id) == 0 && offsetof(MonsterStats, flags) == 2 &&
+               offsetof(MonsterStats, atk) == 4 && offsetof(MonsterStats, def) == 8, "MonsterStats");
 
-#define DM8(a)   (*(uint8_t *)(uintptr_t)(a))
-#define DM16(a)  (*(uint16_t *)(uintptr_t)(a))
-#define DM32(a)  (*(uint32_t *)(uintptr_t)(a))
-#define DMS16(a) (*(int16_t *)(uintptr_t)(a))
-
-GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t idx, EvalOut *out)) {
-    int32_t ebx = 0;
-    int32_t v10 = 0, v14 = 0, v18 = 0, v1c = 0, v20 = 0, v28 = 0, v30 = 0, v34 = 0;
-    uint32_t v38;
+/* Works out a monster's attack and defense with the effects on the table counted in */
+GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t idx, MonsterStats *out)) {
+    int32_t atk_bonus = 0;
+    int32_t atk_mark = 0, atk_equip = 0, def_bonus = 0, atk_total = 0, def_mark = 0, def_equip = 0, field_def = 0,
+        field_atk = 0;
+    uint32_t ignores_spells;
     uint32_t side;
-    uint32_t off14, slot0, sd;
-    uint32_t c, w0;
-    int32_t r;
-    uint32_t fl;
+    uint32_t place_offset, place, player_offset;
+    uint32_t kind, card_word;
+    int32_t prohibited;
+    uint32_t flags;
 
-    v38 = CALL(Monster_IgnoresSpells, player, idx);
+    ignores_spells = CALL(Monster_IgnoresSpells, player, idx);
     side = player & 1;
     out->flags = 0;
     out->atk = 0;
     out->def = 0;
-    off14 = (uint32_t)idx * 0x90 + side * 0xd44;
-    slot0 = ADDR(Place_Card) + off14;
-    sd = side * 0xd44;
-    out->id = DM16(slot0) & 0xfff;
+    place_offset = (uint32_t)idx * 0x90 + side * 0xd44;
+    place = ADDR(Place_Card) + place_offset;
+    player_offset = side * 0xd44;
+    out->id = GAME_VAR(uint16_t, place) & 0xfff;
     if (out->id == 0) return;
     if (idx >= 5) return;
 
     {
-        uint8_t b = (uint8_t)CALL(Monster_Race, player, idx);
-        out->flags = (uint16_t)(((uint8_t)(b ^ (uint8_t)out->flags)) ^ out->flags);
-        uint8_t b2 = (uint8_t)CALL(Monster_Attribute, player, idx);
-        out->flags = (uint16_t)(((uint32_t)b2 << 8) | (uint8_t)out->flags);
+        uint8_t race = (uint8_t)CALL(Monster_Race, player, idx);
+        out->flags = (uint16_t)(((uint8_t)(race ^ (uint8_t)out->flags)) ^ out->flags);
+        uint8_t attribute = (uint8_t)CALL(Monster_Attribute, player, idx);
+        out->flags = (uint16_t)(((uint32_t)attribute << 8) | (uint8_t)out->flags);
     }
     out->atk = (int32_t)(CALL(Card_Attack, (uint32_t)out->id) & 0xffff);
     out->def = (int32_t)(CALL(Card_Defense, (uint32_t)out->id) & 0xffff);
-    if ((DM8(slot0 + 6) & 2) == 0) return;
+    if ((GAME_VAR(uint8_t, place + 6) & 2) == 0) return;
 
-    w0 = DM32(slot0);
-    r = (int32_t)CALL(Card_IsProhibited, (uint32_t)out->id, ((w0 >> 12) & 1) + ((w0 >> 24) & 0x7f) * 2);
-    if (r == 0) {
-        c = CALL(Card_Kind, (uint32_t)out->id) & 0xffff;
-        switch (c) {
-        case 0x267:
-            if ((DM8(slot0 + 7) & 2) == 0) {
-                int32_t q = (int32_t)CALL(Place_FindMark, player, idx, 0x267);
-                if (q >= 0) {
-                    uint32_t ix = (uint32_t)q + (uint32_t)idx * 0x48 + side * 0x6a2;
-                    if (DM8(ADDR(Place_LinkValue) + ix * 2) == 1) {
+    card_word = GAME_VAR(uint32_t, place);
+    prohibited = (int32_t)CALL(Card_IsProhibited, (uint32_t)out->id, ((card_word >> 12) & 1) +
+        ((card_word >> 24) & 0x7f) * 2);
+    if (prohibited == 0) {
+        kind = CALL(Card_Kind, (uint32_t)out->id) & 0xffff;
+        switch (kind) {
+        case KIND_THE_FANG_OF_CRITIAS:
+            if ((GAME_VAR(uint8_t, place + 7) & 2) == 0) {
+                int32_t mark = (int32_t)CALL(Place_FindMark, player, idx, KIND_THE_FANG_OF_CRITIAS);
+                if (mark >= 0) {
+                    uint32_t link_index = (uint32_t)mark + (uint32_t)idx * 0x48 + side * 0x6a2;
+                    if (GAME_VAR(uint8_t, ADDR(Place_LinkValue) + link_index * 2) == 1) {
                         out->atk = (int32_t)((CALL(Card_Attack, (uint32_t)out->id) & 0xffff) << 1);
                         out->def = (int32_t)((CALL(Card_Defense, (uint32_t)out->id) & 0xffff) << 1);
                         break;
@@ -66,132 +65,134 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
                 out->def = (int32_t)CALL(Half_RoundUp, CALL(Card_Defense, (uint32_t)out->id) & 0xffff);
             }
             break;
-        case 0x181: {
-            int32_t a = (int32_t)CALL(Field_CountFaceUpBoth, 0x4e1);
-            int32_t b = (int32_t)CALL(Field_CountFaceUpBoth, 0x3d);
-            ebx = (a + b) * 300;
-            v18 = ebx;
+        case KIND_HARPIES_PET_DRAGON: {
+            int32_t cyber = (int32_t)CALL(Field_CountFaceUpBoth, KIND_CYBER_HARPIE_LADY);
+            int32_t harpie = (int32_t)CALL(Field_CountFaceUpBoth, KIND_HARPIE_LADY);
+            atk_bonus = (cyber + harpie) * 300;
+            def_bonus = atk_bonus;
             break;
         }
-        case 0xea: {
-            int32_t a = (int32_t)CALL(Field_CountRace, 0, 0xd);
-            int32_t b = (int32_t)CALL(Field_CountRace, 1, 0xd);
-            ebx = a * 100 + b * 100;
+        case KIND_BOTANICAL_LION: {
+            int32_t own = (int32_t)CALL(Field_CountRace, 0, 0xd);
+            int32_t theirs = (int32_t)CALL(Field_CountRace, 1, 0xd);
+            atk_bonus = own * 100 + theirs * 100;
             break;
         }
-        case 0xb:
-            ebx = (int32_t)CALL(Field_CountFaceUp, player, 0x229) * 500;
+        case KIND_AMAZONESS_PALADIN:
+            atk_bonus = (int32_t)CALL(Field_CountFaceUp, player, KIND_AMAZONESS_TIGER) * 500;
             break;
-        case 0x62: {
-            uint32_t cx = DM16(slot0 + 6);
-            uint32_t si = cx & 0x3c;
-            uint32_t e1 = (si <= 0x10) ? ((cx >> 2) & 0xf) : 4;
-            uint32_t e2 = (~cx >> 9) & 1;
-            ebx = (int32_t)((e1 + e2) * 100);
-            v18 = (int32_t)((e2 + e1) * 100);
+        case KIND_PUMPKING_THE_KING_OF_GHOSTS: {
+            uint32_t flag_word = GAME_VAR(uint16_t, place + 6);
+            uint32_t turn_bits = flag_word & 0x3c;
+            uint32_t turns = (turn_bits <= 0x10) ? ((flag_word >> 2) & 0xf) : 4;
+            uint32_t not_ready = (~flag_word >> 9) & 1;
+            atk_bonus = (int32_t)((turns + not_ready) * 100);
+            def_bonus = (int32_t)((not_ready + turns) * 100);
             break;
         }
-        case 0x16f:
-            if ((uint16_t)DM8(ADDR(Player_GraveCount) + sd) != 0) {
-                uint32_t p = ADDR(Player_Grave) + sd;
+        case KIND_RED_EYES_DARKNESS_DRAGON:
+            if ((uint16_t)GAME_VAR(uint8_t, ADDR(Player_GraveCount) + player_offset) != 0) {
+                uint32_t grave_card = ADDR(Player_Grave) + player_offset;
                 int32_t i = 0;
                 do {
-                    uint32_t v = CALL(Card_Type, DM16(p) & 0xfff);
-                    if ((uint16_t)v < 0x15) ebx += 100;
+                    uint32_t type = CALL(Card_Type, GAME_VAR(uint16_t, grave_card) & 0xfff);
+                    if ((uint16_t)type < TYPE_TRAP) atk_bonus += 100;
                     i++;
-                    p += 4;
-                } while (i < (int32_t)DM8(ADDR(Player_GraveCount) + sd));
+                    grave_card += 4;
+                } while (i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_GraveCount) + player_offset));
             }
             break;
-        case 0x196: {
-            int32_t a = (int32_t)CALL(Field_CountRace, 0, 7);
-            int32_t b = (int32_t)CALL(Field_CountRace, 1, 7);
-            ebx = a * 100 + b * 100;
+        case KIND_MACHINE_KING: {
+            int32_t own = (int32_t)CALL(Field_CountRace, 0, 7);
+            int32_t theirs = (int32_t)CALL(Field_CountRace, 1, 7);
+            atk_bonus = own * 100 + theirs * 100;
             break;
         }
-        case 0x1ec:
-            ebx = (int32_t)CALL(Monster_CountEquips, player, idx) * 500;
+        case KIND_MAHA_VAILO:
+            atk_bonus = (int32_t)CALL(Monster_CountEquips, player, idx) * 500;
             break;
-        case 0x203:
-            ebx = (int32_t)DM8(ADDR(Player_HandCount) + sd) * 300;
-            v18 = ebx;
+        case KIND_MUKA_MUKA:
+            atk_bonus = (int32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + player_offset) * 300;
+            def_bonus = atk_bonus;
             break;
-        case 0x229:
-            ebx = (int32_t)CALL(Field_CountFaceUp, player, 0xb) * 500;
+        case KIND_AMAZONESS_TIGER:
+            atk_bonus = (int32_t)CALL(Field_CountFaceUp, player, KIND_AMAZONESS_PALADIN) * 500;
             break;
-        case 0x2f9: {
-            int32_t a = (int32_t)CALL(Field_CountRace, 0, 10);
-            int32_t b = (int32_t)CALL(Field_CountRace, 1, 10);
-            ebx = a * 200 + b * 200;
+        case KIND_INSECT_QUEEN: {
+            int32_t own = (int32_t)CALL(Field_CountRace, 0, 10);
+            int32_t theirs = (int32_t)CALL(Field_CountRace, 1, 10);
+            atk_bonus = own * 200 + theirs * 200;
             break;
         }
-        case 0x2f7: {
-            int32_t k;
-            for (k = 0; k < 2; k++) {
-                uint32_t so = ((uint32_t)k & 1) * 0xd44;
-                if ((uint16_t)DM8(ADDR(Player_GraveCount) + so) != 0) {
-                    uint32_t p = ADDR(Player_Grave) + so;
+        case KIND_DARK_MAGICIAN_GIRL: {
+            int32_t side;
+            for (side = 0; side < 2; side++) {
+                uint32_t grave_offset = ((uint32_t)side & 1) * 0xd44;
+                if ((uint16_t)GAME_VAR(uint8_t, ADDR(Player_GraveCount) + grave_offset) != 0) {
+                    uint32_t grave_card = ADDR(Player_Grave) + grave_offset;
                     int32_t i = 0;
                     do {
-                        uint32_t g = CALL(Card_Kind, DM16(p) & 0xfff) & 0xffff;
-                        if (g == 0x4ba || g == 0x22 || g == 0x2d1 || g == 0x7f2) ebx += 300;
+                        uint32_t grave_kind = CALL(Card_Kind, GAME_VAR(uint16_t, grave_card) & 0xfff) & 0xffff;
+                        if (grave_kind == KIND_SKILLED_DARK_MAGICIAN || grave_kind == KIND_DARK_MAGICIAN ||
+                            grave_kind == KIND_MAGICIAN_OF_BLACK_CHAOS ||
+                                grave_kind == KIND_DARK_ERADICATOR_WARLOCK) atk_bonus += 300;
                         i++;
-                        p += 4;
-                    } while (i < (int32_t)DM8(ADDR(Player_GraveCount) + so));
+                        grave_card += 4;
+                    } while (i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_GraveCount) + grave_offset));
                 }
             }
             break;
         }
-        case 0x328: {
-            uint32_t o = (0xffffffffu - player) & 1;
-            uint32_t so = o * 0xd44;
-            int32_t q;
-            if ((uint16_t)DM8(ADDR(Player_GraveCount) + so) != 0) {
-                uint32_t p = ADDR(Player_Grave) + so;
+        case KIND_BUSTER_BLADER: {
+            uint32_t other = (0xffffffffu - player) & 1;
+            uint32_t grave_offset = other * 0xd44;
+            int32_t count;
+            if ((uint16_t)GAME_VAR(uint8_t, ADDR(Player_GraveCount) + grave_offset) != 0) {
+                uint32_t grave_card = ADDR(Player_Grave) + grave_offset;
                 int32_t i = 0;
                 do {
-                    uint32_t v = CALL(Card_Type, DM16(p) & 0xfff);
-                    if ((uint16_t)v == 1) ebx += 500;
+                    uint32_t type = CALL(Card_Type, GAME_VAR(uint16_t, grave_card) & 0xfff);
+                    if ((uint16_t)type == 1) atk_bonus += 500;
                     i++;
-                    p += 4;
-                } while (i < (int32_t)DM8(ADDR(Player_GraveCount) + so));
+                    grave_card += 4;
+                } while (i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_GraveCount) + grave_offset));
             }
-            q = (int32_t)CALL(Field_CountRace, 1 - player, 1);
-            ebx += q * 500;
+            count = (int32_t)CALL(Field_CountRace, 1 - player, 1);
+            atk_bonus += count * 500;
             break;
         }
-        case 0x457:
-            ebx = (int32_t)DM8(ADDR(Player_HandCount) + sd) * -400;
-            v18 = ebx;
+        case KIND_INFERNAL_INCINERATOR:
+            atk_bonus = (int32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + player_offset) * -400;
+            def_bonus = atk_bonus;
             break;
-        case 0x45e: {
-            int32_t q = (int32_t)CALL(Field_CountMonsters, 1 - player);
-            if (q > 0) ebx = -1000;
+        case KIND_BERSERK_DRAGON: {
+            int32_t count = (int32_t)CALL(Field_CountMonsters, 1 - player);
+            if (count > 0) atk_bonus = -1000;
             break;
         }
-        case 0x4e6: {
-            int32_t q = (int32_t)CALL(Field_CountFaceUpBoth, 0x5fa);
-            if (q == 0 && (DM8(slot0 + 7) & 2) == 0) {
-                ebx = 500;
-                v18 = 500;
+        case KIND_SLATE_WARRIOR: {
+            int32_t count = (int32_t)CALL(Field_CountFaceUpBoth, KIND_HARPIE_LADY_2);
+            if (count == 0 && (GAME_VAR(uint8_t, place + 7) & 2) == 0) {
+                atk_bonus = 500;
+                def_bonus = 500;
             }
             break;
         }
-        case 0x585: {
-            int32_t q = (int32_t)CALL(Field_CountMonsters, 1 - player);
-            ebx = q * -200;
+        case KIND_RARE_METAL_DRAGON: {
+            int32_t count = (int32_t)CALL(Field_CountMonsters, 1 - player);
+            atk_bonus = count * -200;
             break;
         }
-        case 0x5ec: {
-            uint8_t al = DM8(ADDR(Duel_Phase));
-            if (player != (uint32_t)(al & 1)) break;
-            if ((al & 0xe) == 6) ebx = 300;
+        case KIND_BLASTER_DRAGON_RULER_OF_INFERNOS: {
+            uint8_t phase = GAME_VAR(uint8_t, ADDR(Duel_Phase));
+            if (player != (uint32_t)(phase & 1)) break;
+            if ((phase & 0xe) == 6) atk_bonus = 300;
             break;
         }
-        case 0x5ee: {
-            uint8_t al = DM8(ADDR(Duel_Phase));
-            if (player == (uint32_t)(al & 1)) break;
-            if ((al & 0xe) == 6) ebx = 300;
+        case KIND_REDOX_DRAGON_RULER_OF_BOULDERS: {
+            uint8_t phase = GAME_VAR(uint8_t, ADDR(Duel_Phase));
+            if (player == (uint32_t)(phase & 1)) break;
+            if ((phase & 0xe) == 6) atk_bonus = 300;
             break;
         }
         default:
@@ -199,89 +200,98 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
         }
     }
 
-    fl = out->flags;
-    if ((fl & 0xff) != 0 && (fl & 0xff) < 0x15 && (uint8_t)fl == 0xd) {
-        int32_t a = (int32_t)CALL(Field_CountInPosition, player, 0x4e4, 1);
-        ebx += a * 500;
-        int32_t b = (int32_t)CALL(Field_CountInPosition, player, 0x4e4, 1);
-        v18 += b * 500;
+    flags = out->flags;
+    if ((flags & 0xff) != 0 && (flags & 0xff) < TYPE_TRAP && (uint8_t)flags == 0xd) {
+        atk_bonus += (int32_t)CALL(Field_CountInPosition, player, KIND_FAIRY_KING_TRUESDALE, 1) * 500;
+        def_bonus += (int32_t)CALL(Field_CountInPosition, player, KIND_FAIRY_KING_TRUESDALE, 1) * 500;
     }
 
-    fl = out->flags;
-    if ((fl & 0xff00) != 0 && (fl & 0xff00) < 0x700 && v38 == 0) {
-        int32_t edi = 0;
-        uint32_t esi = ADDR(Monster_FieldAttributeBoosts2);
+    flags = out->flags;
+    if ((flags & 0xff00) != 0 && (flags & 0xff00) < 0x700 && ignores_spells == 0) {
+        int32_t attr_offset = 0;
+        uint32_t table_at = ADDR(Monster_FieldAttributeBoosts2);
         do {
-            int32_t a = (int32_t)CALL(Field_CountActiveBoth, (uint32_t)(int32_t)DMS16(esi));
-            esi += 0x10;
-            uint32_t ix = ((uint32_t)out->flags >> 8) + (uint32_t)edi;
-            edi += 8;
-            ebx += (int32_t)DMS16(ADDR(Monster_FieldAttributeBoosts2) + ix * 2) * a;
-        } while ((int32_t)esi < ADDR(Duel_KeyCardKinds));
+            int32_t count = (int32_t)CALL(Field_CountActiveBoth, (uint32_t)(int32_t)GAME_VAR(int16_t, table_at));
+            table_at += 0x10;
+            uint32_t table_index = ((uint32_t)out->flags >> 8) + (uint32_t)attr_offset;
+            attr_offset += 8;
+            atk_bonus += (int32_t)GAME_VAR(int16_t, ADDR(Monster_FieldAttributeBoosts2) + table_index * 2) * count;
+        } while ((int32_t)table_at < ADDR(Duel_KeyCardKinds));
         if ((out->flags & 0xff00) == 0x300) {
-            int32_t a = (int32_t)CALL(Field_CountActiveBoth, 0x58e);
-            ebx += a * -500;
+            int32_t count = (int32_t)CALL(Field_CountActiveBoth, KIND_LIGHTNING_BLADE);
+            atk_bonus += count * -500;
         }
     }
 
     {
-        uint8_t al = DM8(ADDR(Duel_Phase));
-        if (player == (uint32_t)(al & 1) && (al & 0xe) == 6) {
-            int32_t a = (int32_t)CALL(Field_CountActive, 1 - player, 0x5eb);
-            ebx += a * -300;
+        uint8_t phase = GAME_VAR(uint8_t, ADDR(Duel_Phase));
+        if (player == (uint32_t)(phase & 1) && (phase & 0xe) == 6) {
+            int32_t count = (int32_t)CALL(Field_CountActive, 1 - player,
+                KIND_BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING);
+            atk_bonus += count * -300;
         }
     }
 
     {
         int32_t e = (int32_t)CALL(Monster_CountAquaChorus, player, idx) * 500;
-        ebx += e;
-        v18 += e;
+        atk_bonus += e;
+        def_bonus += e;
     }
-    v1c = ebx;
+    atk_total = atk_bonus;
 
-    if ((DM32(ADDR(Duel_Flags)) & 0x20000) == 0 && v38 == 0) {
-        int32_t edi = 0;
+    if ((Duel_Flags & 0x20000) == 0 && ignores_spells == 0) {
+        int32_t def_add = 0;
         int32_t k;
-        v30 = 0;
-        v34 = 0;
+        field_def = 0;
+        field_atk = 0;
         for (k = 0; k < 2; k++) {
-            uint32_t so = ((uint32_t)k & 1) * 0xd44;
-            uint32_t c12 = DM16(ADDR(FieldPlace_Card) + so) & 0xfff;
-            if (c12 != 0 && (DM8(ADDR(FieldPlace_State) + so) & 0x20) == 0 && (DM8(ADDR(FieldPlace_Flags) + so) & 2) != 0) {
-                uint32_t g = CALL(Card_Kind, c12);
-                uint32_t h = CALL(Terrain_FromKind, g);
-                if ((uint16_t)(DM8(ADDR(Duel_Terrain)) & 0xf) == (uint16_t)h) {
-                    uint32_t id = CALL(Card_Kind, c12) & 0xffff;
-                    uint32_t f2 = out->flags;
-                    if (id > 0x42d) {
-                        if (id >= 0x465 && id <= 0x46a && (f2 & 0xff00) != 0 && (f2 & 0xff00) < 0x700) {
-                            uint32_t i1 = CALL(Card_Kind, c12) & 0xffff;
-                            int32_t ix1 = (int32_t)(((uint32_t)out->flags >> 8) + i1 * 8) - 0x2328;
-                            v34 = (int32_t)DMS16(ADDR(Monster_FieldAttributeBoosts) + (uint32_t)ix1 * 2) * 500;
-                            uint32_t i2 = CALL(Card_Kind, c12) & 0xffff;
-                            int32_t ix2 = (int32_t)(((uint32_t)out->flags >> 8) + i2 * 8) - 0x2328;
-                            edi = (int32_t)DMS16(ADDR(Monster_FieldAttributeBoosts) + (uint32_t)ix2 * 2) * -400;
-                            v30 = edi;
+            uint32_t grave_offset = ((uint32_t)k & 1) * 0xd44;
+            uint32_t field_id = GAME_VAR(uint16_t, ADDR(FieldPlace_Card) + grave_offset) & 0xfff;
+            if (field_id != 0 && (GAME_VAR(uint8_t, ADDR(FieldPlace_State) + grave_offset) & 0x20) == 0 &&
+                (GAME_VAR(uint8_t, ADDR(FieldPlace_Flags) + grave_offset) & 2) != 0) {
+                uint32_t field_kind = CALL(Card_Kind, field_id);
+                uint32_t terrain = CALL(Terrain_FromKind, field_kind);
+                if ((uint16_t)(GAME_VAR(uint8_t, ADDR(Duel_Terrain)) & 0xf) == (uint16_t)terrain) {
+                    uint32_t field_kind = CALL(Card_Kind, field_id) & 0xffff;
+                    uint32_t flags2 = out->flags;
+                    if (field_kind > KIND_CHORUS_OF_SANCTUARY) {
+                        if (field_kind >= KIND_GAIA_POWER && field_kind <= KIND_THE_SEAL_OF_ORICHALCOS &&
+                            (flags2 & 0xff00) != 0 &&
+                            (flags2 & 0xff00) < 0x700) {
+                            uint32_t atk_row = CALL(Card_Kind, field_id) & 0xffff;
+                            int32_t atk_index = (int32_t)(((uint32_t)out->flags >> 8) + atk_row * 8) - 0x2328;
+                            field_atk = (int32_t)GAME_VAR(int16_t, ADDR(Monster_FieldAttributeBoosts) +
+                                (uint32_t)atk_index * 2) * 500;
+                            uint32_t def_row = CALL(Card_Kind, field_id) & 0xffff;
+                            int32_t def_index = (int32_t)(((uint32_t)out->flags >> 8) + def_row * 8) - 0x2328;
+                            def_add = (int32_t)GAME_VAR(int16_t, ADDR(Monster_FieldAttributeBoosts) +
+                                (uint32_t)def_index *
+                                2) * -400;
+                            field_def = def_add;
                         }
-                    } else if (id == 0x42d) {
-                        if ((DM8(slot0 + 6) & 1) != 0) {
-                            edi = 500;
-                            v30 = edi;
+                    } else if (field_kind == KIND_CHORUS_OF_SANCTUARY) {
+                        if ((GAME_VAR(uint8_t, place + 6) & 1) != 0) {
+                            def_add = 500;
+                            field_def = def_add;
                         }
-                    } else if (id >= 0x149 && id <= 0x14e && (f2 & 0xff) != 0 && (f2 & 0xff) < 0x15) {
-                        uint32_t i1 = CALL(Card_Kind, c12) & 0xffff;
-                        v34 = (int32_t)DMS16(ADDR(Monster_FieldRaceBoosts) + (((uint32_t)(out->flags & 0xff)) + (i1 - 0x149) * 24) * 2);
-                        uint32_t i2 = CALL(Card_Kind, c12) & 0xffff;
-                        edi = (int32_t)DMS16(ADDR(Monster_FieldRaceBoosts) + (((uint32_t)(out->flags & 0xff)) + (i2 - 0x149) * 24) * 2);
-                        v30 = edi;
+                    } else if (field_kind >= KIND_FOREST && field_kind <= KIND_YAMI && (flags2 & 0xff) != 0 &&
+                        (flags2 & 0xff) < 0x15) {
+                        uint32_t atk_row = CALL(Card_Kind, field_id) & 0xffff;
+                        field_atk = (int32_t)GAME_VAR(int16_t, ADDR(Monster_FieldRaceBoosts) +
+                            (((uint32_t)(out->flags & 0xff)) + (atk_row - 0x149) * 24) * 2);
+                        uint32_t def_row = CALL(Card_Kind, field_id) & 0xffff;
+                        def_add = (int32_t)GAME_VAR(int16_t, ADDR(Monster_FieldRaceBoosts) +
+                            (((uint32_t)(out->flags & 0xff)) +
+                            (def_row - 0x149) * 24) * 2);
+                        field_def = def_add;
                     }
                     {
-                        int32_t q = (int32_t)CALL(Place_FindLink, player, idx, k, 10);
-                        if (q == -1) {
-                            v18 += edi;
-                            v1c += v34;
-                            v30 = 0;
-                            v34 = 0;
+                        int32_t link = (int32_t)CALL(Place_FindLink, player, idx, k, 10);
+                        if (link == -1) {
+                            def_bonus += def_add;
+                            atk_total += field_atk;
+                            field_def = 0;
+                            field_atk = 0;
                         }
                     }
                     break;
@@ -290,271 +300,276 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
         }
     }
 
-    if (DM16(slot0 + 0xa) != 0) {
-        uint32_t L4 = (uint32_t)idx * 0x48 + side * 0x6a2;
+    if (GAME_VAR(uint16_t, place + 0xa) != 0) {
+        uint32_t link_base = (uint32_t)idx * 0x48 + side * 0x6a2;
         int32_t i = 0;
         do {
-            uint32_t o = ((uint32_t)i + L4) * 2;
-            uint8_t tb = DM8(ADDR(Place_LinkKind) + o);
-            uint32_t w = DM16(ADDR(Place_LinkFrom) + o);
-            uint32_t bp = DM8(ADDR(Place_LinkValue) + o);
-            uint32_t type = tb & 0xf;
-            uint32_t hi = (w >> 8) & 0xff;
-            uint32_t lo = w & 0xff;
+            uint32_t offset = ((uint32_t)i + link_base) * 2;
+            uint8_t link_byte = GAME_VAR(uint8_t, ADDR(Place_LinkKind) + offset);
+            uint32_t link_from = GAME_VAR(uint16_t, ADDR(Place_LinkFrom) + offset);
+            uint32_t link_value = GAME_VAR(uint8_t, ADDR(Place_LinkValue) + offset);
+            uint32_t type = link_byte & 0xf;
+            uint32_t from_place = (link_from >> 8) & 0xff;
+            uint32_t from_player = link_from & 0xff;
 
             switch (type) {
-            case 1: {
-                uint32_t s2 = lo & 1;
-                uint32_t sdo = s2 * 0xd44;
-                uint32_t pp = ADDR(Place_Card) + hi * 0x90 + sdo;
-                if ((DM32(pp) & 0xfff) != 0 && (DM8(pp + 6) & 2) != 0 && (DM8(pp + 0x8c) & 0x20) == 0 &&
-                    (DM32(ADDR(Duel_Flags)) & 0x10000) == 0 && (DM32(ADDR(Duel_Flags)) & 0x10) == 0 &&
-                    (v38 == 0 || (uint16_t)CALL(Card_Type, DM16(pp) & 0xfff) == 0x15)) {
-                    uint32_t id = CALL(Card_Kind, DM16(pp) & 0xfff) & 0xffff;
-                    int dc = 0;
-                    if (id >= 0x417) {
-                        if (id > 0x58e) {
-                            switch (id) {
-                            case 0x5a9: {
-                                int32_t a = (int32_t)CALL(Field_CountMonstersIf, lo, 1, 0);
-                                v14 += a * 800;
-                                int32_t b = (int32_t)CALL(Field_CountMonstersIf, lo, 1, 0);
-                                v28 += b * 800;
+            case LINK_EQUIP: {
+                uint32_t equip_side = from_player & 1;
+                uint32_t equip_offset = equip_side * 0xd44;
+                uint32_t target = ADDR(Place_Card) + from_place * 0x90 + equip_offset;
+                if ((GAME_VAR(uint32_t, target) & 0xfff) != 0 && (GAME_VAR(uint8_t, target + 6) & 2) != 0 &&
+                    (GAME_VAR(uint8_t, target + 0x8c) & 0x20) == 0 &&
+                    (Duel_Flags & 0x10000) == 0 && (Duel_Flags & 0x10) == 0 &&
+                    (ignores_spells == 0 || (uint16_t)CALL(Card_Type, GAME_VAR(uint16_t,
+                        target) & 0xfff) == TYPE_TRAP)) {
+                    uint32_t equip_kind = CALL(Card_Kind, GAME_VAR(uint16_t, target) & 0xfff) & 0xffff;
+                    int add_bonus = 0;
+                    if (equip_kind >= KIND_PARALYZING_POTION) {
+                        if (equip_kind > KIND_LIGHTNING_BLADE) {
+                            switch (equip_kind) {
+                            case KIND_UNITED_WE_STAND: {
+                                atk_equip += (int32_t)CALL(Field_CountMonstersIf, from_player, 1, 0) * 800;
+                                def_equip += (int32_t)CALL(Field_CountMonstersIf, from_player, 1, 0) * 800;
                                 break;
                             }
-                            case 0x5aa: {
-                                int32_t a = (int32_t)CALL(Field_CountSpells, lo, 0, 0, 1);
-                                v14 += a * 500;
-                                int32_t b = (int32_t)CALL(Field_CountSpells, lo, 0, 0, 1);
-                                v28 += b * 500;
+                            case KIND_MAGE_POWER: {
+                                atk_equip += (int32_t)CALL(Field_CountSpells, from_player, 0, 0, 1) * 500;
+                                def_equip += (int32_t)CALL(Field_CountSpells, from_player, 0, 0, 1) * 500;
                                 break;
                             }
-                            case 0x604:
-                                dc = 1;
+                            case KIND_CYCLON_LASER:
+                                add_bonus = 1;
                                 break;
-                            case 0x60e: {
-                                uint32_t q = CALL(Monster_RaceWithout, player, idx, (uint32_t)DM16(pp + 4));
-                                if ((uint16_t)q == 0xf) {
-                                    v14 += 500;
-                                    v28 += 500;
+                            case KIND_DRAGONIC_ATTACK: {
+                                uint32_t race = CALL(Monster_RaceWithout, player, idx, (uint32_t)GAME_VAR(uint16_t,
+                                    target + 4));
+                                if ((uint16_t)race == 0xf) {
+                                    atk_equip += 500;
+                                    def_equip += 500;
                                 }
                                 break;
                             }
                             default:
                                 break;
                             }
-                        } else if (id == 0x58e) {
-                            dc = 1;
-                        } else if (id > 0x49e) {
-                            if (id == 0x4da || id == 0x58c) dc = 1;
-                        } else if (id == 0x49e) {
-                            dc = 1;
-                        } else if (id == 0x422) {
-                            dc = 1;
-                        } else if (id == 0x424) {
-                            int32_t n = (int32_t)((DM8(pp + 6) >> 2) & 0xf);
-                            v14 += 700 - n * 200;
+                        } else if (equip_kind == KIND_LIGHTNING_BLADE) {
+                            add_bonus = 1;
+                        } else if (equip_kind > KIND_SWORD_OF_DRAGONS_SOUL) {
+                            if (equip_kind == KIND_BEAST_OF_GILFER ||
+                                equip_kind == KIND_MASK_OF_BRUTALITY) add_bonus = 1;
+                        } else if (equip_kind == KIND_SWORD_OF_DRAGONS_SOUL) {
+                            add_bonus = 1;
+                        } else if (equip_kind == KIND_RING_OF_MAGNETISM) {
+                            add_bonus = 1;
+                        } else if (equip_kind == KIND_STIM_PACK) {
+                            int32_t turns = (int32_t)((GAME_VAR(uint8_t, target + 6) >> 2) & 0xf);
+                            atk_equip += 700 - turns * 200;
                         }
-                    } else if (id == 0x416) {
+                    } else if (equip_kind == KIND_GERM_INFECTION) {
                         if ((uint8_t)out->flags != 7) {
-                            int32_t n = (int32_t)((DM8(pp + 6) >> 2) & 0xf);
-                            v14 += n * -300;
+                            int32_t turns = (int32_t)((GAME_VAR(uint8_t, target + 6) >> 2) & 0xf);
+                            atk_equip += turns * -300;
                         }
-                    } else if (id > 0x290) {
-                        if (id > 0x3c2) {
-                            if (id == 0x3f4 || id == 0x3f5 || id == 0x412) dc = 1;
-                        } else if (id == 0x3c2) {
+                    } else if (equip_kind > KIND_MEGAMORPH) {
+                        if (equip_kind > KIND_7_COMPLETED) {
+                            if (equip_kind == KIND_BURNING_SPEAR || equip_kind == KIND_GUST_FAN ||
+                                equip_kind == KIND_SWORD_OF_DEEP_SEATED) add_bonus = 1;
+                        } else if (equip_kind == KIND_7_COMPLETED) {
                             if ((uint8_t)out->flags == 7) {
-                                uint32_t ww = DM16(pp + 8);
-                                if (ww == 1) v14 += 700;
-                                else if (ww == 2) v28 += 700;
+                                uint32_t counter = GAME_VAR(uint16_t, target + 8);
+                                if (counter == 1) atk_equip += 700;
+                                else if (counter == 2) def_equip += 700;
                             }
-                        } else if (id == 0x291 || id == 0x29b) {
-                            dc = 1;
+                        } else if (equip_kind == KIND_METALMORPH || equip_kind == KIND_BRIGHT_CASTLE) {
+                            add_bonus = 1;
                         }
-                    } else if (id == 0x290) {
-                        uint32_t o2 = (0xffffffffu - lo) & 1;
-                        uint32_t oo = o2 * 0xd44;
-                        if (DM16(ADDR(Player_LifePoints) + sdo) < DM16(ADDR(Player_LifePoints) + oo)) {
+                    } else if (equip_kind == KIND_MEGAMORPH) {
+                        uint32_t other = (0xffffffffu - from_player) & 1;
+                        uint32_t other_offset = other * 0xd44;
+                        if (GAME_VAR(uint16_t, ADDR(Player_LifePoints) + equip_offset) < GAME_VAR(uint16_t,
+                            ADDR(Player_LifePoints) + other_offset)) {
                             out->atk = (int32_t)((CALL(Card_Attack, (uint32_t)out->id) & 0xffff) << 1);
                         }
-                        if (DM16(ADDR(Player_LifePoints) + sdo) > DM16(ADDR(Player_LifePoints) + oo)) {
+                        if (GAME_VAR(uint16_t, ADDR(Player_LifePoints) + equip_offset) > GAME_VAR(uint16_t,
+                            ADDR(Player_LifePoints) + other_offset)) {
                             out->atk = (int32_t)CALL(Half_RoundUp, CALL(Card_Attack, (uint32_t)out->id) & 0xffff);
                         }
-                    } else if (id > 0x147) {
-                        if (id == 0x28a || id == 0x28d) dc = 1;
+                    } else if (equip_kind > KIND_POWER_OF_KAISHIN) {
+                        if (equip_kind == KIND_KUNAI_WITH_CHAIN || equip_kind == KIND_SALAMANDRA) add_bonus = 1;
                     } else {
-                        if (id >= 0x140 || (id >= 0x12c && (id <= 0x13c || id == 0x13e))) dc = 1;
+                        if (equip_kind >= KIND_MALEVOLENT_NUZZLER || (equip_kind >= KIND_LEGENDARY_SWORD &&
+                            (equip_kind <= KIND_CYBER_SHIELD || equip_kind == KIND_MYSTICAL_MOON))) add_bonus = 1;
                     }
-                    if (dc) {
-                        CALL(Equip_AddBonus, (uint32_t)(uintptr_t)out, DM32(pp) & 0xfff,
-                                   (uint32_t)(uintptr_t)&v14, (uint32_t)(uintptr_t)&v28);
+                    if (add_bonus) {
+                        CALL(Equip_AddBonus, (uint32_t)(uintptr_t)out, GAME_VAR(uint32_t, target) & 0xfff,
+                                   (uint32_t)(uintptr_t)&atk_equip, (uint32_t)(uintptr_t)&def_equip);
                     }
                 }
-                if ((uint16_t)CALL(Card_Kind, (uint32_t)out->id) == 0x115 &&
-                    (uint16_t)CALL(Card_Kind, DM16(pp) & 0xfff) == 0x47) {
+                if ((uint16_t)CALL(Card_Kind, (uint32_t)out->id) == KIND_PETIT_MOTH &&
+                    (uint16_t)CALL(Card_Kind, GAME_VAR(uint16_t, target) & 0xfff) == KIND_COCOON_OF_EVOLUTION) {
                     out->atk = 0;
                     out->def = 2000;
                 }
                 break;
             }
-            case 2:
-            case 6:
+            case LINK_TARGET:
+            case LINK_WHILE_OUT:
             case 7:
-            case 8: {
-                uint32_t s2 = lo & 1;
-                uint32_t pp = ADDR(Place_Card) + hi * 0x90 + s2 * 0xd44;
-                uint32_t ww = DM32(pp);
-                if ((ww & 0xfff) != 0 && (DM8(pp + 0x8c) & 0x20) == 0 &&
-                    CALL(Card_IsProhibited, ww & 0xfff, ((ww >> 12) & 1) + ((ww >> 24) & 0x7f) * 2) == 0) {
-                    uint32_t id = CALL(Card_Kind, DM16(pp) & 0xfff) & 0xffff;
-                    int ec = 0;
-                    if (id > 0x46a) {
-                        if (id == 0x4dc) {
-                            v1c -= 700;
-                        } else if (id == 0x590) {
-                            v10 = 0;
-                            v14 = 0;
+            case LINK_FIELD: {
+                uint32_t target_side = from_player & 1;
+                uint32_t target = ADDR(Place_Card) + from_place * 0x90 + target_side * 0xd44;
+                uint32_t target_word = GAME_VAR(uint32_t, target);
+                if ((target_word & 0xfff) != 0 && (GAME_VAR(uint8_t, target + 0x8c) & 0x20) == 0 &&
+                    CALL(Card_IsProhibited, target_word & 0xfff, ((target_word >> 12) & 1) +
+                        ((target_word >> 24) & 0x7f) * 2) == 0) {
+                    uint32_t target_kind = CALL(Card_Kind, GAME_VAR(uint16_t, target) & 0xfff) & 0xffff;
+                    int take_field = 0;
+                    if (target_kind > KIND_THE_SEAL_OF_ORICHALCOS) {
+                        if (target_kind == KIND_SHADOW_SPELL) {
+                            atk_total -= 700;
+                        } else if (target_kind == KIND_FAIRY_BOX) {
+                            atk_mark = 0;
+                            atk_equip = 0;
                             out->atk = 0;
-                            v1c = 0;
+                            atk_total = 0;
                         }
-                    } else if (id >= 0x465) {
-                        ec = 1;
-                    } else if (id > 0x14e) {
-                        if (id == 0x42d) ec = 1;
-                    } else if (id >= 0x149) {
-                        ec = 1;
-                    } else if (id == 0x52) {
+                    } else if (target_kind >= KIND_GAIA_POWER) {
+                        take_field = 1;
+                    } else if (target_kind > KIND_YAMI) {
+                        if (target_kind == KIND_CHORUS_OF_SANCTUARY) take_field = 1;
+                    } else if (target_kind >= KIND_FOREST) {
+                        take_field = 1;
+                    } else if (target_kind == KIND_CASTLE_OF_DARK_ILLUSIONS) {
                         if ((uint8_t)out->flags == 2) {
-                            v1c += 200;
-                            v18 += 200;
+                            atk_total += 200;
+                            def_bonus += 200;
                         }
                     }
-                    if (ec) {
-                        v1c += v34;
-                        v18 += v30;
-                        v30 = 0;
-                        v34 = 0;
+                    if (take_field) {
+                        atk_total += field_atk;
+                        def_bonus += field_def;
+                        field_def = 0;
+                        field_atk = 0;
                     }
                 }
                 break;
             }
-            case 3:
-            case 0xb:
-            case 0xc: {
-                uint32_t t3 = w & 0xe000;
-                if (t3 > 0x6000) {
-                    if (t3 == 0x8000) {
-                        out->atk = (int32_t)((w & 0x1fff) * 10);
-                        v10 = 0;
-                        v14 = 0;
-                        v1c = 0;
+            case LINK_MARK:
+            case LINK_LASTING_MARK:
+            case LINK_STATS_MARK: {
+                uint32_t marker_bits = link_from & 0xe000;
+                if (marker_bits > 0x6000) {
+                    if (marker_bits == 0x8000) {
+                        out->atk = (int32_t)((link_from & 0x1fff) * 10);
+                        atk_mark = 0;
+                        atk_equip = 0;
+                        atk_total = 0;
                     }
-                } else if (t3 == 0x6000) {
-                    uint32_t m = w & 0x1fff;
-                    out->atk = (int32_t)(CALL(Card_Attack, m) & 0xffff);
-                    out->def = (int32_t)(CALL(Card_Defense, m) & 0xffff);
-                } else if (t3 == 0) {
-                    uint32_t id = CALL(Card_Kind, w) & 0xffff;
-                    if (id > 0x458) {
-                        if (id > 0x587) {
-                            if (id == 0x5e9) v10 += (int32_t)bp * 300;
-                            else if (id == 0x5f3) v10 -= 200;
-                            else if (id == 0x5fe) v10 += (int32_t)bp * 100;
-                        } else if (id == 0x587) {
-                            v10 -= 700;
+                } else if (marker_bits == 0x6000) {
+                    uint32_t named = link_from & 0x1fff;
+                    out->atk = (int32_t)(CALL(Card_Attack, named) & 0xffff);
+                    out->def = (int32_t)(CALL(Card_Defense, named) & 0xffff);
+                } else if (marker_bits == 0) {
+                    uint32_t mark_kind = CALL(Card_Kind, link_from) & 0xffff;
+                    if (mark_kind > KIND_THE_EYE_OF_TIMAEUS) {
+                        if (mark_kind > KIND_MASK_OF_WEAKNESS) {
+                            if (mark_kind == KIND_BAZOO_THE_SOUL_EATER) atk_mark += (int32_t)link_value * 300;
+                            else if (mark_kind == KIND_ZOMBYRA_THE_DARK) atk_mark -= 200;
+                            else if (mark_kind == KIND_DEAL_OF_PHANTOM) atk_mark += (int32_t)link_value * 100;
+                        } else if (mark_kind == KIND_MASK_OF_WEAKNESS) {
+                            atk_mark -= 700;
                         } else {
-                            switch (id) {
-                            case 0x4b3:
-                                v10 += (int32_t)bp * 100;
-                                v20 += (int32_t)bp * 100;
+                            switch (mark_kind) {
+                            case KIND_GRACEFUL_DICE:
+                                atk_mark += (int32_t)link_value * 100;
+                                def_mark += (int32_t)link_value * 100;
                                 break;
-                            case 0x4b4:
-                                v10 -= (int32_t)bp * 100;
-                                v20 -= (int32_t)bp * 100;
+                            case KIND_SKULL_DICE:
+                                atk_mark -= (int32_t)link_value * 100;
+                                def_mark -= (int32_t)link_value * 100;
                                 break;
-                            case 0x4cf:
-                                v10 -= 500;
+                            case KIND_ROCKET_WARRIOR:
+                                atk_mark -= 500;
                                 break;
-                            case 0x4e6:
-                            case 0x4e7:
-                            case 0x4e8:
-                                if (type == 0xb) {
-                                    v10 -= 500;
-                                    v20 -= 500;
+                            case KIND_SLATE_WARRIOR:
+                            case KIND_DARK_JEROID:
+                            case KIND_RIGRAS_LEEVER:
+                                if (type == LINK_LASTING_MARK) {
+                                    atk_mark -= 500;
+                                    def_mark -= 500;
                                 }
                                 break;
                             default:
                                 break;
                             }
                         }
-                    } else if (id == 0x458) {
+                    } else if (mark_kind == KIND_THE_EYE_OF_TIMAEUS) {
                         out->atk = (int32_t)((CALL(Card_Attack, (uint32_t)out->id) & 0xffff) << 1);
-                    } else if (id > 0x3f8) {
-                        if (id == 0x433) v10 += 700;
-                        else if (id == 0x434) v20 += 700;
-                        else if (id == 0x43a) v20 -= 500;
-                    } else if (id == 0x3f8) {
-                        v20 += 500;
-                    } else if (id > 0x1ac) {
-                        if (id == 0x3f7) v10 += 500;
-                    } else if (id == 0x1ac) {
-                        if (bp == 0) {
-                            int32_t sum = out->atk + v1c + v10 + v14;
+                    } else if (mark_kind > KIND_CASTLE_WALLS) {
+                        if (mark_kind == KIND_RUSH_RECKLESSLY) atk_mark += 700;
+                        else if (mark_kind == KIND_THE_RELIABLE_GUARDIAN) def_mark += 700;
+                        else if (mark_kind == KIND_SNAKE_FANG) def_mark -= 500;
+                    } else if (mark_kind == KIND_CASTLE_WALLS) {
+                        def_mark += 500;
+                    } else if (mark_kind > KIND_THE_CLAW_OF_HERMOS) {
+                        if (mark_kind == KIND_REINFORCEMENTS) atk_mark += 500;
+                    } else if (mark_kind == KIND_THE_CLAW_OF_HERMOS) {
+                        if (link_value == 0) {
+                            int32_t sum = out->atk + atk_total + atk_mark + atk_equip;
                             out->atk = (int32_t)CALL(Half_RoundUp, (uint32_t)sum);
-                            v10 = 0;
-                            v14 = 0;
-                            v1c = 0;
+                            atk_mark = 0;
+                            atk_equip = 0;
+                            atk_total = 0;
                         } else {
-                            int32_t sum = out->atk + v1c + v10 + v14;
-                            v10 = 0;
-                            v14 = 0;
-                            v1c = 0;
+                            int32_t sum = out->atk + atk_total + atk_mark + atk_equip;
+                            atk_mark = 0;
+                            atk_equip = 0;
+                            atk_total = 0;
                             out->atk = sum * 2;
                         }
-                    } else if (id == 0x62) {
-                        v1c += 100;
-                        v18 += 100;
-                    } else if (id == 0x105) {
-                        v10 += 700;
+                    } else if (mark_kind == KIND_PUMPKING_THE_KING_OF_GHOSTS) {
+                        atk_total += 100;
+                        def_bonus += 100;
+                    } else if (mark_kind == KIND_JURRAC_TYRANNUS) {
+                        atk_mark += 700;
                     }
-                } else if (t3 == 0x4000) {
-                    int32_t v = (int32_t)((w & 0x1fff) * 5);
-                    if (bp == 0) {
-                        v10 = 0;
-                        v14 = 0;
-                        v1c = 0;
-                        out->atk = v;
+                } else if (marker_bits == 0x4000) {
+                    int32_t points = (int32_t)((link_from & 0x1fff) * 5);
+                    if (link_value == 0) {
+                        atk_mark = 0;
+                        atk_equip = 0;
+                        atk_total = 0;
+                        out->atk = points;
                     } else {
-                        out->atk += v;
+                        out->atk += points;
                     }
                 }
                 break;
             }
-            case 4: {
-                uint32_t s2 = lo & 1;
-                uint32_t pp = ADDR(Place_Card) + hi * 0x90 + s2 * 0xd44;
-                if ((DM32(pp) & 0xfff) != 0 && (DM8(pp + 0x8c) & 0x20) == 0 &&
-                    (DM32(ADDR(Duel_Flags)) & 0x10000) == 0 && (DM32(ADDR(Duel_Flags)) & 0x10) == 0) {
-                    v14 += 200;
+            case LINK_EQUIP_MARK: {
+                uint32_t target_side = from_player & 1;
+                uint32_t target = ADDR(Place_Card) + from_place * 0x90 + target_side * 0xd44;
+                if ((GAME_VAR(uint32_t, target) & 0xfff) != 0 && (GAME_VAR(uint8_t, target + 0x8c) & 0x20) == 0 &&
+                    (Duel_Flags & 0x10000) == 0 && (Duel_Flags & 0x10) == 0) {
+                    atk_equip += 200;
                 }
                 break;
             }
-            case 5: {
-                uint32_t id = CALL(Card_Kind, (uint32_t)out->id) & 0xffff;
-                if (id == 0x2da || id == 0x536) {
-                    uint32_t s2 = lo & 1;
-                    uint32_t pp = ADDR(Place_Card) + hi * 0x90 + s2 * 0xd44;
-                    if ((DM8(pp + 6) & 2) != 0) {
-                        out->atk = (int32_t)(CALL(Card_Attack, DM16(pp) & 0xfff) & 0xffff);
-                        out->def = (int32_t)(CALL(Card_Defense, DM16(pp) & 0xfff) & 0xffff);
-                        v20 = 0;
-                        v10 = 0;
+            case LINK_ABSORBED: {
+                uint32_t own_kind = CALL(Card_Kind, (uint32_t)out->id) & 0xffff;
+                if (own_kind == KIND_RELINQUISHED || own_kind == KIND_THOUSAND_EYES_RESTRICT) {
+                    uint32_t target_side = from_player & 1;
+                    uint32_t target = ADDR(Place_Card) + from_place * 0x90 + target_side * 0xd44;
+                    if ((GAME_VAR(uint8_t, target + 6) & 2) != 0) {
+                        out->atk = (int32_t)(CALL(Card_Attack, GAME_VAR(uint16_t, target) & 0xfff) & 0xffff);
+                        out->def = (int32_t)(CALL(Card_Defense, GAME_VAR(uint16_t, target) & 0xfff) & 0xffff);
+                        def_mark = 0;
+                        atk_mark = 0;
                     } else {
                         out->atk = 0;
                         out->def = 0;
-                        v20 = 0;
-                        v10 = 0;
+                        def_mark = 0;
+                        atk_mark = 0;
                     }
                 }
                 break;
@@ -563,39 +578,35 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
                 break;
             }
             i++;
-        } while (i < (int32_t)DM16(slot0 + 0xa));
+        } while (i < (int32_t)GAME_VAR(uint16_t, place + 0xa));
     }
 
     {
-        uint32_t q = CALL(Place_CountMarks, player, idx, 0x3c7);
-        if ((q & 1) != 0) {
-            int32_t t = out->atk;
+        uint32_t swaps = CALL(Place_CountMarks, player, idx, KIND_SHIELD_SWORD);
+        if ((swaps & 1) != 0) {
+            int32_t attack = out->atk;
             out->atk = out->def;
-            out->def = t;
+            out->def = attack;
         }
     }
 
-    if ((DM32(ADDR(Duel_Flags)) & 0x100000) != 0) {
-        int32_t s = v1c + v10 + v14;
-        out->atk = out->atk - s;
-        int32_t s2 = v18 + v20 + v28;
-        out->def = out->def - s2;
+    if ((Duel_Flags & 0x100000) != 0) {     /* Reverse Trap */
+        out->atk -= atk_total + atk_mark + atk_equip;
+        out->def -= def_bonus + def_mark + def_equip;
     } else {
-        int32_t s = v1c + v10 + v14;
-        out->atk = out->atk + s;
-        int32_t s2 = v18 + v20 + v28;
-        out->def = out->def + s2;
+        out->atk += atk_total + atk_mark + atk_equip;
+        out->def += def_bonus + def_mark + def_equip;
     }
     if (out->atk < 0) out->atk = 0;
     if (out->def < 0) out->def = 0;
 
     {
-        int32_t n = (int32_t)CALL(Place_CountAffecting, player, idx, 0x44b);
-        if (n - 1 >= 0) {
+        int32_t halvings = (int32_t)CALL(Place_CountAffecting, player, idx, KIND_MIRROR_WALL);
+        if (halvings - 1 >= 0) {
             do {
                 out->atk = (int32_t)CALL(Half_RoundUp, (uint32_t)out->atk);
-                n--;
-            } while (n != 0);
+                halvings--;
+            } while (halvings != 0);
         }
     }
 }

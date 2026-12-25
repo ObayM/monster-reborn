@@ -1,27 +1,26 @@
-#include "../decomp.h"
+#include "../pictures.h"
+#include "../types/side_balance.h"
 
 /* handles a UI event: kind 0 redraws a status panel, kind 1 updates a list entry */
-GAME_FN(0x476bb0, THISCALL, uint32_t, SideBalance_SetPanel, (uint32_t self, uint32_t kind, uint32_t entry)) {
-    uint8_t *balance = (uint8_t *)self;
-
+GAME_FN(0x476bb0, THISCALL, uint32_t, SideBalance_SetPanel, (SideBalance *self, uint32_t kind, uint32_t entry)) {
     if (kind == 0) {
-        uint32_t surface = (uint32_t)(balance + 0xa8) + (*(uint32_t *)(balance + 0x228) << 7);
-        uint32_t src = CALL(ImageList_Get, (uint32_t)(balance + 0x10), entry);
-        CALL(Surface_BlitConvert, surface, src, 0u, 0u, 0u, 0u, 0u);
+        Surface *panel = &self->panels[self->front];
+        Surface *picture = (Surface *)CALL(ImageList_Get, &self->pictures.list, entry);
+        CALL(Surface_BlitConvert, panel, picture, 0u, 0u, 0u, 0u, 0u);
         if (entry == 2) {
-            *(uint32_t *)(balance + 0x3e0) = 0x35;
-            *(uint32_t *)(balance + 0x3e4) = 0x28;
-            *(uint8_t *)(balance + 0x2dc) = 1;
+            self->mark0_x = 0x35;
+            self->mark0_y = 0x28;
+            self->numbers[0].unknown_ac = 1;
             return 0;
         }
         if (entry == 3) {
-            *(uint8_t *)(balance + 0x2dc) = 0;
+            self->numbers[0].unknown_ac = 0;
             return 0;
         }
         if (entry == 4) {
-            *(uint32_t *)(balance + 0x3e0) = 0x35;
-            *(uint32_t *)(balance + 0x3e4) = 0x97;
-            *(uint8_t *)(balance + 0x2dc) = 1;
+            self->mark0_x = 0x35;
+            self->mark0_y = 0x97;
+            self->numbers[0].unknown_ac = 1;
             return 0;
         }
         return entry - 4;
@@ -29,32 +28,32 @@ GAME_FN(0x476bb0, THISCALL, uint32_t, SideBalance_SetPanel, (uint32_t self, uint
 
     if (kind == 1) {
         uint32_t slot = entry;
-        uint32_t obj = *(uint32_t *)(balance + 0x60);
-        uint32_t vtbl = *(uint32_t *)obj;
-        CALL_THIS(*(uint32_t *)vtbl, obj, (uint32_t)&slot);
+        void *ref_object = self->pictures.list.ref.obj;
+        uint32_t ref_vtable = *(uint32_t *)ref_object;
+        CALL_THIS(*(uint32_t *)ref_vtable, ref_object, &slot);
         uint32_t index = slot;
-        uint32_t vtbl2 = *(uint32_t *)(balance + 0x10);
-        CALL_THIS(*(uint32_t *)(vtbl2 + 8), (uint32_t)(balance + 0x10), index, 0xffffffffu);
-        uint32_t ages = *(uint32_t *)(balance + 0x38);
-        *(uint32_t *)(ages + slot * 4) = 0;
-        uint32_t slots = *(uint32_t *)(balance + 0x70);
-        uint32_t src = *(uint32_t *)(slots + slot * 8 + 4);
-        uint32_t surface = (uint32_t)(balance + 0xa8) + (*(uint32_t *)(balance + 0x22c) << 7);
-        CALL(Surface_BlitConvert, surface, src, 0u, 0u, 0u, 0u, 0u);
+        uint32_t list_vtable = *(uint32_t *)&self->pictures.list;
+        CALL_THIS(*(uint32_t *)(list_vtable + SCREEN_OBJECT_UPDATE), &self->pictures.list, index, 0xffffffffu);
+        uint32_t *ages = (uint32_t *)FIELD(uint32_t, &self->pictures.list, 0x28);
+        ages[slot] = 0;
+        OwnedPtr *pictures = (OwnedPtr *)self->pictures.list.images.first;
+        Surface *picture = pictures[slot].ptr;
+        Surface *panel = &self->panels[self->back];
+        CALL(Surface_BlitConvert, panel, picture, 0u, 0u, 0u, 0u, 0u);
         if (entry == 5) {
-            *(uint32_t *)(balance + 0x3e8) = 0x37;
-            *(uint32_t *)(balance + 0x3ec) = 0x2d;
-            *(uint8_t *)(balance + 0x3b4) = 1;
+            self->mark1_x = 0x37;
+            self->mark1_y = 0x2d;
+            self->numbers[1].unknown_ac = 1;
             return 0;
         }
         if (entry == 6) {
-            *(uint8_t *)(balance + 0x3b4) = 0;
+            self->numbers[1].unknown_ac = 0;
             return 0;
         }
         if (entry == 7) {
-            *(uint32_t *)(balance + 0x3e8) = 0x37;
-            *(uint32_t *)(balance + 0x3ec) = 0x93;
-            *(uint8_t *)(balance + 0x3b4) = 1;
+            self->mark1_x = 0x37;
+            self->mark1_y = 0x93;
+            self->numbers[1].unknown_ac = 1;
             return 0;
         }
         return entry - 7;

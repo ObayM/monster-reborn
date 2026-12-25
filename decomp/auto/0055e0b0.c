@@ -1,50 +1,44 @@
-#include "../decomp.h"
+#include "../types/sound.h"
 
-/* move-assigns the shared reference embedded at this+0x28 from a stack-passed temporary */
+/* Moves a shared reference passed by value into the sound's source */
 GAME_FN(0x55e0b0, THISCALL, uint32_t, Sound_SetSource,
-        (void *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)) {
-    /* arg1..arg4 are a list node passed by value: table, object, next, prev */
-    volatile uint32_t *tmp = STACK_ARGS(uint32_t, 0);
-    volatile uint32_t *node = (uint32_t *)((uint8_t *)self + 0x28);
+        (Sound *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)) {
+    /* arg1..arg4 are the reference itself: it can be on the same ring, so it's read again after each write */
+    volatile SharedRef *given = STACK_ARGS(SharedRef, 0);
+    volatile SharedRef *source = &self->source;
     uint32_t next;
     uint32_t obj;
 
-    if (node != tmp) {
-        uint32_t vtbl = node[0];
-        CALL_THIS(((uint32_t *)(uintptr_t)vtbl)[1], (uint32_t *)node);
-
-        next = tmp[2];
+    if (source != given) {
+        uint32_t vtbl = source->vtbl;
+        CALL_THIS(((uint32_t *)vtbl)[1], (uint32_t *)source);
+        next = (uint32_t)given->next;
         if (next != 0) {
-            node[2] = (uint32_t)tmp;
-            uint32_t prev = tmp[3];
-            node[3] = prev;
-            ((uint32_t *)(uintptr_t)prev)[2] = (uint32_t)node;
-            next = tmp[2];
-            tmp[3] = (uint32_t)node;
+            source->next = (SharedRef *)given;
+            uint32_t prev = (uint32_t)given->prev;
+            source->prev = (SharedRef *)prev;
+            ((uint32_t *)prev)[2] = (uint32_t)source;
+            next = (uint32_t)given->next;
+            given->prev = (SharedRef *)source;
         }
-
-        obj = tmp[1];
-        node[1] = obj;
+        obj = (uint32_t)given->obj;
+        source->obj = (void *)obj;
     } else {
-        obj = tmp[1];
-        next = tmp[2];
+        obj = (uint32_t)given->obj;
+        next = (uint32_t)given->next;
     }
 
-    tmp[0] = ADDR(AudioFactoryRef_Vtable);
-
+    given->vtbl = ADDR(AudioFactoryRef_Vtable);
     if (next != 0) {
-        if (next == (uint32_t)tmp) {
-            if (obj != 0) {
-                uint32_t vtbl = *(uint32_t *)(uintptr_t)obj;
-                return CALL_THIS(((uint32_t *)(uintptr_t)vtbl)[0], (void *)(uintptr_t)obj, 1);
-            }
+        if (next == (uint32_t)given) {
+            if (obj != 0)
+                return CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0), obj, 1);
         } else {
-            *(volatile uint32_t *)(uintptr_t)(next + 0xc) = tmp[3];
-            uint32_t prev = tmp[3];
-            next = tmp[2];
-            *(volatile uint32_t *)(uintptr_t)(prev + 8) = next;
+            *(volatile uint32_t *)(next + 0xc) = (uint32_t)given->prev;
+            uint32_t prev = (uint32_t)given->prev;
+            next = (uint32_t)given->next;
+            *(volatile uint32_t *)(prev + 8) = next;
         }
     }
-
     return next;
 }

@@ -1,6 +1,6 @@
 #include "../cards.h"
 
-/* Graceful Dice's kind of effect: call it, throw, and the winner may pick one of the other's cards. Returns the next step */
+/* Time Wizard: call a coin toss. Right destroys the other side's monsters, wrong your own, and costs half their attack */
 #define OWN(card) (EFFECT_AT(card) << 15)
 #define PICKED_PLAYER Cursor_Player
 #define PICKED_PLACE (Cursor_Place + Cursor_Index)
@@ -20,10 +20,15 @@ GAME_FN(0x5835f0, CDECLCALL, uint16_t, Run_TimeWizard, (uint8_t *effect))
         CALL(Event_Post, (uint16_t)(OWN(effect) | 0xe0), ANSWER, thrown, EFFECT_AT(effect) >> 1 & 0x1f);
         if (thrown == ANSWER) {
             CALL(Field_DestroyBy, effect, 0x1f << (16 - OWNER(effect) * 16));
-            if ((int)CALL(Field_CountFreeZones, OWNER(effect)) <= 0 || (int)CALL(Selection_Build, OWNER(effect), 0xf, 0) <= 0 || !CALL(Player_CanSpecialSummon, OWNER(effect)) || CALL(Field_CountActiveBoth, 0x58a)) return 10;
-            return CALL(Field_CountActive, OWNER(effect), 0x22) || CALL(Field_CountActive, OWNER(effect), 0x4ba) || CALL(Field_CountActive, OWNER(effect), 0x7f2) ? 0x78 : 10;
+            if ((int)CALL(Field_CountFreeZones, OWNER(effect)) <= 0 || (int)CALL(Selection_Build, OWNER(effect), 0xf, 0) <= 0
+                || !CALL(Player_CanSpecialSummon, OWNER(effect)) || CALL(Field_CountActiveBoth, 0x58a))
+                return 10;
+            return CALL(Field_CountActive, OWNER(effect), 0x22) || CALL(Field_CountActive, OWNER(effect), 0x4ba)
+                || CALL(Field_CountActive, OWNER(effect), 0x7f2) ? 0x78 : 10;
         }
-        for (uint32_t i = 0; i < 5; i++) if (ID(PLACE(OWNER(effect), i))) total += CALL(Monster_Attack, OWNER(effect), i);
+        for (uint32_t i = 0; i < 5; i++)
+            if (ID(PLACE(OWNER(effect), i)))
+                total += CALL(Monster_Attack, OWNER(effect), i);
         CALL(Field_DestroyBy, effect, 0x1f << OWNER(effect) * 16);
         total = CALL(Half_RoundDown, total);
         CALL(Player_TakeDamage, OWNER(effect), total);
@@ -48,7 +53,8 @@ GAME_FN(0x5835f0, CDECLCALL, uint16_t, Run_TimeWizard, (uint8_t *effect))
             uint32_t player = PICKED_PLAYER, place = PICKED_PLACE;
             uint8_t *card = PLACE(player, place);
             id = ID(card);
-            if (CALL(Place_CanTribute, OWNER(effect), player, place) && (player == OWNER(effect) || card[6] & 2) && CALL(Card_SameName, id, CALL(Card_FromKind, 0x22)) && CALL(Pick_IsConfirmed)) {
+            if (CALL(Place_CanTribute, OWNER(effect), player, place) && (player == OWNER(effect) || card[6] & 2)
+                && CALL(Card_SameName, id, CALL(Card_FromKind, 0x22)) && CALL(Pick_IsConfirmed)) {
                 CALL(Place_Tribute, player, place);
                 return 0x64;
             }

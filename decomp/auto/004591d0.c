@@ -3,6 +3,9 @@
 
 /* constructs the text layout: its two styles, the word vectors and the shared references it holds */
 GAME_FN(0x4591d0, THISCALL, uint32_t, TextLayout_Construct, (TextLayout *self)) {
+    Vector *words = &self->words;
+    Vector *extra_a = &FIELD(Vector, self, 0x354);
+    Vector *extra_b = &FIELD(Vector, self, 0x364);
     uint8_t alloc_byte;
     uint32_t i;
 
@@ -17,10 +20,10 @@ GAME_FN(0x4591d0, THISCALL, uint32_t, TextLayout_Construct, (TextLayout *self)) 
     self->current.word_gap = 0;
 
     alloc_byte = ORIG_STACK(uint8_t, 0x0f);
-    self->words.first = 0;
-    self->words.alloc = alloc_byte;
-    self->words.last = 0;
-    self->words.end = 0;
+    words->alloc = alloc_byte;
+    words->first = 0;
+    words->last = 0;
+    words->end = 0;
 
     CALL(Array_ConstructEach, self->unknown_fc, 0x10, 0x10, AT_Vector_ConstructElement, AT_Vector_Free);
 
@@ -30,15 +33,15 @@ GAME_FN(0x4591d0, THISCALL, uint32_t, TextLayout_Construct, (TextLayout *self)) 
     self->unknown_1fc.last = 0;
     self->unknown_1fc.end = 0;
 
-    FIELD(uint8_t, self, 0x354) = alloc_byte;
-    FIELD(uint32_t, self, 0x358) = 0;
-    FIELD(uint32_t, self, 0x35c) = 0;
-    FIELD(uint32_t, self, 0x360) = 0;
+    extra_a->alloc = alloc_byte;
+    extra_a->first = 0;
+    extra_a->last = 0;
+    extra_a->end = 0;
 
-    FIELD(uint8_t, self, 0x364) = alloc_byte;
-    FIELD(uint32_t, self, 0x368) = 0;
-    FIELD(uint32_t, self, 0x36c) = 0;
-    FIELD(uint32_t, self, 0x370) = 0;
+    extra_b->alloc = alloc_byte;
+    extra_b->first = 0;
+    extra_b->last = 0;
+    extra_b->end = 0;
 
     self->object.obj = 0;
     self->object.vtbl = ADDR(TextObjectRef_Vtable);

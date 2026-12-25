@@ -1,67 +1,55 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
 
 /* refills shown[idx] from all[idx]: every entry when id is -1, otherwise the consecutive entries
  * from the first one with this card id on, stopping at the first that does not match */
-GAME_FN(0x466010, THISCALL, void, DeckTable_FilterList, (uint8_t *self, int32_t idx, uint32_t id)) {
-    uint8_t *shown = self + (idx + 0xb) * 16;   /* &self->shown[idx], a Vector: 0x4 first, 0x8 last, 0xc end */
-    uint8_t *all = self + (idx + 7) * 16;       /* &self->all[idx] */
-    uint32_t new_last = CALL(Vector_AssignRefs, FIELD(uint32_t, shown, 8), FIELD(uint32_t, shown, 8), FIELD(uint32_t, shown, 4));
-    CALL_THIS(AT_Vector_DestroyRefs, shown, new_last, FIELD(uint32_t, shown, 8));
-    FIELD(uint32_t, shown, 8) = new_last;
+GAME_FN(0x466010, THISCALL, void, DeckTable_FilterList, (DeckTable *self, int32_t idx, uint32_t id)) {
+    Vector *shown = &self->shown[idx];
+    Vector *all = &self->all[idx];
+    SharedRef *new_last = (SharedRef *)CALL(Vector_AssignRefs, shown->last, shown->last, shown->first);
+    CALL_THIS(AT_Vector_DestroyRefs, shown, new_last, shown->last);
+    shown->last = (uint8_t *)new_last;
+
     if (id == 0xffffffff) {
-        int32_t index = 0;
-        uint32_t offset = 0;
-        for (;;) {
-            int32_t count;
-            uint32_t first = FIELD(uint32_t, all, 4);
-            if (first == 0) count = 0;
-            else count = (int32_t)(FIELD(uint32_t, all, 8) - first) >> 4;
+        for (int32_t index = 0; ; index++) {
+            SharedRef *entries = (SharedRef *)all->first;
+            int32_t count = entries ? (int32_t)(all->last - (uint8_t *)entries) >> 4 : 0;
             if (index >= count) break;
-            CALL(Vector8_InsertCopies, shown, FIELD(uint32_t, shown, 8), 1, FIELD(uint32_t, self, idx * 16 + 0x74) + offset);
-            index++;
-            offset += 0x10;
+            CALL(Vector8_InsertCopies, shown, shown->last, 1, &entries[index]);
         }
     } else {
         int32_t index = (int32_t)CALL(DeckTable_FindEntry, self, idx, 7, id, 1);
-        uint32_t offset = (uint32_t)index << 4;
         for (;;) {
-            int32_t count;
-            uint32_t first = FIELD(uint32_t, all, 4);
-            uint32_t frame, last, entry;
-            if (first == 0) count = 0;
-            else count = (int32_t)(FIELD(uint32_t, all, 8) - first) >> 4;
+            SharedRef *entries = (SharedRef *)all->first;
+            int32_t count = entries ? (int32_t)(all->last - (uint8_t *)entries) >> 4 : 0;
             if (index >= count) break;
-            frame = CALL(Card_Frame, *(uint32_t *)FIELD(uint32_t, (uint8_t *)(FIELD(uint32_t, self, idx * 16 + 0x74) + offset), 4));
+            CardEntry *card_entry = (CardEntry *)entries[index].obj;
+            uint32_t frame = CALL(Card_Frame, card_entry->card);
             if ((frame & 0xffff) != id) return;
-            last = FIELD(uint32_t, shown, 8);
-            entry = offset + FIELD(uint32_t, self, idx * 16 + 0x74);
-            if ((uint32_t)((int32_t)(FIELD(uint32_t, shown, 0xc) - last) >> 4) < 1) {
-                uint32_t ref_count, extra, total, room, buffer, insert_at;
+            SharedRef *last = (SharedRef *)shown->last;
+            SharedRef *match = (SharedRef *)all->first + index;
+            if ((uint32_t)((int32_t)(shown->end - (uint8_t *)last) >> 4) < 1) {
+                uint32_t ref_count = CALL(Vector_CountRefs, shown);
+                uint32_t extra = ref_count <= 1 ? 1 : CALL(Vector_CountRefs, shown);
+                uint32_t total = CALL(Vector_CountRefs, shown) + extra;
+                uint32_t room = (int32_t)total < 0 ? 0 : total;
+                SharedRef *buffer = (SharedRef *)CALL(Mem_Alloc, room << 4);
+                SharedRef *insert_at = (SharedRef *)CALL_THIS(AT_Vector_CopyArrayRefs, shown, shown->first, last, buffer);
+                CALL_THIS(AT_Vector_FillArrayRefs, shown, insert_at, 1, match);
+                CALL_THIS(AT_Vector_CopyArrayRefs, shown, last, shown->last, insert_at + 1);
+                CALL_THIS(AT_Vector_DestroyRefs, shown, shown->first, shown->last);
+                CALL(Mem_Free, shown->first);
+                shown->end = (uint8_t *)buffer + (total << 4);
                 ref_count = CALL(Vector_CountRefs, shown);
-                if (ref_count <= 1) extra = 1;
-                else extra = CALL(Vector_CountRefs, shown);
-                total = CALL(Vector_CountRefs, shown) + extra;
-                room = ((int32_t)total < 0) ? 0 : total;
-                buffer = CALL(Mem_Alloc, room << 4);
-                insert_at = CALL_THIS(AT_Vector_CopyArrayRefs, shown, FIELD(uint32_t, shown, 4), last, buffer);
-                CALL_THIS(AT_Vector_FillArrayRefs, shown, insert_at, 1, entry);
-                CALL_THIS(AT_Vector_CopyArrayRefs, shown, last, FIELD(uint32_t, shown, 8), insert_at + 0x10);
-                CALL_THIS(AT_Vector_DestroyRefs, shown, FIELD(uint32_t, shown, 4), FIELD(uint32_t, shown, 8));
-                CALL(Mem_Free, FIELD(uint32_t, shown, 4));
-                FIELD(uint32_t, shown, 0xc) = (total << 4) + buffer;
-                ref_count = CALL(Vector_CountRefs, shown);
-                FIELD(uint32_t, shown, 4) = buffer;
-                FIELD(uint32_t, shown, 8) = (ref_count + 1) * 16 + buffer;
+                shown->first = (uint8_t *)buffer;
+                shown->last = (uint8_t *)buffer + (ref_count + 1) * 16;
             } else {
-                uint32_t moved_last;
-                CALL_THIS(AT_Vector_CopyArrayRefs, shown, last, last, last + 0x10);
-                moved_last = FIELD(uint32_t, shown, 8);
-                CALL_THIS(AT_Vector_FillArrayRefs, shown, moved_last, 1 - ((int32_t)(moved_last - last) >> 4), entry);
-                CALL(SharedRef_FillRange, last, FIELD(uint32_t, shown, 8), entry);
-                FIELD(uint32_t, shown, 8) += 0x10;
+                CALL_THIS(AT_Vector_CopyArrayRefs, shown, last, last, last + 1);
+                SharedRef *moved_last = (SharedRef *)shown->last;
+                CALL_THIS(AT_Vector_FillArrayRefs, shown, moved_last, 1 - ((int32_t)((uint8_t *)moved_last - (uint8_t *)last) >> 4), match);
+                CALL(SharedRef_FillRange, last, shown->last, match);
+                shown->last += 16;
             }
             index++;
-            offset += 0x10;
         }
     }
 }

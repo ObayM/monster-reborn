@@ -7,10 +7,10 @@ GAME_FN(0x55c780, THISCALL, void, SceneStack_Load, (SceneStack *self, int32_t id
         return;
 
     void *factory = self->factory.obj;
-    void *scene = (void *)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, factory, 0), 0), factory, id);
+    void *scene = (void *)VCALL(factory, 0, id);
 
     SharedRef *slot = &self->current.scene;
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, slot, 0), 4), slot);
+    VCALL(slot, 4);
     if (scene != NULL) {
         slot->obj = scene;
         slot->prev = slot;
@@ -18,8 +18,8 @@ GAME_FN(0x55c780, THISCALL, void, SceneStack_Load, (SceneStack *self, int32_t id
     }
 
     void *loaded = self->current.scene.obj;
-    FIELD(uint32_t, loaded, 0x4) = (uint32_t)(uintptr_t)self;
+    FIELD(uint32_t, loaded, 0x4) = (uint32_t)self;
     loaded = self->current.scene.obj;
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, loaded, 0), 0xc), loaded);
+    VCALL(loaded, 0xc);
     self->current.id = id;
 }

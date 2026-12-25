@@ -1,7 +1,8 @@
 #include "../types/panel.h"
 #include "../pictures.h"
+#include "../types/surface.h"
 
-/* the size, offset and transparency a panel is drawn with while it opens, switches pages or closes */
+/* arithmetic shift right */
 static int32_t shift_right(int32_t value, unsigned count) {
     count &= 31u;
     if (value < 0)
@@ -9,10 +10,7 @@ static int32_t shift_right(int32_t value, unsigned count) {
     return (int32_t)((uint32_t)value >> count);
 }
 
-static int32_t divide_by_10(uint32_t value) {
-    return ((int32_t)value) / 10;
-}
-
+/* the size, offset and transparency a panel is drawn with while it opens, switches pages or closes */
 GAME_FN(0x461c40, THISCALL, void, Panel_GetOpeningRect,
     (Panel *self, int32_t *out_offset, int32_t *out_rect, int32_t *out_size, int32_t *out_alpha)) {
     /* out slots in the original's own frame, the calls below write their results there */
@@ -27,8 +25,7 @@ GAME_FN(0x461c40, THISCALL, void, Panel_GetOpeningRect,
     *(volatile int32_t *)page_slot = self->page;
 
     void *ref_object = self->pictures.list.ref.obj;
-    uint32_t *vtable = (uint32_t *)*(uint32_t *)ref_object;
-    CALL_THIS(vtable[0], ref_object, page_slot);
+    VCALL(ref_object, 0, page_slot);
 
     {
         int32_t page = *(volatile int32_t *)page_slot;
@@ -39,16 +36,14 @@ GAME_FN(0x461c40, THISCALL, void, Panel_GetOpeningRect,
 
     {
         uint32_t index = (uint32_t)*(volatile int32_t *)page_slot;
-        uint32_t *page_flags = FIELD(uint32_t *, self, 0x38);
-        page_flags[index] = 0;
+        FIELD(int32_t *, self, 0x38)[index] = 0;       /* the age of the picture's slot */
     }
 
     {
         uint32_t index = (uint32_t)*(volatile int32_t *)page_slot;
         uint8_t *picture_list = self->pictures.list.images.first;
         uint8_t *picture = (uint8_t *)*(uint32_t *)(picture_list + index * 8u + 4u);
-        uint32_t *picture_vtable = (uint32_t *)*(uint32_t *)picture;
-        CALL_THIS(picture_vtable[14], picture, width_slot, height_slot);
+        VCALL(picture, SURFACE_GET_SIZE, width_slot, height_slot);
     }
 
     int32_t width = *(volatile int32_t *)width_slot;
@@ -86,9 +81,9 @@ GAME_FN(0x461c40, THISCALL, void, Panel_GetOpeningRect,
     int32_t inverse = (int32_t)(0x10000u - (uint32_t)cosine);
 
     if (state == PANEL_SWITCHING) {
-        int32_t wide = divide_by_10((uint32_t)inverse * (uint32_t)width * 2u);
+        int32_t wide = (int32_t)((uint32_t)inverse * (uint32_t)width * 2u) / 10;
         out_size[0] = (int32_t)((uint32_t)width - (uint32_t)shift_right(wide, 16));
-        int32_t tall = divide_by_10((uint32_t)inverse * (uint32_t)height * 2u);
+        int32_t tall = (int32_t)((uint32_t)inverse * (uint32_t)height * 2u) / 10;
         out_size[1] = (int32_t)((uint32_t)height - (uint32_t)shift_right(tall, 16));
         out_alpha[0] = shift_right((int32_t)(0x100u - (uint32_t)inverse), 8);
         out_offset[0] = shift_right(wide, 17);
@@ -96,9 +91,9 @@ GAME_FN(0x461c40, THISCALL, void, Panel_GetOpeningRect,
         return;
     }
 
-    int32_t wide = divide_by_10((uint32_t)inverse * (uint32_t)width * 2u);
+    int32_t wide = (int32_t)((uint32_t)inverse * (uint32_t)width * 2u) / 10;
     out_size[0] = (int32_t)((uint32_t)width + (uint32_t)shift_right(wide, 16));
-    int32_t tall = divide_by_10((uint32_t)inverse * (uint32_t)height * 2u);
+    int32_t tall = (int32_t)((uint32_t)inverse * (uint32_t)height * 2u) / 10;
     out_size[1] = (int32_t)((uint32_t)height + (uint32_t)shift_right(tall, 16));
 
     int32_t masked = (int32_t)((uint32_t)cosine & 0xffffff00u);

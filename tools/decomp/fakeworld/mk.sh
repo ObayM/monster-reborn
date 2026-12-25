@@ -20,5 +20,5 @@ s2=['#define OSZ_(a) (int)__builtin_object_size((const void *)(uintptr_t)(a), 1)
 g=re.sub(r'(?m)^#define GCALL_\(.*$','\n'.join(s2).replace('\\','\\\\')+'\n#define GCALL_(call, conv, fn, ...) call(U32_(fn), conv, NARGS(__VA_ARGS__), (const uint32_t[]){ MAPU_(NARGS(__VA_ARGS__), ##__VA_ARGS__) 0 }, (const int[]){ MAPS_(NARGS(__VA_ARGS__), ##__VA_ARGS__) 0 })',g)
 open('inc/core/gcall.h','w').write(g)
 PY
-cp $P/decomp/*.h inc/decomp/; mkdir -p inc/gnu; : > inc/gnu/stubs-32.h   # for machines without 32-bit libc headers, nothing here gets linked
+rm -rf inc/decomp; cp -r $P/decomp inc/decomp; mkdir -p inc/gnu; : > inc/gnu/stubs-32.h   # for machines without 32-bit libc headers, nothing here gets linked
 gcc -O2 -w -fno-strict-aliasing -I. -o fw $F/fw.c -lm

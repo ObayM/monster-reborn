@@ -1,63 +1,54 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-GAME_FN(0x57da50, CDECLCALL, uint32_t, Cost_TypeZeroMagicCrusher, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t sel = ((uint32_t)GAME_VAR(volatile uint16_t, ADDR(Ask_CostStep)) >> 8) & 0xffu;
+/* Magic Crusher's cost: ask whether to use the effect, then which Spell Card to discard */
+GAME_FN(0x57da50, CDECLCALL, uint32_t, Cost_TypeZeroMagicCrusher, (Effect *effect, uint32_t cause)) {
+    uint32_t step = ((uint32_t)GAME_VAR(volatile uint16_t, ADDR(Ask_CostStep)) >> 8) & 0xff;
 
-    if (sel == 0) {
-        if ((FIELD(volatile uint16_t, (void *)param_1, 2) & 0x3000u) == 0x1000u) {
+    if (step == 0) {
+        if ((effect->from & 0x3000) == 0x1000) {
             GAME_VAR(volatile uint16_t, ADDR(Dialog_Answer)) = 1;
+        } else if (CALL(CanUse_TypeZeroMagicCrusher, effect, cause, 0) == 2
+                   && !((((uint32_t)GAME_VAR(volatile uint8_t, ADDR(Duel_Seats)) >> 1 & 3) >> effect->player) & 1)) {
+            CALL(Dialog_SetText, 0x10e);     /* "Use the effect now?" */
+            CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
         } else {
-            uint32_t r = CALL(CanUse_TypeZeroMagicCrusher, param_1, param_2, 0);
-            if (r == 2 &&
-                (((((((uint32_t)GAME_VAR(volatile uint8_t, ADDR(Duel_Seats))) >> 1) & 3u) >>
-                   (FIELD(volatile uint8_t, (void *)param_1, 2) & 1u)) & 1u) == 0)) {
-                CALL(Dialog_SetText, 0x10e);
-                CALL(Dialog_SetKind, 1, 0);
-            } else {
-                GAME_VAR(volatile uint16_t, ADDR(Dialog_Answer)) = 0;
-            }
+            GAME_VAR(volatile uint16_t, ADDR(Dialog_Answer)) = 0;
         }
-        {
-            uint32_t cur = GAME_VAR(volatile uint16_t, ADDR(Ask_CostStep));
-            uint32_t nxt = ((cur & 0xff00u) + 0x100u) ^ (cur & 0xffu);
-            GAME_VAR(volatile uint16_t, ADDR(Ask_CostStep)) = (uint16_t)nxt;
-        }
+        uint32_t word = GAME_VAR(volatile uint16_t, ADDR(Ask_CostStep));
+        uint32_t next = ((word & 0xff00) + 0x100) ^ (word & 0xff);
+        GAME_VAR(volatile uint16_t, ADDR(Ask_CostStep)) = (uint16_t)next;
         return 0;
     }
 
-    if (sel == 1) {
-        uint16_t v = GAME_VAR(volatile uint16_t, ADDR(Dialog_Answer));
-        FIELD(volatile uint16_t, (void *)param_1, 6) = v;
+    if (step == 1) {
+        uint16_t answer = GAME_VAR(volatile uint16_t, ADDR(Dialog_Answer));
+        effect->targets[0] = answer;
         if (GAME_VAR(volatile uint16_t, ADDR(Dialog_Answer)) == 0)
             return 1;
-        CALL(Dialog_SetText, 0x14);
-        {
-            uint32_t cur = GAME_VAR(volatile uint16_t, ADDR(Ask_CostStep));
-            uint32_t nxt = ((cur & 0xff00u) + 0x100u) ^ (cur & 0xffu);
-            GAME_VAR(volatile uint16_t, ADDR(Ask_CostStep)) = (uint16_t)nxt;
-        }
+        CALL(Dialog_SetText, 0x14);      /* pick a Spell Card to discard */
+        uint32_t word = GAME_VAR(volatile uint16_t, ADDR(Ask_CostStep));
+        uint32_t next = ((word & 0xff00) + 0x100) ^ (word & 0xff);
+        GAME_VAR(volatile uint16_t, ADDR(Ask_CostStep)) = (uint16_t)next;
         return 0;
     }
 
-    if (sel == 2) {
+    if (step == 2) {
         CALL(Hint_WrongTarget);
-        if (CALL(Pick_ClickedOn, 1) != 0) {
-            uint32_t esi = GAME_VAR(volatile uint32_t, ADDR(Cursor_Player));
-            uint32_t edi = GAME_VAR(volatile uint32_t, ADDR(Cursor_Index));
-            uint32_t bit = esi & 1u;
-            uint32_t idx = edi + 849u * bit;
-            uint16_t raw = FIELD(volatile uint16_t, (void *)ADDR(Player_Hand), 4u * idx);
-            uint32_t b = CALL(Card_Type, ((uint32_t)raw) & 0xfffu);
-            if ((uint16_t)b == 0x16 && CALL(Pick_IsConfirmed) != 0) {
-                CALL(Hand_Use, esi, edi);
+        if (CALL(Pick_ClickedOn, PICK_HAND) != 0) {
+            uint32_t player = GAME_VAR(volatile uint32_t, ADDR(Cursor_Player));
+            uint32_t index = GAME_VAR(volatile uint32_t, ADDR(Cursor_Index));
+            uint32_t slot = index + 849 * (player & 1);     /* the hands of the two players lie 849 words apart */
+            uint16_t card_word = FIELD(volatile uint16_t, (void *)ADDR(Player_Hand), 4 * slot);
+            uint32_t card_type = CALL(Card_Type, card_word & 0xfff);
+            if ((uint16_t)card_type == TYPE_SPELL && CALL(Pick_IsConfirmed) != 0) {
+                CALL(Hand_Use, player, index);
                 return 1;
             }
         }
-        if ((GAME_VAR(volatile uint32_t, ADDR(Input_Pressed)) & 0x102u) != 0) {
-            uint32_t cur = GAME_VAR(volatile uint16_t, ADDR(Ask_CostStep));
-            uint32_t ecx = (~cur) & 0xffu;
-            uint32_t edx = (cur & 0xff00u) - 1u;
-            GAME_VAR(volatile uint16_t, ADDR(Ask_CostStep)) = (uint16_t)(ecx ^ edx);
+        if ((GAME_VAR(volatile uint32_t, ADDR(Input_Pressed)) & INPUT_CANCEL) != 0) {
+            uint32_t word = GAME_VAR(volatile uint16_t, ADDR(Ask_CostStep));
+            uint32_t next = (~word & 0xff) ^ ((word & 0xff00) - 1);
+            GAME_VAR(volatile uint16_t, ADDR(Ask_CostStep)) = (uint16_t)next;
         }
         return 0;
     }

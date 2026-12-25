@@ -1,52 +1,37 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x581050, CDECLCALL, uint32_t, CanUse_LastWill, (void *param_1, int32_t param_2)) {
-    uint32_t flags = *(uint16_t *)((uint8_t *)param_1 + 2);
+/* Last Will: only on its own in the main phase of the player it belongs to, after one of his monsters went to the graveyard */
+GAME_FN(0x581050, CDECLCALL, uint32_t, CanUse_LastWill, (Effect *effect, Effect *cause)) {
+    uint16_t from = effect->from;
 
-    if ((flags & 0x3000u) != 0x2000u)
+    if ((from & 0x3000) != 0x2000)
         return 1;
-
-    if (param_2 != 0)
+    if (cause)
+        return 0;
+    if ((from ^ Duel_Phase) & 1)
+        return 0;
+    if (DUEL.flags & 1u << DUEL_FLAG_IN_DAMAGE)
+        return 0;
+    if (CALL(Player_CanSpecialSummon, from & 1) == 0)
         return 0;
 
-    if ((((uint8_t)flags ^ Duel_Phase) & 1u) != 0)
+    uint32_t player = FIELD(uint8_t, effect, 2) & 1;
+    if (CALL(Field_CountFreeZones, player) == 0)
         return 0;
 
-    if ((GAME_VAR(uint8_t, ADDR(Duel_Flags)) & 1u) != 0)
+    player = FIELD(uint8_t, effect, 2) & 1;
+    if ((GAME_VAR(uint32_t, ADDR(Player_State) + player * 0xd44) & 0x01000000) == 0)
         return 0;
 
-    if (CALL(Player_CanSpecialSummon, flags & 1u) == 0)
+    uint32_t card_id = CALL(Card_Kind, effect->id);
+    player = FIELD(uint8_t, effect, 2) & 1;
+    if (CALL(Player_HasMark, player, card_id) == 0)
         return 0;
 
-    {
-        uint32_t bit = *(uint8_t *)((uint8_t *)param_1 + 2) & 1u;
-        if (CALL(Field_CountFreeZones, bit) == 0)
-            return 0;
-    }
-
-    {
-        uint32_t bit = *(uint8_t *)((uint8_t *)param_1 + 2) & 1u;
-        if ((*(uint32_t *)(ADDR(Player_State) + bit * 0xd44u) & 0x01000000u) == 0)
-            return 0;
-    }
-
-    {
-        uint32_t card_word = *(uint16_t *)param_1;
-        uint32_t card_id = CALL(Card_Kind, card_word);
-        uint32_t bit = *(uint8_t *)((uint8_t *)param_1 + 2) & 1u;
-
-        if (CALL(Player_HasMark, bit, card_id) == 0)
-            return 0;
-    }
-
-    {
-        uint32_t card_word = *(uint16_t *)param_1;
-        uint32_t card_id = CALL(Card_Kind, card_word);
-        uint32_t bit = *(uint8_t *)((uint8_t *)param_1 + 2) & 1u;
-
-        if (CALL(Selection_Build, bit, card_id, 0) == 0)
-            return 0;
-    }
+    card_id = CALL(Card_Kind, effect->id);
+    player = FIELD(uint8_t, effect, 2) & 1;
+    if (CALL(Selection_Build, player, card_id, 0) == 0)
+        return 0;
 
     return 1;
 }

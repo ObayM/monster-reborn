@@ -18,9 +18,7 @@ GAME_FN(0x473800, THISCALL, uint32_t, QuestionWindow_ShowButtons, (QuestionWindo
         CALL(Button_Load, button, QuestionWindow_ButtonFiles[2 * kind + i], ADDR(InputRef_Vtable), mouse, 0, 0);
 
         int32_t placement = FIELD(int32_t, button->pictures.list.names, 4);
-        int32_t offset_x = placement / 1000;
-        int32_t offset_y = placement % 1000;
-        VCALL(button, BUTTON_SET_POS, self->panel.x + offset_x, self->panel.y + offset_y);
+        VCALL(button, BUTTON_SET_POS, self->panel.x + placement / 1000, self->panel.y + placement % 1000);
 
         FIELD(uint32_t, button, 0xc) = 0xbbc;
         button->enabled = 1;
@@ -34,14 +32,12 @@ GAME_FN(0x473800, THISCALL, uint32_t, QuestionWindow_ShowButtons, (QuestionWindo
     int32_t index = 0;
 
     Layout *pictures = &self->buttons[0].pictures;
-    void *list_object = pictures->list.ref.obj;
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, list_object, 0), 0), list_object, &index);
-
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, pictures, 0), 8), pictures, index, -1);
-
-    FIELD(uint32_t, FIELD(uint32_t, pictures, 0x28), index * 4u) = 0;
-
-    Surface *surface = ((OwnedPtr *)pictures->list.images.first)[index].ptr;
+    VCALL(pictures->list.ref.obj, 0, &index);
+    VCALL(pictures, 8, index, -1);
+    uint32_t *picture_flags = (uint32_t *)(uintptr_t)FIELD(uint32_t, pictures, 0x28);
+    picture_flags[index] = 0;
+    OwnedPtr *images = (OwnedPtr *)pictures->list.images.first;
+    Surface *surface = images[index].ptr;
     VCALL(surface, SURFACE_GET_SIZE, &width, &height);
 
     return CALL(PointerGlide_Start, Pointer_Object, self->buttons[0].x + width / 2, self->buttons[0].y + height / 2);

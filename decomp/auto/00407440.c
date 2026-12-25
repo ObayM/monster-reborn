@@ -1,4 +1,18 @@
-#include "../decomp.h"
+#include "../cards.h"
+#include "../types/std.h"
+
+/* one entry of the duel screen's list of dialogs */
+typedef struct DialogNode {
+    uint32_t unused;        /* 0x00 */
+    void *dialog;           /* 0x04 */
+    uint32_t tail[2];       /* 0x08 */
+} DialogNode;
+
+/* the two pointers the duel screen keeps its dialogs between */
+typedef struct DialogList {
+    DialogNode *first;      /* 0x132c */
+    DialogNode *end;        /* 0x1330  one past the last entry */
+} DialogList;
 
 /* runs the duel screen's reaction to a changed card once, then waits while any of its dialogs is busy with it */
 GAME_FN(0x407440, CDECLCALL, void, Command_ReactToCardChange, (void)) {
@@ -15,18 +29,10 @@ GAME_FN(0x407440, CDECLCALL, void, Command_ReactToCardChange, (void)) {
         Command_State = next ^ (((next + 1) ^ next) & 0x7f);
     }
 
-    uint32_t duel_field = (uint32_t)DuelField_Instance;
-    uint32_t node = FIELD(uint32_t, (void *)duel_field, 0x132c);
-    if (node != FIELD(uint32_t, (void *)duel_field, 0x1330)) {
-        do {
-            uint32_t dialog = FIELD(uint32_t, (void *)node, 4);
-            uint32_t vtbl = FIELD(uint32_t, (void *)dialog, 0);
-            uint8_t busy = (uint8_t)CALL_THIS(FIELD(uint32_t, (void *)vtbl, 4), (void *)dialog);
-            if (busy != 0)
-                return;
-            node += 0x10;
-        } while (node != FIELD(uint32_t, (void *)duel_field, 0x1330));
-    }
+    DialogList *dialogs = &FIELD(DialogList, (void *)(uintptr_t)DuelField_Instance, 0x132c);
+    for (DialogNode *node = dialogs->first; node != dialogs->end; node++)
+        if ((uint8_t)VCALL(node->dialog, 0x04))     /* the dialog is still busy with the card */
+            return;
 
-    Command_State &= 0xffffbfff;
+    END_COMMAND();
 }

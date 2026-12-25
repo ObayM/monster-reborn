@@ -176,6 +176,7 @@ typedef struct EventList {
     Event current;                  /* 0x000  Event_Current, Event_Arg1 to Event_Arg3 */
     Event waiting[256];             /* 0x008  Event_List */
     uint16_t count;                 /* 0x808  Event_Count */
+    uint16_t : 16;
     uint32_t step : 7;              /* 0x80c  Command_State, of the command being carried out */
     uint32_t counter : 7;
     uint32_t is_busy : 1;           /*        the command wants to run again */

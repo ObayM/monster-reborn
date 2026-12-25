@@ -1,54 +1,42 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* Maps a screen point (x,y) to a 16-bit slot code (low byte = side flag, high byte = slot), or -1 if out of range */
-static uint32_t Helper_EDX_45c3b0(uint32_t a, uint32_t b) {
-    /* callee returns a value pair in EAX:EDX and only EDX is used, which the CALL_ macros cannot return */
-    uint64_t r = CALL64(Place_GetFirstCardPos, a, b);
-    return (uint32_t)(r >> 32);
+/* The y coordinate Place_GetFirstCardPos gives for the first card of a zone. The callee returns the x,y
+ * pair in EAX:EDX and only EDX is used, which the CALL_ macros cannot return */
+static int32_t FirstCardPos_Y(uint32_t player, uint32_t zone) {
+    uint64_t pos = CALL64(Place_GetFirstCardPos, player, zone);
+    return (int32_t)(pos >> 32);
 }
 
-/* Which place is under a screen point, -1 if none. */
+/* Which table spot lies under a screen point, as TABLE_SPOT(player, place), 0xffffffff if it misses the table. */
 GAME_FN(0x45c3f0, CDECLCALL, uint32_t, Place_FromScreenPoint, (int32_t x, int32_t y)) {
-    uint32_t g = GAME_VAR(uint32_t, ADDR(Duel_Seats));
-    uint32_t side;
-    int32_t w, esi, ecx, h, idx, q;
-    uint32_t edx1, edx2, edx3;
+    uint32_t player;
 
     if (y < 300) {
-        side = (~g) & 1;
+        player = SEATS.viewer ^ 1;
         y = 600 - y;
     } else {
-        side = g & 1;
+        player = SEATS.viewer;
     }
-    w = (int32_t)GAME_VAR(uint32_t, 0x5db568) - (int32_t)GAME_VAR(uint32_t, ADDR(Place_MonsterPos));
-    edx1 = Helper_EDX_45c3b0(g & 1, 5);
-    edx2 = Helper_EDX_45c3b0(GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1, 0);
-    h = (int32_t)(edx1 - edx2);
-    esi = w / 2 - (int32_t)GAME_VAR(uint32_t, ADDR(Place_MonsterPos)) + x;
-    edx3 = Helper_EDX_45c3b0(GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1, 0);
-    ecx = h / 2 - (int32_t)edx3 + y;
 
-    if (esi <= -w || esi >= w * 6 || ecx >= h * 2) {
-        return 0xffffffffu;
+    int32_t card_width = (int32_t)Place_MonsterPos[2] - (int32_t)Place_MonsterPos[0];
+    int32_t spell_row_y = FirstCardPos_Y(SEATS.viewer, PLACE_SPELL);
+    int32_t row_height = spell_row_y - FirstCardPos_Y(SEATS.viewer, PLACE_MONSTER);
+    int32_t offset_x = card_width / 2 - (int32_t)Place_MonsterPos[0] + x;
+    int32_t monster_row_y = FirstCardPos_Y(SEATS.viewer, PLACE_MONSTER);
+    int32_t offset_y = row_height / 2 - monster_row_y + y;
+
+    if (offset_x <= -card_width || offset_x >= card_width * 6 || offset_y >= row_height * 2) return 0xffffffff;
+
+    int32_t column = (offset_x + card_width) / card_width - 1;
+    if (player != SEATS.viewer) column = 4 - column;
+
+    if (column == -1) {
+        if (offset_y < 0) return TABLE_SPOT(player ^ 1, PLACE_BANISHED);
+        return TABLE_SPOT(player, offset_y / row_height >= 1 ? PLACE_FUSION : PLACE_FIELD);
     }
-    idx = (esi + w) / w - 1;
-    if (side == ((~GAME_VAR(uint32_t, ADDR(Duel_Seats))) & 1)) {
-        idx = 4 - idx;
+    if (column == 5) {
+        if (offset_y < 0) return TABLE_SPOT(player, PLACE_BANISHED);
+        return TABLE_SPOT(player, offset_y / row_height >= 1 ? PLACE_DECK : PLACE_GRAVE);
     }
-    if (idx == -1) {
-        if (ecx < 0) {
-            return (((1u - side) & 0xff)) | 0xf00u;
-        }
-        q = ecx / h;
-        return ((q >= 1 ? 0x0cu : 0x0au) << 8) | (side & 0xff);
-    }
-    if (idx == 5) {
-        if (ecx < 0) {
-            return (side & 0xff) | 0xf00u;
-        }
-        q = ecx / h;
-        return ((uint32_t)((q < 1) + 0xd) & 0xff) << 8 | (side & 0xff);
-    }
-    q = ecx / h;
-    return ((((uint32_t)q * 5u + (uint32_t)idx) & 0xff) << 8) | (side & 0xff);
+    return TABLE_SPOT(player, (offset_y / row_height * 5 + column) & 0xff);
 }

@@ -2,24 +2,40 @@
 #include "../types/duel_field.h"
 #include "../types/place_marks.h"
 
+/* the transition object embedded in the duel screen, only the fields the constructor touches */
+struct DuelTransitionInit {
+    uint32_t vtbl;              /* 0x00 */
+    uint8_t unknown_04;         /* 0x04 */
+    uint8_t unknown_05;         /* 0x05 */
+    uint16_t unknown_06;        /* 0x06 */
+    uint32_t unknown_08;        /* 0x08 */
+    uint32_t unknown_0c;        /* 0x0c */
+    uint32_t unknown_10;        /* 0x10  0x20 */
+    uint32_t unknown_14;        /* 0x14 */
+    uint32_t unknown_18;        /* 0x18 */
+    uint32_t unknown_1c;        /* 0x1c */
+    uint32_t unknown_20;        /* 0x20 */
+    uint32_t unknown_24;        /* 0x24 */
+};
+
 /* Constructs the duel screen, initialising every embedded sub-object and registering it in globals */
 GAME_FN(0x44c3e0, THISCALL, uint8_t *, DuelField_Construct, (DuelField *self)) {
     self->unknown_08[0] = 0;
     self->game = 0;
     self->vtbl = ADDR(Screen_Vtable);
 
-    uint8_t *transition = self->transition;
-    FIELD(uint8_t, transition, 0x4) = 0;
-    FIELD(uint8_t, transition, 0x5) = 0;
-    FIELD(uint32_t, transition, 0xc) = 0;
-    FIELD(uint32_t, transition, 0x10) = 0x20;
-    FIELD(uint32_t, transition, 0x24) = 0;
-    FIELD(uint32_t, transition, 0x0) = ADDR(DuelTransition_Vtable);
+    struct DuelTransitionInit *transition = (struct DuelTransitionInit *)self->transition;
+    transition->unknown_04 = 0;
+    transition->unknown_05 = 0;
+    transition->unknown_0c = 0;
+    transition->unknown_10 = 0x20;
+    transition->unknown_24 = 0;
+    transition->vtbl = ADDR(DuelTransition_Vtable);
     DuelTransition_Instance = (uint32_t)transition;
-    FIELD(uint32_t, transition, 0x18) = 0;
-    FIELD(uint32_t, transition, 0x14) = 0;
-    FIELD(uint32_t, transition, 0x20) = 0;
-    FIELD(uint32_t, transition, 0x1c) = 0;
+    transition->unknown_18 = 0;
+    transition->unknown_14 = 0;
+    transition->unknown_20 = 0;
+    transition->unknown_1c = 0;
 
     CALL(DuelDetail_Construct, self->card_panel);
     CALL(FieldView_Construct, &self->field);
@@ -44,6 +60,7 @@ GAME_FN(0x44c3e0, THISCALL, uint8_t *, DuelField_Construct, (DuelField *self)) {
     CALL(Layout_Construct, life + 0x10c);
     CALL(ImageList_LoadGameFile, life_pictures, STR(0x5ebcb4, "duel/life/lifepoint.txt"));
     CALL(ImageList_LoadGameFile, life + 0x10c, STR(0x5ebca0, "duel/life/match.txt"));
+    /* both displays point back at the pair's base and each knows its player index */
     FIELD(uint32_t, life, 0x20) = 0;
     FIELD(uint32_t, life, 0x10) = (uint32_t)life;
     FIELD(uint32_t, life, 0x60) = 1;

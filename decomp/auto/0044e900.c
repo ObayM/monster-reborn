@@ -1,128 +1,123 @@
-#include "../decomp.h"
+#include "../types/keys.h"
+#include "../types/text_input.h"
 
-typedef struct Str_44e900 {
-    uint32_t pad;   /* 0x00 */
-    char *ptr;      /* 0x04 */
-    uint32_t len;   /* 0x08 */
-    uint32_t res;   /* 0x0c */
-} Str_44e900;
-_Static_assert(offsetof(Str_44e900, ptr) == 4 && offsetof(Str_44e900, len) == 8, "Str_44e900");
-
-static uint32_t strlen_44e900(const char *s) {
+static uint32_t text_length(const char *text) {
     uint32_t n = 0;
-    while (s[n]) n++;
+    while (text[n]) n++;
     return n;
 }
 
-static char *StrAt_44e900(Str_44e900 *s, uint32_t i) {
-    if (s->len < i || s->ptr == 0) return (char *)ADDR(String_Empty);
+/* the character at position i of a string, unsharing its text first; the empty text when out of range */
+static char *Str_CharAt(String *s, uint32_t i) {
+    if (s->length < i || s->text == NULL) return (char *)ADDR(String_Empty);
     CALL(String_Freeze, s);
-    return s->ptr + i;
+    return s->text + i;
 }
 
-/* text-input widget per-frame key handling (cursor movement, filename-safe text insertion) */
-GAME_FN(0x44e900, THISCALL, void, TextInput_HandleKeys, (uint8_t *self)) {
-    uint32_t keys = (uint32_t)(self + 0x11c);
-    Str_44e900 A, B;
-    if (FIELD(uint8_t, self, 0x14) == 0) return;
+/* per-frame key handling of the one line input box: cursor movement, inserting typed characters that are safe in a file name, erasing */
+GAME_FN(0x44e900, THISCALL, void, TextInput_HandleKeys, (TextInput *self)) {
+    TextKeys *keys = (TextKeys *)self->keyboard;
+    String combined, scratch;
 
-    if ((uint8_t)CALL(Keys_IsPressed, keys, 4) ||
-        (FIELD(uint32_t, self, 0xb18) > 0x10 && (uint8_t)CALL(Keys_IsHeld, keys, 4))) {
+    if (self->active == 0) return;
+
+    if ((uint8_t)CALL(Keys_IsPressed, &keys->keys, KEY_RIGHT) ||
+        (keys->idle_frames > 0x10 && (uint8_t)CALL(Keys_IsHeld, &keys->keys, KEY_RIGHT))) {
         int32_t size;
         int32_t next;
-        if (FIELD(int32_t, self, 0x34) == 0) size = 0;
-        else size = (FIELD(int32_t, self, 0x38) - FIELD(int32_t, self, 0x34)) >> 2;
-        next = FIELD(int32_t, self, 0x28) + 1;
+        if (self->cursor_x.first == NULL) size = 0;
+        else size = (int32_t)(self->cursor_x.last - self->cursor_x.first) >> 2;
+        next = self->cursor + 1;
         if (next < size - 1) {
-            FIELD(uint32_t, self, 0x2c) = 0;
-            FIELD(int32_t, self, 0x28) = next;
-        } else if (FIELD(int32_t, self, 0x34) == 0) {
-            FIELD(uint32_t, self, 0x2c) = 0;
-            FIELD(int32_t, self, 0x28) = -1;
+            self->blink = 0;
+            self->cursor = next;
+        } else if (self->cursor_x.first == NULL) {
+            self->blink = 0;
+            self->cursor = -1;
         } else {
-            FIELD(uint32_t, self, 0x2c) = 0;
-            FIELD(int32_t, self, 0x28) = ((FIELD(int32_t, self, 0x38) - FIELD(int32_t, self, 0x34)) >> 2) - 1;
+            self->blink = 0;
+            self->cursor = ((int32_t)(self->cursor_x.last - self->cursor_x.first) >> 2) - 1;
         }
     }
 
-    if ((uint8_t)CALL(Keys_IsPressed, keys, 3) ||
-        (FIELD(uint32_t, self, 0xb18) > 0x10 && (uint8_t)CALL(Keys_IsHeld, keys, 3))) {
-        int32_t v = FIELD(int32_t, self, 0x28) - 1;
-        FIELD(uint32_t, self, 0x2c) = 0;
-        FIELD(int32_t, self, 0x28) = (v <= 0) ? 0 : v;
+    if ((uint8_t)CALL(Keys_IsPressed, &keys->keys, KEY_LEFT) ||
+        (keys->idle_frames > 0x10 && (uint8_t)CALL(Keys_IsHeld, &keys->keys, KEY_LEFT))) {
+        int32_t prev = self->cursor - 1;
+        self->blink = 0;
+        self->cursor = prev <= 0 ? 0 : prev;
     }
 
-    if ((uint8_t)CALL(Keys_IsPressed, keys, 0xb)) {
-        FIELD(uint32_t, self, 0x28) = 0;
-        FIELD(uint32_t, self, 0x2c) = 0;
+    if ((uint8_t)CALL(Keys_IsPressed, &keys->keys, 0xb)) {
+        self->cursor = 0;
+        self->blink = 0;
     }
 
-    if ((uint8_t)CALL(Keys_IsPressed, keys, 0xc)) {
+    if ((uint8_t)CALL(Keys_IsPressed, &keys->keys, 0xc)) {
         int32_t size;
-        if (FIELD(int32_t, self, 0x34) == 0) size = 0;
-        else size = (FIELD(int32_t, self, 0x38) - FIELD(int32_t, self, 0x34)) >> 2;
-        FIELD(uint32_t, self, 0x2c) = 0;
-        FIELD(int32_t, self, 0x28) = size - 1;
+        if (self->cursor_x.first == NULL) size = 0;
+        else size = (int32_t)(self->cursor_x.last - self->cursor_x.first) >> 2;
+        self->blink = 0;
+        self->cursor = size - 1;
     }
 
-    if (FIELD(int32_t, (uint32_t)Keyboard_Object, 0x11c) == 2 && FIELD(uint32_t, self, 0x20) < 0x14) {
+    if (FIELD(int32_t, Keyboard_Object, 0x11c) == 2 && self->text.length < 20) {
         uint32_t i;
-        CALL(String_Tidy, &A, 0);
-        if (FIELD(int32_t, (uint32_t)Keyboard_Object, 0x11c) == 2) {
-            uint32_t src = (uint32_t)Keyboard_Object + 0x114;
-            CALL(String_AssignN, &A, src, strlen_44e900((const char *)src));
-            CALL(String_AppendN, &A, ADDR(DeckTable_SearchText), strlen_44e900((const char *)ADDR(DeckTable_SearchText)));
+        char c;
+        CALL(String_Tidy, &combined, 0);
+        if (FIELD(int32_t, Keyboard_Object, 0x11c) == 2) {
+            const char *typed = (const char *)Keyboard_Object + 0x114;
+            CALL(String_AssignN, &combined, typed, text_length(typed));
+            CALL(String_AppendN, &combined, (uint8_t *)DeckTable_SearchText, text_length(DeckTable_SearchText));
         } else {
-            uint32_t n = strlen_44e900((const char *)ADDR(DeckTable_SearchText));
-            if ((uint8_t)CALL(String_Reserve, &A, n, 1)) {
+            uint32_t n = text_length(DeckTable_SearchText);
+            if ((uint8_t)CALL(String_Reserve, &combined, n, 1)) {
                 uint32_t k;
-                char *d = A.ptr;
-                const char *s = (const char *)ADDR(DeckTable_SearchText);
+                char *d = combined.text;
+                const char *s = DeckTable_SearchText;
                 for (k = 0; k < n; k++) d[k] = s[k];
-                CALL(String_SetLength, &A, n);
+                CALL(String_SetLength, &combined, n);
             }
         }
-        if (A.ptr != 0) CALL(String_Freeze, &A);
-        CALL(String_Tidy, &B, 0);
+        if (combined.text != NULL) CALL(String_Freeze, &combined);
+        CALL(String_Tidy, &scratch, 0);
         i = 0;
         for (;;) {
-            char c;
-            if (*StrAt_44e900(&A, i) == 0) break;
-            c = *StrAt_44e900(&A, i);
+            if (*Str_CharAt(&combined, i) == 0) break;
+            c = *Str_CharAt(&combined, i);
             switch (c) {
-            case 0x20: case 0x22: case 0x2a: case 0x2f: case 0x3a:
-            case 0x3c: case 0x3e: case 0x3f: case 0x5c: case 0x7c:
-                goto done;
+            case ' ': case '"': case '*': case '/': case ':':
+            case '<': case '>': case '?': case '\\': case '|':
+                goto stop;
             default:
                 break;
             }
             {
-                uint8_t ch = (uint8_t)*StrAt_44e900(&A, i);
-                CALL(TextInput_InsertChar, self, (uint32_t)ch, FIELD(uint32_t, self, 0x28));
+                uint8_t ch = (uint8_t)*Str_CharAt(&combined, i);
+                CALL(TextInput_InsertChar, self, (uint32_t)ch, self->cursor);
             }
             i++;
-            FIELD(uint32_t, self, 0x2c) = 0;
+            self->blink = 0;
         }
-done:
-        CALL(String_Tidy, &B, 1);
-        CALL(String_Tidy, &A, 1);
+stop:
+        CALL(String_Tidy, &scratch, 1);
+        CALL(String_Tidy, &combined, 1);
     }
 
-    if ((uint8_t)CALL(Keys_IsPressed, keys, 0xa) ||
-        (FIELD(uint32_t, self, 0xb18) > 0x10 && (uint8_t)CALL(Keys_IsHeld, keys, 0xa))) {
-        CALL(TextInput_EraseChar, self, FIELD(uint32_t, self, 0x28));
-        FIELD(uint32_t, self, 0x2c) = 0;
+    if ((uint8_t)CALL(Keys_IsPressed, &keys->keys, 0xa) ||
+        (keys->idle_frames > 0x10 && (uint8_t)CALL(Keys_IsHeld, &keys->keys, 0xa))) {
+        CALL(TextInput_EraseChar, self, self->cursor);
+        self->blink = 0;
     }
 
-    if ((uint8_t)CALL(Keys_IsPressed, keys, 9) ||
-        (FIELD(uint32_t, self, 0xb18) > 0x10 && (uint8_t)CALL(Keys_IsHeld, keys, 9))) {
-        int32_t cur = FIELD(int32_t, self, 0x28);
+    if ((uint8_t)CALL(Keys_IsPressed, &keys->keys, 9) ||
+        (keys->idle_frames > 0x10 && (uint8_t)CALL(Keys_IsHeld, &keys->keys, 9))) {
+        int32_t cur = self->cursor;
         if (cur != 0) {
-            int32_t v;
+            int32_t prev;
             CALL(TextInput_EraseChar, self, (uint32_t)(cur - 1));
-            v = FIELD(int32_t, self, 0x28) - 1;
-            FIELD(uint32_t, self, 0x2c) = 0;
-            FIELD(int32_t, self, 0x28) = (v <= 0) ? 0 : v;
+            prev = self->cursor - 1;
+            self->blink = 0;
+            self->cursor = prev <= 0 ? 0 : prev;
         }
     }
 }

@@ -1,150 +1,165 @@
-#include "../decomp.h"
+#include "../types/text_layout.h"
 
-static int32_t *Layout_Ent_459940(uint8_t *self, int32_t idx) {
-    return FIELD(int32_t *, FIELD(uint8_t *, self, 0xf0), idx * 8 + 4);
+/* the rect of the word at idx: the words vector keeps an OwnedPtr per word, its ptr is four int32s */
+static int32_t *Word_Rect(TextLayout *self, int32_t idx) {
+    return FIELD(int32_t *, self->words.first, idx * 8 + 4);
 }
 
+/* the two side lists kept per word, built like std::vector; the allocator byte is stored as a whole dword */
+typedef struct WordVector {
+    uint32_t alloc;
+    uint32_t first;
+    uint32_t last;
+    uint32_t end;
+} WordVector;
+
 /* lays out the items of a wrapped/aligned row container (rows of rects, per-item alignment) */
-GAME_FN(0x459940, THISCALL, void, TextLayout_ArrangeRows, (uint8_t *self)) {
-    struct { uint32_t pad; uint32_t first; uint32_t last; uint32_t end; } vec1, vec2;
+GAME_FN(0x459940, THISCALL, void, TextLayout_ArrangeRows, (TextLayout *self)) {
+    WordVector row_aligns;      /* per word: how it sits in the row (0 top, 1 middle, 2 bottom) */
+    WordVector row_flags;       /* per word: a flag byte copied from self->unknown_04[0] */
     int32_t rect[4];
-    int32_t curW, y, rowH, idx, rowBase, maxB, align, res, delta;
+    int32_t line_width, top, row_height, word_index, row_indent, max_bottom, text_align, run, delta;
 
-    CALL(TextStyle_Assign, self + 0x7c, self + 0xc);
-    rowH = 0;
-    CALL(Vector_EraseTail32, self + 0x1fc, FIELD(uint32_t, self, 0x200), FIELD(uint32_t, self, 0x204));
-    curW = 0;
+    CALL(TextStyle_Assign, &self->current, &self->start);
+    row_height = 0;
+    CALL(Vector_EraseTail32, &self->unknown_1fc, self->unknown_1fc.first, self->unknown_1fc.last);
+    line_width = 0;
     FIELD(uint32_t, self, 0x310) = 0;
-    CALL(Vector_EraseOwned, self + 0xec, FIELD(uint32_t, self, 0xf0), FIELD(uint32_t, self, 0xf4));
-    CALL(Vector_EraseTail32, self + 0x354, FIELD(uint32_t, self, 0x358), FIELD(uint32_t, self, 0x35c));
+    CALL(Vector_EraseOwned, &self->words, self->words.first, self->words.last);
+    CALL(Vector_EraseTail32, &FIELD(Vector, self, 0x354),
+         (uint32_t *)FIELD(uint32_t, self, 0x358), (uint32_t *)FIELD(uint32_t, self, 0x35c));
 
-    vec2.pad = 0; vec2.first = 0; vec2.last = 0; vec2.end = 0;
-    vec1.pad = 0; vec1.first = 0; vec1.last = 0; vec1.end = 0;
-    y = 0;
-    idx = 0;
-    maxB = 0;
-    rowBase = 0;
+    row_flags.alloc = 0;
+    row_flags.first = 0;
+    row_flags.last = 0;
+    row_flags.end = 0;
+    row_aligns.alloc = 0;
+    row_aligns.first = 0;
+    row_aligns.last = 0;
+    row_aligns.end = 0;
+    top = 0;
+    word_index = 0;
+    max_bottom = 0;
+    row_indent = 0;
 
-top:
-    align = FIELD(int32_t, self, 0xd8);
-    res = (int32_t)CALL(TextLayout_NextRun, self, (uint32_t)(uintptr_t)rect);
+next_run:
+    text_align = self->current.align;
+    run = (int32_t)CALL(TextLayout_NextRun, self, rect);
+
 recheck:
-    if ((curW != 0 && (rect[2] + curW + rowBase) > FIELD(int32_t, self, 0x80) &&
+    /* a row is full when the next word would stick out past the line and may not hang */
+    if ((line_width != 0 && rect[2] + line_width + row_indent > self->current.width &&
          (uint8_t)CALL_THIS(AT_TextLayout_IsHangingChar, self, FIELD(uint32_t, self, 0x37c)) == 0) ||
-        res == 1 || res == 2) {
+        run == 1 || run == 2) {
         delta = 0;
-        if (align == 0) {
-            delta = rowBase;
-        } else if (align == 1) {
-            delta = (FIELD(int32_t, self, 0x80) - curW) >> 1;
-        } else if (align == 2) {
-            delta = FIELD(int32_t, self, 0x80) - curW;
+        if (text_align == 0) {
+            delta = row_indent;
+        } else if (text_align == 1) {
+            delta = (self->current.width - line_width) >> 1;
+        } else if (text_align == 2) {
+            delta = self->current.width - line_width;
         }
         for (;;) {
-            int32_t base = FIELD(int32_t, self, 0xf0);
-            int32_t n;
-            int32_t *obj;
-            int32_t w0;
-            int32_t a;
-            if (base == 0) break;
-            n = (FIELD(int32_t, self, 0xf4) - base) >> 3;
-            if ((uint32_t)idx >= (uint32_t)n) break;
-            obj = Layout_Ent_459940(self, idx);
-            w0 = obj[2];
-            obj[0] = obj[0] + delta;
-            obj = Layout_Ent_459940(self, idx);
-            obj[2] = obj[2] + delta;
-            obj = Layout_Ent_459940(self, idx);
-            if (obj[2] > maxB) maxB = obj[2];
-            delta = FIELD(int32_t, self, 0x8c) + w0 + delta - 4;
-            a = ((int32_t *)(uintptr_t)vec1.first)[idx];
-            if (a == 0) {
-                int32_t t = rowH - obj[3] + y;
-                obj[1] = obj[1] + t;
-                Layout_Ent_459940(self, idx)[3] = rowH + y;
-            } else if (a == 1) {
-                int32_t t = (rowH - obj[3]) / 2;
-                obj[1] = obj[1] + (t + y);
-                Layout_Ent_459940(self, idx)[3] = (rowH - t) + y;
-            } else if (a == 2) {
-                obj[1] = obj[1] + y;
-                Layout_Ent_459940(self, idx)[3] += y;
+            uint8_t *first = self->words.first;
+            int32_t count;
+            int32_t *word;
+            int32_t word_width;
+            int32_t word_align;
+            if (first == 0) break;
+            count = (int32_t)(self->words.last - first) >> 3;
+            if ((uint32_t)word_index >= (uint32_t)count) break;
+            word = Word_Rect(self, word_index);
+            word_width = word[2];
+            word[0] = word[0] + delta;
+            word = Word_Rect(self, word_index);
+            word[2] = word[2] + delta;
+            word = Word_Rect(self, word_index);
+            if (word[2] > max_bottom) max_bottom = word[2];
+            delta = self->current.word_gap + word_width + delta - 4;
+            word_align = ((int32_t *)(uintptr_t)row_aligns.first)[word_index];
+            if (word_align == 0) {
+                int32_t shift = row_height - word[3] + top;
+                word[1] = word[1] + shift;
+                Word_Rect(self, word_index)[3] = row_height + top;
+            } else if (word_align == 1) {
+                int32_t shift = (row_height - word[3]) / 2;
+                word[1] = word[1] + (shift + top);
+                Word_Rect(self, word_index)[3] = (row_height - shift) + top;
+            } else if (word_align == 2) {
+                word[1] = word[1] + top;
+                Word_Rect(self, word_index)[3] += top;
             }
-            obj = Layout_Ent_459940(self, idx);
-            obj[2] = obj[2] - 4;
-            if (((uint8_t *)(uintptr_t)vec2.first)[idx] != 0) {
-                Layout_Ent_459940(self, idx)[2] += 2;
+            word = Word_Rect(self, word_index);
+            word[2] = word[2] - 4;
+            if (((uint8_t *)(uintptr_t)row_flags.first)[word_index] != 0) {
+                Word_Rect(self, word_index)[2] += 2;
             }
-            idx++;
+            word_index++;
         }
-        if (FIELD(int32_t, self, 0xf0) == 0) {
-            idx = 0;
+        if (self->words.first == 0) {
+            word_index = 0;
         } else {
-            idx = (FIELD(int32_t, self, 0xf4) - FIELD(int32_t, self, 0xf0)) >> 3;
+            word_index = (int32_t)(self->words.last - self->words.first) >> 3;
         }
-        if (rowH != 0) {
-            y += FIELD(int32_t, self, 0x84) + rowH;
-        } else if (res != 2) {
-            y += FIELD(int32_t, self, 0x88);
+        if (row_height != 0) {
+            top += self->current.line_gap + row_height;
+        } else if (run != 2) {
+            top += self->current.min_line_height;
         }
-        curW = 0;
-        rowH = 0;
-        {
-            int32_t m = FIELD(int32_t, self, 0x310);
-            if (m != 0) {
-                FIELD(uint32_t, self, 0x310) = 0;
-                rowBase = (FIELD(int32_t, self, 0x8c) + rect[2] - 4) * m;
-            }
+        line_width = 0;
+        row_height = 0;
+        int32_t hang = FIELD(int32_t, self, 0x310);
+        if (hang != 0) {
+            FIELD(uint32_t, self, 0x310) = 0;
+            row_indent = (self->current.word_gap + rect[2] - 4) * hang;
         }
     }
-    if (res == 1) goto top;
-    if (res == 2) goto finish;
+    if (run == 1) goto next_run;
+    if (run == 2) goto finish;
 
-    curW = FIELD(int32_t, self, 0x8c) + rect[2] - 4 + curW;
-    if (FIELD(uint8_t, self, 4) == 0) {
-        if (rowH < rect[3]) rowH = rect[3];
+    line_width = self->current.word_gap + rect[2] - 4 + line_width;
+    if (self->unknown_04[0] == 0) {
+        if (row_height < rect[3]) row_height = rect[3];
     } else {
-        if (rowH < rect[3] + 2) rowH = rect[3] + 2;
+        if (row_height < rect[3] + 2) row_height = rect[3] + 2;
     }
-    if (rowH < FIELD(int32_t, self, 0x88)) rowH = FIELD(int32_t, self, 0x88);
-    {
-        int32_t *nobj = (int32_t *)CALL(Mem_Alloc, 0x10);
-        uint32_t flag = (nobj != 0) ? 1 : 0;
-        nobj[0] = rect[0];
-        nobj[1] = rect[1];
-        nobj[2] = rect[2];
-        nobj[3] = rect[3];
-        CALL(Vector_PushOwned, self + 0xec,
-                  (((uint32_t)(uintptr_t)nobj) & 0xffffff00u) | flag,
-                  (uint32_t)(uintptr_t)nobj);
-    }
-    CALL(Vector_InsertBytes, (uint32_t)(uintptr_t)&vec2, vec2.last, 1, (uint32_t)(uintptr_t)(self + 4));
-    CALL(Vector_InsertN32, (uint32_t)(uintptr_t)&vec1, vec1.last, 1, (uint32_t)(uintptr_t)(self + 0xdc));
-    if (res < 0) {
-        res = -res;
+    if (row_height < self->current.min_line_height) row_height = self->current.min_line_height;
+
+    int32_t *item = (int32_t *)CALL(Mem_Alloc, 0x10);
+    uint32_t owns = (item != 0) ? 1 : 0;
+    item[0] = rect[0];
+    item[1] = rect[1];
+    item[2] = rect[2];
+    item[3] = rect[3];
+    CALL(Vector_PushOwned, &self->words, (((uint32_t)(uintptr_t)item) & 0xffffff00) | owns, item);
+    CALL(Vector_InsertBytes, &row_flags, row_flags.last, 1, &self->unknown_04[0]);
+    CALL(Vector_InsertN32, &row_aligns, (uint32_t *)row_aligns.last, 1, &self->current.word_align);
+    /* a negative run code is negated and the row break checked again with the same rect */
+    if (run < 0) {
+        run = -run;
         goto recheck;
     }
-    goto top;
+    goto next_run;
 
 finish:
-    if (y != 0 && maxB != 0) {
-        CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, self, 0), 0x34), self, maxB, y);
-        CALL(TextStyle_Assign, self + 0x7c, self + 0xc);
-        FIELD(uint32_t, self, 0x204) = FIELD(uint32_t, self, 0x200);
-        FIELD(uint32_t, self, 0x3c8) = FIELD(uint32_t, self, 0xf0);
-        FIELD(uint8_t, self, 0x3c4) = 1;
-        CALL(Mem_Free, vec1.first);
-        CALL(Mem_Free, vec2.first);
+    if (top != 0 && max_bottom != 0) {
+        VCALL(self, 0x34, max_bottom, top);
+        CALL(TextStyle_Assign, &self->current, &self->start);
+        self->unknown_1fc.last = self->unknown_1fc.first;
+        self->current_slot = (uint32_t)(uintptr_t)self->words.first;
+        self->parsing = 1;
+        CALL(Mem_Free, row_aligns.first);
+        CALL(Mem_Free, row_flags.first);
     } else {
-        uint32_t endp = FIELD(uint32_t, self, 0xf4);
-        uint32_t beg = FIELD(uint32_t, self, 0xf0);
-        uint32_t p;
-        for (p = beg; p != endp; p += 8) {
-            CALL(ThreadTable_FreeSlot, p);
+        uint8_t *first = self->words.first;
+        uint8_t *last = self->words.last;
+        uint8_t *slot;
+        for (slot = first; slot != last; slot += 8) {
+            CALL(ThreadTable_FreeSlot, slot);
         }
-        FIELD(uint32_t, self, 0xf4) = beg;
-        CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, self, 0), 0x34), self, 1, 1);
-        CALL(Mem_Free, vec1.first);
-        CALL(Mem_Free, vec2.first);
+        self->words.last = first;
+        VCALL(self, 0x34, 1, 1);
+        CALL(Mem_Free, row_aligns.first);
+        CALL(Mem_Free, row_flags.first);
     }
 }

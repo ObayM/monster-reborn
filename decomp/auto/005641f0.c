@@ -1,37 +1,35 @@
-#include "../decomp.h"
+#include "../types/text_layout.h"
 
 /* parse next token/char from the HTML-like text cursor; 0=char, 1=BR, 2=end/HR, 3=error */
-GAME_FN(0x5641f0, THISCALL, uint32_t, TextParser_NextToken, (uint8_t *self, uint32_t *out))
+GAME_FN(0x5641f0, THISCALL, uint32_t, TextParser_NextToken, (TextLayout *layout, uint32_t *out))
 {
-    uint32_t *cursor;
-    uint32_t result;
-    int32_t size_arg;
-
-    if (FIELD(uint32_t, self, 0x374) != 0) {
-        *out = FIELD(uint32_t, self, 0x374);
-        result = FIELD(uint32_t, self, 0x378);
-        FIELD(uint32_t, self, 0x374) = 0;
+    /* a character the previous call split in two is handed out whole first */
+    if (layout->pending_char != 0) {
+        *out = layout->pending_char;
+        uint32_t result = layout->pending_result;
+        layout->pending_char = 0;
         return result;
     }
 
-    if (FIELD(uint32_t, self, 0x39c) != 0) {
-        uint8_t *pushed = (uint8_t *)FIELD(uint32_t, self, 0x39c);
-        uint32_t ch = (uint32_t)*pushed;
+    if (layout->pushed_text != NULL) {
+        const char *pushed = layout->pushed_text;
+        uint32_t ch = (uint32_t)*(const uint8_t *)pushed;
         *out = ch;
-        pushed = (uint8_t *)FIELD(uint32_t, self, 0x39c) + 1;
-        FIELD(uint32_t, self, 0x39c) = (uint32_t)pushed;
+        pushed = layout->pushed_text + 1;
+        layout->pushed_text = pushed;
         if ((Codepage_LeadByteFlags[ch & 0xff] & 4) != 0) {
-            ch = ch | ((uint32_t)*pushed << 8);
+            ch = ch | ((uint32_t)*(const uint8_t *)pushed << 8);
             *out = ch;
-            pushed = (uint8_t *)FIELD(uint32_t, self, 0x39c) + 1;
-            FIELD(uint32_t, self, 0x39c) = (uint32_t)pushed;
+            pushed = layout->pushed_text + 1;
+            layout->pushed_text = pushed;
         }
         if (*pushed == 0)
-            FIELD(uint32_t, self, 0x39c) = 0;
+            layout->pushed_text = NULL;
         return 0;
     }
 
-    cursor = (uint32_t *)(self + 0xe4);
+    TextStyle *style = &layout->current;
+    char **cursor = (char **)&style->text;
 
 main_loop:
     if (*(uint8_t *)*cursor == 0)
@@ -40,35 +38,38 @@ main_loop:
     if ((CALL(TextLayout_MatchTag, cursor, (const char *)STR(0x5eb5d8, "<BR>")) & 0xff) != 0)
         return 1;
     if ((CALL(TextLayout_MatchTag, cursor, (const char *)STR(0x5ebe94, "</P>")) & 0xff) != 0) {
-        FIELD(uint32_t, self, 0xd8) = 0;
+        style->align = 0;
         return 1;
     }
     if ((CALL(TextLayout_MatchTag, cursor, (const char *)STR(0x5ebe8c, "<HR>")) & 0xff) != 0)
         return 2;
     if ((CALL(TextLayout_MatchTag, cursor, (const char *)STR(0x5ebe88, "<B>")) & 0xff) != 0) {
-        FIELD(uint8_t, self, 0xd4) = 1;
+        style->bold = 1;
         goto main_loop;
     }
     if ((CALL(TextLayout_MatchTag, cursor, (const char *)STR(0x5ebe80, "</B>")) & 0xff) != 0) {
-        FIELD(uint8_t, self, 0xd4) = 0;
+        style->bold = 0;
         goto main_loop;
     }
 
     if ((CALL(TextLayout_MatchTag, cursor, (const char *)STR(0x5ebe78, "<FONT")) & 0xff) != 0) {
-        CALL(Vector_InsertN32, (uint32_t *)(self + 0xa4), (uint32_t *)FIELD(uint32_t, self, 0xac), 1u, (uint32_t *)(self + 0x98));
-        CALL(Vector_InsertN32, (uint32_t *)(self + 0xb4), (uint32_t *)FIELD(uint32_t, self, 0xbc), 1u, (uint32_t *)(self + 0x9c));
-        CALL(Vector_InsertN32, (uint32_t *)(self + 0xc4), (uint32_t *)FIELD(uint32_t, self, 0xcc), 1u, (uint32_t *)(self + 0xa0));
+        /* remember font, size and color so </FONT> can put them back */
+        Vector *font_stack = &style->unknown_28;
+        Vector *size_stack = &style->unknown_38;
+        Vector *color_stack = &style->unknown_48;
+        CALL(Vector_InsertN32, font_stack, font_stack->last, 1, &style->font);
+        CALL(Vector_InsertN32, size_stack, size_stack->last, 1, &style->size);
+        CALL(Vector_InsertN32, color_stack, color_stack->last, 1, &style->color);
 
         for (;;) {
-            uint32_t base_size;
-            int32_t scaled_size;
-
             if (CALL(Text_AtEnd, cursor) != 0)
                 return 3;
             if ((CALL(TextLayout_MatchTag, cursor, (const char *)STR(0x5ebe70, "size=")) & 0xff) != 0) {
+                int32_t size_arg;
                 if (CALL(TextLayout_ParseQuotedInt, cursor, &size_arg) != 0)
                     return 3;
-                base_size = FIELD(uint32_t, self, 0x94);
+                uint32_t base_size = style->base_size;
+                int32_t scaled_size;
                 if ((uint32_t)size_arg + 4 > 8) {
                     scaled_size = (int32_t)(base_size * (uint32_t)size_arg);
                 } else {
@@ -85,11 +86,11 @@ main_loop:
                     default: scaled_size = (int32_t)(base_size * (uint32_t)size_arg); break;
                     }
                 }
-                FIELD(uint32_t, self, 0x9c) = (uint32_t)scaled_size;
+                style->size = scaled_size;
                 continue;
             }
             if ((CALL(TextLayout_MatchTag, cursor, (const char *)STR(0x5ebe68, "color=")) & 0xff) != 0) {
-                if (CALL(TextLayout_ParseQuotedColor, cursor, (uint32_t *)(self + 0xa0)) != 0)
+                if (CALL(TextLayout_ParseQuotedColor, cursor, &style->color) != 0)
                     return 3;
                 continue;
             }
@@ -100,39 +101,38 @@ main_loop:
     }
 
     if ((CALL(TextLayout_MatchTag, cursor, (const char *)STR(0x5ebe5c, "</FONT>")) & 0xff) != 0) {
-        uint32_t first = FIELD(uint32_t, self, 0xa8);
-        if (first != 0) {
-            uint32_t last = FIELD(uint32_t, self, 0xac);
-            if (((last - first) & 0xfffffffcU) != 0) {
-                uint32_t font_pos = FIELD(uint32_t, self, 0xac);
-                FIELD(uint32_t, self, 0x98) = *(uint32_t *)(font_pos - 4);
-                FIELD(uint32_t, self, 0xac) = FIELD(uint32_t, self, 0xac) - 4;
-                uint32_t size_pos = FIELD(uint32_t, self, 0xbc);
-                FIELD(uint32_t, self, 0x9c) = *(uint32_t *)(size_pos - 4);
-                FIELD(uint32_t, self, 0xbc) = FIELD(uint32_t, self, 0xbc) - 4;
-                uint32_t color_pos = FIELD(uint32_t, self, 0xcc);
-                FIELD(uint32_t, self, 0xa0) = *(uint32_t *)(color_pos - 4);
-                FIELD(uint32_t, self, 0xcc) = FIELD(uint32_t, self, 0xcc) - 4;
+        Vector *font_stack = &style->unknown_28;
+        if (font_stack->first != NULL) {
+            uint8_t *last = font_stack->last;
+            if (((uint32_t)(last - font_stack->first) & 0xfffffffcu) != 0) {
+                style->font = *(uint32_t *)(font_stack->last - 4);
+                font_stack->last = font_stack->last - 4;
+                Vector *size_stack = &style->unknown_38;
+                style->size = *(uint32_t *)(size_stack->last - 4);
+                size_stack->last = size_stack->last - 4;
+                Vector *color_stack = &style->unknown_48;
+                style->color = *(uint32_t *)(color_stack->last - 4);
+                color_stack->last = color_stack->last - 4;
             }
         }
         goto main_loop;
     }
 
     {
-        uint32_t ch = (uint32_t)*(uint8_t *)FIELD(uint32_t, self, 0xe4);
+        uint32_t ch = (uint32_t)*(const uint8_t *)style->text;
         *out = ch;
-        uint32_t next = FIELD(uint32_t, self, 0xe4) + 1;
-        FIELD(uint32_t, self, 0xe4) = next;
+        const char *next = style->text + 1;
+        style->text = next;
         if (*out == '\n')
             goto main_loop;
         if (*out == '\r') {
-            FIELD(uint32_t, self, 0xe0) = FIELD(uint32_t, self, 0xe0) + 1;
+            style->line_count = style->line_count + 1;
             goto main_loop;
         }
         if ((Codepage_LeadByteFlags[*out & 0xff] & 4) == 0)
             return 0;
-        *out = *out | ((uint32_t)*(uint8_t *)next << 8);
-        FIELD(uint32_t, self, 0xe4) = FIELD(uint32_t, self, 0xe4) + 1;
+        *out = *out | ((uint32_t)*(const uint8_t *)next << 8);
+        style->text = style->text + 1;
         return 0;
     }
 }

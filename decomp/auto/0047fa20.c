@@ -2,6 +2,9 @@
 
 /* window message handler: handles the Quit/Version/options menu commands and two custom messages */
 GAME_FN(0x47fa20, THISCALL, uint32_t, MainWindow_OnMessage, (void *self, uint32_t hwnd, uint32_t msg, uint32_t wParam, uint32_t lParam)) {
+    /* the handler object the Game keeps at main_window: vtable first, then the Game */
+    struct MainWindow { uint32_t vtbl; Game *game; };
+
     if (msg == 0x111) {
         uint32_t command = wParam & 0xffff;
         if (command - 0x9c41 <= 0x13) {
@@ -10,25 +13,25 @@ GAME_FN(0x47fa20, THISCALL, uint32_t, MainWindow_OnMessage, (void *self, uint32_
                 uint32_t answer = WIN32(MessageBoxA, CALL(WinApp_GetCurrentWindow),
                                         STR(0x5ec74c, "Quit Yu-Gi-Oh!?"), STR(0x5ec75c, "Quit Game"), 0x40104);
                 if (answer == 6) {
-                    Game *game = FIELD(Game *, self, 4);
-                    uint32_t object = FIELD(uint32_t, game, 4);
-                    uint32_t vtbl = FIELD(uint32_t, object, 4);
-                    CALL_THIS(FIELD(uint32_t, vtbl, 0x18), (void *)(object + 4));
+                    Game *game = ((struct MainWindow *)self)->game;
+                    uint32_t object = game->unknown_04;
+                    uint32_t vtable = *(uint32_t *)(object + 4);
+                    CALL_THIS(*(uint32_t *)(vtable + 0x18), (void *)(object + 4));
                     return 0;
                 }
                 break;
             }
             case 0x9c42:
-                CALL(Game_ApplyDisplayMode, FIELD(Game *, self, 4), 0);
+                CALL(Game_ApplyDisplayMode, ((struct MainWindow *)self)->game, 0);
                 return 0;
             case 0x9c43:
-                CALL(Game_ApplyDisplayMode, FIELD(Game *, self, 4), 0x10);
+                CALL(Game_ApplyDisplayMode, ((struct MainWindow *)self)->game, 0x10);
                 return 0;
             case 0x9c44:
-                CALL(Game_ApplyDisplayMode, FIELD(Game *, self, 4), 0x18);
+                CALL(Game_ApplyDisplayMode, ((struct MainWindow *)self)->game, 0x18);
                 return 0;
             case 0x9c48:
-                CALL(Game_ApplyDisplayMode, FIELD(Game *, self, 4), 0x20);
+                CALL(Game_ApplyDisplayMode, ((struct MainWindow *)self)->game, 0x20);
                 return 0;
             case 0x9c49:
                 WIN32(MessageBoxA, CALL(WinApp_GetCurrentWindow),
@@ -45,7 +48,7 @@ GAME_FN(0x47fa20, THISCALL, uint32_t, MainWindow_OnMessage, (void *self, uint32_
             }
         }
     } else if (msg == 0x211) {
-        Game *game = FIELD(Game *, self, 4);
+        Game *game = ((struct MainWindow *)self)->game;
         if (CALL(Display_IsFullscreen, &game->display) & 0xff)
             WIN32(DrawMenuBar, hwnd);
         uint32_t app = CALL(ThreadTable_GetApp);

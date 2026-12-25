@@ -1,157 +1,137 @@
 #include "../pictures.h"
+#include "../types/screen_object.h"
+
+/* the on screen cursor: which picture it shows, where, and the click effects it spawns */
+typedef struct PointerCursor {
+    uint32_t vtbl;              /* 0x00 */
+    int32_t old_x;              /* 0x04  mouse position of the frame before */
+    int32_t old_y;              /* 0x08 */
+    uint8_t pad_0c[4];          /* 0x0c */
+    uint8_t visible;            /* 0x10 */
+    uint8_t pad_11[7];          /* 0x11 */
+    uint32_t unknown_18;        /* 0x18  handed to the screen object when the mouse moved */
+    uint8_t pad_1c[8];          /* 0x1c */
+    uint32_t window;            /* 0x24  HWND that has to be active for the cursor to show */
+    int32_t move_x;             /* 0x28  how far the mouse moved this frame */
+    int32_t move_y;             /* 0x2c */
+    int32_t pos_x;              /* 0x30 */
+    int32_t pos_y;              /* 0x34 */
+    int32_t origin_y;           /* 0x38  movement plus origin gives the position */
+    int32_t origin_x;           /* 0x3c */
+    uint8_t pad_40[0x28];       /* 0x40 */
+    uint32_t pictures;          /* 0x68  picture list the cursor images come from */
+    uint8_t pad_6c[4];          /* 0x6c */
+    int32_t *hotspots;          /* 0x70  two ints per cursor, the second is y*1000+x */
+    uint8_t pad_74[0x84];       /* 0x74 */
+    uint32_t effect_list;       /* 0xf8  the click effects are inserted here */
+    uint8_t pad_fc[4];          /* 0xfc */
+    uint32_t effect_pos;        /* 0x100 where in the list the next one goes */
+    uint8_t pad_104[4];         /* 0x104 */
+    uint32_t forced_index;      /* 0x108 when set, always cursor number forced_index + 2 */
+    uint8_t pad_10c;            /* 0x10c */
+    uint8_t show_click_effect;  /* 0x10d */
+} PointerCursor;
+
+_Static_assert(offsetof(PointerCursor, visible) == 0x10, "PointerCursor.visible");
+_Static_assert(offsetof(PointerCursor, window) == 0x24, "PointerCursor.window");
+_Static_assert(offsetof(PointerCursor, pictures) == 0x68, "PointerCursor.pictures");
+_Static_assert(offsetof(PointerCursor, hotspots) == 0x70, "PointerCursor.hotspots");
+_Static_assert(offsetof(PointerCursor, effect_list) == 0xf8, "PointerCursor.effect_list");
+_Static_assert(offsetof(PointerCursor, effect_pos) == 0x100, "PointerCursor.effect_pos");
+_Static_assert(offsetof(PointerCursor, forced_index) == 0x108, "PointerCursor.forced_index");
+_Static_assert(offsetof(PointerCursor, show_click_effect) == 0x10d, "PointerCursor.show_click_effect");
 
 /* UI control update: fetch cursor, validate against window/menu, update offsets and notify owner */
-GAME_FN(0x47fe90, THISCALL, void, Pointer_Draw, (uint8_t *self, uint32_t screen))
+GAME_FN(0x47fe90, THISCALL, void, Pointer_Draw, (PointerCursor *self, ScreenObject *screen))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t index;
-    uint32_t hotspot_y, hotspot_x;
-    uint32_t picture;
-    uint32_t allocation;
-    uint32_t effect;
-    uint32_t picture_ref[4] = {0, 0, 0, 0};
+    uint32_t *mouse_x = (uint32_t *)(frame + 0x14);
+    uint32_t *mouse_y = (uint32_t *)(frame + 0x10);
+    uint8_t *cursor_state = frame + 0x18;
+    SharedRef *effect_ref = (SharedRef *)(frame + 0x1c);
+    SharedRef picture_ref = {0};
 
     CALL(ScreenObject_UpdateAll, 4);
     CALL(ScreenObject_DrawAll, screen, 4);
 
-    if (*(uint8_t *)(self + 0x10) == 0)
+    if (!self->visible)
         return;
 
-    {
-        uint8_t *mouse = (uint8_t *)(uintptr_t)(uint32_t)Mouse_Object;
-        uint32_t vtbl = *(uint32_t *)mouse;
-        CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 4), mouse,
-                  (uint32_t)(uintptr_t)(frame + 0x14),
-                  (uint32_t)(uintptr_t)(frame + 0x10));
-    }
-    {
-        uint8_t *mouse = (uint8_t *)(uintptr_t)(uint32_t)Mouse_Object;
-        uint32_t vtbl = *(uint32_t *)mouse;
-        uint32_t state = CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 0xc), mouse);
-        *(uint8_t *)(frame + 0x18) = (uint8_t)state;
-    }
+    VCALL(Mouse_Object, 0x4, mouse_x, mouse_y);
+    *cursor_state = (uint8_t)VCALL(Mouse_Object, 0xc);
 
-    if (*(uint32_t *)(self + 0x108) != 0) {
-        index = *(uint32_t *)(self + 0x108) + 2;
-    } else {
-        index = (uint32_t)(*(uint8_t *)(frame + 0x18)) + 1;
-    }
+    uint32_t index;
+    if (self->forced_index != 0)
+        index = self->forced_index + 2;
+    else
+        index = (uint32_t)*cursor_state + 1;
 
-    {
-        uint8_t *hotspot_table = *(uint8_t **)(self + 0x70);
-        int32_t hotspot = *(int32_t *)(hotspot_table + index * 8 + 4);
-        hotspot_y = (uint32_t)(hotspot / 1000);
-        hotspot_x = (uint32_t)(hotspot % 1000);
-    }
+    int32_t hotspot = self->hotspots[index * 2 + 1];
+    uint32_t hotspot_y = (uint32_t)(hotspot / 1000);
+    uint32_t hotspot_x = (uint32_t)(hotspot % 1000);
 
-    picture = CALL(Pointer_GetPicture, (uint8_t *)(self + 0x68), index);
-    CALL(SharedRef_ConstructLayer, (uint8_t *)picture_ref, picture, 0);
-    CALL(SoftCursor_SetPicture, self, picture_ref[0], picture_ref[1], picture_ref[2], picture_ref[3],
-         hotspot_y, hotspot_x);
+    uint32_t picture = CALL(Pointer_GetPicture, &self->pictures, index);
+    CALL(SharedRef_ConstructLayer, &picture_ref, picture, 0);
+    CALL(SoftCursor_SetPicture, self, picture_ref.vtbl, picture_ref.obj, picture_ref.next,
+         picture_ref.prev, hotspot_y, hotspot_x);
 
-    {
-        uint8_t *mouse = (uint8_t *)(uintptr_t)(uint32_t)Mouse_Object;
-        uint32_t clicked = CALL(MouseState_IsLeftClicked, mouse);
-        if ((uint8_t)clicked != 0) {
-            ClickEffect_Pictures = (uint32_t)(uintptr_t)(self + 0x68);
-            if (*(uint8_t *)(self + 0x10d) != 0) {
-                allocation = CALL(Mem_Alloc, 0x1c);
-                if (allocation != 0) {
-                    effect = CALL(ClickEffect_Construct, (uint8_t *)(uintptr_t)allocation,
-                                  *(uint32_t *)(frame + 0x14),
-                                  *(uint32_t *)(frame + 0x10));
-                } else {
-                    effect = 0;
-                }
+    if ((uint8_t)CALL(MouseState_IsLeftClicked, Mouse_Object) != 0) {
+        ClickEffect_Pictures = (uint32_t)&self->pictures;
+        if (self->show_click_effect) {
+            uint32_t allocation = CALL(Mem_Alloc, 0x1c);
+            uint32_t effect = 0;
+            if (allocation != 0)
+                effect = CALL(ClickEffect_Construct, allocation, *mouse_x, *mouse_y);
 
-                *(uint32_t *)(frame + 0x20) = 0;
-                *(uint32_t *)(frame + 0x1c) = ADDR(EffectRef_Vtable);
-                *(uint32_t *)(frame + 0x28) = 0;
-                *(uint32_t *)(frame + 0x24) = 0;
-                CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), (uint8_t *)(frame + 0x1c));
-                if (effect != 0) {
-                    *(uint32_t *)(frame + 0x20) = effect;
-                    *(uint32_t *)(frame + 0x28) = (uint32_t)(uintptr_t)(frame + 0x1c);
-                    *(uint32_t *)(frame + 0x24) = (uint32_t)(uintptr_t)(frame + 0x1c);
-                }
-                {
-                    uint32_t pos = *(uint32_t *)(self + 0x100);
-                    CALL(Vector_InsertEffectRefs, (uint8_t *)(self + 0xf8), pos, 1,
-                         (uint8_t *)(frame + 0x1c));
-                }
-
-                *(uint32_t *)(frame + 0x1c) = ADDR(EffectRef_Vtable);
-                {
-                    uint32_t next = *(uint32_t *)(frame + 0x24);
-                    if (next != 0) {
-                        if (next == (uint32_t)(uintptr_t)(frame + 0x1c)) {
-                            uint32_t obj = *(uint32_t *)(frame + 0x20);
-                            if (obj != 0) {
-                                uint32_t obj_vtbl = *(uint32_t *)(uintptr_t)obj;
-                                CALL_THIS(*(uint32_t *)(uintptr_t)obj_vtbl,
-                                          (uint8_t *)(uintptr_t)obj, 1);
-                            }
-                        } else {
-                            uint32_t prev = *(uint32_t *)(frame + 0x28);
-                            *(uint32_t *)(uintptr_t)(next + 0xc) = prev;
-                            prev = *(uint32_t *)(frame + 0x28);
-                            next = *(uint32_t *)(frame + 0x24);
-                            *(uint32_t *)(uintptr_t)(prev + 8) = next;
-                        }
-                        *(uint32_t *)(frame + 0x28) = 0;
-                        *(uint32_t *)(frame + 0x24) = 0;
-                    }
-                }
-                *(uint32_t *)(frame + 0x20) = 0;
-                *(uint32_t *)(frame + 0x1c) = ADDR(BaseRef_Vtable);
+            effect_ref->obj = NULL;
+            effect_ref->vtbl = ADDR(EffectRef_Vtable);
+            effect_ref->prev = NULL;
+            effect_ref->next = NULL;
+            CALL_THIS(EffectRef_Vtable[1], effect_ref);
+            if (effect != 0) {
+                effect_ref->obj = (void *)(uintptr_t)effect;
+                effect_ref->prev = effect_ref;
+                effect_ref->next = effect_ref;
             }
+            CALL(Vector_InsertEffectRefs, &self->effect_list, self->effect_pos, 1, effect_ref);
+
+            effect_ref->vtbl = ADDR(EffectRef_Vtable);
+            SHARED_REF_LEAVE(effect_ref, VCALL(obj, SCREEN_OBJECT_DELETE, 1))
+            effect_ref->vtbl = ADDR(BaseRef_Vtable);
         }
     }
 
     if ((uint8_t)CALL(Window_GetFullscreen) == 0) {
-        if ((int32_t)*(uint32_t *)(frame + 0x10) < 0) {
+        if ((int32_t)*mouse_y < 0) {
             CALL(SoftCursor_SetHidden, self, 1);
             return;
         }
-        if (WIN32(GetActiveWindow) != *(uint32_t *)(self + 0x24)) {
+        if (WIN32(GetActiveWindow) != self->window) {
             CALL(SoftCursor_SetHidden, self, 1);
             return;
         }
     } else {
         uint32_t menu_height = 0;
         uint32_t display = CALL(ThreadTable_GetDisplay);
-        if (display != 0) {
-            menu_height = CALL(Display_GetMenuHeight, (uint8_t *)(uintptr_t)display);
-        }
-        {
-            int32_t y = (int32_t)*(uint32_t *)(frame + 0x10);
-            if (y >= 0 && y < (int32_t)menu_height) {
-                CALL(SoftCursor_SetHidden, self, 1);
-                return;
-            }
+        if (display != 0)
+            menu_height = CALL(Display_GetMenuHeight, display);
+        int32_t y = (int32_t)*mouse_y;
+        if (y >= 0 && y < (int32_t)menu_height) {
+            CALL(SoftCursor_SetHidden, self, 1);
+            return;
         }
     }
     CALL(SoftCursor_SetHidden, self, 0);
 
-    {
-        uint32_t x = *(uint32_t *)(frame + 0x14);
-        uint32_t y = *(uint32_t *)(frame + 0x10);
-        uint32_t dx = x - *(uint32_t *)(self + 4);
-        uint32_t dy = y - *(uint32_t *)(self + 8);
-        uint32_t cursor_x = *(uint32_t *)(self + 0x3c) + dx;
-        uint32_t cursor_y = *(uint32_t *)(self + 0x38) + dy;
+    int32_t dx = (int32_t)*mouse_x - self->old_x;
+    int32_t dy = (int32_t)*mouse_y - self->old_y;
+    int32_t cursor_x = self->origin_x + dx;
+    int32_t cursor_y = self->origin_y + dy;
 
-        *(uint32_t *)(self + 0x30) = cursor_x;
-        *(uint32_t *)(self + 0x28) = dx;
-        *(uint32_t *)(self + 0x2c) = dy;
-        *(uint32_t *)(self + 0x34) = cursor_y;
+    self->pos_x = cursor_x;
+    self->move_x = dx;
+    self->move_y = dy;
+    self->pos_y = cursor_y;
 
-        {
-            uint32_t field_18 = *(uint32_t *)(self + 0x18);
-            uint8_t *object = (uint8_t *)(uintptr_t)screen;
-            uint32_t vtbl = *(uint32_t *)object;
-            CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 0x4c), object,
-                      field_18, dx, dy, 0, 0, 0);
-        }
-    }
+    VCALL(screen, 0x4c, self->unknown_18, dx, dy, 0, 0, 0);
 }

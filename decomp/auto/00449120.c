@@ -1,37 +1,39 @@
-#include "../decomp.h"
+#include "../types/field_view.h"
+#include "../pictures.h"
+#include "../types/surface.h"
 
-static uint32_t read32(uint32_t address)
-{
-    return *(volatile uint32_t *)(uintptr_t)address;
+/* the scratch slots of the original's frame */
+typedef struct FadeStack {
+    uint8_t unused[0x10];
+    int32_t number;             /* 0x10  of the picture */
+    int32_t height;             /* 0x14 */
+    int32_t width;              /* 0x18 */
+    int32_t size[2];            /* 0x1c  the size it is drawn with */
+} FadeStack;
+
+/* arithmetic shift right, the sign bits put back by hand */
+static int32_t ShiftRight(int32_t value, unsigned count) {
+    uint32_t bits = (uint32_t)value >> count;
+    if (value < 0) bits |= 0xffffffffu << (32u - count);
+    return (int32_t)bits;
 }
 
-static void write32(uint32_t address, uint32_t value)
-{
-    *(volatile uint32_t *)(uintptr_t)address = value;
-}
+/* has the list load the picture its picker chooses for this number, then marks it as just used */
+#define LOAD_PICTURE(layout, picker, number, id) \
+    VCALL(picker, 0, &(number)); \
+    id = (number); \
+    VCALL(layout, 8, id, 0xffffffff); \
+    FIELD(int32_t *, layout, 0x28)[id = (number)] = 0
+#define PICTURE(layout, number) ((uint32_t)((OwnedPtr *)(layout)->list.images.first)[number].ptr)
 
-static int32_t sar32(int32_t value, unsigned count)
-{
-    uint32_t bits = (uint32_t)value;
-    if (count == 0) return value;
-    uint32_t result = bits >> count;
-    if (value < 0) result |= 0xffffffffu << (32u - count);
-    return (int32_t)result;
-}
+/* draws the new terrain picture flashing up over the old one in the last part of the fade */
+GAME_FN(0x449120, THISCALL, void, TerrainFade_Draw, (TerrainFade *self, uint8_t *renderer)) {
+    FadeStack *stack = (FadeStack *)guest_frame();
+    int32_t time = self->time;
 
-/* draws the new terrain picture in the last part of the fade, using scratch space in the caller's frame */
-GAME_FN(0x449120, THISCALL, void, TerrainFade_Draw, (uint8_t *self, uint8_t *renderer)) {
-    uint32_t self_addr = (uint32_t)(uintptr_t)self;
-    uint32_t frame = (uint32_t)(uintptr_t)guest_frame();
-    int32_t time = (int32_t)read32(self_addr + 0x10);
-
-    if (time < 0x40) return;
-    if (time < 0x180) return;
-    if (time >= 0x280) return;
-
-    uint32_t terrain = read32(self_addr + 0x14);
-    if (terrain == 0) {
-        write32(self_addr + 0x10, 0x280);
+    if (time < 0x40 || time < 0x180 || time >= 0x280) return;
+    if (self->terrain == 0) {
+        self->time = 0x280;
         return;
     }
 
@@ -41,116 +43,45 @@ GAME_FN(0x449120, THISCALL, void, TerrainFade_Draw, (uint8_t *self, uint8_t *ren
         else time -= 0x80;
     }
 
-    uint32_t pictures = read32(self_addr + 0x18);
-    uint32_t image_id = terrain + terrain + 1u;
-    write32(frame + 0x10, image_id);
+    Layout *list = (Layout *)self->pictures;
+    stack->number = self->terrain * 2 + 1;
+    void *picker = list->list.ref.obj;
+    int32_t id;
+    LOAD_PICTURE(list, picker, stack->number, id);
+    VCALL(PICTURE(list, id), SURFACE_GET_SIZE, &stack->width, &stack->height);
 
-    uint32_t controller = read32(pictures + 0x50);
-    uint32_t method = read32(read32(controller));
-    CALL_THIS(method, (void *)(uintptr_t)controller, (void *)(uintptr_t)(frame + 0x10));
-
-    image_id = read32(frame + 0x10);
-    method = read32(read32(pictures) + 8u);
-    CALL_THIS(method, (void *)(uintptr_t)pictures, image_id, 0xffffffffu);
-
-    uint32_t slots = read32(pictures + 0x28);
-    image_id = read32(frame + 0x10);
-    write32(slots + image_id * 4u, 0);
-
-    uint32_t image_list = read32(pictures + 0x60);
-    uint32_t image = read32(image_list + image_id * 8u + 4u);
-    method = read32(read32(image) + 0x38u);
-    CALL_THIS(method, (void *)(uintptr_t)image,
-              (void *)(uintptr_t)(frame + 0x18),
-              (void *)(uintptr_t)(frame + 0x14));
-
-    uint32_t base_y = GAME_VAR(uint32_t, 0x5db570);
-
+    int32_t center_x = GAME_VAR(int32_t, 0x5db570);
     uint32_t angle = (uint32_t)time * 2u;
-    uint32_t cosine_index_a = angle & 0x1ffu;
-    uint32_t cosine_index_b = (angle - 0x80u) & 0x1ffu;
+    uint32_t swell = angle & 0x1ffu;
+    uint32_t fading = (angle - 0x80u) & 0x1ffu;
+    int32_t stretch = ShiftRight((int32_t)((0u - (uint32_t)EASE(swell)) << 6), 16);
+    stack->size[0] = (int32_t)((uint32_t)(stretch + 0x80) * (uint32_t)stack->width) / 128;
 
-    uint32_t cosine_a = read32(ADDR(Math_Cosines) + cosine_index_a * 4u);
-    uint32_t scaled_cosine = (0u - cosine_a) << 6;
-    int32_t height_offset = sar32((int32_t)scaled_cosine, 16u);
-    int32_t height_scale = (int32_t)((uint32_t)height_offset + 0x80u);
-    uint32_t height_product = (uint32_t)height_scale * read32(frame + 0x18);
-    int32_t height = (int32_t)height_product / 128;
-    write32(frame + 0x1c, (uint32_t)height);
-
-    int32_t cosine_b = (int32_t)read32(ADDR(Math_Cosines) + cosine_index_b * 4u);
-    uint32_t width_product = (uint32_t)cosine_b * read32(frame + 0x14);
-    int32_t alpha = sar32(cosine_b, 8u);
-    int32_t width = sar32((int32_t)width_product, 16u);
-    write32(frame + 0x20, (uint32_t)width);
+    int32_t cosine = EASE(fading);
+    uint32_t product = (uint32_t)cosine * (uint32_t)stack->height;
+    int32_t alpha = ShiftRight(cosine, 8);
+    stack->size[1] = ShiftRight((int32_t)product, 16);
 
     if (alpha >= 0x100) {
-        uint32_t current_terrain = read32(self_addr + 0x14);
-        uint32_t current_pictures = read32(self_addr + 0x18);
-        uint32_t current_controller = read32(current_pictures + 0x50);
-        uint32_t current_id = current_terrain + current_terrain + 1u;
-        write32(frame + 0x10, current_id);
-
-        method = read32(read32(current_controller));
-        CALL_THIS(method, (void *)(uintptr_t)current_controller,
-                  (void *)(uintptr_t)(frame + 0x10));
-
-        current_id = read32(frame + 0x10);
-        method = read32(read32(current_pictures) + 8u);
-        CALL_THIS(method, (void *)(uintptr_t)current_pictures, current_id, 0xffffffffu);
-
-        uint32_t current_slots = read32(current_pictures + 0x28);
-        current_id = read32(frame + 0x10);
-        write32(current_slots + current_id * 4u, 0);
-
-        int32_t picture_width = (int32_t)read32(frame + 0x14);
-        uint32_t x = 0x12cu - (uint32_t)(picture_width / 2);
-        int32_t picture_height = (int32_t)read32(frame + 0x18);
-        uint32_t y = base_y - (uint32_t)(picture_height / 2);
-
-        uint32_t current_list = read32(current_pictures + 0x60);
-        current_id = read32(frame + 0x10);
-        uint32_t current_image = read32(current_list + current_id * 8u + 4u);
-
-        uint32_t renderer_addr = (uint32_t)(uintptr_t)renderer;
-        uint32_t draw = read32(read32(renderer_addr) + 0x4cu);
-        CALL_THIS(draw, renderer, current_image, y, x, 0u, 0u, 0u);
+        Layout *shown = (Layout *)self->pictures;
+        void *chooser = shown->list.ref.obj;
+        stack->number = self->terrain * 2 + 1;
+        LOAD_PICTURE(shown, chooser, stack->number, id);
+        int32_t y = 300 - stack->height / 2;
+        int32_t x = center_x - stack->width / 2;
+        uint32_t image = PICTURE(shown, stack->number);
+        VCALL(renderer, 0x4c, image, x, y, 0, 0, 0);
         return;
     }
-
     if (alpha == 0) return;
 
-    {
-        uint32_t current_terrain = read32(self_addr + 0x14);
-        uint32_t current_pictures = read32(self_addr + 0x18);
-        uint32_t current_controller = read32(current_pictures + 0x50);
-        uint32_t current_id = current_terrain + current_terrain + 1u;
-        write32(frame + 0x10, current_id);
-
-        method = read32(read32(current_controller));
-        CALL_THIS(method, (void *)(uintptr_t)current_controller,
-                  (void *)(uintptr_t)(frame + 0x10));
-
-        current_id = read32(frame + 0x10);
-        method = read32(read32(current_pictures) + 8u);
-        CALL_THIS(method, (void *)(uintptr_t)current_pictures, current_id, 0xffffffffu);
-
-        uint32_t current_slots = read32(current_pictures + 0x28);
-        current_id = read32(frame + 0x10);
-        write32(current_slots + current_id * 4u, 0);
-
-        int32_t scaled_width = (int32_t)read32(frame + 0x20);
-        uint32_t x = 0x12cu - (uint32_t)(scaled_width / 2);
-        int32_t scaled_height = (int32_t)read32(frame + 0x1c);
-        uint32_t y = base_y - (uint32_t)(scaled_height / 2);
-
-        uint32_t current_list = read32(current_pictures + 0x60);
-        current_id = read32(frame + 0x10);
-        uint32_t current_image = read32(current_list + current_id * 8u + 4u);
-
-        uint32_t renderer_addr = (uint32_t)(uintptr_t)renderer;
-        uint32_t draw = read32(read32(renderer_addr) + 0x18u);
-        CALL_THIS(draw, renderer, current_image, y, x, (uint32_t)alpha, 0u,
-                  (void *)(uintptr_t)(frame + 0x1c), 0u);
-    }
+    Layout *shown = (Layout *)self->pictures;
+    void *chooser = shown->list.ref.obj;
+    stack->number = self->terrain * 2 + 1;
+    LOAD_PICTURE(shown, chooser, stack->number, id);
+    OwnedPtr *images = (OwnedPtr *)shown->list.images.first;
+    int32_t y = 300 - stack->size[1] / 2;
+    int32_t x = center_x - stack->size[0] / 2;
+    uint32_t image = (uint32_t)images[stack->number].ptr;
+    VCALL(renderer, 0x18, image, x, y, alpha, 0, stack->size, 0);
 }

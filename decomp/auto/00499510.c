@@ -7,13 +7,18 @@ static uint32_t BlendPixel_Add(uint32_t src, uint32_t dst) {
     return ((src + dst) - carry) | carry;
 }
 
+static uint32_t Pixel_Get(const uint8_t *pos) { return *(const uint32_t *)pos; }
+static void Pixel_Put(uint8_t *pos, uint32_t value) { *(uint32_t *)pos = value; }
+
+static uint8_t *Pixel_Offset(uint32_t *pixels, uint32_t byte_offset) { return (uint8_t *)pixels + byte_offset; }
+
 /* draws a scaled, color-keyed/blended rectangle between two surfaces and returns 0 */
 GAME_FN(0x499510, THISCALL, uint32_t, Canvas_DrawAddKeyed,
-        (Canvas *self, CanvasRef *arg1, uint32_t arg2, uint32_t arg3,
-         uint32_t arg4, uint32_t arg5, uint32_t arg6)) {
-    Canvas *source = ((CanvasRef *)arg1)->canvas;
+        (Canvas *self, CanvasRef *source_ref, uint32_t dst_x, uint32_t dst_y,
+         uint32_t src_rect, uint32_t dst_size, uint32_t clip_rect)) {
+    Canvas *source = source_ref->canvas;
 
-    if (CALL(Canvas_ClipBlit, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Canvas_ClipBlit, self, source_ref, dst_x, dst_y, src_rect, dst_size, clip_rect) != 0) {
         return 0;
     }
 
@@ -24,8 +29,8 @@ GAME_FN(0x499510, THISCALL, uint32_t, Canvas_DrawAddKeyed,
     uint32_t src_row_skip = src_pitch - self->src_right * 4 + src_left_bytes;
     uint32_t dst_row_skip = self->pitch - width * 4;
 
-    uint8_t *src_pos = (uint8_t *)source->pixels + self->src_top * src_pitch + src_left_bytes;
-    uint8_t *dst_pos = (uint8_t *)self->pixels + self->pitch * self->dst_top + self->dst_left * 4;
+    uint8_t *src_pos = Pixel_Offset(source->pixels, self->src_top * src_pitch + src_left_bytes);
+    uint8_t *dst_pos = Pixel_Offset(self->pixels, self->pitch * self->dst_top + self->dst_left * 4);
     uint32_t key = source->key_color;
 
     if (self->unscaled == 1) {
@@ -34,10 +39,10 @@ GAME_FN(0x499510, THISCALL, uint32_t, Canvas_DrawAddKeyed,
 
         do {
             do {
-                uint32_t src = *(uint32_t *)src_pos;
+                uint32_t src = Pixel_Get(src_pos);
                 src_pos += 4;
                 if (src != key) {
-                    *(uint32_t *)dst_pos = BlendPixel_Add(src, *(uint32_t *)dst_pos);
+                    Pixel_Put(dst_pos, BlendPixel_Add(src, Pixel_Get(dst_pos)));
                 }
                 dst_pos += 4;
             } while (--column != 0);
@@ -66,9 +71,9 @@ GAME_FN(0x499510, THISCALL, uint32_t, Canvas_DrawAddKeyed,
         uint32_t x_acc = x_init;
 
         do {
-            uint32_t src = *(uint32_t *)src_pos;
+            uint32_t src = Pixel_Get(src_pos);
             if (src != key) {
-                *(uint32_t *)dst_pos = BlendPixel_Add(src, *(uint32_t *)dst_pos);
+                Pixel_Put(dst_pos, BlendPixel_Add(src, Pixel_Get(dst_pos)));
             }
 
             src_pos += src_step;

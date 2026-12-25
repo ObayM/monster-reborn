@@ -1,52 +1,47 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-static uint32_t strlen_566f30(const char *p) {
-    uint32_t n = 0;
-    while (p[n]) n++;
-    return n;
+static uint32_t name_length(const char *name) {
+    uint32_t length = 0;
+    while (name[length]) length++;
+    return length;
 }
 
-static int cmpName_566f30(const uint8_t *s, uint32_t n, const char *lit) {
-    uint32_t len = strlen_566f30(lit);
+static int is_name(const uint8_t *text, uint32_t length, const char *name) {
     uint32_t i;
-    if (n != len) return 0;
-    for (i = 0; i < n; i++) {
-        if (s[i] != (uint8_t)lit[i]) return 0;
+    if (length != name_length(name)) return 0;
+    for (i = 0; i < length; i++) {
+        if (text[i] != (uint8_t)name[i]) return 0;
     }
     return 1;
 }
 
-/* checks whether a ref-counted string is a standard window class name (BUTTON/COMBOBOX/EDIT/LISTBOX/MDICLIENT/SCROLLBAR/STATIC), then releases it */
+/* Whether a string passed by value is one of the standard window class names. Releases its text */
 GAME_FN(0x566f30, STDCALL, uint8_t, WndClass_IsStandard, (uint32_t a1, uint8_t *str, uint32_t len, uint32_t a4)) {
-    uint32_t *obj = STACK_ARGS(uint32_t, 0);   /* the by-value string, which the compares get as this */
-    uint32_t result, r;
+    uint32_t *name = STACK_ARGS(uint32_t, 0);   /* the by-value string, which the compares get as this */
+    uint32_t standard;
 
-    r = CALL(String_CompareSub, obj, 0, obj[2], STR(0x5ecf04, "BUTTON"), strlen_566f30((const char *)STR(0x5ecf04, "BUTTON")));
-    if (r != 0)
-        r = CALL(String_CompareSub, obj, 0, obj[2], STR(0x5ecef8, "COMBOBOX"), strlen_566f30((const char *)STR(0x5ecef8, "COMBOBOX")));
-    if (r != 0)
-        r = CALL(String_CompareSub, obj, 0, obj[2], STR(0x5ecef0, "EDIT"), strlen_566f30((const char *)STR(0x5ecef0, "EDIT")));
-    if (r != 0)
-        r = CALL(String_CompareSub, obj, 0, obj[2], STR(0x5ec95c, "LISTBOX"), strlen_566f30((const char *)STR(0x5ec95c, "LISTBOX")));
+    uint32_t differs = CALL(String_CompareSub, name, 0, name[2], STR(0x5ecf04, "BUTTON"),
+                            name_length((const char *)STR(0x5ecf04, "BUTTON")));
+    if (differs)
+        differs = CALL(String_CompareSub, name, 0, name[2], STR(0x5ecef8, "COMBOBOX"),
+                       name_length((const char *)STR(0x5ecef8, "COMBOBOX")));
+    if (differs)
+        differs = CALL(String_CompareSub, name, 0, name[2], STR(0x5ecef0, "EDIT"),
+                       name_length((const char *)STR(0x5ecef0, "EDIT")));
+    if (differs)
+        differs = CALL(String_CompareSub, name, 0, name[2], STR(0x5ec95c, "LISTBOX"),
+                       name_length((const char *)STR(0x5ec95c, "LISTBOX")));
 
-    if (r == 0) {
-        result = 1;
+    if (!differs) {
+        standard = 1;
     } else {
-        const uint8_t *s = (const uint8_t *)obj[1];
-        uint32_t n = obj[2];
-        result = cmpName_566f30(s, n, (const char *)STR(0x5ecee4, "MDICLIENT"))
-              || cmpName_566f30(s, n, (const char *)STR(0x5eced8, "SCROLLBAR"))
-              || cmpName_566f30(s, n, (const char *)STR(0x5eced0, "STATIC"));
+        const uint8_t *text = (const uint8_t *)name[1];
+        uint32_t length = name[2];
+        standard = is_name(text, length, (const char *)STR(0x5ecee4, "MDICLIENT"))
+            || is_name(text, length, (const char *)STR(0x5eced8, "SCROLLBAR"))
+            || is_name(text, length, (const char *)STR(0x5eced0, "STATIC"));
     }
 
-    uint8_t *p = (uint8_t *)obj[1];
-    if (p != 0) {
-        uint8_t b = p[-1];
-        if (b == 0 || b == 0xff) {
-            CALL(Mem_Free, p - 1);
-        } else {
-            p[-1] = (uint8_t)(b - 1);
-        }
-    }
-    return result;
+    Text_Release((void *)name[1]);
+    return standard;
 }

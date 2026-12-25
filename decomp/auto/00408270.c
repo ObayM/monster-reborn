@@ -1,81 +1,76 @@
-#include "../types/std.h"
+#include "../cards.h"
+#include "../types/screen_effect.h"
 
 /* the three fusion material cards fly together and the fused monster appears on the field;
  * every step first waits until none of the effects shown on the field is still busy */
+
+/* the part of the duel screen this works with: the list of effects it is showing,
+ * one SharedRef per effect */
+typedef struct {
+    uint8_t pad[0x1328];
+    Vector shown;               /* 0x1328 */
+} DuelFieldEffects;
+
+/* the first effect on the field that is still busy showing something, or 0 when all are done */
+static uint32_t BusyShownEffect(Vector *shown)
+{
+    for (SharedRef *ref = (SharedRef *)shown->first; (uint8_t *)ref != shown->last; ref++) {
+        void *object = ref->obj;
+        uint32_t busy = VCALL(object, 4);
+        if ((uint8_t)busy != 0) return busy;
+    }
+    return 0;
+}
+
 GAME_FN(0x408270, CDECLCALL, uint32_t, Command_ShowThreeCards, (void)) {
-    uint32_t current = Event_Current;
-    uint32_t player = (current & 0xffff) >> 15;
-    uint32_t id = CALL(Card_FromKind, (current >> 16) & 0xffff) & 0xffff;
-    uint32_t step = Command_State & 0x7f;
+    uint32_t player = PLAYER;
+    uint32_t id = CALL(Card_FromKind, ARG(1)) & 0xffff;
+    uint32_t step = STEP;
 
     /* step 0: announce the fusion */
     if (step == 0) {
-        uint32_t kind = CALL(Card_Kind, id) & 0xffff;
-        CALL(Reaction_PlayLine08, player, kind);
-        uint32_t state = Command_State;
-        state ^= ((state + 1) ^ state) & 0x7f;      /* on to the next step */
-        Command_State = state;
-        return state;
+        CALL(Reaction_PlayLine08, player, KIND(id));
+        return NEXT_STEP();
     }
 
-    uint32_t field = (uint32_t)DuelField_Instance;
+    DuelFieldEffects *screen = (DuelFieldEffects *)DuelField_Instance;
 
     if (step != 1) {
-        for (uint32_t node = *(uint32_t *)(field + 0x132c);
-             node != *(uint32_t *)(field + 0x1330); node += 0x10) {
-            uint32_t object = *(uint32_t *)(node + 4);
-            uint32_t vtable = *(uint32_t *)object;
-            uint32_t busy = CALL_THIS(*(uint32_t *)(vtable + 4), object);
-            if ((uint8_t)busy != 0) return busy;
-        }
-        uint32_t state = Command_State & ~0x4000u;      /* the command is done */
-        Command_State = state;
-        return state;
+        uint32_t busy = BusyShownEffect(&screen->shown);
+        if (busy != 0) return busy;
+        return END_COMMAND();
     }
 
     /* step 1: create the fused monster's effect and hang it on the field */
-    for (uint32_t node = *(uint32_t *)(field + 0x132c);
-         node != *(uint32_t *)(field + 0x1330); node += 0x10) {
-        uint32_t object = *(uint32_t *)(node + 4);
-        uint32_t vtable = *(uint32_t *)object;
-        uint32_t busy = CALL_THIS(*(uint32_t *)(vtable + 4), object);
-        if ((uint8_t)busy != 0) return busy;
-    }
+    uint32_t busy = BusyShownEffect(&screen->shown);
+    if (busy != 0) return busy;
 
     uint32_t memory = CALL(Mem_Alloc, 0xc4);
-    uint32_t effect = 0;
-    if (memory != 0) {
-        uint32_t third = Event_CardId2;
-        uint32_t second = Event_CardId1;
-        uint32_t first = Event_CardId0;
-        effect = CALL(FusionEffect_Construct, memory, player, id, first, second, third);
-    }
+    FusionEffect *effect = NULL;
+    if (memory != 0)
+        effect = (FusionEffect *)CALL(FusionEffect_Construct, memory, player, id,
+                                      Event_CardId0, Event_CardId1, Event_CardId2);
 
-    field = (uint32_t)DuelField_Instance;
-    uint32_t views = field + 0x1328;
+    screen = (DuelFieldEffects *)DuelField_Instance;
 
     SharedRef ref;
-    ref.obj = 0;
+    ref.obj = NULL;
     ref.vtbl = ADDR(EffectRef_Vtable);
-    ref.prev = 0;
-    ref.next = 0;
+    ref.prev = NULL;
+    ref.next = NULL;
+    CALL_FAST(EffectRef_Vtable[1], &ref, screen);
 
-    CALL_FAST(EffectRef_Vtable[1], &ref, field);
-
-    if (effect != 0) {
-        ref.obj = (void *)effect;
+    if (effect != NULL) {
+        ref.obj = effect;
         ref.prev = &ref;
         ref.next = &ref;
     }
 
-    uint32_t end = *(uint32_t *)(views + 8);
-    CALL(Vector_InsertEffectRef, views, end, &ref);
+    uint8_t *end = screen->shown.last;
+    CALL(Vector_InsertEffectRef, &screen->shown, end, &ref);
 
     ref.vtbl = ADDR(EffectRef_Vtable);
     CALL(SharedRef_Release, &ref);
 
-    uint32_t state = Command_State;
-    state ^= ((state + 1) ^ state) & 0x7f;      /* on to the next step */
-    Command_State = state;
-    return state;
+    return NEXT_STEP();
 }

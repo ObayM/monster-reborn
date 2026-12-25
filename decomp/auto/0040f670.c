@@ -1,5 +1,7 @@
 #include "../types/direct_input.h"
 #include "../types/game.h"
+#include "../types/image_list.h"
+#include "../types/pointer_glide.h"
 #include "../types/registry.h"
 
 /* builds the one Game object: screen, input, cursor, keys, saves, and the globals that point at them */
@@ -27,19 +29,19 @@ GAME_FN(0x40f670, THISCALL, void *, Game_Construct, (uint8_t *self)) {
     Mouse_Object = mouse;
     CALL(Mouse_SetNoClip, mouse, 1);
 
-    uint8_t *pointer = game->pointer;
+    PointerGlide *pointer = (PointerGlide *)game->pointer;
     CALL(SoftCursor_Construct, pointer);
-    CALL(Tween_Clear, pointer + 0x54);
-    uint8_t *layout = pointer + 0x68;
-    CALL(ImageList_Construct, layout);
-    CALL(Vector_ConstructWithAlloc, layout + 0x7c, &string_alloc);
-    FIELD(uint32_t, layout, 0) = ADDR(Layout_Vtable);
-    CALL(ObjectList_Construct, pointer + 0xf4);
+    CALL(Tween_Clear, &pointer->time);
+    Layout *pictures = (Layout *)(game->pointer + 0x68);
+    CALL(ImageList_Construct, pictures);
+    CALL(Vector_ConstructWithAlloc, &pictures->name, &string_alloc);
+    pictures->list.vtbl = ADDR(Layout_Vtable);
+    CALL(ObjectList_Construct, game->pointer + 0xf4);
     FIELD(uint8_t, pointer, 0x10d) = 1;
     FIELD(uint32_t, pointer, 0) = ADDR(Pointer_Vtable);
     Pointer_Object = (uint32_t)pointer;
-    FIELD(uint8_t, pointer, 0x40) = 0;
-    FIELD(uint8_t, pointer, 0x41) = 1;
+    pointer->moving = 0;
+    pointer->stop_if_moved = 1;
     FIELD(uint32_t, pointer, 0x108) = 0;
     FIELD(uint8_t, pointer, 0x10c) = 0;
     CALL(SoftCursor_SetActive, pointer, 1);
@@ -62,13 +64,14 @@ GAME_FN(0x40f670, THISCALL, void *, Game_Construct, (uint8_t *self)) {
 
     CALL(GameObj_GetSelf, &game->unknown_f34);
 
-    uint8_t *registry = game->registry;
-    FIELD(uint8_t, registry, 0) = string_alloc;
-    CALL(String_Tidy, registry, 0);
-    CALL(Vector_Construct, registry + 0x10);
-    Registry_Instance = (Registry *)registry;
+    Registry *registry = (Registry *)game->registry;
+    String *root = (String *)registry;          /* the registry starts with its root key's name */
+    root->alloc = string_alloc;
+    CALL(String_Tidy, root, 0);
+    CALL(Vector_Construct, &registry->keys);
+    Registry_Instance = registry;
     CALL(String_Construct, temp_string, STR(0x5eb64c, "SOFTWARE\\KONAMI\\Yu-Gi-Oh! Power Of Chaos"), &string_alloc);
-    CALL(String_AssignValue, registry, temp_string[0], temp_string[1], temp_string[2], temp_string[3]);
+    CALL(String_AssignValue, root, temp_string[0], temp_string[1], temp_string[2], temp_string[3]);
 
     game->codec = ADDR(Codec_Vtable);
     Cipher_Object = (uint32_t)&game->codec;

@@ -1,30 +1,23 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x595ce0, CDECLCALL, uint32_t, Ask_DeclareType, (uint8_t *p))
+/* Asks which monster type to declare, then posts the answer as a value. */
+GAME_FN(0x595ce0, CDECLCALL, uint32_t, Ask_DeclareType, (Effect *effect))
 {
-    uint8_t mode = Ask_TargetStep;
+    uint8_t step = Ask_TargetStep;
 
-    if (mode == 0) {
-        FIELD(uint16_t, p, 4) &= 0x1fff;
-        uint32_t a2 = (uint32_t)FIELD(uint16_t, p, 0);
-        uint32_t a1 = (uint32_t)FIELD(uint8_t, p, 2) & 1u;
-        CALL(Question_MonsterType, a1, a2);
-    } else if (mode == 1) {
-        uint32_t globalword = (uint32_t)Question_Result;
-        uint32_t a3 = (uint16_t)(globalword + 1u);
-
-        uint32_t w = (uint32_t)FIELD(uint16_t, p, 2);
-        uint32_t packed = ((uint32_t)(uintptr_t)p & 0xffff0000u) | w;
-        uint32_t a1 = (packed << 15) | 0x88u;
-        uint32_t a2 = ((w & 0xffu) >> 1) & 0x1fu;
-
-        CALL(Event_Post, a1, a2, a3, 0u);
+    if (step == 0) {
+        effect->flags &= 0x1fff;
+        CALL(Question_MonsterType, effect->player, effect->id);
+    } else if (step == 1) {
+        uint16_t from = effect->from;
+        uint32_t packed = ((uint32_t)(uintptr_t)effect & 0xffff0000u) | from;
+        CALL(Event_Post, (packed << 15) | EVENT_SET_VALUE, effect->place, (uint16_t)(Question_Result + 1), 0u);
     } else {
         return 1;
     }
 
-    uint8_t cur = Ask_TargetStep;
-    uint16_t delta = (uint16_t)(((uint32_t)(uint8_t)(cur + 1u) ^ (uint32_t)cur) & 0xffu);
-    GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= delta;
+    /* the step counts in one byte, so add 1 without a carry into the byte above it */
+    step = Ask_TargetStep;
+    GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)((uint8_t)(step + 1) ^ step);
     return 0;
 }

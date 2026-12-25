@@ -1,141 +1,135 @@
-#include "../film.h"
+#include "../types/asset_list.h"
+#include "../types/image_list.h"
+#include "../pictures.h"
+#include "../pixels.h"
+#include "../types/screen_object.h"
+#include "../types/surface.h"
 
-/* arithmetic right shift by 6, with the sign bits put back by hand */
-static int32_t sar6_i32(int32_t value) {
-    uint32_t bits = (uint32_t)value >> 6;
-    if (value < 0) bits |= 0xFC000000u;
-    return (int32_t)bits;
+/* the "new" badge, only what is used here is known */
+typedef struct Badge {
+    ScreenObject base;       /* 0x00 */
+    SharedRef ref;           /* 0x10  deleted once the animation is over */
+    Layout *pictures;        /* 0x20 */
+    uint8_t unknown_24[4];   /* 0x24 */
+    uint32_t state;          /* 0x28 */
+    int32_t picture_index;   /* 0x2c */
+    uint32_t frame_index;    /* 0x30  current frame in the strip */
+    uint8_t unknown_34[0x0c];
+    uint32_t speed;          /* 0x40  0 while the badge sits still */
+    int32_t pos;             /* 0x44 */
+    uint8_t unknown_48[0x80];
+    uint8_t keyed;           /* 0xc8  picks the draw call when opaque */
+    uint8_t unknown_c9[3];
+    int32_t frame_width;     /* 0xcc */
+    uint32_t frame_height;   /* 0xd0 */
+    int32_t x;               /* 0xd4 */
+    int32_t y;               /* 0xd8 */
+} Badge;
+
+/* the slots of our own frame the picture calls use */
+typedef struct DrawFrame {
+    uint8_t unused[0x0c];
+    int32_t picture_index;   /* 0x0c */
+    struct rect part;        /* 0x10 */
+} DrawFrame;
+
+/* what picture() of pictures.h does up to the read. No block around it, so the stack is used as in the original */
+#define LOAD_PICTURE(pictures, number, index) \
+    VCALL((pictures)->list.ref.obj, 0, number); \
+    index = *(number); \
+    VCALL(pictures, ASSETLIST_USE, index, -1); \
+    ((int32_t *)((AssetList *)(pictures))->age.data)[*(number)] = 0
+#define LOADED_PICTURE(pictures, number) (uint32_t)((OwnedPtr *)(pictures)->list.images.first)[*(number)].ptr
+
+/* arithmetic shifts, with the sign bits put back by hand */
+static int32_t ShiftRight6(int32_t value)
+{
+    uint32_t shifted = (uint32_t)value >> 6;
+    if (value < 0)
+        shifted |= 0xfc000000u;
+    return (int32_t)shifted;
 }
 
-/* arithmetic right shift by 8 */
-static int32_t sar8_i32(int32_t value) {
-    uint32_t bits = (uint32_t)value >> 8;
-    if (value < 0) bits |= 0xFF000000u;
-    return (int32_t)bits;
+static int32_t ShiftRight8(int32_t value)
+{
+    uint32_t shifted = (uint32_t)value >> 8;
+    if (value < 0)
+        shifted |= 0xff000000u;
+    return (int32_t)shifted;
 }
 
-/* advances an object's action state and dispatches the target update/render call */
-GAME_FN(0x475580, THISCALL, void, NewBadge_Draw, (uint8_t *self, uint8_t *target)) {
-    uint8_t *frame = (uint8_t *)guest_frame();
+/* draws the badge's current frame, fading it near the ends of its travel, then moves it on */
+GAME_FN(0x475580, THISCALL, void, NewBadge_Draw, (Badge *self, Surface *target)) {
+    DrawFrame *frame = (DrawFrame *)guest_frame();
 
-    uint32_t unk_cc = *(uint32_t *)(self + 0xcc);
-    uint32_t frame_index = *(uint32_t *)(self + 0x30);
-    *(uint32_t *)(frame + 0x18) = unk_cc;
+    uint32_t frame_index = self->frame_index;
+    frame->part.right = self->frame_width;
+    uint32_t frame_height = self->frame_height;
+    frame->part.left = 0;
+    frame->part.top = frame_height * frame_index;
+    frame->part.bottom = (frame_index + 1) * frame_height;
 
-    uint32_t frame_size = *(uint32_t *)(self + 0xd0);
-    *(uint32_t *)(frame + 0x10) = 0;
-    *(uint32_t *)(frame + 0x14) = frame_size * frame_index;
-    *(uint32_t *)(frame + 0x1c) = (frame_index + 1u) * frame_size;
-
-    /* outside the 0x40..0xc0 stretch the badge is opaque, inside it fades along a cosine */
     int32_t alpha = 0xff;
-    int32_t pos = *(int32_t *)(self + 0x44);
+    int32_t pos = self->pos;
     if (pos < 0x40) {
-        uint32_t angle = ((uint32_t)pos) << 7;
-        if (angle & 0x80000000u) angle += 0x3fu;
-        int32_t shifted = sar6_i32((int32_t)angle);
-        uint32_t entry = ((uint32_t)shifted - 0x80u) & 0x1ffu;
-        alpha = sar8_i32(*(int32_t *)(ADDR(Math_Cosines) + entry * 4u));
+        uint32_t angle = (uint32_t)pos << 7;
+        if (angle & 0x80000000u)
+            angle += 0x3f;
+        alpha = ShiftRight8(EASE(ShiftRight6(angle) - 0x80));
     } else if (pos >= 0xc0) {
-        uint32_t angle = ((uint32_t)(pos - 0xc0)) << 7;
-        if (angle & 0x80000000u) angle += 0x3fu;
-        int32_t shifted = sar6_i32((int32_t)angle);
-        uint32_t entry = ((uint32_t)shifted) & 0x1ffu;
-        alpha = sar8_i32(*(int32_t *)(ADDR(Math_Cosines) + entry * 4u));
+        uint32_t angle = (uint32_t)(pos - 0xc0) << 7;
+        if (angle & 0x80000000u)
+            angle += 0x3f;
+        alpha = ShiftRight8(EASE(ShiftRight6(angle)));
     }
 
-    uint32_t slot = *(uint32_t *)(self + 0x2c);
-    uint32_t view = *(uint32_t *)(self + 0x20);
-    *(uint32_t *)(frame + 0xc) = slot;
+    int32_t index;
+    Layout *pictures = self->pictures;
+    frame->picture_index = self->picture_index;
+    LOAD_PICTURE(pictures, &frame->picture_index, index);
+    uint32_t sprite = LOADED_PICTURE(pictures, &frame->picture_index);
+    uint32_t has_alpha = VCALL(sprite, SURFACE_HAS_ALPHA);
 
-    uint32_t helper = *(uint32_t *)(view + 0x50);
-    uint32_t helper_vtbl = *(uint32_t *)helper;
-    CALL_THIS(*(uint32_t *)helper_vtbl, (void *)helper, (uint32_t)(frame + 0xc));
-
-    uint32_t slot_read = *(uint32_t *)(frame + 0xc);
-    uint32_t view_vtbl = *(uint32_t *)view;
-    CALL_THIS(*(uint32_t *)(view_vtbl + 8), (void *)view, slot_read, 0xffffffffu);
-
-    uint32_t clear_table = *(uint32_t *)(view + 0x28);
-    slot_read = *(uint32_t *)(frame + 0xc);
-    *(uint32_t *)(clear_table + slot_read * 4u) = 0;
-
-    uint32_t surface_table = *(uint32_t *)(view + 0x60);
-    slot_read = *(uint32_t *)(frame + 0xc);
-    uint32_t surface = *(uint32_t *)(surface_table + slot_read * 8u + 4u);
-    uint32_t surface_vtbl = *(uint32_t *)surface;
-    uint32_t res = CALL_THIS(*(uint32_t *)(surface_vtbl + 0x40), (void *)surface);
-
-    int32_t opaque = 0;
-    uint8_t mode = 0;
-    if ((uint8_t)res == 0 && *(uint32_t *)(self + 0x40) == 0) {
+    int opaque = 0;
+    uint8_t keyed = 0;
+    if ((uint8_t)has_alpha == 0 && self->speed == 0) {
         opaque = 1;
-        mode = *(uint8_t *)(self + 0xc8);
+        keyed = self->keyed;
     }
 
-    view = *(uint32_t *)(self + 0x20);
-    slot = *(uint32_t *)(self + 0x2c);
-    *(uint32_t *)(frame + 0xc) = slot;
+    pictures = self->pictures;
+    frame->picture_index = self->picture_index;
+    LOAD_PICTURE(pictures, &frame->picture_index, index);
+    int32_t y = self->y;
+    int32_t x = self->x;
+    sprite = LOADED_PICTURE(pictures, &frame->picture_index);
+    if (!opaque)
+        VCALL(target, SURFACE_DRAW_FADED, sprite, x, y, alpha, &frame->part, 0, 0);
+    else if (keyed != 0)
+        VCALL(target, SURFACE_COPY_KEYED, sprite, x, y, &frame->part, 0, 0);
+    else
+        VCALL(target, SURFACE_DRAW, sprite, x, y, &frame->part, 0, 0);
 
-    helper = *(uint32_t *)(view + 0x50);
-    helper_vtbl = *(uint32_t *)helper;
-    CALL_THIS(*(uint32_t *)helper_vtbl, (void *)helper, (uint32_t)(frame + 0xc));
+    /* the signed remainder by 256, written out */
+    uint32_t next_pos = (self->speed + (uint32_t)self->pos) & 0x800000ffu;
+    if ((int32_t)next_pos < 0)
+        next_pos = ((next_pos - 1) | 0xffffff00u) + 1;
+    self->pos = (int32_t)next_pos;
 
-    slot_read = *(uint32_t *)(frame + 0xc);
-    view_vtbl = *(uint32_t *)view;
-    CALL_THIS(*(uint32_t *)(view_vtbl + 8), (void *)view, slot_read, 0xffffffffu);
-
-    clear_table = *(uint32_t *)(view + 0x28);
-    slot_read = *(uint32_t *)(frame + 0xc);
-    *(uint32_t *)(clear_table + slot_read * 4u) = 0;
-
-    uint32_t unk_d8 = *(uint32_t *)(self + 0xd8);
-    uint32_t unk_d4 = *(uint32_t *)(self + 0xd4);
-    uint32_t target_vtbl = *(uint32_t *)target;
-    surface_table = *(uint32_t *)(view + 0x60);
-    uint32_t slot_now = *(uint32_t *)(frame + 0xc);
-    uint32_t draw_surface = *(uint32_t *)(surface_table + slot_now * 8u + 4u);
-
-    if (opaque) {
-        if (mode != 0) {
-            CALL_THIS(*(uint32_t *)(target_vtbl + 8), target,
-                      draw_surface, unk_d4, unk_d8, (uint32_t)(frame + 0x10), 0, 0);
-        } else {
-            CALL_THIS(*(uint32_t *)(target_vtbl + 0xc), target,
-                      draw_surface, unk_d4, unk_d8, (uint32_t)(frame + 0x10), 0, 0);
-        }
-    } else {
-        CALL_THIS(*(uint32_t *)(target_vtbl + 0x48), target,
-                  draw_surface, unk_d4, unk_d8, (uint32_t)alpha,
-                  (uint32_t)(frame + 0x10), 0, 0);
-    }
-
-    uint32_t speed = *(uint32_t *)(self + 0x40);
-    uint32_t new_pos = *(uint32_t *)(self + 0x44);
-    uint32_t wrapped = (speed + new_pos) & 0x800000ffu;
-    if ((int32_t)wrapped < 0) {
-        wrapped = ((wrapped - 1u) | 0xffffff00u) + 1u;
-    }
-    *(uint32_t *)(self + 0x44) = wrapped;
-
-    if (*(uint32_t *)(self + 0x28) == 2) {
-        uint32_t node = *(uint32_t *)(self + 0x1c);
-        uint32_t sentinel = (uint32_t)(self + 0x10);
-        if (node != 0) {
+    if (self->state == 2) {
+        SharedRef *node = self->ref.prev;
+        if (node != NULL) {
             for (;;) {
-                uint32_t next = *(uint32_t *)(node + 0xc);
-                int32_t is_sentinel = (node == sentinel);
-                *(uint32_t *)(node + 0x8) = 0;
-                *(uint32_t *)(node + 0xc) = 0;
-                if (is_sentinel) break;
-                if (next == 0) break;
+                SharedRef *next = node->prev;
+                node->next = NULL;
+                node->prev = NULL;
+                if (node == &self->ref || next == NULL)
+                    break;
                 node = next;
             }
         }
-        uint32_t victim = *(uint32_t *)(self + 0x14);
-        if (victim != 0) {
-            uint32_t victim_vtbl = *(uint32_t *)victim;
-            CALL_THIS(*(uint32_t *)victim_vtbl, (void *)victim, 1);
-        }
+        void *object = self->ref.obj;
+        if (object != NULL)
+            VCALL(object, 0, 1);
     }
 }

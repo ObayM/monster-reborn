@@ -1,71 +1,46 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x5a7550, CDECLCALL, uint32_t, Standby_Inspection, (uint32_t param_1)) {
-    uint32_t v = 1u - param_1;
-    uint32_t g = Duel_ListState;
-    uint32_t idx = (g >> 8) & 0x7fu;
+/* In the standby phase, goes over the set spell and trap cards and asks whether the one that may be
+ * used now should be turned up */
+GAME_FN(0x5a7550, CDECLCALL, uint32_t, Standby_Inspection, (uint32_t player)) {
+    uint32_t opponent = 1u - player;
+    uint32_t list_state = Duel_ListState;
+    uint32_t place = (list_state >> 8) & 0x7f;
 
-    if (idx != 0) {
-        uint32_t entry_index;
-        uint32_t entry;
-        uint32_t low;
-        uint32_t event_arg;
-        uint32_t arg1;
-        uint32_t arg2;
-
+    if (place != 0) {
+        /* coming back after the question was answered */
         if (Question_Result == 0)
             return 1;
 
-        entry_index = idx * 0x24u + (v & 1u) * 0x351u;
-        entry = GAME_VAR(uint32_t, ADDR(Place_Card) + entry_index * 4u);
-        low = entry & 0xfffu;
+        Card *card = &PLACE_OF(opponent, place)->card;
+        uint32_t id = card->id;
 
-        event_arg = ((v != 0) ? 0x8000u : 0u) | 0x91u;
-        CALL(Event_Post, event_arg, idx, 0u, 0u);
+        CALL(Event_Post, EVENT_OF(opponent, EVENT_USE_SET_CARD), place, 0, 0);
 
-        entry = GAME_VAR(uint32_t, ADDR(Place_Card) + entry_index * 4u);
-        arg1 = ((((idx & 0x1fu) | (v << 15) | 0x20u) << 16) | (low & 0xffffu));
-        arg2 = ((entry >> 12) & 1u) + (((entry >> 24) & 0x7fu) * 2u);
-
-        CALL(Effect_QueueAlways, arg1, arg2);
-        GAME_VAR(uint16_t, ADDR(Duel_ListState)) =
-            (uint16_t)(GAME_VAR(uint16_t, ADDR(Duel_ListState)) & 0x80ffu);
+        CALL(Effect_QueueAlways,
+             ((place & 0x1f) | (opponent << 15) | 0x20) << 16 | id, Card_Serial(card->word));
+        GAME_VAR(uint16_t, ADDR(Duel_ListState)) &= 0x80ff;
         return 0;
     }
 
-    GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)((g & 0x85ffu) | 0x0500u);
+    GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)((list_state & 0x85ff) | 0x0500);
 
     for (;;) {
-        uint32_t curg = Duel_ListState;
-        uint32_t cur_idx;
-        uint32_t entry_index;
-        uint32_t entry;
-        uint32_t low;
-        uint32_t card_id;
-        uint32_t old;
-        uint32_t delta;
-
-        if ((curg & 0x7f00u) >= 0xa00u)
+        list_state = Duel_ListState;
+        if ((list_state & 0x7f00) >= 0xa00)
             return 1;
 
-        cur_idx = (curg >> 8) & 0x7fu;
-        entry_index = cur_idx * 0x24u + (v & 1u) * 0x351u;
-        entry = GAME_VAR(uint32_t, ADDR(Place_Card) + entry_index * 4u);
-        low = entry & 0xfffu;
+        place = (list_state >> 8) & 0x7f;
+        uint32_t id = PLACE_OF(opponent, place)->card.id;
 
-        card_id = CALL(Card_Kind, low);
-        if ((uint16_t)card_id == 0x0489u) {
-            if (CALL(Place_CanUseFaceUp, v, cur_idx, low) != 0) {
-                CALL(Question_YesNo, v, 0x0489u);
-                return 0;
-            }
+        if ((uint16_t)CALL(Card_Kind, id) == 0x489 &&
+            CALL(Place_CanUseFaceUp, opponent, place, id) != 0) {
+            CALL(Question_YesNo, opponent, 0x489);
+            return 0;
         }
 
-        old = Duel_ListState;
-        delta = (old & 0xff00u) + 0x100u;
-        delta ^= old;
-        delta &= 0x7f00u;
-        GAME_VAR(uint16_t, ADDR(Duel_ListState)) =
-            (uint16_t)(GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^ (uint16_t)delta);
+        list_state = Duel_ListState;
+        GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^=
+            (uint16_t)((((list_state & 0xff00) + 0x100) ^ list_state) & 0x7f00);
     }
 }

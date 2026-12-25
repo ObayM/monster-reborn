@@ -1,3 +1,5 @@
+#include "../types/deck_table.h"
+#include "../types/deck_windows.h"
 #include "../types/list_screen.h"
 
 /* lets go of the object a shared-ref slot holds */
@@ -22,10 +24,10 @@ static uint32_t DeckPath_SaveOrLoad(ListScreen *screen, uint32_t load) {
     uint32_t path[4] = {0, 0, 0, 0};
     uint32_t folder, name, folder_and_name, deck_table, result;
 
-    folder = CALL(String_ConcatCStr, (uint32_t)folder_text, (uint32_t)&screen->folder, ADDR(Path_Backslash));
+    folder = CALL(String_ConcatCStr, folder_text, &screen->folder, ADDR(Path_Backslash));
     name = CALL(TextInput_GetText, &screen->name);
-    folder_and_name = CALL(String_ConcatCStr, (uint32_t)name_text, folder, name);
-    CALL(String_ConcatCStr, (uint32_t)path, folder_and_name, STR(0x5ebc84, ".ydc"));
+    folder_and_name = CALL(String_ConcatCStr, name_text, folder, name);
+    CALL(String_ConcatCStr, path, folder_and_name, STR(0x5ebc84, ".ydc"));
 
     deck_table = CALL(DeckFile_GetCurrent);
     if (load) {
@@ -34,8 +36,8 @@ static uint32_t DeckPath_SaveOrLoad(ListScreen *screen, uint32_t load) {
         result = CALL(DeckStore_SaveDeck, deck_table, 0, path[0], path[1], path[2], path[3]);
     }
 
-    CALL(String_Tidy, (uint32_t)name_text, 1);
-    CALL(String_Tidy, (uint32_t)folder_text, 1);
+    CALL(String_Tidy, name_text, 1);
+    CALL(String_Tidy, folder_text, 1);
     return result;
 }
 
@@ -48,7 +50,7 @@ static void ShowWarning(ListScreen *screen, uint32_t id) {
         uint8_t empty = 0;
         uint32_t source = CALL(Dialog_Text, id);
         uint32_t mouse;
-        CALL(String_Construct, (uint32_t)text, source, (uint32_t)&empty);
+        CALL(String_Construct, text, source, &empty);
         mouse = CALL(Panel_GetMouse, screen);
         made = CALL(WarningWindow_Construct, window, mouse, text[0], text[1], text[2], text[3], 0x190, 0x12c);
     }
@@ -78,7 +80,10 @@ static void ShowQuestion(ListScreen *screen, uint32_t x, uint32_t y) {
 /* Loads or saves once confirmed, asking first where needed. */
 GAME_FN(0x4717f0, THISCALL, void, ListScreen_UpdateAnswer, (ListScreen *screen)) {
     uint32_t state = screen->state;
-    uint32_t kind, found, result, window, center_x, center_y;
+    uint32_t kind, found, result, center_x, center_y;
+    QuestionWindow *question;
+    WarningWindow *warning;
+    NoticeWindow *notice;
 
     if (state - 1 > 3) return;
 
@@ -88,19 +93,19 @@ GAME_FN(0x4717f0, THISCALL, void, ListScreen_UpdateAnswer, (ListScreen *screen))
         switch (kind) {
         case LIST_SCREEN_IMPORT:
             found = CALL(ListScreen_FindName, screen);
-            if (found == 0) goto state0;
+            if (found == 0) goto clear_state;
             result = DeckPath_SaveOrLoad(screen, 1);
-            FIELD(uint32_t, DeckTable_Current, 0xa40) = 0;
-            FIELD(uint32_t, DeckTable_Current, 0xa44) = 0;
-            FIELD(uint32_t, DeckTable_Current, 0xa3c) = 0;
-            FIELD(uint32_t, DeckTable_Current, 0xc) = 0;
-            FIELD(uint32_t, DeckTable_Current, 0x1c) = 0;
+            ((DeckTable *)DeckTable_Current)->undo.newest = 0;
+            DeckTable_Current->undo.oldest = 0;
+            DeckTable_Current->undo.current = 0;
+            DeckTable_Current->cursor[1] = 0;
+            DeckTable_Current->cursor_row = 0;
             if (result == 0) {
                 screen->panel.progress = 0;
                 screen->panel.state = PANEL_SWITCHING;
                 CALL(PointerGlide_Start, Pointer_Object, screen->panel.return_x, screen->panel.return_y);
-                FIELD(uint32_t, DeckTable_Current, 0x1ac) = 10;
-                goto state0;
+                DeckTable_Current->anim_state = 10;
+                goto clear_state;
             }
             if (result == 10) {
                 ShowWarning(screen, 0x102b);
@@ -124,14 +129,14 @@ GAME_FN(0x4717f0, THISCALL, void, ListScreen_UpdateAnswer, (ListScreen *screen))
             }
             center_x = 0;
             center_y = 0;
-            CALL(Panel_GetCenter, screen, (uint32_t)&center_x, (uint32_t)&center_y);
+            CALL(Panel_GetCenter, screen, &center_x, &center_y);
             ShowQuestion(screen, center_x, center_y);
             screen->state = screen->state + 1;
             return;
         case LIST_SCREEN_REPLAY_LOAD:
         case LIST_SCREEN_REPLAY_LOAD_ALL:
             found = CALL(ListScreen_FindName, screen);
-            if (found == 0) goto state0;
+            if (found == 0) goto clear_state;
             screen->unknown_fe4 = 0;
             goto close_panel;
         case LIST_SCREEN_REPLAY_SAVE:
@@ -142,7 +147,7 @@ GAME_FN(0x4717f0, THISCALL, void, ListScreen_UpdateAnswer, (ListScreen *screen))
             }
             center_x = 0;
             center_y = 0;
-            CALL(Panel_GetCenter, screen, (uint32_t)&center_x, (uint32_t)&center_y);
+            CALL(Panel_GetCenter, screen, &center_x, &center_y);
             ShowQuestion(screen, center_x, center_y);
             screen->state = screen->state + 1;
             return;
@@ -152,10 +157,10 @@ GAME_FN(0x4717f0, THISCALL, void, ListScreen_UpdateAnswer, (ListScreen *screen))
     case 2:
         kind = screen->kind;
         if (kind == LIST_SCREEN_EXPORT) {
-            window = (uint32_t)screen->question.obj;
-            if (window == 0) return;
-            if (FIELD(uint32_t, window, 0xc4) != 4) return;
-            if (FIELD(uint32_t, window, 0x280) == 0) {
+            question = screen->question.obj;
+            if (question == NULL) return;
+            if (question->panel.state != PANEL_CLOSED) return;
+            if (question->chosen == 0) {
                 CALL(DeckTable_StoreDeck, DeckTable_Current);
                 result = DeckPath_SaveOrLoad(screen, 0);
                 if (result == 0) {
@@ -171,10 +176,10 @@ GAME_FN(0x4717f0, THISCALL, void, ListScreen_UpdateAnswer, (ListScreen *screen))
             return;
         }
         if (kind != LIST_SCREEN_REPLAY_SAVE) return;
-        window = (uint32_t)screen->question.obj;
-        if (window == 0) return;
-        if (FIELD(uint32_t, window, 0xc4) != 4) return;
-        if (FIELD(uint32_t, window, 0x280) == 0) {
+        question = screen->question.obj;
+        if (question == NULL) return;
+        if (question->panel.state != PANEL_CLOSED) return;
+        if (question->chosen == 0) {
             screen->state = state + 1;
         } else {
             screen->state = 0;
@@ -184,32 +189,32 @@ GAME_FN(0x4717f0, THISCALL, void, ListScreen_UpdateAnswer, (ListScreen *screen))
     case 3:
         kind = screen->kind;
         if (kind == LIST_SCREEN_IMPORT) {
-            window = (uint32_t)screen->warning.obj;
-            if (window == 0) return;
-            if (FIELD(uint32_t, window, 0xc4) != 4) return;
+            warning = screen->warning.obj;
+            if (warning == NULL) return;
+            if (warning->panel.state != PANEL_CLOSED) return;
             RefSlot_Release(&screen->warning);
-            goto state0;
+            goto clear_state;
         }
         if (kind == LIST_SCREEN_EXPORT) {
-            window = (uint32_t)screen->notice.obj;
-            if (window == 0) return;
-            if (FIELD(uint32_t, window, 0xc4) != 4) return;
+            notice = screen->notice.obj;
+            if (notice == NULL) return;
+            if (notice->panel.state != PANEL_CLOSED) return;
             screen->panel.progress = 0;
             screen->panel.state = PANEL_SWITCHING;
             CALL(PointerGlide_Start, Pointer_Object, screen->panel.return_x, screen->panel.return_y);
             RefSlot_Release(&screen->notice);
-            goto state0;
+            goto clear_state;
         }
         if (kind != LIST_SCREEN_REPLAY_SAVE) return;
         screen->unknown_fe4 = 0;
         goto close_panel;
     default: /* 4 */
         if (screen->kind != LIST_SCREEN_IMPORT) return;
-        window = (uint32_t)screen->warning.obj;
-        if (window == 0) return;
-        if (FIELD(uint32_t, window, 0xc4) != 4) return;
+        warning = screen->warning.obj;
+        if (warning == NULL) return;
+        if (warning->panel.state != PANEL_CLOSED) return;
         RefSlot_Release(&screen->warning);
-        FIELD(uint32_t, DeckTable_Current, 0x1ac) = 1;
+        DeckTable_Current->anim_state = 1;
         goto close_panel;
     }
 
@@ -217,6 +222,6 @@ close_panel:
     screen->panel.progress = 0;
     screen->panel.state = PANEL_SWITCHING;
     CALL(PointerGlide_Start, Pointer_Object, screen->panel.return_x, screen->panel.return_y);
-state0:
+clear_state:
     screen->state = 0;
 }

@@ -1,20 +1,28 @@
+#include "../types/asset_list.h"
 #include "../types/deck_windows.h"
-#include "../pictures.h"
 
-/* Draws the current page's picture, and the button once the window is open. */
-
-/* how many buttons page `page` of kind `kind` has, from the original's table */
-static int32_t NoticeWindow_ButtonCount(NoticeWindow *self)
+/* has the page's background picture loaded, its number is left in *page */
+static void LoadPagePicture(Layout *pictures, int32_t *page)
 {
-    return *(int32_t *)(uintptr_t)(ADDR(NoticeWindow_ButtonCounts) + (self->panel.page + self->kind * 4u) * 4u);
+    VCALL(pictures->list.ref.obj, 0, page);
+    VCALL(pictures, ASSETLIST_USE, *page, -1);
+    ((int32_t *)((AssetList *)pictures)->age.data)[*page] = 0;
 }
 
+/* how many buttons the window has on its page */
+static int32_t ButtonCount(NoticeWindow *self)
+{
+    return NoticeWindow_ButtonCounts[self->panel.page + self->kind * 4];
+}
+
+/* Draws the current page's picture, and the button once the window is open. */
 GAME_FN(0x4744a0, THISCALL, void, NoticeWindow_Draw, (NoticeWindow *self, Surface *target)) {
-    if (self->panel.page == 1) {
+    if (self->panel.page == 1)
         return;
-    }
 
     uint8_t *frame = (uint8_t *)guest_frame();
+    Layout *pictures = &self->panel.pictures;
+    int32_t *page = (int32_t *)(frame + 0x10);
 
     CALL(Panel_GetOpeningRect, self, frame + 0x18, frame + 0x28, frame + 0x20, frame + 0x14);
 
@@ -22,59 +30,32 @@ GAME_FN(0x4744a0, THISCALL, void, NoticeWindow_Draw, (NoticeWindow *self, Surfac
     case PANEL_OPENING:
     case PANEL_SWITCHING:
     case PANEL_CLOSING: {
-        *(uint32_t *)(frame + 0x10) = self->panel.page;
-        VCALL(self->panel.pictures.list.ref.obj, 0, frame + 0x10);
+        *page = self->panel.page;
+        LoadPagePicture(pictures, page);
 
-        uint32_t id = *(uint32_t *)(frame + 0x10);
-        VCALL(&self->panel.pictures, 8, id, -1);
+        uint32_t offset_y = ORIG_STACK(uint32_t, 0x1c);
+        uint32_t alpha = ORIG_STACK(uint32_t, 0x14);
+        uint32_t y = self->panel.y + offset_y;
+        uint32_t offset_x = ORIG_STACK(uint32_t, 0x18);
+        uint32_t x = self->panel.x + offset_x;
+        uint32_t number = ORIG_STACK(uint32_t, 0x10);
+        uint32_t sprite = (uint32_t)((OwnedPtr *)pictures->list.images.first)[number].ptr;
 
-        id = *(uint32_t *)(frame + 0x10);
-        *(uint32_t *)(uintptr_t)(FIELD(uint32_t, self, 0x38) + id * 4u) = 0;
-
-        uint32_t y_offset = ORIG_STACK(uint32_t, 0x1c);
-        uint32_t height = ORIG_STACK(uint32_t, 0x14);
-        uint32_t draw_y = self->panel.y + y_offset;
-        uint32_t x_offset = ORIG_STACK(uint32_t, 0x18);
-        uint32_t draw_x = self->panel.x + x_offset;
-        id = ORIG_STACK(uint32_t, 0x10);
-        uint32_t picture = *(uint32_t *)(uintptr_t)(FIELD(uint32_t, self, 0x70) + id * 8u + 4u);
-
-        VCALL(target, 0x10, picture, draw_x, draw_y, height, frame + 0x28, frame + 0x20, 0);
+        VCALL(target, 0x10, sprite, x, y, alpha, frame + 0x28, frame + 0x20, 0);
         return;
     }
     case PANEL_OPEN: {
-        *(uint32_t *)(frame + 0x10) = self->panel.page;
-        VCALL(self->panel.pictures.list.ref.obj, 0, frame + 0x10);
+        *page = self->panel.page;
+        LoadPagePicture(pictures, page);
 
-        uint32_t id = *(uint32_t *)(frame + 0x10);
-        VCALL(&self->panel.pictures, 8, id, -1);
+        int32_t y = self->panel.y;
+        int32_t x = self->panel.x;
+        uint32_t sprite = (uint32_t)((OwnedPtr *)pictures->list.images.first)[*page].ptr;
+        VCALL(target, SURFACE_COPY_KEYED, sprite, x, y, 0, 0, 0);
 
-        id = *(uint32_t *)(frame + 0x10);
-        *(uint32_t *)(uintptr_t)(FIELD(uint32_t, self, 0x38) + id * 4u) = 0;
-
-        uint32_t y = self->panel.y;
-        uint32_t x = self->panel.x;
-        id = *(uint32_t *)(frame + 0x10);
-        uint32_t picture = *(uint32_t *)(uintptr_t)(FIELD(uint32_t, self, 0x70) + id * 8u + 4u);
-
-        VCALL(target, SURFACE_COPY_KEYED, picture, x, y, 0, 0, 0);
-
-        int32_t count = NoticeWindow_ButtonCount(self);
-        if (count <= 0) {
-            return;
-        }
-
-        int32_t i = 0;
-        Button *button = &self->ok;
-        for (;;) {
-            VCALL(button, BUTTON_DRAW, target);
-            i++;
-            button++;
-            count = NoticeWindow_ButtonCount(self);
-            if (i >= count) {
-                return;
-            }
-        }
+        for (int32_t i = 0; i < ButtonCount(self); i++)
+            VCALL(&self->ok + i, BUTTON_DRAW, target);
+        return;
     }
     }
 }

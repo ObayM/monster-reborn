@@ -1,37 +1,47 @@
 #include "../decomp.h"
 
-/* red-black tree iterator operator++ (std::set/map style); node: left 0, parent 4, right 8 */
-GAME_FN(0x4ac600, THISCALL, uint32_t, SurfaceSet_IterNext, (uint32_t *self)) {
-    uint32_t lockA = 0, lockB = 0;
-    uint32_t *node, *p;
-    CALL(CritSec_Enter, &lockA);
-    node = (uint32_t *)FIELD(uint32_t, self, 0);
-    p = (uint32_t *)node[2];
-    if (p == GAME_VAR(uint32_t *, ADDR(Surface_RegistryNil))) {
-        uint32_t *par = (uint32_t *)node[1];
-        if ((uint32_t *)*self == (uint32_t *)par[2]) {
-            *self = (uint32_t)par;
-            par = (uint32_t *)par[1];
-            while ((uint32_t *)*self == (uint32_t *)par[2]) {
-                *self = (uint32_t)par;
-                par = (uint32_t *)par[1];
+/* one node of the registry's tree (node: left 0, parent 4, right 8) */
+typedef struct TreeNode {
+    struct TreeNode *left;    /* 0x00 */
+    struct TreeNode *parent;  /* 0x04 */
+    struct TreeNode *right;   /* 0x08 */
+} TreeNode;
+
+/* the tree's shared empty node */
+#define REGISTRY_NIL GAME_VAR(TreeNode *, ADDR(Surface_RegistryNil))
+
+/* red-black tree iterator operator++ (std::set/map style) */
+GAME_FN(0x4ac600, THISCALL, uint32_t, SurfaceSet_IterNext, (TreeNode **iterator)) {
+    uint32_t outer_lock = 0, inner_lock = 0;
+    TreeNode *node, *next;
+    CALL(CritSec_Enter, &outer_lock);
+    node = *iterator;
+    next = node->right;
+    if (next == REGISTRY_NIL) {
+        TreeNode *parent = node->parent;
+        if (*iterator == parent->right) {
+            *iterator = parent;
+            parent = parent->parent;
+            while (*iterator == parent->right) {
+                *iterator = parent;
+                parent = parent->parent;
             }
         }
-        if (((uint32_t *)*self)[2] != (uint32_t)par) {
-            *self = (uint32_t)par;
+        if ((*iterator)->right != parent) {
+            *iterator = parent;
         }
     } else {
-        uint32_t *l;
-        CALL(CritSec_Enter, &lockB);
-        l = (uint32_t *)p[0];
-        if (l != GAME_VAR(uint32_t *, ADDR(Surface_RegistryNil))) {
+        TreeNode *left;
+        CALL(CritSec_Enter, &inner_lock);
+        left = next->left;
+        if (left != REGISTRY_NIL) {
             do {
-                p = l;
-                l = (uint32_t *)p[0];
-            } while (l != GAME_VAR(uint32_t *, ADDR(Surface_RegistryNil)));
+                next = left;
+                left = next->left;
+            } while (left != REGISTRY_NIL);
         }
-        CALL_THIS(AT_CritSec_Leave, &lockB);
-        *self = (uint32_t)p;
+        CALL_THIS(AT_CritSec_Leave, &inner_lock);
+        *iterator = next;
     }
-    return CALL_THIS(AT_CritSec_Leave, &lockA);
+    return CALL_THIS(AT_CritSec_Leave, &outer_lock);
 }

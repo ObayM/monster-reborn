@@ -1,67 +1,51 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 /* who should have this monster now */
-GAME_FN(0x56c210, CDECLCALL, uint32_t, Monster_GetController, (uint32_t a, uint32_t b)) {
-    uint32_t *pp = (uint32_t *)CALL(Card_At, a, 0, b);
-    uint32_t side = a & 1;
-    uint32_t off = b * 0x90 + side * 0xd44;
-    uint32_t res = ((*pp >> 12) & 1) ^ (GAME_VAR(uint32_t, ADDR(Place_State) + off) & 1);
-    uint32_t flag = CALL(Monster_IgnoresSpells, a, b);
-    int32_t i = 0;
-    if (GAME_VAR(uint16_t, ADDR(Place_LinkCount) + off) != 0) {
-        uint32_t p = ADDR(Place_LinkKind) + off;
-        do {
-            uint32_t bx = GAME_VAR(uint16_t, p - 0x40);
-            uint8_t b1 = GAME_VAR(uint8_t, p + 1);
-            uint32_t kind = GAME_VAR(uint8_t, p) & 0xf;
-            uint32_t lo = bx & 0xff;
-            uint32_t hi = (bx >> 8) & 0xff;
-            if (kind == 1) {
-                uint32_t s = lo & 1;
-                uint32_t o2 = hi * 0x90 + s * 0xd44;
-                if ((GAME_VAR(uint32_t, ADDR(Place_Card) + o2) & 0xfff) != 0
-                    && (GAME_VAR(uint8_t, ADDR(Place_Flags) + o2) & 2) != 0
-                    && (GAME_VAR(uint8_t, ADDR(Place_State) + o2) & 0x20) == 0) {
-                    uint32_t g = Duel_Flags;
-                    if ((g & 0x10000) == 0 && (g & 0x10) == 0) {
-                        if (flag != 0) {
-                            uint32_t v = GAME_VAR(uint16_t, ADDR(Place_Card) + o2) & 0xfff;
-                            if ((uint16_t)CALL(Card_Type, v) != 0x15)
-                                goto next;
-                        }
-                        {
-                            uint32_t v = GAME_VAR(uint16_t, ADDR(Place_Card) + o2) & 0xfff;
-                            uint32_t id = CALL(Card_Kind, v) & 0xffff;
-                            if (id == 0x42c || id == 0x5ea) {
-                                res = lo;
-                            } else if (id == 0x4ea) {
-                                res = GAME_VAR(uint16_t, ADDR(Place_Value) + o2);
-                            }
-                        }
-                    }
-                }
-            } else if (kind == 3 || kind == 0xd) {
-                if (flag != 0) {
-                    if ((uint16_t)CALL(Card_Type, bx) == 0x16)
-                        goto next;
-                }
-                if (CALL(Card_HasFlipEffect, bx, 0xffffffff) != 0) {
-                    if (CALL(Field_CountFaceUpBoth, 0x5fa) != 0)
-                        goto next;
-                }
-                {
-                    uint32_t id = CALL(Card_Kind, bx) & 0xffff;
-                    if (id == 0x42c || id == 0x3de || id == 0x228 || id == 0x280 ||
-                        id == 0x403 || id == 0x4ea || id == 0x4bd || id == 0x4e7 ||
-                        id == 0x5ea) {
-                        res = b1 & 1;
-                    }
-                }
+GAME_FN(0x56c210, CDECLCALL, uint32_t, Monster_GetController, (uint32_t player, uint32_t place)) {
+    Card *card = (Card *)CALL(Card_At, player, 0, place);
+    Place *monster = PLACE_OF(player, place);
+    uint32_t controller = (card->word >> 12 & 1) ^ (monster->state & 1);   /* owner, turned over if stolen */
+    uint32_t ignores_spells = CALL(Monster_IgnoresSpells, player, place);
+    for (int32_t i = 0; i < monster->link_count; i++) {
+        uint32_t from = monster->link_from[i];
+        uint8_t value = monster->links[i].value;
+        uint32_t type = monster->links[i].type;
+        if (type == LINK_EQUIP) {
+            uint32_t from_player = from & 0xff;
+            uint32_t from_place = from >> 8 & 0xff;
+            Place *equip = PLACE_OF(from_player, from_place);
+            if (equip->card.id == 0 || !equip->face_up || equip->negated)
+                continue;
+            if (Duel_Flags & (1 << DUEL_FLAG_NO_EQUIPS_TODAY) || Duel_Flags & (1 << DUEL_FLAG_NO_EQUIPS))
+                continue;
+            if (ignores_spells != 0 && (uint16_t)CALL(Card_Type, FIELD(uint16_t, equip, 0) & 0xfff) != TYPE_TRAP)
+                continue;
+            uint32_t kind = CALL(Card_Kind, FIELD(uint16_t, equip, 0) & 0xfff) & 0xffff;
+            if (kind == KIND_SNATCH_STEAL || kind == KIND_DARK_NECROFEAR)
+                controller = from_player;
+            else if (kind == KIND_THE_MASK_OF_REMNANTS)
+                controller = equip->value;
+        } else if (type == LINK_MARK || type == LINK_CONTROL_MARK) {
+            /* from is the marking card here */
+            if (ignores_spells != 0 && (uint16_t)CALL(Card_Type, from) == TYPE_SPELL)
+                continue;
+            if (CALL(Card_HasFlipEffect, from, 0xffffffff) != 0
+                && CALL(Field_CountFaceUpBoth, KIND_HARPIE_LADY_2) != 0)
+                continue;
+            switch (CALL(Card_Kind, from) & 0xffff) {
+            case KIND_SNATCH_STEAL:
+            case KIND_MAGIC_ARM_SHIELD:
+            case KIND_SKULL_ARCHFIEND_OF_LIGHTNING:
+            case KIND_MUTANT_MINDMASTER:
+            case KIND_CHANGE_OF_HEART:
+            case KIND_THE_MASK_OF_REMNANTS:
+            case KIND_MYSTIC_BOX:
+            case KIND_DARK_JEROID:
+            case KIND_DARK_NECROFEAR:
+                controller = value & 1;
+                break;
             }
-        next:
-            i++;
-            p += 2;
-        } while (i < (int32_t)GAME_VAR(uint16_t, ADDR(Place_LinkCount) + off));
+        }
     }
-    return res;
+    return controller;
 }

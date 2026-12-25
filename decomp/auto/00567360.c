@@ -1,24 +1,36 @@
-#include "../decomp.h"
+#include "../pixels.h"
+#include "../types/win_app.h"
+
+/* one entry of the handler list: next, prev, the object it belongs to */
+typedef struct HandlerNode {
+    struct HandlerNode *next;   /* 0x00 */
+    struct HandlerNode *prev;   /* 0x04 */
+    uint32_t handler;           /* 0x08  the object the node was registered for */
+} HandlerNode;
+
+/* the object that owns the list, so far as this function uses it */
+typedef struct HandlerList {
+    uint32_t unknown0;          /* 0x00 */
+    HandlerNode *sentinel;      /* 0x04 */
+    int32_t count;              /* 0x08 */
+    Lockable lock;              /* 0x0c */
+} HandlerList;
 
 /* removes every node of the handler list whose object is the given one */
 GAME_FN(0x567360, THISCALL, uint32_t, WindowHandlers_Remove, (uint8_t *self, uint32_t handler)) {
-    uint8_t *cs = self + 0xc;
-    CALL(Lockable_Enter, cs);
-    uint32_t *sentinel = FIELD(uint32_t *, self, 4);
-    uint32_t *node = (uint32_t *)sentinel[0];
-    if (node != sentinel) {
-        do {
-            if (node[2] == handler) {
-                uint32_t *next = (uint32_t *)node[0];
-                *(uint32_t *)node[1] = (uint32_t)next;
-                FIELD(uint32_t, (uint8_t *)node[0], 4) = node[1];
-                CALL(Mem_Free, node);
-                FIELD(int32_t, self, 8) = FIELD(int32_t, self, 8) - 1;
-                node = next;
-            } else {
-                node = (uint32_t *)node[0];
-            }
-        } while (node != FIELD(uint32_t *, self, 4));
+    HandlerList *list = (HandlerList *)self;
+    CALL(Lockable_Enter, &list->lock);
+    for (HandlerNode *node = list->sentinel->next; node != list->sentinel; ) {
+        if (node->handler == handler) {
+            HandlerNode *next = node->next;
+            node->prev->next = next;
+            next->prev = node->prev;
+            CALL(Mem_Free, node);
+            list->count--;
+            node = next;
+        } else {
+            node = node->next;
+        }
     }
-    return CALL(Lockable_Leave, cs);
+    return CALL(Lockable_Leave, &list->lock);
 }

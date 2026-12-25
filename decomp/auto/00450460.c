@@ -1,51 +1,45 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
+#include "../pictures.h"
+#include "../types/screen_effect.h"
 
-/* releases a refcounted block, then tears down an embedded object and its vector of 8-byte elements */
-GAME_FN(0x450460, THISCALL, uint32_t, ActivateEffect_Destruct, (uint8_t *self)) {
-    uint32_t buf, begin, end, p, q;
-    uint8_t *sub;
+/* tears down the activate animation: its canvas, the picture list's name and pictures, then the screen object base */
+GAME_FN(0x450460, THISCALL, uint32_t, ActivateEffect_Destruct, (ActivateEffect *self)) {
+    CALL(Surface_Destruct, &self->canvas);
 
-    CALL(Surface_Destruct, (uint32_t *)(self + 0xac));
-
-    buf = FIELD(uint32_t, self, 0xa0);
-    if (buf != 0) {
-        uint8_t *prefix = (uint8_t *)(buf - 1);
-        uint8_t refs = *prefix;
-        if (refs == 0 || refs == 0xff) {
-            CALL(Mem_Free, prefix);
+    char *name = self->pictures.name.text;
+    if (name != NULL) {
+        uint8_t *users = (uint8_t *)name - 1;
+        uint8_t uses = *users;
+        if (uses == 0 || uses == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *prefix = (uint8_t)(refs - 1);
+            *users = (uint8_t)(uses - 1);
         }
     }
-    FIELD(uint32_t, self, 0xa0) = 0;
-    FIELD(uint32_t, self, 0xa4) = 0;
-    FIELD(uint32_t, self, 0xa8) = 0;
+    self->pictures.name.text = NULL;
+    self->pictures.name.length = 0;
+    self->pictures.name.room = 0;
 
-    sub = self + 0x20;
-    FIELD(uint32_t, sub, 0) = ADDR(ImageList_Vtable);
-    {
-        uint32_t fn = GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14);
-        CALL_THIS(fn, sub, 0x7fffffff);
-    }
+    ImageList *list = &self->pictures.list;
+    list->vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), list, 0x7fffffff);
 
-    begin = FIELD(uint32_t, sub, 0x60);
-    end = FIELD(uint32_t, sub, 0x64);
-    for (p = begin; p != end; p += 8)
-        CALL(OwnedPtr_Delete, (uint8_t *)p, 0);
+    OwnedPtr *start = (OwnedPtr *)list->images.first;
+    OwnedPtr *last = (OwnedPtr *)list->images.last;
+    for (OwnedPtr *picture = start; picture != last; picture++)
+        CALL(OwnedPtr_Delete, picture, 0);
+    list->images.last = (uint8_t *)start;
 
-    FIELD(uint32_t, sub, 0x64) = begin;
+    OwnedPtr *restart = (OwnedPtr *)list->images.first;
+    for (OwnedPtr *picture = restart; picture != start; picture++)
+        CALL(OwnedPtr_Delete, picture, 0);
 
-    q = FIELD(uint32_t, sub, 0x60);
-    for (p = q; p != begin; p += 8)
-        CALL(OwnedPtr_Delete, (uint8_t *)p, 0);
+    CALL(Mem_Free, list->images.first);
+    list->images.first = NULL;
+    list->images.last = NULL;
+    list->images.end = NULL;
 
-    buf = FIELD(uint32_t, sub, 0x60);
-    CALL(Mem_Free, buf);
-    FIELD(uint32_t, sub, 0x60) = 0;
-    FIELD(uint32_t, sub, 0x64) = 0;
-    FIELD(uint32_t, sub, 0x68) = 0;
-
-    CALL(AssetList_Destruct, sub);
+    CALL(AssetList_Destruct, (AssetList *)list);
 
     return CALL(ScreenObject_Destruct, self);
 }

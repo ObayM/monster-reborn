@@ -25,19 +25,17 @@ GAME_FN(0x41a800, THISCALL, uint32_t, CardInfo_Construct, (CardInfo *self))
         CALL(String_AssignN, full_name, STR(0x5eb89c, "Mege/card/list_card.txt"),
              __builtin_strlen((char *)STR(0x5eb89c, "Mege/card/list_card.txt")));
 
-        uint32_t vtbl = FIELD(uint32_t, CardArt_FullList, 0);
-        CALL_THIS(FIELD(uint32_t, vtbl, 0), CardArt_FullList, full_name[0], full_name[1], full_name[2], full_name[3]);
+        VCALL(CardArt_FullList, 0, full_name[0], full_name[1], full_name[2], full_name[3]);
 
         uint32_t mini_name[4];
         CALL(String_Construct, mini_name, STR(0x5eb884, "Mege/mini/list_card.txt"), &empty_alloc);
-        vtbl = FIELD(uint32_t, CardArt_MiniList, 0);
-        CALL_THIS(FIELD(uint32_t, vtbl, 0), CardArt_MiniList, mini_name[0], mini_name[1], mini_name[2], mini_name[3]);
+        VCALL(CardArt_MiniList, 0, mini_name[0], mini_name[1], mini_name[2], mini_name[3]);
 
         uint32_t picture = CALL(ImageList_Get, CardArt_FullList, 0);
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, picture, 0), IMAGELIST_RESET), picture, ADDR(CardArt_FullWidth), ADDR(CardArt_FullHeight));
+        VCALL(picture, IMAGELIST_RESET, ADDR(CardArt_FullWidth), ADDR(CardArt_FullHeight));
 
         picture = CALL(ImageList_Get, CardArt_MiniList, 0);
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, picture, 0), IMAGELIST_RESET), picture, ADDR(CardArt_MiniWidth), ADDR(CardArt_MiniHeight));
+        VCALL(picture, IMAGELIST_RESET, ADDR(CardArt_MiniWidth), ADDR(CardArt_MiniHeight));
     }
 
     CALL(ImageList_Construct, &self->pictures.list);
@@ -59,8 +57,7 @@ GAME_FN(0x41a800, THISCALL, uint32_t, CardInfo_Construct, (CardInfo *self))
     self->text_layout.vtbl = ADDR(TextLayoutRef_Vtable);
 
     SharedRef local_ref;
-    uint32_t factory = TextLayout_Factory;
-    uint32_t new_layout = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, factory, 0), 4), factory, &local_ref);
+    uint32_t new_layout = VCALL(TextLayout_Factory, 4, &local_ref);
     CALL(SharedRef_Assign, &self->text_layout.layout, new_layout);
     CALL(SharedRef_DestructTextLayout, &local_ref);
     CALL(TextSprite_Init, self->text_sprite);

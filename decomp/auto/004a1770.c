@@ -1,85 +1,83 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
 /* blits a rectangle between two canvases reading the source right to left, skipping pixels that match the source's key color */
 GAME_FN(0x4a1770, THISCALL, uint32_t, Canvas_FlipRgbKeyed, (
-    uint8_t *self, uint8_t *source, uint32_t arg2, uint32_t arg3,
-    uint32_t arg4, uint32_t arg5, uint32_t arg6))
+    Canvas *self, CanvasRef *source, int32_t dst_x, int32_t dst_y,
+    int32_t *src_rect, int32_t *dst_size, int32_t *clip))
 {
-    uint8_t *src_canvas = *(uint8_t **)(source + 8);
-    if (CALL(Canvas_ClipFlipBlit, self, (uint32_t)source, arg2, arg3, arg4, arg5, arg6) != 0) {
+    Canvas *src_canvas = source->canvas;
+    if (CALL(Canvas_ClipFlipBlit, self, source, dst_x, dst_y, src_rect, dst_size, clip) != 0) {
         return 0;
     }
 
-    uint32_t width  = FIELD(uint32_t, self, 0x80) - FIELD(uint32_t, self, 0x78);
-    uint32_t height = FIELD(uint32_t, self, 0x84) - FIELD(uint32_t, self, 0x7c);
-    uint32_t dst_gap = FIELD(uint32_t, self, 0x28) - (width << 2);
-    uint32_t src_stride = FIELD(uint32_t, src_canvas, 0x28);
+    uint32_t width = self->dst_right - self->dst_left;
+    uint32_t height = self->dst_bottom - self->dst_top;
+    uint32_t dst_gap = self->pitch - width * 4;
+    uint32_t src_stride = src_canvas->pitch;
 
-    uint32_t dst_addr = FIELD(uint32_t, self, 0x28) * FIELD(uint32_t, self, 0x7c)
-                      + FIELD(uint32_t, self, 0x78) * 4u
-                      + FIELD(uint32_t, self, 0x08);
-    uint32_t src_addr = FIELD(uint32_t, self, 0x6c) * src_stride
-                      + FIELD(uint32_t, self, 0x70) * 4u
-                      + FIELD(uint32_t, src_canvas, 0x08);
-    uint32_t key_color = FIELD(uint32_t, src_canvas, 0x50);
+    uint32_t *dst = (uint32_t *)((uint8_t *)self->pixels
+        + self->pitch * (uint32_t)self->dst_top + (uint32_t)self->dst_left * 4);
+    uint8_t *src = (uint8_t *)src_canvas->pixels
+        + self->src_top * src_stride + (uint32_t)self->src_right * 4;
+    uint32_t key_color = src_canvas->key_color;
 
-    if (FIELD(uint8_t, self, 0x89) == 1) {
-        uint32_t src_adj = src_stride
-                         + (FIELD(uint32_t, self, 0x68) * 0x3fffffffu
-                            + FIELD(uint32_t, self, 0x70)) * 4u;
+    if (self->unscaled == 1) {
+        /* down one row, back to the row's right end */
+        uint32_t src_next_row = src_stride
+            + ((uint32_t)self->src_right - (uint32_t)self->src_left) * 4;
         uint32_t rows = height;
         do {
             uint32_t cols = width;
             do {
-                uint32_t color = *(uint32_t *)(uintptr_t)(src_addr - 4) & 0xffffffu;
-                src_addr -= 4;
+                uint32_t color = *(uint32_t *)(src - 4) & 0xffffff;
+                src -= 4;
                 if (color != key_color) {
-                    *(uint32_t *)(uintptr_t)dst_addr = color;
+                    *dst = color;
                 }
-                dst_addr += 4;
+                dst++;
                 cols--;
             } while (cols != 0);
-            dst_addr += dst_gap;
-            src_addr += src_adj;
+            dst = (uint32_t *)((uint8_t *)dst + dst_gap);
+            src += src_next_row;
             rows--;
         } while (rows != 0);
         return 0;
     }
 
-    uint32_t inner_step  = (0u - FIELD(uint32_t, self, 0x98)) << 2;
-    uint32_t src_row_main = FIELD(uint32_t, self, 0xa8) * src_stride;
-    uint32_t x_err = FIELD(uint32_t, self, 0x8c);
-    uint32_t y_err = FIELD(uint32_t, self, 0x9c);
-    uint32_t x_add = FIELD(uint32_t, self, 0x90);
-    uint32_t x_wrap = FIELD(uint32_t, self, 0x94);
-    uint32_t y_add = FIELD(uint32_t, self, 0xa0);
-    uint32_t y_wrap = FIELD(uint32_t, self, 0xa4);
+    uint32_t src_x_step = (0u - (uint32_t)self->x_step) << 2;
+    uint32_t src_row_step = (uint32_t)self->y_step * src_stride;
+    uint32_t x_err = self->x_error;
+    uint32_t y_err = self->y_error;
+    uint32_t x_add = self->x_add;
+    uint32_t x_wrap = self->x_wrap;
+    uint32_t y_add = self->y_add;
+    uint32_t y_wrap = self->y_wrap;
 
     uint32_t rows = height;
     do {
-        uint32_t row_start = src_addr;
+        uint8_t *row_start = src;
         uint32_t err = x_err;
         uint32_t cols = width;
         do {
-            uint32_t color = *(uint32_t *)(uintptr_t)(src_addr - 4) & 0xffffffu;
-            src_addr += inner_step;
+            uint32_t color = *(uint32_t *)(src - 4) & 0xffffff;
+            src += src_x_step;
             if (color != key_color) {
-                *(uint32_t *)(uintptr_t)dst_addr = color;
+                *dst = color;
             }
-            dst_addr += 4;
+            dst++;
             uint32_t next = err + x_add;
             if (next < err) {
-                src_addr -= 4;
+                src -= 4;
                 next -= x_wrap;
             }
             err = next;
             cols--;
         } while (cols != 0);
-        src_addr = row_start + src_row_main;
-        dst_addr += dst_gap;
+        src = row_start + src_row_step;
+        dst = (uint32_t *)((uint8_t *)dst + dst_gap);
         uint32_t next = y_err + y_add;
         if (next < y_err) {
-            src_addr += src_stride;
+            src += src_stride;
             next -= y_wrap;
         }
         y_err = next;

@@ -1,8 +1,19 @@
-#include "../types/duel.h"
-#include "../types/std.h"
+#include "../types/anim.h"
+#include "../cards.h"
+#include "../types/duel_field.h"
 
 /* advances the 7-bit state counter of the command */
-static void StateStep_406b20(void)
+typedef struct {
+    uint8_t unknown_00[0x10];
+    uint32_t serial;            /* 0x10  later the card view's spot is written here */
+    SharedRef *next_effect;     /* 0x14 */
+    uint32_t found;             /* 0x18  first the end of the effect list, then the card view looked up */
+    SharedRef view;             /* 0x1c  to the card's view or pile */
+    SharedRef effect;           /* 0x2c */
+} ActivationFrame;
+
+/* bumps the 7 bit step counter */
+static void StepOn(void)
 {
     uint32_t state = Command_State;
 
@@ -13,7 +24,7 @@ static void StateStep_406b20(void)
 /* shows the card being activated and advances the command once its animation is done */
 GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
 {
-    uint8_t *frame = (uint8_t *)guest_frame();
+    ActivationFrame *frame = (ActivationFrame *)guest_frame();
 
     uint32_t current = Event_Current;
     uint32_t player = (current >> 15) & 1;
@@ -24,7 +35,7 @@ GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
     uint32_t serial = (arg >> 8) & 0xff;
     uint32_t index = (arg >> 16) & 0xffff;
 
-    FIELD(uint32_t, frame, 0x10) = serial;
+    frame->serial = serial;
 
     if (serial != 0) {
         uint32_t found = CALL(Card_FindLocation, serial);
@@ -45,13 +56,11 @@ GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
         if (place == PLACE_GRAVE) {
             if (serial != 0) {
                 if ((int32_t)index < 0) {
-                    StateStep_406b20();
+                    StepOn();
                     return;
                 }
-                uint8_t grave_count = *(uint8_t *)(uintptr_t)(ADDR(Player_GraveCount) + (player & 1) * 0xd44);
-
-                if (index == (uint32_t)((int32_t)grave_count - 1)) {
-                    StateStep_406b20();
+                if (index == (uint32_t)(PLAYER_OF(player)->grave_count - 1)) {
+                    StepOn();
                     return;
                 }
                 CALL(Grave_BringSerialToTop, player, serial);
@@ -59,13 +68,13 @@ GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
                 uint32_t kind = CALL(Card_Kind, card);
 
                 if (CALL(Grave_CountKind, player, kind) == 0) {
-                    StateStep_406b20();
+                    StepOn();
                     return;
                 }
-                uint32_t pile = CALL(CardViews_GetPile, player, PLACE_GRAVE);
+                Pile *pile = (Pile *)CALL(CardViews_GetPile, player, PLACE_GRAVE);
 
-                if (*(uint32_t *)(uintptr_t)(pile + 0x10) == card) {
-                    StateStep_406b20();
+                if (pile->card == card) {
+                    StepOn();
                     return;
                 }
                 CALL(Grave_BringToTop, player, card);
@@ -73,9 +82,9 @@ GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
             CALL(Sound_PlayMenu, 7);
             uint32_t pile = CALL(CardViews_GetPile, player, PLACE_GRAVE);
 
-            CALL(Pile_StartNewTop, (void *)(uintptr_t)pile, card);
+            CALL(Pile_StartNewTop, pile, card);
         }
-        StateStep_406b20();
+        StepOn();
         return;
     } else if (state == 1) {
         if ((CALL(CardViews_AnyMoving, (void *)(uintptr_t)Duel_CardViews) & 0xff) != 0)
@@ -85,99 +94,81 @@ GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
 
             CALL(Reaction_OnCardPlayed, player, kind);
         }
-        StateStep_406b20();
+        StepOn();
         return;
     } else if (state == 2) {
-        uint32_t base = (uint32_t)DuelField_Instance;
-        uint32_t node = *(uint32_t *)(uintptr_t)(base + 0x132c);
-        uint32_t end = *(uint32_t *)(uintptr_t)(base + 0x1330);
+        DuelField *screen = DuelField_Instance;
+        SharedRef *ref = (SharedRef *)screen->overlays.first;
+        SharedRef *end = (SharedRef *)screen->overlays.last;
 
-        FIELD(uint32_t, frame, 0x14) = node;
-        FIELD(uint32_t, frame, 0x18) = base + 0x1330;
-
-        while (node != end) {
-            uint32_t obj = *(uint32_t *)(uintptr_t)(node + 4);
-            uint32_t vtbl = *(uint32_t *)(uintptr_t)obj;
-
-            if ((CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 4), (void *)(uintptr_t)obj) & 0xff) != 0)
+        frame->next_effect = ref;
+        frame->found = (uint32_t)&screen->overlays.last;
+        while (ref != end) {
+            if (VCALL(ref->obj, EFFECT_IS_BUSY) & 0xff)
                 return;
-            node = FIELD(uint32_t, frame, 0x14) + 0x10;
-            FIELD(uint32_t, frame, 0x14) = node;
-            uint32_t end_ptr = FIELD(uint32_t, frame, 0x18);
-
-            end = *(uint32_t *)(uintptr_t)end_ptr;
+            ref = frame->next_effect + 1;
+            frame->next_effect = ref;
+            end = *(SharedRef **)frame->found;
         }
 
-        SharedRef *view_ref = (SharedRef *)(frame + 0x1c);
+        SharedRef *view_ref = &frame->view;
         uint32_t view = CALL(CardViews_GetPile, player, place);
 
-        view_ref->obj = (void *)(uintptr_t)view;
+        view_ref->obj = (void *)view;
         view_ref->vtbl = ADDR(CardViewRef_Vtable);
         view_ref->prev = NULL;
         view_ref->next = NULL;
 
         if (view == 0) {
-            uint32_t found = CALL(CardViews_Get, player, place, index);
-
-            FIELD(uint32_t, frame, 0x18) = found;
-            CALL_THIS(*(uint32_t *)(uintptr_t)(view_ref->vtbl + 4), view_ref);
-            found = FIELD(uint32_t, frame, 0x18);
-            view_ref->obj = (void *)(uintptr_t)found;
+            frame->found = CALL(CardViews_Get, player, place, index);
+            VCALL(view_ref, 4);
+            view = frame->found;
+            view_ref->obj = (void *)view;
             view_ref->prev = NULL;
             view_ref->next = NULL;
-            view = found;
         }
 
         if (view == 0) {
-            int32_t sum = (int32_t)place + (int32_t)index;
+            int32_t sum = place + index;
 
             if (sum <= 4) {
-                uint32_t found = CALL(CardViews_Get, player, (uint32_t)sum, 0xff);
-
-                CALL_THIS(*(uint32_t *)(uintptr_t)(view_ref->vtbl + 4), view_ref);
-                view_ref->obj = (void *)(uintptr_t)found;
+                view = CALL(CardViews_Get, player, sum, 0xff);
+                VCALL(view_ref, 4);
+                view_ref->obj = (void *)view;
                 view_ref->prev = NULL;
                 view_ref->next = NULL;
-                view = found;
             }
         }
 
-        SharedRef *effect_ref = (SharedRef *)(frame + 0x2c);
+        SharedRef *effect_ref = &frame->effect;
 
-        if (index != 0xffffffff && view != 0 && *(uint32_t *)(uintptr_t)(view + 0x10) == card) {
-            uint32_t allocated = CALL(Mem_Alloc, 0x12c);
-            uint32_t effect = 0;
+        if (index != 0xffffffff && view != 0 && ((CardView *)view)->card == card) {
+            uint32_t effect = CALL(Mem_Alloc, 0x12c);
 
-            if (allocated != 0) {
-                uint32_t spot = CALL(CardView_GetSpot, (void *)(uintptr_t)view,
-                                     (uint32_t)(uintptr_t)(frame + 0x10));
-
-                effect = CALL(ActivateEffect_Construct, (void *)(uintptr_t)allocated, card, spot);
+            if (effect != 0) {
+                uint32_t spot = CALL(CardView_GetSpot, view, &frame->serial);
+                effect = CALL(ActivateEffect_Construct, effect, card, spot);
             }
 
-            uint32_t base2 = (uint32_t)DuelField_Instance;
+            DuelField *now = DuelField_Instance;
 
             CALL(SharedRef_InitEffect, effect_ref, 0, 0);
-            CALL_THIS(*(uint32_t *)(uintptr_t)(effect_ref->vtbl + 4), effect_ref);
+            VCALL(effect_ref, 4);
             if (effect != 0) {
-                effect_ref->obj = (void *)(uintptr_t)effect;
+                effect_ref->obj = (void *)effect;
                 effect_ref->prev = effect_ref;
                 effect_ref->next = effect_ref;
             }
 
-            uint32_t end2 = *(uint32_t *)(uintptr_t)(base2 + 0x1330);
-
-            CALL(Vector_InsertEffectRef, (void *)(uintptr_t)(base2 + 0x1328), end2,
-                 (uint32_t)(uintptr_t)effect_ref);
+            CALL(Vector_InsertEffectRef, &now->overlays, now->overlays.last, effect_ref);
             CALL(SharedRef_DestructEffect, effect_ref);
         } else {
-            uint32_t allocated = CALL(Mem_Alloc, 0x134);
-            uint32_t effect = 0;
+            uint32_t effect = CALL(Mem_Alloc, 0x134);
 
-            if (allocated != 0)
-                effect = CALL(ShowCardEffect_Construct, (void *)(uintptr_t)allocated, card);
+            if (effect != 0)
+                effect = CALL(ShowCardEffect_Construct, effect, card);
 
-            uint32_t base2 = (uint32_t)DuelField_Instance;
+            DuelField *now = DuelField_Instance;
 
             effect_ref->obj = NULL;
             effect_ref->vtbl = ADDR(EffectRef_Vtable);
@@ -185,18 +176,11 @@ GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
             effect_ref->next = NULL;
             CALL(SharedRef_Set, effect_ref, effect);
 
-            uint32_t end2 = *(uint32_t *)(uintptr_t)(base2 + 0x1330);
-
-            CALL(Vector_InsertEffectRef, (void *)(uintptr_t)(base2 + 0x1328), end2,
-                 (uint32_t)(uintptr_t)effect_ref);
+            CALL(Vector_InsertEffectRef, &now->overlays, now->overlays.last, effect_ref);
             CALL(SharedRef_DestructEffect, effect_ref);
         }
 
-        uint32_t base3 = (uint32_t)DuelField_Instance;
-        uint32_t card_views = base3 + 0x3c;
-        uint32_t vtbl = *(uint32_t *)(uintptr_t)card_views;
-
-        CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 0x24), (void *)(uintptr_t)card_views, card);
+        VCALL(DuelField_Instance->card_panel, 0x24, card);
 
         uint32_t next_state = Command_State;
 
@@ -204,42 +188,31 @@ GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
         next_state = next_state ^ (((next_state + 1) ^ next_state) & 0x7f);
         Command_State = next_state;
 
-        uint32_t next = (uint32_t)(uintptr_t)view_ref->next;
+        SharedRef *next = view_ref->next;
 
-        if (next != 0) {
-            if (next == (uint32_t)(uintptr_t)view_ref) {
-                uint32_t obj = (uint32_t)(uintptr_t)view_ref->obj;
+        if (next != NULL) {
+            if (next == view_ref) {
+                void *obj = view_ref->obj;
 
-                if (obj != 0) {
-                    uint32_t obj_vtbl = *(uint32_t *)(uintptr_t)obj;
-
-                    CALL_THIS(*(uint32_t *)(uintptr_t)obj_vtbl, (void *)(uintptr_t)obj, 1);
-                }
+                if (obj != NULL)
+                    VCALL(obj, CARDVIEW_DELETE, 1);
                 return;
             } else {
-                uint32_t prev = (uint32_t)(uintptr_t)view_ref->prev;
+                SharedRef *prev = view_ref->prev;
 
-                *(uint32_t *)(uintptr_t)(next + 0xc) = prev;
-                *(uint32_t *)(uintptr_t)(prev + 8) = next;
+                next->prev = prev;
+                prev->next = next;
                 return;
             }
         }
         return;
     } else if (state == 3) {
-        uint32_t base = (uint32_t)DuelField_Instance;
-        uint32_t node = *(uint32_t *)(uintptr_t)(base + 0x132c);
-        uint32_t end = *(uint32_t *)(uintptr_t)(base + 0x1330);
-
-        while (node != end) {
-            uint32_t obj = *(uint32_t *)(uintptr_t)(node + 4);
-            uint32_t vtbl = *(uint32_t *)(uintptr_t)obj;
-
-            if ((CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 4), (void *)(uintptr_t)obj) & 0xff) != 0)
+        DuelField *screen = DuelField_Instance;
+        for (SharedRef *ref = (SharedRef *)screen->overlays.first; ref != (SharedRef *)screen->overlays.last; ref++) {
+            if (VCALL(ref->obj, EFFECT_IS_BUSY) & 0xff)
                 return;
-            node += 0x10;
-            end = *(uint32_t *)(uintptr_t)(base + 0x1330);
         }
-        Command_State &= ~0x4000u;
+        END_COMMAND();
         return;
     }
 }

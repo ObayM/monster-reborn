@@ -9,24 +9,23 @@ static void Sub4a1920_Store32(uint32_t addr, uint32_t val) {
 
 /* copies the source pixels right to left, clearing the top byte of each one */
 GAME_FN(0x4a1920, THISCALL, uint32_t, Canvas_FlipRgb, (Canvas *self, CanvasRef *source_ref, int32_t dst_x, int32_t dst_y, int32_t *src_rect, int32_t *dst_size, int32_t *clip)) {
-    uint32_t source_addr = FIELD(uint32_t, source_ref, 0x8);
+    Canvas *source = source_ref->canvas;
     uint32_t result = CALL(Canvas_ClipFlipBlit, self, source_ref, dst_x, dst_y, src_rect, dst_size, clip);
     if (result != 0) {
         return 0;
     }
 
-    uint32_t rows = FIELD(uint32_t, self, 0x84) - FIELD(uint32_t, self, 0x7c);
-    uint32_t cols = FIELD(uint32_t, self, 0x80) - FIELD(uint32_t, self, 0x78);
-    uint32_t dst_row_padding = FIELD(uint32_t, self, 0x28) - (cols << 2);
-    uint32_t source_pitch = Sub4a1920_Load32(source_addr + 0x28);
-    uint32_t src_right = FIELD(uint32_t, self, 0x70);
-    uint32_t src_start = FIELD(uint32_t, self, 0x6c) * source_pitch + src_right * 4
-                       + Sub4a1920_Load32(source_addr + 0x8);
-    uint32_t dst_start = FIELD(uint32_t, self, 0x28) * FIELD(uint32_t, self, 0x7c)
-                       + FIELD(uint32_t, self, 0x78) * 4 + FIELD(uint32_t, self, 0x8);
+    uint32_t rows = self->dst_bottom - self->dst_top;
+    uint32_t cols = self->dst_right - self->dst_left;
+    uint32_t pitch = self->pitch;
+    uint32_t dst_row_padding = pitch - (cols << 2);
+    uint32_t source_pitch = source->pitch;
+    uint32_t src_right = self->src_right;
+    uint32_t src_start = self->src_top * source_pitch + src_right * 4 + (uint32_t)(uintptr_t)source->pixels;
+    uint32_t dst_start = pitch * self->dst_top + self->dst_left * 4 + (uint32_t)(uintptr_t)self->pixels;
 
-    if (FIELD(uint8_t, self, 0x89) == 1) {
-        uint32_t src_left = FIELD(uint32_t, self, 0x68);
+    if (self->unscaled == 1) {
+        uint32_t src_left = self->src_left;
         uint32_t src_span = ((src_left << 30) - src_left) + src_right;
         uint32_t src_row_advance = source_pitch + (src_span << 2);
         uint32_t src = src_start;
@@ -46,15 +45,16 @@ GAME_FN(0x4a1920, THISCALL, uint32_t, Canvas_FlipRgb, (Canvas *self, CanvasRef *
             rows_left--;
         } while (rows_left != 0);
     } else {
-        uint32_t src_back = (0u - FIELD(uint32_t, self, 0x98)) << 2;
-        uint32_t src_row_advance = FIELD(uint32_t, self, 0xa8) * source_pitch;
-        uint32_t x_add = FIELD(uint32_t, self, 0x90);
-        uint32_t x_wrap = FIELD(uint32_t, self, 0x94);
-        uint32_t x_error = FIELD(uint32_t, self, 0x8c);
-        uint32_t y_add = FIELD(uint32_t, self, 0xa0);
-        uint32_t y_wrap = FIELD(uint32_t, self, 0xa4);
+        uint32_t x_step = self->x_step;
+        uint32_t src_back = (0u - x_step) << 2;
+        uint32_t src_row_advance = self->y_step * source_pitch;
+        uint32_t x_add = self->x_add;
+        uint32_t x_wrap = self->x_wrap;
+        uint32_t x_error = self->x_error;
+        uint32_t y_add = self->y_add;
+        uint32_t y_wrap = self->y_wrap;
         uint32_t dst = dst_start;
-        uint32_t y_acc = FIELD(uint32_t, self, 0x9c);
+        uint32_t y_acc = self->y_error;
         uint32_t src_row_base = src_start;
         uint32_t rows_left = rows;
         do {

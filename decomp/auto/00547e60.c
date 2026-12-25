@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../types/pad.h"
 
 typedef struct JoyPollInfo {
     uint32_t wXpos;    /* 0x00 */
@@ -34,93 +34,48 @@ _Static_assert(offsetof(JoyPollInfoEx, dwSize) == 0 &&
                "JoyPollInfoEx");
 
 /* Polls the configured joystick and records its directional/button state into the active input slot */
-GAME_FN(0x547e60, THISCALL, uint32_t, Joystick_Poll, (uint8_t *self)) {
-    if (FIELD(uint8_t, self, 0x208) == 0) {
+GAME_FN(0x547e60, THISCALL, uint32_t, Joystick_Poll, (Joystick *self)) {
+    if (self->ready == 0) {
         return 1;
     }
 
-    FIELD(uint32_t, self, 0x4) = 1u - FIELD(uint32_t, self, 0x4);
+    self->buttons.current = 1u - self->buttons.current;
 
-    if (FIELD(int32_t, self, 0x210) <= 4) {
+    Buttons *buttons = &self->buttons;
+    uint32_t x, y, button_bits;
+
+    if ((int32_t)self->button_count <= 4) {
         JoyPollInfo info = {0};
-        uint32_t joy_id = FIELD(uint32_t, self, 0x20c);
 
-        if (WIN32(joyGetPos, joy_id,
-                     (uint32_t)(uintptr_t)&info) != 0) {
+        if (WIN32(joyGetPos, self->joy_id, &info) != 0) {
             return 2;
         }
 
-        uint32_t y = info.wYpos & 0xffffu;
-        uint32_t x = info.wXpos & 0xffffu;
-        uint32_t buttons = info.wButtons & 0xffffu;
-
-        uint32_t slot = FIELD(uint32_t, self, 0x4) << 8;
-        FIELD(uint8_t, self, 0x8u + slot) =
-            (uint8_t)(y < FIELD(uint32_t, self, 0x21c));
-
-        slot = FIELD(uint32_t, self, 0x4) << 8;
-        FIELD(uint8_t, self, 0x9u + slot) =
-            (uint8_t)(y > FIELD(uint32_t, self, 0x220));
-
-        slot = FIELD(uint32_t, self, 0x4) << 8;
-        FIELD(uint8_t, self, 0xau + slot) =
-            (uint8_t)(x < FIELD(uint32_t, self, 0x214));
-
-        slot = FIELD(uint32_t, self, 0x4) << 8;
-        FIELD(uint8_t, self, 0xbu + slot) =
-            (uint8_t)(x > FIELD(uint32_t, self, 0x218));
-
-        int32_t i = 0;
-        if (FIELD(int32_t, self, 0x210) > 0) {
-            do {
-                uint8_t bit = (uint8_t)(buttons & 1u);
-                uint32_t loop_slot = FIELD(uint32_t, self, 0x4) << 8;
-                buttons >>= 1;
-                FIELD(uint8_t, self, 0xcu + loop_slot + (uint32_t)i) = bit;
-                i++;
-            } while (i < FIELD(int32_t, self, 0x210));
-        }
+        y = info.wYpos & 0xffffu;
+        x = info.wXpos & 0xffffu;
+        button_bits = info.wButtons & 0xffffu;
     } else {
         JoyPollInfoEx info_ex = {0};
         info_ex.dwSize = 0x34;
         info_ex.dwFlags = 0xff;
 
-        uint32_t joy_id = FIELD(uint32_t, self, 0x20c);
-        if (WIN32(joyGetPosEx, joy_id,
-                     (uint32_t)(uintptr_t)&info_ex) != 0) {
+        if (WIN32(joyGetPosEx, self->joy_id, &info_ex) != 0) {
             return 2;
         }
 
-        uint32_t y = info_ex.dwYpos & 0xffffu;
-        uint32_t x = info_ex.dwXpos & 0xffffu;
-        uint32_t buttons = info_ex.dwButtons;
+        y = info_ex.dwYpos & 0xffffu;
+        x = info_ex.dwXpos & 0xffffu;
+        button_bits = info_ex.dwButtons;
+    }
 
-        uint32_t slot = FIELD(uint32_t, self, 0x4) << 8;
-        FIELD(uint8_t, self, 0x8u + slot) =
-            (uint8_t)(y < FIELD(uint32_t, self, 0x21c));
+    buttons->down[buttons->current][0] = (uint8_t)(y < self->up_below);
+    buttons->down[buttons->current][1] = (uint8_t)(y > self->down_above);
+    buttons->down[buttons->current][2] = (uint8_t)(x < self->left_below);
+    buttons->down[buttons->current][3] = (uint8_t)(x > self->right_above);
 
-        slot = FIELD(uint32_t, self, 0x4) << 8;
-        FIELD(uint8_t, self, 0x9u + slot) =
-            (uint8_t)(y > FIELD(uint32_t, self, 0x220));
-
-        slot = FIELD(uint32_t, self, 0x4) << 8;
-        FIELD(uint8_t, self, 0xau + slot) =
-            (uint8_t)(x < FIELD(uint32_t, self, 0x214));
-
-        slot = FIELD(uint32_t, self, 0x4) << 8;
-        FIELD(uint8_t, self, 0xbu + slot) =
-            (uint8_t)(x > FIELD(uint32_t, self, 0x218));
-
-        int32_t i = 0;
-        if (FIELD(int32_t, self, 0x210) > 0) {
-            do {
-                uint8_t bit = (uint8_t)(buttons & 1u);
-                uint32_t loop_slot = FIELD(uint32_t, self, 0x4) << 8;
-                buttons >>= 1;
-                FIELD(uint8_t, self, 0xcu + loop_slot + (uint32_t)i) = bit;
-                i++;
-            } while (i < FIELD(int32_t, self, 0x210));
-        }
+    for (int32_t i = 0; i < (int32_t)self->button_count; i++) {
+        buttons->down[buttons->current][4 + i] = (uint8_t)(button_bits & 1u);
+        button_bits >>= 1;
     }
 
     return 0;

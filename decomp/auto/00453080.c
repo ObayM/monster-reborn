@@ -1,44 +1,39 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
 
-/* destructor-like cleanup: release refcounted name, reset vtable/base, destroy and free vector, then call base dtors */
 GAME_FN(0x453080, THISCALL, uint32_t, DisableEffect_Destruct, (uint8_t *self)) {
-    uint8_t *base = self + 0x18;
-    uint32_t p = FIELD(uint32_t, self, 0x98);
+    Layout *layout = (Layout *)(self + 0x18);
 
-    if (p != 0) {
-        uint8_t *rc = (uint8_t *)(p - 1);
-        uint8_t v = *rc;
-        if (v == 0 || v == 0xff) {
-            CALL(Mem_Free, (uint32_t)rc);
+    char *text = layout->name.text;
+    if (text) {
+        uint8_t *users = (uint8_t *)text - 1;
+        uint8_t count = *users;
+        if (count == 0 || count == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *rc = (uint8_t)(v - 1);
+            *users = count - 1;
         }
     }
+    String_Reset(&layout->name);
 
-    FIELD(uint32_t, base, 0x80) = 0; /* 0x98 */
-    FIELD(uint32_t, base, 0x84) = 0; /* 0x9c */
-    FIELD(uint32_t, base, 0x88) = 0; /* 0xa0 */
-    FIELD(uint32_t, base, 0x00) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), base, 0x7fffffff);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), layout, 0x7fffffff);
 
-    /* the following loop at 0x45310a is unreachable: it starts with cmp edi,edi / je */
-    {
-        uint32_t end = FIELD(uint32_t, base, 0x64);
-        uint32_t begin = FIELD(uint32_t, base, 0x60);
-        uint8_t *q = (uint8_t *)begin;
-        uint8_t *qend = (uint8_t *)end;
-        while (q != qend) {
-            CALL(OwnedPtr_Delete, q, 0);
-            q += 8;
-        }
-        FIELD(uint32_t, base, 0x64) = begin;
-        for (uint32_t c = FIELD(uint32_t, base, 0x60); c != begin; c += 8) CALL(OwnedPtr_Delete, c, 0);
+    /* the images vector's destructor, written out */
+    Vector *images = &layout->list.images;
+    uint8_t *last = images->last;
+    uint8_t *first = images->first;
+    for (uint8_t *image = first; image != last; image += sizeof(OwnedPtr)) {
+        CALL(OwnedPtr_Delete, image, 0);
     }
+    images->last = first;
+    for (uint8_t *image = images->first; image != first; image += sizeof(OwnedPtr)) {
+        CALL(OwnedPtr_Delete, image, 0);
+    }
+    CALL(Mem_Free, images->first);
+    images->first = NULL;
+    images->last = NULL;
+    images->end = NULL;
 
-    CALL(Mem_Free, FIELD(uint32_t, base, 0x60));
-    FIELD(uint32_t, base, 0x60) = 0;
-    FIELD(uint32_t, base, 0x64) = 0;
-    FIELD(uint32_t, base, 0x68) = 0;
-    CALL(AssetList_Destruct, base);
+    CALL(AssetList_Destruct, layout);
     return CALL(ScreenObject_Destruct, self);
 }

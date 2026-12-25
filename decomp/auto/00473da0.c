@@ -1,77 +1,59 @@
+#include "../types/deck_windows.h"
 #include "../pictures.h"
 
 /* A message with one OK button: success or what is wrong with the deck. */
 GAME_FN(0x473da0, THISCALL, uint8_t *, NoticeWindow_Construct,
-        (uint8_t *self, uint32_t mouse, uint32_t kind, uint32_t x, uint32_t y))
+        (NoticeWindow *self, uint32_t mouse, uint32_t kind, uint32_t x, uint32_t y))
 {
     uint32_t combined[4];
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *combined_text = (uint8_t *)combined;
-    uint32_t kind_string, prefix_string, page, picture_index, layout_object, picture;
-    uint32_t vtable, method, entries, width, height, left;
-    int32_t half;
 
     CALL(Panel_Construct, self);
-    CALL(Array_ConstructEach, self + 0xf0, 0xc8u, 1u, AT_Button_Construct, AT_Button_Destruct);
+    CALL(Array_ConstructEach, &self->ok, 0xc8, 1, AT_Button_Construct, AT_Button_Destruct);
 
-    FIELD(uint32_t, self, 0x00) = ADDR(NoticeWindow_Vtable);
-    FIELD(uint32_t, self, 0x9c) = mouse;
-    FIELD(uint32_t, self, 0x1bc) = kind;
+    self->panel.base.vtbl = ADDR(NoticeWindow_Vtable);
+    self->panel.mouse = mouse;
+    self->kind = kind;
 
-    kind_string = CALL(String_Construct, frame + 0x40,
-                   (const char *)(uintptr_t)*(uint32_t *)(uintptr_t)(ADDR(NoticeWindow_Kinds) + (kind << 4)),
-                   frame + 0x60);
-    prefix_string = CALL(String_Construct, frame + 0x30, (const char *)STR(0x5eb5e0, "Mege/y/"), frame + 0x64);
+    uint32_t kind_string = CALL(String_Construct, (String *)(frame + 0x40),
+        (const char *)(uintptr_t)NoticeWindow_Kinds[kind * 4], frame + 0x60);
+    uint32_t prefix_string = CALL(String_Construct, (String *)(frame + 0x30),
+        (const char *)STR(0x5eb5e0, "Mege/y/"), frame + 0x64);
 
-    CALL(String_Concat, combined_text, prefix_string, kind_string);
+    CALL(String_Concat, combined, prefix_string, kind_string);
 
-    vtable = FIELD(uint32_t, self, 0x10);
-    method = *(uint32_t *)(uintptr_t)vtable;
-    CALL_THIS(method, self + 0x10,
-              combined[0], combined[1],
-              combined[2], combined[3]);
+    VCALL(&self->panel.pictures, 0, combined[0], combined[1], combined[2], combined[3]);
 
-    CALL(String_Tidy, frame + 0x30, 1u);
-    CALL(String_Tidy, frame + 0x40, 1u);
+    CALL(String_Tidy, frame + 0x30, 1);
+    CALL(String_Tidy, frame + 0x40, 1);
 
-    page = FIELD(uint32_t, self, 0xbc);
-    FIELD(uint32_t, self, 0x0c) = 0xbbbu;
+    uint32_t page = self->panel.page;
+    self->panel.base.layer = 0xbbb;
 
-    layout_object = FIELD(uint32_t, self, 0x60);
-    FIELD(uint32_t, frame, 0x60) = page;
-    vtable = *(uint32_t *)(uintptr_t)layout_object;
-    method = *(uint32_t *)(uintptr_t)vtable;
-    CALL_THIS(method, (void *)(uintptr_t)layout_object, frame + 0x60);
+    /* the layout's shared object works out which background picture this kind uses */
+    void *layout_object = self->panel.pictures.list.ref.obj;
+    *(uint32_t *)(frame + 0x60) = page;
+    VCALL(layout_object, 0, frame + 0x60);
+    uint32_t picture_index = *(uint32_t *)(frame + 0x60);
 
-    picture_index = FIELD(uint32_t, frame, 0x60);
-    vtable = FIELD(uint32_t, self, 0x10);
-    method = *(uint32_t *)(uintptr_t)(vtable + 8u);
-    CALL_THIS(method, self + 0x10, picture_index, 0xffffffffu);
+    VCALL(&self->panel.pictures, 8, picture_index, 0xffffffff);
 
-    entries = FIELD(uint32_t, self, 0x38);
-    *(uint32_t *)(uintptr_t)(entries + picture_index * 4u) = 0u;
+    uint32_t entries = FIELD(uint32_t, self, 0x38);
+    *(uint32_t *)(entries + picture_index * 4) = 0;
 
-    layout_object = FIELD(uint32_t, self, 0x70);
-    picture = *(uint32_t *)(uintptr_t)(layout_object + picture_index * 8u + 4u);
+    Surface *picture = ((OwnedPtr *)self->panel.pictures.list.images.first)[picture_index].ptr;
+    VCALL(picture, SURFACE_GET_SIZE, frame + 0x10, frame + 0x14);
 
-    vtable = *(uint32_t *)(uintptr_t)picture;
-    method = *(uint32_t *)(uintptr_t)(vtable + 0x38u);
-    CALL_THIS(method, (void *)(uintptr_t)picture, frame + 0x10, frame + 0x14);
+    int32_t width = *(int32_t *)(frame + 0x10);
+    int32_t height = *(int32_t *)(frame + 0x14);
 
-    width = FIELD(uint32_t, frame, 0x10);
-    height = FIELD(uint32_t, frame, 0x14);
-
-    half = (int32_t)width / 2;
-    left = x - (uint32_t)half;
-    half = (int32_t)height / 2;
-
-    FIELD(uint32_t, self, 0xa0) = left;
-    FIELD(uint32_t, self, 0xa4) = y - (uint32_t)half;
+    self->panel.x = x - width / 2;
+    self->panel.y = y - height / 2;
 
     CALL(NoticeWindow_ShowButtons, self);
 
-    FIELD(uint32_t, self, 0xc0) = 0u;
-    FIELD(uint32_t, self, 0xc4) = 1u;
+    self->panel.progress = 0;
+    self->panel.state = PANEL_OPENING;
 
-    return self;
+    return (uint8_t *)self;
 }

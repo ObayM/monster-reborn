@@ -54,13 +54,11 @@ GAME_FN(0x55ab20, CDECLCALL, uint32_t, Wipe_RotateTiles,
         return 0;
     }
 
-    for (int32_t outer = 0; outer < outer_count;
-         outer = (int32_t)((uint32_t)outer + 8u)) {
+    for (int32_t outer = 0; outer < outer_count; outer += 8) {
         uint32_t index_a = (base_index - 0x80u) & 0x1ffu;
         uint32_t index_b = base_index & 0x1ffu;
 
-        for (int32_t inner = 0; inner < inner_count;
-             inner = (int32_t)((uint32_t)inner + 8u)) {
+        for (int32_t inner = 0; inner < inner_count; inner += 8) {
             int32_t u_off = inner - inner_count / 2;
             int32_t v_off = outer - outer_count / 2;
 
@@ -68,15 +66,8 @@ GAME_FN(0x55ab20, CDECLCALL, uint32_t, Wipe_RotateTiles,
             int32_t rot_b = ROT_TABLE[index_b];
             *(int32_t *)(frame + 0x4c) = v_off;
 
-            int32_t a_u = (int32_t)((uint32_t)rot_a * (uint32_t)u_off);
-            int32_t a_v = (int32_t)((uint32_t)rot_a * (uint32_t)v_off);
-            int32_t b_v = (int32_t)((uint32_t)rot_b * (uint32_t)v_off);
-            int32_t b_u = (int32_t)((uint32_t)rot_b * (uint32_t)u_off);
-
-            int32_t delta_y = (int32_t)((uint32_t)Sar16(b_v) +
-                                       (uint32_t)Sar16(a_u));
-            int32_t delta_x = (int32_t)((uint32_t)Sar16(b_u) -
-                                       (uint32_t)Sar16(a_v));
+            int32_t delta_y = Sar16(rot_b * v_off) + Sar16(rot_a * u_off);
+            int32_t delta_x = Sar16(rot_b * u_off) - Sar16(rot_a * v_off);
 
             int32_t u = inner;
             int32_t v = outer;
@@ -86,25 +77,21 @@ GAME_FN(0x55ab20, CDECLCALL, uint32_t, Wipe_RotateTiles,
             if (u < 0) u = 0;
             if (v < 0) v = 0;
 
-            if ((int32_t)((uint32_t)u + 8u) > inner_count) {
+            if (u + 8 > inner_count) {
                 width = inner_count - u;
             }
-            if ((int32_t)((uint32_t)v + 8u) > outer_count) {
+            if (v + 8 > outer_count) {
                 height = outer_count - v;
             }
 
             uint8_t *rect = frame + 0x28;
-            WIN32(SetRect, rect, u, v,
-                  (int32_t)((uint32_t)u + (uint32_t)width),
-                  (int32_t)((uint32_t)v + (uint32_t)height));
+            WIN32(SetRect, rect, u, v, u + width, v + height);
 
             uint32_t draw_mode = (uint32_t)mode;
             if (draw_mode <= 3u) {
                 int32_t saved_v_off = *(int32_t *)(frame + 0x4c);
-                int32_t draw_x = (int32_t)((uint32_t)x + (uint32_t)u -
-                                           (uint32_t)u_off + (uint32_t)delta_x);
-                int32_t draw_y = (int32_t)((uint32_t)y + (uint32_t)v -
-                                           (uint32_t)saved_v_off + (uint32_t)delta_y);
+                int32_t draw_x = x + u - u_off + delta_x;
+                int32_t draw_y = y + v - saved_v_off + delta_y;
                 uint32_t *vt = (uint32_t *)*dst;
 
                 if (draw_mode == 0u) {

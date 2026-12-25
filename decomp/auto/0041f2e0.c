@@ -1,40 +1,42 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
+#include "../pictures.h"
 
-/* handles a message id (0x5a, 0xb4, 0x10e): lazily creates the matching 0x94-byte object into its slot, then notifies; other ids go to a global's handler */
-static void Slot_Create_41f2e0(uint32_t self, uint32_t off, uint32_t id) {
-    if (FIELD(uint32_t, self, off + 4) == 0) {
-        uint32_t p = CALL(Mem_Alloc, 0x94);
-        if (p != 0) {
-            uint32_t a = FIELD(uint32_t, self, 4);
-            uint32_t g = (uint32_t)CardArt_MiniList;
-            CALL(Surface_Construct, p);
-            FIELD(uint32_t, p, 0x80) = id;
-            FIELD(uint32_t, p, 0x84) = 0;
-            FIELD(uint8_t, p, 0x88) = 1;
-            FIELD(uint32_t, p, 0x8c) = g;
-            FIELD(uint32_t, p, 0x90) = a;
-            FIELD(uint32_t, p, 0) = ADDR(CardPicture_Vtable);
+/* makes the turned picture the slot holds, if there is none yet */
+static void FieldPicture_Create(CardArt *self, SharedRef *slot, int32_t angle) {
+    if (slot->obj == NULL) {
+        CardPicture *picture = (CardPicture *)CALL(Mem_Alloc, sizeof(CardPicture));
+        if (picture != NULL) {
+            uint32_t card = FIELD(uint32_t, self, 4);
+            ImageList *list = &CardArt_MiniList->list;
+            CALL(Surface_Construct, &picture->surface);
+            picture->angle = angle;
+            picture->scale = 0;
+            picture->dirty = 1;
+            picture->list = list;
+            picture->card = card;
+            picture->surface.vtbl = ADDR(CardPicture_Vtable);
         }
-        uint32_t slot = self + off;
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, slot, 0), 4), slot);
-        if (p != 0) {
-            FIELD(uint32_t, slot, 4) = p;
-            FIELD(uint32_t, slot, 0xc) = slot;
-            FIELD(uint32_t, slot, 8) = slot;
+        VCALL(slot, 4);
+        if (picture != NULL) {
+            slot->obj = picture;
+            slot->prev = slot;
+            slot->next = slot;
         }
     }
 }
 
-GAME_FN(0x41f2e0, THISCALL, uint32_t, CardArt_GetFieldPicture, (uint32_t self, int32_t id)) {
-    if (id == 0x5a) {
-        Slot_Create_41f2e0(self, 8, 0x5a);
-        return CALL(CardPicture_Prepare, FIELD(uint32_t, self, 0xc));
-    } else if (id == 0xb4) {
-        Slot_Create_41f2e0(self, 0x18, 0xb4);
-        return CALL(CardPicture_Prepare, FIELD(uint32_t, self, 0x1c));
-    } else if (id == 0x10e) {
-        Slot_Create_41f2e0(self, 0x28, 0x10e);
-        return CALL(CardPicture_Prepare, FIELD(uint32_t, self, 0x2c));
+/* The card as it lies on the field, turned by the angle in degrees. Without 90, 180 or 270 it is the small picture. */
+GAME_FN(0x41f2e0, THISCALL, uint32_t, CardArt_GetFieldPicture, (CardArt *self, int32_t angle)) {
+    switch (angle) {
+    case 90:
+        FieldPicture_Create(self, &self->field_turned[0], 90);
+        return CALL(CardPicture_Prepare, self->field_turned[0].obj);
+    case 180:
+        FieldPicture_Create(self, &self->field_turned[1], 180);
+        return CALL(CardPicture_Prepare, self->field_turned[1].obj);
+    case 270:
+        FieldPicture_Create(self, &self->field_turned[2], 270);
+        return CALL(CardPicture_Prepare, self->field_turned[2].obj);
     }
-    return CALL(ImageList_Get, (uint32_t)CardArt_MiniList, FIELD(uint32_t, self, 4));
+    return CALL(ImageList_Get, CardArt_MiniList, self->card);
 }

@@ -9,19 +9,15 @@ GAME_FN(0x5cd365, CDECLCALL, uint32_t, Float_RoundDigits, (uint8_t *buf, int32_t
     buf[0] = '0';
 
     if (count > 0) {
-        uint32_t remaining = (uint32_t)count;
         left = 0;
-        do {
-            uint8_t c = *digits;
-            if (c != 0) {
-                *dst = c;
-                digits++;
+        for (int32_t i = 0; i < count; i++) {
+            if (*digits != 0) {
+                *dst = *digits++;
             } else {
                 *dst = '0';
             }
             dst++;
-            remaining--;
-        } while (remaining != 0);
+        }
     }
 
     *dst = 0;
@@ -41,6 +37,6 @@ GAME_FN(0x5cd365, CDECLCALL, uint32_t, Float_RoundDigits, (uint8_t *buf, int32_t
         FIELD(uint32_t, ctx, 0x04) += 1;
         return (uint32_t)(uintptr_t)dst;
     }
-    uint32_t len = CALL(Crt_StrLen, (uint32_t)(uintptr_t)(buf + 1));
-    return CALL(Mem_MoveBytes, (uint32_t)(uintptr_t)buf, (uint32_t)(uintptr_t)(buf + 1), len + 1);
+    uint32_t len = CALL(Crt_StrLen, buf + 1);
+    return CALL(Mem_MoveBytes, buf, buf + 1, len + 1);
 }

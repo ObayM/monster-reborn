@@ -1,42 +1,44 @@
-#include "../decomp.h"
+#include "../types/button.h"
 
-/* moves the by-value reference in the arguments {vtable, object, next, prev} into self+0x9c, then destroys it */
+/* moves the shared reference passed by value (the four arguments) into the button's input, then destroys it */
 GAME_FN(0x447ad0, THISCALL, void, Button_SetInput,
-        (void *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4))
+        (Button *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4))
 {
-    uint32_t *ref = STACK_ARGS(uint32_t, 0);
-    uint32_t node = (uint32_t)self + 0x9c;
-    uint32_t obj, next;
+    SharedRef *ref = STACK_ARGS(SharedRef, 0);
+    SharedRef *input = &self->input;
+    SharedRef *next;
+    void *obj;
 
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0x28), self);
+    VCALL(self, 0x28);
 
-    if (node != (uint32_t)ref) {
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, node, 0), 4), node);
-
-        next = ref[2];
-        if (next != 0) {
-            FIELD(uint32_t, node, 8) = (uint32_t)ref;
-            uint32_t prev = ref[3];
-            FIELD(uint32_t, node, 0xc) = prev;
-            FIELD(uint32_t, prev, 8) = node;
-            next = ref[2];
-            ref[3] = node;
+    if (input != ref) {
+        VCALL(input, 0x04);
+        next = ref->next;
+        if (next) {
+            input->next = ref;
+            SharedRef *prev = ref->prev;
+            input->prev = prev;
+            prev->next = input;
+            next = ref->next;
+            ref->prev = input;
         }
-        obj = ref[1];
-        FIELD(uint32_t, node, 4) = obj;
+        obj = ref->obj;
+        input->obj = obj;
     } else {
-        obj = ref[1];
-        next = ref[2];
+        obj = ref->obj;
+        next = ref->next;
     }
 
-    ref[0] = ADDR(InputRef_Vtable);
-    if (next == 0)
-        return;
-    if (next == (uint32_t)ref) {
-        if (obj != 0)
-            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x24), obj, 1);
+    ref->vtbl = ADDR(InputRef_Vtable);
+    if (!next) {
         return;
     }
-    FIELD(uint32_t, next, 0xc) = ref[3];
-    FIELD(uint32_t, ref[3], 8) = ref[2];
+    if (next == ref) {
+        if (obj) {
+            VCALL(obj, 0x24, 1);
+        }
+        return;
+    }
+    next->prev = ref->prev;
+    ref->prev->next = ref->next;
 }

@@ -1,51 +1,35 @@
 #include "../types/duel.h"
 
 /* Solemn Judgment can stop a spell or trap being used, but not Spiritualism */
-GAME_FN(0x580ec0, CDECLCALL, uint32_t, CanUse_SolemnJudgment, (uint32_t effect, uint32_t cause, uint32_t flag)) {
-    uint32_t index;
-    uint32_t card;
-    uint32_t spot;
-    uint32_t place;
-    uint32_t offset;
-    uint32_t kind;
-    uint32_t cause_ptr;
+GAME_FN(0x580ec0, CDECLCALL, uint32_t, CanUse_SolemnJudgment, (Effect *effect, Effect *cause, uint32_t flag)) {
+    uint32_t card = (uint32_t)effect;
+    uint32_t type;
 
-    index = flag;
-    card = effect;
-    if (index != 0)
+    if (flag != 0)
         return 0;
 
-    index = (index & 0xffff0000u) | (uint32_t)*(uint16_t *)(effect + 2u);
-    index = (index >> 6) & 0x3fu;
-    if ((int32_t)index < 0x20 || (int32_t)index > 0x22)
-        goto check_cause;
+    /* triggers 0x20 to 0x22: the card being answered lies on the table, so its place is looked at */
+    if (effect->index >= 0x20 && effect->index <= 0x22) {
+        uint32_t spot = (uint16_t)effect->value;
+        uint32_t player = spot >> 8 & 1;
+        uint32_t place = spot >> 9 & 0xf;
 
-    spot = (uint32_t)*(uint16_t *)(effect + 0x10u);
-    card = (spot >> 8) & 1u;
-    place = (spot >> 9) & 0xfu;
-    place *= 144u;
-    offset = card * 849u;
-    if ((*(uint32_t *)(ADDR(Place_Card) + place + offset * 4u) & 0xfffu) != 0)
-        return 1;
+        card = player;
+        if (PLACE_OF(player, place)->card.id != 0)
+            return 1;
+    }
 
-check_cause:
-    cause_ptr = cause;
-    if (cause_ptr == 0)
+    if (!cause)
         return 0;
 
     /* only the low 16 bits are replaced; the upper half comes from earlier, and differs by incoming path */
-    card = (card & 0xffff0000u) | (uint32_t)*(uint16_t *)cause_ptr;
-    kind = CALL(Card_Type, card);
-    if ((uint16_t)kind < TYPE_TRAP)
+    type = CALL(Card_Type, (card & 0xffff0000u) | cause->id);
+    if ((uint16_t)type < TYPE_TRAP)
+        return 0;
+    if (cause->place > PLACE_FIELD)
+        return 0;
+    if (cause->part != 0)
         return 0;
 
-    kind = (kind & 0xffff0000u) | (uint32_t)*(uint16_t *)(cause_ptr + 2u);
-    if (((uint8_t)kind & 0x3eu) > 0x14u)
-        return 0;
-    if ((kind & 0x3000u) != 0)
-        return 0;
-
-    kind = (kind & 0xffff0000u) | (uint32_t)*(uint16_t *)cause_ptr;
-    kind = CALL(Card_Kind, kind);
-    return ((uint16_t)kind != KIND_SPIRITUALISM) ? 1u : 0u;
+    return (uint16_t)CALL(Card_Kind, (type & 0xffff0000u) | cause->id) != KIND_SPIRITUALISM;
 }

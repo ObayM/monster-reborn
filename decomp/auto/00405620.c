@@ -1,67 +1,43 @@
-#include "../decomp.h"
+#include "../cards.h"
+#include "../types/std.h"
 
-/* one step of a scripted update state machine: advances a step counter in the low bits of Command_State and runs the step's action */
+/* Blows a card up, one step of the command at a time: look up its picture, start the explosion, wait, move the
+ * card to the graveyard or out of the game, let others react, wait for the effects on screen. */
 GAME_FN(0x405620, CDECLCALL, void, Command_BlowUpCard, (void)) {
     uint8_t *frame = (uint8_t *)guest_frame();
     uint32_t state = Command_State;
-    uint32_t w0 = Event_Current;
-    uint32_t ebx = (w0 & 0xffff) >> 15;
-    uint32_t eax = (w0 >> 16) & 0xffff;
-    uint32_t esi = Event_Arg2 & 1;
+    uint32_t event = Event_Current;
+    uint32_t player = (event & 0xffff) >> 15;
+    uint32_t place = event >> 16;
+    uint32_t banish = Event_Arg2 & 1;
 
-    *(uint32_t *)(frame + 0x10) = eax;
+    *(uint32_t *)(frame + 0x10) = place;
 
     switch (state & 0x7f) {
     case 0: {
-        uint32_t r = CALL(CardViews_Get, ebx, eax, 0);
-        if (r != 0) {
-            Event_CardId0 = *(uint32_t *)(r + 0x10);
+        uint32_t view = CALL(CardViews_Get, player, place, 0);
+        if (view != 0) {
+            Event_CardId0 = FIELD(uint32_t, view, 0x10);
         } else {
             Event_CardId0 = 0;
         }
-        uint32_t v = Command_State;
-        v = v ^ (((v + 1) ^ v) & 0x7f);
-        Command_State = v;
+        NEXT_STEP();
         return;
     }
     case 1: {
-        uint32_t ecx1 = ebx & 1;
-        uint32_t idx = eax + eax * 8;
-        idx <<= 4;
-        uint32_t edx1 = ecx1 + ecx1 * 2;
-        edx1 = edx1 + edx1 * 8;
-        edx1 <<= 1;
-        edx1 -= ecx1;
-        edx1 <<= 4;
-        edx1 += ecx1;
-        ebx &= 1;
-        uint32_t tb = *(uint8_t *)(ADDR(Place_Flags) + idx + edx1 * 4);
-        uint32_t c = ((tb & 0xff) << 8) | (eax & 0xff);
-        uint32_t l14 = *(uint32_t *)(frame + 0x10);
-        c <<= 6;
-        c |= ebx;
-        *(uint16_t *)(frame + 0x0c) = (uint16_t)c;
-        uint32_t ecx2 = *(uint32_t *)(frame + 0x0c);
-        uint32_t bl = ecx2 & 0xff;
-        uint32_t a = l14 ^ ecx2;
-        a &= 0x7ffe;
-        a ^= ecx2;
-        *(uint16_t *)(frame + 0x10) = (uint16_t)a;
-        uint32_t d = *(uint32_t *)(frame + 0x10);
-        d ^= ecx2;
-        d &= 0x4000;
-        a ^= d;
-        *(uint16_t *)(frame + 0x10) = (uint16_t)a;
-        uint32_t dl = *(uint8_t *)(frame + 0x10);
-        dl ^= bl;
-        dl &= 0x3e;
-        a ^= dl;
-        *(uint16_t *)(frame + 0x10) = (uint16_t)a;
-        d = *(uint32_t *)(frame + 0x10);
-        d ^= ecx2;
-        d &= 0x3fc0;
-        a ^= d;
-        *(uint16_t *)(frame + 0x10) = (uint16_t)a;
+        uint32_t flags = FIELD(uint8_t, PLACE_OF(player, place), offsetof(Place, flags));
+        uint32_t old = *(uint32_t *)(frame + 0x10);
+        *(uint16_t *)(frame + 0xc) = (player & 1) | (((flags << 8) | (place & 0xff)) << 6);
+        /* the spot at 0xc is copied over the one at 0x10, a few bit fields at a time */
+        uint32_t from = *(uint32_t *)(frame + 0xc);
+        uint32_t spot = ((old ^ from) & 0x7ffe) ^ from;
+        *(uint16_t *)(frame + 0x10) = spot;
+        spot ^= (*(uint32_t *)(frame + 0x10) ^ from) & 0x4000;
+        *(uint16_t *)(frame + 0x10) = spot;
+        spot ^= (*(uint8_t *)(frame + 0x10) ^ from) & 0x3e;
+        *(uint16_t *)(frame + 0x10) = spot;
+        spot ^= (*(uint32_t *)(frame + 0x10) ^ from) & 0x3fc0;
+        *(uint16_t *)(frame + 0x10) = spot;
 
         uint32_t pool = CALL(Mem_Alloc, 0xac);
         uint32_t edi1 = 0;
@@ -89,83 +65,42 @@ GAME_FN(0x405620, CDECLCALL, void, Command_BlowUpCard, (void)) {
         return;
     }
     case 2: {
-        uint32_t v = state;
-        uint32_t a = (v & 0xffffff80) + 0x80;
-        a = (a ^ v) & 0x3f80;
-        v ^= a;
-        Command_State = v;
-        if ((v & 0x3f80) > 0x700) {
-            v ^= ((v + 1) ^ v) & 0x7f;
-            Command_State = v;
-        }
+        /* count up in bits 7 to 13 */
+        uint32_t next = state ^ ((((state & ~0x7fu) + 0x80) ^ state) & 0x3f80);
+        STATE = next;
+        if ((next & 0x3f80) > 0x700) STATE = next ^ (((next + 1) ^ next) & 0x7f);
         return;
     }
     case 3: {
-        uint32_t ecx1 = ebx & 1;
-        uint32_t a = (eax + eax * 8) << 4;
-        uint32_t edx1 = ecx1 + ecx1 * 2;
-        edx1 = edx1 + edx1 * 8;
-        edx1 <<= 1;
-        edx1 -= ecx1;
-        edx1 <<= 4;
-        edx1 += ecx1;
-        uint32_t edi1 = a + edx1 * 4;
-        CALL(Card_Copy, ADDR(Moving_Card), ADDR(Place_Card) + edi1);
-        uint32_t cp = Moving_Card;
-        uint32_t d = ((uint32_t)*(uint8_t *)(ADDR(Place_Flags) + edi1)) << 8;
-        ebx &= 1;
-        d |= (uint32_t)*(uint8_t *)(frame + 0x10);
-        d <<= 6;
-        d |= ebx;
-        *(uint16_t *)(frame + 0x10) = (uint16_t)d;
-        uint32_t c = (esi != 0) ? 1 : 0;
-        c += 0xe;
-        c &= 0x1f;
-        c |= 0xc020;
-        uint32_t first = cp & 0xfff;
-        uint32_t t = (cp >> 12) & 1;
-        c <<= 1;
-        c |= t;
-        *(uint16_t *)(frame + 0x0c) = (uint16_t)c;
-        CALL(CardAnim_MoveToPlace, first, frame + 0x10, frame + 0x0c);
-        uint32_t v = Command_State;
-        v = v ^ (((v + 1) ^ v) & 0x7f);
-        Command_State = v;
+        CALL(Card_Copy, &Moving_Card, &PLACE_OF(player, place)->card);
+        Card card;
+        card.word = Moving_Card;
+        uint32_t flags = FIELD(uint8_t, PLACE_OF(player, place), offsetof(Place, flags));
+        *(uint16_t *)(frame + 0x10) = (player & 1) | ((flags << 8 | *(uint8_t *)(frame + 0x10)) << 6);
+        *(uint16_t *)(frame + 0xc) = SPOT(card.owner, PLACE_GRAVE + banish, 1) | 0x8000;
+        CALL(CardAnim_MoveToPlace, card.id, frame + 0x10, frame + 0xc);
+        NEXT_STEP();
         return;
     }
     case 4: {
-        uint32_t arg = (state & 0xffff0000) | (uint16_t)Event_CardId0;
-        uint32_t r = CALL(Card_Kind, arg);
-        r &= 0xffff;
-        CALL(Reaction_OnSummon, ebx, r);
-        uint32_t v = Command_State;
-        v = v ^ (((v + 1) ^ v) & 0x7f);
-        Command_State = v;
+        uint32_t kind = CALL(Card_Kind, (state & 0xffff0000) | (uint16_t)Event_CardId0);
+        CALL(Reaction_OnSummon, player, (uint16_t)kind);
+        NEXT_STEP();
         return;
     }
     case 5: {
-        uint32_t vec = (uint32_t)DuelField_Instance;
-        uint32_t it = *(uint32_t *)(vec + 0x132c);
-        uint32_t end = *(uint32_t *)(vec + 0x1330);
-        if (it == end) {
-            Command_State = state & 0xffffbfff;
+        uint8_t *field = (uint8_t *)DuelField_Instance;
+        uint32_t ref = FIELD(uint32_t, field, 0x132c);
+        if (ref == FIELD(uint32_t, field, 0x1330)) {
+            STATE = state & ~0x4000u;
             return;
         }
-        for (;;) {
-            uint32_t obj = *(uint32_t *)(it + 4);
-            uint32_t vt = *(uint32_t *)obj;
-            uint32_t r = CALL_THIS(*(uint32_t *)(vt + 4), obj);
-            if ((r & 0xff) != 0) {
-                return;
-            }
-            end = *(uint32_t *)(vec + 0x1330);
-            it += 0x10;
-            if (it == end) {
-                break;
-            }
-        }
-        uint32_t v = Command_State;
-        Command_State = v & 0xffffbfff;
+        do {
+            uint32_t effect = FIELD(uint32_t, ref, 4);
+            if ((uint8_t)VCALL(effect, 4)) return;
+            ref += 0x10;
+        } while (ref != FIELD(uint32_t, field, 0x1330));
+        END_COMMAND();
         return;
     }
     default:

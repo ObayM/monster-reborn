@@ -1,57 +1,63 @@
 #include "../types/surface.h"
 
 /* A shared reference to a new surface holding a copy of this one. */
-GAME_FN(0x54d940, THISCALL, uint32_t, Surface_CopyShared, (Surface *self, uint32_t outAddr)) {
-    uint8_t *frame = (uint8_t *)guest_frame();
+GAME_FN(0x54d940, THISCALL, uint32_t, Surface_CopyShared, (Surface *self, SharedRef *out)) {
+    /* the original's frame: room for the copy's size, a flag and a reference that holds the copy */
+    struct {
+        uint32_t spare;     /* 0x00 */
+        uint32_t height;    /* 0x04 */
+        uint32_t width;     /* 0x08 */
+        uint32_t ready;     /* 0x0c  the frame reference holds the copy */
+        SharedRef holder;   /* 0x10 */
+    } *frame = (void *)guest_frame();
 
-    *(uint32_t *)(frame + 0x0c) = 0;
-    *(uint32_t *)(frame + 0x14) = CALL(Surface_MakeNew);
+    frame->ready = 0;
+    frame->holder.obj = (Surface *)CALL(Surface_MakeNew);
 
     /* a reference of our own on the frame that holds the copy first, so a failure leaves nothing behind */
-    *(uint32_t *)(frame + 0x10) = ADDR(LayerRef_Vtable);
-    *(uint32_t *)(frame + 0x1c) = (uint32_t)(frame + 0x10);
-    *(uint32_t *)(frame + 0x18) = (uint32_t)(frame + 0x10);
+    frame->holder.vtbl = ADDR(LayerRef_Vtable);
+    frame->holder.prev = &frame->holder;
+    frame->holder.next = &frame->holder;
 
     /* the size of this surface, remembered for the new one */
-    VCALL(self, SURFACE_GET_SIZE, frame + 0x8, frame + 0x4);
+    VCALL(self, SURFACE_GET_SIZE, &frame->width, &frame->height);
 
-    uint32_t obj = *(uint32_t *)(frame + 0x14);
-    VCALL((Surface *)obj, SURFACE_CREATE_CLEARED, *(uint32_t *)(frame + 0x8), *(uint32_t *)(frame + 0x4), 0);
+    Surface *copy = frame->holder.obj;
+    VCALL(copy, SURFACE_CREATE_CLEARED, frame->width, frame->height, 0);
 
-    obj = *(uint32_t *)(frame + 0x14);
-    VCALL((Surface *)obj, SURFACE_DRAW, self, 0, 0, 0, 0, 0);
+    copy = frame->holder.obj;
+    VCALL(copy, SURFACE_DRAW, self, 0, 0, 0, 0, 0);
 
-    uint32_t out = outAddr;
-    uint32_t next = *(uint32_t *)(frame + 0x18);
-    *(uint32_t *)(out + 0x0) = ADDR(LayerRef_Vtable);
-    if (next != 0) {
-        *(uint32_t *)(out + 0x8) = (uint32_t)(frame + 0x10);
-        uint32_t prev = *(uint32_t *)(frame + 0x1c);
-        *(uint32_t *)(out + 0xc) = prev;
-        *(uint32_t *)(prev + 0x8) = out;
-        next = *(uint32_t *)(frame + 0x18);
-        *(uint32_t *)(frame + 0x1c) = out;
+    SharedRef *next = frame->holder.next;
+    out->vtbl = ADDR(LayerRef_Vtable);
+    if (next) {
+        out->next = &frame->holder;
+        SharedRef *prev = frame->holder.prev;
+        out->prev = prev;
+        prev->next = out;
+        next = frame->holder.next;
+        frame->holder.prev = out;
     } else {
-        *(uint32_t *)(out + 0x8) = 0;
-        *(uint32_t *)(out + 0xc) = 0;
+        out->next = NULL;
+        out->prev = NULL;
     }
 
-    obj = *(uint32_t *)(frame + 0x14);
-    *(uint32_t *)(frame + 0x0c) = 1;
-    *(uint32_t *)(out + 0x4) = obj;
-    *(uint32_t *)(frame + 0x10) = ADDR(LayerRef_Vtable);
+    copy = frame->holder.obj;
+    frame->ready = 1;
+    out->obj = copy;
+    frame->holder.vtbl = ADDR(LayerRef_Vtable);
 
     /* the frame reference lets go again: out is what keeps the copy alive */
-    if (next != 0) {
-        if (next == (uint32_t)(frame + 0x10)) {
-            if (obj != 0) {
-                VCALL((Surface *)obj, SURFACE_DELETE, 1);
+    if (next) {
+        if (next == &frame->holder) {
+            if (copy) {
+                VCALL(copy, SURFACE_DELETE, 1);
             }
         } else {
-            uint32_t prev = *(uint32_t *)(frame + 0x1c);
-            *(uint32_t *)(next + 0xc) = prev;
-            *(uint32_t *)(prev + 0x8) = *(uint32_t *)(frame + 0x18);
+            SharedRef *prev = frame->holder.prev;
+            next->prev = prev;
+            prev->next = frame->holder.next;
         }
     }
-    return out;
+    return (uint32_t)out;
 }

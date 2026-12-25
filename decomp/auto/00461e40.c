@@ -1,36 +1,38 @@
 #include "../types/panel.h"
+#include "../types/surface.h"
 
-/* the stack slots Panel_DrawWindow uses for the opening rectangle, its position and three pieces */
+typedef struct Box {
+    uint32_t left, top, right, bottom;
+} Box;
+
+/* the slots of the original's frame, the last two are its own arguments */
 typedef struct DrawWindowStack {
-    uint32_t unknown_00[4];     /* 0x00 */
+    uint8_t unused_00[0x10];
     uint32_t pos_x;             /* 0x10 */
     uint32_t alpha;             /* 0x14 */
-    uint32_t middle_offset;     /* 0x18 */
+    uint32_t left_end_offset;   /* 0x18 */
     uint32_t offset[2];         /* 0x1c */
     uint32_t size[2];           /* 0x24 */
-    uint32_t rect[4];           /* 0x2c */
-    uint32_t part_a[4];         /* 0x3c */
-    uint32_t part_b[4];         /* 0x4c */
-    uint32_t part_c[4];         /* 0x5c */
-    uint32_t unknown_6c;        /* 0x6c */
-    uint32_t surface;           /* 0x70 */
+    Box rect;                   /* 0x2c */
+    Box slice_a;                /* 0x3c */
+    Box left_end;               /* 0x4c */
+    Box slice_c;                /* 0x5c */
+    uint32_t unused_6c;
+    Surface *target;            /* 0x70 */
     uint32_t pos_y;             /* 0x74 */
 } DrawWindowStack;
-_Static_assert(sizeof(DrawWindowStack) == 0x78, "DrawWindowStack");
-_Static_assert(offsetof(DrawWindowStack, rect) == 0x2c, "DrawWindowStack.rect");
-_Static_assert(offsetof(DrawWindowStack, surface) == 0x70, "DrawWindowStack.surface");
 
-/* draws a UI element onto a target surface, optionally split into three parts */
+/* draws the window as it opens, stands or closes. draw_style 1 narrows it in three slices:
+ * two ends of 0x3c and the middle between them */
 GAME_FN(0x461e40, THISCALL, void, Panel_DrawWindow,
-        (Panel *self, uint8_t *target, uint8_t *obj)) {
+        (Panel *self, Surface *target, Surface *image)) {
     DrawWindowStack *stack = (DrawWindowStack *)guest_frame();
-    uint32_t obj_arg = (uint32_t)(uintptr_t)obj;
     (void)target;
 
-    VCALL(self, 0x1c, obj_arg);
-    VCALL(obj, 0x64, 0, 0);
+    VCALL(self, 0x1c, image);
+    VCALL(image, SURFACE_SET_KEY_FROM_PIXEL, 0, 0);
 
-    CALL(Panel_GetOpeningRect, self, stack->offset, stack->rect, stack->size, &stack->alpha);
+    CALL(Panel_GetOpeningRect, self, stack->offset, &stack->rect, stack->size, &stack->alpha);
     CALL(Panel_GetPosition, self, &stack->pos_x, &stack->pos_y);
 
     if ((uint32_t)self->draw_style == 1) {
@@ -38,14 +40,15 @@ GAME_FN(0x461e40, THISCALL, void, Panel_DrawWindow,
         if (state_index > 4) return;
 
         if (state_index == PANEL_OPENING - 1) {
-            uint32_t left = stack->rect[0];
-            uint32_t top = stack->rect[1];
-            uint32_t right = stack->rect[2];
-            uint32_t bottom = stack->rect[3];
+            uint32_t left = stack->rect.left;
+            uint32_t top = stack->rect.top;
+            uint32_t right = stack->rect.right;
+            uint32_t bottom = stack->rect.bottom;
             int32_t progress = self->progress;
             uint32_t width_u, product_u;
             int32_t width, product, inset, half_width, half_inset;
-            uint32_t center_offset, inset_offset, surface;
+            uint32_t center_offset, inset_offset;
+            Surface *shown;
 
             if (progress >= 0x80) progress = 0x80;
             width_u = right - left;
@@ -58,53 +61,54 @@ GAME_FN(0x461e40, THISCALL, void, Panel_DrawWindow,
             center_offset = (uint32_t)half_width - (uint32_t)half_inset;
             inset_offset = (uint32_t)half_inset - (uint32_t)half_width;
 
-            stack->part_a[2] = right;
-            stack->part_b[0] = left;
-            stack->part_b[2] = left + 0x3cu;
-            stack->part_b[1] = top;
-            stack->part_a[1] = top;
-            stack->part_b[3] = bottom;
-            stack->part_a[3] = bottom;
-            stack->part_a[0] = right - 0x3cu;
-            stack->middle_offset = center_offset;
-            stack->part_c[0] = center_offset + left;
-            stack->part_c[1] = top;
-            stack->part_c[3] = bottom;
-            stack->part_c[2] = inset_offset + right;
+            stack->slice_a.right = right;
+            stack->left_end.left = left;
+            stack->left_end.right = left + 0x3cu;
+            stack->left_end.top = top;
+            stack->slice_a.top = top;
+            stack->left_end.bottom = bottom;
+            stack->slice_a.bottom = bottom;
+            stack->slice_a.left = right - 0x3cu;
+            stack->left_end_offset = center_offset;
+            stack->slice_c.left = center_offset + left;
+            stack->slice_c.top = top;
+            stack->slice_c.bottom = bottom;
+            stack->slice_c.right = inset_offset + right;
 
-            surface = stack->surface;
-            VCALL((void *)(uintptr_t)surface, 0x10, obj_arg,
+            shown = stack->target;
+            VCALL(shown, 0x10, image,
                   center_offset + stack->pos_x, stack->pos_y, stack->alpha,
-                  (uint32_t)(uintptr_t)stack->part_c, 0, 0);
+                  &stack->slice_c, 0, 0);
 
-            VCALL((void *)(uintptr_t)surface, 0x10, obj_arg,
-                  stack->middle_offset + stack->pos_x - 0x3cu, stack->pos_y, stack->alpha,
-                  (uint32_t)(uintptr_t)stack->part_b, 0, 0);
+            VCALL(shown, 0x10, image,
+                  stack->left_end_offset + stack->pos_x - 0x3cu, stack->pos_y, stack->alpha,
+                  &stack->left_end, 0, 0);
 
-            VCALL((void *)(uintptr_t)surface, 0x10, obj_arg,
+            VCALL(shown, 0x10, image,
                   (uint32_t)half_inset + (uint32_t)half_width + stack->pos_x,
-                  stack->pos_y, stack->alpha, (uint32_t)(uintptr_t)stack->part_a, 0, 0);
+                  stack->pos_y, stack->alpha, &stack->slice_a, 0, 0);
             return;
         }
 
         if (state_index == PANEL_OPEN - 1) {
-            uint32_t surface = stack->surface;
-            VCALL((void *)(uintptr_t)surface, 0x08, obj_arg,
+            Surface *shown = stack->target;
+            VCALL(shown, SURFACE_COPY_KEYED, image,
                   stack->pos_x, stack->pos_y, 0, 0, 0);
             return;
         }
 
         if (state_index == PANEL_SWITCHING - 1 || state_index == PANEL_CLOSING - 1) {
-            uint32_t left = stack->rect[0];
-            uint32_t top = stack->rect[1];
-            uint32_t right = stack->rect[2];
-            uint32_t bottom = stack->rect[3];
+            uint32_t left = stack->rect.left;
+            uint32_t top = stack->rect.top;
+            uint32_t right = stack->rect.right;
+            uint32_t bottom = stack->rect.bottom;
             int32_t progress = self->progress;
             uint32_t remaining = 0x80u - (uint32_t)progress;
             uint32_t factor = ((int32_t)remaining > 0) ? remaining : 0u;
             uint32_t width_u, product_u;
             int32_t width, product, inset, half_width, half_inset;
-            uint32_t center_offset, inset_offset, surface;
+            uint32_t center_offset, inset_offset;
+            Surface *shown;
 
             width_u = right - left;
             width = (int32_t)width_u;
@@ -116,32 +120,32 @@ GAME_FN(0x461e40, THISCALL, void, Panel_DrawWindow,
             center_offset = (uint32_t)half_width - (uint32_t)half_inset;
             inset_offset = (uint32_t)half_inset - (uint32_t)half_width;
 
-            stack->part_c[2] = right;
-            stack->part_b[0] = left;
-            stack->part_b[2] = left + 0x3cu;
-            stack->part_b[1] = top;
-            stack->part_c[1] = top;
-            stack->part_b[3] = bottom;
-            stack->part_c[3] = bottom;
-            stack->part_c[0] = right - 0x3cu;
-            stack->middle_offset = center_offset;
-            stack->part_a[0] = center_offset + left;
-            stack->part_a[1] = top;
-            stack->part_a[3] = bottom;
-            stack->part_a[2] = inset_offset + right;
+            stack->slice_c.right = right;
+            stack->left_end.left = left;
+            stack->left_end.right = left + 0x3cu;
+            stack->left_end.top = top;
+            stack->slice_c.top = top;
+            stack->left_end.bottom = bottom;
+            stack->slice_c.bottom = bottom;
+            stack->slice_c.left = right - 0x3cu;
+            stack->left_end_offset = center_offset;
+            stack->slice_a.left = center_offset + left;
+            stack->slice_a.top = top;
+            stack->slice_a.bottom = bottom;
+            stack->slice_a.right = inset_offset + right;
 
-            surface = stack->surface;
-            VCALL((void *)(uintptr_t)surface, 0x10, obj_arg,
+            shown = stack->target;
+            VCALL(shown, 0x10, image,
                   center_offset + stack->pos_x, stack->pos_y, stack->alpha,
-                  (uint32_t)(uintptr_t)stack->part_a, 0, 0);
+                  &stack->slice_a, 0, 0);
 
-            VCALL((void *)(uintptr_t)surface, 0x10, obj_arg,
-                  stack->middle_offset + stack->pos_x - 0x3cu, stack->pos_y, stack->alpha,
-                  (uint32_t)(uintptr_t)stack->part_b, 0, 0);
+            VCALL(shown, 0x10, image,
+                  stack->left_end_offset + stack->pos_x - 0x3cu, stack->pos_y, stack->alpha,
+                  &stack->left_end, 0, 0);
 
-            VCALL((void *)(uintptr_t)surface, 0x10, obj_arg,
+            VCALL(shown, 0x10, image,
                   (uint32_t)half_inset + (uint32_t)half_width + stack->pos_x,
-                  stack->pos_y, stack->alpha, (uint32_t)(uintptr_t)stack->part_c, 0, 0);
+                  stack->pos_y, stack->alpha, &stack->slice_c, 0, 0);
             return;
         }
         return;
@@ -152,19 +156,19 @@ GAME_FN(0x461e40, THISCALL, void, Panel_DrawWindow,
         if (state_index > 4) return;
 
         if (state_index == PANEL_OPEN - 1) {
-            uint32_t surface = stack->surface;
-            VCALL((void *)(uintptr_t)surface, 0x08, obj_arg,
+            Surface *shown = stack->target;
+            VCALL(shown, SURFACE_COPY_KEYED, image,
                   stack->pos_x, stack->pos_y, 0, 0, 0);
             return;
         }
 
         if (state_index == PANEL_OPENING - 1 || state_index == PANEL_SWITCHING - 1 ||
             state_index == PANEL_CLOSING - 1) {
-            uint32_t surface = stack->surface;
-            VCALL((void *)(uintptr_t)surface, 0x10, obj_arg,
+            Surface *shown = stack->target;
+            VCALL(shown, 0x10, image,
                   stack->offset[0] + stack->pos_x, stack->offset[1] + stack->pos_y,
-                  stack->alpha, (uint32_t)(uintptr_t)stack->rect,
-                  (uint32_t)(uintptr_t)stack->size, 0);
+                  stack->alpha, &stack->rect,
+                  stack->size, 0);
             return;
         }
     }

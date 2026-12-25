@@ -1,134 +1,93 @@
 #include "../decomp.h"
 
-/* vector<uint32_t>::_Insert_n(pos, n, const value*): inserts n copies of *val at pos; layout: first 0x04, last 0x08, end 0x0c */
-GAME_FN(0x43c2d0, THISCALL, void, Vector_InsertN32, (uint32_t *self, uint32_t *pos, uint32_t n, uint32_t *val)) {
-    uint32_t *first = (uint32_t *)FIELD(uint32_t, self, 4);
-    uint32_t *last = (uint32_t *)FIELD(uint32_t, self, 8);
-    uint32_t *endcap = (uint32_t *)FIELD(uint32_t, self, 0xc);
+/* how many whole words lie between two addresses */
+static int32_t WordsBetween(const void *from, const void *to) {
+    return (int32_t)((const uint8_t *)to - (const uint8_t *)from) >> 2;
+}
 
-    if ((uint32_t)(((int32_t)((uint8_t *)endcap - (uint8_t *)last)) >> 2) >= n) {
-        if ((uint32_t)(((int32_t)((uint8_t *)last - (uint8_t *)pos)) >> 2) < n) {
-            uint32_t *src = pos;
-            uint32_t *dst = pos + n;
-            if (pos != last) {
-                do {
-                    if (dst) *dst = *src;
-                    src++; dst++;
-                } while (src != last);
+/* the Vector of the headers with its pointers as plain addresses */
+typedef struct WordVector {
+    uint32_t alloc;         /* 0x00 */
+    uint32_t first;         /* 0x04 */
+    uint32_t last;          /* 0x08 */
+    uint32_t end;           /* 0x0c */
+} WordVector;
+
+/* vector<uint32_t>::_Insert_n: make room at pos and fill it with n copies of *val */
+GAME_FN(0x43c2d0, THISCALL, void, Vector_InsertN32, (WordVector *self, uint32_t *pos, uint32_t n, uint32_t *val)) {
+    uint32_t *first = (uint32_t *)self->first;
+    uint32_t *last = (uint32_t *)self->last;
+    uint32_t *end = (uint32_t *)self->end;
+
+    if ((uint32_t)WordsBetween(last, end) >= n) {
+        if ((uint32_t)WordsBetween(pos, last) < n) {
+            uint32_t *tail = pos + n;
+            for (uint32_t *src = pos; src != last; src++) {
+                if (tail) *tail = *src;
+                tail++;
             }
-            last = (uint32_t *)FIELD(uint32_t, self, 8);
-            {
-                uint32_t cnt = n - (uint32_t)(((int32_t)((uint8_t *)last - (uint8_t *)pos)) >> 2);
-                if (cnt != 0) {
-                    do {
-                        if (last) *last = *val;
-                        last++;
-                        cnt--;
-                    } while (cnt != 0);
-                }
+            uint32_t *fill = (uint32_t *)self->last;
+            for (uint32_t count = n - (uint32_t)WordsBetween(pos, fill); count != 0; count--) {
+                if (fill) *fill = *val;
+                fill++;
             }
-            {
-                uint32_t *lim = (uint32_t *)FIELD(uint32_t, self, 8);
-                uint32_t *p = pos;
-                while (p != lim) {
-                    *p = *val;
-                    p++;
-                }
-            }
-            FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + n * 4;
+            fill = (uint32_t *)self->last;
+            for (uint32_t *at = pos; at != fill; at++) *at = *val;
+            self->last += n * 4;
             return;
         }
         if (n != 0) {
-            uint32_t bytes = n << 2;
-            uint32_t *src = (uint32_t *)((uint8_t *)last - bytes);
-            uint32_t *dst = last;
-            while (src != last) {
-                if (dst) *dst = *src;
-                src++; dst++;
+            /* move the last n elements out of the way, then shift the rest back */
+            uint32_t *tail = last;
+            for (uint32_t *src = last - n; src != last; src++) {
+                if (tail) *tail = *src;
+                tail++;
             }
-            {
-                uint32_t *cur = (uint32_t *)FIELD(uint32_t, self, 8);
-                uint32_t *s = (uint32_t *)((uint8_t *)cur - bytes);
-                uint32_t *d = cur;
-                if (pos != s) {
-                    do {
-                        uint32_t v = s[-1];
-                        s--;
-                        d--;
-                        *d = v;
-                    } while (s != pos);
-                }
-            }
-            {
-                uint32_t *lim = (uint32_t *)((uint8_t *)pos + bytes);
-                uint32_t *p = pos;
-                if (pos != lim) {
-                    do {
-                        *p = *val;
-                        p++;
-                    } while (p != lim);
-                }
-            }
-            FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + bytes;
+            uint32_t *fill = (uint32_t *)self->last;
+            uint32_t *src = fill - n;
+            while (pos != src) *--fill = *--src;
+            uint32_t *stop = pos + n;
+            for (uint32_t *at = pos; at != stop; at++) *at = *val;
+            self->last += n * 4;
         }
         return;
     }
 
-    {
-        uint32_t grow;
-        int32_t size, total, alloc;
-        uint32_t *nb, *cur, *out, *o2;
-        uint32_t *old;
-
-        if (first != 0) {
-            uint32_t sz = (uint32_t)(((int32_t)((uint8_t *)last - (uint8_t *)first)) >> 2);
-            grow = (n < sz) ? sz : n;
-        } else {
-            grow = n;
-        }
-        if (first == 0) size = 0;
-        else size = ((int32_t)((uint8_t *)last - (uint8_t *)first)) >> 2;
-        total = size + (int32_t)grow;
-        alloc = total;
-        if (total < 0) alloc = 0;
-        nb = (uint32_t *)CALL(Mem_Alloc, (uint32_t)alloc * 4);
-
-        out = nb;
-        cur = (uint32_t *)FIELD(uint32_t, self, 4);
-        while (cur != pos) {
-            if (out) *out = *cur;
-            cur++; out++;
-        }
-        o2 = out;
-        {
-            uint32_t c = n;
-            while (c != 0) {
-                if (o2) *o2 = *val;
-                o2++;
-                c--;
-            }
-        }
-        last = (uint32_t *)FIELD(uint32_t, self, 8);
-        {
-            uint32_t *d = out + n;
-            if (pos != last) {
-                uint32_t *s = pos;
-                do {
-                    if (d) *d = *s;
-                    s++; d++;
-                } while (s != last);
-            }
-        }
-        old = (uint32_t *)FIELD(uint32_t, self, 4);
-        CALL(Mem_Free, old);
-        FIELD(uint32_t, self, 0xc) = (uint32_t)(nb + total);
-        old = (uint32_t *)FIELD(uint32_t, self, 4);
-        if (old == 0) {
-            FIELD(uint32_t, self, 4) = (uint32_t)nb;
-            FIELD(uint32_t, self, 8) = (uint32_t)(nb + n);
-            return;
-        }
-        FIELD(uint32_t, self, 4) = (uint32_t)nb;
-        FIELD(uint32_t, self, 8) = (uint32_t)(nb + ((((int32_t)(FIELD(uint32_t, self, 8) - (uint32_t)old)) >> 2) + (int32_t)n));
+    uint32_t grow;
+    if (first != 0) {
+        uint32_t size = (uint32_t)WordsBetween(first, last);
+        grow = n < size ? size : n;
+    } else {
+        grow = n;
     }
+    int32_t size = first == 0 ? 0 : WordsBetween(first, last);
+    int32_t total = size + (int32_t)grow;
+    int32_t alloc = total < 0 ? 0 : total;
+    uint32_t *fresh = (uint32_t *)CALL(Mem_Alloc, alloc * 4);
+    uint32_t *out = fresh;
+    for (uint32_t *src = (uint32_t *)self->first; src != pos; src++) {
+        if (out) *out = *src;
+        out++;
+    }
+    uint32_t *fill = out;
+    for (uint32_t count = n; count != 0; count--) {
+        if (fill) *fill = *val;
+        fill++;
+    }
+    uint32_t *old_last = (uint32_t *)self->last;
+    uint32_t *tail = out + n;
+    for (uint32_t *src = pos; src != old_last; src++) {
+        if (tail) *tail = *src;
+        tail++;
+    }
+    CALL(Mem_Free, self->first);
+    self->end = (uint32_t)(fresh + total);
+    uint32_t *old = (uint32_t *)self->first;
+    if (old == 0) {
+        self->first = (uint32_t)fresh;
+        self->last = (uint32_t)(fresh + n);
+        return;
+    }
+    self->first = (uint32_t)fresh;
+    self->last = (uint32_t)(fresh + (WordsBetween(old, (void *)self->last) + (int32_t)n));
 }

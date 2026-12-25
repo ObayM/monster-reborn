@@ -1,36 +1,26 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5b55a0, CDECLCALL, uint32_t, Cpu_WantsCallOfTheHaunted, (uint8_t *param)) {
-    uint32_t bit1 = *(uint8_t *)(param + 2) & 1;
-    uint32_t id = *(uint16_t *)param;
-    if ((int32_t)CALL(Cpu_PickCard, bit1, id, 0) < 0)
+/* whether the computer would use Call of the Haunted: only a strong effect monster that beats the opponent's best */
+GAME_FN(0x5b55a0, CDECLCALL, uint32_t, Cpu_WantsCallOfTheHaunted, (Effect *effect)) {
+    if ((int32_t)CALL(Cpu_PickCard, effect->player, effect->id, 0) < 0)
         return 0;
 
-    uint32_t tbl = CALL(Table_GetEntry);
-    uint32_t bit2 = *(uint8_t *)(param + 2) & 1;
-    uint32_t idx = *(uint32_t *)tbl & 0xfff;
+    uint32_t kind = *(uint32_t *)(uintptr_t)CALL(Table_GetEntry) & 0xfff;
+    uint32_t player = effect->player;
+    int32_t *out_attack = (int32_t *)((uint8_t *)guest_frame() + 0x10);
+    int32_t *out_defense = (int32_t *)((uint8_t *)guest_frame() + 0x8);
+    CALL(Field_GetBestStats, 1 - player, (uint32_t)out_attack, (uint32_t)out_defense, 1);
 
-    int32_t *outA = (int32_t *)((uint8_t *)guest_frame() + 0x10);
-    int32_t *outB = (int32_t *)((uint8_t *)guest_frame() + 0x8);
-    CALL(Field_GetBestStats, 1 - bit2, (uint32_t)outA, (uint32_t)outB, 1);
-
-    uint32_t r = CALL(Card_Attack, idx);
-    if ((uint16_t)r > 0x6a4) {
-        int32_t a = *outA;
-        int32_t b = *outB;
-        int32_t maxv = (a > b) ? a : b;
-        uint32_t r2 = CALL(Card_Attack, idx);
-        if ((int32_t)(r2 & 0xffff) >= maxv)
+    uint32_t attack = CALL(Card_Attack, kind);
+    if ((uint16_t)attack > 0x6a4) {
+        int32_t best = *out_attack > *out_defense ? *out_attack : *out_defense;
+        if ((int32_t)(CALL(Card_Attack, kind) & 0xffff) >= best)
             return 1;
     }
 
-    uint32_t r3 = CALL(Card_Frame, idx);
-    if ((uint16_t)r3 != 1)
+    if ((uint16_t)CALL(Card_Frame, kind) != 1)
         return 0;
-
-    uint32_t r4 = CALL(Card_HasFlipEffect, idx, 0xffffffff);
-    if (r4 != 0)
+    if (CALL(Card_HasFlipEffect, kind, 0xffffffff) != 0)
         return 0;
-
     return 1;
 }
