@@ -1,5 +1,5 @@
 FONT_DIR ?= $(firstword $(wildcard /usr/share/fonts/truetype/liberation /usr/share/fonts/liberation /usr/share/fonts/liberation-sans /usr/share/fonts/liberation-sans-fonts) /usr/share/fonts/truetype/liberation)
-CORE_SRC := $(wildcard core/*.c) $(wildcard decomp/*.c) $(wildcard decomp/auto/*.c)
+CORE_SRC := $(wildcard core/*.c) $(sort $(shell find decomp -name "*.c"))
 GAME ?= /root/yugioh/lr2
 AOT_EXE ?= $(GAME)/Yugi Reborn - Normal.exe
 # translated game code (make aot), only for running the original functions fast under the interpreter: build with AOT=1

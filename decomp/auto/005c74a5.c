@@ -1,4 +1,0 @@
-#include "../decomp.h"
-
-/* the C runtime's _positive */
-GAME_FN(0x5c74a5, CDECLCALL, uint32_t, Crt_IsPositive, (const double *value)) { return *value >= Crt_PositiveZero; }

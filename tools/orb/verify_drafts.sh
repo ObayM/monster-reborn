@@ -26,7 +26,7 @@ tools/decomp/refs.sh | tail -3
 
 i=${SHARD%/*} n=${SHARD#*/}
 mine=$(ls "$DRAFTS" | grep -E '^[0-9a-f]{8}\.c$' | sort | awk -v i="$i" -v n="$n" '(NR - 1) % n == i')
-: > "$OUT"
+: > "$OUT"; mkdir -p decomp/auto
 ok=()
 for f in $mine; do
     a=${f%.c}; cp "$DRAFTS/$f" decomp/auto/

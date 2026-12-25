@@ -11,11 +11,11 @@ root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 TSV, HEADER = f"{root}/re/names.tsv", f"{root}/decomp/names.h"
 CONV = {"CDECLCALL": "CDECL", "THISCALL": "THIS", "STDCALL": "STD", "FASTCALL": "FAST"}
 # functions made by a macro: its convention and how it makes the name (WIPE takes the name as it is)
-MACRO = {"gfx_poly.c": {"POLY": ("CDECL", "Poly_{0}"), "POLY_MIX": ("CDECL", "PolyMix_{0}")},
-         "gfx_mmx.c": {"DRAW": ("THIS", "Draw_{0}"), "DRAW_MIX": ("THIS", "Draw_{0}"), "DRAW_KEY": ("THIS", "Draw_{0}")},
-         "gfx_blit.c": {"BLIT": ("CDECL", "Blit_{0}"), "DRAW": ("THIS", "Surface_{1}")},
+MACRO = {"soft_polygon.c": {"POLY": ("CDECL", "Poly_{0}"), "POLY_MIX": ("CDECL", "PolyMix_{0}")},
+         "soft_blit_mmx.c": {"DRAW": ("THIS", "Draw_{0}"), "DRAW_MIX": ("THIS", "Draw_{0}"), "DRAW_KEY": ("THIS", "Draw_{0}")},
+         "soft_blit.c": {"BLIT": ("CDECL", "Blit_{0}"), "DRAW": ("THIS", "Surface_{1}")},
          "wipes.c": {"WIPE": ("CDECL", "{1}")},
-         "tree.c": {"TREE_NEXT": ("THIS", "Next_{0}"), "TREE_PREVIOUS": ("THIS", "Previous_{0}"),
+         "map.c": {"TREE_NEXT": ("THIS", "Next_{0}"), "TREE_PREVIOUS": ("THIS", "Previous_{0}"),
                     "TREE_ERASE_ALL": ("THIS", "EraseAll_{0}"), "TREE_ERASE": ("THIS", "Erase_{0}")}}
 DEF = re.compile(r"^GAME_FN\(\s*0x([0-9a-fA-F]+)\s*,\s*(\w+)\s*,\s*([^,]+?)\s*,\s*(\w+)\s*,", re.M)
 # the two shapes of function that are there hundreds of times: macros of decomp.h that stand for a whole GAME_FN
