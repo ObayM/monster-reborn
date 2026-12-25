@@ -1,7 +1,8 @@
 #include "../decomp.h"
 
-/* reads a block of fields into a struct via FUN_005cd816, ORing the results; -1 if the pointer is NULL */
+/* reads the locale's time strings into a struct, one field at a time; 0xffffffff if there is no struct */
 GAME_FN(0x5c85b6, CDECLCALL, uint32_t, Locale_LoadTimeStrings, (uint32_t base)) {
+    /* locale character, offset in the struct */
     static const uint16_t tab[39][2] = {
         {0x31,0x04},{0x32,0x08},{0x33,0x0c},{0x34,0x10},{0x35,0x14},{0x36,0x18},{0x37,0x00},
         {0x2a,0x20},{0x2b,0x24},{0x2c,0x28},{0x2d,0x2c},{0x2e,0x30},{0x2f,0x34},{0x30,0x1c},
@@ -10,19 +11,19 @@ GAME_FN(0x5c85b6, CDECLCALL, uint32_t, Locale_LoadTimeStrings, (uint32_t base)) 
         {0x3a,0x70},{0x3b,0x74},{0x3c,0x78},{0x3d,0x7c},{0x3e,0x80},{0x3f,0x84},{0x40,0x88},
         {0x41,0x8c},{0x42,0x90},{0x43,0x94},{0x28,0x98}
     };
-    uint32_t a = Locale_TimeCountryA;
-    uint32_t b = Locale_TimeCountryB;
-    uint32_t r = 0;
+    uint32_t first_lcid = GAME_VAR(uint16_t, 0xa53a32);
+    uint32_t second_lcid = GAME_VAR(uint16_t, 0xa53a34);
+    uint32_t result = 0;
     int i;
     if (base == 0) {
         return 0xffffffff;
     }
     for (i = 0; i < 39; i++) {
-        r |= CALL(Locale_ReadSetting, 1, a, (uint32_t)tab[i][0], base + tab[i][1]);
+        result |= CALL(Locale_ReadSetting, 1, first_lcid, tab[i][0], base + tab[i][1]);
     }
-    r |= CALL(Locale_ReadSetting, 1, a, 0x29, base + 0x9c);
-    r |= CALL(Locale_ReadSetting, 1, b, 0x1f, base + 0xa0);
-    r |= CALL(Locale_ReadSetting, 1, b, 0x20, base + 0xa4);
-    r |= CALL(Locale_ReadSetting, 1, b, 0x1003, base + 0xa8);
-    return r;
+    result |= CALL(Locale_ReadSetting, 1, first_lcid, 0x29, base + 0x9c);
+    result |= CALL(Locale_ReadSetting, 1, second_lcid, 0x1f, base + 0xa0);
+    result |= CALL(Locale_ReadSetting, 1, second_lcid, 0x20, base + 0xa4);
+    result |= CALL(Locale_ReadSetting, 1, second_lcid, 0x1003, base + 0xa8);
+    return result;
 }

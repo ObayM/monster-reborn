@@ -1,166 +1,152 @@
-#include "../decomp.h"
+#include "../types/font.h"
+#include "../types/text_input.h"
 
-/* builds a formatted text string and updates a vector and font state */
-typedef struct StrObj {
-    uint32_t f0;    /* 0x00 */
-    uint8_t *ptr;   /* 0x04 */
-    uint32_t len;   /* 0x08 */
-    uint32_t extra; /* 0x0c */
-} StrObj;
-_Static_assert(offsetof(StrObj, f0) == 0x00 && offsetof(StrObj, ptr) == 0x04 &&
-               offsetof(StrObj, len) == 0x08 && offsetof(StrObj, extra) == 0x0c,
-               "StrObj");
+/* Sets the input text and rebuilds the cursor position of every character. */
+GAME_FN(0x44e420, THISCALL, void, TextInput_SetText, (TextInput *self, String *arg)) {
+    uint8_t *empty = (uint8_t *)&String_Empty;
 
-GAME_FN(0x44e420, THISCALL, void, TextInput_SetText, (uint8_t *self, uint8_t *arg)) {
-    uint8_t *empty = (uint8_t *)ADDR(String_Empty);
-    uint32_t argAddr = (uint32_t)(uintptr_t)arg;
+    uint32_t face_id = CALL(Language_AdjustId, 0);
+    CALL(Font_SetFaceByIndex, self->font, face_id);
+    CALL(Font_SetHeight, (Font *)self->font, 0xe);
+    CALL(Font_SetShadowColor, (Font *)self->font, 0xffffffff);
+    CALL(Font_SetColor, (Font *)self->font, self->color);
 
-    uint32_t r = CALL(Language_AdjustId, 0);
-    CALL(Font_SetFaceByIndex, self + 0xc0, r);
-    CALL(Font_SetHeight, self + 0xc0, 0xe);
-    CALL(Font_SetShadowColor, self + 0xc0, 0xffffffffu);
-    CALL(Font_SetColor, self + 0xc0, FIELD(uint32_t, self, 0x10));
+    /* These strings start with stack contents the function never initialized, including the first word's padding. */
+    String s1;
+    FIELD(uint32_t, &s1, 0) = ORIG_STACK(uint32_t, 0x2c);
+    s1.text = (char *)(uintptr_t)ORIG_STACK(uint32_t, 0x30);
+    s1.length = ORIG_STACK(uint32_t, 0x34);
+    s1.room = ORIG_STACK(uint32_t, 0x38);
+    s1.alloc = (uint8_t)(uintptr_t)arg;
 
-    StrObj s1;
-    s1.f0 = ORIG_STACK(uint32_t, 0x2c);
-    s1.ptr = (uint8_t *)(uintptr_t)ORIG_STACK(uint32_t, 0x30);
-    s1.len = ORIG_STACK(uint32_t, 0x34);
-    s1.extra = ORIG_STACK(uint32_t, 0x38);
-    ((uint8_t *)&s1.f0)[0] = (uint8_t)argAddr;
+    String s2;
+    FIELD(uint32_t, &s2, 0) = ORIG_STACK(uint32_t, 0x3c);
+    s2.text = (char *)(uintptr_t)ORIG_STACK(uint32_t, 0x40);
+    s2.length = ORIG_STACK(uint32_t, 0x44);
+    s2.room = ORIG_STACK(uint32_t, 0x48);
 
-    StrObj s2;
-    s2.f0 = ORIG_STACK(uint32_t, 0x3c);
-    s2.ptr = (uint8_t *)(uintptr_t)ORIG_STACK(uint32_t, 0x40);
-    s2.len = ORIG_STACK(uint32_t, 0x44);
-    s2.extra = ORIG_STACK(uint32_t, 0x48);
-
-    uint32_t out20 = ORIG_STACK(uint32_t, 0x20);
-    uint32_t out28 = ORIG_STACK(uint32_t, 0x28);
-    uint32_t charArg = ORIG_STACK(uint32_t, 0x1c);
+    uint32_t measure_width = ORIG_STACK(uint32_t, 0x20);
+    uint32_t measure_height = ORIG_STACK(uint32_t, 0x28);
+    uint32_t append_char = ORIG_STACK(uint32_t, 0x1c);
 
     CALL(String_Tidy, &s1, 0);
+    CALL(Vector_EraseTail32, &self->cursor_x, self->cursor_x.first, self->cursor_x.last);
 
-    CALL(Vector_EraseTail32, self + 0x30,
-              FIELD(uint32_t, self, 0x34),
-              FIELD(uint32_t, self, 0x38));
+    uint32_t index = 0;
+    CALL(Vector_InsertN32, &self->cursor_x, self->cursor_x.last, 1, &index);
+    index = 0;
 
-    uint32_t counter = 0;
-    CALL(Vector_InsertN32, self + 0x30, FIELD(uint32_t, self, 0x38), 1, &counter);
-    counter = 0;
-
-    uint32_t outerLen = FIELD(uint32_t, arg, 0x8);
-    if ((int32_t)outerLen > 0) {
+    uint32_t length = arg->length;
+    if ((int32_t)length > 0) {
         do {
-            uint8_t *cp;
-            if ((uint32_t)outerLen < counter || FIELD(uint32_t, arg, 0x4) == 0) {
-                cp = empty;
+            uint8_t *src;
+            if (length < index || arg->text == NULL) {
+                src = empty;
             } else {
                 CALL(String_Freeze, arg);
-                cp = (uint8_t *)(uintptr_t)(FIELD(uint32_t, arg, 0x4) + counter);
+                src = (uint8_t *)(uintptr_t)((uint32_t)(uintptr_t)arg->text + index);
             }
 
-            uint8_t ch = *cp;
-            charArg = (charArg & 0xffffff00u) | (uint32_t)ch;
-            CALL(String_AppendFill, &s1, 1, charArg);
+            append_char = (append_char & 0xffffff00) | (uint32_t)*src;
+            CALL(String_AppendFill, &s1, 1, append_char);
 
-            uint8_t *srcp = s1.ptr ? s1.ptr : empty;
+            uint8_t *built = s1.text ? (uint8_t *)s1.text : empty;
 
-            ((uint8_t *)&s2.f0)[0] = (uint8_t)argAddr;
+            s2.alloc = (uint8_t)(uintptr_t)arg;
             CALL(String_Tidy, &s2, 0);
 
-            uint32_t slen = 0;
-            while (srcp[slen] != 0) {
-                slen++;
+            uint32_t built_len = 0;
+            while (built[built_len] != 0) {
+                built_len++;
             }
 
-            uint32_t ok = CALL(String_Reserve, &s2, slen, 1);
-            if ((ok & 0xff) != 0) {
-                uint8_t *dst = s2.ptr;
-                uint32_t n4 = slen >> 2;
+            uint32_t reserved = CALL(String_Reserve, &s2, built_len, 1);
+            if ((reserved & 0xff) != 0) {
+                uint8_t *dst = (uint8_t *)s2.text;
+                uint32_t dwords = built_len >> 2;
                 uint32_t i = 0;
-                for (; i < n4; i++) {
-                    ((uint32_t *)dst)[i] = ((uint32_t *)srcp)[i];
+                for (; i < dwords; i++) {
+                    ((uint32_t *)dst)[i] = ((uint32_t *)built)[i];
                 }
                 i <<= 2;
-                while (i < slen) {
-                    dst[i] = srcp[i];
+                while (i < built_len) {
+                    dst[i] = built[i];
                     i++;
                 }
-                CALL(String_SetLength, &s2, slen);
+                CALL(String_SetLength, &s2, built_len);
             }
 
-            CALL(String_Assign, self + 0xc0, &s2);
+            CALL(String_Assign, self->font, &s2);
             CALL(String_Tidy, &s2, 1);
+            CALL(Font_Measure, (Font *)self->font, &measure_width, &measure_height);
 
-            CALL(Font_Measure, self + 0xc0, &out20, &out28);
+            uint32_t scan_len = s1.length;
+            uint8_t *scan = (uint8_t *)s1.text;
+            uint32_t scan_index = 0;
+            uint32_t words = 0;
+            uint8_t in_space = 0;
 
-            uint32_t scanLen = s1.len;
-            uint8_t *scanPtr = s1.ptr;
-            uint32_t idx = 0;
-            uint32_t count = 0;
-            uint8_t inSpace = 0;
-
-            while ((int32_t)idx < (int32_t)scanLen) {
+            while ((int32_t)scan_index < (int32_t)scan_len) {
                 uint8_t *p;
 
-                if (inSpace) {
-                    if ((uint32_t)scanLen < idx || scanPtr == NULL) {
+                if (in_space) {
+                    if (scan_len < scan_index || scan == NULL) {
                         p = empty;
                     } else {
-                        uint8_t prev = scanPtr[-1];
+                        uint8_t prev = scan[-1];
                         if (prev != 0 && prev != 0xff) {
-                            CALL(String_Reserve, &s1, scanLen, 0);
-                            scanLen = s1.len;
-                            scanPtr = s1.ptr;
+                            CALL(String_Reserve, &s1, scan_len, 0);
+                            scan_len = s1.length;
+                            scan = (uint8_t *)s1.text;
                         }
-                        if (scanPtr != NULL) {
-                            scanPtr[-1] = 0xff;
-                            scanLen = s1.len;
-                            scanPtr = s1.ptr;
+                        if (scan != NULL) {
+                            scan[-1] = 0xff;
+                            scan_len = s1.length;
+                            scan = (uint8_t *)s1.text;
                         }
-                        p = (uint8_t *)(uintptr_t)((uint32_t)(uintptr_t)scanPtr + idx);
+                        p = (uint8_t *)(uintptr_t)((uint32_t)(uintptr_t)scan + scan_index);
                     }
 
                     if (*p != 0x20) {
-                        count++;
-                        inSpace = 0;
+                        words++;
+                        in_space = 0;
                     }
                 } else {
-                    if ((uint32_t)scanLen < idx || scanPtr == NULL) {
+                    if (scan_len < scan_index || scan == NULL) {
                         p = empty;
                     } else {
                         CALL(String_Freeze, &s1);
-                        scanPtr = s1.ptr;
-                        scanLen = s1.len;
-                        p = (uint8_t *)(uintptr_t)((uint32_t)(uintptr_t)scanPtr + idx);
+                        scan = (uint8_t *)s1.text;
+                        scan_len = s1.length;
+                        p = (uint8_t *)(uintptr_t)((uint32_t)(uintptr_t)scan + scan_index);
                     }
 
                     if (*p == 0x20) {
-                        inSpace = 1;
+                        in_space = 1;
                     }
                 }
 
-                idx++;
+                scan_index++;
             }
 
-            uint32_t val = out20 - count - 5u;
-            CALL(Vector_InsertN32, self + 0x30, FIELD(uint32_t, self, 0x38), 1, &val);
+            uint32_t position = measure_width - words - 5;
+            CALL(Vector_InsertN32, &self->cursor_x, self->cursor_x.last, 1, &position);
 
-            counter++;
-            outerLen = FIELD(uint32_t, arg, 0x8);
-        } while ((int32_t)counter < (int32_t)outerLen);
+            index++;
+            length = arg->length;
+        } while ((int32_t)index < (int32_t)length);
     }
 
-    CALL(String_AssignSub, self + 0x18, arg, 0, String_NoPosition);
-    CALL(String_Assign, self + 0xc0, arg);
-    CALL(TextSprite_Draw, self + 0x40);
+    CALL(String_AssignSub, &self->text, arg, 0, String_NoPosition);
+    CALL(String_Assign, self->font, arg);
+    CALL(TextSprite_Draw, self->sprite);
 
-    if (s1.ptr != NULL) {
-        uint8_t al = s1.ptr[-1];
-        if (al != 0 && al != 0xff) {
-            s1.ptr[-1] = (uint8_t)(al - 1);
+    if (s1.text != NULL) {
+        uint8_t users = ((uint8_t *)s1.text)[-1];
+        if (users != 0 && users != 0xff) {
+            ((uint8_t *)s1.text)[-1] = (uint8_t)(users - 1);
             return;
         }
-        CALL(Mem_Free, s1.ptr - 1);
+        CALL(Mem_Free, (uint8_t *)s1.text - 1);
     }
 }

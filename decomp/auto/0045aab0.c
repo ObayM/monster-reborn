@@ -1,54 +1,50 @@
-#include "../decomp.h"
+#include "../types/font.h"
+#include "../types/text_layout.h"
 
-typedef struct {
-    uint8_t alloc;   /* 0x00 */
-    char *ptr;       /* 0x04 */
-    uint32_t len;    /* 0x08 */
-    uint32_t cap;    /* 0x0c */
-} LocalStr_45aab0;
-
-/* copies a C string into a temporary string, hands it to obj, then configures obj's fields from a struct and this */
-GAME_FN(0x45aab0, THISCALL, uint32_t, TextLayout_SetUpFont, (uint8_t *self, uint8_t *obj, uint8_t *st, const char *str)) {
-    LocalStr_45aab0 s;
-    uint32_t n = 0;
-    const char *p = str;
-    while (*p++) n++;
-    s.alloc = (uint8_t)(uint32_t)str;
-    s.ptr = 0;
-    s.len = 0;
-    s.cap = 0;
-    if ((uint8_t)CALL(String_Reserve, &s, n, 1)) {
-        char *d = s.ptr;
+/* builds the font for a piece of text from the style, using the layout's override colors when they are set */
+GAME_FN(0x45aab0, THISCALL, uint32_t, TextLayout_SetUpFont,
+        (TextLayout *self, Font *font, TextStyle *style, const char *str)) {
+    String text;
+    uint32_t length = 0;
+    const char *scan = str;
+    while (*scan++) length++;
+    text.alloc = (uint8_t)(uint32_t)str;
+    text.text = NULL;
+    text.length = 0;
+    text.room = 0;
+    if ((uint8_t)CALL(String_Reserve, &text, length, 1)) {
+        char *dest = text.text;
         uint32_t i;
-        for (i = 0; i < n; i++) d[i] = str[i];
-        s.ptr[n] = 0;
-        s.len = n;
+        for (i = 0; i < length; i++) dest[i] = str[i];
+        text.text[length] = 0;
+        text.length = length;
     }
-    CALL(String_Assign, obj, &s);
-    if (s.ptr) {
-        uint8_t *c = (uint8_t *)s.ptr - 1;
-        uint8_t v = *c;
-        if (v == 0 || v == 0xff) {
-            CALL(Mem_Free, c);
+    CALL(String_Assign, font, &text);
+    if (text.text) {
+        uint8_t *users = (uint8_t *)text.text - 1;
+        uint8_t count = *users;
+        if (count == 0 || count == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *c = (uint8_t)(v - 1);
+            *users = (uint8_t)(count - 1);
         }
     }
-    s.ptr = 0;
-    s.len = 0;
-    s.cap = 0;
-    CALL(Font_SetWeight, obj, (st[0x58] == 0) ? 0x190 : 0x2bc);
-    CALL(Font_SetHeight, obj, FIELD(uint32_t, st, 0x20));
-    CALL(Font_SetFaceByIndex, obj, FIELD(uint32_t, st, 0x1c));
-    if (self[0x380] == 0) {
-        CALL(Font_SetColor, obj, FIELD(uint32_t, st, 0x24));
-        CALL(Font_SetShadowColor, obj, FIELD(uint32_t, st, 0x14));
+    text.text = NULL;
+    text.length = 0;
+    text.room = 0;
+
+    CALL(Font_SetWeight, font, (style->bold == 0) ? 400 : 700);
+    CALL(Font_SetHeight, font, style->size);
+    CALL(Font_SetFaceByIndex, font, style->font);
+    if (self->override_style == 0) {
+        CALL(Font_SetColor, font, style->color);
+        CALL(Font_SetShadowColor, font, FIELD(uint32_t, style, 0x14));
     } else {
-        CALL(Font_SetColor, obj, FIELD(uint32_t, self, 0x384));
-        CALL(Font_SetShadowColor, obj, FIELD(uint32_t, self, 0x388));
+        CALL(Font_SetColor, font, self->override_color);
+        CALL(Font_SetShadowColor, font, self->override_384);
     }
-    CALL(Font_SetItalic, obj, st[0x59]);
-    CALL(Font_SetUnderline, obj, st[0x5a]);
-    CALL(Font_SetStrikeout, obj, st[0x5b]);
-    return CALL(Font_SetQuality, obj, 4);
+    CALL(Font_SetItalic, font, FIELD(uint8_t, style, 0x59));
+    CALL(Font_SetUnderline, font, FIELD(uint8_t, style, 0x5a));
+    CALL(Font_SetStrikeout, font, FIELD(uint8_t, style, 0x5b));
+    return CALL(Font_SetQuality, font, 4);
 }

@@ -1,30 +1,31 @@
-#include "../decomp.h"
+#include "../types/match.h"
 
-/* advances an event slot: invokes two virtual callbacks, clears a table entry, then combines results with a timestamp */
-GAME_FN(0x445950, THISCALL, uint32_t, Prize_PointAtButton, (uint8_t *self, uint32_t param)) {
-    uint32_t idx = param * 2 + 0xd;
-    uint8_t *base = *(uint8_t **)(self + 0x4e0);
-    uint32_t edi = *(uint32_t *)(base + idx * 8 + 4) + *(uint32_t *)(base + 0x64);
+/* points the mouse at the button belonging to one of the prize card pictures */
+GAME_FN(0x445950, THISCALL, uint32_t, Prize_PointAtButton, (Prize *self, uint32_t button)) {
+    uint32_t idx = button * 2 + 0xd;
+    uint8_t *name_table = (uint8_t *)self->pictures.list.names;
+    int32_t spot = (int32_t)(*(uint32_t *)(name_table + idx * 8 + 4) + *(uint32_t *)(name_table + 0x64));
 
-    uint8_t *obj528 = *(uint8_t **)(self + 0x528);
-    uint32_t *vt528 = *(uint32_t **)obj528;
-    CALL_THIS(vt528[0], obj528, &idx);
+    uint8_t *ref_object = self->pictures.list.ref.obj;
+    uint32_t *ref_vtable = *(uint32_t **)ref_object;
+    CALL_THIS(ref_vtable[0], ref_object, &idx);
 
-    uint8_t *sub = self + 0x4d8;
-    uint32_t *vtsub = *(uint32_t **)sub;
-    CALL_THIS(vtsub[2], sub, idx, 0xffffffffu);
+    uint8_t *pictures = (uint8_t *)&self->pictures;
+    uint32_t *pictures_vtable = *(uint32_t **)pictures;
+    CALL_THIS(pictures_vtable[2], pictures, idx, 0xffffffffu);
 
-    *(uint32_t *)(*(uint8_t **)(self + 0x500) + idx * 4) = 0;
+    uint32_t *per_picture = FIELD(uint32_t *, self, 0x500);
+    per_picture[idx] = 0;
 
-    uint8_t *arr = *(uint8_t **)(self + 0x538);
-    uint8_t *obj = *(uint8_t **)(arr + idx * 8 + 4);
-    uint32_t *vt = *(uint32_t **)obj;
-    uint32_t out1 = 0, out2 = 0;
-    CALL_THIS(vt[0x38 / 4], obj, &out1, &out2);
+    OwnedPtr *images = (OwnedPtr *)self->pictures.list.images.first;
+    Surface *surface = images[idx].ptr;
+    uint32_t *surface_vtable = *(uint32_t **)surface;
+    uint32_t width = 0;
+    uint32_t height = 0;
+    CALL_THIS(surface_vtable[SURFACE_GET_SIZE / 4], surface, &width, &height);
 
-    int32_t d = (int32_t)edi;
-    uint32_t a = (uint32_t)(d / 1000 + (int32_t)out1 / 2);
-    uint32_t b = (uint32_t)(d % 1000 + (int32_t)out2 / 2);
-    uint32_t edx_arg = ((int32_t)out2 < 0) ? 0xffffffffu : 0u;
-    return CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, edx_arg, a, b);
+    uint32_t x = (uint32_t)(spot / 1000 + (int32_t)width / 2);
+    uint32_t y = (uint32_t)(spot % 1000 + (int32_t)height / 2);
+    uint32_t edx_arg = (int32_t)height < 0 ? 0xffffffffu : 0u;
+    return CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, edx_arg, x, y);
 }

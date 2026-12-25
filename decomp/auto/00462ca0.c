@@ -1,52 +1,51 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
 
-/* adds a constructed entry to a 9-slot ring buffer, then frees a range of flagged pointers */
+/* moves the given card list into the next ring slot as an undo step, then destroys the leftover source */
 GAME_FN(0x462ca0, THISCALL, uint32_t, UndoRing_Push,
-        (uint8_t *self, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6)) {
-    uint32_t tmp[4];
-    uint32_t args[6];
-    uint32_t saved_p5 = p5;
-    uint32_t saved_p6 = p6;
+        (UndoRing *self, uint32_t cards_alloc, uint32_t cards_first, uint32_t cards_last,
+         uint32_t cards_cap, uint32_t from_row, uint32_t to_row)) {
+    uint32_t moved[4];
+    uint32_t source[6];
+    uint32_t saved_from_row = from_row;
+    uint32_t saved_to_row = to_row;
 
-    int32_t cur = FIELD(int32_t, self, 0xd8);
-    int32_t next = ((int32_t)((uint32_t)cur + 1u)) % 9;
-    FIELD(int32_t, self, 0xd8) = next;
+    int32_t current = self->current;
+    int32_t next = (int32_t)((uint32_t)current + 1u) % 9;
+    self->current = next;
 
-    args[0] = p1;
-    args[1] = p2;
-    args[2] = p3;
-    args[3] = p4;
-    args[4] = p5;
-    args[5] = (uint32_t)(uintptr_t)tmp; /* the argument-6 slot is rewritten with the local object address */
+    source[0] = cards_alloc;
+    source[1] = cards_first;
+    source[2] = cards_last;
+    source[3] = cards_cap;
+    source[4] = from_row;
+    source[5] = (uint32_t)(uintptr_t)moved;
 
-    CALL(UndoStep_MoveCards, tmp, args);
+    CALL(UndoStep_MoveCards, moved, source);
 
-    p2 = args[1];
-    p3 = args[2];
+    cards_first = source[1];
+    cards_last = source[2];
 
-    int32_t slot_idx = FIELD(int32_t, self, 0xd8);
-    uint32_t slot_addr = (uint32_t)(uintptr_t)self + (uint32_t)slot_idx * 24u;
-    CALL(UndoStep_Set, (void *)(uintptr_t)slot_addr,
-              tmp[0], tmp[1], tmp[2], tmp[3], saved_p5, saved_p6);
+    int32_t slot_index = self->current;
+    UndoStep *slot = &self->steps[slot_index];
+    CALL(UndoStep_Set, slot, moved[0], moved[1], moved[2], moved[3], saved_from_row, saved_to_row);
 
-    int32_t idx2 = FIELD(int32_t, self, 0xd8);
-    int32_t oldest = FIELD(int32_t, self, 0xe0);
-    FIELD(int32_t, self, 0xdc) = idx2;
-    if (oldest == idx2) {
-        FIELD(int32_t, self, 0xe0) = ((int32_t)((uint32_t)oldest + 1u)) % 9;
+    int32_t newest = self->current;
+    int32_t oldest = self->oldest;
+    self->newest = newest;
+    if (oldest == newest) {
+        self->oldest = (int32_t)((uint32_t)oldest + 1u) % 9;
     }
 
-    uint32_t it = p2;
-    if (it != p3) {
+    uint32_t entry_address = cards_first;
+    if (entry_address != cards_last) {
         do {
-            uint8_t *entry = (uint8_t *)(uintptr_t)it;
-            if (*entry != 0) {
-                uint32_t ptr = *(uint32_t *)(entry + 4);
-                CALL(Mem_Free, ptr);
+            OwnedPtr *entry = (OwnedPtr *)(uintptr_t)entry_address;
+            if (entry->owns) {
+                CALL(Mem_Free, (uint32_t)(uintptr_t)entry->ptr);
             }
-            it += 8u;
-        } while (it != p3);
+            entry_address += 8u;
+        } while (entry_address != cards_last);
     }
 
-    return CALL(Mem_Free, p2);
+    return CALL(Mem_Free, cards_first);
 }

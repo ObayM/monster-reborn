@@ -1,108 +1,115 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* per-frame state-machine handler for card/table effects (4-phase state in a global byte) */
-static uint32_t stateStep_5a1f30(void) {
-    uint32_t st = GAME_VAR(uint32_t, ADDR(Duel_PhaseStep));
-    uint8_t lo = (uint8_t)st;
-    uint32_t x = ((st + 1) ^ lo) & 0xff;
-    uint16_t w = Duel_PhaseStep;
-    Duel_PhaseStep = (uint16_t)(w ^ (uint16_t)x);
+/* moves the battle substep, the low byte of Duel_PhaseStep, one forward */
+static uint32_t NextBattleSubstep(void) {
+    uint32_t step = GAME_VAR(uint32_t, ADDR(Duel_PhaseStep));
+    uint8_t low = (uint8_t)step;
+    uint32_t next = ((step + 1) ^ low) & 0xff;
+    uint16_t word = Duel_PhaseStep;
+    Duel_PhaseStep = (uint16_t)(word ^ (uint16_t)next);
     return 0;
 }
 
-GAME_FN(0x5a1f30, CDECLCALL, uint32_t, BattleStep_Declare, (uint32_t param_1)) {
-    uint32_t st = GAME_VAR(uint32_t, ADDR(Duel_PhaseStep));
-    uint32_t ebx = (Battle_State >> 1) & 1;
-    uint32_t sel = st & 0xff;
+/* the attack is declared, one state at a time: the targets are remembered, cards that answer to a
+ * declaration get their say, and the declare trigger is posted */
+GAME_FN(0x5a1f30, CDECLCALL, uint32_t, BattleStep_Declare, (uint32_t attacker)) {
+    uint32_t step = GAME_VAR(uint32_t, ADDR(Duel_PhaseStep));
+    uint32_t defender = (Battle_State >> 1) & 1;
+    uint32_t substep = step & 0xff;
 
-    switch (sel) {
+    switch (substep) {
     case 0:
         CALL(Battle_RememberTargets);
-        return stateStep_5a1f30();
+        return NextBattleSubstep();
 
     case 1:
-        if (CALL(Field_CountActiveBoth, 0x602) != 0) {
-            uint32_t g = Battle_State;
-            uint32_t row = (g >> 8) & 7;
-            uint32_t p = param_1 & 1;
-            uint32_t D = *(const volatile uint32_t *)(uintptr_t)(ADDR(Place_Card) + 0x90 * row + 0xd44 * p);
-            uint32_t dl = ((((D >> 24) & 0x7f) << 1) + ((D >> 12) & 1)) & 0xff;
-            uint32_t packed = (dl << 8) | 3;
-            uint32_t r = CALL(Card_FromKind, 0x602, packed);
-            CALL(Player_AddMark, param_1, r, packed);
+        /* The Dark Door marks the attacking monster */
+        if (CALL(Field_CountActiveBoth, KIND_THE_DARK_DOOR) != 0) {
+            uint32_t battle = Battle_State;
+            uint32_t place = (battle >> 8) & 7;
+            uint32_t side = attacker & 1;
+            uint32_t card = *(const volatile uint32_t *)(uintptr_t)(ADDR(Place_Card) + 0x90 * place + 0xd44 * side);
+            uint32_t serial = ((((card >> 24) & 0x7f) << 1) + ((card >> 12) & 1)) & 0xff;
+            uint32_t mark = (serial << 8) | LINK_MARK;
+            uint32_t id = CALL(Card_FromKind, KIND_THE_DARK_DOOR, mark);
+            CALL(Player_AddMark, attacker, id, mark);
         }
-        return stateStep_5a1f30();
+        return NextBattleSubstep();
 
     case 2: {
-        uint32_t uv = 1 - param_1;
-        uint32_t base = (uv & 1) * 0xd44;
-        uint32_t local = 5;
-        uint32_t off = 0x2d0;
+        /* Mirror Wall on the defender's side ties itself to the attacking monster while it works */
+        uint32_t other = 1 - attacker;
+        uint32_t base = (other & 1) * 0xd44;
+        uint32_t place = 5;
+        uint32_t offset = 0x2d0;
         do {
-            uint32_t id = (uint32_t)*(const volatile uint16_t *)(uintptr_t)(ADDR(Place_Card) + base + off) & 0xfff;
-            uint32_t r = CALL(Card_Kind, id);
-            if ((uint16_t)r == 0x44b) {
-                uint32_t e = *(const volatile uint32_t *)(uintptr_t)(ADDR(Place_State) + base + off);
-                uint8_t b = *(const volatile uint8_t *)(uintptr_t)(ADDR(Place_Flags) + base + off);
-                if ((((uint32_t)(b >> 1) & ~(e >> 5) & ~(e >> 1)) & 1) != 0) {
-                    uint32_t g = Battle_State;
-                    int32_t fr = (int32_t)CALL(Place_FindLink, param_1, (g >> 8) & 7, uv, local);
-                    if (fr < 0) {
-                        uint32_t id2 = (uint32_t)*(const volatile uint16_t *)(uintptr_t)(ADDR(Place_Card) + base + off) & 0xfff;
-                        CALL(Event_ShowEffect, uv, id2, local);
-                        uint32_t b1 = Battle_Places;
-                        uint32_t a2 = (local << 8) | (uv & 0xff);
-                        uint32_t a3 = ((b1 & 7) << 8) | (param_1 & 0xff);
-                        CALL(Event_AddLink, uv, a2, a3, 6);
+            uint32_t id = (uint32_t)*(const volatile uint16_t *)(uintptr_t)(ADDR(Place_Card) + base + offset) & 0xfff;
+            uint32_t kind = CALL(Card_Kind, id);
+            if ((uint16_t)kind == KIND_MIRROR_WALL) {
+                uint32_t state = *(const volatile uint32_t *)(uintptr_t)(ADDR(Place_State) + base + offset);
+                uint8_t flags = *(const volatile uint8_t *)(uintptr_t)(ADDR(Place_Flags) + base + offset);
+                if ((((uint32_t)(flags >> 1) & ~(state >> 5) & ~(state >> 1)) & 1) != 0) {
+                    uint32_t battle = Battle_State;
+                    int32_t found = (int32_t)CALL(Place_FindLink, attacker, (battle >> 8) & 7, other, place);
+                    if (found < 0) {
+                        uint32_t shown = (uint32_t)*(const volatile uint16_t *)(uintptr_t)(ADDR(Place_Card) + base + offset) & 0xfff;
+                        CALL(Event_ShowEffect, other, shown, place);
+                        uint32_t places = Battle_Places;
+                        uint32_t from = (place << 8) | (other & 0xff);
+                        uint32_t target = ((places & 7) << 8) | (attacker & 0xff);
+                        CALL(Event_AddLink, other, from, target, LINK_WHILE_OUT);
                     }
                 }
             }
-            off += 0x90;
-            local++;
-        } while (off < 0x5a0);
-        return stateStep_5a1f30();
+            offset += 0x90;
+            place++;
+        } while (offset < 0x5a0);
+        return NextBattleSubstep();
     }
 
     case 3: {
-        if (CALL(Battle_CheckTargets, param_1) != 0)
+        if (CALL(Battle_CheckTargets, attacker) != 0)
             return 0;
-        CALL(Duel_ChangeFlag, 1, 1);
+        CALL(Duel_ChangeFlag, DUEL_FLAG_ATTACK_DECLARED, 1);
+        /* Fairy Box on the defender's side queues its effect against this attack */
         {
-            uint32_t r = CALL(Field_CountActive, ebx, 0x590);
-            if (r != 0) {
-                uint32_t edi = ADDR(SpellPlace_Card) + 0xd44 * (ebx & 1);
-                uint32_t ebp;
-                for (ebp = 5; ebp < 10; ebp++) {
-                    uint32_t id = (uint32_t)*(const volatile uint16_t *)(uintptr_t)edi & 0xfff;
-                    uint32_t cr = CALL(Card_Kind, id);
-                    if ((uint16_t)cr == 0x590) {
-                        uint32_t e = *(const volatile uint32_t *)(uintptr_t)(edi + 0x8c);
-                        uint8_t b = *(const volatile uint8_t *)(uintptr_t)(edi + 6);
-                        if ((((uint32_t)(b >> 1) & ~(e >> 5) & ~(e >> 1)) & 1) != 0) {
-                            uint32_t g = Battle_State;
-                            uint32_t D = *(const volatile uint32_t *)(uintptr_t)edi;
-                            uint32_t a3 = (((g >> 11) & 7) << 24) | ((ebx & 1) << 16) | (((g >> 8) & 7) << 8) | (param_1 & 0xff);
-                            uint32_t a2 = ((D >> 12) & 1) | (((D >> 24) & 0x7f) << 1);
-                            uint32_t a1 = ((((ebp & 0x1f) | (ebx << 15) | 0x2420) << 16) | (D & 0xfff));
-                            CALL(Effect_Queue, a1, a2, a3);
+            uint32_t count = CALL(Field_CountActive, defender, KIND_FAIRY_BOX);
+            if (count != 0) {
+                uint32_t spot = ADDR(SpellPlace_Card) + 0xd44 * (defender & 1);
+                uint32_t place;
+                for (place = 5; place < 10; place++) {
+                    uint32_t id = (uint32_t)*(const volatile uint16_t *)(uintptr_t)spot & 0xfff;
+                    uint32_t kind = CALL(Card_Kind, id);
+                    if ((uint16_t)kind == KIND_FAIRY_BOX) {
+                        uint32_t state = *(const volatile uint32_t *)(uintptr_t)(spot + 0x8c);
+                        uint8_t flags = *(const volatile uint8_t *)(uintptr_t)(spot + 6);
+                        if ((((uint32_t)(flags >> 1) & ~(state >> 5) & ~(state >> 1)) & 1) != 0) {
+                            uint32_t battle = Battle_State;
+                            uint32_t card = *(const volatile uint32_t *)(uintptr_t)spot;
+                            uint32_t targets = (((battle >> 11) & 7) << 24) | ((defender & 1) << 16)
+                                | (((battle >> 8) & 7) << 8) | (attacker & 0xff);
+                            uint32_t serial = ((card >> 12) & 1) | (((card >> 24) & 0x7f) << 1);
+                            uint32_t desc = (((place & 0x1f) | (defender << 15) | 0x2420) << 16) | (card & 0xfff);
+                            CALL(Effect_Queue, desc, serial, targets);
                         }
                     }
-                    edi += 0x90;
+                    spot += 0x90;
                 }
             }
         }
         {
-            uint32_t g = Battle_State;
-            uint32_t a3 = (((g >> 11) & 7) << 24) | ((ebx & 1) << 16) | (((g >> 8) & 7) << 8) | (param_1 & 0xff);
-            uint32_t p1 = (uint32_t)Duel_Phase & 1;
-            CALL(Trigger_Post, p1, 0x12, a3);
+            uint32_t battle = Battle_State;
+            uint32_t targets = (((battle >> 11) & 7) << 24) | ((defender & 1) << 16)
+                | (((battle >> 8) & 7) << 8) | (attacker & 0xff);
+            uint32_t player = (uint32_t)Duel_Phase & 1;
+            CALL(Trigger_Post, player, 0x12, targets);
         }
-        return stateStep_5a1f30();
+        return NextBattleSubstep();
     }
 
     default: {
-        uint32_t r = CALL(Battle_CheckTargets, param_1);
-        return (r == 0) ? 1 : 0;
+        uint32_t result = CALL(Battle_CheckTargets, attacker);
+        return (result == 0) ? 1 : 0;
     }
     }
 }

@@ -1,26 +1,20 @@
 #include "../decomp.h"
 
-GAME_FN(0x5be9c0, CDECLCALL, void, FusionDeck_AddCard, (uint32_t param)) {
-    uint32_t idx = param & 0xffff;
-    uint16_t uVar1;
-    uint32_t ret;
+/* Puts a card into the fusion deck while there is room and its copy limit allows it. */
+GAME_FN(0x5be9c0, CDECLCALL, void, FusionDeck_AddCard, (uint32_t card)) {
+    uint32_t index = card & 0xffff;
 
-    CALL(Trunk_BeforeAdd, param);
+    CALL(Trunk_BeforeAdd, card);
 
-    uVar1 = (&Trunk_Cards)[idx];
+    uint16_t entry = (&Trunk_Cards)[index];
+    uint32_t limit = CALL(Card_GetLimit, card);
 
-    ret = CALL(Card_GetLimit, param);
-
-    if (((int32_t)((uVar1 >> 12) & 3) < (int32_t)ret) &&
-        (Deck_FusionCount < 0xf)) {
+    if ((int32_t)(entry >> 12 & 3) < (int32_t)limit && Deck_FusionCount < 15) {
         uint16_t count = Deck_FusionCount;
-        uint32_t v;
-
-        (&Deck_Fusion)[count & 0xffff] = (uint16_t)param;
+        (&Deck_Fusion)[count] = (uint16_t)card;
         Deck_FusionCount = (uint16_t)(count + 1);
 
-        v = ((uVar1 & 0xf000u) + 0x1000u) ^ uVar1;
-        v = (v & 0x3000u) ^ uVar1;
-        (&Trunk_Cards)[idx] = (uint16_t)v;
+        uint32_t copies = ((entry & 0xf000u) + 0x1000u) ^ entry;
+        (&Trunk_Cards)[index] = (uint16_t)((copies & 0x3000u) ^ entry);
     }
 }

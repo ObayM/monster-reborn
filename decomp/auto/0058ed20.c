@@ -1,60 +1,33 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
+#include "../types/events.h"
 
-/* Handles a state action based on byte Ask_RunStep, posting an event and updating a table entry. */
-typedef struct StateParam StateParam;
-struct StateParam {
-    uint16_t w0; /* 0x00 */
-    uint16_t w2; /* 0x02 */
-    uint8_t b4;  /* 0x04 */
-};
-_Static_assert(offsetof(StateParam, w0) == 0 && offsetof(StateParam, w2) == 2 &&
-               offsetof(StateParam, b4) == 4, "StateParam");
+/* The coin toss of the effect: if the guess was right the player draws up to five cards, otherwise he gets a mark. */
+GAME_FN(0x58ed20, CDECLCALL, uint16_t, Run_Gamble, (Effect *effect))
+{
+    if (effect->negated) return 0;
 
-GAME_FN(0x58ed20, CDECLCALL, uint16_t, Run_Gamble, (StateParam *p)) {
-    if (p->b4 & 4) {
-        return 0;
-    }
+    uint32_t step = Ask_RunStep;
+    if (step == 0x7f) {
+        uint32_t roll = CALL(Rand_Range, 2);
+        CALL(Event_Post, ((roll & 0xffff0000u) | effect->from) << 15 | EVENT_TOSS_COIN,
+             Dialog_Answer, roll, effect->place);
 
-    uint32_t state = Ask_RunStep;
-    if (state == 0x7f) {
-        uint32_t r = CALL(Rand_Range, 2);
-        uint32_t raw = (r & 0xffff0000u) | (uint32_t)p->w2;
-        uint32_t ev1 = (raw << 15) | 0xe0u;
-        uint32_t ev2 = Dialog_Answer;
-        uint32_t cnt = (((uint32_t)p->w2 & 0xffu) >> 1) & 0x1fu;
-
-        CALL(Event_Post, ev1, ev2, r, cnt);
-
-        uint32_t stored = Dialog_Answer;
-        if (r == stored) {
-            uint32_t b = (uint32_t)p->w2 & 1u;
-            uint16_t val = *(uint16_t *)(uintptr_t)(ADDR(Player_HandCount) + b * 0xd44u);
-            uint32_t v8 = (uint32_t)val & 0xffu;
-            if (v8 < 5u) {
-                CALL(Player_Draw, b, 5u - v8);
-            }
-            return 0xa;
+        if (roll == Dialog_Answer) {
+            uint32_t player = effect->player;
+            uint32_t count = PLAYER_OF(player)->hand_count;
+            if (count < 5) CALL(Player_Draw, player, 5 - count);
         } else {
-            uint32_t b = (uint32_t)p->w2 & 1u;
-            uint32_t w0 = (uint32_t)p->w0;
-            CALL(Player_AddMark, b, w0, 0x23);
-            return 0xa;
+            CALL(Player_AddMark, effect->player, effect->id, 0x23);
         }
+        return 0xa;
     }
+    if (step != 0x80) return 0;
 
-    if (state != 0x80) {
-        return 0;
-    }
-
-    uint32_t v = ((uint32_t)Duel_Seats >> 1) & 3u;
-    uint32_t sh = (uint32_t)p->w2 & 1u;
-    if (((v >> (sh & 31u)) & 1u) != 0) {
-        uint32_t r = CALL(Rand_Range, 2);
-        Dialog_Answer = (uint16_t)r;
+    if (IS_COMPUTER(effect->player)) {
+        Dialog_Answer = (uint16_t)CALL(Rand_Range, 2);
         return 0x7f;
     }
-
-    CALL(Dialog_SetText, 0x38);
-    CALL(Dialog_SetKind, 7, 0);
+    CALL(Dialog_SetText, 0x38);     /* "Coin-toss Selection:" */
+    CALL(Dialog_SetKind, DIALOG_COIN, 0);
     return 0x7f;
 }

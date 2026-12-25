@@ -1,71 +1,63 @@
-#include "../decomp.h"
+#include "../types/file_finder.h"
 
-/* Strips a trailing '/' or '\\' from the string member at this+0x14 after assigning it from the argument */
-GAME_FN(0x4a5370, THISCALL, void, FileFinder_SetFolder, (uint32_t self, uint32_t str)) {
-    uint32_t s = self + 0x14;
-    uint32_t p, ebp, ebx, edi, saved, eax, ecx;
+/* Assigns the folder from the argument, then strips a trailing '/' or '\\' from it */
+GAME_FN(0x4a5370, THISCALL, void, FileFinder_SetFolder, (FileFinder *self, String *path)) {
+    String *folder = &self->folder;
     uint8_t c;
 
-    CALL(String_AssignSub, s, str, 0, String_NoPosition);
-    if (FIELD(uint32_t, self, 0x1c) == 0) return;
+    CALL(String_AssignSub, folder, path, 0, String_NoPosition);
+    if (folder->length == 0) return;
 
-    p = FIELD(uint32_t, s, 4);
-    if (p != 0) {
-        c = FIELD(uint8_t, p - 1, 0);
+    /* make the buffer unshared and frozen, so the raw pointer to the text stays valid */
+    uint8_t *text = (uint8_t *)folder->text;
+    if (text != 0) {
+        c = text[-1];
         if (c != 0 && c != 0xff) {
-            CALL(String_Reserve, s, FIELD(uint32_t, s, 8), 0);
+            CALL(String_Reserve, folder, folder->length, 0);
         }
     }
-    p = FIELD(uint32_t, s, 4);
-    if (p != 0) FIELD(uint8_t, p - 1, 0) = 0xff;
+    text = (uint8_t *)folder->text;
+    if (text != 0) text[-1] = 0xff;
 
-    ecx = FIELD(uint32_t, s, 4);
-    if (ecx == 0) eax = 0;
-    else eax = FIELD(uint32_t, s, 8) + ecx;
-    ebp = eax - 1;
-    c = FIELD(uint8_t, eax - 1, 0);
-    if (c != 0x2f && c != 0x5c) return;
+    text = (uint8_t *)folder->text;
+    uint8_t *last = (text != 0 ? text + folder->length : 0) - 1;
+    c = *last;
+    if (c != '/' && c != '\\') return;
 
-    p = FIELD(uint32_t, s, 4);
-    if (p != 0) {
-        c = FIELD(uint8_t, p - 1, 0);
+    /* freeze again: the buffer may have moved, so turn the pointer into an offset afterwards */
+    text = (uint8_t *)folder->text;
+    if (text != 0) {
+        c = text[-1];
         if (c != 0 && c != 0xff) {
-            CALL(String_Reserve, s, FIELD(uint32_t, s, 8), 0);
+            CALL(String_Reserve, folder, folder->length, 0);
         }
     }
-    p = FIELD(uint32_t, s, 4);
-    if (p != 0) FIELD(uint8_t, p - 1, 0) = 0xff;
+    text = (uint8_t *)folder->text;
+    if (text != 0) text[-1] = 0xff;
 
-    if (ebp != 0) ebp -= FIELD(uint32_t, s, 4);
-    eax = FIELD(uint32_t, s, 8);
-    ebx = 1;
-    if (eax < ebp) {
-        CALL(String_ThrowOutOfRange);
-    }
-    edi = FIELD(uint32_t, s, 4);
-    saved = edi;
-    if (edi != 0) {
-        c = FIELD(uint8_t, edi - 1, 0);
+    uintptr_t pos = (uintptr_t)last;
+    if (pos != 0) pos -= (uintptr_t)folder->text;
+    if (folder->length < pos) CALL(String_ThrowOutOfRange);
+
+    /* if the buffer is still shared, rebuild the string in its own buffer before cutting */
+    uint8_t *old_text = (uint8_t *)folder->text;
+    if (old_text != 0) {
+        c = old_text[-1];
         if (c != 0 && c != 0xff) {
-            uint32_t len = 0;
-            CALL(String_Tidy, s, 1);
-            while (FIELD(uint8_t, edi + len, 0) != 0) len++;
-            CALL(String_AssignN, s, saved, len);
+            uint32_t count = 0;
+            CALL(String_Tidy, folder, 1);
+            while (old_text[count] != 0) count++;
+            CALL(String_AssignN, folder, old_text, count);
         }
     }
 
-    eax = FIELD(uint32_t, s, 8);
-    ecx = eax - ebp;
-    if (ecx < 1) {
-        ebx = ecx;
-        if (ebx == 0) return;
-    }
+    if (folder->length == pos) return;
 
-    ecx = FIELD(uint32_t, s, 4);
-    CALL(Mem_MoveBytes, ecx + ebp, ecx + ebx + ebp, eax - ebx - ebp);
-    edi = FIELD(uint32_t, s, 8) - ebx;
-    if ((CALL(String_Reserve, s, edi, 0) & 0xff) == 0) return;
-    eax = FIELD(uint32_t, s, 4);
-    FIELD(uint32_t, s, 8) = edi;
-    FIELD(uint8_t, edi + eax, 0) = 0;
+    text = (uint8_t *)folder->text;
+    CALL(Mem_MoveBytes, text + pos, text + pos + 1, folder->length - 1 - pos);
+
+    uint32_t new_length = folder->length - 1;
+    if ((CALL(String_Reserve, folder, new_length, 0) & 0xff) == 0) return;
+    folder->length = new_length;
+    folder->text[new_length] = 0;
 }

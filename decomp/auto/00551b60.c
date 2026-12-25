@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-static int32_t sar32_551b60(int32_t x, unsigned n)
+static int32_t Sar32(int32_t x, unsigned n)
 {
     uint32_t u = (uint32_t)x;
     if (x < 0) {
@@ -9,123 +9,123 @@ static int32_t sar32_551b60(int32_t x, unsigned n)
     return (int32_t)(u >> n);
 }
 
-static void SliceCall_551b60(uint32_t mode, uint32_t a1, uint32_t a2obj,
-                             uint32_t x, uint32_t y, uint32_t rect,
-                             uint32_t a7, uint32_t a8)
+static void SliceCall(uint32_t mode, uint32_t dst, uint32_t src,
+                      uint32_t x, uint32_t y, uint32_t rect,
+                      uint32_t extra, uint32_t flags)
 {
-    uint32_t vtbl = *(uint32_t *)a1;
+    uint32_t vtbl = *(uint32_t *)dst;
     if (mode == 0u) {
-        CALL_THIS(*(uint32_t *)(vtbl + 0x0c), a1, a2obj, x, y, rect, 0u, a8);
+        CALL_THIS(*(uint32_t *)(vtbl + 0x0c), dst, src, x, y, rect, 0u, flags);
     } else if (mode == 1u) {
-        CALL_THIS(*(uint32_t *)(vtbl + 0x08), a1, a2obj, x, y, rect, 0u, a8);
+        CALL_THIS(*(uint32_t *)(vtbl + 0x08), dst, src, x, y, rect, 0u, flags);
     } else if (mode == 2u) {
-        CALL_THIS(*(uint32_t *)(vtbl + 0x20), a1, a2obj, x, y, a7, rect, 0u, a8);
+        CALL_THIS(*(uint32_t *)(vtbl + 0x20), dst, src, x, y, extra, rect, 0u, flags);
     } else {
-        CALL_THIS(*(uint32_t *)(vtbl + 0x4c), a1, a2obj, x, y, rect, 0u, a8);
+        CALL_THIS(*(uint32_t *)(vtbl + 0x4c), dst, src, x, y, rect, 0u, flags);
     }
 }
 
 /* Uncovers downward with six shifted lines at the edge. */
 GAME_FN(0x551b60, CDECLCALL, uint32_t, Wipe_TornEdge,
-        (uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
-         uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8))
+        (uint32_t dst, uint32_t src, uint32_t x, uint32_t y,
+         uint32_t progress, uint32_t mode, uint32_t extra, uint32_t flags))
 {
-    int32_t a5s = (int32_t)a5;
+    int32_t progressSigned = (int32_t)progress;
 
-    if (a5s <= 0) {
+    if (progressSigned <= 0) {
         return 0;
     }
 
-    if (a5s >= 0x100 && (uint32_t)a6 <= 3u) {
-        uint32_t vtbl = *(uint32_t *)a1;
-        switch ((uint32_t)a6) {
+    if (progressSigned >= 0x100 && (uint32_t)mode <= 3u) {
+        uint32_t vtbl = *(uint32_t *)dst;
+        switch ((uint32_t)mode) {
         case 0u:
-            return CALL_THIS(*(uint32_t *)(vtbl + 0x0c), a1, a2, a3, a4, 0u, 0u, a8);
+            return CALL_THIS(*(uint32_t *)(vtbl + 0x0c), dst, src, x, y, 0u, 0u, flags);
         case 1u:
-            return CALL_THIS(*(uint32_t *)(vtbl + 0x08), a1, a2, a3, a4, 0u, 0u, a8);
+            return CALL_THIS(*(uint32_t *)(vtbl + 0x08), dst, src, x, y, 0u, 0u, flags);
         case 2u:
-            return CALL_THIS(*(uint32_t *)(vtbl + 0x20), a1, a2, a3, a4, a7, 0u, 0u, a8);
+            return CALL_THIS(*(uint32_t *)(vtbl + 0x20), dst, src, x, y, extra, 0u, 0u, flags);
         default:
-            return CALL_THIS(*(uint32_t *)(vtbl + 0x4c), a1, a2, a3, a4, 0u, 0u, a8);
+            return CALL_THIS(*(uint32_t *)(vtbl + 0x4c), dst, src, x, y, 0u, 0u, flags);
         }
     }
 
-    uint32_t slot2 = a2;
-    uint32_t slot5 = a5;
-    uint32_t vtbl2 = *(uint32_t *)a2;
-    CALL_THIS(*(uint32_t *)(vtbl2 + 0x38), a2,
-              (uint32_t)&slot2, (uint32_t)&slot5);
+    uint32_t widthSlot = src;
+    uint32_t heightSlot = progress;
+    uint32_t srcVtbl = *(uint32_t *)src;
+    CALL_THIS(*(uint32_t *)(srcVtbl + 0x38), src,
+              (uint32_t)&widthSlot, (uint32_t)&heightSlot);
 
-    uint32_t W = slot2;
-    int32_t H = (int32_t)slot5;
-    int32_t prod = (int32_t)(a5 * slot5);
-    int32_t ytmp = sar32_551b60(prod, 8);
-    /* only the first rect is clamped to H, the slices below use the unclamped height */
-    uint32_t Yu = (uint32_t)ytmp;
+    uint32_t width = widthSlot;
+    int32_t height = (int32_t)heightSlot;
+    int32_t shifted = (int32_t)(progress * heightSlot);
+    int32_t edge = Sar32(shifted, 8);
+    /* only the first rect is clamped to the height, the slices below use the unclamped edge */
+    uint32_t edgeY = (uint32_t)edge;
 
     uint32_t rect[4];
-    uint32_t valid = ((uint32_t)a6 <= 3u);
+    uint32_t valid = ((uint32_t)mode <= 3u);
 
-    WIN32(SetRect, (uint32_t)rect, 0u, 0u, W, (uint32_t)(ytmp <= H ? ytmp : H));
+    WIN32(SetRect, (uint32_t)rect, 0u, 0u, width, (uint32_t)(edge <= height ? edge : height));
 
     if (valid) {
-        SliceCall_551b60(a6, a1, a2, a3, a4, (uint32_t)rect, a7, a8);
+        SliceCall(mode, dst, src, x, y, (uint32_t)rect, extra, flags);
     }
 
-    WIN32(SetRect, (uint32_t)rect, 0u, Yu, W, Yu + 1u);
+    WIN32(SetRect, (uint32_t)rect, 0u, edgeY, width, edgeY + 1u);
     if (valid) {
-        int32_t ws = (int32_t)W;
-        int32_t q9 = ws / 9;
-        uint32_t basedY = Yu + a4;
-        SliceCall_551b60(a6, a1, a2, a3 - (uint32_t)q9, basedY,
-                         (uint32_t)rect, a7, a8);
+        int32_t ws = (int32_t)width;
+        int32_t ninth = ws / 9;
+        uint32_t sliceY = edgeY + y;
+        SliceCall(mode, dst, src, x - (uint32_t)ninth, sliceY,
+                  (uint32_t)rect, extra, flags);
     }
 
-    WIN32(SetRect, (uint32_t)rect, 0u, Yu + 1u, W, Yu + 2u);
+    WIN32(SetRect, (uint32_t)rect, 0u, edgeY + 1u, width, edgeY + 2u);
     if (valid) {
-        int32_t ws = (int32_t)W;
-        int32_t q9 = ws / 9;
-        uint32_t basedY = Yu + a4;
-        SliceCall_551b60(a6, a1, a2, a3 + (uint32_t)q9, basedY + 1u,
-                         (uint32_t)rect, a7, a8);
+        int32_t ws = (int32_t)width;
+        int32_t ninth = ws / 9;
+        uint32_t sliceY = edgeY + y;
+        SliceCall(mode, dst, src, x + (uint32_t)ninth, sliceY + 1u,
+                  (uint32_t)rect, extra, flags);
     }
 
-    WIN32(SetRect, (uint32_t)rect, 0u, Yu + 2u, W, Yu + 3u);
+    WIN32(SetRect, (uint32_t)rect, 0u, edgeY + 2u, width, edgeY + 3u);
     if (valid) {
-        int32_t ws = (int32_t)W;
+        int32_t ws = (int32_t)width;
         int32_t twice = (int32_t)((uint32_t)ws * 2u);
-        int32_t q = twice / 9;
-        uint32_t basedY = Yu + a4;
-        SliceCall_551b60(a6, a1, a2, a3 - (uint32_t)q, basedY + 2u,
-                         (uint32_t)rect, a7, a8);
+        int32_t twoNinths = twice / 9;
+        uint32_t sliceY = edgeY + y;
+        SliceCall(mode, dst, src, x - (uint32_t)twoNinths, sliceY + 2u,
+                  (uint32_t)rect, extra, flags);
     }
 
-    WIN32(SetRect, (uint32_t)rect, 0u, Yu + 3u, W, Yu + 4u);
+    WIN32(SetRect, (uint32_t)rect, 0u, edgeY + 3u, width, edgeY + 4u);
     if (valid) {
-        int32_t ws = (int32_t)W;
+        int32_t ws = (int32_t)width;
         int32_t twice = (int32_t)((uint32_t)ws * 2u);
-        int32_t q = twice / 9;
-        uint32_t basedY = Yu + a4;
-        SliceCall_551b60(a6, a1, a2, a3 + (uint32_t)q, basedY + 3u,
-                         (uint32_t)rect, a7, a8);
+        int32_t twoNinths = twice / 9;
+        uint32_t sliceY = edgeY + y;
+        SliceCall(mode, dst, src, x + (uint32_t)twoNinths, sliceY + 3u,
+                  (uint32_t)rect, extra, flags);
     }
 
-    WIN32(SetRect, (uint32_t)rect, 0u, Yu + 4u, W, Yu + 5u);
+    WIN32(SetRect, (uint32_t)rect, 0u, edgeY + 4u, width, edgeY + 5u);
     if (valid) {
-        int32_t ws = (int32_t)W;
-        int32_t q = ws / 3;
-        uint32_t basedY = Yu + a4;
-        SliceCall_551b60(a6, a1, a2, a3 - (uint32_t)q, basedY + 4u,
-                         (uint32_t)rect, a7, a8);
+        int32_t ws = (int32_t)width;
+        int32_t third = ws / 3;
+        uint32_t sliceY = edgeY + y;
+        SliceCall(mode, dst, src, x - (uint32_t)third, sliceY + 4u,
+                  (uint32_t)rect, extra, flags);
     }
 
-    WIN32(SetRect, (uint32_t)rect, 0u, Yu + 5u, W, Yu + 6u);
+    WIN32(SetRect, (uint32_t)rect, 0u, edgeY + 5u, width, edgeY + 6u);
     if (valid) {
-        int32_t ws = (int32_t)W;
-        int32_t q = ws / 3;
-        uint32_t basedY = Yu + a4;
-        SliceCall_551b60(a6, a1, a2, a3 + (uint32_t)q, basedY + 5u,
-                         (uint32_t)rect, a7, a8);
+        int32_t ws = (int32_t)width;
+        int32_t third = ws / 3;
+        uint32_t sliceY = edgeY + y;
+        SliceCall(mode, dst, src, x + (uint32_t)third, sliceY + 5u,
+                  (uint32_t)rect, extra, flags);
     }
 
     return 0;

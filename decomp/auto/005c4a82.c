@@ -2,53 +2,53 @@
 
 /* resolves a locale name (including the special "C" case), updates locale globals, and writes results to outputs */
 GAME_FN(0x5c4a82, CDECLCALL, uint32_t, Locale_ResolveName,
-        (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4))
+        (const uint8_t *name, uint8_t *outName, uint16_t *outCategory, uint32_t *outCodePage))
 {
     /* original stack buffer at [ebp-0x88]; esp after prologue is ebp-0x94, so offset 0xc */
-    uint8_t *local = (uint8_t *)guest_frame() + 0xc;
+    uint8_t *record = (uint8_t *)guest_frame() + 0xc;
 
-    if (param_1 == 0) {
+    if (name == NULL) {
         return 0;
     }
 
-    if (((uint8_t *)param_1)[0] == 0x43 && ((uint8_t *)param_1)[1] == 0) {
-        ((uint8_t *)param_2)[1] = 0;
-        ((uint8_t *)param_2)[0] = 0x43;
-        if (param_3 != 0) {
-            ((uint16_t *)param_3)[0] = 0;
-            ((uint16_t *)param_3)[1] = 0;
-            ((uint16_t *)param_3)[2] = 0;
+    if (name[0] == 'C' && name[1] == '\0') {
+        outName[1] = '\0';
+        outName[0] = 'C';
+        if (outCategory != NULL) {
+            outCategory[0] = 0;
+            outCategory[1] = 0;
+            outCategory[2] = 0;
         }
-        if (param_4 != 0) {
-            *(uint32_t *)param_4 = 0;
+        if (outCodePage != NULL) {
+            *outCodePage = 0;
         }
-        return param_2;
+        return (uint32_t)outName;
     }
 
-    if (CALL(Crt_StrCmp, ADDR(Locale_RecordName), param_1) != 0) {
-        if (CALL(Crt_StrCmp, ADDR(Locale_CurrentName), param_1) != 0) {
-            if (CALL(Locale_ParseNameRecord, (uint32_t)local, param_1) != 0) {
+    if (CALL(Crt_StrCmp, 0x5f0cec, name) != 0) {
+        if (CALL(Crt_StrCmp, 0x5f0c68, name) != 0) {
+            if (CALL(Locale_ParseNameRecord, record, name) != 0) {
                 return 0;
             }
-            if (CALL(Locale_GetQualified, (uint32_t)local, ADDR(Locale_QualifiedName), (uint32_t)local) == 0) {
+            if (CALL(Locale_GetQualified, record, &GAME_VAR(uint16_t, 0xa53910), record) == 0) {
                 return 0;
             }
-            Locale_CurrentCodePage = (uint32_t)Locale_LocaleId;
-            CALL(Locale_CombineNameRecord, ADDR(Locale_RecordName), (uint32_t)local);
-            if (((uint8_t *)param_1)[0] == 0) {
-                CALL(Crt_StrCopy, ADDR(Locale_CurrentName), ADDR(Locale_RecordName));
+            GAME_VAR(uint32_t, 0xa53918) = GAME_VAR(uint16_t, 0xa53914);
+            CALL(Locale_CombineNameRecord, 0x5f0cec, record);
+            if (name[0] == '\0') {
+                CALL(Crt_StrCopy, 0x5f0c68, 0x5f0cec);
             } else {
-                CALL(Crt_StrCopy, ADDR(Locale_CurrentName), param_1);
+                CALL(Crt_StrCopy, 0x5f0c68, name);
             }
         }
     }
 
-    if (param_3 != 0) {
-        CALL(Memory_MoveBlock, param_3, ADDR(Locale_QualifiedName), 6);
+    if (outCategory != NULL) {
+        CALL(Memory_MoveBlock, outCategory, &GAME_VAR(uint16_t, 0xa53910), 6);
     }
-    if (param_4 != 0) {
-        CALL(Memory_MoveBlock, param_4, ADDR(Locale_CurrentCodePage), 4);
+    if (outCodePage != NULL) {
+        CALL(Memory_MoveBlock, outCodePage, &GAME_VAR(uint32_t, 0xa53918), 4);
     }
-    CALL(Crt_StrCopy, param_2, ADDR(Locale_RecordName));
-    return ADDR(Locale_RecordName);
+    CALL(Crt_StrCopy, outName, 0x5f0cec);
+    return 0x5f0cec;
 }

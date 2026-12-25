@@ -1,63 +1,67 @@
-#include "../decomp.h"
+#include "../types/registry.h"
 
-/* builds a heap object (flag byte + substring) wrapped in a temporary circular-list ref, passes it to Vector_PushKeyRef on this+0x10, then releases it and the string arg's refcount */
-GAME_FN(0x4822c0, THISCALL, void, Registry_AddKey, (uint32_t self, uint32_t p1, uint32_t str, uint32_t p3, uint32_t p4, uint32_t p5)) {
-    uint32_t node[4];
-    uint32_t t[4];
-    uint32_t obj;
-    uint32_t nodeAddr = (uint32_t)(uintptr_t)node;
+/* makes a RegKey (its name assigned from the caller's stack arguments, its handle from the last
+ * argument), wraps it in a temporary owning ref, pushes a copy of the ref onto registry->keys,
+ * then releases the temporary and the name string's refcount */
+GAME_FN(0x4822c0, THISCALL, void, Registry_AddKey,
+    (uint32_t registry, uint32_t unused1, uint32_t str, uint32_t unused2, uint32_t unused3, uint32_t hkey)) {
+    uint32_t ref[4];        /* a temporary SharedRef to the new key, as a circular list of one */
+    uint32_t copy[4];       /* the copy of it that is handed to the vector */
+    uint32_t key;
+    uint32_t refAddr = (uint32_t)(uintptr_t)ref;
+    uint32_t copyAddr;
 
-    obj = CALL(Mem_Alloc, 0x14);
-    if (obj != 0) {
-        FIELD(uint8_t, obj, 4) = (uint8_t)p5;
-        CALL(String_Tidy, obj + 4, 0);
+    key = CALL(Mem_Alloc, sizeof(RegKey));
+    if (key != 0) {
+        FIELD(uint8_t, key, 4) = (uint8_t)hkey;
+        CALL(String_Tidy, key + 4, 0);
     }
 
-    node[0] = ADDR(RegKeyRef_Vtable);
-    node[1] = obj;
-    node[2] = nodeAddr;
-    node[3] = nodeAddr;
+    ref[0] = ADDR(RegKeyRef_Vtable);
+    ref[1] = key;
+    ref[2] = refAddr;
+    ref[3] = refAddr;
 
-    CALL(String_AssignSub, obj + 4, (uint32_t)(uintptr_t)STACK_ARGS(uint32_t, 0), 0, String_NoPosition);
+    CALL(String_AssignSub, key + 4, (uint32_t)(uintptr_t)STACK_ARGS(uint32_t, 0), 0, String_NoPosition);
 
-    FIELD(uint32_t, node[1], 0) = p5;
+    FIELD(uint32_t, ref[1], 0) = hkey;
 
-    t[0] = ADDR(RegKeyRef_Vtable);
-    p5 = (uint32_t)(uintptr_t)t;
-    if (node[2] != 0) {
-        t[2] = nodeAddr;
-        t[3] = node[3];
-        FIELD(uint32_t, node[3], 8) = (uint32_t)(uintptr_t)t;
-        node[3] = (uint32_t)(uintptr_t)t;
+    copy[0] = ADDR(RegKeyRef_Vtable);
+    copyAddr = (uint32_t)(uintptr_t)copy;
+    if (ref[2] != 0) {
+        copy[2] = refAddr;
+        copy[3] = ref[3];
+        FIELD(uint32_t, ref[3], 8) = copyAddr;
+        ref[3] = copyAddr;
     } else {
-        t[2] = 0;
-        t[3] = 0;
+        copy[2] = 0;
+        copy[3] = 0;
     }
-    t[1] = node[1];
-    CALL(Vector_PushKeyRef, self + 0x10, t[0], t[1], t[2], t[3]);
+    copy[1] = ref[1];
+    CALL(Vector_PushKeyRef, registry + 0x10, copy[0], copy[1], copy[2], copy[3]);
 
-    node[0] = ADDR(RegKeyRef_Vtable);
-    if (node[2] != 0) {
-        if (node[2] == nodeAddr) {
-            uint32_t o = node[1];
-            if (o != 0) {
-                CALL(String_Tidy, o + 4, 1);
-                CALL(Mem_Free, o);
+    ref[0] = ADDR(RegKeyRef_Vtable);
+    if (ref[2] != 0) {
+        if (ref[2] == refAddr) {
+            uint32_t dead = ref[1];
+            if (dead != 0) {
+                CALL(String_Tidy, dead + 4, 1);
+                CALL(Mem_Free, dead);
             }
         } else {
-            FIELD(uint32_t, node[2], 0xc) = node[3];
-            FIELD(uint32_t, node[3], 8) = node[2];
+            FIELD(uint32_t, ref[2], 0xc) = ref[3];
+            FIELD(uint32_t, ref[3], 8) = ref[2];
         }
-        node[3] = 0;
-        node[2] = 0;
+        ref[3] = 0;
+        ref[2] = 0;
     }
-    node[1] = 0;
-    node[0] = ADDR(BaseRef_Vtable);
+    ref[1] = 0;
+    ref[0] = ADDR(BaseRef_Vtable);
 
     if (str != 0) {
-        uint8_t c = FIELD(uint8_t, str, -1);
-        if (c != 0 && c != 0xff) {
-            FIELD(uint8_t, str, -1) = (uint8_t)(c - 1);
+        uint8_t users = FIELD(uint8_t, str, -1);
+        if (users != 0 && users != 0xff) {
+            FIELD(uint8_t, str, -1) = (uint8_t)(users - 1);
             return;
         }
         CALL(Mem_Free, str - 1);

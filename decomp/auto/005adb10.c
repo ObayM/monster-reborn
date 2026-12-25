@@ -1,47 +1,38 @@
-#include "../decomp.h"
+#include "../types/summon.h"
 
+/* Asks where to put a special summon and starts it, keeping what was already picked for it */
 GAME_FN(0x5adb10, CDECLCALL, void, Summon_SpecialAsk,
-        (uint32_t side, uint32_t *src, uint32_t param3, uint32_t param4, int32_t param5, uint32_t param6)) {
-    int32_t res = (int32_t)CALL(Field_FindFreeZone, side);
-    if (res >= 0) {
-        uint32_t uVar1 = (uint32_t)res;
-        if (param5 == -1) {
-            param5 = 0;
-            uVar1 = param6;
+        (uint32_t side, uint32_t *card, uint32_t face_up, uint32_t how, int32_t from_place, uint32_t from_index)) {
+    int32_t zone = (int32_t)CALL(Field_FindFreeZone, side);
+    if (zone >= 0) {
+        uint32_t place = (uint32_t)zone;
+        if (from_place == -1) {
+            from_place = 0;
+            place = from_index;
         }
-        int32_t c = (int32_t)CALL(Field_CountActiveBoth, 0x47f);
-        uint32_t uVar3 = (c == 0) ? param3 : 1;
 
-        uint32_t eax = Summon_Target & 0xffffffc0;
-        eax ^= (side & 1);
-        eax |= ((uVar1 & 0x1f) << 1);
-        eax &= 0xf1ff003f;
+        /* Light of Intervention: nothing may be set face down */
+        uint32_t shown = (CALL(Field_CountActiveBoth, KIND_LIGHT_OF_INTERVENTION) == 0) ? face_up : 1;
 
-        uint32_t edx = GAME_VAR(uint32_t, ADDR(Summon_Card)) & 0xffff0000;
+        uint32_t target = SUMMON.target & 0xffffffc0;
+        target ^= side & 1;
+        target |= (place & 0x1f) << 1;
+        target &= 0xf1ff003f;
 
-        uint32_t esi = ((((param6 << 4) + (uint32_t)param5) << 6) & 0x3fc0);
-        uint32_t ecx = uVar3 & 1;
-        esi ^= eax;
-        ecx <<= 14;
-        esi |= ecx;
+        uint32_t card_word = GAME_VAR(uint32_t, ADDR(Summon_Card)) & 0xffff0000;
+        uint32_t from_bits = (((from_index << 4) + (uint32_t)from_place) << 6) & 0x3fc0;
+        from_bits ^= target;
+        from_bits |= (shown & 1) << 14;
+        SUMMON.target = from_bits;
 
-        Summon_Target = esi;
+        GAME_VAR(uint32_t, ADDR(Summon_Card)) = (*card & 0xfff) | card_word;
+        CALL(Card_Copy, &SUMMON.copy, card);
 
-        uint32_t lo = (*src) & 0xfff;
-        GAME_VAR(uint32_t, ADDR(Summon_Card)) = lo | edx;
+        SUMMON.state = (SUMMON.state & 0xfff7) | 0x14;
 
-        CALL(Card_Copy, (uint32_t *)ADDR(Summon_CardCopy), src);
-
-        uint16_t w = Summon_State;
-        w = (uint16_t)((w & 0xfff7) | 0x14);
-        Summon_State = w;
-
-        uint16_t v = (uint16_t)(param4 | 4);
-        Summon_How = v;
-        if (param5 == 0xe) {
-            v = (uint16_t)(v | 0x20);
-            Summon_How = v;
-        }
+        SUMMON.how = (uint16_t)(how | HOW_SPECIAL);
+        if (from_place == PLACE_GRAVE)
+            SUMMON.how |= HOW_FROM_GRAVE;
 
         CALL(Summon_Start);
     }

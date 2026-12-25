@@ -1,54 +1,54 @@
 #include "../decomp.h"
 
-/* computes a position in ms from a cursor and ring-buffer-like state; falls back to field -0x54 */
+/* Computes a position in milliseconds from the cursor and stream state, falling back to the stored position. */
 GAME_FN(0x490d60, THISCALL, int32_t, Music_GetPositionMs, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t slot_hi, ret1c, ebx, edi, r;
-    uint32_t *obj18 = FIELD(uint32_t *, self, -0x18);
+    uint32_t play_cursor, read_offset, played, bytes_played, position;
+    uint32_t *dsound_buffer = FIELD(uint32_t *, self, -0x18);
 
-    if (obj18 != NULL) {
-        CALL_STD(((uint32_t *)*obj18)[4], obj18, frame + 0x10, frame + 0xc);
+    if (dsound_buffer != NULL) {
+        CALL_STD(((uint32_t *)*dsound_buffer)[4], dsound_buffer, frame + 0x10, frame + 0xc);
 
         {
-            uint32_t *obj1c = FIELD(uint32_t *, self, -0x1c);
-            ret1c = CALL_THIS(((uint32_t *)*obj1c)[4], obj1c);
+            uint32_t *stream = FIELD(uint32_t *, self, -0x1c);
+            read_offset = CALL_THIS(((uint32_t *)*stream)[4], stream);
         }
 
-        slot_hi = FIELD(uint32_t, frame, 0x10);
-        edi = FIELD(uint32_t, self, -0x10);
-        FIELD(uint32_t, frame, 0xc) = ret1c;
+        play_cursor = FIELD(uint32_t, frame, 0x10);
+        bytes_played = FIELD(uint32_t, self, -0x10);
+        FIELD(uint32_t, frame, 0xc) = read_offset;
 
-        if (ret1c < slot_hi) {
-            uint32_t *obj1c = FIELD(uint32_t *, self, -0x1c);
-            ebx = CALL_THIS(((uint32_t *)*obj1c)[6], obj1c) + (ret1c - slot_hi);
-        } else if (ret1c > slot_hi) {
-            ebx = ret1c - slot_hi;
+        if (read_offset < play_cursor) {
+            uint32_t *stream = FIELD(uint32_t *, self, -0x1c);
+            played = CALL_THIS(((uint32_t *)*stream)[6], stream) + (read_offset - play_cursor);
+        } else if (read_offset > play_cursor) {
+            played = read_offset - play_cursor;
         } else {
             if (FIELD(uint8_t, self, -0x55) == 0)
                 return FIELD(int32_t, self, -0x54);
             {
-                uint32_t *obj1c = FIELD(uint32_t *, self, -0x1c);
-                ebx = CALL_THIS(((uint32_t *)*obj1c)[6], obj1c);
+                uint32_t *stream = FIELD(uint32_t *, self, -0x1c);
+                played = CALL_THIS(((uint32_t *)*stream)[6], stream);
             }
         }
 
         {
-            uint32_t *obj3c = FIELD(uint32_t *, self, -0x3c);
-            r = CALL_THIS(((uint32_t *)*obj3c)[0xb], obj3c, FIELD(uint32_t, self, -0x54));
+            uint32_t *reader = FIELD(uint32_t *, self, -0x3c);
+            position = CALL_THIS(((uint32_t *)*reader)[0xb], reader, FIELD(int32_t, self, -0x54));
         }
 
-        edi = edi - ebx;
-        r = (uint32_t)(r + edi) % FIELD(uint32_t, self, -8);
+        bytes_played = bytes_played - played;
+        position = (uint32_t)(position + bytes_played) % FIELD(uint32_t, self, -8);
 
         {
-            uint8_t *p = FIELD(uint8_t *, self, -0x5c);
-            uint8_t *c = (uint8_t *)(FIELD(uint32_t, p, 4) + (uint32_t)self - 0x5c);
-            uint32_t *vt = *(uint32_t **)c;
-            uint8_t *o = (uint8_t *)CALL_THIS(vt[0xa], c);
+            uint8_t *vbtable = FIELD(uint8_t *, self, -0x5c);
+            uint8_t *music_base = (uint8_t *)(FIELD(uint32_t, vbtable, 4) + (uint32_t)self - 0x5c);
+            uint32_t *vtable = *(uint32_t **)music_base;
+            uint8_t *format = (uint8_t *)CALL_THIS(vtable[0xa], music_base);
 
-            if (o != NULL && FIELD(uint32_t, o, 8) != 0) {
-                uint32_t res = WIN32(MulDiv, r, 1000, FIELD(uint32_t, o, 8));
-                return (int32_t)res;
+            if (format != NULL && FIELD(uint32_t, format, 8) != 0) {
+                uint32_t milliseconds = WIN32(MulDiv, position, 1000, FIELD(uint32_t, format, 8));
+                return (int32_t)milliseconds;
             }
         }
     }

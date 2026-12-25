@@ -1,57 +1,58 @@
-#include "../decomp.h"
+#include "../types/summon.h"
 
-GAME_FN(0x5ada20, CDECLCALL, uint32_t, Summon_Special, (uint32_t param_1, uint32_t *param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5, int32_t param_6, uint32_t param_7)) {
-    uint32_t uVar1 = CALL(Field_FindFreeZone, param_1);
-    if ((int32_t)uVar1 < 0) {
-        return uVar1;
+/* Starts a special summon of the given card into a free zone; from_place says which pile it came from,
+ * index where in that pile it lies */
+GAME_FN(0x5ada20, CDECLCALL, uint32_t, Summon_Special,
+        (uint32_t player, Card *card, uint32_t face_up, uint32_t defense, uint32_t how, int32_t from_place, uint32_t index)) {
+    uint32_t zone = CALL(Field_FindFreeZone, player);
+    if ((int32_t)zone < 0) {
+        return zone;
     }
 
-    int32_t p6 = param_6;
-    if (p6 == -1) {
-        uVar1 = param_7;
-        p6 = 0;
+    if (from_place == -1) {
+        zone = index;
+        from_place = 0;
     }
 
-    uint32_t ecxVar;
-    if (CALL(Field_CountActiveBoth, 0x47f) == 0) {
-        ecxVar = param_3;
+    /* Light of Intervention: monsters always come out face up */
+    uint32_t shown;
+    if (CALL(Field_CountActiveBoth, KIND_LIGHT_OF_INTERVENTION) == 0) {
+        shown = face_up;
     } else {
-        ecxVar = 1;
+        shown = 1;
     }
-    ecxVar &= 1;
+    shown &= 1;
 
-    uint32_t eax80 = Summon_Target;
-    eax80 &= 0xffffffc0u;
-    eax80 ^= (param_1 & 1u);
-    eax80 |= (uVar1 & 0x1fu) << 1;
-    eax80 &= 0xf1ff003fu;
+    uint32_t target = SUMMON.target;
+    target &= 0xffffffc0u;
+    target ^= (player & 1u);
+    target |= (zone & 0x1fu) << 1;
+    target &= 0xf1ff003fu;
 
-    uint32_t esi = (param_7 << 4) + (uint32_t)p6;
-    esi = (esi << 6) & 0x3fc0u;
-    esi ^= eax80;
+    uint32_t from = (index << 4) + (uint32_t)from_place;
+    from = (from << 6) & 0x3fc0u;
+    from ^= target;
 
-    uint32_t old84 = GAME_VAR(uint32_t, ADDR(Summon_Card));
-    uint32_t t = (param_4 & 1u) << 1;
-    t |= ecxVar;
-    t <<= 14;
-    esi |= t;
+    uint32_t old_card = GAME_VAR(uint32_t, ADDR(Summon_Card));
+    uint32_t position = (defense & 1u) << 1;
+    position |= shown;
+    position <<= 14;
+    from |= position;
 
-    Summon_Target = esi;
+    SUMMON.target = from;
 
-    uint32_t srcFirst = *param_2;
-    GAME_VAR(uint32_t, ADDR(Summon_Card)) = (old84 & 0xffff0000u) | (srcFirst & 0xfffu);
+    uint32_t id = card->word;
+    GAME_VAR(uint32_t, ADDR(Summon_Card)) = (old_card & 0xffff0000u) | (id & 0xfffu);
 
-    (void)CALL(Card_Copy, (uint32_t *)ADDR(Summon_CardCopy), param_2);
+    CALL(Card_Copy, &SUMMON.copy, card);
 
-    uint16_t v = Summon_State;
-    v = (uint16_t)((v & 0xfff3u) | 0x10u);
-    Summon_State = v;
+    uint16_t state = SUMMON.state;
+    SUMMON.state = (state & 0xfff3u) | 0x10u;
 
-    uint16_t v5 = (uint16_t)(param_5 | 4u);
-    Summon_How = v5;
-    if (p6 == 0xe) {
-        v5 = (uint16_t)(v5 | 0x20u);
-        Summon_How = v5;
+    uint16_t how_bits = (uint16_t)(how | HOW_SPECIAL);
+    SUMMON.how = how_bits;
+    if (from_place == PLACE_GRAVE) {
+        SUMMON.how = how_bits | HOW_FROM_GRAVE;
     }
 
     return CALL(Summon_Start);

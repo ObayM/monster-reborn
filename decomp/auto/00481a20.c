@@ -1,26 +1,27 @@
-#include "../decomp.h"
+#include "../types/game_mouse.h"
+#include "../types/phase_buttons.h"
 
-/* picks a next-state value in this+0x154 from the current state and a helper result; returns it only if the global object's vfunc 0x2c returns nonzero */
-GAME_FN(0x481a20, THISCALL, int32_t, PhaseButtons_GetClicked, (uint8_t *self)) {
-    int32_t r;
-    FIELD(int32_t, self, 0x154) = -1;
-    r = (int32_t)CALL(PhaseButtons_HitTest, self);
-    if (FIELD(int32_t, self, 0x148) == 2 && r == 3) {
+/* picks a phase button from the current phase, and only returns it while the mouse check passes */
+GAME_FN(0x481a20, THISCALL, int32_t, PhaseButtons_GetClicked, (PhaseButtons *self)) {
+    int32_t hit;
+    self->clicked = -1;
+    hit = (int32_t)CALL(PhaseButtons_HitTest, self);
+    if (self->phase == 2 && hit == 3) {
         if (CALL(Player_CanBattle, GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1) != 0) {
-            FIELD(int32_t, self, 0x154) = r;
+            self->clicked = hit;
         }
     }
-    if (FIELD(int32_t, self, 0x148) == 3 && r == 4) {
-        FIELD(int32_t, self, 0x154) = r;
-    } else if (r == 5) {
-        FIELD(int32_t, self, 0x154) = r;
+    if (self->phase == 3 && hit == 4) {
+        self->clicked = hit;
+    } else if (hit == 5) {
+        self->clicked = hit;
     }
     {
-        uint32_t obj = (uint32_t)Mouse_Object;
-        uint32_t fn = FIELD(uint32_t, (uint8_t *)FIELD(uint32_t, (uint8_t *)obj, 0), 0x2c);
-        uint32_t res = CALL_THIS(fn, obj);
+        GameMouse *mouse = Mouse_Object;
+        uint32_t fn = FIELD(uint32_t, FIELD(uint32_t, mouse, 0), 0x2c);
+        uint32_t res = CALL_THIS(fn, mouse);
         if ((res & 0xff) != 0) {
-            return FIELD(int32_t, self, 0x154);
+            return self->clicked;
         }
     }
     return -1;

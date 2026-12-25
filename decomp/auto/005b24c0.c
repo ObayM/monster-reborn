@@ -1,29 +1,23 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5b24c0, CDECLCALL, uint32_t, Cpu_WantsTwoProngedAttack, (uint32_t param_1)) {
+GAME_FN(0x5b24c0, CDECLCALL, uint32_t, Cpu_WantsTwoProngedAttack, (uint32_t plan)) {
     uint32_t best = 0;
-    uint32_t i;
 
-    for (i = 0; i < 5; i++) {
-        uint32_t r = CALL(Monster_Attack, *(uint8_t *)(param_1 + 2) & 1, i);
-        if ((int32_t)best <= (int32_t)r) {
-            best = CALL(Monster_Attack, *(uint8_t *)(param_1 + 2) & 1, i);
-        }
-        r = CALL(Monster_Defense, *(uint8_t *)(param_1 + 2) & 1, i);
-        if ((int32_t)best <= (int32_t)r) {
-            best = CALL(Monster_Defense, *(uint8_t *)(param_1 + 2) & 1, i);
-        }
+    for (uint32_t place = 0; place < 5; place++) {
+        uint32_t attack = CALL(Monster_Attack, FIELD(uint8_t, plan, 2) & 1, place);
+        if ((int32_t)best <= (int32_t)attack)
+            best = CALL(Monster_Attack, FIELD(uint8_t, plan, 2) & 1, place);
+        uint32_t defense = CALL(Monster_Defense, FIELD(uint8_t, plan, 2) & 1, place);
+        if ((int32_t)best <= (int32_t)defense)
+            best = CALL(Monster_Defense, FIELD(uint8_t, plan, 2) & 1, place);
     }
 
-    for (i = 0; i < 5; i++) {
-        uint32_t sel = -(uint32_t)(*(uint8_t *)(param_1 + 2) & 1);
-        uint32_t idx = (sel - 1) & 1;
-        uint8_t *p = (uint8_t *)(ADDR(Place_Flags) + idx * 0xd44 + i * 0x90);
-        if (*p & 2) {
-            uint32_t r = CALL(Monster_Attack, sel + 1, i);
-            if ((int32_t)r > (int32_t)best) {
+    for (uint32_t place = 0; place < 5; place++) {
+        uint32_t player = FIELD(uint8_t, plan, 2) & 1;
+        if (PLACE_OF(1 - player, place)->face_up) {
+            uint32_t attack = CALL(Monster_Attack, 1 - player, place);
+            if ((int32_t)attack > (int32_t)best)
                 return 1;
-            }
         }
     }
     return 0;

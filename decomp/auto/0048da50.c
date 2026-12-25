@@ -1,140 +1,133 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-typedef struct LocalStr {
-    uint8_t flag;       /* 0x00 */
-    uint8_t pad[3];     /* 0x01 */
-    char *data;         /* 0x04 */
-    uint32_t len;       /* 0x08 */
-    uint32_t cap;       /* 0x0c */
-} LocalStr;
-_Static_assert(offsetof(LocalStr, flag) == 0 && offsetof(LocalStr, data) == 4 &&
-               offsetof(LocalStr, len) == 8 && offsetof(LocalStr, cap) == 0xc &&
-               sizeof(LocalStr) == 0x10, "LocalStr");
-
-static uint32_t cstr_len(const char *s) {
-    const volatile uint8_t *p = (const volatile uint8_t *)s;
-    uint32_t n = 0;
-    while (p[n] != 0) {
-        n++;
+/* the length of a plain text, read one byte at a time */
+static uint32_t text_length(const char *text)
+{
+    const volatile uint8_t *p = (const volatile uint8_t *)text;
+    uint32_t count = 0;
+    while (p[count] != 0) {
+        count++;
     }
-    return n;
+    return count;
 }
 
-static void copy_bytes(void *dst, const void *src, uint32_t n) {
+static void copy_bytes(void *dst, const void *src, uint32_t count)
+{
     volatile uint8_t *d = (volatile uint8_t *)dst;
     const volatile uint8_t *s = (const volatile uint8_t *)src;
     uint32_t i;
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < count; i++) {
         d[i] = s[i];
     }
 }
 
-/* builds a font-tagged string and assigns it to a list entry */
-GAME_FN(0x48da50, THISCALL, void, Chat_ShowLine, (uint32_t self, uint32_t index, const char *text)) {
-    LocalStr b;
-    uint32_t n;
-    uint32_t old;
+/* builds a font-tagged line from a player's name and text, stores it as that player's chat line and shows it in the player's balloon */
+GAME_FN(0x48da50, THISCALL, void, Chat_ShowLine, (uint32_t self, uint32_t player, const char *text)) {
+    String line;
+    uint32_t count;
+    uint32_t old_length;
     uint32_t total;
-    uint32_t destAddr;
-    uint32_t p;
-    uint32_t edx;
-    uint32_t this2;
+    uint32_t target;
+    uint32_t shown;
+    uint32_t balloon_scale;
+    uint32_t balloon;
     uint32_t width;
-    uint32_t dataAddr;
+    uint32_t text_addr;
 
-    b.flag = (uint8_t)index;
-    CALL(String_Tidy, &b, 0);
+    line.alloc = (uint8_t)player;
+    CALL(String_Tidy, &line, 0);
 
-    n = cstr_len((const char *)STR(0x5ec870, "<FONT color=\"#0000FF\">"));
-    if ((CALL(String_Reserve, &b, n, 1u) & 0xffu) != 0) {
-        char *dst = b.data;
-        char *dp;
-        copy_bytes(dst, (const void *)STR(0x5ec870, "<FONT color=\"#0000FF\">"), n);
-        dp = b.data;
-        b.len = n;
-        dp[n] = '\0';
+    count = text_length((const char *)STR(0x5ec870, "<FONT color=\"#0000FF\">"));
+    if ((CALL(String_Reserve, &line, count, 1) & 0xff) != 0) {
+        char *dst = line.text;
+        char *end;
+        copy_bytes(dst, (const void *)STR(0x5ec870, "<FONT color=\"#0000FF\">"), count);
+        end = line.text;
+        line.length = count;
+        end[count] = '\0';
     }
 
     {
-        const char *s2 = (const char *)CALL(Lan_GetName, index);
-        n = cstr_len(s2);
-        old = b.len;
-        if (String_NoPosition - old <= n) {
+        const char *name = (const char *)CALL(Lan_GetName, player);
+        count = text_length(name);
+        old_length = line.length;
+        if (String_NoPosition - old_length <= count) {
             CALL(String_ThrowLengthError);
         }
-        if (n != 0) {
-            old = b.len;
-            total = old + n;
-            if ((CALL(String_Reserve, &b, total, 0u) & 0xffu) != 0) {
+        if (count != 0) {
+            old_length = line.length;
+            total = old_length + count;
+            if ((CALL(String_Reserve, &line, total, 0) & 0xff) != 0) {
                 char *dst;
-                old = b.len;
-                dst = b.data + old;
-                copy_bytes(dst, s2, n);
-                CALL(String_SetLength, &b, total);
+                old_length = line.length;
+                dst = line.text + old_length;
+                copy_bytes(dst, name, count);
+                CALL(String_SetLength, &line, total);
             }
         }
     }
 
-    n = cstr_len((const char *)STR(0x5ec860, "</FONT><BR> "));
-    old = b.len;
-    if (String_NoPosition - old <= n) {
+    count = text_length((const char *)STR(0x5ec860, "</FONT><BR> "));
+    old_length = line.length;
+    if (String_NoPosition - old_length <= count) {
         CALL(String_ThrowLengthError);
     }
-    if (n != 0) {
-        old = b.len;
-        total = old + n;
-        if ((CALL(String_Reserve, &b, total, 0u) & 0xffu) != 0) {
+    if (count != 0) {
+        old_length = line.length;
+        total = old_length + count;
+        if ((CALL(String_Reserve, &line, total, 0) & 0xff) != 0) {
             char *dst;
-            old = b.len;
-            dst = b.data + old;
-            copy_bytes(dst, (const void *)STR(0x5ec860, "</FONT><BR> "), n);
-            CALL(String_SetLength, &b, total);
+            old_length = line.length;
+            dst = line.text + old_length;
+            copy_bytes(dst, (const void *)STR(0x5ec860, "</FONT><BR> "), count);
+            CALL(String_SetLength, &line, total);
         }
     }
 
-    n = cstr_len(text);
-    old = b.len;
-    if (String_NoPosition - old <= n) {
+    count = text_length(text);
+    old_length = line.length;
+    if (String_NoPosition - old_length <= count) {
         CALL(String_ThrowLengthError);
     }
-    if (n != 0) {
-        old = b.len;
-        total = old + n;
-        if ((CALL(String_Reserve, &b, total, 0u) & 0xffu) != 0) {
+    if (count != 0) {
+        old_length = line.length;
+        total = old_length + count;
+        if ((CALL(String_Reserve, &line, total, 0) & 0xff) != 0) {
             char *dst;
-            old = b.len;
-            dst = b.data + old;
-            copy_bytes(dst, text, n);
-            CALL(String_SetLength, &b, total);
+            old_length = line.length;
+            dst = line.text + old_length;
+            copy_bytes(dst, text, count);
+            CALL(String_SetLength, &line, total);
         }
     }
 
-    destAddr = self + 0x198u + (index << 4);
-    CALL(String_AssignSub, destAddr, &b, 0u, String_NoPosition);
+    target = self + 0x198 + (player << 4);
+    CALL(String_AssignSub, target, &line, 0, String_NoPosition);
 
-    p = *(uint32_t *)(destAddr + 4u);
-    if (p == 0u) {
-        p = ADDR(String_Empty);
+    shown = *(uint32_t *)(target + 4);
+    if (shown == 0) {
+        shown = ADDR(String_Empty);
     }
 
-    edx = index + index * 2u;
-    edx <<= 4;
-    edx += index;
-    this2 = self + edx * 4u + 0x10u;
-    width = ((uint32_t)(-(int32_t)(index != 0u)) & 0xfffffe70u) + 0x1f4u;
+    /* balloons[player]: player * 0xc4 + 0x10 */
+    balloon_scale = player + player * 2;
+    balloon_scale <<= 4;
+    balloon_scale += player;
+    balloon = self + balloon_scale * 4 + 0x10;
+    width = ((uint32_t)(-(int32_t)(player != 0)) & 0xfffffe70) + 0x1f4;
 
-    CALL(Balloon_Show, this2, 0x104u, width, p, 9u - index, 0u);
+    CALL(Balloon_Show, balloon, 0x104, width, shown, 9 - player, 0);
 
-    dataAddr = (uint32_t)b.data;
-    *(uint32_t *)(self + 0x1b8u + index * 4u) = 0x20u;
+    text_addr = (uint32_t)line.text;
+    *(uint32_t *)(self + 0x1b8 + player * 4) = 0x20;
 
-    if (dataAddr != 0u) {
-        uint8_t *dataPtr = (uint8_t *)dataAddr;
-        uint8_t ref = *(dataPtr - 1);
-        if (ref != 0u && ref != 0xffu) {
-            *(dataPtr - 1) = (uint8_t)(ref - 1u);
+    if (text_addr != 0) {
+        uint8_t *bytes = (uint8_t *)text_addr;
+        uint8_t users = *(bytes - 1);
+        if (users != 0 && users != 0xff) {
+            *(bytes - 1) = (uint8_t)(users - 1);
         } else {
-            CALL(Mem_Free, (uint32_t)(dataPtr - 1));
+            CALL(Mem_Free, (uint32_t)(bytes - 1));
         }
     }
 }

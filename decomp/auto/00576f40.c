@@ -1,127 +1,123 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* Witch of the Black Forest, Black Pendant and the others that do something then */
-GAME_FN(0x576f40, CDECLCALL, uint32_t, Card_QueueLeftField, (uint32_t param_1, uint32_t *param_2)) {
-    uint32_t P1 = param_1;
-    uint32_t idx = *param_2 & 0xfff;
-    uint32_t uVar7 = (P1 >> 8) & 1;
-    uint32_t local0 = (P1 >> 14) & 1;
-    uint32_t local1 = (P1 >> 9) & 0xf;
-    uint32_t local2 = (((P1 >> 9) ^ P1) >> 8) & 1;
-    uint32_t uVar5 = (~P1 >> 22) & 1;
-    uint32_t uVar3 = ((P1 & 0x3c0000) == 0x380000) ? 1 : 0;
-    uint32_t r, eax;
+/* Witch of the Black Forest, Black Pendant and the others that do something when they leave the field */
+GAME_FN(0x576f40, CDECLCALL, uint32_t, Card_QueueLeftField, (uint32_t spot, Place *place)) {
+    uint32_t card_id = place->card.id;
+    uint32_t player = (spot >> 8) & 1;
+    uint32_t face_up = (spot >> 14) & 1;
+    uint32_t from_place = (spot >> 9) & 0xf;
+    uint32_t owner_is_player = (((spot >> 9) ^ spot) >> 8) & 1;
+    uint32_t left_field = (~spot >> 22) & 1;
+    uint32_t went_to_grave = (spot & 0x3c0000) == 0x380000;
+    uint32_t kind, result;
 
-    r = CALL(Card_Kind, idx);
-    if ((uint16_t)r >= 0x780) {
-        r = CALL(Card_Kind, idx);
-        if ((uint16_t)r <= 0x783)
-            return r;
+    kind = CALL(Card_Kind, card_id);
+    if ((uint16_t)kind >= KIND_INSECT_MONSTER_TOKEN) {
+        kind = CALL(Card_Kind, card_id);
+        if ((uint16_t)kind <= KIND_SLIME_TOKEN)
+            return kind;
     }
-    r = CALL(Card_Kind, idx) & 0xffff;
-    eax = r;
+    kind = CALL(Card_Kind, card_id) & 0xffff;
+    result = kind;
 
-    if ((int32_t)r > 0x456) goto L_gt456;
-    if (r == 0x456) return eax;
-    if ((int32_t)r > 0x1cd) goto L_gt1cd;
-    if (r == 0x1cd) goto L_caseD2;
-    if ((int32_t)r > 0x136) goto L_57701d;
-    if (r == 0x136 || r == 0x2f || r == 0x12f) goto L_common;
-    return eax;
+    if ((int32_t)kind > KIND_UFO_TURTLE) goto L_over_ufo_turtle;
+    if (kind == KIND_UFO_TURTLE) return result;
+    if ((int32_t)kind > KIND_THE_IMMORTAL_OF_THUNDER) goto L_over_immortal;
+    if (kind == KIND_THE_IMMORTAL_OF_THUNDER) goto L_flip_mark;
+    if ((int32_t)kind > KIND_BLACK_PENDANT) goto L_above_black_pendant;
+    if (kind == KIND_BLACK_PENDANT || kind == KIND_SANGAN || kind == KIND_AXE_OF_DESPAIR) goto L_leave_mark;
+    return result;
 
-L_57701d:
-    if ((int32_t)r < 0x138) return eax;
-    if ((int32_t)r <= 0x139) goto L_common;
-    if (r == 0x140) goto L_common;
-    return eax;
+L_above_black_pendant:
+    if ((int32_t)kind < KIND_HORN_OF_LIGHT) return result;
+    if ((int32_t)kind <= KIND_HORN_OF_THE_UNICORN) goto L_leave_mark;
+    if (kind == KIND_MALEVOLENT_NUZZLER) goto L_leave_mark;
+    return result;
 
-L_gt1cd:
-    if ((int32_t)r > 0x412) {
-        eax = r - 0x414;
-        return eax;
+L_over_immortal:
+    if ((int32_t)kind > KIND_SWORD_OF_DEEP_SEATED) {
+        result = kind - KIND_WINGED_KURIBOH;
+        return result;
     }
-    if (r == 0x412 || r == 0x1de) goto L_77209;
-    eax = r - 0x23d;
-    if (eax != 0) return eax;
-    goto L_common;
+    if (kind == KIND_SWORD_OF_DEEP_SEATED || kind == KIND_WINGED_SAGE_FALCOS) goto L_grave_mark;
+    result = kind - KIND_WITCH_OF_THE_BLACK_FOREST;
+    if (result != 0) return result;
+    goto L_leave_mark;
 
-L_gt456:
-    if ((int32_t)r > 0x4d9) goto L_gt4d9;
-    if (r == 0x4d9) goto L_4d9;
-    eax = r - 0x45a;
-    if (eax > 9u) return eax;
-    if (eax == 2) goto L_caseD2;
-    return eax;
+L_over_ufo_turtle:
+    if ((int32_t)kind > KIND_CHIMERA_THE_FLYING_MYTHICAL_BEAST) goto L_over_chimera;
+    if (kind == KIND_CHIMERA_THE_FLYING_MYTHICAL_BEAST) goto L_chimera;
+    result = kind - KIND_GIANT_GERM;
+    if (result > 9) return result;
+    if (result == 2) goto L_flip_mark;
+    return result;
 
-L_gt4d9:
-    if ((int32_t)r > 0x57d) {
-        if (r != 0x5ea) return eax;
-        goto L_5ea;
+L_over_chimera:
+    if ((int32_t)kind > KIND_REVIVAL_JAM) {
+        if (kind != KIND_DARK_NECROFEAR) return result;
+        goto L_necrofear;
     }
-    if (r == 0x57d) return eax;
-    eax = r - 0x4da;
-    if (eax == 0) goto L_77209;
-    eax = eax - 0xf;
-    if (eax != 0) return eax;
-    goto L_common;
+    if (kind == KIND_REVIVAL_JAM) return result;
+    result = kind - KIND_BEAST_OF_GILFER;
+    if (result == 0) goto L_grave_mark;
+    result = result - 0xf;
+    if (result != 0) return result;
+    goto L_leave_mark;
 
-L_caseD2:
-    if (uVar5 == 0) return eax;
-    eax = uVar3;
-    if (eax == 0) return 0;
-    if (*(uint8_t *)((uint8_t *)param_2 + 7) & 2) return eax;
-    goto L_77211;
+L_flip_mark:
+    if (left_field == 0) return result;
+    result = went_to_grave;
+    if (result == 0) return 0;
+    if (FIELD(uint8_t, place, 7) & 2) return result;
+    goto L_queue_mark;
 
-L_77209:
-    eax = uVar3;
-    if (eax == 0) return 0;
-    goto L_77211;
+L_grave_mark:
+    result = went_to_grave;
+    if (result == 0) return 0;
+    goto L_queue_mark;
 
-L_common:
-    if (uVar5 == 0) return eax;
-    eax = uVar3;
-    if (eax == 0) return 0;
-    goto L_77211;
+L_leave_mark:
+    if (left_field == 0) return result;
+    result = went_to_grave;
+    if (result == 0) return 0;
+    goto L_queue_mark;
 
-L_4d9: {
-    uint32_t p2, a1, a2;
-    eax = local0;
-    if (eax == 0) return 0;
-    p2 = *param_2;
-    a1 = (uVar7 << 31) | idx | 0x385f0000u;
-    a2 = ((p2 >> 12) & 1) + ((p2 >> 24) & 0x7f) * 2;
-    return CALL(Effect_Queue, a1, a2, P1);
+L_queue_mark: {
+    uint32_t word = place->card.word;
+    uint32_t desc = ((word & 0xfffff709u) << 19) | (card_id & 0xffff) | 0x384e0000u;
+    uint32_t serial = ((word >> 12) & 1) + ((word >> 24) & 0x7f) * 2;
+    return CALL(Effect_Queue, desc, serial, spot);
 }
 
-L_5ea: {
-    uint32_t p2, bit12, cnt, res;
-    p2 = *param_2;
-    bit12 = (p2 >> 12) & 1;
-    eax = bit12;
-    if (uVar7 != bit12) return eax;
-    if ((int32_t)local1 >= 5) return eax;
-    if (local0 == 0) return eax;
-    if (uVar3 == 0) return eax;
-    if (local2 == 0) return eax;
-    cnt = bit12 + ((p2 >> 24) & 0x7f) * 2;
-    res = CALL(Card_IsProhibited, idx, cnt);
-    if (res != 0) return res;
-    p2 = *param_2;
-    bit12 = (p2 >> 12) & 1;
-    cnt = bit12 + ((p2 >> 24) & 0x7f) * 2;
-    CALL(Event_ShowEffectAt, bit12, 0xe, idx, cnt);
-    p2 = *param_2;
-    {
-        uint32_t v = ((((p2 >> 24) & 0x7f) << 1) + ((p2 >> 12) & 1)) & 0xff;
-        uint32_t arg3 = (v << 8) | 3;
-        return CALL_THIS(AT_Player_AddMark, v, uVar7, idx, arg3);
-    }
+L_chimera: {
+    uint32_t word, desc, serial;
+    result = face_up;
+    if (result == 0) return 0;
+    word = place->card.word;
+    desc = (player << 31) | card_id | 0x385f0000u;
+    serial = ((word >> 12) & 1) + ((word >> 24) & 0x7f) * 2;
+    return CALL(Effect_Queue, desc, serial, spot);
 }
 
-L_77211: {
-    uint32_t p2 = *param_2;
-    uint32_t a1 = (((p2 & 0xfffff709u) << 19) | (idx & 0xffff) | 0x384e0000u);
-    uint32_t a2 = ((p2 >> 12) & 1) + ((p2 >> 24) & 0x7f) * 2;
-    return CALL(Effect_Queue, a1, a2, P1);
+L_necrofear: {
+    uint32_t word, owner, serial, blocked;
+    word = place->card.word;
+    owner = (word >> 12) & 1;
+    result = owner;
+    if (player != owner) return result;
+    if ((int32_t)from_place >= 5) return result;
+    if (face_up == 0) return result;
+    if (went_to_grave == 0) return result;
+    if (owner_is_player == 0) return result;
+    serial = owner + ((word >> 24) & 0x7f) * 2;
+    blocked = CALL(Card_IsProhibited, card_id, serial);
+    if (blocked != 0) return blocked;
+    word = place->card.word;
+    owner = (word >> 12) & 1;
+    serial = owner + ((word >> 24) & 0x7f) * 2;
+    CALL(Event_ShowEffectAt, owner, 0xe, card_id, serial);
+    word = place->card.word;
+    serial = ((((word >> 24) & 0x7f) << 1) + ((word >> 12) & 1)) & 0xff;
+    return CALL_THIS(AT_Player_AddMark, serial, player, card_id, (serial << 8) | LINK_MARK);
 }
 }

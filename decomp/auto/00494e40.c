@@ -1,66 +1,71 @@
-#include "../decomp.h"
+#include "../types/music_player.h"
 
-/* Copies a list node into self, passes a temporary node by value to a virtual handler, then cleans up. */
-GAME_FN(0x494e40, THISCALL, void, MusicPlayer_SetFactory, (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)) {
-    uint32_t byval[4];
+/* Joins the player's factory reference with the caller's copy, hands a fresh copy of it to the
+ * Music object, and lets go of the caller's copy. */
+GAME_FN(0x494e40, THISCALL, void, MusicPlayer_SetFactory, (MusicPlayer *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)) {
+    uint32_t handoff[4];
     uint8_t *frame = (uint8_t *)guest_frame();
-    volatile uint32_t *param = (volatile uint32_t *)(frame + 0x20);
-    volatile uint32_t *tmp = (volatile uint32_t *)((uint8_t *)byval);
-    uint8_t *node = self + 0xc;
+    /* the caller passed the new factory reference by value; its four words sit in the stack frame */
+    volatile uint32_t *caller = (volatile uint32_t *)(frame + 0x20);
+    volatile uint32_t *temp = handoff;
+    SharedRef *factory = &self->factory;
 
-    if (node != (uint8_t *)param) {
-        uint32_t vt = *(uint32_t *)node;
-        CALL_THIS(*(uint32_t *)(vt + 4), node);
+    if (factory != (SharedRef *)caller) {
+        /* let go of the factory the player held before, then take over the caller's ring slot */
+        uint32_t vtbl = factory->vtbl;
+        CALL_THIS(*(uint32_t *)(vtbl + 4), factory);
 
-        if (param[2] != 0) {
-            uint32_t p;
-            *(uint32_t *)(node + 8) = (uint32_t)param;
-            p = param[3];
-            *(uint32_t *)(node + 0xc) = p;
-            *(uint32_t *)((uint8_t *)p + 8) = (uint32_t)node;
-            param[3] = (uint32_t)node;
+        if (caller[2] != 0) {
+            factory->next = (SharedRef *)caller;
+            SharedRef *prev = (SharedRef *)caller[3];
+            factory->prev = prev;
+            prev->next = factory;
+            caller[3] = (uint32_t)factory;
         }
-        *(uint32_t *)(node + 4) = param[1];
+        factory->obj = (void *)caller[1];
     }
 
-    *(volatile uint32_t *)(frame + 0xc) = (uint32_t)tmp;
-    tmp[0] = ADDR(AudioFactoryRef_Vtable);
-    if (*(uint32_t *)(node + 8) != 0) {
-        uint32_t p;
-        tmp[2] = (uint32_t)node;
-        p = *(uint32_t *)(node + 0xc);
-        tmp[3] = p;
-        *(uint32_t *)((uint8_t *)p + 8) = (uint32_t)tmp;
-        *(uint32_t *)(node + 0xc) = (uint32_t)tmp;
+    /* a temporary reference to hand over; the game also leaves its address in the frame slot */
+    *(volatile uint32_t *)(frame + 0xc) = (uint32_t)temp;
+    temp[0] = ADDR(AudioFactoryRef_Vtable);
+    if (factory->next != NULL) {
+        temp[2] = (uint32_t)factory;
+        SharedRef *prev = factory->prev;
+        temp[3] = (uint32_t)prev;
+        prev->next = (SharedRef *)temp;
+        factory->prev = (SharedRef *)temp;
     } else {
-        tmp[2] = 0;
-        tmp[3] = 0;
+        temp[2] = 0;
+        temp[3] = 0;
     }
-    tmp[1] = *(uint32_t *)(node + 4);
+    temp[1] = (uint32_t)factory->obj;
 
     {
-        uint32_t obj = CALL(SharedRef_GetObject, self + 4);
-        uint32_t ovt = *(uint32_t *)obj;
-        CALL_THIS(*(uint32_t *)(ovt + 0x34), (uint8_t *)obj,
-                  (uint32_t)tmp[0], (uint32_t)tmp[1], (uint32_t)tmp[2], (uint32_t)tmp[3]);
+        uint32_t music = CALL(SharedRef_GetObject, &self->music);
+        uint32_t vtbl = *(uint32_t *)music;
+        /* slot 0x34 of the Music object's own vtable */
+        CALL_THIS(*(uint32_t *)(vtbl + 0x34), (uint8_t *)music,
+                  temp[0], temp[1], temp[2], temp[3]);
     }
 
-    param[0] = ADDR(AudioFactoryRef_Vtable);
+    /* the caller's copy of the reference goes away */
+    caller[0] = ADDR(AudioFactoryRef_Vtable);
     {
-        uint32_t x = param[2];
-        if (x != 0) {
-            if (x == (uint32_t)param) {
-                uint32_t obj = param[1];
+        SharedRef *next = (SharedRef *)caller[2];
+        if (next != NULL) {
+            if (next == (SharedRef *)caller) {
+                uint32_t obj = caller[1];
                 if (obj != 0) {
-                    uint32_t vt = *(uint32_t *)obj;
-                    CALL_THIS(*(uint32_t *)vt, (uint8_t *)obj, 1);
+                    uint32_t vtbl = *(uint32_t *)obj;
+                    CALL_THIS(*(uint32_t *)vtbl, (uint8_t *)obj, 1);
                 }
             } else {
-                uint32_t p = param[3];
-                *(uint32_t *)(x + 0xc) = p;
-                p = param[3];
-                x = param[2];
-                *(uint32_t *)(p + 8) = x;
+                /* caller is volatile, so its words are read again here just as the original does */
+                SharedRef *prev = (SharedRef *)caller[3];
+                next->prev = prev;
+                prev = (SharedRef *)caller[3];
+                next = (SharedRef *)caller[2];
+                prev->next = next;
             }
         }
     }

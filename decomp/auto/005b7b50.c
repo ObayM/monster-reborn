@@ -1,25 +1,18 @@
-#include "../decomp.h"
+#include "../types/cpu.h"
 
+/* Runs one step of the computer's main phase, the step functions come from Cpu_MainSteps */
 GAME_FN(0x5b7b50, CDECLCALL, uint32_t, Cpu_RunMainPhase, (void)) {
-    uint32_t idx = Duel_Phase & 1;
-    uint32_t flags = idx ? Player1_State : Player_State;
+    uint32_t state = DUEL.phase.player ? Player1_State : Player_State;
 
-    if ((flags & 0x800000u) != 0)
-        return 1;
+    if (state & (1 << PLAYER_FLAG_SKIP_TURN)) return 1;
 
-    uint32_t edx = GAME_VAR(uint32_t, ADDR(Cpu_MainStep)) & 0xff;
-    uint32_t fn = ((const uint32_t *)ADDR(Cpu_MainSteps))[edx];
-    if (fn == 0)
-        return 1;
+    uint32_t fn = GAME_VAR(uint32_t, ADDR(Cpu_MainSteps) + 4 * CPU_PLAN.step);
+    if (!fn) return 1;
 
-    if (CALL_CDECL(fn) != 0) {
-        Cpu_SubStep = 0;
-        Cpu_PlaceStep = 0;
-
-        uint8_t low = GAME_VAR(uint8_t, ADDR(Cpu_MainStep));
-        uint8_t x = (uint8_t)((uint8_t)(low + 1) ^ low);
-        GAME_VAR(uint8_t, ADDR(Cpu_MainStep)) = (uint8_t)(low ^ x);
+    if (CALL_CDECL(fn)) {
+        CPU_PLAN.substep = 0;
+        CPU_PLAN.position_place = 0;
+        CPU_PLAN.step++;
     }
-
     return 0;
 }

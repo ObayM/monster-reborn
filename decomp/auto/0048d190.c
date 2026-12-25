@@ -1,47 +1,41 @@
-#include "../decomp.h"
+#include "../types/tutorial.h"
 
-/* Copies two dwords and a parameter into the global object, initializes its fields, and flags this+0x11. */
-GAME_FN(0x48d190, THISCALL, uint32_t, Spotlight_ShowCircle, (uint8_t *self, uint32_t *param1, uint32_t param2)) {
-    uint32_t b = *(uint32_t *)((uint8_t *)param1 + 4);
-    uint32_t a;
-    uint8_t *p;
+typedef struct SpotlightPoint {
+    uint32_t x;
+    uint32_t y;
+} SpotlightPoint;
 
-    p = (uint8_t *)DuelTransition_Instance;
-    if (p == 0) {
-        self[0x11] = 1;
-        return (uint32_t)param1;
+/* gives the transition a circle to keep bright and starts state 4 when it is idle */
+GAME_FN(0x48d190, THISCALL, uint32_t, Spotlight_ShowCircle, (Spotlight *self, SpotlightPoint *center, uint32_t radius)) {
+    uint32_t y = center->y;
+    uint32_t x;
+    uint8_t *transition = (uint8_t *)DuelTransition_Instance;
+    if (transition == NULL) {
+        self->wanted = 1;
+        return (uint32_t)center;
     }
-
-    a = *(uint32_t *)param1;
-    *(uint32_t *)(p + 0x14) = a;
-
-    p = (uint8_t *)DuelTransition_Instance;
-    *(uint32_t *)(p + 0x18) = b;
-
-    p = (uint8_t *)DuelTransition_Instance;
-    *(uint32_t *)(p + 0x1c) = param2;
-
-    p = (uint8_t *)DuelTransition_Instance;
-    *(uint32_t *)(p + 0x20) = param2;
-
-    p = (uint8_t *)DuelTransition_Instance;
-    if (p == 0) {
-        self[0x11] = 1;
+    x = center->x;
+    FIELD(uint32_t, transition, 0x14) = x;
+    transition = (uint8_t *)DuelTransition_Instance;
+    FIELD(uint32_t, transition, 0x18) = y;
+    transition = (uint8_t *)DuelTransition_Instance;
+    FIELD(uint32_t, transition, 0x1c) = radius;
+    transition = (uint8_t *)DuelTransition_Instance;
+    FIELD(uint32_t, transition, 0x20) = radius;
+    transition = (uint8_t *)DuelTransition_Instance;
+    if (transition == NULL) {
+        self->wanted = 1;
         return 0;
     }
-    if (p[4] != 0) {
-        self[0x11] = 1;
-        return (uint32_t)p;
+    if (FIELD(uint8_t, transition, 4) != 0) {
+        self->wanted = 1;
+        return (uint32_t)transition;
     }
-
-    p[5] = 1;
-
-    p = (uint8_t *)DuelTransition_Instance;
-    *(uint32_t *)(p + 8) = 4;
-
-    p = (uint8_t *)DuelTransition_Instance;
-    *(uint32_t *)(p + 0x10) = 0x20;
-
-    self[0x11] = 1;
-    return (uint32_t)p;
+    FIELD(uint8_t, transition, 5) = 1;
+    transition = (uint8_t *)DuelTransition_Instance;
+    FIELD(uint32_t, transition, 8) = 4;
+    transition = (uint8_t *)DuelTransition_Instance;
+    FIELD(uint32_t, transition, 0x10) = 0x20;
+    self->wanted = 1;
+    return (uint32_t)transition;
 }

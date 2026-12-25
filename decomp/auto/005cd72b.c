@@ -1,14 +1,12 @@
 #include "../decomp.h"
 
-/* Looks up bit 0x40 in a 36-byte-stride table entry selected by param. */
-GAME_FN(0x5cd72b, CDECLCALL, uint32_t, CRT_FdIsDevice, (uint32_t param)) {
-    if (param >= Lowio_HandleCount)
+/* Looks up bit 0x40 in the 0x24-byte entry for a handle, 32 handles per block */
+GAME_FN(0x5cd72b, CDECLCALL, uint32_t, CRT_FdIsDevice, (uint32_t handle)) {
+    if (handle >= Lowio_HandleCount)
         return 0;
 
-    uint32_t slot = (uint32_t)((int32_t)param >> 5);
+    uint32_t slot = (uint32_t)((int32_t)handle >> 5);
     uint32_t *table = &Lowio_Blocks;
     uint8_t *entry = (uint8_t *)(uintptr_t)table[slot];
-    uint32_t offset = 4 + (param & 0x1f) * 0x24;
-
-    return (uint32_t)(entry[offset] & 0x40);
+    return (uint32_t)(entry[4 + (handle & 0x1f) * 0x24] & 0x40);
 }

@@ -1,42 +1,34 @@
 #include "../decomp.h"
 
+/* moves the exchange of decks and random seed one step along, 1 when there's nothing left to do */
 GAME_FN(0x5bdb40, CDECLCALL, uint32_t, Net_ExchangeDecks, (void)) {
-    uint32_t v, t;
+    uint32_t pending;
 
-    if (CALL(Net_Receive) == 0) {
+    if (CALL(Net_Receive) == 0)
         return 1;
-    }
-    v = Pending_Questions;
-    switch (v & 7) {
+
+    switch (Pending_Questions & 7) {
     case 0:
         CALL(Net_SendDeck);
-        goto update_zero;
+        pending = Pending_Questions;
+        Pending_Questions = pending ^ (((pending + 1) ^ pending) & 7);
+        return 0;
     case 1:
-        if ((v & 8) == 0) {
+        if ((Pending_Questions & 8) == 0)
             return 0;
-        }
-        t = ((v + 1) ^ v) & 7;
-        Pending_Questions = v ^ t;
+        pending = Pending_Questions;
+        Pending_Questions = pending ^ (((pending + 1) ^ pending) & 7);
         return 0;
     case 2:
         if (CALL(NetPeer_AmHost) != 0) {
             CALL(Net_SendSeed);
-            goto update_zero;
-        }
-        v = Pending_Questions;
-        if ((v & 0x10) == 0) {
+        } else if ((Pending_Questions & 0x10) == 0) {
             return 0;
         }
-        t = ((v + 1) ^ v) & 7;
-        Pending_Questions = v ^ t;
+        pending = Pending_Questions;
+        Pending_Questions = pending ^ (((pending + 1) ^ pending) & 7);
         return 0;
     default:
         return 1;
     }
-
-update_zero:
-    v = Pending_Questions;
-    t = ((v + 1) ^ v) & 7;
-    Pending_Questions = v ^ t;
-    return 0;
 }

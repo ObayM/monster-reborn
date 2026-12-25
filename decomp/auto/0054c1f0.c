@@ -1,137 +1,140 @@
-#include "../decomp.h"
+#include "../types/movie.h"
 
+/* a std::string written out by hand: the shared byte in front, then text, length and room */
 typedef struct RefStrObj {
-    uint8_t first;     /* 0x00 */
-    uint8_t pad[3];    /* 0x01 */
-    uint32_t ptr;      /* 0x04 */
-    uint32_t len;      /* 0x08 */
-    uint32_t cap;      /* 0x0c */
+    uint8_t alloc;          /* 0x00 */
+    uint8_t pad[3];         /* 0x01 */
+    char *text;             /* 0x04 */
+    uint32_t length;        /* 0x08 */
+    uint32_t room;          /* 0x0c */
 } RefStrObj;
-_Static_assert(offsetof(RefStrObj, first) == 0 && offsetof(RefStrObj, ptr) == 4 &&
-               offsetof(RefStrObj, len) == 8 && offsetof(RefStrObj, cap) == 0xc &&
+_Static_assert(offsetof(RefStrObj, alloc) == 0 && offsetof(RefStrObj, text) == 4 &&
+               offsetof(RefStrObj, length) == 8 && offsetof(RefStrObj, room) == 0xc &&
                sizeof(RefStrObj) == 16, "RefStrObj");
 
-static void ReleaseSharedChar_54c1f0(uint32_t ptr) {
-    if (ptr != 0) {
-        uint8_t *hdr = (uint8_t *)(uintptr_t)(ptr - 1);
-        uint8_t c = *hdr;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, (uint32_t)(uintptr_t)hdr);
+/* lets go of a string's text */
+static void ReleaseSharedText_54c1f0(char *text) {
+    if (text != NULL) {
+        uint8_t *users = (uint8_t *)text - 1;
+        uint8_t count = *users;
+        if (count == 0 || count == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *hdr = (uint8_t)(c - 1);
+            *users = (uint8_t)(count - 1);
         }
     }
 }
 
-/* Normalizes a name, updates the object's wide string, and notifies an interface if present. */
-GAME_FN(0x54c1f0, THISCALL, uint32_t, Movie_Open, (uint8_t *self, const char *param_2)) {
-    RefStrObj A = {0, {0, 0, 0}, 0, 0, 0};
-    RefStrObj B = {0, {0, 0, 0}, 0, 0, 0};
-    RefStrObj C = {0, {0, 0, 0}, 0, 0, 0};
-    uint8_t charBuf[0x104];
-    uint16_t wideBuf[0x104];
-    uint32_t iface;
+/* Opens a movie: closes any open one, normalizes the file name into the wide path on the object and opens its streams. */
+GAME_FN(0x54c1f0, THISCALL, uint32_t, Movie_Open, (uint8_t *self, const char *file_name)) {
+    RefStrObj path_str = {0, {0, 0, 0}, 0, 0, 0};
+    RefStrObj name_str = {0, {0, 0, 0}, 0, 0, 0};
+    RefStrObj temp_str = {0, {0, 0, 0}, 0, 0, 0};
+    uint8_t ansi_path[0x104];
+    uint16_t wide_path[0x104];
+    uint32_t audio_iface;
 
-    if (param_2 == (const char *)0) {
-        return 0xffffffffu;
+    if (file_name == NULL) {
+        return 0xffffffff;
     }
 
-    CALL_THIS(*(uint32_t *)(uintptr_t)(FIELD(uint32_t, self, 0) + 8), self);
+    VCALL(self, MOVIE_CLOSE);
 
-    B.first = ORIG_STACK(uint8_t, 0x13);
-    CALL(String_Tidy, &B, 0);
+    name_str.alloc = ORIG_STACK(uint8_t, 0x13);
+    CALL(String_Tidy, &name_str, 0);
 
-    A.first = ORIG_STACK(uint8_t, 0x13);
-    CALL(String_Tidy, &A, 0);
+    path_str.alloc = ORIG_STACK(uint8_t, 0x13);
+    CALL(String_Tidy, &path_str, 0);
 
-    uint32_t nameLen = 0;
-    while (param_2[nameLen] != '\0') {
-        ++nameLen;
+    uint32_t name_length = 0;
+    while (file_name[name_length] != '\0') {
+        ++name_length;
     }
-    CALL(String_AssignN, &B, param_2, nameLen);
+    CALL(String_AssignN, &name_str, file_name, name_length);
 
-    uint32_t normalized = CALL(Path_Normalize, &C, &B);
-    CALL(String_AssignSub, &A, normalized, 0, String_NoPosition);
-    CALL(String_Tidy, &C, 1);
+    uint32_t normalized = CALL(Path_Normalize, &temp_str, &name_str);
+    CALL(String_AssignSub, &path_str, normalized, 0, String_NoPosition);
+    CALL(String_Tidy, &temp_str, 1);
 
     for (uint32_t i = 0; i < 0x104; ++i) {
-        ((volatile uint8_t *)charBuf)[i] = 0;
+        ((volatile uint8_t *)ansi_path)[i] = 0;
     }
 
-    uint32_t srcPtr = A.ptr;
-    if (srcPtr == 0) {
-        srcPtr = ADDR(String_Empty);
+    const char *path_chars = path_str.text;
+    if (path_chars == NULL) {
+        path_chars = (const char *)ADDR(String_Empty);
     }
-    WIN32(lstrcpyA, charBuf, (const char *)(uintptr_t)srcPtr);
+    WIN32(lstrcpyA, ansi_path, path_chars);
 
     for (uint32_t i = 0; i < 0x104; ++i) {
-        wideBuf[i] = 0;
+        wide_path[i] = 0;
     }
-    WIN32(MultiByteToWideChar, 0, 0, charBuf, 0xffffffffu, wideBuf, 0x104);
+    WIN32(MultiByteToWideChar, 0, 0, ansi_path, 0xffffffff, wide_path, 0x104);
 
-    uint32_t limit = Movie_DefaultUseLimit;
+    /* the wide path on the object, laid out like a String after a shared-refcount byte */
+    uint32_t limit = GAME_VAR(uint32_t, 0x5dcc8c);
     CALL(WideString_Unshare, self + 0x160);
 
-    uint32_t curLen = FIELD(uint32_t, self, 0x168);
-    uint32_t count = (curLen < limit) ? curLen : limit;
+    uint32_t old_length = FIELD(uint32_t, self, 0x168);
+    uint32_t count = (old_length < limit) ? old_length : limit;
     if (count != 0) {
-        uint32_t strPtr = FIELD(uint32_t, self, 0x164);
-        uint32_t remain = curLen - count;
-        CALL(WideString_MoveChars, strPtr, strPtr + count * 2, remain);
+        uint32_t old_chars = FIELD(uint32_t, self, 0x164);
+        uint32_t remain = old_length - count;
+        CALL(WideString_MoveChars, old_chars, old_chars + count * 2, remain);
 
-        uint32_t newLen = FIELD(uint32_t, self, 0x168) - count;
-        if ((uint8_t)CALL(WideString_Reserve, self + 0x160, newLen, 0) != 0) {
-            uint32_t p = FIELD(uint32_t, self, 0x164);
-            FIELD(uint32_t, self, 0x168) = newLen;
-            *(uint16_t *)(uintptr_t)(p + newLen * 2) = 0;
+        uint32_t new_length = FIELD(uint32_t, self, 0x168) - count;
+        if ((uint8_t)CALL(WideString_Reserve, self + 0x160, new_length, 0) != 0) {
+            uint32_t new_chars = FIELD(uint32_t, self, 0x164);
+            FIELD(uint32_t, self, 0x168) = new_length;
+            *(uint16_t *)(uintptr_t)(new_chars + new_length * 2) = 0;
         }
     }
 
-    uint32_t wideLen = CALL(WideStr_Len, wideBuf);
-    CALL(WideString_Assign, self + 0x160, wideBuf, wideLen);
+    uint32_t wide_length = CALL(WideStr_Len, wide_path);
+    CALL(WideString_Assign, self + 0x160, wide_path, wide_length);
     CALL(Movie_InitStream, self);
 
     if (FIELD(uint8_t, self, 0x179) == 0 || FIELD(uint32_t, self, 0x1a8) == 0) {
-        CALL(String_Tidy, &A, 1);
-        CALL(String_Tidy, &B, 1);
-        return 0xffffffffu;
+        CALL(String_Tidy, &path_str, 1);
+        CALL(String_Tidy, &name_str, 1);
+        return 0xffffffff;
     }
 
     CALL(Movie_AddStreams, self);
 
-    uint32_t widePtr = FIELD(uint32_t, self, 0x164);
-    if (widePtr == 0) {
-        widePtr = ADDR(Movie_DefaultWideString);
+    uint32_t wide_chars = FIELD(uint32_t, self, 0x164);
+    if (wide_chars == 0) {
+        wide_chars = 0x5dcc88;
     }
 
-    uint32_t obj = FIELD(uint32_t, self, 0x1a8);
-    uint32_t objVtbl = *(uint32_t *)(uintptr_t)obj;
-    uint32_t result = CALL_STD(*(uint32_t *)(uintptr_t)(objVtbl + 0x40), obj, widePtr, 0);
+    uint32_t stream = FIELD(uint32_t, self, 0x1a8);
+    uint32_t stream_vtbl = *(uint32_t *)(uintptr_t)stream;
+    uint32_t open_result = CALL_STD(*(uint32_t *)(uintptr_t)(stream_vtbl + 0x40), stream, wide_chars, 0);
 
-    if (result != 0) {
-        CALL_THIS(*(uint32_t *)(uintptr_t)(FIELD(uint32_t, self, 0) + 8), self);
+    if (open_result != 0) {
+        VCALL(self, MOVIE_CLOSE);
 
-        uint32_t aptr = A.ptr;
-        ReleaseSharedChar_54c1f0(aptr);
+        char *path_text = path_str.text;
+        ReleaseSharedText_54c1f0(path_text);
 
-        uint32_t bptr = B.ptr;
-        A.ptr = 0;
-        A.len = 0;
-        A.cap = 0;
-        ReleaseSharedChar_54c1f0(bptr);
-        return 0xffffffffu;
+        char *name_text = name_str.text;
+        path_str.text = NULL;
+        path_str.length = 0;
+        path_str.room = 0;
+        ReleaseSharedText_54c1f0(name_text);
+        return 0xffffffff;
     }
 
     CALL(Movie_CreateFrame, self);
 
-    iface = ORIG_STACK(uint32_t, 0x24);
-    obj = FIELD(uint32_t, self, 0x1a8);
-    objVtbl = *(uint32_t *)(uintptr_t)obj;
-    CALL_STD(*(uint32_t *)(uintptr_t)(objVtbl + 0x34), obj, &iface);
+    audio_iface = ORIG_STACK(uint32_t, 0x24);
+    stream = FIELD(uint32_t, self, 0x1a8);
+    stream_vtbl = *(uint32_t *)(uintptr_t)stream;
+    CALL_STD(*(uint32_t *)(uintptr_t)(stream_vtbl + 0x34), stream, &audio_iface);
 
-    uint32_t ifaceObj = iface;
-    uint32_t ifaceVtbl = *(uint32_t *)(uintptr_t)ifaceObj;
-    CALL_STD(*(uint32_t *)(uintptr_t)ifaceVtbl, ifaceObj, ADDR(Guid_IidIBaseFilter), self + 0x1bc);
+    uint32_t audio = audio_iface;
+    uint32_t audio_vtbl = *(uint32_t *)(uintptr_t)audio;
+    CALL_STD(*(uint32_t *)(uintptr_t)audio_vtbl, audio, 0x5deae0, self + 0x1bc);
 
     if (FIELD(uint32_t, self, 0x1bc) != 0) {
         FIELD(uint8_t, self, 0x195) = 1;
@@ -139,18 +142,18 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, Movie_Open, (uint8_t *self, const char *pa
         FIELD(uint8_t, self, 0x195) = 0;
     }
 
-    ifaceVtbl = *(uint32_t *)(uintptr_t)ifaceObj;
-    CALL_STD(*(uint32_t *)(uintptr_t)(ifaceVtbl + 8), ifaceObj);
+    audio_vtbl = *(uint32_t *)(uintptr_t)audio;
+    CALL_STD(*(uint32_t *)(uintptr_t)(audio_vtbl + 8), audio);
 
-    uint32_t aptr = A.ptr;
+    char *path_text = path_str.text;
     FIELD(uint8_t, self, 0x12d) = 1;
-    ReleaseSharedChar_54c1f0(aptr);
+    ReleaseSharedText_54c1f0(path_text);
 
-    uint32_t bptr = B.ptr;
-    A.ptr = 0;
-    A.len = 0;
-    A.cap = 0;
-    ReleaseSharedChar_54c1f0(bptr);
+    char *name_text = name_str.text;
+    path_str.text = NULL;
+    path_str.length = 0;
+    path_str.room = 0;
+    ReleaseSharedText_54c1f0(name_text);
 
     return 0;
 }

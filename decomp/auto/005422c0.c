@@ -103,12 +103,12 @@ GAME_FN(0x5422c0, CDECLCALL, Str *, Path_Normalize, (Str *out, Str *p2)) {
                 }
                 CALL(String_Freeze, &A);
                 if ((GAME_VAR(uint8_t, ADDR(Codepage_LeadByteFlags) + (uint32_t)A.ptr[0]) & 4) == 0) {
-                    r = (int32_t)CALL(String_CompareCStr, CALL(String_Substr, &A, &T3, 0, 1), ADDR(Path_Backslash));
+                    r = (int32_t)CALL(String_CompareCStr, CALL(String_Substr, &A, &T3, 0, 1), 0x5ec648);
                     if (r == 0) {
                         bl = 1;
                     } else {
                         part = (Str *)CALL(String_Substr, &A, &T2, 0, 1);
-                        r = (int32_t)CALL(String_CompareSub, part, 0, part->len, ADDR(Path_Separator), CStrLen_5422c0(ADDR(Path_Separator)));
+                        r = (int32_t)CALL(String_CompareSub, part, 0, part->len, 0x5eb634, CStrLen_5422c0(0x5eb634));
                         bl = (r == 0);
                         CALL(String_Tidy, &T2, 1);
                     }

@@ -1,111 +1,102 @@
-#include "../decomp.h"
+#include "../types/place_marks.h"
 
-static void Call45c140(uint32_t a, uint32_t b, uint32_t c, uint32_t *lo, uint32_t *hi) {
-    uint64_t r = CALL64(Place_GetScreenPos, a, b, c);
-    *lo = (uint32_t)r;
-    *hi = (uint32_t)(r >> 32);
+/* splits the 64-bit screen position of a spot into its two halves */
+static void GetSpotScreenPos(uint32_t player, uint32_t place, uint32_t index, uint32_t *lo, uint32_t *hi) {
+    uint64_t pos = CALL64(Place_GetScreenPos, player, place, index);
+    *lo = (uint32_t)pos;
+    *hi = (uint32_t)(pos >> 32);
 }
 
 /* constructs an effect object, initialising its sub-objects and random offsets */
-GAME_FN(0x486d80, THISCALL, uint32_t, TributeMark_Construct, (uint8_t *self, uint16_t *param1, uint32_t param2)) {
-    uint32_t str1[4];
-    uint32_t str2[4];
-    uint32_t block[4];
-    uint32_t alloc2_buf;
-    uint8_t *edi;
+GAME_FN(0x486d80, THISCALL, uint32_t, TributeMark_Construct, (TributeMark *self, uint16_t *spot, uint32_t released)) {
+    String file;
+    String prefix;
+    uint32_t full_path[4];
+    uint32_t prefix_alloc;
+    Layout *layout;
 
     CALL(ScreenObject_Construct, self, 1);
 
-    FIELD(uint32_t, self, 0x00) = ADDR(PlaceMark_BaseVtable);
-    FIELD(uint8_t, self, 0x10) = (uint8_t)param2;
-    FIELD(uint32_t, self, 0x14) = 0;
-    FIELD(uint32_t, self, 0x18) = 0;
+    self->object.vtbl = ADDR(PlaceMark_BaseVtable);
+    self->released = (uint8_t)released;
+    self->time = 0;
+    self->angle = 0;
 
-    edi = self + 0x28;
+    layout = &self->pictures;
 
-    CALL(ImageList_ConstructBase, edi);
-    CALL(Vector_Construct, edi + 0x5c);
+    CALL(ImageList_ConstructBase, layout);
+    CALL(Vector_Construct, &layout->list.images);
 
-    FIELD(uint32_t, edi, 0x00) = ADDR(ImageList_Vtable);
-    FIELD(uint8_t, edi, 0x6c) = 0;
-    FIELD(uint32_t, edi, 0x78) = 0;
-    FIELD(uint32_t, edi, 0x74) = 0;
-    FIELD(uint32_t, edi, 0x70) = 0;
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    layout->list.has_load_options = 0;
+    layout->list.load_option_c = 0;
+    layout->list.load_option_b = 0;
+    layout->list.load_option_a = 0;
 
-    CALL(Vector_ConstructWithAlloc, edi + 0x7c, (uint8_t *)&param2);
+    CALL(Vector_ConstructWithAlloc, &layout->name, (uint8_t *)&released);
 
-    FIELD(uint32_t, edi, 0x00) = ADDR(Layout_Vtable);
-    FIELD(uint32_t, self, 0x00) = ADDR(TributeMark_Vtable);
-    FIELD(uint32_t, self, 0x0c) = 0x110;
+    layout->list.vtbl = ADDR(Layout_Vtable);
+    self->object.vtbl = ADDR(TributeMark_Vtable);
+    self->object.layer = 0x110;
 
     {
-        uint16_t v = *(uint16_t *)param1;
-        uint32_t lo, hi;
-        Call45c140((uint32_t)(v & 1), (uint32_t)((v >> 1) & 0x1f), (uint32_t)((v >> 6) & 0xff), &lo, &hi);
-        FIELD(uint32_t, self, 0x1c) = lo;
-        FIELD(uint32_t, self, 0x20) = hi;
+        uint16_t packed = *spot;
+        uint32_t x, y;
+        GetSpotScreenPos((uint32_t)(packed & 1), (uint32_t)((packed >> 1) & 0x1f), (uint32_t)((packed >> 6) & 0xff), &x, &y);
+        self->x = x;
+        self->y = y;
     }
 
-    FIELD(uint16_t, self, 0x24) = *(uint16_t *)param1;
+    self->spot = *spot;
 
     {
-        uint32_t s1 = CALL(String_Construct, (uint8_t *)str1, (const char *)STR(0x5ec7a0, "duel/effect/sacrifice.txt"), (uint8_t *)&param1);
-        uint32_t s2;
+        uint32_t file_string = CALL(String_Construct, (uint8_t *)&file, STR(0x5ec7a0, "duel/effect/sacrifice.txt"), (uint8_t *)&spot);
+        uint32_t prefix_string;
 
-        ((uint8_t *)&alloc2_buf)[0] = ORIG_STACK(uint8_t, 0x13);
-        ((uint8_t *)&alloc2_buf)[1] = ORIG_STACK(uint8_t, 0x14);
-        ((uint8_t *)&alloc2_buf)[2] = ORIG_STACK(uint8_t, 0x15);
-        ((uint8_t *)&alloc2_buf)[3] = ORIG_STACK(uint8_t, 0x16);
+        /* the empty allocator's byte, whatever the caller left on its stack */
+        ((uint8_t *)&prefix_alloc)[0] = ORIG_STACK(uint8_t, 0x13);
+        ((uint8_t *)&prefix_alloc)[1] = ORIG_STACK(uint8_t, 0x14);
+        ((uint8_t *)&prefix_alloc)[2] = ORIG_STACK(uint8_t, 0x15);
+        ((uint8_t *)&prefix_alloc)[3] = ORIG_STACK(uint8_t, 0x16);
 
-        s2 = CALL(String_Construct, (uint8_t *)str2, (const char *)STR(0x5eb5e0, "Mege/y/"), (uint8_t *)&alloc2_buf);
+        prefix_string = CALL(String_Construct, (uint8_t *)&prefix, STR(0x5eb5e0, "Mege/y/"), (uint8_t *)&prefix_alloc);
 
-        CALL(String_Concat, (uint8_t *)block, s2, s1);
+        CALL(String_Concat, full_path, prefix_string, file_string);
 
         {
-            uint32_t vtbl = FIELD(uint32_t, edi, 0x00);
-            uint32_t fn = *(uint32_t *)vtbl;
-            CALL_THIS(fn, edi, block[0], block[1], block[2], block[3]);
+            uint32_t vtable = layout->list.vtbl;
+            uint32_t load = *(uint32_t *)vtable;
+            CALL_THIS(load, layout, full_path[0], full_path[1], full_path[2], full_path[3]);
         }
     }
 
-    CALL(String_Tidy, (uint8_t *)str2, 1);
-    CALL(String_Tidy, (uint8_t *)str1, 1);
+    CALL(String_Tidy, (uint8_t *)&prefix, 1);
+    CALL(String_Tidy, (uint8_t *)&file, 1);
 
+    /* the eight ring points sit at fixed angles round the card, with a random radius */
     {
-        int32_t counter = 0;
-        uint32_t offset = 0xb4;
+        int32_t angle = 0;
+        uint32_t ring_offset = 0xb4;
         do {
-            uint32_t r = CALL(Random_Next, (uint32_t *)ADDR(Rand_Twister));
-            uint32_t scale = (r & 0x1f) + 0x10;
-            int32_t tmp = counter;
-            int32_t sign = tmp >> 31;
-            int32_t idx_base;
-            uint32_t idx1, idx2;
-            int32_t t1, t2;
-            uint32_t prod1, prod2;
-            int32_t shift1, shift2;
-            uint32_t base1, base2;
+            uint32_t random_value = CALL(Random_Next, (uint32_t *)ADDR(Rand_Twister));
+            uint32_t scale = (random_value & 0x1f) + 0x10;
+            /* angle / 8, rounding towards zero */
+            int32_t rounding = (angle >> 31) & 7;
+            int32_t index = (angle + rounding) >> 3;
+            uint32_t cosine_index = (uint32_t)index & 0x1ff;
+            uint32_t sine_index = (uint32_t)(index - 0x80) & 0x1ff;
 
-            sign &= 7;
-            idx_base = (tmp + sign) >> 3;
-            idx1 = (uint32_t)idx_base & 0x1ff;
-            idx2 = (uint32_t)(idx_base - 0x80) & 0x1ff;
+            int32_t cosine = GAME_VAR(int32_t, ADDR(Math_Cosines) + cosine_index * 4);
+            int32_t x_offset = (int32_t)((uint32_t)cosine * scale) >> 16;
+            FIELD(uint32_t, self, ring_offset) = (uint32_t)x_offset + self->x;
 
-            t1 = GAME_VAR(int32_t, ADDR(Math_Cosines) + idx1 * 4);
-            prod1 = (uint32_t)t1 * scale;
-            shift1 = (int32_t)prod1 >> 16;
-            base1 = FIELD(uint32_t, self, 0x1c);
-            FIELD(uint32_t, self, offset) = (uint32_t)shift1 + base1;
+            int32_t sine = GAME_VAR(int32_t, ADDR(Math_Cosines) + sine_index * 4);
+            int32_t y_offset = (int32_t)((uint32_t)sine * scale) >> 16;
+            FIELD(uint32_t, self, ring_offset + 4) = (uint32_t)y_offset + self->y;
 
-            t2 = GAME_VAR(int32_t, ADDR(Math_Cosines) + idx2 * 4);
-            prod2 = (uint32_t)t2 * scale;
-            shift2 = (int32_t)prod2 >> 16;
-            base2 = FIELD(uint32_t, self, 0x20);
-            FIELD(uint32_t, self, offset + 4) = (uint32_t)shift2 + base2;
-
-            counter += 0x200;
-            offset += 8;
-        } while (counter < 0x1000);
+            angle += 0x200;
+            ring_offset += 8;
+        } while (angle < 0x1000);
     }
 
     return (uint32_t)self;

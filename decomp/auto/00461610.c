@@ -1,68 +1,66 @@
 #include "../decomp.h"
 
-/* Scans a list of 16-byte entries for an object whose flag at +0xbc is set and centers the view
-   on that object's neighbour (or the first object); if none is set, clears the first object's
-   active index slot and centers on the first object. */
-static uint32_t sub461610_ld32(uint32_t a) { return *(uint32_t *)a; }
-static void sub461610_st32(uint32_t a, uint32_t v) { *(uint32_t *)a = v; }
-static uint8_t sub461610_ld8(uint32_t a) { return *(uint8_t *)a; }
+/* Moves the pointer to the button after the pointed-at one, wrapping around, or resets the first button's picture selection. */
+static uint32_t Read32(uint32_t address) { return *(uint32_t *)address; }
+static void Write32(uint32_t address, uint32_t value) { *(uint32_t *)address = value; }
+static uint8_t Read8(uint32_t address) { return *(uint8_t *)address; }
 
 GAME_FN(0x461610, THISCALL, void, Panel_PointAtNextButton, (uint32_t self))
 {
-    uint32_t begin = sub461610_ld32(self + 0xe0);
-    if (begin == 0)
+    uint32_t slots = Read32(self + 0xe0);
+    if (slots == 0)
         return;
-    if (((sub461610_ld32(self + 0xe4) - begin) & 0xfffffff0u) == 0)
+    if (((Read32(self + 0xe4) - slots) & 0xfffffff0u) == 0)
         return;
-    uint32_t end = sub461610_ld32(self + 0xe4);
-    uint32_t e = begin;
+    uint32_t slots_end = Read32(self + 0xe4);
+    uint32_t slot = slots;
 
-    while (e != end) {
-        uint32_t obj = sub461610_ld32(sub461610_ld32(e + 4));
-        if (sub461610_ld8(obj + 0xbc) != 0) {
-            uint32_t next = e + 0x10;
-            if (next == end) {
-                uint32_t first = sub461610_ld32(sub461610_ld32(begin + 4));
-                uint32_t l4, l0;
-                uint32_t r = CALL(ImageList_Get, first + 0x10, 0);
-                uint32_t vt = sub461610_ld32(r);
-                CALL_THIS(sub461610_ld32(vt + 0x38), r, (uint32_t)&l4, (uint32_t)&l0);
-                uint32_t x = sub461610_ld32(first + 0xac) + (uint32_t)((int32_t)l4 / 2);
-                uint32_t y = sub461610_ld32(first + 0xb4) + (uint32_t)((int32_t)l0 / 2);
+    while (slot != slots_end) {
+        uint32_t button = Read32(Read32(slot + 4));
+        if (Read8(button + 0xbc) != 0) {
+            uint32_t next_slot = slot + 0x10;
+            if (next_slot == slots_end) {
+                uint32_t first_button = Read32(Read32(slots + 4));
+                uint32_t width, height;
+                uint32_t surface = CALL(ImageList_Get, first_button + 0x10, 0);
+                uint32_t vtbl = Read32(surface);
+                CALL_THIS(Read32(vtbl + 0x38), surface, (uint32_t)&width, (uint32_t)&height);
+                uint32_t x = Read32(first_button + 0xac) + (uint32_t)((int32_t)width / 2);
+                uint32_t y = Read32(first_button + 0xb4) + (uint32_t)((int32_t)height / 2);
                 CALL(PointerGlide_Start, Pointer_Object, x, y);
                 return;
             } else {
-                uint32_t nobj = sub461610_ld32(sub461610_ld32(next + 4));
-                uint32_t l0, l4;
-                uint32_t r = CALL(ImageList_Get, nobj + 0x10, 0);
-                uint32_t vt = sub461610_ld32(r);
-                CALL_THIS(sub461610_ld32(vt + 0x38), r, (uint32_t)&l0, (uint32_t)&l4);
-                uint32_t x = sub461610_ld32(nobj + 0xac) + (uint32_t)((int32_t)l0 / 2);
-                uint32_t y = sub461610_ld32(nobj + 0xb4) + (uint32_t)((int32_t)l4 / 2);
+                uint32_t neighbor_button = Read32(Read32(next_slot + 4));
+                uint32_t width, height;
+                uint32_t surface = CALL(ImageList_Get, neighbor_button + 0x10, 0);
+                uint32_t vtbl = Read32(surface);
+                CALL_THIS(Read32(vtbl + 0x38), surface, (uint32_t)&width, (uint32_t)&height);
+                uint32_t x = Read32(neighbor_button + 0xac) + (uint32_t)((int32_t)width / 2);
+                uint32_t y = Read32(neighbor_button + 0xb4) + (uint32_t)((int32_t)height / 2);
                 CALL(PointerGlide_Start, Pointer_Object, x, y);
                 return;
             }
         }
-        e += 0x10;
+        slot += 0x10;
     }
 
     {
-        uint32_t first = sub461610_ld32(sub461610_ld32(begin + 4));
-        uint32_t comp = first + 0x10;
-        uint32_t l0 = 0, l4, l8;
-        uint32_t holder = sub461610_ld32(first + 0x60);
-        CALL_THIS(sub461610_ld32(sub461610_ld32(holder)), holder, (uint32_t)&l0);
-        uint32_t idx = l0;
-        uint32_t cvt = sub461610_ld32(comp);
-        CALL_THIS(sub461610_ld32(cvt + 0x8), comp, idx, 0xffffffffu);
-        uint32_t arr = sub461610_ld32(comp + 0x28);
-        sub461610_st32(arr + idx * 4, 0);
-        uint32_t arr2 = sub461610_ld32(comp + 0x60);
-        uint32_t elem = sub461610_ld32(arr2 + idx * 8 + 4);
-        uint32_t evt = sub461610_ld32(elem);
-        CALL_THIS(sub461610_ld32(evt + 0x38), elem, (uint32_t)&l4, (uint32_t)&l8);
-        uint32_t x = sub461610_ld32(first + 0xac) + (uint32_t)((int32_t)l4 / 2);
-        uint32_t y = sub461610_ld32(first + 0xb4) + (uint32_t)((int32_t)l8 / 2);
+        uint32_t first_button = Read32(Read32(slots + 4));
+        uint32_t layout = first_button + 0x10;
+        uint32_t current_page = 0, width, height;
+        uint32_t pager = Read32(first_button + 0x60);
+        CALL_THIS(Read32(Read32(pager)), pager, (uint32_t)&current_page);
+        uint32_t page = current_page;
+        uint32_t layout_vtbl = Read32(layout);
+        CALL_THIS(Read32(layout_vtbl + 0x8), layout, page, 0xffffffffu);
+        uint32_t page_flags = Read32(layout + 0x28);
+        Write32(page_flags + page * 4, 0);
+        uint32_t images = Read32(layout + 0x60);
+        uint32_t surface = Read32(images + page * 8 + 4);
+        uint32_t vtbl = Read32(surface);
+        CALL_THIS(Read32(vtbl + 0x38), surface, (uint32_t)&width, (uint32_t)&height);
+        uint32_t x = Read32(first_button + 0xac) + (uint32_t)((int32_t)width / 2);
+        uint32_t y = Read32(first_button + 0xb4) + (uint32_t)((int32_t)height / 2);
         CALL(PointerGlide_Start, Pointer_Object, x, y);
     }
 }

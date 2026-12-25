@@ -1,6 +1,6 @@
-#include "../decomp.h"
+#include "../types/pad.h"
 
-/* initializes/loads the resource set for the current state index into the object */
+/* DIPROPDWORD-style parameter block handed to the device's GetProperty: the range comes back in the two out fields */
 typedef struct LoadParams LoadParams;
 struct LoadParams {
     uint32_t size;    /* 0x00 */
@@ -21,132 +21,134 @@ static uint32_t VTableGet(uint32_t obj, uint32_t off) {
     return *(uint32_t *)(*(uint32_t *)(uintptr_t)obj + off);
 }
 
-GAME_FN(0x5486b0, THISCALL, uint32_t, DirectPad_Open, (uint8_t *self)) {
-    uint32_t local_out;
-    LoadParams sp;
+/* opens the DirectInput device the pad is set to and reads its axis ranges */
+GAME_FN(0x5486b0, THISCALL, uint32_t, DirectPad_Open, (DirectPad *pad)) {
+    uint32_t device_out;
+    LoadParams props;
     uint32_t i;
 
-    CALL(DirectPad_Release, self);
-    FIELD(uint8_t, self, 0x20c) = 0;
-    if (FIELD(uint32_t, self, 0x228) == 0x13)
+    CALL(DirectPad_Release, pad);
+    pad->ready = 0;
+    if (pad->device == PAD_DEVICE_NONE)
         return 2;
 
-    FIELD(uint32_t, self, 4) = 0;
+    pad->buttons.current = 0;
     for (i = 0; i < 0x80; i++)
-        ((uint32_t *)(self + 8))[i] = 0;
+        ((uint32_t *)pad->buttons.down)[i] = 0;
 
     if (Pad_DeviceCount == 0)
         return 2;
 
-    local_out = 0;
+    device_out = 0;
     {
-        uint32_t g = DirectInput_Object;
-        uint32_t obj0 = *(uint32_t *)(g + 8);
-        uint32_t idx, base, entry, r;
+        uint32_t direct_input = *(uint32_t *)(DirectInput_Object + 8);
+        uint32_t entry, result;
 
-        if (obj0 == 0)
+        if (direct_input == 0)
             return 2;
 
-        idx = FIELD(uint32_t, self, 0x228);
-        base = Pad_Devices;
-        entry = base + (idx - 3u) * 20u;
-        if (*(uint8_t *)(entry + 0x10) == 0) {
-            FIELD(uint32_t, self, 0x228) = 0x13;
+        entry = Pad_Devices + (pad->device - PAD_DEVICE_DIRECTINPUT) * 20u;
+        if (FIELD(uint8_t, entry, 0x10) == 0) {
+            pad->device = PAD_DEVICE_NONE;
             return 2;
         }
 
-        r = CALL_THIS(VTableGet(obj0, 0xc), obj0, obj0, entry, &local_out, 0);
-        if ((int32_t)r < 0)
+        result = CALL_THIS(VTableGet(direct_input, 0xc), direct_input, direct_input, entry, &device_out, 0);
+        if ((int32_t)result < 0)
             return 2;
     }
 
+    /* turn the created object into the interface we keep, then drop the original */
     {
-        uint32_t obj = local_out;
-        uint32_t r = CALL_STD(VTableGet(obj, 0), obj, ADDR(Input_IidDinputDevice2), self + 0x22c);
-        CALL_STD(VTableGet(obj, 8), obj);
-        if ((int32_t)r < 0)
+        uint32_t created = device_out;
+        uint32_t result = CALL_STD(VTableGet(created, 0), created, 0x5ddbf0, &pad->input);
+        CALL_STD(VTableGet(created, 8), created);
+        if ((int32_t)result < 0)
             return 2;
     }
 
+    /* sizes first, then ask the device what it is and what it can do */
     {
-        uint32_t o = FIELD(uint32_t, self, 0x22c);
-        FIELD(uint32_t, self, 0x230) = 0x244;
-        CALL_THIS(VTableGet(o, 0x3c), o, o, self + 0x230);
+        uint32_t device = pad->input;
+        FIELD(uint32_t, pad->instance, 0x00) = 0x244;
+        CALL_THIS(VTableGet(device, 0x3c), device, device, pad->instance);
 
-        o = FIELD(uint32_t, self, 0x22c);
-        FIELD(uint32_t, self, 0x474) = 0x2c;
-        CALL_THIS(VTableGet(o, 0xc), o, o, self + 0x474);
+        device = pad->input;
+        FIELD(uint32_t, pad->caps, 0x00) = 0x2c;
+        CALL_THIS(VTableGet(device, 0xc), device, device, pad->caps);
     }
 
     {
-        uint32_t o = FIELD(uint32_t, self, 0x22c);
-        if (CALL_STD(VTableGet(o, 0x2c), o, ADDR(Data_DIJoyDataFormat)) != 0) {
-            uint32_t chk = FIELD(uint32_t, self, 0x22c);
+        uint32_t device = pad->input;
+        if (CALL_STD(VTableGet(device, 0x2c), device, 0x5ddcb0) != 0) {
+            uint32_t chk = pad->input;
             if (chk != 0) {
                 CALL_STD(VTableGet(chk, 8), chk);
-                FIELD(uint32_t, self, 0x22c) = 0;
+                pad->input = 0;
             }
             return 2;
         }
     }
 
     {
-        uint32_t o = FIELD(uint32_t, self, 0x22c);
-        uint32_t vt34 = VTableGet(o, 0x34);
-        uint32_t v = CALL(WinApp_GetCurrentWindow, 6);
-        uint32_t r = CALL_STD(vt34, o, v, 6);
-        if (r != 0) {
-            uint32_t chk = FIELD(uint32_t, self, 0x22c);
+        uint32_t device = pad->input;
+        uint32_t format_slot = VTableGet(device, 0x34);
+        uint32_t window = CALL(WinApp_GetCurrentWindow, 6);
+        uint32_t result = CALL_STD(format_slot, device, window, 6);
+        if (result != 0) {
+            uint32_t chk = pad->input;
             if (chk != 0) {
                 CALL_STD(VTableGet(chk, 8), chk);
-                FIELD(uint32_t, self, 0x22c) = 0;
+                pad->input = 0;
             }
         }
     }
 
+    /* left/right axis range: keep the third of the range each side of centre */
     for (i = 0; i < 6; i++)
-        ((uint32_t *)&sp)[i] = 0;
-    sp.size = 0x18;
-    sp.stride = 0x10;
-    sp.mode = 0;
-    sp.flags = 1;
+        ((uint32_t *)&props)[i] = 0;
+    props.size = 0x18;
+    props.stride = 0x10;
+    props.mode = 0;
+    props.flags = 1;
     {
-        uint32_t o = FIELD(uint32_t, self, 0x22c);
-        CALL_STD(VTableGet(o, 0x14), o, 4, &sp);
+        uint32_t device = pad->input;
+        CALL_STD(VTableGet(device, 0x14), device, 4, &props);
     }
     {
-        uint32_t f4 = sp.out0;
-        uint32_t f5 = sp.out1;
-        int32_t v1 = (int32_t)(f5 + f4 * 2u);
-        int32_t v2 = (int32_t)(f4 + f5 * 2u);
-        FIELD(uint32_t, self, 0x218) = (uint32_t)(v1 / 3);
-        FIELD(uint32_t, self, 0x21c) = (uint32_t)(v2 / 3);
+        uint32_t low = props.out0;
+        uint32_t high = props.out1;
+        int32_t below = (int32_t)(high + low * 2u);
+        int32_t above = (int32_t)(low + high * 2u);
+        pad->left_below = (uint32_t)(below / 3);
+        pad->right_above = (uint32_t)(above / 3);
     }
 
+    /* up/down axis range the same way */
     for (i = 0; i < 6; i++)
-        ((uint32_t *)&sp)[i] = 0;
-    sp.size = 0x18;
-    sp.stride = 0x10;
-    sp.mode = 4;
-    sp.flags = 1;
+        ((uint32_t *)&props)[i] = 0;
+    props.size = 0x18;
+    props.stride = 0x10;
+    props.mode = 4;
+    props.flags = 1;
     {
-        uint32_t o = FIELD(uint32_t, self, 0x22c);
-        CALL_STD(VTableGet(o, 0x14), o, 4, &sp);
+        uint32_t device = pad->input;
+        CALL_STD(VTableGet(device, 0x14), device, 4, &props);
     }
     {
-        uint32_t o7 = FIELD(uint32_t, self, 0x22c);
-        uint32_t f4 = sp.out0;
-        uint32_t f5 = sp.out1;
-        int32_t w1 = (int32_t)(f5 + f4 * 2u);
-        int32_t w2 = (int32_t)(f4 + f5 * 2u);
-        FIELD(uint8_t, self, 0x20c) = 1;
-        FIELD(uint32_t, self, 0x220) = (uint32_t)(w1 / 3);
-        FIELD(uint8_t, self, 0x4a0) = 0;
-        FIELD(uint32_t, self, 0x224) = (uint32_t)(w2 / 3);
-        if (CALL_STD(VTableGet(o7, 0x1c), o7) != 0)
-            FIELD(uint8_t, self, 0x4a0) = 0;
+        uint32_t device = pad->input;
+        uint32_t low = props.out0;
+        uint32_t high = props.out1;
+        int32_t below = (int32_t)(high + low * 2u);
+        int32_t above = (int32_t)(low + high * 2u);
+        pad->ready = 1;
+        pad->up_below = (uint32_t)(below / 3);
+        pad->has_state = 0;
+        pad->down_above = (uint32_t)(above / 3);
+        if (CALL_STD(VTableGet(device, 0x1c), device) != 0)
+            pad->has_state = 0;
         else
-            FIELD(uint8_t, self, 0x4a0) = 1;
+            pad->has_state = 1;
     }
     return 0;
 }

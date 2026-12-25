@@ -1,213 +1,211 @@
-#include "../decomp.h"
+#include "../pictures.h"
 
-/* Processes deck/UI entries, updates dialog text, and releases temporary shared/string objects. */
 typedef struct TempRef {
-    uint32_t vtbl; /* 0x00 */
-    uint32_t obj;  /* 0x04 */
-    uint32_t next; /* 0x08 */
-    uint32_t prev; /* 0x0c */
+    uint32_t vtbl;
+    uint32_t obj;
+    uint32_t next;
+    uint32_t prev;
 } TempRef;
-_Static_assert(offsetof(TempRef, vtbl) == 0x00 &&
-               offsetof(TempRef, obj)  == 0x04 &&
-               offsetof(TempRef, next) == 0x08 &&
-               offsetof(TempRef, prev) == 0x0c, "TempRef");
 
-GAME_FN(0x474ca0, THISCALL, void, WarningWindow_FillText, (uint32_t self, uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3)) {
-    uint32_t strObj[4];
-    TempRef ref;
-    int32_t count;
+/* Rebuilds the warning's buttons and text, sizes its scroll bar to the text, and moves the pointer to the OK button. */
+GAME_FN(0x474ca0, THISCALL, void, WarningWindow_FillText, (uint32_t self, uint32_t text_alloc, uint32_t text_ptr, uint32_t text_length, uint32_t text_room)) {
+    uint32_t text_words[4];
+    TempRef style_ref;
+    int32_t button_count;
     int32_t i;
-    uint32_t esi;
-    uint32_t ui;
-    uint32_t vt;
-    uint32_t fn;
-    uint32_t text;
-    uint32_t ret590;
-    uint32_t ptr;
-    int32_t raw;
-    int32_t quot;
-    int32_t rem;
-    uint32_t xx;
-    uint32_t yy;
-    uint32_t len;
-    uint32_t eax;
-    uint32_t object;
-    int32_t ret40;
-    uint32_t ret417;
-    uint32_t out10;
-    uint32_t out14;
-    int32_t halfW;
-    int32_t halfH;
-    uint32_t posX;
-    uint32_t posY;
-    uint32_t val0;
-    uint32_t val1;
-    uint32_t val3;
-    uint32_t val4;
-    int32_t diff;
-    uint32_t nextRef;
-    uint32_t prevRef;
-    uint32_t strPtr;
+    uint32_t object_address;
+    uint32_t scroll;
+    uint32_t vtbl;
+    uint32_t method;
+    uint32_t button_name;
+    uint32_t mouse;
+    uint32_t names;
+    int32_t packed_position;
+    int32_t position_x_part;
+    int32_t position_y_part;
+    uint32_t button_y;
+    uint32_t button_x;
+    uint32_t suffix_length;
+    uint32_t temp;
+    uint32_t style_object;
+    int32_t language_id;
+    uint32_t picture;
+    uint32_t picture_width;
+    uint32_t picture_height;
+    int32_t half_width;
+    int32_t half_height;
+    uint32_t pointer_x;
+    uint32_t pointer_y;
+    uint32_t rect_left;
+    uint32_t rect_top;
+    uint32_t rect_right;
+    uint32_t rect_bottom;
+    int32_t text_height;
+    uint32_t next_ref;
+    uint32_t prev_ref;
+    uint32_t text_to_release;
 
-    strObj[0] = p0;
-    strObj[1] = p1;
-    strObj[2] = p2;
-    strObj[3] = p3;
+    text_words[0] = text_alloc;
+    text_words[1] = text_ptr;
+    text_words[2] = text_length;
+    text_words[3] = text_room;
 
     CALL(Vector_EraseRefs, self + 0xdc,
-              *(uint32_t *)(self + 0xe0),
-              *(uint32_t *)(self + 0xe4));
+         *(uint32_t *)(self + 0xe0),
+         *(uint32_t *)(self + 0xe4));
 
-    count = *(int32_t *)(ADDR(WarningWindow_ButtonCounts) + (uint32_t)*(int32_t *)(self + 0xbc) * 4);
-    if (count > 0) {
+    button_count = *(int32_t *)(ADDR(WarningWindow_ButtonCounts) +
+                                (uint32_t)*(int32_t *)(self + 0xbc) * 4);
+    if (button_count > 0) {
         i = 0;
-        esi = self + 0x1e8;
+        object_address = self + 0x1e8;
         do {
-            ret590 = CALL(Panel_GetMouse, self);
-            text = *(uint32_t *)(ADDR(WarningWindow_TextPointers) +
-                                 ((uint32_t)*(int32_t *)(self + 0xbc) + (uint32_t)i) * 4);
-            CALL(Button_Load, esi, text, ADDR(InputRef_Vtable), ret590, 0, 0);
+            mouse = CALL(Panel_GetMouse, self);
+            button_name = *(uint32_t *)(0x5ebfe8 +
+                          ((uint32_t)*(int32_t *)(self + 0xbc) + (uint32_t)i) * 4);
+            CALL(Button_Load, object_address, button_name, ADDR(InputRef_Vtable), mouse, 0, 0);
 
-            ptr = *(uint32_t *)(esi + 0x18);
-            raw = *(int32_t *)(ptr + 4);
-            quot = raw / 1000;
-            rem = raw % 1000;
+            names = *(uint32_t *)(object_address + 0x18);
+            packed_position = *(int32_t *)(names + 4);
+            position_x_part = packed_position / 1000;
+            position_y_part = packed_position % 1000;
 
-            xx = *(uint32_t *)(self + 0xa4) + (uint32_t)rem;
-            yy = *(uint32_t *)(self + 0xa0) + (uint32_t)quot;
+            button_y = *(uint32_t *)(self + 0xa4) + (uint32_t)position_y_part;
+            button_x = *(uint32_t *)(self + 0xa0) + (uint32_t)position_x_part;
 
-            vt = *(uint32_t *)esi;
-            fn = *(uint32_t *)(vt + 0x10);
-            CALL_THIS(fn, esi, yy, xx);
+            vtbl = *(uint32_t *)object_address;
+            method = *(uint32_t *)(vtbl + 0x10);
+            CALL_THIS(method, object_address, button_x, button_y);
 
-            *(uint32_t *)(esi + 0x0c) = 0xbbc;
-            *(uint8_t *)(esi + 0xc3) = 1;
-            CALL(Panel_AddButton, self, esi);
+            *(uint32_t *)(object_address + 0x0c) = 0xbbc;
+            *(uint8_t *)(object_address + 0xc3) = 1;
+            CALL(Panel_AddButton, self, object_address);
 
-            *(uint8_t *)(esi + 0x04) = 0;
+            *(uint8_t *)(object_address + 0x04) = 0;
             i++;
-            esi += 0xc8;
-            count = *(int32_t *)(ADDR(WarningWindow_ButtonCounts) + (uint32_t)*(int32_t *)(self + 0xbc) * 4);
-        } while (i < count);
+            object_address += 0xc8;
+            button_count = *(int32_t *)(ADDR(WarningWindow_ButtonCounts) +
+                                        (uint32_t)*(int32_t *)(self + 0xbc) * 4);
+        } while (i < button_count);
     }
 
-    ui = self + 0xf0;
-    CALL_THIS(AT_Trunk_BeforeAdd, ui);
+    scroll = self + 0xf0;
+    CALL_THIS(AT_Trunk_BeforeAdd, scroll);
 
-    if (*(uint8_t *)(ui + 0x3c) != 1) {
-        *(uint8_t *)(ui + 0x3c) = 1;
-        *(uint32_t *)(ui + 0x34) = 0xffffffff;
+    if (*(uint8_t *)(scroll + 0x3c) != 1) {
+        *(uint8_t *)(scroll + 0x3c) = 1;
+        *(uint32_t *)(scroll + 0x34) = 0xffffffff;
     }
 
-    vt = *(uint32_t *)ui;
-    fn = *(uint32_t *)(vt + 4);
-    CALL_THIS(fn, ui,
+    vtbl = *(uint32_t *)scroll;
+    method = *(uint32_t *)(vtbl + 4);
+    CALL_THIS(method, scroll,
               *(uint32_t *)(self + 0xa0) + 0x11b,
               *(uint32_t *)(self + 0xa4) + 0x29);
 
-    len = 0;
-    while (*(uint8_t *)(ADDR(WarningWindow_HrTag) + len) != 0) {
-        len++;
+    suffix_length = 0;
+    while (*(uint8_t *)(0x5ebe8c + suffix_length) != 0) {
+        suffix_length++;
     }
-    CALL(String_AppendN, (uint32_t)strObj, STR(0x5ebe8c, "<HR>"), len);
+    CALL(String_AppendN, (uint32_t)text_words, STR(0x5ebe8c, "<HR>"), suffix_length);
 
-    CALL(TextLayout_CreateStyle, (uint32_t)&ref);
+    CALL(TextLayout_CreateStyle, (uint32_t)&style_ref);
 
-    eax = strObj[1];
-    if (eax == 0) {
-        eax = ADDR(String_Empty);
+    temp = text_words[1];
+    if (temp == 0) {
+        temp = ADDR(String_Empty);
     }
-    CALL(TextStyle_SetText, ref.obj, eax);
+    CALL(TextStyle_SetText, style_ref.obj, temp);
 
-    object = ref.obj;
-    ret40 = (int32_t)CALL(Language_AdjustId, 0);
-    *(uint32_t *)(object + 0x1c) = (uint32_t)ret40;
+    style_object = style_ref.obj;
+    language_id = (int32_t)CALL(Language_AdjustId, 0);
+    *(uint32_t *)(style_object + 0x1c) = (uint32_t)language_id;
 
-    CALL(TextStyle_SetSize, ref.obj, 0x0e);
+    CALL(TextStyle_SetSize, style_ref.obj, 0x0e);
 
-    eax = ref.obj;
-    *(uint32_t *)(eax + 0x04) = 0xdc;
-    *(uint32_t *)(eax + 0x08) = 0;
-    *(uint32_t *)(eax + 0x0c) = 0;
-    *(uint8_t *)(eax + 0x58) = 0;
-    *(uint32_t *)(eax + 0x24) = 0x101010;
+    temp = style_ref.obj;
+    *(uint32_t *)(temp + 0x04) = 0xdc;
+    *(uint32_t *)(temp + 0x08) = 0;
+    *(uint32_t *)(temp + 0x0c) = 0;
+    *(uint8_t *)(temp + 0x58) = 0;
+    *(uint32_t *)(temp + 0x24) = 0x101010;
 
-    esi = self + 0x2b4;
+    object_address = self + 0x2b4;
 
-    vt = *(uint32_t *)esi;
-    fn = *(uint32_t *)(vt + 4);
-    CALL_THIS(fn, esi, ref.obj);
+    vtbl = *(uint32_t *)object_address;
+    method = *(uint32_t *)(vtbl + 4);
+    CALL_THIS(method, object_address, style_ref.obj);
 
-    vt = *(uint32_t *)esi;
-    fn = *(uint32_t *)(vt + 0x0c);
-    CALL_THIS(fn, esi);
+    vtbl = *(uint32_t *)object_address;
+    method = *(uint32_t *)(vtbl + 0x0c);
+    CALL_THIS(method, object_address);
 
-    vt = *(uint32_t *)esi;
-    fn = *(uint32_t *)(vt + 0x10);
-    CALL_THIS(fn, esi, 0xffffffff);
+    vtbl = *(uint32_t *)object_address;
+    method = *(uint32_t *)(vtbl + 0x10);
+    CALL_THIS(method, object_address, 0xffffffff);
 
-    vt = *(uint32_t *)esi;
-    fn = *(uint32_t *)(vt + 0x08);
-    eax = CALL_THIS(fn, esi);
+    vtbl = *(uint32_t *)object_address;
+    method = *(uint32_t *)(vtbl + 0x08);
+    temp = CALL_THIS(method, object_address);
 
-    eax += 0x18;
-    val0 = *(uint32_t *)eax;
-    val1 = *(uint32_t *)(eax + 0x04);
-    val3 = *(uint32_t *)(eax + 0x08);
-    val4 = *(uint32_t *)(eax + 0x0c);
-    (void)val0;
-    (void)val3;
+    temp += 0x18;
+    rect_left = *(uint32_t *)temp;
+    rect_top = *(uint32_t *)(temp + 0x04);
+    rect_right = *(uint32_t *)(temp + 0x08);
+    rect_bottom = *(uint32_t *)(temp + 0x0c);
+    (void)rect_left;
+    (void)rect_right;
 
-    diff = (int32_t)(val4 - val1);
-    if (diff > 0x61) {
-        *(uint32_t *)(ui + 0x58) = 0;
-        *(uint32_t *)(ui + 0x5c) = val4 - 0x61;
-    } else if (*(uint8_t *)(ui + 0x3c) != 0) {
-        *(uint8_t *)(ui + 0x3c) = 0;
-        *(uint32_t *)(ui + 0x34) = 0xffffffff;
+    text_height = (int32_t)(rect_bottom - rect_top);
+    if (text_height > 0x61) {
+        *(uint32_t *)(scroll + 0x58) = 0;
+        *(uint32_t *)(scroll + 0x5c) = rect_bottom - 0x61;
+    } else if (*(uint8_t *)(scroll + 0x3c) != 0) {
+        *(uint8_t *)(scroll + 0x3c) = 0;
+        *(uint32_t *)(scroll + 0x34) = 0xffffffff;
     }
 
-    ret417 = CALL(ImageList_Get, self + 0x1f8, 0);
-    vt = *(uint32_t *)ret417;
-    fn = *(uint32_t *)(vt + 0x38);
-    CALL_THIS(fn, ret417, (uint32_t)&out10, (uint32_t)&out14);
+    picture = CALL(ImageList_Get, self + 0x1f8, 0);
+    vtbl = *(uint32_t *)picture;
+    method = *(uint32_t *)(vtbl + 0x38);
+    CALL_THIS(method, picture, (uint32_t)&picture_width, (uint32_t)&picture_height);
 
-    halfW = (int32_t)out10 / 2;
-    halfH = (int32_t)out14 / 2;
-    posX = *(uint32_t *)(self + 0x294) + (uint32_t)halfW;
-    posY = *(uint32_t *)(self + 0x29c) + (uint32_t)halfH;
+    half_width = (int32_t)picture_width / 2;
+    half_height = (int32_t)picture_height / 2;
+    pointer_x = *(uint32_t *)(self + 0x294) + (uint32_t)half_width;
+    pointer_y = *(uint32_t *)(self + 0x29c) + (uint32_t)half_height;
 
-    CALL(PointerGlide_Start, Pointer_Object, posX, posY);
+    CALL(PointerGlide_Start, Pointer_Object, pointer_x, pointer_y);
 
-    ref.vtbl = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
-    nextRef = ref.next;
-    if (nextRef != 0) {
-        if (nextRef == (uint32_t)&ref) {
-            object = ref.obj;
-            if (object != 0) {
-                vt = *(uint32_t *)object;
-                fn = *(uint32_t *)vt;
-                CALL_THIS(fn, object, 1);
+    style_ref.vtbl = ADDR(TextLayoutRef_BaseVtable) + 0x28;
+    next_ref = style_ref.next;
+    if (next_ref != 0) {
+        if (next_ref == (uint32_t)&style_ref) {
+            style_object = style_ref.obj;
+            if (style_object != 0) {
+                vtbl = *(uint32_t *)style_object;
+                method = *(uint32_t *)vtbl;
+                CALL_THIS(method, style_object, 1);
             }
         } else {
-            prevRef = ref.prev;
-            *(uint32_t *)(nextRef + 0x0c) = prevRef;
-            *(uint32_t *)(prevRef + 0x08) = nextRef;
+            prev_ref = style_ref.prev;
+            *(uint32_t *)(next_ref + 0x0c) = prev_ref;
+            *(uint32_t *)(prev_ref + 0x08) = next_ref;
         }
-        ref.prev = 0;
-        ref.next = 0;
+        style_ref.prev = 0;
+        style_ref.next = 0;
     }
 
-    strPtr = strObj[1];
-    ref.obj = 0;
-    ref.vtbl = ADDR(BaseRef_Vtable);
+    text_to_release = text_words[1];
+    style_ref.obj = 0;
+    style_ref.vtbl = ADDR(BaseRef_Vtable);
 
-    if (strPtr != 0) {
-        uint8_t c = *(uint8_t *)(strPtr - 1);
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, strPtr - 1);
+    if (text_to_release != 0) {
+        uint8_t users = *(uint8_t *)(text_to_release - 1);
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, text_to_release - 1);
         } else {
-            *(uint8_t *)(strPtr - 1) = (uint8_t)(c - 1);
+            *(uint8_t *)(text_to_release - 1) = (uint8_t)(users - 1);
         }
     }
 }

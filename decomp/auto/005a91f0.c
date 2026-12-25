@@ -1,34 +1,30 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-GAME_FN(0x5a91f0, CDECLCALL, uint32_t, Ask_DiscardCost, (uint32_t param1, uint32_t param2, uint32_t param3, uint32_t param4, uint32_t param5)) {
+/* The discard question when the discard is a cost */
+GAME_FN(0x5a91f0, CDECLCALL, uint32_t, Ask_DiscardCost, (uint32_t player, uint32_t count, uint32_t filter, uint32_t exclude, uint32_t require)) {
     uint32_t state = GAME_VAR(uint32_t, ADDR(Question_State));
-    uint32_t mode = (state & 0xffffu) >> 9;
+    uint32_t step = (state & 0xffff) >> 9;
 
-    if (mode == 0) {
-        uint32_t old = Discard_Left;
-        uint32_t mask = (old ^ param2) & 0xffu;
-        Discard_Left = old ^ mask;
-    } else if (mode == 1) {
-        uint32_t v = ((uint32_t)Duel_Seats >> 1) & 3u;
-        uint32_t bit = (v >> (param1 & 0x1fu)) & 1u;
-        if (bit == 0) {
-            CALL(Cursor_Set, param1, 0xb, 0);
-            CALL(Dialog_SetText, 0xeb);
-            CALL(Dialog_SetKind, 8, 0);
+    if (step == 0) {
+        uint32_t left = Discard_Left;
+        Discard_Left = left ^ ((left ^ count) & 0xff);
+    } else if (step == 1) {
+        if (!IS_COMPUTER(player)) {
+            CALL(Cursor_Set, player, PLACE_HAND, 0);
+            CALL(Dialog_SetText, STR(0xeb, "Discard from your hand."));
+            CALL(Dialog_SetKind, DIALOG_DISCARD, 0);
             state = GAME_VAR(uint32_t, ADDR(Question_State));
-        } else if ((GAME_VAR(uint8_t, ADDR(Discard_Left)) & 0xffu) != 0) {
-            uint32_t r = CALL(Cpu_PickDiscardOf, param1, param3, param4, param5);
-            CALL(Hand_Use, param1, r);
-            uint32_t old = Discard_Left;
-            uint32_t mask = ((old - 1u) ^ old) & 0xffu;
-            Discard_Left = old ^ mask;
+        } else if ((Discard_Left & 0xff) != 0) {
+            int32_t pick = (int32_t)CALL(Cpu_PickDiscardOf, player, filter, exclude, require);
+            CALL(Hand_Use, player, pick);
+            uint32_t left = Discard_Left;
+            Discard_Left = left ^ (((left - 1) ^ left) & 0xff);
             return 0;
         }
     } else {
         return 1;
     }
 
-    Question_State =
-        (uint16_t)((((state & 0xfe00u) + 0x200u) ^ (state & 0x1ffu)));
+    Question_State = (uint16_t)(((state & 0xfe00) + 0x200) ^ (state & 0x1ff));
     return 0;
 }

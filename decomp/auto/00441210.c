@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
 
 static uint32_t Frd32(uint32_t a) { return *(const uint32_t *)a; }
 static void Fwr32(uint32_t a, uint32_t v) { *(uint32_t *)a = v; }
@@ -73,7 +73,7 @@ GAME_FN(0x441210, THISCALL, uint32_t, DiscardDialog_Construct, (uint32_t self, u
         CALL(String_Tidy, (uint32_t)tmp, 0);
 
         len = 0;
-        while (*((const uint8_t *)(ADDR(DiscardDialog_ListCardPath) + len)) != 0) {
+        while (*((const uint8_t *)(0x5eb89c + len)) != 0) {
             len++;
         }
         CALL(String_AssignN, (uint32_t)tmp, STR(0x5eb89c, "Mege/card/list_card.txt"), len);

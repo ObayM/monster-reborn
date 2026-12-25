@@ -1,154 +1,160 @@
-#include "../decomp.h"
+#include "../types/card_album.h"
+#include "../pictures.h"
 
-static inline uint32_t vfn_47e750(void *o, int i) {
+/* helper: slot i of an object whose type the headers do not describe */
+static inline uint32_t vtbl_slot(void *o, int i) {
     return ((uint32_t *)*(uint32_t *)o)[i];
 }
 
-/* draws the isometric tile grid / scrolls the view, then advances the scroll offset */
-GAME_FN(0x47e750, THISCALL, void, CardAlbum_DrawCards, (uint8_t *self, uint8_t *obj)) {
-    int32_t base24 = FIELD(int32_t, self, 0x428);
-    int32_t row = 0, rowK = 0, yoff = 0, xoff1 = 0;
+/* draws the fifty cards of the album page (sliding to the new one while slide runs),
+ * marks the card under the pointer and cards not seen yet, then advances the slide */
+GAME_FN(0x47e750, THISCALL, void, CardAlbum_DrawCards, (CardAlbum *self, Surface *dest)) {
+    int32_t previous_page = self->previous_page;
+    int32_t row = 0, row_card = 0, row_y = 0, sweep_y = 0;
 
     for (;;) {
-        int32_t col = 0, c2 = 0, c14 = 0;
+        int32_t col = 0, col_x = 0, sweep_x = 0;
         do {
-            int32_t v = FIELD(int32_t, self, 0x440);
-            int32_t esi, base;
-            uint32_t idx;
-            if (v < 0)
-                esi = v - (c14 + xoff1) / 320 + 0x100;
+            int32_t slide = self->slide;
+            int32_t sweep, page;
+            uint32_t index;
+            if (slide < 0)
+                sweep = slide - (sweep_x + sweep_y) / 320 + 0x100;
             else
-                esi = ((c14 - xoff1) - 0xb640) / 320 - v + 0x100;
+                sweep = ((sweep_x - sweep_y) - 0xb640) / 320 - slide + 0x100;
 
-            if (esi > 0x40) {
-                esi = 0x40;
-                base = FIELD(int32_t, self, 0x424);
-            } else if (esi < 0) {
-                esi = 0;
-                base = base24;
-            } else if (esi >= 0x20) {
-                base = FIELD(int32_t, self, 0x424);
+            /* above the sweep line the new page shows, below it the old one */
+            if (sweep > 0x40) {
+                sweep = 0x40;
+                page = self->page;
+            } else if (sweep < 0) {
+                sweep = 0;
+                page = previous_page;
+            } else if (sweep >= 0x20) {
+                page = self->page;
             } else {
-                base = base24;
+                page = previous_page;
             }
-            idx = (uint32_t)col + ((uint32_t)base + (uint32_t)row + (uint32_t)base * 4u) * 10u;
+            index = (uint32_t)col + ((uint32_t)page + (uint32_t)row + (uint32_t)page * 4u) * 10u;
 
-            if (esi > 0x20) {
-                int32_t i2 = col + (base24 + row + base24 * 4) * 10;
-                if (i2 >= 0 && i2 < FIELD(int32_t, self, 0x434)) {
-                    uint8_t *g = GAME_VAR(uint8_t *, ADDR(CardArt_MiniList));
-                    uint32_t e = ((uint32_t *)FIELD(uint32_t, self, 0x448))[i2];
-                    CALL_THIS(vfn_47e750(g, 3), g, e);
+            if (sweep > 0x20) {
+                int32_t old_index = col + (previous_page + row + previous_page * 4) * 10;
+                if (old_index >= 0 && old_index < self->count) {
+                    Layout *list = CardArt_MiniList;
+                    uint32_t old_card = (uint32_t)self->cards[old_index];
+                    CALL_THIS(vtbl_slot(list, 3), list, old_card);
                 }
             }
 
-            if ((int32_t)idx >= 0 && (int32_t)idx < FIELD(int32_t, self, 0x434)) {
-                int32_t tile = ((int32_t *)FIELD(uint32_t, self, 0x448))[idx];
-                int32_t w, h, halfw, halfh, cx, cy, k;
-                uint32_t m;
-                if (GAME_VAR(uint8_t, ADDR(Trunk_Cards) + (uint32_t)tile * 2) == 0)
-                    tile = 0;
-                w = CardArt_MiniWidth;
-                h = CardArt_MiniHeight;
-                halfw = w / 2;
-                cx = c2 + halfw + FIELD(int32_t, self, 0x41c);
-                halfh = h / 2;
-                cy = yoff + halfh + FIELD(int32_t, self, 0x420);
+            if ((int32_t)index >= 0 && (int32_t)index < self->count) {
+                int32_t card = self->cards[index];
+                int32_t width, height, half_width, half_height, center_x, center_y, pointed_index;
+                uint32_t band;
+                if (GAME_VAR(uint8_t, ADDR(Trunk_Cards) + (uint32_t)card * 2) == 0)
+                    card = 0;
+                width = CardArt_MiniWidth;
+                height = CardArt_MiniHeight;
+                half_width = width / 2;
+                center_x = col_x + half_width + self->grid_x;
+                half_height = height / 2;
+                center_y = row_y + half_height + self->grid_y;
 
-                m = (uint32_t)esi & 0x8000003fu;
-                if ((int32_t)m < 0)
-                    m = ((m - 1) | 0xffffffc0u) + 1;
+                band = (uint32_t)sweep & 0x8000003fu;
+                if ((int32_t)band < 0)
+                    band = ((band - 1) | 0xffffffc0u) + 1;
 
-                if (m != 0) {
-                    int32_t t1 = Math_Cosines[((uint32_t)esi * 4u) & 0x1ff];
-                    int32_t p = (int32_t)((uint32_t)t1 * (uint32_t)w) >> 16;
-                    int32_t sg = p >> 31;
-                    int32_t st[2];
-                    int32_t t2;
-                    uint8_t *g;
-                    uint8_t *o50;
-                    uint32_t *a28, *a60;
+                if (band != 0) {
+                    int32_t width_wave = Math_Cosines[((uint32_t)sweep * 4u) & 0x1ff];
+                    int32_t drawn_width = (int32_t)((uint32_t)width_wave * (uint32_t)width) >> 16;
+                    int32_t sign = drawn_width >> 31;
+                    int32_t size[2];
+                    int32_t height_wave;
+                    Layout *list;
+                    void *art;
+                    uint32_t *flags, *pictures;
                     int32_t x, y;
-                    st[0] = (p ^ sg) - sg;
-                    st[1] = CardArt_MiniHeight;
-                    t2 = Math_Cosines[((uint32_t)esi * 4u - 0x80u) & 0x1ff];
-                    g = GAME_VAR(uint8_t *, ADDR(CardArt_MiniList));
-                    cy -= ((int32_t)((uint32_t)t2 << 5)) >> 16;
-                    o50 = FIELD(uint8_t *, g, 0x50);
-                    CALL_THIS(vfn_47e750(o50, 0), o50, &tile);
-                    CALL_THIS(vfn_47e750(g, 2), g, tile, -1);
-                    a28 = FIELD(uint32_t *, g, 0x28);
-                    a28[tile] = 0;
-                    y = cy - st[1] / 2;
-                    x = cx - st[0] / 2;
-                    a60 = FIELD(uint32_t *, g, 0x60);
-                    CALL_THIS(vfn_47e750(obj, 3), obj, a60[tile * 2 + 1], x, y, 0, &st[0], 0);
+                    size[0] = (drawn_width ^ sign) - sign;
+                    size[1] = CardArt_MiniHeight;
+                    height_wave = Math_Cosines[((uint32_t)sweep * 4u - 0x80u) & 0x1ff];
+                    list = CardArt_MiniList;
+                    center_y -= ((int32_t)((uint32_t)height_wave << 5)) >> 16;
+                    art = list->list.ref.obj;
+                    CALL_THIS(vtbl_slot(art, 0), art, &card);
+                    CALL_THIS(vtbl_slot(list, 2), list, card, -1);
+                    flags = FIELD(uint32_t *, list, 0x28);
+                    flags[card] = 0;
+                    y = center_y - size[1] / 2;
+                    x = center_x - size[0] / 2;
+                    pictures = FIELD(uint32_t *, list, 0x60);
+                    CALL_THIS(vtbl_slot(dest, 3), dest, pictures[card * 2 + 1], x, y, 0, &size[0], 0);
                 } else {
-                    int32_t tmp;
-                    uint8_t *g = GAME_VAR(uint8_t *, ADDR(CardArt_MiniList));
-                    uint8_t *o50;
-                    uint32_t *a28, *a60;
+                    int32_t picture;
+                    Layout *list = CardArt_MiniList;
+                    void *art;
+                    uint32_t *flags, *pictures;
                     int32_t x, y;
-                    tmp = tile;
-                    o50 = FIELD(uint8_t *, g, 0x50);
-                    CALL_THIS(vfn_47e750(o50, 0), o50, &tmp);
-                    CALL_THIS(vfn_47e750(g, 2), g, tmp, -1);
-                    a28 = FIELD(uint32_t *, g, 0x28);
-                    a28[tmp] = 0;
-                    y = cy - halfh;
-                    x = cx - halfw;
-                    a60 = FIELD(uint32_t *, g, 0x60);
-                    CALL_THIS(vfn_47e750(obj, 3), obj, a60[tmp * 2 + 1], x, y, 0, 0, 0);
-                    k = rowK + col;
-                    if (FIELD(int32_t, self, 0x42c) == k) {
-                        uint8_t *o2, *s;
-                        g = GAME_VAR(uint8_t *, ADDR(CardArt_MiniList));
-                        tmp = tile;
-                        o50 = FIELD(uint8_t *, g, 0x50);
-                        CALL_THIS(vfn_47e750(o50, 0), o50, &tmp);
-                        CALL_THIS(vfn_47e750(g, 2), g, tmp, -1);
-                        a28 = FIELD(uint32_t *, g, 0x28);
-                        a28[tmp] = 0;
-                        a60 = FIELD(uint32_t *, g, 0x60);
-                        CALL_THIS(vfn_47e750(obj, 43), obj, a60[tmp * 2 + 1], x, y, 0x40, 0, 0, 0);
+                    picture = card;
+                    art = list->list.ref.obj;
+                    CALL_THIS(vtbl_slot(art, 0), art, &picture);
+                    CALL_THIS(vtbl_slot(list, 2), list, picture, -1);
+                    flags = FIELD(uint32_t *, list, 0x28);
+                    flags[picture] = 0;
+                    y = center_y - half_height;
+                    x = center_x - half_width;
+                    pictures = FIELD(uint32_t *, list, 0x60);
+                    CALL_THIS(vtbl_slot(dest, 3), dest, pictures[picture * 2 + 1], x, y, 0, 0, 0);
+                    pointed_index = row_card + col;
+                    if (self->pointed == pointed_index) {
+                        void *frame_art;
+                        Layout *frames;
+                        list = CardArt_MiniList;
+                        picture = card;
+                        art = list->list.ref.obj;
+                        CALL_THIS(vtbl_slot(art, 0), art, &picture);
+                        CALL_THIS(vtbl_slot(list, 2), list, picture, -1);
+                        flags = FIELD(uint32_t *, list, 0x28);
+                        flags[picture] = 0;
+                        pictures = FIELD(uint32_t *, list, 0x60);
+                        /* slot 0xac */
+                        CALL_THIS(vtbl_slot(dest, 43), dest, pictures[picture * 2 + 1], x, y, 0x40, 0, 0, 0);
 
-                        o2 = FIELD(uint8_t *, self, 0x3cc);
-                        tmp = 9;
-                        CALL_THIS(vfn_47e750(o2, 0), o2, &tmp);
-                        s = self + 0x37c;
-                        CALL_THIS(vfn_47e750(s, 2), s, tmp, -1);
-                        a28 = FIELD(uint32_t *, s, 0x28);
-                        a28[tmp] = 0;
-                        y = yoff + FIELD(int32_t, self, 0x420) - 4;
-                        x = c2 + FIELD(int32_t, self, 0x41c) - 4;
-                        a60 = FIELD(uint32_t *, s, 0x60);
-                        CALL_THIS(vfn_47e750(obj, 2), obj, a60[tmp * 2 + 1], x, y, 0, 0, 0);
+                        frame_art = self->pictures.list.ref.obj;
+                        picture = 9;
+                        CALL_THIS(vtbl_slot(frame_art, 0), frame_art, &picture);
+                        frames = &self->pictures;
+                        CALL_THIS(vtbl_slot(frames, 2), frames, picture, -1);
+                        flags = FIELD(uint32_t *, frames, 0x28);
+                        flags[picture] = 0;
+                        y = row_y + self->grid_y - 4;
+                        x = col_x + self->grid_x - 4;
+                        pictures = FIELD(uint32_t *, frames, 0x60);
+                        CALL_THIS(vtbl_slot(dest, 2), dest, pictures[picture * 2 + 1], x, y, 0, 0, 0);
                     }
-                    if ((GAME_VAR(uint8_t, 0xa53ccd + (uint32_t)tile * 2) & 0x40) == 0)
-                        CALL_FAST(AT_CardAlbum_DrawNewMark, self, obj, obj, k);
+                    if ((GAME_VAR(uint8_t, 0xa53ccd + (uint32_t)card * 2) & 0x40) == 0)
+                        CALL_FAST(AT_CardAlbum_DrawNewMark, self, dest, dest, pointed_index);
                 }
             }
 
-            c14 += 0x1440;
+            sweep_x += 0x1440;
             col++;
-            c2 += 0x37;
-        } while (c14 < 0xca80);
+            col_x += 0x37;
+        } while (sweep_x < 0xca80);
 
-        xoff1 += 0x780;
+        sweep_y += 0x780;
         row++;
-        yoff += 0x57;
-        rowK += 10;
-        if (xoff1 >= 0x2580)
+        row_y += 0x57;
+        row_card += 10;
+        if (sweep_y >= 0x2580)
             break;
     }
 
     {
-        int32_t v = FIELD(int32_t, self, 0x440);
-        int32_t sgn = (v > 0) ? 1 : ((v >= 0) - 1);
-        int32_t nv = v + (-sgn << 3);
-        FIELD(int32_t, self, 0x440) = nv;
-        if (nv == 0 && FIELD(int32_t, self, 0x424) < 0) {
-            FIELD(uint8_t, self, 0x43c) = (FIELD(uint8_t, self, 0x43c) == 0);
+        int32_t slide = self->slide;
+        int32_t sign = (slide > 0) ? 1 : ((slide >= 0) - 1);
+        int32_t moved = slide + (-sign << 3);
+        self->slide = moved;
+        if (moved == 0 && self->page < 0) {
+            self->filter = (self->filter == 0);
             CALL(CardAlbum_BuildList, self);
             CALL(CardAlbum_SetPage, self, 0, 1);
         }

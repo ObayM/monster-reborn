@@ -1,6 +1,5 @@
 #include "../decomp.h"
 
-/* Inserts a newly created shared-reference item into the list embedded at self+4. */
 typedef struct VSRef VSRef;
 struct VSRef {
     uint32_t vtbl;   /* 0x00 */
@@ -20,50 +19,52 @@ struct ListOwner {
 };
 _Static_assert(offsetof(ListOwner, vec) == 4 && offsetof(ListOwner, pos) == 0xc, "ListOwner");
 
-GAME_FN(0x4879a0, THISCALL, void, PlaceMarks_AddTribute, (ListOwner *self, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
-    if (CALL(PlaceMarks_Find, self, param_2, param_3, param_4) != 0)
+/* Marks a card as picked for a tribute, unless it is marked already. */
+GAME_FN(0x4879a0, THISCALL, void, PlaceMarks_AddTribute, (ListOwner *self, uint32_t player, uint32_t place, uint32_t index)) {
+    if (CALL(PlaceMarks_Find, self, player, place, index) != 0)
         return;
 
-    uint32_t u = param_3 + param_4;
-    uint32_t a = param_2 & 1;
-    uint32_t v;
-    if ((int32_t)u < 5) {
-        uint32_t addr = ADDR(Place_Flags) + 0xd44u * a + 0x90u * u;
-        v = *(const uint8_t *)addr & 1;
+    uint32_t spot = place + index;
+    uint32_t side = player & 1;
+    uint32_t defense;
+    if ((int32_t)spot < 5) {
+        uint32_t flags_addr = ADDR(Place_Flags) + 0xd44u * side + 0x90u * spot;
+        defense = *(const uint8_t *)flags_addr & 1;
     } else {
-        v = 0;
+        defense = 0;
     }
-    uint32_t w = (((v | 0xfffeu) << 13) | (u & 0x1f)) << 1 | a;
-    uint32_t p4 = (param_4 & 0xffff0000u) | (w & 0xffffu);
+    uint32_t packed = (((defense | 0xfffeu) << 13) | (spot & 0x1f)) << 1 | side;
+    uint32_t mark_param = (index & 0xffff0000u) | (packed & 0xffffu);
 
-    uint32_t alloc = CALL(Mem_Alloc, 0xf4);
-    uint32_t obj = 0;
-    if (alloc != 0)
-        obj = CALL(TributeMark_Construct, alloc, &p4, 0);
+    uint32_t memory = CALL(Mem_Alloc, 0xf4);
+    uint32_t mark = 0;
+    if (memory != 0)
+        mark = CALL(TributeMark_Construct, memory, &mark_param, 0);
 
-    VSRef S;
-    S.obj = NULL;
-    S.vtbl = ADDR(EffectRef_Vtable);
-    S.prev = NULL;
-    S.next = NULL;
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), &S);
-    if (obj != 0) {
-        S.obj = (void **)obj;
-        S.prev = &S;
-        S.next = &S;
+    VSRef ref;
+    ref.obj = NULL;
+    ref.vtbl = ADDR(EffectRef_Vtable);
+    ref.prev = NULL;
+    ref.next = NULL;
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), &ref);
+    if (mark != 0) {
+        ref.obj = (void **)mark;
+        ref.prev = &ref;
+        ref.next = &ref;
     }
-    CALL(Vector_InsertEffectRefs, &self->vec, self->pos, 1, &S);
-    S.vtbl = ADDR(EffectRef_Vtable);
-    if (S.next != NULL) {
-        if (S.next == &S) {
-            if (S.obj != NULL) {
-                CALL_THIS(((uint32_t *)*S.obj)[0], S.obj, 1);
+    CALL(Vector_InsertEffectRefs, &self->vec, self->pos, 1, &ref);
+
+    ref.vtbl = ADDR(EffectRef_Vtable);
+    if (ref.next != NULL) {
+        if (ref.next == &ref) {
+            if (ref.obj != NULL) {
+                CALL_THIS(((uint32_t *)*ref.obj)[0], ref.obj, 1);
             }
         } else {
-            VSRef *nx = S.next;
-            VSRef *pv = S.prev;
-            nx->prev = pv;
-            pv->next = nx;
+            VSRef *next = ref.next;
+            VSRef *prev = ref.prev;
+            next->prev = prev;
+            prev->next = next;
         }
     }
 }

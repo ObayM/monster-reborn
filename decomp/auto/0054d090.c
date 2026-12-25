@@ -30,15 +30,16 @@ GAME_FN(0x54d090, THISCALL, void, WideString_Unshare, (WideStr *self)) {
         CALL(String_ThrowLengthError);
     }
 
+    /* self->buf is read again here, after the calls above may have changed it */
     cur = self->buf;
     if (cur != NULL) {
-        uint8_t r2 = ((uint8_t *)cur)[-1];
-        if (r2 != 0 && r2 != 0xff) {
+        uint8_t cur_ref = ((uint8_t *)cur)[-1];
+        if (cur_ref != 0 && cur_ref != 0xff) {
             if (length != 0) {
                 CALL(WideString_Grow, self, length);
                 goto copy;
             }
-            ((uint8_t *)cur)[-1] = (uint8_t)(r2 - 1);
+            ((uint8_t *)cur)[-1] = (uint8_t)(cur_ref - 1);
             CALL(WideString_Tidy, self, 0);
             return;
         }
@@ -54,11 +55,11 @@ GAME_FN(0x54d090, THISCALL, void, WideString_Unshare, (WideStr *self)) {
 copy:
     {
         uint16_t *dst = self->buf;
-        uint16_t *s = src;
-        uint32_t n = length;
-        while (n != 0) {
-            *dst++ = *s++;
-            n--;
+        uint16_t *from = src;
+        uint32_t left = length;
+        while (left != 0) {
+            *dst++ = *from++;
+            left--;
         }
         dst = self->buf;
         self->len = length;

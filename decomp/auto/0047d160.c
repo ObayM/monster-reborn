@@ -1,84 +1,62 @@
-#include "../decomp.h"
+#include "../types/card_album.h"
+#include "../pictures.h"
 
-/* Updates scroll state, clears previous entries, and blits the newly selected layers */
-GAME_FN(0x47d160, THISCALL, uint32_t, AlbumCardInfo_Scroll, (uint8_t *self)) {
-    uint8_t *esi;
-    uint8_t *edi;
-    uint8_t *edi2;
-    uint8_t *obj;
-    uint8_t *arr;
-    uint8_t *entry;
-    uint8_t *blitSelf;
-    uint32_t *slotA;
-    uint32_t *slotB;
-    uint32_t v10;
-    uint32_t p1e8;
-    uint32_t idx;
-    int32_t t;
-    int32_t quot;
-    int32_t rem;
-
+/* Updates the album card picture with the selected card's full art. */
+GAME_FN(0x47d160, THISCALL, uint32_t, AlbumCardInfo_Scroll, (AlbumCardInfo *self)) {
     CALL(CardInfo_Scroll, self);
 
-    if (*(uint32_t *)(self + 0x14) == *(uint32_t *)(self + 0x10))
-        return *(uint32_t *)(self + 0x14);
+    if (self->info.shown_card == self->info.card)
+        return self->info.shown_card;
 
-    esi = self + 0x1e0;
-    slotA = (uint32_t *)((uint8_t *)guest_frame() + 0x4);
-    slotB = (uint32_t *)((uint8_t *)guest_frame() + 0x8);
+    ImageList *pictures = &self->pictures.list;
+    uint32_t *slot_a = (uint32_t *)((uint8_t *)guest_frame() + 0x4);
+    uint32_t *slot_b = (uint32_t *)((uint8_t *)guest_frame() + 0x8);
 
-    obj = *(uint8_t **)(self + 0x230);
-    *slotA = 0;
-    CALL_THIS(*(uint32_t *)(*(uint32_t *)obj), obj, (uint32_t)slotA);
+    void *lookup = pictures->ref.obj;
+    *slot_a = 0;
+    VCALL(lookup, 0, slot_a);
 
-    idx = *slotA;
-    CALL_THIS(*(uint32_t *)(*(uint32_t *)esi + 8), esi, idx, 0xffffffffu);
+    uint32_t index = *slot_a;
+    VCALL(pictures, 8, index, 0xffffffffu);
 
-    arr = *(uint8_t **)(esi + 0x28);
-    idx = *slotA;
-    *(uint32_t *)(arr + idx * 4) = 0;
+    int32_t *ages = FIELD(int32_t *, pictures, 0x28);
+    index = *slot_a;
+    ages[index] = 0;
 
-    arr = *(uint8_t **)(esi + 0x60);
-    idx = *slotA;
-    entry = *(uint8_t **)(arr + idx * 8 + 4);
-    *(uint8_t *)(entry + 0x7a) = 1;
+    Surface *picture = ((OwnedPtr *)pictures->images.first)[*slot_a].ptr;
+    picture->keep_pixels = 1;
 
-    edi = (uint8_t *)(uint32_t)CardArt_FullList;
-    v10 = *(uint32_t *)(self + 0x10);
-    p1e8 = *(uint32_t *)(self + 0x1e8);
-    *slotA = v10;
-    obj = *(uint8_t **)(edi + 0x50);
-    t = (int32_t)*(uint32_t *)(p1e8 + 4);
-    CALL_THIS(*(uint32_t *)(*(uint32_t *)obj), obj, (uint32_t)slotA);
+    ImageList *art_list = &CardArt_FullList->list;
+    uint32_t card = self->info.card;
+    uint32_t name_entry = pictures->names;
+    *slot_a = card;
+    void *art_lookup = art_list->ref.obj;
+    int32_t position = FIELD(int32_t, name_entry, 4);
+    VCALL(art_lookup, 0, slot_a);
 
-    idx = *slotA;
-    CALL_THIS(*(uint32_t *)(*(uint32_t *)edi + 8), edi, idx, 0xffffffffu);
+    index = *slot_a;
+    VCALL(art_list, 8, index, 0xffffffffu);
 
-    arr = *(uint8_t **)(edi + 0x28);
-    idx = *slotA;
-    *slotB = 0;
-    *(uint32_t *)(arr + idx * 4) = 0;
+    ages = FIELD(int32_t *, art_list, 0x28);
+    index = *slot_a;
+    *slot_b = 0;
+    ages[index] = 0;
 
-    arr = *(uint8_t **)(edi + 0x60);
-    idx = *slotA;
-    edi2 = *(uint8_t **)(arr + idx * 8 + 4);
+    Surface *art = ((OwnedPtr *)art_list->images.first)[*slot_a].ptr;
 
-    obj = *(uint8_t **)(esi + 0x50);
-    CALL_THIS(*(uint32_t *)(*(uint32_t *)obj), obj, (uint32_t)slotB);
+    lookup = pictures->ref.obj;
+    VCALL(lookup, 0, slot_b);
 
-    idx = *slotB;
-    CALL_THIS(*(uint32_t *)(*(uint32_t *)esi + 8), esi, idx, 0xffffffffu);
+    index = *slot_b;
+    VCALL(pictures, 8, index, 0xffffffffu);
 
-    arr = *(uint8_t **)(esi + 0x28);
-    idx = *slotB;
-    *(uint32_t *)(arr + idx * 4) = 0;
+    ages = FIELD(int32_t *, pictures, 0x28);
+    index = *slot_b;
+    ages[index] = 0;
 
-    quot = t / 1000;
-    rem = t % 1000;
+    int32_t x = position / 1000;
+    int32_t y = position % 1000;
+    picture = ((OwnedPtr *)pictures->images.first)[*slot_b].ptr;
 
-    arr = *(uint8_t **)(esi + 0x60);
-    idx = *slotB;
-    blitSelf = *(uint8_t **)(arr + idx * 8 + 4);
-
-    return CALL(Surface_BlitConvert, blitSelf, edi2, quot, rem, 0, 0, 0);
+    return CALL(Surface_BlitConvert, picture, art, x, y, 0, 0, 0);
 }

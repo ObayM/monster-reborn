@@ -1,37 +1,33 @@
-#include "../decomp.h"
+#include "../pixels.h"
+#include "../types/tutorial.h"
 
-/* clears an entry and notifies helper objects when a global gate is clear */
-GAME_FN(0x48d870, THISCALL, uint32_t, Tutorial_Draw, (uint8_t *self, uint32_t arg))
-{
-    uint32_t count = FIELD(uint32_t, self, 0x14);
-    if (count == 0) {
-        return count;
+/* picks the current balloon entry and draws its picture, but only while the lock is set and no transition runs */
+GAME_FN(0x48d870, THISCALL, uint32_t, Tutorial_Draw, (Tutorial *self, Surface *surface)) {
+    uint32_t lock = self->lock;
+    if (lock == 0) {
+        return lock;
     }
-    uint8_t *gp = (uint8_t *)(uintptr_t)DuelTransition_Instance;
-    if (gp[4] != 0 || FIELD(uint32_t, gp, 0xc) != 0) {
-        return count;
+    uint8_t *transition = (uint8_t *)(uintptr_t)DuelTransition_Instance;
+    if (transition[4] != 0 || FIELD(uint32_t, transition, 0xc) != 0) {
+        return lock;
     }
 
+    /* the helper fills this slot with which entry to draw */
     uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 4);
-    *slot = count - 1;
+    *slot = lock - 1;
 
-    uint32_t obj = FIELD(uint32_t, self, 0x70);
-    uint32_t ovt = FIELD(uint32_t, (uint8_t *)(uintptr_t)obj, 0);
-    CALL_THIS(FIELD(uint32_t, (uint8_t *)(uintptr_t)ovt, 0), (void *)(uintptr_t)obj, slot);
+    void *helper = self->back.list.ref.obj;
+    uint32_t *helper_vtbl = *(uint32_t **)helper;
+    CALL_THIS(helper_vtbl[0], helper, slot);
 
-    uint32_t v = *slot;
-    uint32_t vtbl = FIELD(uint32_t, self, 0x20);
-    CALL_THIS(FIELD(uint32_t, (uint8_t *)(uintptr_t)vtbl, 8), (void *)(self + 0x20), v, 0xffffffffu);
+    uint32_t chosen = *slot;
+    uint32_t back_vtbl = FIELD(uint32_t, self, 0x20);
+    CALL_THIS(FIELD(uint32_t, (uint8_t *)(uintptr_t)back_vtbl, 8), (uint8_t *)self + 0x20, chosen, 0xffffffff);
 
-    uint32_t base = FIELD(uint32_t, self, 0x48);
-    uint32_t idx = *slot;
-    FIELD(uint32_t, (uint8_t *)(uintptr_t)base, idx * 4) = 0;
+    uint32_t *entries = (uint32_t *)(uintptr_t)FIELD(uint32_t, self, 0x48);
+    entries[*slot] = 0;
 
-    uint32_t arr = FIELD(uint32_t, self, 0x80);
-    uint32_t idx2 = *slot;
-    uint32_t w = FIELD(uint32_t, (uint8_t *)(uintptr_t)arr, idx2 * 8 + 4);
-
-    uint32_t avt = FIELD(uint32_t, (uint8_t *)(uintptr_t)arg, 0);
-    return CALL_THIS(FIELD(uint32_t, (uint8_t *)(uintptr_t)avt, 0xc), (void *)(uintptr_t)arg,
-                     w, 0, 0, 0, 0, 0);
+    OwnedPtr *images = (OwnedPtr *)self->back.list.images.first;
+    void *image = images[*slot].ptr;
+    return VCALL(surface, SURFACE_DRAW, image, 0, 0, 0, 0, 0);
 }

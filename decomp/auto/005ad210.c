@@ -1,62 +1,25 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
+#include "../types/summon.h"
 
-/* advance the 7-bit phase field in the 16-bit state word at Summon_State */
-static uint16_t bump_state_5508e(uint16_t v) {
-    uint32_t t = ((uint32_t)v & 0xffe0u) + 0x20u;
-    t ^= (uint32_t)v;
-    t &= 0xfe0u;
-    return (uint16_t)(v ^ (uint16_t)t);
-}
-
-/* asks for the position first */
+/* asks for the position of a special summon: the computer picks one itself, a player gets the position dialog */
 GAME_FN(0x5ad210, THISCALL, uint32_t, Summon_StepSpecialAsk, (uint32_t self)) {
-    uint16_t cx = Summon_State;
-    uint32_t phase = ((uint32_t)cx >> 5) & 0x7fu;
-
-    if (phase != 0) {
-        if (phase == 1) {
-            uint32_t eax = (uint32_t)GAME_VAR(uint8_t, ADDR(Dialog_Answer)) & 1u;
-            uint32_t edx = Summon_Target;
-            edx &= 0xffff7fffu;                /* and dh,0x7f -> clear bit 15 */
-            eax <<= 15;
-            eax |= edx;
-            Summon_Target = eax;
-            if ((eax & 0x8000u) == 0) {
-                eax |= 0x4000u;                /* or ah,0x40 */
-                Summon_Target = eax;
-            }
-            cx = bump_state_5508e(cx);
-            Summon_State = cx;
-            return CALL(Summon_StepSpecial, (self & 0xffff0000u) | (uint32_t)cx);
-        }
-        return CALL(Summon_StepSpecial, (self & 0xffff0000u) | (uint32_t)cx);
+    if (SUMMON.step == 1) {
+        SUMMON.defense = Dialog_Answer & 1;
+        if (!SUMMON.defense) SUMMON.face_up = 1;
+        SUMMON.step++;
+        return CALL(Summon_StepSpecial, (self & 0xffff0000u) | Summon_State);
     }
+    if (SUMMON.step != 0) return CALL(Summon_StepSpecial, (self & 0xffff0000u) | Summon_State);
 
-    {
-        uint32_t val = Summon_Target;
-        uint32_t esi = val & 1u;
-        uint32_t edx = ((uint32_t)Duel_Seats >> 1) & 3u;
-        edx >>= (esi & 31u);
-
-        if (edx & 1u) {
-            uint32_t bit14 = (val >> 14) & 1u;
-            uint16_t res = (uint16_t)CALL(Cpu_PickSummonPosition, esi,
-                                               (uint32_t)Summon_Card & 0xffffu,
-                                               bit14, 0);
-            Dialog_Answer = res;
-            Summon_State = bump_state_5508e(Summon_State);
-            return 0;
-        } else {
-            uint32_t id, v, ecx, arg;
-            CALL(Dialog_SetText, 0xf7u);
-            id = CALL(Card_Kind, (uint32_t)Summon_Card);
-            v = Summon_Target;
-            ecx = ((~v) >> 14) & 1u;
-            ecx <<= 16;
-            arg = (id & 0xffffu) | ecx;
-            CALL(Dialog_SetKind, 6u, arg);
-            Summon_State = bump_state_5508e(Summon_State);
-            return 0;
-        }
+    uint32_t target = Summon_Target;
+    if (IS_COMPUTER(SUMMON.player)) {
+        Dialog_Answer = (uint16_t)CALL(Cpu_PickSummonPosition, SUMMON.player, Summon_Card, (target >> 14) & 1, 0);
+    } else {
+        CALL(Dialog_SetText, 0xf7u);
+        uint16_t kind = (uint16_t)CALL(Card_Kind, Summon_Card);
+        uint32_t face_down = (~Summon_Target >> 14) & 1;    /* read again here, the dialogs ran in between */
+        CALL(Dialog_SetKind, DIALOG_POSITION, kind | face_down << 16);
     }
+    SUMMON.step++;
+    return 0;
 }

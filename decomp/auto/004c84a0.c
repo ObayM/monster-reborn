@@ -1,19 +1,11 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
-/* Applies a table-driven 16-bit mix to *self using a source word, source byte, and index. */
+/* Blends one 555 source pixel over *self, with the mix level from the multiply table keyed by the source's own alpha byte and the index. */
 GAME_FN(0x4c84a0, THISCALL, uint32_t, Pixel555_MixOwnAlpha, (uint16_t *self, uint16_t *src, uint32_t index)) {
-    uint32_t byteIndex = (((uint32_t)((const uint8_t *)src)[2] + (index << 4)) << 4);
-    uint8_t selector = *(const uint8_t *)(uintptr_t)(ADDR(Pixel_MulTable) + byteIndex);
-    uint32_t v = ((uint32_t)selector & 0xf0u) << 12;
+    uint8_t alpha = ((const uint8_t *)src)[2];
+    uint8_t levelByte = TAB8(MUL_TABLE, ((index << 4) + alpha) << 4);
+    uint32_t level = (levelByte & 0xf0) << 12;
 
-    uint32_t oldValue = *self;
-    uint32_t idx1 = (v ^ 0xf0000u) + oldValue;
-    uint16_t acc = *(const uint16_t *)(uintptr_t)(ADDR(Pixel_Scale555) + idx1 * 2u);
-
-    uint32_t srcValue = *src;
-    uint32_t idx2 = srcValue + v;
-    acc = (uint16_t)(acc + *(const uint16_t *)(uintptr_t)(ADDR(Pixel_Scale555) + idx2 * 2u));
-
-    *self = acc;
+    *self = mix16(TABLE_555, *src, *self, level);
     return (uint32_t)(uintptr_t)self;
 }

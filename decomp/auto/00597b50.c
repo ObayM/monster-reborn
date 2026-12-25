@@ -1,94 +1,97 @@
-#include "../decomp.h"
+#include "../types/chain.h"
 
 /* the text of what just happened */
-GAME_FN(0x597b50, CDECLCALL, uint32_t, Chain_DescribeTrigger, (uint8_t *param_1))
+GAME_FN(0x597b50, CDECLCALL, uint32_t, Chain_DescribeTrigger, (uint8_t *text))
 {
     uint8_t buf[256];
-    uint32_t sel;
-    uint32_t idx;
-    uint32_t type;
-    uint32_t value;
-    uint32_t h;
+    uint32_t state;
+    uint32_t slot;
+    uint32_t kind;
+    uint32_t info;
+    uint32_t battle;
     uint32_t base;
-    uint32_t u;
-    uint32_t sel4;
-    uint32_t sel2;
-    uint32_t off;
-    uint32_t id;
-    uint32_t r;
-    uint32_t t;
+    uint32_t fight;
+    uint32_t defender;
+    uint32_t target_place;
+    uint32_t offset;
+    uint32_t card_id;
+    uint32_t name;
+    uint32_t how;
     int code;
 
-    *param_1 = 0;
-    sel = Trigger_State;
-    if ((sel & 0x7f00u) == 0)
+    *text = 0;
+    state = Trigger_State;
+    if ((state & 0x7f00) == 0)
         goto done;
 
-    idx = (sel >> 8) & 0x7fu;
-    type = *(const uint8_t *)(ADDR(Trigger_Count) + idx);
-    value = *(const uint32_t *)(ADDR(Trigger_Values) + idx * 4u);
+    slot = (state >> 8) & 0x7f;
+    kind = *(const uint8_t *)(ADDR(Trigger_Count) + slot);
+    info = *(const uint32_t *)(0xa55ca4 + slot * 4);
 
-    if (type - 1u > 0x1du)
+    if (kind - 1 > 0x1d)
         goto br;
 
     code = 0;
-    switch (type) {
-    case 1:
+    switch (kind) {
+    case TRIGGER_DRAW_PHASE_OVER:
         code = 0x102;
         break;
-    case 3:
+    case TRIGGER_END_PHASE:
         code = 0xfb;
         break;
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-        base = (type == 5) ? 0xfcu : (type == 6) ? 0xfeu : (type == 7) ? 0x100u : 0xafu;
-        code = (int)(base + (((value >> 8) & 1u) ^ (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1u)));
+    case TRIGGER_NORMAL_SUMMON:
+    case TRIGGER_FLIP_SUMMON:
+    case TRIGGER_SPECIAL_SUMMON:
+    case TRIGGER_SET_OR_TURNED:
+        if (kind == TRIGGER_NORMAL_SUMMON) base = 0xfc;
+        else if (kind == TRIGGER_FLIP_SUMMON) base = 0xfe;
+        else if (kind == TRIGGER_SPECIAL_SUMMON) base = 0x100;
+        else base = 0xaf;
+        code = (int)(base + (((info >> 8) & 1) ^ (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)));
         break;
-    case 0x0a:
+    case 0xa:
         code = 0xb2;
         break;
-    case 0x0b:
+    case 0xb:
         code = 0xb3;
         break;
-    case 0x0c:
+    case 0xc:
         code = 0xb4;
         break;
-    case 0x0d:
-        h = Battle_State;
-        if ((h & 0x3800u) < 0x2001u) {
-            CALL(Format_PercentD, buf, 0x10a, value & 0xffffu);
-            CALL(Format_PercentD, param_1, buf, value >> 16);
+    case TRIGGER_BATTLE_CALCULATED:
+        battle = Battle_State;
+        if ((battle & 0x3800) < 0x2001) {
+            CALL(Format_PercentD, buf, 0x10a, info & 0xffff);
+            CALL(Format_PercentD, text, buf, info >> 16);
         }
         goto br;
-    case 0x0e:
-        code = (int)(0xbau - (((((~GAME_VAR(uint32_t, ADDR(Duel_Seats))) & 1u) != ((value >> 24) & 0xfu)) ? 1u : 0u)));
+    case TRIGGER_BATTLE_DAMAGE:
+        code = (int)(0xba - ((((~GAME_VAR(uint32_t, ADDR(Duel_Seats))) & 1) != ((info >> 24) & 0xf)) ? 1 : 0));
         break;
-    case 0x10:
-        code = (int)(0xbdu + (((((value >> 16) & 0xffu) == ((~GAME_VAR(uint32_t, ADDR(Duel_Seats))) & 1u)) ? 1u : 0u)));
+    case TRIGGER_EFFECT_DAMAGE:
+        code = (int)(0xbd + ((((info >> 16) & 0xff) == ((~GAME_VAR(uint32_t, ADDR(Duel_Seats))) & 1)) ? 1 : 0));
         break;
-    case 0x12:
-        code = (int)(0xb6u + ((GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1u) ^ (Battle_State & 1u)));
+    case TRIGGER_ATTACK:
+        code = (int)(0xb6 + ((GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1) ^ (Battle_State & 1)));
         break;
-    case 0x13:
-        h = Battle_State;
-        if ((h & 0x3800u) < 0x2001u) {
-            u = h & 0xffffu;
-            sel4 = (u >> 1) & 1u;
-            sel2 = (u >> 11) & 7u;
-            off = sel4 * 0xd44u + sel2 * 0x90u;
-            id = *(const uint16_t *)(ADDR(Place_Card) + off) & 0xfffu;
-            if (id != 0 && (*(const uint8_t *)(ADDR(Place_Flags) + off) & 2u) != 0) {
-                r = CALL(Card_Name, id);
-                CALL(Format_ExpandString, param_1, 0xb1, r);
+    case TRIGGER_TARGET_FLIPPED:
+        battle = Battle_State;
+        if ((battle & 0x3800) < 0x2001) {
+            fight = battle & 0xffff;
+            defender = (fight >> 1) & 1;
+            target_place = (fight >> 11) & 7;
+            offset = defender * 0xd44 + target_place * 0x90;
+            card_id = *(const uint16_t *)(ADDR(Place_Card) + offset) & 0xfff;
+            if (card_id != 0 && (*(const uint8_t *)(ADDR(Place_Flags) + offset) & 2) != 0) {
+                name = CALL(Card_Name, card_id);
+                CALL(Format_ExpandString, text, 0xb1, name);
             }
         }
         goto br;
-    case 0x15:
+    case TRIGGER_DESTROYED_IN_BATTLE:
         code = 0xb8;
         break;
-    case 0x16:
+    case TRIGGER_BATTLE_ENDS:
         code = 0x110;
         break;
     case 0x17:
@@ -100,38 +103,38 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, Chain_DescribeTrigger, (uint8_t *param_1)
     case 0x19:
         code = 0xc3;
         break;
-    case 0x1a:
+    case TRIGGER_LINKED:
         code = 0xc4;
         break;
-    case 0x1b:
-        code = (int)(0xc5u + ((((value & 0xffu) == ((~GAME_VAR(uint32_t, ADDR(Duel_Seats))) & 1u)) ? 1u : 0u)));
+    case TRIGGER_DRAWN:
+        code = (int)(0xc5 + (((info & 0xff) == ((~GAME_VAR(uint32_t, ADDR(Duel_Seats))) & 1)) ? 1 : 0));
         break;
-    case 0x1c:
-        if ((value & 0x4000u) != 0) {
+    case TRIGGER_LEFT_TABLE:
+        if ((info & 0x4000) != 0) {
             code = 0x10b;
         } else {
-            t = (value >> 18) & 0xfu;
-            if (t == 0xb)
+            how = (info >> 18) & 0xf;
+            if (how == 0xb)
                 code = 0xc7;
-            else if (t == 0xe)
+            else if (how == 0xe)
                 code = 0x10c;
             else
                 goto br;
         }
         break;
-    case 0x1d:
+    case TRIGGER_DECK_TO_GRAVE:
         code = 0xc8;
         break;
-    case 0x1e:
-        code = (int)(0xc9u + ((((value & 0xffu) == ((~GAME_VAR(uint32_t, ADDR(Duel_Seats))) & 1u)) ? 1u : 0u)));
+    case TRIGGER_DISCARDED:
+        code = (int)(0xc9 + (((info & 0xff) == ((~GAME_VAR(uint32_t, ADDR(Duel_Seats))) & 1)) ? 1 : 0));
         break;
     default:
         goto br;
     }
 
-    CALL(Text_Copy, param_1, code);
+    CALL(Text_Copy, text, code);
 br:
-    CALL(Text_Append, param_1, (const char *)STR(0x5eb5d8, "<BR>"));
+    CALL(Text_Append, text, (const char *)STR(0x5eb5d8, "<BR>"));
 done:
-    return CALL(Text_Append, param_1, 0x10du);
+    return CALL(Text_Append, text, 0x10d);
 }

@@ -1,22 +1,21 @@
-#include "../decomp.h"
+#include "../types/direct_input.h"
 
-/* releases the two COM-style objects held at +8 and +4, after calling a cdecl cleanup */
-GAME_FN(0x4a6c60, THISCALL, uint32_t, DirectSound_Release, (uint32_t *self)) {
-    uint32_t *p;
+/* stops all sounds, releases the primary buffer and lets go of the IDirectSound COM object */
+GAME_FN(0x4a6c60, THISCALL, uint32_t, DirectSound_Release, (DirectSound *self)) {
     CALL(Sound_StopAll);
-    p = (uint32_t *)self[2];
-    if (p) {
-        CALL_STD(((uint32_t *)p[0])[2], p);
-        self[2] = 0;
+    if (self->primary) {
+        uint32_t *buffer = (uint32_t *)self->primary;
+        CALL_STD(FIELD(uint32_t, FIELD(uint32_t, buffer, 0), 0x8), buffer);
+        self->primary = 0;
     }
-    p = (uint32_t *)self[1];
-    if (p) {
-        CALL_STD(((uint32_t *)p[0])[6], p, self[4], 1);
+    if (self->com) {
+        uint32_t *com = (uint32_t *)self->com;
+        CALL_STD(FIELD(uint32_t, FIELD(uint32_t, com, 0), 0x18), com, self->window, 1);
     }
-    p = (uint32_t *)self[1];
-    if (p) {
-        CALL_STD(((uint32_t *)p[0])[2], p);
-        self[1] = 0;
+    if (self->com) {
+        uint32_t *com = (uint32_t *)self->com;
+        CALL_STD(FIELD(uint32_t, FIELD(uint32_t, com, 0), 0x8), com);
+        self->com = 0;
     }
     return 0;
 }

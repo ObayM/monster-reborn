@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
-GAME_FN(0x5beda0, CDECLCALL, uint32_t, Record_AddDraw, (uint32_t idx)) {
-    uint32_t *tbl = &Record_Results;
-    uint32_t v = tbl[idx];
-    uint32_t hi = v & 0xffc00000u;
-    if (hi < 0xffc00000u) {
-        uint32_t lo = v & 0x3fffffu;
-        tbl[idx] = (hi + 0x400000u) ^ lo;
-        return lo;
-    }
-    return v;
+/* One more draw for a player, at most 0x3ff. Returns the wins and losses so far. */
+GAME_FN(0x5beda0, CDECLCALL, uint32_t, Record_AddDraw, (uint32_t index)) {
+    uint32_t *entry = &GAME_VAR(uint32_t, 0xa54db8 + 4 * index);   /* Record_Results[index] */
+    uint32_t value = *entry;
+    uint32_t draws = value & 0xffc00000;
+    if (draws == 0xffc00000)
+        return value;
+    uint32_t old = value & 0x3fffff;
+    *entry = (draws + 0x400000) ^ old;
+    return old;
 }

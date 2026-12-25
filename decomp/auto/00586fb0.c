@@ -1,39 +1,34 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x586fb0, CDECLCALL, uint16_t, Run_Relinquished, (uint32_t p))
+/* Relinquished's effect: absorb the targeted monster, or send it to the graveyard when there is no room */
+
+GAME_FN(0x586fb0, CDECLCALL, uint16_t, Run_Relinquished, (Effect *effect))
 {
-    uint16_t w0, w1, w2;
-    uint32_t out = p, offset, b, esi_val;
-    int32_t ebx;
-    
-    if (FIELD(uint8_t, (void *)p, 4) & 4)
+    /* the out slot starts out holding the effect pointer itself, as the original does */
+    uint32_t target = (uint32_t)(uintptr_t)effect;
+
+    if (effect->negated)
         return 0;
 
-    w0 = FIELD(uint16_t, (void *)p, 2);
-    (void)CALL(Event_Post, ((uint32_t)w0 << 15) | 0x94, (w0 >> 1) & 0x1f, 0, 0);
+    uint16_t from = effect->from;
+    CALL(Event_Post, ((uint32_t)from << 15) | EVENT_SET_EFFECT_READY, (from >> 1) & 0x1f, 0, 0);
 
-    if (CALL(Effect_TargetIsThere, p, 0, &out) == 0)
+    if (CALL(Effect_TargetIsThere, effect, 0, &target) == 0)
         return 0;
 
-    ebx = (int32_t)CALL(Field_FindFreeSpellZone, FIELD(uint8_t, (void *)p, 2) & 1);
+    int32_t zone = CALL(Field_FindFreeSpellZone, effect->player);
 
-    w1 = FIELD(uint16_t, (void *)p, 2);
-    offset = (w1 & 1) * 0xd44 + ((w1 >> 1) & 0x1f) * 0x90;
+    from = effect->from;
+    Place *holder = PLACE_OF(from & 1, (from >> 1) & 0x1f);
+    if (holder->card.id != 0 && holder->face_up && zone >= 0) {
+        CALL(Place_SendBy, effect, target & 0xff, (target >> 8) & 0xff, 1 - (target & 0xff), (uint32_t)zone);
 
-    if ((FIELD(uint32_t, (void *)ADDR(Place_Card), offset) & 0xfff) != 0 &&
-        (FIELD(uint8_t, (void *)ADDR(Place_Flags), offset) & 2) != 0 &&
-        ebx >= 0) {
-        (void)CALL(Place_SendBy, p, out & 0xff, (out >> 8) & 0xff,
-                         1 - (out & 0xff), (uint32_t)ebx);
-        w2 = FIELD(uint16_t, (void *)p, 2);
-        b = w2 & 1;
-        esi_val = (p & 0xffff0000u) | b;
-        (void)CALL(Place_LinkCard, b,
-                         (((uint32_t)ebx & 0xff) << 8) | esi_val,
-                         ((((uint32_t)w2 >> 1) & 0x1f) << 8) | esi_val,
-                         5);
+        from = effect->from;
+        uint32_t link_place = ((uint32_t)(uintptr_t)effect & 0xffff0000u) | (from & 1);
+        CALL(Place_LinkCard, from & 1, ((uint32_t)zone & 0xff) << 8 | link_place,
+             ((from >> 1) & 0x1f) << 8 | link_place, LINK_ABSORBED);
     } else {
-        (void)CALL(Place_SendToGraveBy, p, out & 0xff, (out >> 8) & 0xff);
+        CALL(Place_SendToGraveBy, effect, target & 0xff, (target >> 8) & 0xff);
     }
     return 0;
 }

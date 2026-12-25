@@ -1,28 +1,14 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x581d60, CDECLCALL, uint32_t, CanUse_SebeksBlessing, (uint8_t *param_1)) {
-    uint16_t hi = FIELD(uint16_t, param_1, 0x12);
-    uint16_t lo = FIELD(uint16_t, param_1, 0x10);
-    uint32_t combined = ((uint32_t)hi << 16) | lo;
-    uint16_t flags = FIELD(uint16_t, param_1, 0x2);
-    uint32_t global;
+/* only answers the trigger of a direct attack */
+GAME_FN(0x581d60, CDECLCALL, uint32_t, CanUse_SebeksBlessing, (Effect *effect)) {
+    if (effect->index != 14) return 0;
 
-    if ((flags & 0xfc0) != 0x380) {
-        return 0;
-    }
+    uint32_t battle = Battle_State;
+    if (effect->player != (battle & 1)) return 0;
+    if (!(battle & 4)) return 0;
 
-    global = Battle_State;
-
-    if ((((uint8_t)flags ^ (uint8_t)global) & 1) != 0) {
-        return 0;
-    }
-    if ((global & 4) == 0) {
-        return 0;
-    }
-
-    if (CALL(Place_CanBeTargeted, global & 1, (global >> 8) & 7) == 0) {
-        return 0;
-    }
-
-    return (combined & 0xffff) != 0;
+    uint16_t value = FIELD(uint16_t, effect, 0x10);
+    if (CALL(Place_CanBeTargeted, battle & 1, (battle >> 8) & 7) == 0) return 0;
+    return value != 0;
 }

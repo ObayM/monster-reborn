@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* vector-like insert of n copies of *val at pos; 16-byte elements, header: begin at 4, end at 8, cap at 0xc */
-static void Elem_CopyAssign_478c70(uint32_t *d, uint32_t *s) {
+static void Elem_CopyAssign(uint32_t *d, uint32_t *s) {
     CALL_THIS(((uint32_t *)*d)[1], d);
     if (s[2] != 0) {
         d[2] = (uint32_t)s;
@@ -109,13 +109,13 @@ GAME_FN(0x478c70, THISCALL, void, Vector_InsertNumberRefs, (uint32_t *self, uint
                 s -= 0x10;
                 d -= 0x10;
                 if (d != s)
-                    Elem_CopyAssign_478c70((uint32_t *)d, (uint32_t *)s);
+                    Elem_CopyAssign((uint32_t *)d, (uint32_t *)s);
             } while (s != pos);
         }
         lim = pos + bytes;
         for (p = pos; p != lim; p += 0x10) {
             if (p != val)
-                Elem_CopyAssign_478c70((uint32_t *)p, (uint32_t *)val);
+                Elem_CopyAssign((uint32_t *)p, (uint32_t *)val);
         }
         self[2] = self[2] + bytes;
     }

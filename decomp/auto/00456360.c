@@ -1,114 +1,114 @@
-#include "../decomp.h"
+#include "../pictures.h"
 
-static uint32_t Sar16_456360(uint32_t x)
+static uint32_t Sar16(uint32_t value)
 {
-    return (x >> 16) | ((x & 0x80000000u) ? 0xFFFF0000u : 0u);
+    return (value >> 16) | ((value & 0x80000000u) ? 0xffff0000u : 0u);
 }
 
-/* Updates two state fields and, once a threshold is exceeded, performs two staged object updates. */
-GAME_FN(0x456360, THISCALL, uint32_t, LayerLabel_Draw, (uint8_t *self, uint8_t *arg0))
+/* Advances the label's slide and draws its picture once the slide passes the threshold. */
+GAME_FN(0x456360, THISCALL, uint32_t, LayerLabel_Draw, (uint8_t *self, uint8_t *canvas))
 {
     volatile uint32_t slot8;
     volatile uint32_t slot0c = ORIG_STACK(uint32_t, 0x0c);
     volatile uint32_t slot10 = ORIG_STACK(uint32_t, 0x10);
-    uint32_t flag;
-    uint32_t val;
-    uint32_t ebxv;
-    uint32_t idx;
-    uint32_t tbl;
-    uint32_t tblidx;
-    uint32_t glob;
-    uint32_t idxcalc;
-    uint32_t argObjAddr;
-    uint32_t arg2;
-    uint32_t arg3;
-    uint32_t product;
-    int32_t halfval;
-    int32_t half10;
-    uint8_t *obj;
-    uint8_t *sub;
-    uint8_t *base;
-    uint8_t *objA;
-    uint8_t *finalObj;
-    uint32_t *arr;
-    uint32_t *vt;
-    uint32_t *vtA;
+    uint32_t show_label;
+    uint32_t progress;
+    uint32_t angle;
+    uint32_t picture_index;
+    uint32_t cosine;
+    uint32_t cosine_index;
+    uint32_t base_y;
+    uint32_t angle_offset;
+    uint32_t picture_address;
+    uint32_t draw_y;
+    uint32_t draw_x;
+    uint32_t scaled_height;
+    int32_t half_angle;
+    int32_t half_height;
+    uint8_t *picture_source;
+    uint8_t *picture_owner;
+    uint8_t *entries;
+    uint8_t *picture;
+    uint8_t *self_object;
+    uint32_t *ages;
+    uint32_t *vtable;
+    uint32_t *picture_vtable;
 
-    flag = 0;
+    show_label = 0;
     if (CALL(Net_IsWaiting) != 0) {
         if (CALL(DuelField_IsBusy) == 0) {
-            flag = 1;
+            show_label = 1;
         }
     }
-    *(uint32_t *)(self + 0x10) = flag;
+    FIELD(uint32_t, self, 0x10) = show_label;
 
-    val = *(uint32_t *)(self + 0x14);
-    if (flag != 0) {
-        if ((int32_t)val < 0x100) {
-            val += 4u;
-            *(uint32_t *)(self + 0x14) = val;
+    progress = FIELD(uint32_t, self, 0x14);
+    if (show_label != 0) {
+        if ((int32_t)progress < 0x100) {
+            progress += 4u;
+            FIELD(uint32_t, self, 0x14) = progress;
         }
     } else {
-        if ((int32_t)val > 0) {
-            val -= 4u;
-            *(uint32_t *)(self + 0x14) = val;
+        if ((int32_t)progress > 0) {
+            progress -= 4u;
+            FIELD(uint32_t, self, 0x14) = progress;
         }
     }
 
-    val = *(uint32_t *)(self + 0x14);
-    if ((int32_t)val <= 0x0e0) {
-        return val;
+    progress = FIELD(uint32_t, self, 0x14);
+    if ((int32_t)progress <= 0x0e0) {
+        return progress;
     }
 
-    ebxv = val * 8u - 0x700u;
-    obj = *(uint8_t **)(self + 0x68);
-    sub = self + 0x18;
+    angle = progress * 8u - 0x700u;
+    picture_source = FIELD(uint8_t *, self, 0x68);
+    picture_owner = self + 0x18;
 
     slot8 = 1u;
-    vt = *(uint32_t **)obj;
-    CALL_THIS(vt[0], obj, (uint32_t)&slot8);
+    vtable = *(uint32_t **)picture_source;
+    CALL_THIS(vtable[0], picture_source, (uint32_t)&slot8);
 
-    idx = slot8;
-    vt = *(uint32_t **)sub;
-    CALL_THIS(vt[2], sub, idx, 0xffffffffu);
+    picture_index = slot8;
+    vtable = *(uint32_t **)picture_owner;
+    CALL_THIS(vtable[2], picture_owner, picture_index, 0xffffffffu);
 
-    arr = *(uint32_t **)(self + 0x40);
-    arr[idx] = 0u;
+    ages = FIELD(uint32_t *, self, 0x40);
+    ages[picture_index] = 0u;
 
-    base = *(uint8_t **)(self + 0x78);
-    objA = *(uint8_t **)(base + idx * 8u + 4u);
-    vtA = *(uint32_t **)objA;
-    CALL_THIS(vtA[0x0e], objA, (uint32_t)&slot10, (uint32_t)&slot0c);
+    entries = FIELD(uint8_t *, self, 0x78);
+    picture = *(uint8_t **)(entries + picture_index * 8u + 4u);
+    picture_vtable = *(uint32_t **)picture;
+    CALL_THIS(picture_vtable[0x0e], picture, (uint32_t)&slot10, (uint32_t)&slot0c);
 
-    obj = *(uint8_t **)(self + 0x68);
-    halfval = (int32_t)ebxv / 2;
-    idxcalc = (uint32_t)halfval - 0x80u;
-    glob = GAME_VAR(uint32_t, 0x005db570);
+    picture_source = FIELD(uint8_t *, self, 0x68);
+    half_angle = (int32_t)angle / 2;
+    angle_offset = (uint32_t)half_angle - 0x80u;
+    base_y = GAME_VAR(uint32_t, 0x005db570);
 
     slot8 = 1u;
-    tblidx = idxcalc & 0x1ffu;
-    tbl = (&GAME_VAR(uint32_t, ADDR(Math_Cosines)))[tblidx];
+    cosine_index = angle_offset & 0x1ffu;
+    cosine = (&GAME_VAR(uint32_t, ADDR(Math_Cosines)))[cosine_index];
 
-    vt = *(uint32_t **)obj;
-    CALL_THIS(vt[0], obj, (uint32_t)&slot8);
+    vtable = *(uint32_t **)picture_source;
+    CALL_THIS(vtable[0], picture_source, (uint32_t)&slot8);
 
-    idx = slot8;
-    vt = *(uint32_t **)sub;
-    CALL_THIS(vt[2], sub, idx, 0xffffffffu);
+    picture_index = slot8;
+    vtable = *(uint32_t **)picture_owner;
+    CALL_THIS(vtable[2], picture_owner, picture_index, 0xffffffffu);
 
-    arr = *(uint32_t **)(self + 0x40);
-    arr[idx] = 0u;
+    ages = FIELD(uint32_t *, self, 0x40);
+    ages[picture_index] = 0u;
 
-    half10 = (int32_t)(uint32_t)slot10 / 2;
-    arg2 = glob - (uint32_t)half10;
+    half_height = (int32_t)(uint32_t)slot10 / 2;
+    draw_y = base_y - (uint32_t)half_height;
 
-    product = ((uint32_t)slot0c + 0x10u) * tbl;
-    arg3 = Sar16_456360(product) - (uint32_t)slot0c;
+    scaled_height = ((uint32_t)slot0c + 0x10u) * cosine;
+    draw_x = Sar16(scaled_height) - (uint32_t)slot0c;
 
-    base = *(uint8_t **)(self + 0x78);
-    argObjAddr = *(uint32_t *)(base + idx * 8u + 4u);
-    finalObj = *(uint8_t **)self;
-    vt = *(uint32_t **)arg0;
+    entries = FIELD(uint8_t *, self, 0x78);
+    picture_address = *(uint32_t *)(entries + picture_index * 8u + 4u);
+    self_object = *(uint8_t **)self;
+    vtable = *(uint32_t **)canvas;
 
-    return CALL_THIS(vt[0x13], arg0, (uint8_t *)argObjAddr, arg2, arg3, 0u, 0u, 0u);
+    return CALL_THIS(vtable[0x13], canvas, (uint8_t *)picture_address, draw_y, draw_x, 0u, 0u, 0u);
 }

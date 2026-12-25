@@ -1,115 +1,121 @@
 #include "../decomp.h"
 
-/* builds the sound-effect table: counts the name list at Sfx_Table and allocates and fills the per-sound arrays; cleans up and returns 0 on failure */
+/* Builds the sound-effect table: counts the name list at Sfx_Table, allocates and fills the
+ * per-sound arrays, and frees everything again (returning 0) when any step fails */
 GAME_FN(0x5c0b60, CDECLCALL, uint32_t, Sfx_LoadAll, (void)) {
-    int32_t n = 0;
+    int32_t count = 0;
     int32_t i;
-    uint32_t p;
-    uint32_t *edi;
-    uint32_t *obj;
+    uint32_t bank;
+    uint32_t load_list;
+    uint32_t paths;
+    uint32_t entries;
+    uint32_t lengths;
+    uint32_t *out;
+    uint32_t *list;
 
-    if (GAME_VAR(uint32_t, ADDR(Sfx_Table)) != 0) {
-        uint32_t a = ADDR(Sfx_Table);
-        uint32_t c;
+    if (Sfx_Table[0] != 0) {
+        uint32_t name_addr = ADDR(Sfx_Table);
+        uint32_t next_name;
         do {
-            c = *(uint32_t *)(a + 0x10);
-            a += 0x10;
-            n++;
-        } while (c != 0);
+            next_name = *(uint32_t *)(name_addr + 0x10);
+            name_addr += 0x10;
+            count++;
+        } while (next_name != 0);
     }
-    Sfx_Count = n;
-    if (n == 0) {
+    Sfx_Count = count;
+    if (count == 0) {
         CALL(Sfx_FreeAll);
         return 0;
     }
 
-    p = CALL(Mem_Alloc, 0x6c);
-    if (p != 0) {
-        p = CALL(SoundList_Construct, p);
+    bank = CALL(Mem_Alloc, 0x6c);
+    if (bank != 0) {
+        bank = CALL(SoundList_Construct, bank);
     }
-    Sfx_Bank = p;
-    if (p == 0) {
+    Sfx_Bank = bank;
+    if (bank == 0) {
         CALL(Sfx_FreeAll);
         return 0;
     }
 
-    p = CALL(Mem_Alloc, (uint32_t)(n * 8 + 8));
-    Sfx_LoadList = p;
-    edi = (uint32_t *)p;
-    if (p == 0) {
+    load_list = CALL(Mem_Alloc, (uint32_t)(count * 8 + 8));
+    Sfx_LoadList = load_list;
+    out = (uint32_t *)load_list;
+    if (load_list == 0) {
         CALL(Sfx_FreeAll);
         return 0;
     }
 
-    p = CALL(Mem_Alloc, (uint32_t)n << 8);
-    Sfx_Paths = p;
-    if (p == 0) {
+    paths = CALL(Mem_Alloc, (uint32_t)count << 8);
+    Sfx_Paths = paths;
+    if (paths == 0) {
         CALL(Sfx_FreeAll);
         return 0;
     }
 
     i = 0;
-    if (n > 0) {
+    if (count > 0) {
         do {
-            uint32_t buf = (uint32_t)i * 0x100 + Sfx_Paths;
-            uint32_t pre = Sfx_Folder;
-            uint32_t nm = *(uint32_t *)(ADDR(Sfx_Table) + (uint32_t)i * 0x10);
-            WIN32_CDECL(wsprintfA, buf, STR(0x5f0a0c, "%s%s"), pre, nm);
-            edi[1] = 0x10;
-            edi[0] = (uint32_t)i * 0x100 + Sfx_Paths;
-            edi += 2;
+            uint32_t path = (uint32_t)i * 0x100 + Sfx_Paths;
+            uint32_t folder = Sfx_Folder;
+            uint32_t name = *(uint32_t *)(ADDR(Sfx_Table) + (uint32_t)i * 0x10);
+            WIN32_CDECL(wsprintfA, path, STR(0x5f0a0c, "%s%s"), folder, name);
+            out[1] = 0x10;
+            out[0] = (uint32_t)i * 0x100 + Sfx_Paths;
+            out += 2;
             i++;
-        } while (i < n);
+        } while (i < count);
     }
-    edi[0] = 0;
+    out[0] = 0;
 
-    obj = (uint32_t *)Sfx_Bank;
-    CALL_THIS(((uint32_t *)*obj)[1], obj, Sfx_LoadList);
+    /* SoundList_SetEntries (vtable slot ASSETLIST_SET_ENTRIES) */
+    list = (uint32_t *)Sfx_Bank;
+    CALL_THIS(((uint32_t *)*list)[1], list, Sfx_LoadList);
 
-    p = CALL(Mem_Alloc, (uint32_t)(n * 0x18));
-    Sfx_Entries = p;
-    if (p == 0) {
+    entries = CALL(Mem_Alloc, (uint32_t)(count * 0x18));
+    Sfx_Entries = entries;
+    if (entries == 0) {
         CALL(Sfx_FreeAll);
         return 0;
     }
 
     i = 0;
-    if (n > 0) {
+    if (count > 0) {
         do {
-            uint32_t *e;
-            void *loc;
-            obj = (uint32_t *)Sfx_Bank;
-            if (CALL_THIS(((uint32_t *)*obj)[2], obj, (uint32_t)i, 0xffffffffu) != 0) {
+            uint32_t *entry;
+            void *timers;
+            list = (uint32_t *)Sfx_Bank;
+            if (CALL_THIS(((uint32_t *)*list)[2], list, (uint32_t)i, 0xffffffffu) != 0) {
                 CALL(Sfx_FreeAll);
                 return 0;
             }
-            e = (uint32_t *)(Sfx_Entries + (uint32_t)i * 0x18);
-            e[0] = 0x57331001;
-            e[1] = CALL(SoundList_Get, Sfx_Bank, (uint32_t)i);
-            loc = e;
-            e[2] = *(uint32_t *)(0x5efd50 + (uint32_t)i * 0x10);
-            CALL(Sfx_ClearTimers, &loc);
+            entry = (uint32_t *)(Sfx_Entries + (uint32_t)i * 0x18);
+            entry[0] = 0x57331001;
+            entry[1] = CALL(SoundList_Get, Sfx_Bank, (uint32_t)i);
+            timers = entry;
+            entry[2] = *(uint32_t *)(ADDR(Sfx_Table) + (uint32_t)i * 0x10 + 8);
+            CALL(Sfx_ClearTimers, &timers);
             i++;
-        } while (i < n);
+        } while (i < count);
     }
 
-    p = CALL(Mem_Alloc, (uint32_t)n * 4);
-    Sfx_Lengths = p;
-    if (p == 0) {
+    lengths = CALL(Mem_Alloc, (uint32_t)count * 4);
+    Sfx_Lengths = lengths;
+    if (lengths == 0) {
         CALL(Sfx_FreeAll);
         return 0;
     }
 
     i = 0;
-    if (n > 0) {
+    if (count > 0) {
         do {
-            uint32_t r = CALL(Sfx_ReadLength, &i);
-            if ((r & 0xff) == 0) {
+            uint32_t ok = CALL(Sfx_ReadLength, &i);
+            if ((ok & 0xff) == 0) {
                 CALL(Sfx_FreeAll);
                 return 0;
             }
             i++;
-        } while (i < n);
+        } while (i < count);
     }
     return 1;
 }

@@ -1,49 +1,19 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-typedef struct EventSource_591210 {
-    uint16_t value;   /* 0x00 */
-    uint8_t mode;     /* 0x02 */
-    uint8_t pad03;    /* 0x03 */
-    uint8_t flags;    /* 0x04 */
-} EventSource_591210;
-_Static_assert(offsetof(EventSource_591210, value) == 0 &&
-               offsetof(EventSource_591210, mode) == 2 &&
-               offsetof(EventSource_591210, flags) == 4,
-               "EventSource_591210");
+/* Deal of Phantom: marks the target monster with how many monsters are in its owner's graveyard */
+GAME_FN(0x591210, CDECLCALL, uint16_t, Run_DealOfPhantom, (Effect *effect)) {
+    if (effect->negated) return 0;
+    if (CALL(Effect_TargetIsThere, effect, 0, 0) == 0) return 0;
 
-GAME_FN(0x591210, CDECLCALL, uint16_t, Run_DealOfPhantom, (EventSource_591210 *src)) {
-    uint32_t r;
-    uint32_t idx;
-    uint32_t firstArg;
-    uint32_t ret;
-    uint32_t p2;
-    uint32_t p4;
+    uint32_t target = CALL(Effect_GetTarget, effect, 0);
+    Place *place = PLACE_OF(target & 1, (target >> 8) & 0xff);
+    if (!place->face_up) return 0;
+    if (place->card.id == 0) return 0;
 
-    if ((src->flags & 4) != 0) {
-        return 0;
-    }
-    if (CALL(Effect_TargetIsThere, src, 0, 0) == 0) {
-        return 0;
-    }
+    uint32_t dead = CALL(Grave_CountMonsters, effect->player);
+    uint32_t from = (dead & 0xffff0000) | effect->id;
+    uint32_t link = ((dead & 0xff) << 8) | LINK_STATS_MARK;
 
-    r = CALL(Effect_GetTarget, src, 0);
-    idx = (r & 1u) * 0xd44u + ((r >> 8) & 0xffu) * 0x90u;
-
-    if ((FIELD(uint8_t, (void *)ADDR(Place_Flags), idx) & 2) == 0) {
-        return 0;
-    }
-    if ((FIELD(uint32_t, (void *)ADDR(Place_Card), idx) & 0xfffu) == 0) {
-        return 0;
-    }
-
-    firstArg = (uint32_t)src->mode & 1u;
-    ret = CALL(Grave_CountMonsters, firstArg);
-
-    p2 = (ret & 0xffff0000u) | (uint32_t)src->value;
-    p4 = ((ret & 0xffu) << 8) | 0xcu;
-
-    firstArg = (uint32_t)src->mode & 1u;
-    CALL(Event_AddLink, firstArg, p2, r, p4);
-
+    CALL(Event_AddLink, effect->player, from, target, link);
     return 0;
 }

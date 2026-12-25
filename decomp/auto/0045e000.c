@@ -1,6 +1,7 @@
 #include "../decomp.h"
 
-/* std::map/set iterator increment (_Inc): advance *it to the in-order successor, under the container lock */
+/* std::map/set iterator increment (_Inc): advance *it to the in-order successor, under the container lock.
+ * A tree node keeps left at +0, parent at +4, right at +8; ObjectSet_Nil is the sentinel node. */
 GAME_FN(0x45e000, THISCALL, uint32_t, ObjectSet_NextNode, (uint32_t *it)) {
     uint32_t lock1, lock2;
     uint32_t nil;

@@ -1,6 +1,12 @@
 #include "../decomp.h"
 
-/* DirectInput enumeration callback, keeps the device GUID. */
+/* one entry of Pad_Devices */
+typedef struct PadListEntry {
+    uint32_t guid[4];       /* 0x00  the device GUID */
+    uint8_t ready;          /* 0x10 */
+} PadListEntry;
+
+/* DirectInput enumeration callback: keeps the device GUID. */
 GAME_FN(0x548160, STDCALL, uint32_t, PadList_AddDevice, (void *src, uint32_t unused))
 {
     uint32_t count = Pad_DeviceCount;
@@ -8,13 +14,13 @@ GAME_FN(0x548160, STDCALL, uint32_t, PadList_AddDevice, (void *src, uint32_t unu
     if ((int32_t)count >= 0x10)
         return 0;
 
-    uint8_t *srcb = (uint8_t *)src + 4;
-    uint8_t *dst = (uint8_t *)(Pad_Devices + count * 0x14u);
+    uint32_t *guid = (uint32_t *)src + 1;
+    PadListEntry *entry = (PadListEntry *)(Pad_Devices + count * 0x14u);
 
-    *(uint32_t *)(dst + 0x0) = *(uint32_t *)(srcb + 0x0);
-    *(uint32_t *)(dst + 0x4) = *(uint32_t *)(srcb + 0x4);
-    *(uint32_t *)(dst + 0x8) = *(uint32_t *)(srcb + 0x8);
-    *(uint32_t *)(dst + 0xc) = *(uint32_t *)(srcb + 0xc);
+    entry->guid[0] = guid[0];
+    entry->guid[1] = guid[1];
+    entry->guid[2] = guid[2];
+    entry->guid[3] = guid[3];
 
     count = Pad_DeviceCount;
     *(uint8_t *)(Pad_Devices + count * 0x14u + 0x10) = 1;

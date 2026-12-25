@@ -1,97 +1,90 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-typedef struct Str_541c30 {
-    uint8_t alloc;      /* 0x00 */
-    uint8_t *ptr;       /* 0x04 */
-    uint32_t len;       /* 0x08 */
-    uint32_t cap;       /* 0x0c */
-} Str_541c30;
-_Static_assert(offsetof(Str_541c30, ptr) == 4 && offsetof(Str_541c30, len) == 8 && offsetof(Str_541c30, cap) == 0xc, "Str_541c30");
-
-static uint8_t *Unshare_541c30(Str_541c30 *t, uint8_t *p) {
-    if (p) {
-        uint8_t b = p[-1];
-        if (b != 0 && b != 0xff) {
-            CALL(String_Reserve, t, t->len, 0);
-            p = t->ptr;
+/* takes a string's text for ourselves: breaks a shared copy apart and marks it not to be shared */
+static uint8_t *Unshare(String *s, uint8_t *text) {
+    if (text) {
+        uint8_t users = text[-1];
+        if (users != 0 && users != 0xff) {
+            CALL(String_Reserve, s, s->length, 0);
+            text = (uint8_t *)s->text;
         }
-        if (p) {
-            p[-1] = 0xff;
-            p = t->ptr;
+        if (text) {
+            text[-1] = 0xff;
+            text = (uint8_t *)s->text;
         }
     }
-    return p;
+    return text;
 }
 
 /* copies a path string, stripping everything up to and including the last '\\' or '/'; empty source yields a default constant string */
-GAME_FN(0x541c30, CDECLCALL, Str_541c30 *, Path_StripDir, (Str_541c30 *ret, Str_541c30 *src)) {
-    if (src->len == 0) {
-        const char *k = (const char *)ADDR(String_Blank);
-        uint32_t n = 0;
+GAME_FN(0x541c30, CDECLCALL, String *, Path_StripDir, (String *ret, String *src)) {
+    if (src->length == 0) {
+        const char *blank = (const char *)ADDR(String_Blank);
+        uint32_t count = 0;
         ret->alloc = (uint8_t)(uint32_t)ret;
         CALL(String_Tidy, ret, 0);
-        while (k[n]) n++;
-        if ((uint8_t)CALL(String_Reserve, ret, n, 1)) {
-            uint8_t *d = ret->ptr;
+        while (blank[count]) count++;
+        if ((uint8_t)CALL(String_Reserve, ret, count, 1)) {
+            uint8_t *out = (uint8_t *)ret->text;
             uint32_t i;
-            for (i = 0; i < n; i++) d[i] = (uint8_t)k[i];
-            ret->len = n;
-            ret->ptr[n] = 0;
+            for (i = 0; i < count; i++) out[i] = (uint8_t)blank[i];
+            ret->length = count;
+            ret->text[count] = 0;
         }
         return ret;
     } else {
-        Str_541c30 tmp;
-        uint8_t *edi, *p, *last;
-        uint32_t cl;
+        String tmp;
+        uint8_t *text, *scan, *lastSeparator;
+        uint32_t leadByte;
         tmp.alloc = (uint8_t)(uint32_t)ret;
         CALL(String_Tidy, &tmp, 0);
         CALL(String_AssignSub, &tmp, src, 0, String_NoPosition);
-        edi = Unshare_541c30(&tmp, tmp.ptr);
+        text = Unshare(&tmp, (uint8_t *)tmp.text);
 
-        last = 0;
-        p = edi;
-        cl = 0;
-        while (*p != 0) {
-            uint8_t al = *p;
-            if (cl) {
-                cl = 0;
-                p++;
-            } else if (GAME_VAR(uint8_t, ADDR(Codepage_LeadByteFlags) + al) & 4) {
-                cl = 1;
-                p++;
+        lastSeparator = NULL;
+        scan = text;
+        leadByte = 0;
+        while (*scan != 0) {
+            uint8_t ch = *scan;
+            if (leadByte) {
+                leadByte = 0;
+                scan++;
+            } else if (Codepage_LeadByteFlags[ch] & 4) {
+                leadByte = 1;
+                scan++;
             } else {
-                cl = 0;
-                if (al == 0x5c || al == 0x2f) last = p;
-                p++;
+                leadByte = 0;
+                if (ch == 0x5c || ch == 0x2f) lastSeparator = scan;
+                scan++;
             }
         }
 
-        if (last != 0) {
-            uint32_t pos, n;
-            edi = Unshare_541c30(&tmp, edi);
-            last++;
+        if (lastSeparator != NULL) {
+            uint32_t pos, count;
+            text = Unshare(&tmp, text);
+            lastSeparator++;
             CALL(String_Freeze, &tmp);
-            if (edi == 0) pos = 0;
-            else pos = (uint32_t)(edi - tmp.ptr);
-            if (last == 0) n = 0;
-            else n = (uint32_t)(last - edi);
-            CALL(String_Erase, &tmp, pos, n);
+            if (text == NULL) pos = 0;
+            else pos = (uint32_t)(text - (uint8_t *)tmp.text);
+            if (lastSeparator == NULL) count = 0;
+            else count = (uint32_t)(lastSeparator - text);
+            CALL(String_Erase, &tmp, pos, count);
         }
 
         ret->alloc = tmp.alloc;
-        ret->ptr = 0;
-        ret->len = 0;
-        ret->cap = 0;
+        ret->text = NULL;
+        ret->length = 0;
+        ret->room = 0;
         CALL(String_AssignSub, ret, &tmp, 0, String_NoPosition);
         {
-            uint8_t *q = tmp.ptr;
-            if (q != 0) {
-                uint8_t b = q[-1];
-                if (b != 0 && b != 0xff) {
-                    q[-1] = b - 1;
+            uint8_t *leftover = (uint8_t *)tmp.text;
+            if (leftover != NULL) {
+                uint8_t users = leftover[-1];
+                if (users != 0 && users != 0xff) {
+                    leftover[-1] = users - 1;
                     return ret;
                 }
-                CALL(Mem_Free, q - 1);
+                CALL(Mem_Free, leftover - 1);
             }
         }
         return ret;

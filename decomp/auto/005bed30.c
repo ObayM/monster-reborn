@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
-GAME_FN(0x5bed30, CDECLCALL, void, Record_AddWin, (int32_t param_1)) {
-    uint32_t *entry = &((uint32_t *)ADDR(Record_Results))[param_1];
-    uint32_t v = *entry;
-    if ((v & 0x7ff) < 0x7ff) {
-        *entry = ((((v + 1) ^ v) & 0x7ff) ^ v);
-    }
+/* One more win for a player, at most 0x7ff. */
+GAME_FN(0x5bed30, CDECLCALL, void, Record_AddWin, (int32_t player)) {
+    uint32_t *entry = &((uint32_t *)ADDR(Record_Results))[player];
+    uint32_t value = *entry;
+    if ((value & 0x7ff) < 0x7ff)
+        *entry = (((value + 1) ^ value) & 0x7ff) ^ value;
 }

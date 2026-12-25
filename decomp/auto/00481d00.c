@@ -1,7 +1,8 @@
 #include "../decomp.h"
 
-/* returns the result of AssetList_LoadFromFile after replacing '?' handling: finds '?' in this+0x7c, writes two marker bytes there and calls AssetList_LoadFromFile with string copies; then releases the by-value string argument */
-static uint8_t *Str_WritableSlot_481d00(uint8_t *s, uint32_t pos) {
+/* makes the byte at pos writable: a shared text is copied first and the copy marked unshareable.
+ * Returns the shared empty text when pos is out of range */
+static uint8_t *Str_WritableSlot(uint8_t *s, uint32_t pos) {
     uint32_t len = FIELD(uint32_t, s, 8);
     uint8_t *p = FIELD(uint8_t *, s, 4);
     if (len < pos || p == NULL) {
@@ -18,9 +19,11 @@ static uint8_t *Str_WritableSlot_481d00(uint8_t *s, uint32_t pos) {
     return FIELD(uint8_t *, s, 4) + pos;
 }
 
+/* loads the layout's pictures: the file name is tried with '?' replaced by the language letter,
+ * then by the fallback letter, and the name is cut to its directory afterwards */
 GAME_FN(0x481d00, THISCALL, uint32_t, Layout_Load, (uint8_t *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
     uint8_t *s = self + 0x7c;
-    uint32_t *str = STACK_ARGS(uint32_t, 0);   /* the by-value string */
+    uint32_t *str = STACK_ARGS(uint32_t, 0);   /* the file name, passed by value */
     uint32_t tmp[4];
     uint8_t ch;
     uint32_t pos, ret;
@@ -33,20 +36,26 @@ GAME_FN(0x481d00, THISCALL, uint32_t, Layout_Load, (uint8_t *self, uint32_t a1, 
     ret = (uint32_t)(uintptr_t)self;
 
     if (pos != String_NoPosition) {
-        p = Str_WritableSlot_481d00(s, pos);
+        p = Str_WritableSlot(s, pos);
         *p = Language_Letter;
     }
 
-    *(uint8_t *)tmp = *s; tmp[1] = 0; tmp[2] = 0; tmp[3] = 0;
+    *(uint8_t *)tmp = *s;
+    tmp[1] = 0;
+    tmp[2] = 0;
+    tmp[3] = 0;
     CALL(String_AssignSub, tmp, s, 0, String_NoPosition);
     ret = CALL(AssetList_LoadFromFile, self, tmp[0], tmp[1], tmp[2], tmp[3]);
 
     if (pos != String_NoPosition && ret != 0) {
         uint8_t v;
-        p = Str_WritableSlot_481d00(s, pos);
+        p = Str_WritableSlot(s, pos);
         v = Language_FallbackLetter;
         *p = v;
-        *(uint8_t *)tmp = *s; tmp[1] = 0; tmp[2] = 0; tmp[3] = 0;
+        *(uint8_t *)tmp = *s;
+        tmp[1] = 0;
+        tmp[2] = 0;
+        tmp[3] = 0;
         CALL(String_AssignSub, tmp, s, 0, String_NoPosition);
         ret = CALL(AssetList_LoadFromFile, self, tmp[0], tmp[1], tmp[2], tmp[3]);
     }

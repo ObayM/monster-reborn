@@ -1,34 +1,37 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-static void AdvanceW8c_57ce80(void)
+/* steps the cost state machine on by one state, the state sits in the high byte of the word */
+static void NextCostState(void)
 {
-    uint16_t w = Ask_CostStep;
-    uint32_t v = ((((uint32_t)(w >> 8) + 1u) & 0xffu) << 8) | ((uint32_t)w & 0xffu);
-    Ask_CostStep = (uint16_t)v;
+    uint16_t word = Ask_CostStep;
+    uint32_t next = ((((uint32_t)(word >> 8) + 1) & 0xff) << 8) | ((uint32_t)word & 0xff);
+    Ask_CostStep = (uint16_t)next;
 }
 
-static void AdvanceW8e_57ce80(void)
+/* the same for the target state machine: its step is the low byte, the count picked so far the high one */
+static void NextTargetState(void)
 {
-    uint16_t w = GAME_VAR(uint16_t, ADDR(Ask_TargetStep));
-    uint32_t v = ((((uint32_t)(w >> 8) + 1u) & 0xffu) << 8) | ((uint32_t)w & 0xffu);
-    GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) = (uint16_t)v;
+    uint16_t word = GAME_VAR(uint16_t, ADDR(Ask_TargetStep));
+    uint32_t next = ((((uint32_t)(word >> 8) + 1) & 0xff) << 8) | ((uint32_t)word & 0xff);
+    GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) = (uint16_t)next;
 }
 
-GAME_FN(0x57ce80, CDECLCALL, uint32_t, Cost_SkullLair, (uint16_t *param_1, uint32_t param_2))
+/* Skull Lair's cost: banish monsters from the graveyards, as many as its effect can target */
+GAME_FN(0x57ce80, CDECLCALL, uint32_t, Cost_SkullLair, (Effect *effect, Effect *cause))
 {
-    uint32_t state = ((uint32_t)Ask_CostStep >> 8) & 0xffu;
+    uint32_t step = ((uint32_t)Ask_CostStep >> 8) & 0xff;
 
-    if (state == 0) {
-        if ((param_1[1] & 0x3000u) == 0x1000u) {
+    if (step == 0) {
+        if (effect->part == 1) {
             Dialog_Answer = 1;
         } else {
-            uint32_t r = CALL(CanUse_SkullLair, param_1, param_2, 0);
-            if (r == 2) {
-                uint32_t side = (uint32_t)(param_1[1] & 1u);
-                uint32_t bit = ((((uint32_t)Duel_Seats >> 1) & 3u) >> side) & 1u;
-                if (bit == 0) {
+            uint32_t can = CALL(CanUse_SkullLair, effect, cause, 0);
+            if (can == 2) {
+                uint32_t player = effect->player;
+                uint32_t computer = ((((uint32_t)Duel_Seats >> 1) & 3) >> player) & 1;
+                if (computer == 0) {
                     CALL(Dialog_SetText, 0x10e);
-                    CALL(Dialog_SetKind, 1, 0);
+                    CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
                 } else {
                     Dialog_Answer = 1;
                 }
@@ -36,114 +39,112 @@ GAME_FN(0x57ce80, CDECLCALL, uint32_t, Cost_SkullLair, (uint16_t *param_1, uint3
                 Dialog_Answer = 0;
             }
         }
-        AdvanceW8c_57ce80();
+        NextCostState();
         return 0;
     }
 
-    if (state == 1) {
-        param_1[3] = Dialog_Answer;
+    if (step == 1) {
+        effect->targets[0] = Dialog_Answer;
         if (Dialog_Answer != 0) {
-            AdvanceW8c_57ce80();
+            NextCostState();
             return 0;
         }
         return 1;
     }
 
-    if (CALL(Player_HasMark, (uint32_t)(param_1[1] & 1u), 0x60f) == 0) {
-        state = ((uint32_t)Ask_CostStep >> 8) & 0xffu;
+    if (CALL(Player_HasMark, effect->player, KIND_SPIRIT_ELIMINATION) == 0) {
+        step = ((uint32_t)Ask_CostStep >> 8) & 0xff;
 
-        switch (state) {
+        switch (step) {
         case 2: {
-            uint32_t side = (uint32_t)(param_1[1] & 1u);
-            uint32_t bit = ((((uint32_t)Duel_Seats >> 1) & 3u) >> side) & 1u;
-            int32_t edi;
-            int32_t esi;
+            uint32_t player = effect->player;
+            uint32_t computer = ((((uint32_t)Duel_Seats >> 1) & 3) >> player) & 1;
+            int32_t most;
+            int32_t count;
 
-            if (bit == 0) {
+            if (computer == 0) {
                 CALL(Dialog_SetText, 0xa4);
-                AdvanceW8c_57ce80();
+                NextCostState();
                 return 0;
             }
 
-            edi = (int32_t)CALL(Grave_CountMonsters, (uint32_t)(param_1[1] & 1u));
-            if (edi <= 12) {
-                edi = (int32_t)CALL(Grave_CountMonsters, (uint32_t)(param_1[1] & 1u));
+            most = CALL(Grave_CountMonsters, effect->player);
+            if (most <= 12) {
+                most = CALL(Grave_CountMonsters, effect->player);
             } else {
-                edi = 12;
+                most = 12;
             }
 
-            esi = edi;
-            if (edi > 0) {
+            count = most;
+            if (most > 0) {
                 do {
-                    param_1[4] = (uint16_t)esi;
-                    if (CALL(Effect_CountTargetsOf, param_1, (uint32_t)(1 - (int)(param_1[1] & 1u))) != 0) {
+                    effect->targets[1] = (uint16_t)count;
+                    if (CALL(Effect_CountTargetsOf, effect, (uint32_t)(1 - effect->player)) != 0) {
                         break;
                     }
-                    esi--;
-                } while (esi > 0);
+                    count--;
+                } while (count > 0);
             }
 
-            if (esi == 0) {
-                esi = 1;
-                if (edi >= esi) {
+            if (count == 0) {
+                count = 1;
+                if (most >= count) {
                     do {
-                        param_1[4] = (uint16_t)esi;
-                        if (CALL(Effect_CountTargetsOf, param_1, (uint32_t)(param_1[1] & 1u)) != 0) {
+                        effect->targets[1] = (uint16_t)count;
+                        if (CALL(Effect_CountTargetsOf, effect, effect->player) != 0) {
                             break;
                         }
-                        esi++;
-                    } while (esi <= edi);
+                        count++;
+                    } while (count <= most);
                 }
             }
 
-            Dialog_Answer = (uint16_t)esi;
+            Dialog_Answer = (uint16_t)count;
             GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) =
-                (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) & 0x00ffu);
-            Ask_CostStep =
-                (uint16_t)((Ask_CostStep & 0x00ffu) | 0x0500u);
+                (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) & 0x00ff);
+            Ask_CostStep = (uint16_t)((Ask_CostStep & 0x00ff) | 0x0500);
             return 0;
         }
 
         case 3:
-            CALL(Selection_Open, (uint32_t)(param_1[1] & 1u), 0x23, 0x5fc, 0);
-            AdvanceW8c_57ce80();
+            CALL(Selection_Open, effect->player, 0x23, KIND_SKULL_LAIR, 0);
+            NextCostState();
             return 0;
 
         case 4:
-            param_1[4] = Dialog_Answer;
-            if (CALL(Effect_CountTargets, param_1) != 0) {
+            effect->targets[1] = Dialog_Answer;
+            if (CALL(Effect_CountTargets, effect) != 0) {
                 GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) =
-                    (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) & 0x00ffu);
-                AdvanceW8c_57ce80();
+                    (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) & 0x00ff);
+                NextCostState();
             } else {
-                Ask_CostStep =
-                    (uint16_t)(Ask_CostStep - 0x100u);
+                Ask_CostStep = (uint16_t)(Ask_CostStep - 0x100);
             }
             return 0;
 
         case 5: {
-            uint16_t counter = (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) >> 8);
+            uint16_t picked = (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) >> 8);
 
-            if (counter < Dialog_Answer) {
-                uint32_t side = (uint32_t)(param_1[1] & 1u);
-                uint32_t bit = ((((uint32_t)Duel_Seats >> 1) & 3u) >> side) & 1u;
+            if (picked < Dialog_Answer) {
+                uint32_t player = effect->player;
+                uint32_t computer = ((((uint32_t)Duel_Seats >> 1) & 3) >> player) & 1;
 
-                if (bit != 0) {
-                    uint32_t card0 = (uint32_t)param_1[0];
-                    uint32_t side2 = (uint32_t)(param_1[1] & 1u);
-                    CALL(Cpu_PickCard, side2, card0, 0);
+                if (computer != 0) {
+                    uint32_t card = effect->id;
+                    uint32_t side = effect->player;
+                    CALL(Cpu_PickCard, side, card, 0);
                 } else {
-                    uint32_t next = ((uint32_t)(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) >> 8) & 0xffu) + 1u;
+                    uint32_t next = ((uint32_t)(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) >> 8) & 0xff) + 1;
                     CALL(Selection_FindIndexByNumber, next);
                 }
 
                 {
                     uint32_t entry = CALL(Table_GetEntry, 0);
-                    uint32_t side2 = (uint32_t)(param_1[1] & 1u);
-                    CALL(Grave_Banish, side2, entry, 0);
+                    uint32_t side = effect->player;
+                    CALL(Grave_Banish, side, entry, 0);
                 }
 
-                AdvanceW8e_57ce80();
+                NextTargetState();
                 return 0;
             }
             return 1;
@@ -153,52 +154,52 @@ GAME_FN(0x57ce80, CDECLCALL, uint32_t, Cost_SkullLair, (uint16_t *param_1, uint3
             return 1;
         }
     } else {
-        state = ((uint32_t)Ask_CostStep >> 8) & 0xffu;
+        step = ((uint32_t)Ask_CostStep >> 8) & 0xff;
 
-        if (state == 2) {
+        if (step == 2) {
             CALL(Dialog_SetText, 0xa4);
             GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) =
-                (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) & 0x00ffu);
-            AdvanceW8c_57ce80();
+                (uint16_t)(GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) & 0x00ff);
+            NextCostState();
             return 0;
         }
 
-        if (state == 3) {
-            uint32_t count = CALL(Field_CountMonsters, (uint32_t)(param_1[1] & 1u));
+        if (step == 3) {
+            uint32_t count = CALL(Field_CountMonsters, effect->player);
             if (count == 0) {
-                AdvanceW8c_57ce80();
+                NextCostState();
                 return 0;
             }
 
             {
-                uint32_t base = ((uint32_t)GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) >> 8) & 0xffu;
-                uint32_t count2 = CALL(Field_CountMonsters, (uint32_t)(param_1[1] & 1u));
-                uint32_t sum = base + count2;
+                uint32_t chosen = ((uint32_t)GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) >> 8) & 0xff;
+                uint32_t monsters = CALL(Field_CountMonsters, effect->player);
+                uint32_t total = chosen + monsters;
                 uint32_t found = 0;
-                uint32_t outer;
+                uint32_t row;
 
-                for (outer = 0; outer < 2u; outer++) {
-                    uint32_t bank = outer & 1u;
-                    uint32_t inner;
+                for (row = 0; row < 2; row++) {
+                    uint32_t player = row & 1;
+                    uint32_t place;
 
-                    for (inner = 0; inner < 5u; inner++) {
-                        uint32_t offset = bank * 0xd44u + inner * 0x90u;
-                        uint32_t raw = *(uint32_t *)(ADDR(Place_Card) + offset);
-                        uint32_t value = raw & 0xfffu;
-                        uint32_t r1;
-                        uint32_t r2;
+                    for (place = 0; place < 5; place++) {
+                        uint32_t offset = player * 0xd44 + place * 0x90;
+                        uint32_t word = *(uint32_t *)(ADDR(Place_Card) + offset);
+                        uint32_t id = word & 0xfff;
+                        uint32_t level;
+                        uint32_t level2;
 
-                        if (value == 0) {
+                        if (id == 0) {
                             continue;
                         }
 
-                        r1 = CALL(Card_Level, value) & 0xffffu;
-                        if ((int32_t)r1 <= (int32_t)base) {
+                        level = CALL(Card_Level, id) & 0xffff;
+                        if ((int32_t)level <= (int32_t)chosen) {
                             continue;
                         }
 
-                        r2 = CALL(Card_Level, value) & 0xffffu;
-                        if ((int32_t)r2 <= (int32_t)sum) {
+                        level2 = CALL(Card_Level, id) & 0xffff;
+                        if ((int32_t)level2 <= (int32_t)total) {
                             found = 1;
                             break;
                         }
@@ -206,42 +207,41 @@ GAME_FN(0x57ce80, CDECLCALL, uint32_t, Cost_SkullLair, (uint16_t *param_1, uint3
                 }
 
                 if (found == 0) {
-                    AdvanceW8c_57ce80();
+                    NextCostState();
                     return 0;
                 }
 
-                if ((Input_Pressed & 0x102u) != 0) {
-                    uint32_t counter = ((uint32_t)GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) >> 8) & 0xffu;
+                if ((Input_Pressed & INPUT_CANCEL) != 0) {
+                    uint32_t counter = ((uint32_t)GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) >> 8) & 0xff;
 
                     if (counter == 0) {
-                        Ask_CostStep =
-                            (uint16_t)(Ask_CostStep & 0x00ffu);
+                        Ask_CostStep = (uint16_t)(Ask_CostStep & 0x00ff);
                         return 0;
                     }
 
-                    param_1[4] = (uint16_t)counter;
-                    if (CALL(Effect_CountTargets, param_1) != 0) {
-                        AdvanceW8c_57ce80();
+                    effect->targets[1] = (uint16_t)counter;
+                    if (CALL(Effect_CountTargets, effect) != 0) {
+                        NextCostState();
                     }
                     return 0;
                 } else {
-                    uint32_t r;
-                    uint32_t bank;
-                    uint32_t row;
+                    uint32_t clicked;
+                    uint32_t player;
+                    uint32_t place;
                     uint32_t offset;
-                    uint32_t raw;
+                    uint32_t word;
 
                     CALL(Hint_WrongTarget);
-                    r = CALL(Pick_ClickedOn, 0xf0);
-                    if (r == 0) {
+                    clicked = CALL(Pick_ClickedOn, PICK_SET_MONSTER | PICK_MONSTER | PICK_IN_ATTACK | PICK_IN_DEFENSE);
+                    if (clicked == 0) {
                         return 0;
                     }
 
-                    bank = Cursor_Player & 1u;
-                    row = Cursor_Index;
-                    offset = bank * 0xd44u + row * 0x90u;
-                    raw = *(uint32_t *)(ADDR(Place_Card) + offset);
-                    if ((raw & 0xfffu) == 0) {
+                    player = Cursor_Player & 1;
+                    place = Cursor_Index;
+                    offset = player * 0xd44 + place * 0x90;
+                    word = *(uint32_t *)(ADDR(Place_Card) + offset);
+                    if ((word & 0xfff) == 0) {
                         return 0;
                     }
 
@@ -250,21 +250,21 @@ GAME_FN(0x57ce80, CDECLCALL, uint32_t, Cost_SkullLair, (uint16_t *param_1, uint3
                     }
 
                     {
-                        uint32_t a44 = Cursor_Player;
-                        uint32_t a4c = Cursor_Index;
-                        CALL(Place_BanishBy, param_1, a44, a4c, 0);
+                        uint32_t spot_player = Cursor_Player;
+                        uint32_t spot_place = Cursor_Index;
+                        CALL(Place_BanishBy, effect, spot_player, spot_place, 0);
                     }
 
-                    AdvanceW8e_57ce80();
+                    NextTargetState();
                     return 0;
                 }
             }
         }
 
-        if (state == 4) {
-            uint32_t counter = ((uint32_t)GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) >> 8) & 0xffu;
-            param_1[4] = (uint16_t)counter;
-            AdvanceW8c_57ce80();
+        if (step == 4) {
+            uint32_t counter = ((uint32_t)GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) >> 8) & 0xff;
+            effect->targets[1] = (uint16_t)counter;
+            NextCostState();
             return 0;
         }
 

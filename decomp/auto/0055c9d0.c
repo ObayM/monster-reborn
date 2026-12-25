@@ -1,41 +1,41 @@
 #include "../decomp.h"
 
 /* Like the update, but ends on the screen's third method. */
-GAME_FN(0x55c9d0, THISCALL, uint32_t, SceneStack_RunSlot8, (uint8_t *self, uint32_t param_2))
+GAME_FN(0x55c9d0, THISCALL, uint32_t, SceneStack_RunSlot8, (uint8_t *self, uint32_t update_arg))
 {
     uint8_t *gf = (uint8_t *)guest_frame();
-    uint32_t ebx;
+    uint32_t scratch;
 
     for (;;) {
-        ebx = 0;
-        uint32_t old_state = *(uint32_t *)(self + 0x14);
-        uint32_t idx = old_state - 1u;
-        *(uint32_t *)(self + 0x14) = ebx;
+        scratch = 0;
+        uint32_t command = *(uint32_t *)(self + 0x14);
+        uint32_t action = command - 1u;
+        *(uint32_t *)(self + 0x14) = scratch;
 
-        if (idx <= 4u) {
-            switch (idx) {
+        if (action <= 4u) {
+            switch (action) {
             case 0: {
-                uint32_t vt = *(uint32_t *)(self + 0x1c);
-                CALL_THIS(*(uint32_t *)(uintptr_t)(vt + 4), (void *)(self + 0x1c));
+                uint32_t scene_vtbl = *(uint32_t *)(self + 0x1c);
+                CALL_THIS(*(uint32_t *)(uintptr_t)(scene_vtbl + 4), (void *)(self + 0x1c));
 
-                uint32_t arg = *(uint32_t *)(self + 0x18);
-                uint32_t vself = *(uint32_t *)self;
-                CALL_THIS(*(uint32_t *)(uintptr_t)(vself + 0x34), self, arg);
+                uint32_t argument = *(uint32_t *)(self + 0x18);
+                uint32_t self_vtbl = *(uint32_t *)self;
+                CALL_THIS(*(uint32_t *)(uintptr_t)(self_vtbl + 0x34), self, argument);
                 break;
             }
             case 1: {
-                uint32_t vt = *(uint32_t *)(self + 0x1c);
-                CALL_THIS(*(uint32_t *)(uintptr_t)(vt + 4), (void *)(self + 0x1c));
+                uint32_t scene_vtbl = *(uint32_t *)(self + 0x1c);
+                CALL_THIS(*(uint32_t *)(uintptr_t)(scene_vtbl + 4), (void *)(self + 0x1c));
 
-                CALL(SceneRef_Construct, (void *)(gf + 0x20), ebx, ebx);
+                CALL(SceneRef_Construct, (void *)(gf + 0x20), scratch, scratch);
 
-                uint32_t eax = *(uint32_t *)(self + 0x2c);
-                *(volatile uint32_t *)(gf + 0x30) = eax;
+                uint32_t current_id = *(uint32_t *)(self + 0x2c);
+                *(volatile uint32_t *)(gf + 0x30) = current_id;
                 CALL(Deque_PushBack, (void *)(self + 0x30), (void *)(gf + 0x20));
 
-                uint32_t arg = *(uint32_t *)(self + 0x18);
-                uint32_t vself = *(uint32_t *)self;
-                CALL_THIS(*(uint32_t *)(uintptr_t)(vself + 0x34), self, arg);
+                uint32_t argument = *(uint32_t *)(self + 0x18);
+                uint32_t self_vtbl = *(uint32_t *)self;
+                CALL_THIS(*(uint32_t *)(uintptr_t)(self_vtbl + 0x34), self, argument);
 
                 *(volatile uint32_t *)(gf + 0x20) = ADDR(SceneRef_Vtable);
                 CALL(SharedRef_ReleaseScene, (void *)(gf + 0x20));
@@ -45,17 +45,17 @@ GAME_FN(0x55c9d0, THISCALL, uint32_t, SceneStack_RunSlot8, (uint8_t *self, uint3
             case 2: {
                 CALL(Deque_PushBack, (void *)(self + 0x30), (void *)(self + 0x1c));
 
-                uint32_t arg = *(uint32_t *)(self + 0x18);
-                uint32_t vself = *(uint32_t *)self;
-                CALL_THIS(*(uint32_t *)(uintptr_t)(vself + 0x34), self, arg);
+                uint32_t argument = *(uint32_t *)(self + 0x18);
+                uint32_t self_vtbl = *(uint32_t *)self;
+                CALL_THIS(*(uint32_t *)(uintptr_t)(self_vtbl + 0x34), self, argument);
                 break;
             }
             case 3: {
-                uint32_t vt = *(uint32_t *)(self + 0x1c);
-                CALL_THIS(*(uint32_t *)(uintptr_t)(vt + 4), (void *)(self + 0x1c));
+                uint32_t scene_vtbl = *(uint32_t *)(self + 0x1c);
+                CALL_THIS(*(uint32_t *)(uintptr_t)(scene_vtbl + 4), (void *)(self + 0x1c));
 
-                uint32_t saved2c = *(uint32_t *)(self + 0x2c);
-                if (*(uint32_t *)(self + 0x5c) != ebx) {
+                uint32_t old_id = *(uint32_t *)(self + 0x2c);
+                if (*(uint32_t *)(self + 0x5c) != scratch) {
                     *(volatile uint32_t *)(gf + 0x10) = *(uint32_t *)(self + 0x44);
                     *(volatile uint32_t *)(gf + 0x14) = *(uint32_t *)(self + 0x48);
                     *(volatile uint32_t *)(gf + 0x18) = *(uint32_t *)(self + 0x4c);
@@ -63,21 +63,21 @@ GAME_FN(0x55c9d0, THISCALL, uint32_t, SceneStack_RunSlot8, (uint8_t *self, uint3
 
                     CALL(Deque_Seek, (void *)(gf + 0x10), 0xffffffffu);
 
-                    uint32_t v18 = *(volatile uint32_t *)(gf + 0x18);
-                    ebx = v18;
-                    CALL(SharedRef_Assign, (void *)(self + 0x1c), v18);
+                    uint32_t entry = *(volatile uint32_t *)(gf + 0x18);
+                    scratch = entry;
+                    CALL(SharedRef_Assign, (void *)(self + 0x1c), entry);
 
                     *(uint32_t *)(self + 0x2c) =
-                        *(uint32_t *)((uint8_t *)(uintptr_t)ebx + 0x10);
+                        *(uint32_t *)((uint8_t *)(uintptr_t)scratch + 0x10);
 
                     if (*(uint32_t *)(self + 0x4c) == *(uint32_t *)(self + 0x44)) {
                         CALL(Deque_DropBackBlock, (void *)(self + 0x30));
                     }
 
                     if (*(uint32_t *)(self + 0x5c) != 0) {
-                        uint32_t newptr = *(uint32_t *)(self + 0x4c) - 0x14u;
-                        *(uint32_t *)(self + 0x4c) = newptr;
-                        CALL(SceneRef_Delete, (void *)(uintptr_t)newptr, 0);
+                        uint32_t dropped_entry = *(uint32_t *)(self + 0x4c) - 0x14u;
+                        *(uint32_t *)(self + 0x4c) = dropped_entry;
+                        CALL(SceneRef_Delete, (void *)(uintptr_t)dropped_entry, 0);
                     }
 
                     uint32_t count = *(uint32_t *)(self + 0x5c) - 1u;
@@ -86,22 +86,22 @@ GAME_FN(0x55c9d0, THISCALL, uint32_t, SceneStack_RunSlot8, (uint8_t *self, uint3
                         CALL(Deque_DropBackBlock, (void *)(self + 0x30));
                     }
 
-                    uint32_t obj_raw = *(uint32_t *)(self + 0x20);
-                    if (obj_raw == 0) {
-                        uint32_t vself = *(uint32_t *)self;
-                        uint32_t arg = *(uint32_t *)(self + 0x2c);
-                        CALL_THIS(*(uint32_t *)(uintptr_t)(vself + 0x34), self, arg);
+                    uint32_t scene_ptr = *(uint32_t *)(self + 0x20);
+                    if (scene_ptr == 0) {
+                        uint32_t self_vtbl = *(uint32_t *)self;
+                        uint32_t argument = *(uint32_t *)(self + 0x2c);
+                        CALL_THIS(*(uint32_t *)(uintptr_t)(self_vtbl + 0x34), self, argument);
 
-                        obj_raw = *(uint32_t *)(self + 0x20);
-                        if (obj_raw != 0) {
-                            uint8_t *obj = (uint8_t *)(uintptr_t)obj_raw;
-                            uint32_t ovt = *(uint32_t *)obj;
-                            CALL_THIS(*(uint32_t *)(uintptr_t)(ovt + 0x10), obj, saved2c);
+                        scene_ptr = *(uint32_t *)(self + 0x20);
+                        if (scene_ptr != 0) {
+                            uint8_t *scene = (uint8_t *)(uintptr_t)scene_ptr;
+                            uint32_t scene_vtbl = *(uint32_t *)scene;
+                            CALL_THIS(*(uint32_t *)(uintptr_t)(scene_vtbl + 0x10), scene, old_id);
                         }
                     } else {
-                        uint8_t *obj = (uint8_t *)(uintptr_t)obj_raw;
-                        uint32_t ovt = *(uint32_t *)obj;
-                        CALL_THIS(*(uint32_t *)(uintptr_t)(ovt + 0x10), obj, saved2c);
+                        uint8_t *scene = (uint8_t *)(uintptr_t)scene_ptr;
+                        uint32_t scene_vtbl = *(uint32_t *)scene;
+                        CALL_THIS(*(uint32_t *)(uintptr_t)(scene_vtbl + 0x10), scene, old_id);
                     }
                 }
                 break;
@@ -112,11 +112,11 @@ GAME_FN(0x55c9d0, THISCALL, uint32_t, SceneStack_RunSlot8, (uint8_t *self, uint3
         }
 
         {
-            uint32_t obj_raw = *(uint32_t *)(self + 0x20);
-            if (obj_raw != 0) {
-                uint8_t *obj = (uint8_t *)(uintptr_t)obj_raw;
-                uint32_t ovt = *(uint32_t *)obj;
-                CALL_THIS(*(uint32_t *)(uintptr_t)(ovt + 8), obj, param_2);
+            uint32_t scene_ptr = *(uint32_t *)(self + 0x20);
+            if (scene_ptr != 0) {
+                uint8_t *scene = (uint8_t *)(uintptr_t)scene_ptr;
+                uint32_t scene_vtbl = *(uint32_t *)scene;
+                CALL_THIS(*(uint32_t *)(uintptr_t)(scene_vtbl + 8), scene, update_arg);
             }
         }
 

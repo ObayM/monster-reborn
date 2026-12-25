@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* ensure the two 16-byte-element vectors at slots idx+0xb and idx+7 have capacity for at least n elements */
-static void Vec16_Reserve_464fc0(uint8_t *vec, uint32_t n) {
+static void Vec16_Reserve(uint8_t *vec, uint32_t n) {
     uint32_t cur;
     if (FIELD(uint32_t, vec, 4) == 0) {
         cur = 0;
@@ -39,6 +39,6 @@ static void Vec16_Reserve_464fc0(uint8_t *vec, uint32_t n) {
 }
 
 GAME_FN(0x464fc0, THISCALL, void, DeckTable_ReserveLists, (uint8_t *self, uint32_t idx, uint32_t n)) {
-    Vec16_Reserve_464fc0(self + (idx + 0xb) * 0x10, n);
-    Vec16_Reserve_464fc0(self + (idx + 7) * 0x10, n);
+    Vec16_Reserve(self + (idx + 0xb) * 0x10, n);
+    Vec16_Reserve(self + (idx + 7) * 0x10, n);
 }

@@ -1,11 +1,11 @@
 #include "../pictures.h"
 
 /* a step of the title screen: the menus, the network game's windows, and what comes after */
-#define STATE FIELD(uint32_t, self, 0x10)
-#define TIME FIELD(int, self, 0x14)
-#define HOLD(held, made) do { uint8_t *held_ = held; uint32_t made_ = made; CALL_THIS(VIRTUAL(held_, 4), held_); \
+#define RESULT_SCREEN_STATE FIELD(uint32_t, self, 0x10)
+#define RESULT_SCREEN_TIME FIELD(int, self, 0x14)
+#define RESULT_SCREEN_HOLD(held, made) do { uint8_t *held_ = held; uint32_t made_ = made; CALL_THIS(VIRTUAL(held_, 4), held_); \
     if (made_) FIELD(uint32_t, held_, 4) = made_, FIELD(void *, held_, 0xc) = held_, FIELD(void *, held_, 8) = held_; } while (0)
-#define DROP(held) CALL_THIS(VIRTUAL(held, 4), held)
+#define RESULT_SCREEN_DROP(held) CALL_THIS(VIRTUAL(held, 4), held)
 
 struct string { uint32_t made, text, length, room; };
 
@@ -47,40 +47,40 @@ GAME_FN(0x447000, THISCALL, void, ResultScreen_Update, (uint8_t *self, uint32_t 
     struct string *top = (struct string *)(uintptr_t)base;
     uint8_t *window;
     char unused[2] = { 0 };
-    switch (STATE) {
+    switch (RESULT_SCREEN_STATE) {
     case 0:
-        STATE = CALL(Net_IsLost) ? 7 : 1;
-        TIME = 0;
+        RESULT_SCREEN_STATE = CALL(Net_IsLost) ? 7 : 1;
+        RESULT_SCREEN_TIME = 0;
         break;
     case 1:
         CALL_THIS(AT_ResultScreen_RecordDuel, self);
-        STATE = Duel_Seats & 0x40 ? 5 : 2;
-        TIME = 0;
+        RESULT_SCREEN_STATE = Duel_Seats & 0x40 ? 5 : 2;
+        RESULT_SCREEN_TIME = 0;
         break;
     case 2:
         window = self + 0xd0;
-        if (!TIME++) {
+        if (!RESULT_SCREEN_TIME++) {
             p = CALL(Mem_Alloc, 0x288);
             made = p ? CALL(QuestionWindow_Construct, p, 1, (uint32_t)Mouse_Object, 0x190, 0x1cc) : 0;
-            HOLD(window, made);
+            RESULT_SCREEN_HOLD(window, made);
         }
         p = FIELD(uint32_t, window, 4);
         if (FIELD(uint32_t, p, 0xc4) != 4) break;
-        STATE = FIELD(uint32_t, p, 0x280) ? 5 : 3;
-        TIME = 0;
-        DROP(window);
+        RESULT_SCREEN_STATE = FIELD(uint32_t, p, 0x280) ? 5 : 3;
+        RESULT_SCREEN_TIME = 0;
+        RESULT_SCREEN_DROP(window);
         break;
     case 3:
         window = self + 0xf0;
-        if (!TIME++) {
+        if (!RESULT_SCREEN_TIME++) {
             made = new_room((uint32_t)Mouse_Object);
-            HOLD(window, made);
+            RESULT_SCREEN_HOLD(window, made);
             struct string name;
             FIELD(uint8_t, &name, 0) = (uint8_t)dst;
             CALL(String_Tidy, &name, 0);
             CALL(String_AssignN, &name, STR(0x5ebb04, "*.ydr"), __builtin_strlen((char *)STR(0x5ebb04, "*.ydr")));
             guest_shift(-0x18);
-            CALL(String_Construct, base - 0x18, ADDR(Shared_CurrentDirName), &unused[0]);
+            CALL(String_Construct, base - 0x18, 0x5ebb00, &unused[0]);
             guest_shift(-0x10);
             CALL(String_CopyConstruct, base - 0x28, &name);
             guest_shift(-4);
@@ -94,8 +94,8 @@ GAME_FN(0x447000, THISCALL, void, ResultScreen_Update, (uint8_t *self, uint32_t 
             CALL(String_Tidy, &name, 1);
         }
         if (FIELD(uint32_t, FIELD(uint32_t, window, 4), 0xc4) != 4) break;
-        STATE = 5;
-        TIME = 0;
+        RESULT_SCREEN_STATE = 5;
+        RESULT_SCREEN_TIME = 0;
         if (!FIELD(uint32_t, FIELD(uint32_t, window, 4), 0xfe4)) {
             struct string text;
             guest_shift(-4);
@@ -110,15 +110,15 @@ GAME_FN(0x447000, THISCALL, void, ResultScreen_Update, (uint8_t *self, uint32_t 
             made = CALL(DeckStore_SaveReplay, p, a.made, a.text, a.length, a.room);
             CALL(String_Tidy, &text, 1);
             if (made) {
-                STATE = 4;
-                TIME = 0;
+                RESULT_SCREEN_STATE = 4;
+                RESULT_SCREEN_TIME = 0;
             }
         }
-        DROP(window);
+        RESULT_SCREEN_DROP(window);
         break;
     case 4:
         window = self + 0xe0;
-        if (!TIME++) {
+        if (!RESULT_SCREEN_TIME++) {
             p = CALL(Mem_Alloc, 0x348);
             made = 0;
             if (p) {
@@ -130,15 +130,15 @@ GAME_FN(0x447000, THISCALL, void, ResultScreen_Update, (uint8_t *self, uint32_t 
                 struct string a = FIELD(struct string, base, -0x18);
                 made = CALL(WarningWindow_Construct, p, made, a.made, a.text, a.length, a.room, 0x190, 0x12c);
             }
-            HOLD(window, made);
+            RESULT_SCREEN_HOLD(window, made);
         }
         if (FIELD(uint32_t, FIELD(uint32_t, window, 4), 0xc4) != 4) break;
-        STATE = 3;
-        TIME = 0;
-        DROP(window);
+        RESULT_SCREEN_STATE = 3;
+        RESULT_SCREEN_TIME = 0;
+        RESULT_SCREEN_DROP(window);
         break;
     case 5:
-        if (!TIME++ && CALL(Duel_IsMatch)) {
+        if (!RESULT_SCREEN_TIME++ && CALL(Duel_IsMatch)) {
             self[0x40] = 1;
             p = CALL(Mem_Alloc, 0xa8);
             if (p) {
@@ -154,19 +154,19 @@ GAME_FN(0x447000, THISCALL, void, ResultScreen_Update, (uint8_t *self, uint32_t 
             CALL(Vector_PushSharedRef, self + 0x1c, p);
         }
         if ((uint8_t)CALL(EffectList_AnyBusy, self + 0x18)) break;
-        STATE = 6;
-        TIME = 0;
+        RESULT_SCREEN_STATE = 6;
+        RESULT_SCREEN_TIME = 0;
         break;
     case 6:
         if (!(Duel_Seats & 0x40) && Match_Result == 1 && !CALL(Duel_IsNetGame)) {
-            if (TIME == 0) {
+            if (RESULT_SCREEN_TIME == 0) {
                 self[0x40] = 1;
-                if (!(uint8_t)CALL_THIS(VIRTUAL(self + 0x2c, 4), self + 0x2c)) TIME++;
+                if (!(uint8_t)CALL_THIS(VIRTUAL(self + 0x2c, 4), self + 0x2c)) RESULT_SCREEN_TIME++;
                 break;
             }
-            if (TIME == 1) {
+            if (RESULT_SCREEN_TIME == 1) {
                 uint32_t held[4];
-                TIME = 2;
+                RESULT_SCREEN_TIME = 2;
                 p = CALL(Mem_Alloc, 0x564);
                 made = p ? CALL(Prize_Construct, p) : 0;
                 CALL(SharedRef_InitEffect, held, 0, 0);
@@ -175,21 +175,21 @@ GAME_FN(0x447000, THISCALL, void, ResultScreen_Update, (uint8_t *self, uint32_t 
                 CALL(SharedRef_DestructEffect, held);
                 break;
             }
-            if (TIME != 2) break;
+            if (RESULT_SCREEN_TIME != 2) break;
             uint32_t each = FIELD(uint32_t, self, 0x20);
             for (; each != FIELD(uint32_t, self, 0x24); each += 0x10) {
                 p = FIELD(uint32_t, each, 4);
                 if ((uint8_t)CALL_THIS(VIRTUAL(p, 4), p)) goto draw;
             }
         }
-        STATE = 8;
-        TIME = 0;
+        RESULT_SCREEN_STATE = 8;
+        RESULT_SCREEN_TIME = 0;
         break;
     case 7:
         p = (uint32_t)Mouse_Object;
         if (!(uint8_t)CALL_THIS(VIRTUAL(p, 0x2c), p) && !(uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 6)) break;
-        STATE = 8;
-        TIME = 0;
+        RESULT_SCREEN_STATE = 8;
+        RESULT_SCREEN_TIME = 0;
         break;
     }
 draw:
@@ -197,7 +197,7 @@ draw:
     uint32_t screen = whole_screen((uint8_t *)(uintptr_t)((uint32_t)Game_Instance + 0x3b0));
     DRAW_PART(dst, screen, 0, 0, 0, 0);
     CALL(ScreenObject_DrawAll, dst, 1);
-    if (STATE != 8) return;
+    if (RESULT_SCREEN_STATE != 8) return;
 
     CALL(NetPeer_Disconnect);
     uint32_t wipe = FIELD(uint32_t, self, 0xc) + 0x38c;

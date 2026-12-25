@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* releases a refcounted string buffer, resets a virtual base, clears/frees a vector and calls two teardown helpers */
+/* Releases the label's text and picture list, then tears down the base objects. */
 GAME_FN(0x456240, THISCALL, uint32_t, LayerLabel_Destruct, (uint8_t *self)) {
     uint32_t p = FIELD(uint32_t, self, 0x98);
     if (p != 0) {

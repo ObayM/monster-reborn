@@ -1,13 +1,9 @@
-#include "../decomp.h"
+#include "../types/screen.h"
 
-/* validates an embedded object and destroys the owner via vtable slot 0 on failure */
-GAME_FN(0x488830, THISCALL, uint32_t, MovieScreen_Update, (uint8_t *self, uint32_t unused)) {
-    uint32_t *sub = (uint32_t *)(self + 0x10);
-    uint32_t r = CALL_THIS(*(uint32_t *)(*sub + 0x1c), sub);
-    if ((uint8_t)r == 0) {
-        uint32_t obj = *(uint32_t *)(self + 4);
-        uint32_t vtbl = *(uint32_t *)obj;
-        return CALL_THIS(*(uint32_t *)vtbl, obj, 2);
-    }
-    return r;
+/* once the video is over, tells the scene stack to move on */
+GAME_FN(0x488830, THISCALL, uint32_t, MovieScreen_Update, (MovieScreen *self, uint32_t unused)) {
+    uint32_t playing = VCALL(&self->movie, MOVIE_IS_PLAYING);
+    if ((uint8_t)playing != 0) return playing;
+    void *scenes = (void *)self->screen.scenes;
+    return VCALL(scenes, 0, 2);
 }

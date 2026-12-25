@@ -1,40 +1,33 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x5a93c0, CDECLCALL, uint32_t, Ask_RandomHandCard, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    uint32_t idx = param_1 & 1u;
-    uint32_t p3z = (param_3 == 0) ? 1u : 0u;
-    uint8_t b = ((uint8_t *)&Player_HandCount)[0xd44u * idx];
-
-    if (b == 0) {
+/* Picks a random card of a player's hand, shows it, and banishes it or records which one it was */
+GAME_FN(0x5a93c0, CDECLCALL, uint32_t, Ask_RandomHandCard, (uint32_t player, uint32_t how, uint32_t count)) {
+    Player *self = PLAYER_OF(player);
+    if (self->hand_count == 0)
         return 1;
-    }
 
-    uint16_t w10 = Question_State;
-    if ((w10 & 0xfe00u) != 0) {
-        uint32_t v3c = Discard_Left;
-        if ((v3c & 0xffu) == 0) {
+    if (DUEL.question.step != 0) {
+        if ((Discard_Left & 0xff) == 0)
+            return 1;
+
+        int32_t pick = (int32_t)CALL(Rand_Range, self->hand_count);
+        CALL(Event_Post, EVENT_OF(player, EVENT_SHOW_RANDOM_PICK), 0, 0, 0);
+        CALL(Event_Post, EVENT_OF(player, EVENT_LOOK_AT_CARD), player, (pick & 0xff) << 8 | PLACE_HAND, 0);
+
+        if (count == 0) {
+            DUEL.question.results[0] = (uint16_t)pick;
             return 1;
         }
-        int32_t r = (int32_t)CALL(Rand_Range, (uint32_t)b);
-        uint32_t hi = (param_1 != 0) ? 0x8000u : 0u;
-        CALL(Event_Post, hi | 0x21u, 0u, 0u, 0u);
-        CALL(Event_Post, hi | 0x8u, param_1, (((uint32_t)r & 0xffu) << 8) | 0xbu, 0u);
-        if (p3z != 0) {
-            Question_Result = (uint16_t)r;
-            return 1;
-        }
-        uint32_t addr = ADDR(Player_Hand) + 4u * ((uint32_t)r + 0x351u * idx);
-        CALL(Card_Banish, param_1, addr, (param_2 != 0) ? 1u : 0u);
-        uint32_t old = Discard_Left;
-        Discard_Left = old ^ (((old - 1u) ^ old) & 0xffu);
+        CALL(Card_Banish, player, &self->hand[pick], how != 0);
+
+        uint32_t left = Discard_Left;
+        Discard_Left = left ^ (((left - 1) ^ left) & 0xff);
         return 0;
     }
 
-    uint32_t old = Discard_Left;
-    uint32_t t = ((p3z + param_3) ^ old) & 0xffu;
-    uint32_t w = (uint32_t)w10;
-    uint32_t nw = ((w & 0xfe00u) + 0x200u) ^ (w & 0x1ffu);
-    Discard_Left = old ^ t;
-    Question_State = (uint16_t)nw;
+    uint32_t left = Discard_Left;
+    uint16_t state = DUEL.question.state;
+    Discard_Left = left ^ (((count != 0 ? count : 1) ^ left) & 0xff);
+    DUEL.question.state = (uint16_t)(((state & 0xfe00) + 0x200) ^ (state & 0x1ff));
     return 0;
 }

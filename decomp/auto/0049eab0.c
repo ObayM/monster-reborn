@@ -18,13 +18,14 @@ static void Wr32(uint32_t addr, uint32_t val) {
 
 static uint32_t Sar32(uint32_t v, unsigned n) {
     if (n == 0) return v;
-    uint32_t sign = (v & 0x80000000u) ? (~0u << (32 - n)) : 0u;
+    uint32_t sign = (v & 0x80000000) ? (~0 << (32 - n)) : 0;
     return (v >> n) | sign;
 }
 
+/* divides the low 20 bit shifted out of a signed value, keeping the sign */
 static uint32_t DivSignLow20(uint32_t v, uint32_t d) {
     uint32_t low = v << 20;
-    int64_t num = (v & 0x80000000u)
+    int64_t num = (v & 0x80000000)
                     ? ((int64_t)low - 4294967296LL)
                     : (int64_t)low;
     return (uint32_t)(num / (int64_t)(int32_t)d);
@@ -35,111 +36,112 @@ static uint32_t DivFull20(uint32_t v, uint32_t d) {
     return (uint32_t)(num / (int64_t)(int32_t)d);
 }
 
+/* everything RunBand needs to walk one horizontal band of the quad */
 typedef struct BandState {
-    uint32_t count;
-    uint32_t row;
-    uint32_t leftClip;
-    uint32_t rightClip;
-    uint32_t top;
-    uint32_t bottom;
-    uint32_t stride;
-    uint32_t leftFixed;
-    uint32_t rightFixed;
-    uint32_t leftSlope;
-    uint32_t rightSlope;
-    uint32_t u;
-    uint32_t v;
-    uint32_t du;
-    uint32_t dv;
-    uint32_t u2;
-    uint32_t v2;
-    uint32_t du2;
-    uint32_t dv2;
-    uint32_t stepU;
-    uint32_t stepV;
+    uint32_t rowsLeft;
+    uint32_t rowPtr;
+    uint32_t clipLeft;
+    uint32_t clipRight;
+    uint32_t clipTop;
+    uint32_t clipBottom;
+    uint32_t pitch;
+    uint32_t leftX;             /* edge x positions, 20 bits of fraction */
+    uint32_t rightX;
+    uint32_t leftXStep;         /* per row */
+    uint32_t rightXStep;
+    uint32_t leftU;             /* texture coordinates at the left edge */
+    uint32_t leftV;
+    uint32_t leftDu;            /* per row */
+    uint32_t leftDv;
+    uint32_t rightU;            /* texture coordinates at the right edge */
+    uint32_t rightV;
+    uint32_t rightDu;           /* per row */
+    uint32_t rightDv;
+    uint32_t pixelUStep;        /* per pixel across the span */
+    uint32_t pixelVStep;
     uint32_t denomAdjust;
-    uint32_t texRows;
-    uint32_t transparent;
+    uint32_t textureRows;
+    uint32_t transparentColor;
     uint32_t minU;
     uint32_t minV;
     uint32_t maxU;
     uint32_t maxV;
 } BandState;
 
-static void RunBand_49eab0(BandState *b) {
-    while (b->count != 0) {
-        b->u -= b->du;
-        b->v -= b->dv;
-        b->u2 -= b->du2;
-        b->v2 -= b->dv2;
+static void RunBand(BandState *band) {
+    while (band->rowsLeft != 0) {
+        band->leftU -= band->leftDu;
+        band->leftV -= band->leftDv;
+        band->rightU -= band->rightDu;
+        band->rightV -= band->rightDv;
 
-        b->row += b->stride;
-        b->leftClip += b->stride;
-        b->rightClip += b->stride;
+        band->rowPtr += band->pitch;
+        band->clipLeft += band->pitch;
+        band->clipRight += band->pitch;
 
-        b->leftFixed -= b->leftSlope;
-        b->rightFixed -= b->rightSlope;
+        band->leftX -= band->leftXStep;
+        band->rightX -= band->rightXStep;
 
-        uint32_t lm = b->leftFixed & 0xfff00000u;
-        uint32_t rm = b->rightFixed & 0xfff00000u;
-        uint32_t delta = rm - lm;
+        uint32_t leftXInt = band->leftX & 0xfff00000;
+        uint32_t rightXInt = band->rightX & 0xfff00000;
+        uint32_t spanWidth = rightXInt - leftXInt;
 
-        if ((int32_t)delta >= 0) {
-            uint32_t n = Sar32(delta, 20);
-            if (n != 0) {
-                uint32_t edi = b->row;
-                if (edi >= b->top && edi < b->bottom) {
-                    edi += Sar32(lm, 18);
+        if ((int32_t)spanWidth >= 0) {
+            uint32_t pixels = Sar32(spanWidth, 20);
+            if (pixels != 0) {
+                uint32_t dest = band->rowPtr;
+                if (dest >= band->clipTop && dest < band->clipBottom) {
+                    dest += Sar32(leftXInt, 18);
 
-                    if (n > 1u) {
-                        uint32_t den = delta - b->denomAdjust;
-                        b->stepU = DivFull20(b->u - b->u2, den);
-                        b->stepV = DivFull20(b->v - b->v2, den);
+                    if (pixels > 1) {
+                        uint32_t denominator = spanWidth - band->denomAdjust;
+                        band->pixelUStep = DivFull20(band->leftU - band->rightU, denominator);
+                        band->pixelVStep = DivFull20(band->leftV - band->rightV, denominator);
                     }
 
-                    int ok = 1;
-                    uint32_t end = edi + n * 4u;
-                    if (end > b->rightClip) {
-                        uint32_t excess = Sar32(end - b->rightClip, 2);
-                        uint32_t oldn = n;
-                        n = oldn - excess;
-                        if (oldn <= excess) ok = 0;
+                    int fits = 1;
+                    uint32_t destEnd = dest + pixels * 4;
+                    if (destEnd > band->clipRight) {
+                        uint32_t overrun = Sar32(destEnd - band->clipRight, 2);
+                        uint32_t unclipped = pixels;
+                        pixels -= overrun;
+                        if (unclipped <= overrun) fits = 0;
                     }
 
-                    if (ok) {
-                        uint32_t curU = b->u;
-                        uint32_t curV = b->v;
+                    if (fits) {
+                        uint32_t u = band->leftU;
+                        uint32_t v = band->leftV;
 
-                        while (edi < b->leftClip) {
-                            curU -= b->stepU;
-                            curV -= b->stepV;
-                            edi += 4u;
-                            --n;
-                            if (n == 0) {
-                                ok = 0;
+                        while (dest < band->clipLeft) {
+                            u -= band->pixelUStep;
+                            v -= band->pixelVStep;
+                            dest += 4;
+                            --pixels;
+                            if (pixels == 0) {
+                                fits = 0;
                                 break;
                             }
                         }
 
-                        if (ok) {
+                        if (fits) {
                             for (;;) {
-                                uint32_t u = Sar32(curU, 20);
-                                uint32_t v = Sar32(curV, 20);
+                                uint32_t texelU = Sar32(u, 20);
+                                uint32_t texelV = Sar32(v, 20);
 
-                                if (!(u < b->minU || v < b->minV ||
-                                      u >= b->maxU || v >= b->maxV)) {
-                                    uint32_t line = Rd32(b->texRows + v * 4u);
-                                    uint32_t tex = Rd32(line + u * 4u);
-                                    if (tex != b->transparent) {
-                                        Wr32(edi, tex);
+                                if (!(texelU < band->minU || texelV < band->minV ||
+                                      texelU >= band->maxU || texelV >= band->maxV)) {
+                                    uint32_t texRow = Rd32(band->textureRows + texelV * 4);
+                                    uint32_t texel = Rd32(texRow + texelU * 4);
+                                    if (texel != band->transparentColor) {
+                                        Wr32(dest, texel);
                                     }
                                 }
 
-                                curU -= b->stepU;
-                                curV -= b->stepV;
-                                edi += 4u;
-                                --n;
-                                if (n == 0) break;
+                                u -= band->pixelUStep;
+                                v -= band->pixelVStep;
+                                dest += 4;
+                                --pixels;
+                                if (pixels == 0) break;
                             }
                         }
                     }
@@ -147,332 +149,328 @@ static void RunBand_49eab0(BandState *b) {
             }
         }
 
-        --b->count;
+        --band->rowsLeft;
     }
 }
 
-/* rasterizes a clipped textured quad span */
+/* rasterizes a clipped textured quad span, skipping the transparent color */
 GAME_FN(0x49eab0, THISCALL, uint32_t, Canvas_DrawQuadKeyed,
-        (uint32_t self, uint32_t arg_ctx, uint32_t arg_uv,
-         uint32_t arg_pos, uint32_t arg_params, uint32_t arg_flag)) {
-    uint32_t paramsPtr = arg_params;
-    uint32_t ctxPtr = arg_ctx;
-    uint32_t uvPtr = arg_uv;
-    uint32_t posPtr = arg_pos;
-
-    if (paramsPtr == 0) {
-        paramsPtr = CALL(Canvas_GetBounds, self);
+        (uint32_t self, uint32_t context, uint32_t uv, uint32_t points,
+         uint32_t clipRect, uint32_t flag)) {
+    if (clipRect == 0) {
+        clipRect = CALL(Canvas_GetBounds, self);
     }
 
-    SortRec rec[4];
+    /* sort the four corners by y, so the quad splits into three horizontal bands */
+    SortRec order[4];
     for (uint32_t i = 0; i < 4; ++i) {
-        rec[i].idx = i;
-        rec[i].x = Rd32(posPtr + i * 8u);
-        rec[i].y = Rd32(posPtr + i * 8u + 4u);
+        order[i].idx = i;
+        order[i].x = Rd32(points + i * 8);
+        order[i].y = Rd32(points + i * 8 + 4);
     }
-    CALL(Qsort_Sort, (uint32_t)(uintptr_t)rec, 4u, 0xcu, AT_CmpRec_Compare);
+    CALL(Qsort_Sort, (uint32_t)(uintptr_t)order, 4, 0xc, AT_CmpRec_Compare);
 
-    uint32_t idx0 = rec[0].idx, x0 = rec[0].x, y0 = rec[0].y;
-    uint32_t idx1 = rec[1].idx, x1 = rec[1].x, y1 = rec[1].y;
-    uint32_t idx2 = rec[2].idx, x2 = rec[2].x, y2 = rec[2].y;
-    uint32_t y3 = rec[3].y;
+    uint32_t topIdx = order[0].idx, topX = order[0].x, topY = order[0].y;
+    uint32_t midIdx = order[1].idx, midX = order[1].x, midY = order[1].y;
+    uint32_t lowIdx = order[2].idx, lowX = order[2].x, lowY = order[2].y;
+    uint32_t bottomY = order[3].y;
 
-    uint32_t md0 = y1 - y0;
-    uint32_t mcc = y2 - y1;
-    uint32_t mc8 = y3 - y2;
+    uint32_t topHeight = midY - topY;
+    uint32_t midHeight = lowY - midY;
+    uint32_t bottomHeight = bottomY - lowY;
 
-    uint32_t ofs = (idx0 + idx0 * 2u) << 2;
-    uint32_t t1 = Rd32(ADDR(Canvas_QuadKeyedCornerA) + ofs);
-    uint32_t t2 = Rd32(ADDR(Canvas_QuadKeyedCornerB) + ofs);
+    /* the table says which two corners hang from the topmost one */
+    uint32_t ofs = (topIdx + topIdx * 2) << 2;
+    uint32_t cornerA = Rd32(0x5dc18c + ofs);
+    uint32_t cornerB = Rd32(0x5dc190 + ofs);
 
-    uint32_t p0x = Rd32(posPtr + idx0 * 8u);
-    uint32_t p0y = Rd32(posPtr + idx0 * 8u + 4u);
+    uint32_t startX = Rd32(points + topIdx * 8);
+    uint32_t startY = Rd32(points + topIdx * 8 + 4);
 
-    uint32_t eax = (Rd32(posPtr + t2 * 8u + 4u) - p0y) *
-                   (Rd32(posPtr + t1 * 8u) - p0x);
-    uint32_t ecx = (Rd32(posPtr + t1 * 8u + 4u) - p0y) *
-                   (Rd32(posPtr + t2 * 8u) - p0x);
-    uint32_t diff = ecx - eax;
+    uint32_t cross1 = (Rd32(points + cornerB * 8 + 4) - startY) * (Rd32(points + cornerA * 8) - startX);
+    uint32_t cross2 = (Rd32(points + cornerA * 8 + 4) - startY) * (Rd32(points + cornerB * 8) - startX);
+    uint32_t cross = cross2 - cross1;
 
-    uint32_t chosen, other;
-    if ((int32_t)diff < 0) {
-        chosen = t1;
-        other = t2;
+    uint32_t leftIdx, rightIdx;
+    if ((int32_t)cross < 0) {
+        rightIdx = cornerA;
+        leftIdx = cornerB;
     } else {
-        chosen = t2;
-        other = t1;
+        rightIdx = cornerB;
+        leftIdx = cornerA;
     }
 
-    uint32_t third = Rd32(ADDR(Canvas_QuadKeyedCornerD) + ofs);
+    uint32_t cornerC = Rd32(0x5dc194 + ofs);
 
-    uint32_t posOtherY = Rd32(posPtr + other * 8u + 4u);
-    uint32_t m5c = posOtherY - y0;
-    uint32_t posChosenY = Rd32(posPtr + chosen * 8u + 4u);
-    uint32_t m68 = posChosenY - y0;
-    uint32_t posOtherX = Rd32(posPtr + other * 8u);
-    uint32_t m144 = x0 - posOtherX;
-    uint32_t posChosenX = Rd32(posPtr + chosen * 8u);
-    uint32_t m13c = x0 - posChosenX;
+    uint32_t leftEndY = Rd32(points + leftIdx * 8 + 4);
+    uint32_t rightEndY = Rd32(points + rightIdx * 8 + 4);
+    uint32_t leftEndX = Rd32(points + leftIdx * 8);
+    uint32_t rightEndX = Rd32(points + rightIdx * 8);
 
-    uint32_t uv0x = Rd32(uvPtr + idx0 * 8u);
-    uint32_t uv0y = Rd32(uvPtr + idx0 * 8u + 4u);
-    uint32_t uvOtherX = Rd32(uvPtr + other * 8u);
-    uint32_t uvOtherY = Rd32(uvPtr + other * 8u + 4u);
-    uint32_t uvChosenX = Rd32(uvPtr + chosen * 8u);
-    uint32_t uvChosenY = Rd32(uvPtr + chosen * 8u + 4u);
+    uint32_t topU = Rd32(uv + topIdx * 8);
+    uint32_t topV = Rd32(uv + topIdx * 8 + 4);
+    uint32_t leftU0 = Rd32(uv + leftIdx * 8);
+    uint32_t leftV0 = Rd32(uv + leftIdx * 8 + 4);
+    uint32_t rightU0 = Rd32(uv + rightIdx * 8);
+    uint32_t rightV0 = Rd32(uv + rightIdx * 8 + 4);
 
-    uint32_t mbc = uv0x - uvOtherX;
-    uint32_t mb8 = uv0y - uvOtherY;
-    uint32_t mb4 = uv0x - uvChosenX;
-    uint32_t mb0 = uv0y - uvChosenY;
+    uint32_t leftDu = topU - leftU0;
+    uint32_t leftDv = topV - leftV0;
+    uint32_t rightDu = topU - rightU0;
+    uint32_t rightDv = topV - rightV0;
 
-    uint32_t m58 = 0, m64 = 0;
-    uint32_t m124 = 0, m9c = 0, m98 = 0, m12c = 0;
-    uint32_t ma4 = 0, ma0 = 0, mac = 0, ma8 = 0;
-    uint32_t m54 = 0, m60 = 0;
-    uint32_t m114 = 0, m10c = 0;
-    uint32_t m94 = 0, m90 = 0, m84 = 0, m80 = 0, m8c = 0, m88 = 0;
+    /* the top band runs from the top corner down to both side corners */
+    uint32_t leftDenom = leftEndY - topY;
+    uint32_t rightDenom = rightEndY - topY;
+    uint32_t leftXStep = topX - leftEndX;
+    uint32_t rightXStep = topX - rightEndX;
 
-    if (idx1 == other) {
-        uint32_t posThirdY = Rd32(posPtr + third * 8u + 4u);
-        uint32_t posThirdX = Rd32(posPtr + third * 8u);
-        uint32_t uvThirdX = Rd32(uvPtr + third * 8u);
-        uint32_t uvThirdY = Rd32(uvPtr + third * 8u + 4u);
+    /* the middle band: an edge that ends at the second corner is replaced by one
+     * towards the last corner, the other carries over. 0 means it carries over */
+    uint32_t midLeftDenom = 0, midRightDenom = 0;
+    uint32_t midRightXStep = 0, midRightDu = 0, midRightDv = 0, midLeftXStep = 0;
+    uint32_t midLeftDu = 0, midLeftDv = 0, midU = 0, midV = 0;
 
-        m58 = posThirdY - y1;
-        m12c = x1 - posThirdX;
-        ma8 = uvOtherY;
-        mac = uvOtherX;
-        ma4 = uvOtherX - uvThirdX;
-        ma0 = uvOtherY - uvThirdY;
+    /* the bottom band */
+    uint32_t bottomLeftDenom = 0, bottomRightDenom = 0;
+    uint32_t bottomLeftXStep = 0, bottomRightXStep = 0;
+    uint32_t lowU = 0, lowV = 0, bottomRightDu = 0, bottomRightDv = 0, bottomLeftDu = 0, bottomLeftDv = 0;
 
-        if (idx2 == chosen) {
-            m54 = 0;
-            m60 = posThirdY - y2;
-            m114 = 0;
-            m10c = x2 - posThirdX;
-            m94 = uvChosenX;
-            m90 = uvChosenY;
-            m84 = uvChosenX - uvThirdX;
-            m80 = uvChosenY - uvThirdY;
-            m8c = 0;
-            m88 = 0;
+    if (midIdx == leftIdx) {
+        uint32_t thirdY = Rd32(points + cornerC * 8 + 4);
+        uint32_t thirdX = Rd32(points + cornerC * 8);
+        uint32_t thirdU = Rd32(uv + cornerC * 8);
+        uint32_t thirdV = Rd32(uv + cornerC * 8 + 4);
+
+        midLeftDenom = thirdY - midY;
+        midLeftXStep = midX - thirdX;
+        midV = leftV0;
+        midU = leftU0;
+        midLeftDu = leftU0 - thirdU;
+        midLeftDv = leftV0 - thirdV;
+
+        if (lowIdx == rightIdx) {
+            bottomLeftDenom = 0;
+            bottomRightDenom = thirdY - lowY;
+            bottomLeftXStep = 0;
+            bottomRightXStep = lowX - thirdX;
+            lowU = rightU0;
+            lowV = rightV0;
+            bottomRightDu = rightU0 - thirdU;
+            bottomRightDv = rightV0 - thirdV;
+            bottomLeftDu = 0;
+            bottomLeftDv = 0;
         } else {
-            m54 = posChosenY - y2;
-            m60 = 0;
-            m114 = x2 - posChosenX;
-            m10c = 0;
-            m94 = uvThirdX;
-            m90 = uvThirdY;
-            m84 = 0;
-            m80 = 0;
-            m8c = uvThirdX - uvChosenX;
-            m88 = uvThirdY - uvChosenY;
+            bottomLeftDenom = rightEndY - lowY;
+            bottomRightDenom = 0;
+            bottomLeftXStep = lowX - rightEndX;
+            bottomRightXStep = 0;
+            lowU = thirdU;
+            lowV = thirdV;
+            bottomRightDu = 0;
+            bottomRightDv = 0;
+            bottomLeftDu = thirdU - rightU0;
+            bottomLeftDv = thirdV - rightV0;
         }
-    } else if (idx1 == chosen) {
-        uint32_t posThirdY = Rd32(posPtr + third * 8u + 4u);
-        uint32_t posThirdX = Rd32(posPtr + third * 8u);
-        uint32_t uvThirdX = Rd32(uvPtr + third * 8u);
-        uint32_t uvThirdY = Rd32(uvPtr + third * 8u + 4u);
+    } else if (midIdx == rightIdx) {
+        uint32_t thirdY = Rd32(points + cornerC * 8 + 4);
+        uint32_t thirdX = Rd32(points + cornerC * 8);
+        uint32_t thirdU = Rd32(uv + cornerC * 8);
+        uint32_t thirdV = Rd32(uv + cornerC * 8 + 4);
 
-        m64 = posThirdY - y1;
-        m124 = x1 - posThirdX;
-        ma8 = uvChosenY;
-        mac = uvChosenX;
-        m9c = uvChosenX - uvThirdX;
-        m98 = uvChosenY - uvThirdY;
+        midRightDenom = thirdY - midY;
+        midRightXStep = midX - thirdX;
+        midV = rightV0;
+        midU = rightU0;
+        midRightDu = rightU0 - thirdU;
+        midRightDv = rightV0 - thirdV;
 
-        if (idx2 == other) {
-            m54 = posThirdY - y2;
-            m60 = 0;
-            m114 = x2 - posThirdX;
-            m10c = 0;
-            m94 = uvOtherX;
-            m90 = uvOtherY;
-            m84 = 0;
-            m80 = 0;
-            m8c = uvOtherX - uvThirdX;
-            m88 = uvOtherY - uvThirdY;
+        if (lowIdx == leftIdx) {
+            bottomLeftDenom = thirdY - lowY;
+            bottomRightDenom = 0;
+            bottomLeftXStep = lowX - thirdX;
+            bottomRightXStep = 0;
+            lowU = leftU0;
+            lowV = leftV0;
+            bottomRightDu = 0;
+            bottomRightDv = 0;
+            bottomLeftDu = leftU0 - thirdU;
+            bottomLeftDv = leftV0 - thirdV;
         } else {
-            m54 = 0;
-            m60 = posOtherY - y2;
-            m114 = 0;
-            m10c = x2 - posOtherX;
-            m94 = uvThirdX;
-            m90 = uvThirdY;
-            m84 = uvThirdX - uvOtherX;
-            m80 = uvThirdY - uvOtherY;
-            m8c = 0;
-            m88 = 0;
+            bottomLeftDenom = 0;
+            bottomRightDenom = leftEndY - lowY;
+            bottomLeftXStep = 0;
+            bottomRightXStep = lowX - leftEndX;
+            lowU = thirdU;
+            lowV = thirdV;
+            bottomRightDu = thirdU - leftU0;
+            bottomRightDv = thirdV - leftV0;
+            bottomLeftDu = 0;
+            bottomLeftDv = 0;
         }
     } else {
         return 0;
     }
 
-    uint32_t pfield = Rd32(ctxPtr + 8u);
-    uint32_t stride = Rd32(self + 0x28u);
-    uint32_t base = Rd32(self + 8u);
+    uint32_t texture = Rd32(context + 8);
+    uint32_t pitch = Rd32(self + 0x28);
+    uint32_t pixels = Rd32(self + 8);
 
-    uint32_t rowStart = (y0 - 1u) * stride + base;
-    uint32_t texRows = Rd32(pfield + 0x20u);
-    uint32_t transparent = Rd32(pfield + 0x50u);
+    uint32_t rowStart = (topY - 1) * pitch + pixels;
+    uint32_t textureRows = Rd32(texture + 0x20);
+    uint32_t transparentColor = Rd32(texture + 0x50);
 
-    uint32_t params0 = Rd32(paramsPtr);
-    uint32_t params1 = Rd32(paramsPtr + 4u);
-    uint32_t params2 = Rd32(paramsPtr + 8u);
-    uint32_t params3 = Rd32(paramsPtr + 0xcu);
+    uint32_t clipL = Rd32(clipRect);
+    uint32_t clipT = Rd32(clipRect + 4);
+    uint32_t clipR = Rd32(clipRect + 8);
+    uint32_t clipB = Rd32(clipRect + 0xc);
 
-    uint32_t top = params1 * stride + base;
-    uint32_t bottom = params3 * stride + base;
-    uint32_t leftClip = rowStart + params0 * 4u;
-    uint32_t rightClip = rowStart + params2 * 4u;
+    uint32_t clipTopRow = clipT * pitch + pixels;
+    uint32_t clipBottomRow = clipB * pitch + pixels;
+    uint32_t clipLeftPtr = rowStart + clipL * 4;
+    uint32_t clipRightPtr = rowStart + clipR * 4;
 
-    uint32_t minU = Rd32(pfield + 0xcu);
-    uint32_t minV = Rd32(pfield + 0x10u);
-    uint32_t maxU = Rd32(pfield + 0x14u);
-    uint32_t maxV = Rd32(pfield + 0x18u);
+    uint32_t minU = Rd32(texture + 0xc);
+    uint32_t minV = Rd32(texture + 0x10);
+    uint32_t maxU = Rd32(texture + 0x14);
+    uint32_t maxV = Rd32(texture + 0x18);
 
-    uint32_t denomAdjust = ((arg_flag & 0xffu) != 0) ? 0u : 0x100000u;
+    /* with the flag the span denominator loses its last texel column */
+    uint32_t denomAdjust = ((flag & 0xff) != 0) ? 0 : 0x100000;
 
     uint32_t leftFixed, rightFixed;
-    if (md0 != 0) {
-        leftFixed = x0;
-        rightFixed = x0;
+    if (topHeight != 0) {
+        leftFixed = topX;
+        rightFixed = topX;
     } else {
-        leftFixed = x0;
-        rightFixed = x0 - m13c;
+        leftFixed = topX;
+        rightFixed = topX - rightXStep;
     }
     leftFixed <<= 20;
     rightFixed <<= 20;
 
-    uint32_t du = mbc;
-    uint32_t dv = mb8;
-    uint32_t u = uv0x;
-    uint32_t v = uv0y;
-    uint32_t du2 = mb4;
-    uint32_t dv2 = mb0;
-    uint32_t u2 = uv0x;
-    uint32_t v2 = uv0y;
-    uint32_t leftSlope = m144;
-    uint32_t rightSlope = m13c;
+    uint32_t leftU = topU;
+    uint32_t leftV = topV;
+    uint32_t rightU = topU;
+    uint32_t rightV = topV;
 
-    if (m5c != 0) {
-        du = DivSignLow20(du, m5c);
-        dv = DivSignLow20(dv, m5c);
-        u <<= 20;
-        v <<= 20;
-        leftSlope = DivSignLow20(leftSlope, m5c);
+    if (leftDenom != 0) {
+        leftDu = DivSignLow20(leftDu, leftDenom);
+        leftDv = DivSignLow20(leftDv, leftDenom);
+        leftU <<= 20;
+        leftV <<= 20;
+        leftXStep = DivSignLow20(leftXStep, leftDenom);
     }
-    if (m68 != 0) {
-        du2 = DivSignLow20(du2, m68);
-        dv2 = DivSignLow20(dv2, m68);
-        u2 <<= 20;
-        v2 <<= 20;
-        rightSlope = DivSignLow20(rightSlope, m68);
+    if (rightDenom != 0) {
+        rightDu = DivSignLow20(rightDu, rightDenom);
+        rightDv = DivSignLow20(rightDv, rightDenom);
+        rightU <<= 20;
+        rightV <<= 20;
+        rightXStep = DivSignLow20(rightXStep, rightDenom);
     }
 
-    BandState b;
-    b.count = md0;
-    b.row = rowStart;
-    b.leftClip = leftClip;
-    b.rightClip = rightClip;
-    b.top = top;
-    b.bottom = bottom;
-    b.stride = stride;
-    b.leftFixed = leftFixed;
-    b.rightFixed = rightFixed;
-    b.leftSlope = leftSlope;
-    b.rightSlope = rightSlope;
-    b.u = u;
-    b.v = v;
-    b.du = du;
-    b.dv = dv;
-    b.u2 = u2;
-    b.v2 = v2;
-    b.du2 = du2;
-    b.dv2 = dv2;
-    b.stepU = 0;
-    b.stepV = 0;
-    b.denomAdjust = denomAdjust;
-    b.texRows = texRows;
-    b.transparent = transparent;
-    b.minU = minU;
-    b.minV = minV;
-    b.maxU = maxU;
-    b.maxV = maxV;
+    BandState band;
+    band.rowsLeft = topHeight;
+    band.rowPtr = rowStart;
+    band.clipLeft = clipLeftPtr;
+    band.clipRight = clipRightPtr;
+    band.clipTop = clipTopRow;
+    band.clipBottom = clipBottomRow;
+    band.pitch = pitch;
+    band.leftX = leftFixed;
+    band.rightX = rightFixed;
+    band.leftXStep = leftXStep;
+    band.rightXStep = rightXStep;
+    band.leftU = leftU;
+    band.leftV = leftV;
+    band.leftDu = leftDu;
+    band.leftDv = leftDv;
+    band.rightU = rightU;
+    band.rightV = rightV;
+    band.rightDu = rightDu;
+    band.rightDv = rightDv;
+    band.pixelUStep = 0;
+    band.pixelVStep = 0;
+    band.denomAdjust = denomAdjust;
+    band.textureRows = textureRows;
+    band.transparentColor = transparentColor;
+    band.minU = minU;
+    band.minV = minV;
+    band.maxU = maxU;
+    band.maxV = maxV;
 
-    if (md0 != 0) {
-        RunBand_49eab0(&b);
-    }
-
-    if (m58 != 0) {
-        b.du = ma4;
-        b.dv = ma0;
-        b.u = mac;
-        b.v = ma8;
-        b.leftSlope = m12c;
-    }
-    if (m64 != 0) {
-        b.du2 = m9c;
-        b.dv2 = m98;
-        b.u2 = mac;
-        b.v2 = ma8;
-        b.rightSlope = m124;
-    }
-    if (m58 != 0) {
-        b.du = DivSignLow20(b.du, m58);
-        b.dv = DivSignLow20(b.dv, m58);
-        b.u <<= 20;
-        b.v <<= 20;
-        b.leftSlope = DivSignLow20(b.leftSlope, m58);
-    }
-    if (m64 != 0) {
-        b.du2 = DivSignLow20(b.du2, m64);
-        b.dv2 = DivSignLow20(b.dv2, m64);
-        b.u2 <<= 20;
-        b.v2 <<= 20;
-        b.rightSlope = DivSignLow20(b.rightSlope, m64);
+    if (topHeight != 0) {
+        RunBand(&band);
     }
 
-    if (mcc != 0) {
-        b.count = mcc;
-        RunBand_49eab0(&b);
+    if (midLeftDenom != 0) {
+        band.leftDu = midLeftDu;
+        band.leftDv = midLeftDv;
+        band.leftU = midU;
+        band.leftV = midV;
+        band.leftXStep = midLeftXStep;
+    }
+    if (midRightDenom != 0) {
+        band.rightDu = midRightDu;
+        band.rightDv = midRightDv;
+        band.rightU = midU;
+        band.rightV = midV;
+        band.rightXStep = midRightXStep;
+    }
+    if (midLeftDenom != 0) {
+        band.leftDu = DivSignLow20(band.leftDu, midLeftDenom);
+        band.leftDv = DivSignLow20(band.leftDv, midLeftDenom);
+        band.leftU <<= 20;
+        band.leftV <<= 20;
+        band.leftXStep = DivSignLow20(band.leftXStep, midLeftDenom);
+    }
+    if (midRightDenom != 0) {
+        band.rightDu = DivSignLow20(band.rightDu, midRightDenom);
+        band.rightDv = DivSignLow20(band.rightDv, midRightDenom);
+        band.rightU <<= 20;
+        band.rightV <<= 20;
+        band.rightXStep = DivSignLow20(band.rightXStep, midRightDenom);
     }
 
-    if (mc8 == 0) {
+    if (midHeight != 0) {
+        band.rowsLeft = midHeight;
+        RunBand(&band);
+    }
+
+    if (bottomHeight == 0) {
         return 0;
     }
 
-    if (m54 != 0) {
-        b.du = m8c;
-        b.dv = m88;
-        b.u = m94;
-        b.v = m90;
-        b.leftSlope = m114;
+    if (bottomLeftDenom != 0) {
+        band.leftDu = bottomLeftDu;
+        band.leftDv = bottomLeftDv;
+        band.leftU = lowU;
+        band.leftV = lowV;
+        band.leftXStep = bottomLeftXStep;
     }
-    if (m60 != 0) {
-        b.du2 = m84;
-        b.dv2 = m80;
-        b.u2 = m94;
-        b.v2 = m90;
-        b.rightSlope = m10c;
+    if (bottomRightDenom != 0) {
+        band.rightDu = bottomRightDu;
+        band.rightDv = bottomRightDv;
+        band.rightU = lowU;
+        band.rightV = lowV;
+        band.rightXStep = bottomRightXStep;
     }
-    if (m54 != 0) {
-        b.du = DivSignLow20(b.du, m54);
-        b.dv = DivSignLow20(b.dv, m54);
-        b.u <<= 20;
-        b.v <<= 20;
-        b.leftSlope = DivSignLow20(b.leftSlope, m54);
+    if (bottomLeftDenom != 0) {
+        band.leftDu = DivSignLow20(band.leftDu, bottomLeftDenom);
+        band.leftDv = DivSignLow20(band.leftDv, bottomLeftDenom);
+        band.leftU <<= 20;
+        band.leftV <<= 20;
+        band.leftXStep = DivSignLow20(band.leftXStep, bottomLeftDenom);
     }
-    if (m60 != 0) {
-        b.du2 = DivSignLow20(b.du2, m60);
-        b.dv2 = DivSignLow20(b.dv2, m60);
-        b.u2 <<= 20;
-        b.v2 <<= 20;
-        b.rightSlope = DivSignLow20(b.rightSlope, m60);
+    if (bottomRightDenom != 0) {
+        band.rightDu = DivSignLow20(band.rightDu, bottomRightDenom);
+        band.rightDv = DivSignLow20(band.rightDv, bottomRightDenom);
+        band.rightU <<= 20;
+        band.rightV <<= 20;
+        band.rightXStep = DivSignLow20(band.rightXStep, bottomRightDenom);
     }
 
-    b.count = mc8;
-    RunBand_49eab0(&b);
+    band.rowsLeft = bottomHeight;
+    RunBand(&band);
     return 0;
 }

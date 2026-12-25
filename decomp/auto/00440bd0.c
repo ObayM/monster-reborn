@@ -1,59 +1,51 @@
-#include "../decomp.h"
+#include "../types/card_info.h"
+#include "../types/dialogs.h"
 
 /* tears down the subobjects and resets their vtables */
-GAME_FN(0x440bd0, THISCALL, uint32_t, CoinDialog_Destruct, (uint8_t *self)) {
-    uint32_t v;
-    uint32_t p;
-    uint8_t c;
-    uint8_t *esi;
-    uint8_t *ebp;
-    uint32_t eax_val;
-    uint32_t ecx_val;
-
-    v = *(uint32_t *)(self + 0x168);
-    if (v != 0) {
-        p = v - 1;
-        c = *(uint8_t *)p;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, p);
+GAME_FN(0x440bd0, THISCALL, uint32_t, CoinDialog_Destruct, (CoinDialog *self)) {
+    uint32_t text = (uint32_t)(uintptr_t)self->coins.name.text;
+    if (text != 0) {
+        uint32_t users = text - 1;
+        uint8_t count = *(uint8_t *)(uintptr_t)users;
+        if (count == 0 || count == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *(uint8_t *)p = (uint8_t)(c - 1);
+            *(uint8_t *)(uintptr_t)users = (uint8_t)(count - 1);
         }
     }
 
-    *(uint32_t *)(self + 0x168) = 0;
-    *(uint32_t *)(self + 0x16c) = 0;
-    *(uint32_t *)(self + 0x170) = 0;
+    self->coins.name.text = NULL;
+    self->coins.name.length = 0;
+    self->coins.name.room = 0;
 
-    esi = self + 0xe8;
-    *(uint32_t *)esi = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), esi, 0x7fffffff);
+    Layout *coins = &self->coins;
+    coins->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), coins, 0x7fffffff);
 
-    eax_val = *(uint32_t *)(esi + 0x64);
-    ecx_val = *(uint32_t *)(esi + 0x60);
-    ebp = esi + 0x5c;
-    CALL(OwnVec_Erase, ebp, ecx_val, eax_val);
-    CALL(OwnVec_Clear, ebp);
-    CALL(AssetList_Destruct, esi);
+    uint8_t *last = coins->list.images.last;
+    uint8_t *first = coins->list.images.first;
+    Vector *coin_images = &coins->list.images;
+    CALL(OwnVec_Erase, coin_images, first, last);
+    CALL(OwnVec_Clear, coin_images);
+    CALL(AssetList_Destruct, coins);
 
-    esi = self + 0x5c;
-    CALL(String_Tidy, esi + 0x7c, 1);
-    *(uint32_t *)esi = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), esi, 0x7fffffff);
+    Layout *pictures = &self->dialog.pictures;
+    CALL(String_Tidy, &pictures->name, 1);
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), pictures, 0x7fffffff);
 
-    ebp = esi + 0x5c;
-    CALL(OwnVec_DeleteAll, ebp);
-    CALL(OwnVec_Clear, ebp);
-    CALL(AssetList_Destruct, esi);
+    Vector *picture_images = &pictures->list.images;
+    CALL(OwnVec_DeleteAll, picture_images);
+    CALL(OwnVec_Clear, picture_images);
+    CALL(AssetList_Destruct, pictures);
 
-    ebp = self + 0x48;
-    esi = ebp + 4;
-    *(uint32_t *)esi = ADDR(SharedRef_TextLayoutVtable);
-    CALL(SharedRef_Release, esi);
-    *(uint32_t *)esi = ADDR(BaseRef_Vtable);
-    *(uint32_t *)ebp = ADDR(TextLayoutRef_BaseVtable);
-    CALL(String_Tidy, self + 0x34, 1);
+    TextLayoutRef *style = &FIELD(TextLayoutRef, self, 0x48);
+    style->layout.vtbl = ADDR(SharedRef_TextLayoutVtable);
+    CALL(SharedRef_Release, &style->layout);
+    style->layout.vtbl = ADDR(BaseRef_Vtable);
+    style->vtbl = ADDR(TextLayoutRef_BaseVtable);
 
-    *(uint32_t *)self = ADDR(Popup_Vtable);
+    CALL(String_Tidy, &self->dialog.text, 1);
+    self->dialog.popup.vtbl = ADDR(Popup_Vtable);
     return CALL(ScreenObject_Destruct, self);
 }

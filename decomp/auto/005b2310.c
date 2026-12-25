@@ -1,37 +1,32 @@
-#include "../decomp.h"
+#include "../types/chain.h"
 
-GAME_FN(0x5b2310, CDECLCALL, uint32_t, Cpu_WantsChainDestruction, (uint8_t *param_1)) {
-    uint32_t i;
-
-    if ((Trigger_State & 0x7f00) == 0)
+// whether the computer wants Chain Destruction: the other player summoned
+// a monster it still has copies of in its deck and that has 2000 attack or less
+GAME_FN(0x5b2310, CDECLCALL, uint32_t, Cpu_WantsChainDestruction, (Effect *effect)) {
+    if (CHAIN_STATE.trigger_count == 0)
         return 0;
 
-    for (i = 0; i < ((Trigger_State >> 8) & 0x7f); i++) {
-        uint8_t b = *(uint8_t *)(ADDR(Trigger_Kinds) + i);
-        uint32_t w, side, idx, off, id;
-
-        if (b < 5 || b > 7)
+    for (uint32_t i = 0; i < CHAIN_STATE.trigger_count; i++) {
+        uint32_t kind = CHAIN_STATE.trigger_kinds[i];
+        if (kind < TRIGGER_NORMAL_SUMMON || kind > TRIGGER_SPECIAL_SUMMON)
             continue;
 
-        w = *(uint16_t *)(ADDR(Trigger_Places) + i * 4);
-        if (((w >> 8) & 1) == (uint32_t)(param_1[2] & 1))
+        uint32_t spot = (uint32_t)CHAIN_STATE.trigger_places[i];
+        uint32_t player = (spot >> 8) & 1;
+        if (player == effect->player)
+            continue;
+        uint32_t place = (spot >> 9) & 0xf;
+
+        Place *summoned = PLACE_OF(player, place);
+        if (!summoned->face_up)
+            continue;
+        if (!CALL(Place_CanBeTargeted, player, place))
+            continue;
+        if ((int32_t)CALL(Monster_Attack, player, place) > 2000)
             continue;
 
-        side = (w >> 8) & 1;
-        idx = (w >> 9) & 0xf;
-        off = side * 0xd44 + idx * 0x90;
-
-        if ((*(uint8_t *)(ADDR(Place_Flags) + off) & 2) == 0)
-            continue;
-
-        if (CALL(Place_CanBeTargeted, side, idx) == 0)
-            continue;
-
-        if ((int32_t)CALL(Monster_Attack, side, idx) > 0x7d0)
-            continue;
-
-        id = CALL(Card_Kind, *(uint16_t *)(ADDR(Place_Card) + off) & 0xfff);
-        if (CALL(Deck_CountKind, side, id) != 0)
+        uint32_t card_kind = CALL(Card_Kind, summoned->card.id);
+        if (CALL(Deck_CountKind, player, card_kind) != 0)
             return 1;
     }
     return 0;

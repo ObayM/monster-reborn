@@ -1,6 +1,8 @@
 #include "../decomp.h"
 
-static void Str_RepCopy_47ba00(uint8_t *dst, uint8_t *src, uint32_t count) {
+/* copies bytes four at a time, then the remaining few */
+static void Str_RepCopy(uint8_t *dst, uint8_t *src, uint32_t count)
+{
     uint32_t n;
     for (n = count >> 2; n != 0; --n) {
         uint32_t v = FIELD(uint32_t, src, 0);
@@ -74,7 +76,7 @@ GAME_FN(0x47ba00, THISCALL, void, JapaneseText_SetHangingChars,
             uint8_t *s = src != 0 ? src : (uint8_t *)ADDR(String_Empty);
             uint8_t *d = FIELD(uint8_t *, obj, 4);
 
-            Str_RepCopy_47ba00(d, s, n);
+            Str_RepCopy(d, s, n);
             CALL(String_SetLength, obj, n);
         }
     }

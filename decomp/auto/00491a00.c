@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* initializes the network connection object: optionally sets the server name, then creates and binds the DirectPlay-era COM interfaces */
+/* sets up the reader's DirectShow audio stream, optionally using a server name */
 GAME_FN(0x491a00, THISCALL, uint32_t, DShowReader_Open, (uint8_t *self, const char *server))
 {
     uint16_t wbuf[260];
@@ -20,12 +20,12 @@ GAME_FN(0x491a00, THISCALL, uint32_t, DShowReader_Open, (uint8_t *self, const ch
     }
 
     p = FIELD(uint32_t, base, 0x1c);
-    hr = CALL_STD((*(uint32_t **)p)[0x10 / 4], p, ADDR(Guid_IidDDrawStreamSample), base + 0x20);
+    hr = CALL_STD((*(uint32_t **)p)[0x10 / 4], p, 0x5deb00u, base + 0x20);
     if ((int32_t)hr < 0)
         return hr & 0xffffff00u;
 
     p = FIELD(uint32_t, base, 0x20);
-    hr = CALL_STD((*(uint32_t **)p)[0x00 / 4], p, ADDR(DShow_IidIAudioMediaStream), base + 0x28);
+    hr = CALL_STD((*(uint32_t **)p)[0x00 / 4], p, 0x5deab0u, base + 0x28);
     if ((int32_t)hr < 0)
         return hr & 0xffffff00u;
 
@@ -34,7 +34,7 @@ GAME_FN(0x491a00, THISCALL, uint32_t, DShowReader_Open, (uint8_t *self, const ch
     if ((int32_t)hr < 0)
         return hr & 0xffffff00u;
 
-    hr = WIN32(CoCreateInstance, ADDR(Guid_ClsidAudioData), 0, 1, ADDR(DShow_Iid54C719C0), base + 0x2c);
+    hr = WIN32(CoCreateInstance, 0x5deaf0u, 0, 1, 0x5deaa0u, base + 0x2c);
     if ((int32_t)hr < 0)
         return hr & 0xffffff00u;
 

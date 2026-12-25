@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
 /* constructor: sets two bytes, then creates the sentinel head node of an embedded tree/list, allocating the shared head on first use */
 GAME_FN(0x545a20, THISCALL, uint8_t *, SpareTree_Construct, (uint8_t *self, uint8_t *a, uint8_t *b)) {
