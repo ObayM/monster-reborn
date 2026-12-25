@@ -108,7 +108,7 @@ def main():
         for m in list(DEF.finditer(t))[::-1]:
             text = fn.get(int(m[1], 16), ("", ""))[1]
             if text:
-                head = re.sub(r"/\*(?:(?!\*/).)*\*/\n\Z", "", t[:m.start()], flags=re.S)
+                head = re.sub(r"(?<![^\n])/\*(?:(?!\*/).)*\*/\n\Z", "", t[:m.start()], flags=re.S)
                 t = f"{head}/* {text} */\n{t[m.start():]}"
         files[p] = t
 
