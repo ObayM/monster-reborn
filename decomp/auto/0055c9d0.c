@@ -4,9 +4,10 @@
 GAME_FN(0x55c9d0, THISCALL, uint32_t, sub_55c9d0, (uint8_t *self, uint32_t param_2))
 {
     uint8_t *gf = (uint8_t *)guest_frame();
-    uint32_t ebx = 0;
+    uint32_t ebx;
 
     for (;;) {
+        ebx = 0;
         uint32_t old_state = *(uint32_t *)(self + 0x14);
         uint32_t idx = old_state - 1u;
         *(uint32_t *)(self + 0x14) = ebx;

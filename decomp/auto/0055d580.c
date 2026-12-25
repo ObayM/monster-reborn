@@ -30,7 +30,7 @@ GAME_FN(0x55d580, THISCALL, void, Vec8_InsertFill_55d580, (uint32_t *self, char 
                             *val = 0;
                         } else {
                             if (*pos != 0 && p != 0) {
-                                CALL_THIS(FIELD(uint32_t, p, 0), p, 1);
+                                CALL_THIS(*(uint32_t *)FIELD(uint32_t, p, 0), p, 1);
                             }
                             *pos = *val;
                             uint32_t q = FIELD(uint32_t, val, 4);
