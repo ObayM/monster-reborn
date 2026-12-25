@@ -9,6 +9,7 @@
 
 #define SIDE0 0xa55d64
 #define SIDE_SIZE 0xd44
+#define LAN (GAME_VAR(uint8_t, 0xa577fa) & 0x10)   /* the other side is somebody else's, on another computer */
 #define DUEL GAME_VAR(uint16_t, 0xa54e5c)          /* bit 0 local side, bits 1-2 CPU sides */
 #define CUR_SIDE GAME_VAR(uint32_t, 0xa55044)
 #define CUR_ZONE GAME_VAR(uint32_t, 0xa55048)      /* 0 monsters, 5 spells, 10 field, 11 hand, 12-15 piles */
@@ -191,7 +192,7 @@ static void use_seat(int seat) {
     if (g_cancel) BUTTONS = 2;
 }
 /* every "is this side a CPU" check in the game reports the side here */
-CDECLCALL void rival_side_checked(uint32_t side) { if (g_in) use_seat(side & 1); }
+CDECLCALL void rival_side_checked(uint32_t side) { if (g_in) use_seat(LAN ? g_user : (int)(side & 1)); }
 HOST_SIG(rival_side_checked, CONV_CDECL, void, (uint32_t side));
 
 static void ask_click(void) {
@@ -443,9 +444,9 @@ CDECLCALL uint32_t rival_decide(void) {
     uint32_t r = 0, fields = 0xa577fa;
     g_real.side = CUR_SIDE; g_real.zone = CUR_ZONE; g_real.index = CUR_INDEX; g_real.buttons = BUTTONS;
     uint16_t cpu = DUEL & 6;
-    g_user = DUEL & 1; g_ai = GAME_VAR(uint8_t, 0xa577fa) & 0x10 ? 1 << g_user : g_random || getenv("YGO_RIVAL_BOTH") ? 3 : cpu >> 1;   /* over the LAN, the other side is somebody else's */
+    g_user = DUEL & 1; g_ai = LAN ? 1 << g_user : g_random || getenv("YGO_RIVAL_BOTH") ? 3 : cpu >> 1;
     DUEL &= ~6;
-    if (PROMPT_SET) g_seat = g_prompt_seat;
+    if (LAN) g_seat = g_user; else if (PROMPT_SET) g_seat = g_prompt_seat;
     g_in = 1; g_saw = 0;
     for (int tries = 0; tries < SPOTS + 2; tries++) {
         int had_prompt = PROMPT_SET;
@@ -462,7 +463,7 @@ CDECLCALL uint32_t rival_decide(void) {
         do { if (++g_probe.i >= SPOTS) break; spot(g_probe.i, &side, &zone, &i); } while (zone > 10 && i >= pile(side, zone));
         if (g_probe.i >= SPOTS) { g_probe.on = 0; send_ask(); break; }
     }
-    if (g_saw || !is_ai(g_seat) || EVENTS_LEFT) g_idle = 0;
+    if (g_saw || LAN || !is_ai(g_seat) || EVENTS_LEFT) g_idle = 0;
     else if (++g_idle == 900) { ylog("rival: stuck, state %08x %08x prompt %s", GAME_VAR(uint32_t, fields), GAME_VAR(uint32_t, fields + 4), GAME_VAR(const char *, 0xa53764)); g_idle = 0; g_do = (struct option){ .side = g_seat }; g_press = 1; }
     g_in = 0;
     if (g_hiding) HINT = g_hint;
