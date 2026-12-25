@@ -442,6 +442,7 @@ HOST_SIG(rival_step, CONV_CDECL, uint32_t, (void));
 
 CDECLCALL uint32_t rival_decide(void) {
     uint32_t r = 0, fields = 0xa577fa;
+    if ((DUEL & 6) == 6 && !LAN && !g_random && !getenv("YGO_RIVAL_BOTH")) return CALL_CDECL(0x5bc620);   /* the menu's demo duel */
     g_real.side = CUR_SIDE; g_real.zone = CUR_ZONE; g_real.index = CUR_INDEX; g_real.buttons = BUTTONS;
     uint16_t cpu = DUEL & 6;
     g_user = DUEL & 1; g_ai = LAN ? 1 << g_user : g_random || getenv("YGO_RIVAL_BOTH") ? 3 : cpu >> 1;
