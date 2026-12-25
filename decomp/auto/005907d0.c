@@ -13,9 +13,9 @@ GAME_FN(0x5907d0, CDECLCALL, uint16_t, sub_5907d0, (uint8_t *base)) {
     uint32_t slot = (v >> 8) & 0xff;
     uint32_t offset = slot * 0x90 + (v & 1) * 0xd44;
 
-    if ((*(uint32_t *)(0x00a55d74u + offset) & 0xfff) == 0)
+    if ((*(uint32_t *)(Place_Card + offset) & 0xfff) == 0)
         return 0;
-    if ((*(uint8_t *)(0x00a55d7au + offset) & 2) == 0)
+    if ((*(uint8_t *)(Place_Flags + offset) & 2) == 0)
         return 0;
 
     CALL(Flags_CheckAndUpdate, side, slot, 0x11, 1);

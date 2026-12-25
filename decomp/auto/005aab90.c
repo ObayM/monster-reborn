@@ -8,40 +8,40 @@ GAME_FN(0x5aab90, CDECLCALL, uint32_t, Card_CheckPlayable_5aab90, (uint32_t p1, 
     uint32_t idx;
 
     if ((uint16_t)p2 == 0) return 0;
-    if (CALL(sub_402690, p2) == 0) return 0;
+    if (CALL(Card_IsMonster, p2) == 0) return 0;
     idx = p2 & 0xffff;
-    if (CALL(sub_56b440, idx, 0xffffffff) != 0) {
+    if (CALL(Card_IsProhibited, idx, 0xffffffff) != 0) {
         if (p1 == (GAME_VAR(uint32_t, Duel_Seats) & 1))
             CALL(sub_45e240, 0x10);
         return 0;
     }
-    if (CALL(sub_570a10, p1, idx) == 0) {
+    if (CALL(Player_CanPayChainEnergy, p1, idx) == 0) {
         if (p1 == (GAME_VAR(uint32_t, Duel_Seats) & 1))
             CALL(sub_45e240, 0x17);
         return 0;
     }
-    if (CALL(sub_567a00, p2) != 0) return 0;
-    if (CALL(sub_570a70, p1) == 0) {
-        if (CALL(sub_5699c0, 0x47f) != 0) b = 0;
+    if (CALL(Card_IsSpecialSummonOnly, p2) != 0) return 0;
+    if (CALL(Player_CanNormalSummon, p1) == 0) {
+        if (CALL(Field_CountActiveBoth, 0x47f) != 0) b = 0;
         a = 0;
         if (p1 == (GAME_VAR(uint32_t, Duel_Seats) & 1))
             CALL(sub_45e240, 0x11);
     }
-    if ((uint16_t)CALL(Card_GetId, p2) == 0x4e2) {
-        if (GAME_VAR(uint8_t, 0xa55d68 + (p1 & 1) * 0xd44) == 1) {
-            if (CALL(CountActiveSlots_56a000, p1) != 0) local_4 = a;
+    if ((uint16_t)CALL(Card_Kind, p2) == 0x4e2) {
+        if (GAME_VAR(uint8_t, Player_HandCount + (p1 & 1) * 0xd44) == 1) {
+            if (CALL(Field_CountFreeZones, p1) != 0) local_4 = a;
         }
     }
     {
-        uint32_t t = CALL(sub_4026c0, p2) & 0xffff;
+        uint32_t t = CALL(Card_Level, p2) & 0xffff;
         if (t <= 4) {
-            if (CALL(CountActiveSlots_56a000, p1) == 0) {
+            if (CALL(Field_CountFreeZones, p1) == 0) {
                 if (p1 == (GAME_VAR(uint32_t, Duel_Seats) & 1))
                     CALL(sub_45e240, 0xb);
                 return local_4;
             }
         } else {
-            int32_t n = (int32_t)CALL(sub_56a200, p1, 0xffffffff);
+            int32_t n = (int32_t)CALL(Field_CountTributesForSummon, p1, 0xffffffff);
             int32_t lim = (t <= 6) ? 1 : 2;
             if (n < lim) {
                 if (p1 == (GAME_VAR(uint32_t, Duel_Seats) & 1))

@@ -25,11 +25,11 @@ GAME_FN(0x582790, CDECLCALL, uint32_t, sub_582790, (uint8_t *desc, uint32_t unus
     if (side == (uint32_t)(sel & 1u)) return 0;
 
     tableIndex = side * 0x0d44u + idx * 0x90u;
-    if ((FIELD(uint32_t, (void *)0x00a55d74, tableIndex) & 0x0fffu) == 0) return 0;
+    if ((FIELD(uint32_t, (void *)Place_Card, tableIndex) & 0x0fffu) == 0) return 0;
 
-    rule = FIELD(uint16_t, (void *)0x00a55d7a, tableIndex);
+    rule = FIELD(uint16_t, (void *)Place_Flags, tableIndex);
     if ((rule & 1u) == 0) return 0;
     if ((rule & 2u) != 0) return 0;
 
-    return CALL(sub_56c510, side, idx) != 0 ? 2u : 0u;
+    return CALL(Place_CanBeTargeted, side, idx) != 0 ? 2u : 0u;
 }

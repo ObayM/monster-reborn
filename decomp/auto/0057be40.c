@@ -15,7 +15,7 @@ GAME_FN(0x57be40, CDECLCALL, uint32_t, sub_57be40, (int32_t param_1, uint32_t pa
     idx = (param_2 >> 8) & 0xff;
     off = (param_2 & 1) * 0xd44 + idx * 0x90;
 
-    if ((*(uint16_t *)(0xa55d74u + off) & 0xfff) == 0) {
+    if ((*(uint16_t *)(Place_Card + off) & 0xfff) == 0) {
         return 0;
     }
     if (side == ((*(uint8_t *)((uint8_t *)param_1 + 2)) & 1)) {
@@ -25,7 +25,7 @@ GAME_FN(0x57be40, CDECLCALL, uint32_t, sub_57be40, (int32_t param_1, uint32_t pa
         return 0;
     }
 
-    flags = *(uint16_t *)(0xa55d7au + off);
+    flags = *(uint16_t *)(Place_Flags + off);
     if (flags & 2) {
         return 0;
     }
@@ -33,7 +33,7 @@ GAME_FN(0x57be40, CDECLCALL, uint32_t, sub_57be40, (int32_t param_1, uint32_t pa
         return 0;
     }
 
-    if (CALL(sub_56c510, side, idx) == 0) {
+    if (CALL(Place_CanBeTargeted, side, idx) == 0) {
         return 0;
     }
 

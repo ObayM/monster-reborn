@@ -26,8 +26,8 @@ GAME_FN(0x5a99c0, CDECLCALL, uint32_t, sub_5a99c0, (uint32_t player, uint32_t pa
         slot = (int32_t)CALL(Slot_PickBest, player, alt, slot, 1, 0);
         if (slot >= 0) {
             uint32_t bank = (uint32_t)((-1 - player) & 1);
-            uint16_t raw = FIELD(uint16_t, (void *)0xa55d74, (uint32_t)slot * 0x90 + bank * 0xd44);
-            uint32_t u = CALL(sub_402650, (uint32_t)(raw & 0xfff)) & 0xffff;
+            uint16_t raw = FIELD(uint16_t, (void *)Place_Card, (uint32_t)slot * 0x90 + bank * 0xd44);
+            uint32_t u = CALL(Card_Attribute, (uint32_t)(raw & 0xfff)) & 0xffff;
             if (u > 0 && u < 7) {
                 uint32_t bit = 1u << ((u - 1) & 31);
                 if ((want & bit) != 0 && need != 0) {

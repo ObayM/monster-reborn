@@ -13,7 +13,7 @@ GAME_FN(0x41b320, THISCALL, void, sub_41b320, (uint8_t *self)) {
     CALL_THIS(FIELD(uint32_t, (uint8_t *)vtbl2, 0x38), obj, ptrSlotC, ptrSlot8);
 
     int32_t diff = (int32_t)(FIELD(uint32_t, self, 0x1c8) - FIELD(uint32_t, self, 0x1c0));
-    uint32_t r = CALL(sub_402690, (uint32_t)FIELD(uint16_t, self, 0x14));
+    uint32_t r = CALL(Card_IsMonster, (uint32_t)FIELD(uint16_t, self, 0x14));
     if (r != 0) {
         diff = (int32_t)((uint32_t)diff + (0xffffffffu - FIELD(uint32_t, self, 0x1b8)));
     }

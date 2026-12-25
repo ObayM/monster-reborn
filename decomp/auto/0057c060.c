@@ -4,7 +4,7 @@
 GAME_FN(0x57c060, CDECLCALL, uint32_t, sub_57c060, (uint8_t *param_1, uint32_t param_2)) {
     uint32_t category = (param_2 >> 8) & 0xff;
     uint32_t low = param_2 & 0xff;
-    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, 0xa55d74);
+    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
     uint32_t off;
     uint16_t w;
     uint32_t r;
@@ -23,7 +23,7 @@ GAME_FN(0x57c060, CDECLCALL, uint32_t, sub_57c060, (uint8_t *param_1, uint32_t p
     }
 
     w = FIELD(uint16_t, base, off);
-    r = CALL(Bits_Get20, (uint32_t)(w & 0xfff));
+    r = CALL(Card_Type, (uint32_t)(w & 0xfff));
     if ((uint16_t)r == 0x15) {
         return 0;
     }

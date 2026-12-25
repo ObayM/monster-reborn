@@ -18,18 +18,18 @@ GAME_FN(0x582d80, CDECLCALL, uint32_t, sub_582d80, (const Pair16 *param_1, int32
         if ((((uint8_t)w1 ^ GAME_VAR(uint8_t, 0xa577fa)) & 1u) != 0) {
             return 0;
         }
-        if ((GAME_VAR(uint8_t, 0xa577ec) & 1u) != 0) {
+        if ((GAME_VAR(uint8_t, Duel_Flags) & 1u) != 0) {
             return 0;
         }
 
-        uint32_t id1 = CALL(Card_GetId, (uint32_t)param_1->w0);
+        uint32_t id1 = CALL(Card_Kind, (uint32_t)param_1->w0);
         uint32_t bit1 = (uint32_t)(param_1->w1 & 1u);
-        uint32_t r1 = CALL(sub_5709d0, bit1, id1);
+        uint32_t r1 = CALL(Player_HasMark, bit1, id1);
         if (r1 == 0) {
             return 0;
         }
 
-        uint32_t id2 = CALL(Card_GetId, (uint32_t)param_1->w0);
+        uint32_t id2 = CALL(Card_Kind, (uint32_t)param_1->w0);
         uint32_t bit2 = (uint32_t)(param_1->w1 & 1u);
         uint32_t r2 = CALL(Selection_Build, bit2, id2, 0u);
         if (r2 == 0) {
@@ -40,7 +40,7 @@ GAME_FN(0x582d80, CDECLCALL, uint32_t, sub_582d80, (const Pair16 *param_1, int32
         uint32_t a = ((v >> 14) & 1u) ^ (v & 1u);
         uint32_t b = v & 1u;
         uint32_t c = (v >> 1) & 0x1fu;
-        uint32_t r = CALL(sub_56a140, a, b, c);
+        uint32_t r = CALL(Place_CanTribute, a, b, c);
         if (r == 0) {
             return 0;
         }

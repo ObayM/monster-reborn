@@ -8,7 +8,7 @@ GAME_FN(0x5ade40, CDECLCALL, int32_t, sub_5ade40, (uint32_t side, int32_t skip))
     uint32_t off = 0;
     do {
         if (i != skip) {
-            uint32_t v = GAME_VAR(uint32_t, 0xa55d74 + (side & 1) * 0xd44 + off);
+            uint32_t v = GAME_VAR(uint32_t, Place_Card + (side & 1) * 0xd44 + off);
             if ((v & 0xfff) != 0) {
                 if (CALL(Card_CanActivate, side, i, 1) != 0) {
                     CALL(sub_5addc0, side, i, buf);

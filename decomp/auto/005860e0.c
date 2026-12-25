@@ -11,7 +11,7 @@ GAME_FN(0x5860e0, CDECLCALL, uint16_t, sub_5860e0, (uint8_t *param_1)) {
     }
 
     phase = GAME_VAR(uint8_t, 0xa55c8a);
-    players = &GAME_VAR(uint8_t, 0xa55d68);
+    players = &GAME_VAR(uint8_t, Player_HandCount);
 
     switch (phase) {
     case 0x7d:

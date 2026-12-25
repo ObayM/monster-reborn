@@ -10,14 +10,14 @@ GAME_FN(0x58c2e0, CDECLCALL, uint32_t, sub_58c2e0, (uint8_t *p)) {
 
     w = FIELD(uint16_t, p, 2);
     bit = w & 1;
-    val = *(const uint32_t *)(uintptr_t)(0xa55d74u + 144u * ((w >> 1) & 0x1f) + 3396u * bit) & 0xfff;
+    val = *(const uint32_t *)(uintptr_t)(Place_Card + 144u * ((w >> 1) & 0x1f) + 3396u * bit) & 0xfff;
     if ((uint16_t)val != FIELD(uint16_t, p, 0))
         return 0;
     if ((w & 0x3000) != 0x1000)
         return 0;
 
     inv = 1 - bit;
-    qb = *(const uint16_t *)(uintptr_t)(0xa55d68u + 3396u * inv);
+    qb = *(const uint16_t *)(uintptr_t)(Player_HandCount + 3396u * inv);
     if ((qb & 0xff) == 0)
         return 0;
     qb &= 0xff;
@@ -31,7 +31,7 @@ GAME_FN(0x58c2e0, CDECLCALL, uint32_t, sub_58c2e0, (uint8_t *p)) {
     CALL(Event_Post_5b9170, p1, inv, ((rnd & 0xffu) << 8) | 0xbu, 0);
 
     CALL(sub_578430, inv, edi);
-    card = CALL(Card_GetId, edi, rnd, 0);
+    card = CALL(Card_Kind, edi, rnd, 0);
 
     r3 = CALL(Event_Post_5b9170, bit == 0 ? 0x801fu : 0x1fu, card, rnd, 0);
     return r3 & 0xffff0000u;

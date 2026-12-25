@@ -3,7 +3,7 @@
 GAME_FN(0x5b3440, CDECLCALL, uint32_t, sub_5b3440, (uint32_t param_1, uint16_t *param_2)) {
     if (param_2 == 0)
         return 0;
-    if ((uint16_t)CALL(Bits_Get20, (uint32_t)*param_2) != 0x15)
+    if ((uint16_t)CALL(Card_Type, (uint32_t)*param_2) != 0x15)
         return 0;
     return CALL(sub_5b32a0, param_1, param_2);
 }

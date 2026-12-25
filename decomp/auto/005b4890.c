@@ -3,9 +3,9 @@
 /* Compares card lookup results against a threshold derived from the card's flags */
 GAME_FN(0x5b4890, CDECLCALL, int32_t, sub_5b4890, (uint8_t *param)) {
     uint32_t cardIndex = (uint32_t)(*(volatile uint16_t *)param);
-    uint32_t cardId = CALL(Card_GetId, cardIndex);
+    uint32_t cardId = CALL(Card_Kind, cardIndex);
     uint32_t flag = (uint32_t)(*((volatile uint8_t *)param + 2) & 1);
-    uint32_t result = CALL(CountKind_569c50, flag, cardId);
+    uint32_t result = CALL(Field_CountKind, flag, cardId);
     uint8_t flags = *((volatile uint8_t *)param + 2);
     uint32_t threshold = ((uint32_t)(flags & 0x3e) <= 0x14) ? 1u : 0u;
     uint32_t diff = result - threshold;

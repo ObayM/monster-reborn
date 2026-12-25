@@ -2,10 +2,10 @@
 
 GAME_FN(0x56a9e0, CDECLCALL, int32_t, sub_56a9e0, (uint32_t param_1, uint32_t param_2)) {
     int32_t i = 5;
-    uint8_t *entry = (uint8_t *)0x00a5604au + (param_1 & 1) * 0xd44u;
+    uint8_t *entry = (uint8_t *)SpellPlace_Flags + (param_1 & 1) * 0xd44u;
 
     for (;;) {
-        uint16_t id = (uint16_t)CALL(Card_GetIntID, param_2);
+        uint16_t id = (uint16_t)CALL(Card_FromKind, param_2);
 
         if ((uint16_t)(*(uint32_t *)(entry - 6) & 0xfffu) == id) {
             uint16_t flags = *(uint16_t *)entry;

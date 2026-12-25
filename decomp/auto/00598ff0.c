@@ -3,8 +3,8 @@
 /* Sums lookup values from one of two tables, skipping the first entry whose low 12 bits match the target */
 GAME_FN(0x598ff0, CDECLCALL, uint32_t, Table_SumLookup, (uint32_t selector, uint32_t match)) {
     uint32_t index = (selector & 1u) * 0xd44u;
-    uint8_t *count_ptr = (uint8_t *)(0x00a55d68u + index);
-    uint8_t *entry_ptr = (uint8_t *)(0x00a56434u + index);
+    uint8_t *count_ptr = (uint8_t *)(Player_HandCount + index);
+    uint8_t *entry_ptr = (uint8_t *)(Player_Hand + index);
     uint16_t target = (uint16_t)match;
 
     if (*count_ptr == 0) {
@@ -21,7 +21,7 @@ GAME_FN(0x598ff0, CDECLCALL, uint32_t, Table_SumLookup, (uint32_t selector, uint
         if (seen == 0 && value == target) {
             seen = 1;
         } else {
-            accumulator += CALL(sub_4026c0, value) & 0xffffu;
+            accumulator += CALL(Card_Level, value) & 0xffffu;
             if (value == target) {
                 seen = 1;
             }

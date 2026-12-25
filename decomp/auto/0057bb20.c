@@ -11,15 +11,15 @@ GAME_FN(0x57bb20, CDECLCALL, uint32_t, UnitSel_Check, (UnitSel_57bb20 *sel, uint
     uint32_t side = param & 0xffu;
     uint32_t idx = (param >> 8) & 0xffu;
     uint32_t parity = param & 1u;
-    uint8_t *entry = (uint8_t *)0xa55d74 + idx * 0x90u + parity * 0xd44u;
+    uint8_t *entry = (uint8_t *)Place_Card + idx * 0x90u + parity * 0xd44u;
     uint16_t word = *(uint16_t *)entry;
     uint32_t low12 = word & 0xfffu;
     uint32_t flagBit;
 
-    if (CALL(sub_56c510, side, idx) == 0)
+    if (CALL(Place_CanBeTargeted, side, idx) == 0)
         return 0;
-    if ((uint16_t)CALL(Bits_Get20, (uint32_t)sel->id) == 0x16) {
-        if (CALL(sub_56c460, side, idx) != 0)
+    if ((uint16_t)CALL(Card_Type, (uint32_t)sel->id) == 0x16) {
+        if (CALL(Monster_IgnoresSpells, side, idx) != 0)
             return 0;
     }
     flagBit = sel->flags & 1u;

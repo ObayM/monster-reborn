@@ -16,16 +16,16 @@ GAME_FN(0x5ab1a0, CDECLCALL, uint32_t, sub_5ab1a0, (uint32_t param1, uint32_t pa
     for (i = 0; i <= 4; i++) {
         uint32_t packed = ((i & 0xffu) << 8) | (param1 & 0xffu);
         if (CALL(Unit_CheckAttack, local, packed) != 0) {
-            if (CALL(CountActiveSlots_56a000, param1) != 0) {
+            if (CALL(Field_CountFreeZones, param1) != 0) {
                 return 1;
             }
-            if (CALL(sub_569e10, param1, i) != 0) {
+            if (CALL(Zone_IsUsable, param1, i) != 0) {
                 return 1;
             }
         }
     }
 
-    if (CALL(CountActiveSlots_56a000, param1) != 0) {
+    if (CALL(Field_CountFreeZones, param1) != 0) {
         uint32_t t = (1u - (param1 & 0xffu)) & 0xffu;
         for (i = 0; i <= 4; i++) {
             uint32_t packed = ((i & 0xffu) << 8) | (t & 0xffu);

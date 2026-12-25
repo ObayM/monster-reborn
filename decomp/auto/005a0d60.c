@@ -10,7 +10,7 @@ GAME_FN(0x5a0d60, CDECLCALL, void, sub_5a0d60, (uint32_t base, uint32_t side, ui
         FIELD(uint16_t, p, 0xc) = 0;
     }
     do {
-        uint32_t r = CALL(sub_56b730, side, i, 1);
+        uint32_t r = CALL(Monster_CanAttack, side, i, 1);
         if (r != 0) {
             FIELD(uint16_t, p, 0xa) = (uint16_t)(FIELD(uint16_t, p, 0xa) | (uint16_t)(1u << (i & 31)));
         }

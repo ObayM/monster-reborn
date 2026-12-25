@@ -15,7 +15,7 @@ GAME_FN(0x584500, CDECLCALL, uint32_t, sub_584500, (Obj584500 *obj)) {
     uint16_t w2 = obj->bits;
     uint32_t b = ((uint32_t)w2 >> 1) & 0x1f;
     uint32_t bit0 = (uint32_t)w2 & 1;
-    uint32_t cell = *(uint32_t *)(0xa55d74u + b * 144u + bit0 * 3396u) & 0xfff;
+    uint32_t cell = *(uint32_t *)(Place_Card + b * 144u + bit0 * 3396u) & 0xfff;
     uint32_t slot;
 
     if ((uint16_t)cell != obj->id)
@@ -31,7 +31,7 @@ GAME_FN(0x584500, CDECLCALL, uint32_t, sub_584500, (Obj584500 *obj)) {
         return 0;
     }
 
-    uint32_t bitsres = CALL(Bits_Get20, (uint32_t)obj->id);
+    uint32_t bitsres = CALL(Card_Type, (uint32_t)obj->id);
     if ((uint16_t)bitsres == 0x15) {
         uint16_t f = obj->flags;
         if (f & 4) {
@@ -48,7 +48,7 @@ GAME_FN(0x584500, CDECLCALL, uint32_t, sub_584500, (Obj584500 *obj)) {
     }
 
     {
-        uint32_t id = CALL(Card_GetId, (uint32_t)obj->id) & 0xffff;
+        uint32_t id = CALL(Card_Kind, (uint32_t)obj->id) & 0xffff;
         if (id != 0x3c2 && id != 0x5a8)
             return 0;
     }

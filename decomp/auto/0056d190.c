@@ -4,8 +4,8 @@
 GAME_FN(0x56d190, CDECLCALL, void, List_RemoveEmpty, (uint32_t side)) {
     uint32_t idx = side & 1;
     uint32_t off = idx * 0xd44;
-    uint16_t *cntp = (uint16_t *)(0xa55d68 + off);
-    uint32_t *p = (uint32_t *)(0xa56434 + off);
+    uint16_t *cntp = (uint16_t *)(Player_HandCount + off);
+    uint32_t *p = (uint32_t *)(Player_Hand + off);
     int32_t i = 0;
     uint32_t w = *cntp;
     if ((w & 0xff) == 0) return;

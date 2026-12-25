@@ -20,14 +20,14 @@ GAME_FN(0x5ac310, CDECLCALL, uint32_t, sub_5ac310, (uint32_t param_1)) {
     uint32_t b, c, t;
 
     b = (V >> 8) & 1; c = (V >> 9) & 0xf;
-    t = GAME_VAR(uint32_t, 0xa55d74 + 0xd44 * b + 0x90 * c);
+    t = GAME_VAR(uint32_t, Place_Card + 0xd44 * b + 0x90 * c);
     V = (uint16_t)(V ^ (((((t >> 12) & 1) + ((t >> 24) & 0x7f) * 2) ^ bl) & 0xff));
 
     b = (V >> 8) & 1; c = (V >> 9) & 0xf;
-    V = (uint16_t)((V & 0xbfff) | (((GAME_VAR(uint8_t, 0xa55d7a + 0xd44 * b + 0x90 * c)) & 2) << 13));
+    V = (uint16_t)((V & 0xbfff) | (((GAME_VAR(uint8_t, Place_Flags + 0xd44 * b + 0x90 * c)) & 2) << 13));
 
     b = (V >> 8) & 1; c = (V >> 9) & 0xf;
-    V = (uint16_t)((V & 0xdfff) | (((GAME_VAR(uint8_t, 0xa55d7a + 0xd44 * b + 0x90 * c)) & 1) << 13));
+    V = (uint16_t)((V & 0xdfff) | (((GAME_VAR(uint8_t, Place_Flags + 0xd44 * b + 0x90 * c)) & 1) << 13));
     uint32_t uVar5 = V;
 
     uint32_t sw = (GAME_VAR(uint16_t, 0xa5508e) >> 5) & 0x7f;
@@ -40,7 +40,7 @@ GAME_FN(0x5ac310, CDECLCALL, uint32_t, sub_5ac310, (uint32_t param_1)) {
             return 0;
         }
         b = (uVar5 >> 8) & 1; c = (uVar5 >> 9) & 0xf;
-        t = GAME_VAR(uint32_t, 0xa55d74 + 0xd44 * b + 0x90 * c);
+        t = GAME_VAR(uint32_t, Place_Card + 0xd44 * b + 0x90 * c);
         if ((t & 0xfff) == 0) return 1;
         GAME_VAR(uint16_t, 0xa55c94) &= 0x80ff;
         GAME_VAR(uint16_t, 0xa55090) = (uint16_t)((GAME_VAR(uint32_t, 0xa55090) & 0x8000) | (bl & 1));
@@ -65,7 +65,7 @@ GAME_FN(0x5ac310, CDECLCALL, uint32_t, sub_5ac310, (uint32_t param_1)) {
         uint32_t u3 = CALL(sub_56a9e0, u8, w);
         uint32_t a1 = (u8 != 0 ? 0x8000u : 0u) | 0x91;
         CALL(Event_Post_5b9170, a1, u3, 0, 0);
-        uint32_t tt = GAME_VAR(uint32_t, 0xa55d74 + 0x90 * u3 + 0xd44 * (u8 & 1));
+        uint32_t tt = GAME_VAR(uint32_t, Place_Card + 0x90 * u3 + 0xd44 * (u8 & 1));
         uint32_t a2 = ((tt >> 12) & 1) + ((tt >> 24) & 0x7f) * 2;
         uint32_t a0 = ((((u8 << 6) | (param_1 & 0x3f)) << 9 | (u3 & 0x1f)) << 16) | (tt & 0xfff);
         CALL(sub_5ba490, a0, a2, uVar5 & 0xffff);
@@ -87,7 +87,7 @@ GAME_FN(0x5ac310, CDECLCALL, uint32_t, sub_5ac310, (uint32_t param_1)) {
                 uint32_t u1 = GAME_VAR(uint16_t, 0x5dd0a4 + (((cur & 0xffff) >> 7) & 0xff) * 2);
                 if (CALL(sub_56aa50, u3, u1) != 0) {
                     uint16_t wv[10];
-                    wv[0] = (uint16_t)CALL(Card_GetIntID, u1);
+                    wv[0] = (uint16_t)CALL(Card_FromKind, u1);
                     wv[1] = 0; wv[2] = 0; wv[3] = 0; wv[4] = 0;
                     wv[5] = 0; wv[6] = 0; wv[7] = 0; wv[8] = 0; wv[9] = 0;
                     wv[1] = (uint16_t)(wv[1] ^ (u3 & 1));
@@ -95,7 +95,7 @@ GAME_FN(0x5ac310, CDECLCALL, uint32_t, sub_5ac310, (uint32_t param_1)) {
                     wv[1] = (uint16_t)(((((param_1 & 0x3f) << 5) | (u8 & 0x1f)) << 1) | (wv[1] & 0xf001));
                     uint32_t idx = (wv[1] >> 1) & 0x1f;
                     wv[8] = (uint16_t)uVar5;
-                    uint32_t tt = GAME_VAR(uint32_t, 0xa55d74 + 0x90 * idx + 0xd44 * (u3 & 1));
+                    uint32_t tt = GAME_VAR(uint32_t, Place_Card + 0x90 * idx + 0xd44 * (u3 & 1));
                     uint32_t v = ((((tt >> 12) & 1) + ((tt >> 24) & 0x7f) * 2) << 5);
                     wv[2] = (uint16_t)(wv[2] ^ ((v ^ wv[2]) & 0x1fe0));
                     if (CALL(sub_57e650, (uint32_t)(uintptr_t)wv, 0) != 0) {

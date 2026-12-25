@@ -33,7 +33,7 @@ GAME_FN(0x40c940, CDECLCALL, void, sub_40c940, (uint32_t param_1, int32_t param_
     }
 
     if (param_2 == 6) {
-        uint32_t r = CALL(Card_GetIntID, param_3);
+        uint32_t r = CALL(Card_FromKind, param_3);
         CALL(sub_5af5a0, param_1, r, param_4);
         return;
     }
@@ -47,6 +47,6 @@ GAME_FN(0x40c940, CDECLCALL, void, sub_40c940, (uint32_t param_1, int32_t param_
         shifted = (uint32_t)(param_2 - 0x17);
     }
 
-    uint32_t r = CALL(Card_GetIntID, param_3);
+    uint32_t r = CALL(Card_FromKind, param_3);
     CALL(NumberMatchingCards_5afe10, param_1, r, param_4, shifted);
 }

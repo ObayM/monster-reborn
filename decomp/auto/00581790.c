@@ -20,26 +20,26 @@ GAME_FN(0x581790, CDECLCALL, uint32_t, sub_581790, (uint8_t *param_1, uint32_t p
     }
     uint32_t uVar4 = CALL(Card_GetMappedValue, flags & 0xff);
     uint32_t idarg = (uVar4 & 0xffff0000u) | (uint32_t)*(uint16_t *)param_1;
-    uint32_t id = CALL(Card_GetId, idarg) & 0xffff;
+    uint32_t id = CALL(Card_Kind, idarg) & 0xffff;
     if (id == 0x46e) {
         if ((flags & 0x1e00) < 0xa00) {
             return 0;
         }
-        if ((CALL(Bits_Get20, uVar4) & 0xffff) == 0x15) {
+        if ((CALL(Card_Type, uVar4) & 0xffff) == 0x15) {
             return 0;
         }
     } else if (id == 0x46f) {
         if ((flags & 0x1e00) < 0xa00) {
             return 0;
         }
-        if ((CALL(Bits_Get20, uVar4) & 0xffff) != 0x15) {
+        if ((CALL(Card_Type, uVar4) & 0xffff) != 0x15) {
             return 0;
         }
     } else if (id == 0x47d) {
         if ((flags & 0x1e00) >= 0xa00) {
             return 0;
         }
-        if (CALL(sub_402690, uVar4) == 0) {
+        if (CALL(Card_IsMonster, uVar4) == 0) {
             return 0;
         }
         if ((flags & 0x3c0000) != 0x2c0000) {

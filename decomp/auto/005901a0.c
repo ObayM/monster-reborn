@@ -18,7 +18,7 @@ GAME_FN(0x5901a0, CDECLCALL, uint16_t, sub_5901a0, (uint8_t *param)) {
 
     uint8_t mode = GAME_VAR(uint8_t, 0xa55c8a);
     if (mode == 0x7e) {
-        uint32_t id = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, param, 0)) & 0xffffu;
+        uint32_t id = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param, 0)) & 0xffffu;
         uint32_t diff = id - 0x596u;
         if (diff > 0xeu) return 0;
         switch (id) {
@@ -50,13 +50,13 @@ GAME_FN(0x5901a0, CDECLCALL, uint16_t, sub_5901a0, (uint8_t *param)) {
         }
     }
     if (mode == 0x7f) {
-        uint32_t id = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, param, 0)) & 0xffffu;
+        uint32_t id = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param, 0)) & 0xffffu;
         uint32_t flag = (uint32_t)(FIELD(uint16_t, param, 2) & 1u);
         CALL(sub_40c940, flag, 6, id, 0);
         return 0x7e;
     }
     if (mode == 0x80) {
-        uint32_t cid = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, param, 0));
+        uint32_t cid = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param, 0));
         uint32_t flag = (uint32_t)(FIELD(uint16_t, param, 2) & 1u);
         uint32_t built = CALL(Selection_Build, flag, cid, 0);
         if (built == 0) return 0;
@@ -68,7 +68,7 @@ GAME_FN(0x5901a0, CDECLCALL, uint16_t, sub_5901a0, (uint8_t *param)) {
             CALL(sub_5af5a0, flag2, (uint32_t)FIELD(uint16_t, param, 0), 0);
             return 0x7e;
         }
-        uint32_t id = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, param, 0)) & 0xffffu;
+        uint32_t id = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param, 0)) & 0xffffu;
         uint32_t diff = id - 0x596u;
         if (diff > 0xeu) return 0x7f;
         switch (id) {

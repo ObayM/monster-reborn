@@ -27,7 +27,7 @@ GAME_FN(0x5adbf0, CDECLCALL, void, sub_5adbf0, (uint32_t param_1, uint32_t param
     }
 
     uint32_t index = param_2 + 0x351 * (param_1 & 1);
-    uint32_t src = 0xa56434 + index * 4;
+    uint32_t src = Player_Hand + index * 4;
 
     GAME_VAR(uint32_t, 0xa55084) = (GAME_VAR(uint32_t, 0xa55084) & 0xffff0000)
                                  | (*(uint32_t *)src & 0xfff);

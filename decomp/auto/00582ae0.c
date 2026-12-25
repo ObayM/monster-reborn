@@ -14,12 +14,12 @@ GAME_FN(0x582ae0, CDECLCALL, uint32_t, sub_582ae0, (void *param)) {
 
     offset = group * 0x90u + side * 0xd44u;
 
-    if ((*(uint32_t *)((uint8_t *)(uintptr_t)0xa55d74 + offset) & 0xfffu) == 0) {
+    if ((*(uint32_t *)((uint8_t *)(uintptr_t)Place_Card + offset) & 0xfffu) == 0) {
         return 0;
     }
-    if ((*(uint8_t *)((uint8_t *)(uintptr_t)0xa55d7a + offset) & 2u) == 0) {
+    if ((*(uint8_t *)((uint8_t *)(uintptr_t)Place_Flags + offset) & 2u) == 0) {
         return 0;
     }
 
-    return CALL(sub_56c510, side, group) != 0 ? 1u : 0u;
+    return CALL(Place_CanBeTargeted, side, group) != 0 ? 1u : 0u;
 }

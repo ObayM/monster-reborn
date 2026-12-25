@@ -35,9 +35,9 @@ GAME_FN(0x5914a0, CDECLCALL, uint16_t, sub_5914a0, (void *param_1)) {
     case 0x7f: {
         int32_t iVar5 = (int32_t)CALL(sub_5919b0, (uint32_t)FIELD(uint16_t, param_1, 8));
         uint32_t bit = FIELD(uint8_t, param_1, 2) & 1;
-        if (CALL(sub_570b40, bit) == 0) return 0;
+        if (CALL(Player_CanSpecialSummon, bit) == 0) return 0;
         bit = FIELD(uint8_t, param_1, 2) & 1;
-        int32_t iVar6 = (int32_t)CALL(CountActiveSlots_56a000, bit);
+        int32_t iVar6 = (int32_t)CALL(Field_CountFreeZones, bit);
         if (iVar6 < iVar5) return 0;
         bit = FIELD(uint8_t, param_1, 2) & 1;
         uint32_t word2 = (uint32_t)FIELD(uint16_t, param_1, 8);
@@ -56,7 +56,7 @@ GAME_FN(0x5914a0, CDECLCALL, uint16_t, sub_5914a0, (void *param_1)) {
     case 0x80: {
         if (CALL(sub_583470, param_1, 0, 0) == 0) return 0;
         if (CALL(sub_57c3b0, param_1, uVar3) == 0) return 0;
-        uint32_t addr = 0xa55d74u + uVar4 * 0x90u + (lo & 1) * 0xd44u;
+        uint32_t addr = Place_Card + uVar4 * 0x90u + (lo & 1) * 0xd44u;
         uint16_t w = (uint16_t)(FIELD(uint16_t, (void *)addr, 0) & 0xfff);
         FIELD(uint16_t, param_1, 8) = w;
         CALL(sub_577a60, param_1, lo, uVar4);

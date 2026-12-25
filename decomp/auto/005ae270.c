@@ -5,10 +5,10 @@ GAME_FN(0x5ae270, CDECLCALL, int32_t, sub_5ae270, (uint32_t param_1, uint32_t pa
     int32_t flag = 1;
     uint32_t id;
     int32_t r;
-    if ((int32_t)CALL(sub_5699c0, 0x47f) <= 0) {
+    if ((int32_t)CALL(Field_CountActiveBoth, 0x47f) <= 0) {
         flag = param_3;
     }
-    id = CALL(Card_GetId, param_2) & 0xffff;
+    id = CALL(Card_Kind, param_2) & 0xffff;
     switch (id) {
     case 0x4de: case 0x2da: case 0x1f3: case 0xf: case 0x77: case 0x1ff:
     case 0x455: case 0x462: case 0x4d8: case 0x534: case 0x4e6:
@@ -19,7 +19,7 @@ GAME_FN(0x5ae270, CDECLCALL, int32_t, sub_5ae270, (uint32_t param_1, uint32_t pa
         break;
     case 0x52e: case 0x531:
         if (flag == 0) {
-            if (CALL(sub_56b220, 0x14d) != 0) {
+            if (CALL(Terrain_Is, 0x14d) != 0) {
                 return 0;
             }
             if (CALL(sub_5ae220, param_2) != 0) {
@@ -36,8 +36,8 @@ GAME_FN(0x5ae270, CDECLCALL, int32_t, sub_5ae270, (uint32_t param_1, uint32_t pa
         break;
     }
     {
-        uint32_t a = CALL(sub_402800, param_2) & 0xffff;
-        uint32_t b = CALL(sub_4027b0, param_2) & 0xffff;
+        uint32_t a = CALL(Card_Defense, param_2) & 0xffff;
+        uint32_t b = CALL(Card_Attack, param_2) & 0xffff;
         r = (int32_t)CALL(sub_5ae0a0, param_1, b, a);
     }
     if (r == -1) {

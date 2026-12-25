@@ -19,11 +19,11 @@ GAME_FN(0x5A4AB0, CDECLCALL, uint32_t, sub_5a4ab0, (uint32_t param_1)) {
             *(uint32_t *)((uint8_t *)0x00A55D74u + r * 0x90u + bit * 0xD44u) & 0xFFFu;
 
         uint32_t ok = 0;
-        if (CALL(sub_569790, x, r, 0x2F9u) != 0u) {
-            if (CALL(sub_56db30, x, r, 0x2F9u) != 0u) {
-                uint32_t t = CALL(sub_56a030, x);
+        if (CALL(Place_HasActive, x, r, 0x2F9u) != 0u) {
+            if (CALL(Place_HasMark, x, r, 0x2F9u) != 0u) {
+                uint32_t t = CALL(Field_FindFreeZone, x);
                 if (!((int32_t)t < 0)) {
-                    if (CALL(sub_570b40, x) != 0u) {
+                    if (CALL(Player_CanSpecialSummon, x) != 0u) {
                         ok = 1;
                     }
                 }
@@ -31,7 +31,7 @@ GAME_FN(0x5A4AB0, CDECLCALL, uint32_t, sub_5a4ab0, (uint32_t param_1)) {
         }
 
         if (ok) {
-            uint32_t card_id = CALL(Card_GetIntID, 0x780u);
+            uint32_t card_id = CALL(Card_FromKind, 0x780u);
             uint32_t slotval = (card_id & 0xFFFu) | ((x & 1u) << 12);
             /* the original reuses its incoming argument slot as the buffer passed below */
             uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0x14);

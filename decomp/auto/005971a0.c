@@ -8,7 +8,7 @@ GAME_FN(0x5971a0, CDECLCALL, uint32_t, sub_5971a0, (uint8_t *param_1, uint32_t p
             return 0;
     } else if (state == 2) {
         uint32_t r = CALL(sub_583440, (uint32_t)param_1, 0);
-        uint32_t sel = CALL(sub_56f9e0, r & 0xff, (r >> 8) & 0xff);
+        uint32_t sel = CALL(Monster_Attribute, r & 0xff, (r >> 8) & 0xff);
         uint32_t sh = (((sel & 0xff) - 1u) & 31u);
         uint32_t mask = (1u << sh) ^ 0xffu;
         uint32_t bit = (uint32_t)(param_1[2] & 1);

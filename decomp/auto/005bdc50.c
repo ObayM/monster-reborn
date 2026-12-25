@@ -19,7 +19,7 @@ GAME_FN(0x5bdc50, CDECLCALL, void, sub_5bdc50, (void)) {
             word = *(uint16_t *)addr;
             addr += 4;
             eaxv = (eaxv & 0xffff0000u) | word;
-            ret = CALL(Card_GetIntID, eaxv);
+            ret = CALL(Card_FromKind, eaxv);
             esi = ret & 0xffffu;
             idx = (uint32_t)GAME_VAR(uint16_t, 0xa54f3c);
             *(uint16_t *)(0xa54e60u + idx * 2u) = (uint16_t)esi;
@@ -40,7 +40,7 @@ GAME_FN(0x5bdc50, CDECLCALL, void, sub_5bdc50, (void)) {
             word = *(uint16_t *)addr;
             addr += 4;
             eaxv = (eaxv & 0xffff0000u) | word;
-            ret = CALL(Card_GetIntID, eaxv);
+            ret = CALL(Card_FromKind, eaxv);
             esi = ret & 0xffffu;
             idx = (uint32_t)GAME_VAR(uint16_t, 0xa54f40);
             *(uint16_t *)(0xa54f1eu + idx * 2u) = (uint16_t)esi;

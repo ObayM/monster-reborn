@@ -4,7 +4,7 @@
 GAME_FN(0x464580, THISCALL, void, sub_464580, (uint8_t *self, uint32_t a, int32_t kind, int32_t amount)) {
     int32_t v;
     if (kind == 0) {
-        uint32_t t = CALL(sub_402740, a) & 0xffff;
+        uint32_t t = CALL(Card_Frame, a) & 0xffff;
         switch (t) {
         case 0: FIELD(int32_t, self, 0x8cc) += amount; break;
         case 1: FIELD(int32_t, self, 0x8d0) += amount; break;

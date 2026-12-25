@@ -26,7 +26,7 @@ GAME_FN(0x58eae0, CDECLCALL, uint32_t, sub_58eae0, (uint8_t *param_1)) {
         return (r & 0xffff0000u) | 0x7du;
     }
     case 0x7f: {
-        uint32_t v = CALL(sub_56a400, (uint32_t)(param_1[2] & 1));
+        uint32_t v = CALL(Field_FindFreeSpellZone, (uint32_t)(param_1[2] & 1));
         uint8_t uVar1 = (uint8_t)v;
         uint32_t oldWord = GAME_VAR(uint16_t, 0xa55c8a);
         GAME_VAR(uint16_t, 0xa55c8a) = (uint16_t)((oldWord & 0xffu) | ((uint32_t)uVar1 << 8));
@@ -36,8 +36,8 @@ GAME_FN(0x58eae0, CDECLCALL, uint32_t, sub_58eae0, (uint8_t *param_1)) {
     case 0x80: {
         uint32_t r = CALL(sub_569300, (uint32_t)(param_1[2] & 1), 0x4eau);
         if (r != 0) {
-            uint32_t uVar4 = CALL(Card_GetIntID, 0x4eau);
-            r = CALL(sub_56a430, (uint32_t)(param_1[2] & 1), uVar4);
+            uint32_t uVar4 = CALL(Card_FromKind, 0x4eau);
+            r = CALL(Field_HasRoomForSpell, (uint32_t)(param_1[2] & 1), uVar4);
             if (r != 0) {
                 r = CALL(sub_583470, param_1, 0u, 0u);
                 if (r != 0) {

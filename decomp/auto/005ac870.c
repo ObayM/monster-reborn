@@ -27,7 +27,7 @@ GAME_FN(0x5ac870, THISCALL, uint32_t, sub_5ac870, (uint32_t self))
         } else {
             CALL(sub_5bf800, 0xf7u);
             uint32_t arg = (uint32_t)GAME_VAR(uint16_t, 0x0a55084);
-            uint32_t id = CALL(Card_GetId, arg) & 0xffffu;
+            uint32_t id = CALL(Card_Kind, arg) & 0xffffu;
             uint32_t now80 = GAME_VAR(uint32_t, 0x0a55080);
             uint32_t high = ((~now80) >> 14) & 1u;
             uint32_t pair_val = id | (high << 16);

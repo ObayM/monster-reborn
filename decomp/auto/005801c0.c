@@ -14,7 +14,7 @@ GAME_FN(0x5801c0, CDECLCALL, uint32_t, sub_5801c0, (uint8_t *param_1, uint32_t p
     if ((flags & 0xfc0) != 0x540)
         return 0;
 
-    if (CALL(sub_570b40, (uint32_t)(flags & 1)) == 0)
+    if (CALL(Player_CanSpecialSummon, (uint32_t)(flags & 1)) == 0)
         return 0;
 
     {
@@ -58,7 +58,7 @@ GAME_FN(0x5801c0, CDECLCALL, uint32_t, sub_5801c0, (uint8_t *param_1, uint32_t p
         }
 
         found = CALL(Card_FindLocation, value & 0xff);
-        side_result = CALL(sub_56a030, (value >> 8) & 1);
+        side_result = CALL(Field_FindFreeZone, (value >> 8) & 1);
 
         if ((int32_t)side_result < 0)
             return 0;
@@ -66,16 +66,16 @@ GAME_FN(0x5801c0, CDECLCALL, uint32_t, sub_5801c0, (uint8_t *param_1, uint32_t p
         if (((found >> 8) & 0xff) != 0x0e)
             return 0;
 
-        card = (uint16_t *)CALL(sub_5700f0, found & 0xff, 0x0e, found >> 16);
+        card = (uint16_t *)CALL(Card_At, found & 0xff, 0x0e, found >> 16);
 
-        if (CALL(sub_402690, (uint32_t)(*card & 0xfff)) == 0)
+        if (CALL(Card_IsMonster, (uint32_t)(*card & 0xfff)) == 0)
             return 0;
 
         if (CALL(sub_568bd0, card) == 0)
             return 0;
 
-        if (CALL(Card_IsSpecial_5675f0, (uint32_t)(*card & 0xfff)) != 0) {
-            if (CALL(sub_569cb0, (uint32_t)(*(uint8_t *)(self + 2) & 1)) == 0)
+        if (CALL(Card_IsToon, (uint32_t)(*card & 0xfff)) != 0) {
+            if (CALL(Player_HasToonWorld, (uint32_t)(*(uint8_t *)(self + 2) & 1)) == 0)
                 return 0;
         }
 

@@ -12,11 +12,11 @@ GAME_FN(0x575570, CDECLCALL, void, sub_575570, (uint32_t param_1, uint32_t param
 
     base = hi1 * 0x90 + (lo1 & 1) * 0xd44;
 
-    if ((*(uint8_t *)(0xa55d7a + base) & 2) == 0) return;
+    if ((*(uint8_t *)(Place_Flags + base) & 2) == 0) return;
 
-    if (*(uint16_t *)(0xa55d7e + base) != 0) {
+    if (*(uint16_t *)(Place_LinkCount + base) != 0) {
         uint32_t i = 0;
-        uint32_t ptr = base + 0xa55dc0;
+        uint32_t ptr = base + Place_LinkKind;
         do {
             uint16_t w = *(uint16_t *)(ptr - 0x40);
             uint32_t lo = w & 0xff;
@@ -25,26 +25,26 @@ GAME_FN(0x575570, CDECLCALL, void, sub_575570, (uint32_t param_1, uint32_t param
 
             if ((b & 0xf) == 1) {
                 uint32_t idx = hi * 0x90 + (lo & 1) * 0xd44;
-                uint32_t cid = *(uint16_t *)(0xa55d74 + idx) & 0xfff;
-                if ((CALL(Card_GetId, cid) & 0xffff) == 0x60c) {
+                uint32_t cid = *(uint16_t *)(Place_Card + idx) & 0xfff;
+                if ((CALL(Card_Kind, cid) & 0xffff) == 0x60c) {
                     uint32_t ev = 0x8a | ((lo != 0) ? 0x8000 : 0);
                     CALL(Event_Post_5b9170, ev, hi, 0, 0);
                 }
             }
             i++;
             ptr += 2;
-        } while ((int32_t)i < (int32_t)(uint32_t)*(uint16_t *)(0xa55d7e + base));
+        } while ((int32_t)i < (int32_t)(uint32_t)*(uint16_t *)(Place_LinkCount + base));
     }
 
     {
-        uint32_t cid = *(uint16_t *)(0xa55d74 + base) & 0xfff;
-        uint32_t id = CALL(Card_GetId, cid) & 0xffff;
+        uint32_t cid = *(uint16_t *)(Place_Card + base) & 0xfff;
+        uint32_t id = CALL(Card_Kind, cid) & 0xffff;
 
         if (id == 0x1e3) {
             uint32_t cid2, ev;
             if (hi2 >= 5) return;
             if ((*(uint8_t *)(0xa55d7b + base) & 2) == 0) return;
-            cid2 = *(uint16_t *)(0xa55d74 + base) & 0xfff;
+            cid2 = *(uint16_t *)(Place_Card + base) & 0xfff;
             CALL(sub_578390, lo2, cid2, hi2);
             CALL(sub_5784e0, lo2, 2000);
             ev = 0x94 | ((lo2 != 0) ? 0x8000 : 0);
@@ -53,7 +53,7 @@ GAME_FN(0x575570, CDECLCALL, void, sub_575570, (uint32_t param_1, uint32_t param
             uint32_t cid2, ev;
             if (hi2 >= 5) return;
             if ((*(uint8_t *)(0xa55d7b + base) & 2) == 0) return;
-            cid2 = *(uint16_t *)(0xa55d74 + base) & 0xfff;
+            cid2 = *(uint16_t *)(Place_Card + base) & 0xfff;
             CALL(sub_578390, lo2, cid2, hi2);
             CALL(sub_5787f0, lo1, 3000);
             ev = 0x94 | ((lo2 != 0) ? 0x8000 : 0);

@@ -5,7 +5,7 @@
 GAME_FN(0x5aa020, CDECLCALL, uint32_t, sub_5aa020, (uint32_t param1, uint32_t param2)) {
     uint32_t sel = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3;
     if ((sel >> (param1 & 31)) & 1) {
-        uint32_t id = CALL(Card_GetId, param2) & 0xffff;
+        uint32_t id = CALL(Card_Kind, param2) & 0xffff;
         if (id == 0x439) {
             int32_t r = CALL(Rand_Range, 5);
             GAME_VAR(uint16_t, 0xa57822) = *(uint16_t *)(0xa57814 + (uint32_t)r * 2);
@@ -31,12 +31,12 @@ GAME_FN(0x5aa020, CDECLCALL, uint32_t, sub_5aa020, (uint32_t param1, uint32_t pa
             GAME_VAR(uint16_t, 0xa57822) = (uint16_t)(*(uint16_t *)p & 0xfff);
             return 1;
         }
-        uint32_t id = CALL(Card_GetId, param2) & 0xffff;
+        uint32_t id = CALL(Card_Kind, param2) & 0xffff;
         if (id == 0x439) {
-            uint32_t id2 = CALL(Card_GetId, param2) & 0xffff;
+            uint32_t id2 = CALL(Card_Kind, param2) & 0xffff;
             CALL(sub_40c940, param1, 6, id2, 1);
         } else if (id == 0x586) {
-            uint32_t id2 = CALL(Card_GetId, param2) & 0xffff;
+            uint32_t id2 = CALL(Card_Kind, param2) & 0xffff;
             CALL(sub_40c940, param1, 0x29, id2, 0);
         }
         {

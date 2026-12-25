@@ -13,7 +13,7 @@ static uint16_t inc_index_word(uint16_t v) {
 GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
     uint32_t side = (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1u);
     uint32_t state = ((uint32_t)GAME_VAR(uint16_t, 0xa577fe)) >> 8;
-    uint32_t flag23 = (FIELD(uint32_t, (void *)0xa56430, side * 0xd44u) >> 23) & 1u;
+    uint32_t flag23 = (FIELD(uint32_t, (void *)Player_State, side * 0xd44u) >> 23) & 1u;
 
     switch (state) {
     case 0:
@@ -52,14 +52,14 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                 uint32_t idx = ((uint32_t)cur >> 8) & 0x7fu;
                 uint32_t off = side * 0xd44u + idx * 0x90u;
 
-                if ((FIELD(uint32_t, (void *)0xa55d74, off) & 0x0fffu) != 0u &&
-                    (FIELD(uint8_t, (void *)0xa55d7a, off) & 2u) != 0u) {
-                    uint32_t id = CALL(Card_GetId,
-                        FIELD(uint32_t, (void *)0xa55d74, off) & 0x0fffu
+                if ((FIELD(uint32_t, (void *)Place_Card, off) & 0x0fffu) != 0u &&
+                    (FIELD(uint8_t, (void *)Place_Flags, off) & 2u) != 0u) {
+                    uint32_t id = CALL(Card_Kind,
+                        FIELD(uint32_t, (void *)Place_Card, off) & 0x0fffu
                     );
                     if ((uint16_t)id == 0x0047u) {
-                        if ((FIELD(uint8_t, (void *)0xa55e00, off) & 0x20u) == 0u) {
-                            uint32_t flags = GAME_VAR(uint32_t, 0xa577ec);
+                        if ((FIELD(uint8_t, (void *)Place_State, off) & 0x20u) == 0u) {
+                            uint32_t flags = GAME_VAR(uint32_t, Duel_Flags);
                             if ((flags & 0x10000u) == 0u && (flags & 0x10u) == 0u) {
                                 CALL(Event_Post_5b9170,
                                     (side ? 0x8000u : 0u) | 0x8bu,
@@ -99,10 +99,10 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                 uint32_t other = 1u - side;
                 uint32_t off = other * 0xd44u + idx * 0x90u;
 
-                if ((FIELD(uint32_t, (void *)0xa55d74, off) & 0x0fffu) != 0u &&
-                    (FIELD(uint8_t, (void *)0xa55d7a, off) & 2u) != 0u) {
-                    uint32_t id = CALL(Card_GetId,
-                        FIELD(uint32_t, (void *)0xa55d74, off) & 0x0fffu
+                if ((FIELD(uint32_t, (void *)Place_Card, off) & 0x0fffu) != 0u &&
+                    (FIELD(uint8_t, (void *)Place_Flags, off) & 2u) != 0u) {
+                    uint32_t id = CALL(Card_Kind,
+                        FIELD(uint32_t, (void *)Place_Card, off) & 0x0fffu
                     );
                     uint16_t id16 = (uint16_t)id;
 
@@ -112,7 +112,7 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                             idx, 1u, 0u
                         );
                         if (flag23 == 0u &&
-                            (FIELD(uint8_t, (void *)0xa55d7a, off) & 0x3cu) == 0x08u) {
+                            (FIELD(uint8_t, (void *)Place_Flags, off) & 0x3cu) == 0x08u) {
                             CALL(sub_577840, other, idx, 0u, 0u);
                         }
                         GAME_VAR(uint16_t, 0xa57800) =
@@ -126,7 +126,7 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                             idx, 1u, 0u
                         );
                         if (flag23 == 0u &&
-                            (FIELD(uint8_t, (void *)0xa55d7a, off) & 0x3cu) == 0x04u) {
+                            (FIELD(uint8_t, (void *)Place_Flags, off) & 0x3cu) == 0x04u) {
                             CALL(sub_577840, other, idx, 0u, 0u);
                         }
                         GAME_VAR(uint16_t, 0xa57800) =
@@ -151,12 +151,12 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
             for (uint32_t k = 0u; k < 5u; ++k) {
                 uint32_t j = 5u + k;
                 uint32_t off = baseOff + k * 0x90u;
-                uint32_t ci = CALL(Card_GetIntID, 0x60cu);
-                uint32_t cw = FIELD(uint32_t, (void *)0xa56044, off);
+                uint32_t ci = CALL(Card_FromKind, 0x60cu);
+                uint32_t cw = FIELD(uint32_t, (void *)SpellPlace_Card, off);
 
                 if ((uint16_t)(cw & 0x0fffu) == (uint16_t)ci &&
-                    (FIELD(uint8_t, (void *)0xa56044, off + 6u) & 2u) != 0u) {
-                    uint32_t res = CALL(sub_56fb40, u, j);
+                    (FIELD(uint8_t, (void *)SpellPlace_Card, off + 6u) & 2u) != 0u) {
+                    uint32_t res = CALL(Place_AttachedTo, u, j);
                     uint32_t low = res & 0xffu;
 
                     if (low == side) {
@@ -166,27 +166,27 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                         );
 
                         if (flag23 == 0u &&
-                            (FIELD(uint8_t, (void *)0xa56044, off + 0x8cu) & 0x20u) == 0u &&
-                            (FIELD(uint8_t, (void *)0xa56044, off + 6u) & 0x3cu) == 0x04u) {
+                            (FIELD(uint8_t, (void *)SpellPlace_Card, off + 0x8cu) & 0x20u) == 0u &&
+                            (FIELD(uint8_t, (void *)SpellPlace_Card, off + 6u) & 0x3cu) == 0x04u) {
                             uint32_t cardId =
-                                FIELD(uint32_t, (void *)0xa56044, off) & 0x0fffu;
+                                FIELD(uint32_t, (void *)SpellPlace_Card, off) & 0x0fffu;
 
                             CALL(sub_578390, u, cardId, j);
-                            FIELD(uint32_t, (void *)0xa56044, off) =
-                                FIELD(uint32_t, (void *)0xa56044, off) & 0xfffff000u;
+                            FIELD(uint32_t, (void *)SpellPlace_Card, off) =
+                                FIELD(uint32_t, (void *)SpellPlace_Card, off) & 0xfffff000u;
 
                             {
-                                uint32_t ci2 = CALL(Card_GetIntID, 0x60cu);
+                                uint32_t ci2 = CALL(Card_FromKind, 0x60cu);
                                 uint32_t arg2 = (res >> 8) & 0xffu;
                                 uint32_t arg3 = (u != low) ? 1u : 0u;
                                 uint32_t arg4 = ci2 & 0xffffu;
                                 uint32_t handled =
                                     CALL(sub_577840, low, arg2, arg3, arg4);
-                                uint32_t ci3 = CALL(Card_GetIntID, 0x60cu);
+                                uint32_t ci3 = CALL(Card_FromKind, 0x60cu);
                                 uint32_t oldCard =
-                                    FIELD(uint32_t, (void *)0xa56044, off);
+                                    FIELD(uint32_t, (void *)SpellPlace_Card, off);
 
-                                FIELD(uint32_t, (void *)0xa56044, off) =
+                                FIELD(uint32_t, (void *)SpellPlace_Card, off) =
                                     (oldCard & 0xfffff000u) | (ci3 & 0x0fffu);
 
                                 if (handled != 0u) {
@@ -210,14 +210,14 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
             for (uint32_t idx = 0u; idx < 5u; ++idx) {
                 uint32_t off = baseOff + idx * 0x90u;
 
-                if ((FIELD(uint16_t, (void *)0xa55d74, off) & 0x0fffu) != 0u) {
-                    uint32_t rc = CALL(sub_56c460, u, idx);
+                if ((FIELD(uint16_t, (void *)Place_Card, off) & 0x0fffu) != 0u) {
+                    uint32_t rc = CALL(Monster_IgnoresSpells, u, idx);
                     uint32_t bVar = 0u;
                     uint32_t uStack = 0u;
 
                     if (u == side) {
                         uint32_t count =
-                            ((uint32_t)FIELD(uint16_t, (void *)0xa55d7a, off) >> 6) & 7u;
+                            ((uint32_t)FIELD(uint16_t, (void *)Place_Flags, off) >> 6) & 7u;
 
                         if (count != 0u) {
                             CALL(Event_Post_5b9170,
@@ -232,7 +232,7 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                     }
 
                     {
-                        uint32_t r458 = CALL(sub_56db30, u, idx, 0x458u);
+                        uint32_t r458 = CALL(Place_HasMark, u, idx, 0x458u);
                         if (r458 != 0u) {
                             bVar = 1u;
                         }
@@ -246,7 +246,7 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
                     }
 
                     {
-                        uint32_t r5e8 = CALL(sub_56db30, u, idx, 0x5e8u);
+                        uint32_t r5e8 = CALL(Place_HasMark, u, idx, 0x5e8u);
                         if (r5e8 != 0u || bVar != 0u) {
                             CALL(sub_577840, u, idx, uStack, 0u);
                         }
@@ -313,7 +313,7 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
 
     case 100:
         {
-            uint32_t r = CALL(sub_5699c0, 0x593u);
+            uint32_t r = CALL(Field_CountActiveBoth, 0x593u);
 
             if (r != 0u) {
                 GAME_VAR(uint16_t, 0xa577fe) =
@@ -323,7 +323,7 @@ GAME_FN(0x5a5120, CDECLCALL, uint32_t, sub_5a5120, (void)) {
 
             {
                 uint32_t v =
-                    (uint32_t)FIELD(uint8_t, (void *)0xa55d68, side * 0xd44u);
+                    (uint32_t)FIELD(uint8_t, (void *)Player_HandCount, side * 0xd44u);
 
                 if (v <= 6u) {
                     GAME_VAR(uint16_t, 0xa577fe) =

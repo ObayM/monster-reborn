@@ -16,7 +16,7 @@ GAME_FN(0x5b32a0, CDECLCALL, uint32_t, sub_5b32a0, (const uint8_t *param_1, cons
         return 0;
     }
 
-    v = CALL(Card_GetId, (uint32_t)*(const uint16_t *)param_2) & 0xffff;
+    v = CALL(Card_Kind, (uint32_t)*(const uint16_t *)param_2) & 0xffff;
 
     if (v > 0x40f) {
         if (v > 0x46f) {
@@ -64,15 +64,15 @@ GAME_FN(0x5b32a0, CDECLCALL, uint32_t, sub_5b32a0, (const uint8_t *param_1, cons
 
 state1:
     idx = (uint32_t)(param_1[2] & 0x01);
-    if (*(const uint16_t *)(0xa55d64u + 3396u * idx) <= 0x3e8) {
+    if (*(const uint16_t *)(Player_LifePoints + 3396u * idx) <= 0x3e8) {
         return 1;
     }
     return 0;
 
 state2:
     r = CALL(sub_583440, (uint32_t)param_2, 0);
-    w = *(const uint16_t *)(0xa55d74u + 144u * ((r >> 8) & 0xff) + 3396u * (r & 1));
-    id = CALL(Card_GetId, w & 0xfff) & 0xffff;
+    w = *(const uint16_t *)(Place_Card + 144u * ((r >> 8) & 0xff) + 3396u * (r & 1));
+    id = CALL(Card_Kind, w & 0xfff) & 0xffff;
     if (id == 0x136 || id == 0x405) {
         return 0;
     }

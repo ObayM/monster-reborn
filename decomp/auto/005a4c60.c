@@ -7,7 +7,7 @@ GAME_FN(0x5a4c60, CDECLCALL, uint32_t, sub_5a4c60, (uint32_t param)) {
         return 1;
     for (;;) {
         uint32_t key = ((g >> 8) & 0x7f) ^ param;
-        if (CALL(sub_5709d0, key, 0x443) == 0) {
+        if (CALL(Player_HasMark, key, 0x443) == 0) {
             uint32_t v = GAME_VAR(uint32_t, 0xa57800);
             uint32_t d = (((v & 0xff00u) + 0x100u) ^ v) & 0x7f00u;
             GAME_VAR(uint32_t, 0xa57800) = (v & 0xffff0000u) | ((v ^ d) & 0xffffu);
@@ -20,14 +20,14 @@ GAME_FN(0x5a4c60, CDECLCALL, uint32_t, sub_5a4c60, (uint32_t param)) {
         uint32_t a = key & 1;
         uint32_t base = a * 0xd44u;
 
-        int32_t cnt = (int32_t)*(uint8_t *)(0xa55d68u + base) - 1;
+        int32_t cnt = (int32_t)*(uint8_t *)(Player_HandCount + base) - 1;
         if (cnt >= 0) {
-            uint8_t *p = (uint8_t *)(0xa56434u + base) + (uint32_t)cnt * 4;
+            uint8_t *p = (uint8_t *)(Player_Hand + base) + (uint32_t)cnt * 4;
             do {
                 uint32_t val = *(uint32_t *)p;
                 uint32_t arg2 = ((val >> 12) & 1) + ((val >> 24) & 0x7f) * 2;
                 if (CALL(sub_570c70, key, arg2) != 0) {
-                    uint32_t id = CALL(Card_GetIntID, 0x443);
+                    uint32_t id = CALL(Card_FromKind, 0x443);
                     CALL(sub_578400, key, id);
                     CALL(sub_575970, key, (uint32_t)cnt, 0);
                 }
@@ -37,16 +37,16 @@ GAME_FN(0x5a4c60, CDECLCALL, uint32_t, sub_5a4c60, (uint32_t param)) {
         }
 
         {
-            uint8_t *p = (uint8_t *)(0xa56044u + base);
+            uint8_t *p = (uint8_t *)(SpellPlace_Card + base);
             int32_t idx = 5;
             do {
                 uint32_t val = *(uint32_t *)p;
                 if ((val & 0xfff) != 0 && (p[6] & 2) == 0) {
                     uint32_t arg2 = ((val >> 12) & 1) + ((val >> 24) & 0x7f) * 2;
                     if (CALL(sub_570c70, key, arg2) != 0) {
-                        uint32_t id1 = CALL(Card_GetIntID, 0x443);
+                        uint32_t id1 = CALL(Card_FromKind, 0x443);
                         CALL(sub_578400, key, id1);
-                        uint32_t id2 = CALL(Card_GetIntID, 0x443) & 0xffff;
+                        uint32_t id2 = CALL(Card_FromKind, 0x443) & 0xffff;
                         CALL(sub_577bf0, key, (uint32_t)idx, 0, id2);
                     }
                 }

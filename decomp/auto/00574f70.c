@@ -5,7 +5,7 @@ GAME_FN(0x574f70, CDECLCALL, void, sub_574f70,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4))
 {
     uint32_t off = (param_1 & 1u) * 0xd44u + param_2 * 0x90u;
-    uint8_t *rec = (uint8_t *)0xa55d74u + off;
+    uint8_t *rec = (uint8_t *)Place_Card + off;
     uint32_t card = *(uint16_t *)(rec) & 0x0fffu;
     uint32_t arg4Zero = (param_4 == 0u) ? 1u : 0u;
     uint32_t found = 0u;
@@ -15,8 +15,8 @@ GAME_FN(0x574f70, CDECLCALL, void, sub_574f70,
     uint32_t x;
     uint16_t v;
 
-    if ((CALL(Bits_Get20, param_4) & 0xffffu) == 0x16u) {
-        if (CALL(sub_56c460, param_1, param_2) != 0u)
+    if ((CALL(Card_Type, param_4) & 0xffffu) == 0x16u) {
+        if (CALL(Monster_IgnoresSpells, param_1, param_2) != 0u)
             return;
     }
     if (card == 0u)

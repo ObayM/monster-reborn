@@ -5,7 +5,7 @@ GAME_FN(0x40ad90, CDECLCALL, void, Slot_StateStep, (void)) {
     uint32_t id = GAME_VAR(uint32_t, 0xa550a0);
     uint32_t bit = (id & 0xffff) >> 15;
     uint32_t hi = (id >> 16) & 0xffff;
-    CALL(Card_GetIntID, hi);
+    CALL(Card_FromKind, hi);
     uint32_t idx = GAME_VAR(uint32_t, 0xa550a4) & 0xffff;
     uint32_t entry = CALL(Slot_GetEntry, bit, 0xb, idx);
     uint32_t st = GAME_VAR(uint32_t, 0xa558ac);
@@ -19,7 +19,7 @@ GAME_FN(0x40ad90, CDECLCALL, void, Slot_StateStep, (void)) {
             bit &= 1;
             *(uint32_t *)(entry + 0x18) = 1;
             *(uint32_t *)(entry + 0x1c) = 0x200;
-            uint32_t *slot = (uint32_t *)0xa56430 + bit * 849;
+            uint32_t *slot = (uint32_t *)Player_State + bit * 849;
             *slot |= 0x10;
             st = GAME_VAR(uint32_t, 0xa558ac);
         }

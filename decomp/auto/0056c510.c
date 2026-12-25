@@ -1,14 +1,13 @@
 #include "../decomp.h"
 
-/* checks whether a slot is usable: nonzero low 12 bits of the entry, and (when flagged and index < 5) a check via 0x56f6d0 */
-GAME_FN(0x56c510, CDECLCALL, uint32_t, sub_56c510, (uint32_t side, int32_t idx)) {
+GAME_FN(0x56c510, CDECLCALL, uint32_t, Place_CanBeTargeted, (uint32_t side, int32_t idx)) {
     uint32_t off = (side & 1) * 0xd44 + (uint32_t)idx * 0x90;
-    if ((GAME_VAR(uint32_t, 0xa55d74 + off) & 0xfff) == 0) {
+    if ((GAME_VAR(uint32_t, Place_Card + off) & 0xfff) == 0) {
         return 0;
     }
-    if ((GAME_VAR(uint8_t, 0xa55d7a + off) & 2) && idx < 5) {
-        if (CALL(sub_5699c0, 0x2e4) != 0) {
-            int16_t r = (int16_t)CALL(sub_56f6d0, side, (uint32_t)idx);
+    if ((GAME_VAR(uint8_t, Place_Flags + off) & 2) && idx < 5) {
+        if (CALL(Field_CountActiveBoth, 0x2e4) != 0) {
+            int16_t r = (int16_t)CALL(Monster_Race, side, (uint32_t)idx);
             return r != 1;
         }
     }

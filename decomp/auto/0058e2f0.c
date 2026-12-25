@@ -13,7 +13,7 @@ GAME_FN(0x58e2f0, CDECLCALL, uint16_t, sub_58e2f0, (uint8_t *param))
     }
 
     bit = param[2] & 1;
-    if (CALL(sub_570b40, bit) == 0) {
+    if (CALL(Player_CanSpecialSummon, bit) == 0) {
         return 0;
     }
 
@@ -31,11 +31,11 @@ GAME_FN(0x58e2f0, CDECLCALL, uint16_t, sub_58e2f0, (uint8_t *param))
         return 0;
     }
 
-    if (CALL(CountActiveSlots_56a000, bit) == 0) {
+    if (CALL(Field_CountFreeZones, bit) == 0) {
         return 0x7e;
     }
 
-    id = CALL(Card_GetIntID, 0x781);
+    id = CALL(Card_FromKind, 0x781);
     slot = (bit << 12) | (id & 0xfff);
 
     CALL(sub_5ada20, bit, (uint32_t)&slot, 1, 1, 1, 0, 0, 0x781);

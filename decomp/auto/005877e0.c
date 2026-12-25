@@ -24,27 +24,27 @@ GAME_FN(0x5877e0, CDECLCALL, uint16_t, sub_5877e0, (uint32_t p)) {
             return 0;
         }
 
-        eax = CALL(CountActiveSlots_56a000, esi);
+        eax = CALL(Field_CountFreeZones, esi);
         if ((int32_t)eax < 3) {
             return eax & 0xffff0000u;
         }
 
-        eax = CALL(sub_570b40, esi);
+        eax = CALL(Player_CanSpecialSummon, esi);
         if (eax == 0) {
             return 0;
         }
 
-        eax = CALL(Player_CountCardsWithId_56cbd0, esi, 0x2e1);
+        eax = CALL(Grave_CountKind, esi, 0x2e1);
         if (eax == 0) {
             return 0;
         }
 
-        eax = CALL(Player_CountCardsWithId_56cbd0, esi, 0x2f4);
+        eax = CALL(Grave_CountKind, esi, 0x2f4);
         if (eax == 0) {
             return 0;
         }
 
-        eax = CALL(Player_CountCardsWithId_56cbd0, esi, 0x320);
+        eax = CALL(Grave_CountKind, esi, 0x320);
         if (eax == 0) {
             return 0;
         }
@@ -71,7 +71,7 @@ GAME_FN(0x5877e0, CDECLCALL, uint16_t, sub_5877e0, (uint32_t p)) {
         id = p;
     }
 
-    eax = CALL(Card_GetIntID, id);
+    eax = CALL(Card_FromKind, id);
     r = CALL(sub_56cac0, esi, eax, &p);   /* the argument's slot gets the result */
     if (r != 0) {
         CALL(sub_5adb10, esi, &p, 1, 0x20, 0xe, esi);

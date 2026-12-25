@@ -8,7 +8,7 @@ GAME_FN(0x5bdfc0, CDECLCALL, void, Format_PercentD, (uint8_t *dst, uint32_t src,
     *dst = 0;
 
     if ((src & 0xfffe0000u) == 0) {
-        src = CALL(sub_402560, src);
+        src = CALL(Dialog_Text, src);
     }
 
     s = (uint8_t *)src;

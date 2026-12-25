@@ -40,7 +40,7 @@ GAME_FN(0x5a7a50, CDECLCALL, uint32_t, sub_5a7a50, (uint32_t param_1)) {
         nr = (g >> 8) & 0x7f;
         idx = nr * 0x24 + ea * 0x351;
         id = ((uint32_t *)0xa55d74)[idx] & 0xfff;
-        r = CALL(Card_GetId, id);
+        r = CALL(Card_Kind, id);
         if ((uint16_t)r == 0x428) {
             r = CALL(sub_57ed20, param_1, nr, id);
             if (r != 0) {
@@ -50,9 +50,9 @@ GAME_FN(0x5a7a50, CDECLCALL, uint32_t, sub_5a7a50, (uint32_t param_1)) {
                     GAME_VAR(uint16_t, 0xa558b4) = 1;
                     return 0;
                 }
-                w = *(uint16_t *)((uint32_t *)0xa55d74 + idx);
+                w = *(uint16_t *)((uint32_t *)Place_Card + idx);
                 id = w & 0xfff;
-                r = CALL(sub_402290, id);
+                r = CALL(Card_Name, id);
                 CALL(Format_ExpandString, buf, 0xfa, r);
                 CALL(sub_5bf800, buf);
                 CALL(SetGlobalPair_5bf9a0, 1, 0);

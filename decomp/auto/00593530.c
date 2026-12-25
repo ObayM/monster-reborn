@@ -17,7 +17,7 @@ GAME_FN(0x593530, CDECLCALL, uint32_t, sub_593530, (uint16_t *p)) {
             uint32_t esi = ebp ? 0x8000u : 0u;
             uint32_t sel = ((e >> 12) & 1u) + ((e >> 24) & 0x7fu) * 2u;
             uint32_t low = (uint32_t)(*(uint16_t *)(uintptr_t)(0xa582a4u + idx)) & 0xfffu;
-            uint32_t id = CALL(Card_GetId, low, sel, 0);
+            uint32_t id = CALL(Card_Kind, low, sel, 0);
             CALL(Event_Post_5b9170, esi | 0xdfu, id, sel, 0);
             esi |= 8u;
             CALL(Event_Post_5b9170, esi, ebp, 0xeu, 0);
@@ -33,12 +33,12 @@ GAME_FN(0x593530, CDECLCALL, uint32_t, sub_593530, (uint16_t *p)) {
         if (st == 0) {
             uint32_t w0 = (uint32_t)p[0];
             p[2] = (uint16_t)(p[2] & 0x1fffu);
-            uint32_t id = CALL(Card_GetId, w0);
+            uint32_t id = CALL(Card_Kind, w0);
             uint32_t res = CALL(Selection_Build, (uint32_t)p[1] & 1u, id, 0);
             if (res == 0) return 1;
             CALL(sub_5bf800, 0x5eu);
         } else if (st == 1) {
-            uint32_t id = CALL(Card_GetId, (uint32_t)p[0]);
+            uint32_t id = CALL(Card_Kind, (uint32_t)p[0]);
             CALL(sub_40c940, (uint32_t)p[1] & 1u, 6u, id & 0xffffu, 0);
         } else {
             uint32_t t1 = CALL(Table_GetEntry);
@@ -49,7 +49,7 @@ GAME_FN(0x593530, CDECLCALL, uint32_t, sub_593530, (uint16_t *p)) {
             uint32_t sel = ((d2 >> 12) & 1u) + isi * 2u;
             uint32_t t3 = CALL(Table_GetEntry);
             uint32_t low = (uint32_t)(*(uint16_t *)(uintptr_t)t3) & 0xfffu;
-            uint32_t id = CALL(Card_GetId, low);
+            uint32_t id = CALL(Card_Kind, low);
             uint32_t t4 = CALL(Table_GetEntry);
             uint32_t v4 = *(uint32_t *)(uintptr_t)t4;
             uint32_t ev1 = ((v4 >> 12) << 15) | 0xdfu;

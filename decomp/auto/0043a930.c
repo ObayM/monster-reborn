@@ -22,7 +22,7 @@ GAME_FN(0x43a930, THISCALL, void, FilterCardPackEntries_43a930, (uint8_t *self))
     for (int32_t i = 1; i < 0x45b; i++) {
         uint32_t v = CALL(CardPack_GetEntry, i);
         if (((v & mask) & 0xFFFF) == 0) continue;
-        uint32_t sw = CALL(sub_402740, i) & 0xFFFF;
+        uint32_t sw = CALL(Card_Frame, i) & 0xFFFF;
         if (MatchEntry_43a930(sw, field)) count++;
     }
 
@@ -55,7 +55,7 @@ GAME_FN(0x43a930, THISCALL, void, FilterCardPackEntries_43a930, (uint8_t *self))
     for (int32_t i = 1; i < 0x45b; i++) {
         uint32_t v = CALL(CardPack_GetEntry, i);
         if (((v & mask) & 0xFFFF) == 0) continue;
-        uint32_t sw = CALL(sub_402740, i) & 0xFFFF;
+        uint32_t sw = CALL(Card_Frame, i) & 0xFFFF;
         if (MatchEntry_43a930(sw, field)) {
             uint32_t b = FIELD(uint32_t, self, 0x1ac);
             *(uint32_t *)(b + offset) = (uint32_t)i;

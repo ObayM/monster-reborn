@@ -52,11 +52,11 @@ GAME_FN(0x58c490, CDECLCALL, uint16_t, sub_58c490, (uint8_t *p)) {
         uint32_t idx = (item >> 12) & 1;
         uint32_t id = item & 0xfff;
         uint32_t hi = (uint32_t)(GAME_VAR(uint16_t, 0xa55c8a) >> 8);
-        uint32_t r = CALL(sub_567a00, id);
+        uint32_t r = CALL(Card_IsSpecialSummonOnly, id);
         uint8_t sh;
 
         CALL(sub_5ada20, idx, 0xa55c90u, r, 1, 0, 0xd, hi);
-        sh = (uint8_t)CALL(sub_56a030, idx);
+        sh = (uint8_t)CALL(Field_FindFreeZone, idx);
         {
             uint16_t m = FIELD(uint16_t, p, 0xa + idx * 2);
             FIELD(uint16_t, p, 0xa + idx * 2) =
@@ -68,10 +68,10 @@ GAME_FN(0x58c490, CDECLCALL, uint16_t, sub_58c490, (uint8_t *p)) {
     case 0x7e: {
         uint32_t idx = (uint32_t)(GAME_VAR(uint16_t, 0xa55c8a) >> 8);
 
-        if ((FIELD(uint16_t, (uint8_t *)0xa55d68, (idx & 1u) * 0xd44u) & 0xff00) != 0 &&
+        if ((FIELD(uint16_t, (uint8_t *)Player_HandCount, (idx & 1u) * 0xd44u) & 0xff00) != 0 &&
             FIELD(uint16_t, p, 6 + idx * 2) != 0) {
             uint32_t player = idx & 1u;
-            uint32_t item_addr = 0xa56574u + player * 0xd44u;
+            uint32_t item_addr = Player_Deck + player * 0xd44u;
             uint32_t item = FIELD(uint32_t, (uint8_t *)item_addr, 0);
             uint32_t item_id = item & 0xfffu;
             uint32_t bit12 = (item >> 12) & 1u;
@@ -80,21 +80,21 @@ GAME_FN(0x58c490, CDECLCALL, uint16_t, sub_58c490, (uint8_t *p)) {
             CALL(sub_578430, idx, item_id);
             r = CALL(Field_FindSlot, idx, item_addr);
             if ((int32_t)r == 0) {
-                uint32_t msg = CALL(Card_GetId, item_id);
+                uint32_t msg = CALL(Card_Kind, item_id);
                 CALL(Event_Post_5b9170, (idx != 0) ? 0x8020u : 0x20u, msg, 0xd, 0);
             }
             CALL(Event_Post_5b9170, (idx != 0) ? 0x80f1u : 0xf1u, 0x1e, 0, 0);
 
-            r = CALL(sub_402690, item_id);
+            r = CALL(Card_IsMonster, item_id);
             if ((int32_t)r != 0) {
                 uint16_t cnt = FIELD(uint16_t, p, 6 + idx * 2);
                 uint16_t u5;
                 FIELD(uint16_t, p, 6 + idx * 2) = (uint16_t)(cnt - 1);
-                u5 = (uint16_t)CALL(sub_4026c0, item_id);
+                u5 = (uint16_t)CALL(Card_Level, item_id);
 
                 if (u5 < 5u &&
                     (int32_t)CALL(sub_570b70, idx, item_id) != 0 &&
-                    (int32_t)CALL(CountActiveSlots_56a000, bit12) > 0 &&
+                    (int32_t)CALL(Field_CountFreeZones, bit12) > 0 &&
                     (((GAME_VAR(uint32_t, 0xa55c8c) >> (bit12 & 0x1f)) & 1u) != 0)) {
                     CALL(CopyWord_5675c0, 0xa55c90u, item_addr);
                     return 0x7d;
@@ -121,8 +121,8 @@ GAME_FN(0x58c490, CDECLCALL, uint16_t, sub_58c490, (uint8_t *p)) {
         FIELD(uint16_t, p, 0xa) = 0;
         FIELD(uint16_t, p, 0xc) = 0;
 
-        b3 = (uint8_t)CALL(sub_570b40, 0);
-        u5 = (uint16_t)CALL(sub_570b40, 1);
+        b3 = (uint8_t)CALL(Player_CanSpecialSummon, 0);
+        u5 = (uint16_t)CALL(Player_CanSpecialSummon, 1);
 
         oldbyte = GAME_VAR(uint8_t, 0xa55c8c);
         oldlow = GAME_VAR(uint16_t, 0xa55c8c);
@@ -145,26 +145,26 @@ GAME_FN(0x58c490, CDECLCALL, uint16_t, sub_58c490, (uint8_t *p)) {
         FIELD(uint16_t, p, 8) = 0;
 
         for (pi = 0; pi < 2; pi++) {
-            uint32_t base = 0xa55d74u + (pi & 1u) * 0xd44u;
+            uint32_t base = Place_Card + (pi & 1u) * 0xd44u;
             uint32_t j;
             for (j = 0; j < 5; j++) {
                 uint32_t addr = base + j * 0x90u;
                 uint32_t item = FIELD(uint32_t, (uint8_t *)addr, 0);
                 uint32_t id = item & 0xfffu;
-                int32_t c = (int32_t)CALL(sub_402690, id);
+                int32_t c = (int32_t)CALL(Card_IsMonster, id);
 
                 if (c != 0) {
-                    uint16_t q = (uint16_t)CALL(Card_GetId, id);
+                    uint16_t q = (uint16_t)CALL(Card_Kind, id);
                     uint32_t ok;
 
                     if (q < 0x780u) {
                         ok = 1;
                     } else {
-                        q = (uint16_t)CALL(Card_GetId, id);
+                        q = (uint16_t)CALL(Card_Kind, id);
                         ok = (0x783u < (uint32_t)q);
                     }
 
-                    if (ok && (int32_t)CALL(sub_567ad0, id) == 0) {
+                    if (ok && (int32_t)CALL(Card_IsFusion, id) == 0) {
                         uint32_t b = (item >> 12) & 1u;
                         uint16_t cnt = FIELD(uint16_t, p, 6 + b * 2);
                         FIELD(uint16_t, p, 6 + b * 2) = (uint16_t)(cnt + 1);

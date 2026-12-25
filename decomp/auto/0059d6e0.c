@@ -5,9 +5,9 @@ GAME_FN(0x59d6e0, CDECLCALL, void, sub_59d6e0, (uint32_t shiftSel, uint32_t valu
     uint32_t side;
     for (side = 0; (int32_t)side < 2; side++) {
         uint32_t slot = 5;
-        uint32_t edi = 0xa560d0 + (side & 1) * 0x351 * 4;
+        uint32_t edi = SpellPlace_State + (side & 1) * 0x351 * 4;
         do {
-            uint32_t id = CALL(Card_GetId, FIELD(uint32_t, edi, -0x8c) & 0xfff);
+            uint32_t id = CALL(Card_Kind, FIELD(uint32_t, edi, -0x8c) & 0xfff);
             if ((uint16_t)id == 0x51a) {
                 uint32_t v = FIELD(uint32_t, edi, 0);
                 uint32_t b = FIELD(uint8_t, edi, -0x86);

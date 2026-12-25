@@ -5,9 +5,9 @@ GAME_FN(0x574eb0, CDECLCALL, void, sub_574eb0, (uint32_t param_1, uint32_t param
     uint32_t layer = param_1 & 1u;
     uint32_t index = param_2 * 0x90u + layer * 0xd44u;
 
-    if (FIELD(uint16_t, (void *)0x00a55d7e, index) != 0) {
+    if (FIELD(uint16_t, (void *)Place_LinkCount, index) != 0) {
         uint32_t i = 0;
-        uint32_t entry_addr = 0x00a55dc0u + index;
+        uint32_t entry_addr = Place_LinkKind + index;
 
         do {
             uint8_t *entry = (uint8_t *)entry_addr;
@@ -15,7 +15,7 @@ GAME_FN(0x574eb0, CDECLCALL, void, sub_574eb0, (uint32_t param_1, uint32_t param
             uint16_t ax = FIELD(uint16_t, entry - 0x40, 0);
 
             if (tag == 5) {
-                uint32_t cfg = FIELD(uint32_t, (void *)0x00a55d74, index) & 0xfffu;
+                uint32_t cfg = FIELD(uint32_t, (void *)Place_Card, index) & 0xfffu;
                 uint32_t lo = ax & 0xffu;
                 uint32_t hi = (ax >> 8) & 0xffu;
 
@@ -24,6 +24,6 @@ GAME_FN(0x574eb0, CDECLCALL, void, sub_574eb0, (uint32_t param_1, uint32_t param
 
             ++i;
             entry_addr += 2;
-        } while ((int32_t)i < (int32_t)(uint32_t)FIELD(uint16_t, (void *)0x00a55d7e, index));
+        } while ((int32_t)i < (int32_t)(uint32_t)FIELD(uint16_t, (void *)Place_LinkCount, index));
     }
 }

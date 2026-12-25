@@ -6,7 +6,7 @@ static void NavMv_5aa490(uint32_t s, uint32_t t, uint32_t i) {
 }
 
 static uint32_t NavCount_5aa490(uint32_t s) {
-    return (uint32_t)GAME_VAR(uint16_t, 0xa55d68 + (s & 1) * 0xd44) & 0xff;
+    return (uint32_t)GAME_VAR(uint16_t, Player_HandCount + (s & 1) * 0xd44) & 0xff;
 }
 
 static void NavDown_5aa490(uint32_t s, uint32_t cur, int32_t idx) {
@@ -150,7 +150,7 @@ GAME_FN(0x5aa490, CDECLCALL, uint32_t, sub_5aa490, (void)) {
                 } while ((v & 0x10000) == 0);
             }
             if (CALL(sub_479b30) != 0) local_8 += 0xc;
-            r = CALL(sub_402560, (local_8 & 0xffff) + 0x9c4);
+            r = CALL(Dialog_Text, (local_8 & 0xffff) + 0x9c4);
             CALL(sub_48dd00, 0, r);
             CALL(sub_5bd090, 0xf006, (uint32_t)&local_8, 2);
         }

@@ -20,7 +20,7 @@ GAME_FN(0x58f640, CDECLCALL, uint16_t, sub_58f640, (CardAction *action)) {
 
     if (GAME_VAR(uint8_t, 0xa55c8a) != 0x80) {
         if (GAME_VAR(uint16_t, 0xa558b4) != 0) {
-            uint32_t id = CALL(Card_GetId, (uint32_t)action->cardId);
+            uint32_t id = CALL(Card_Kind, (uint32_t)action->cardId);
             uint32_t selected = CALL(Selection_Build,
                                            (uint32_t)(action->flags & 1),
                                            id, 0);
@@ -47,7 +47,7 @@ GAME_FN(0x58f640, CDECLCALL, uint16_t, sub_58f640, (CardAction *action)) {
     }
 
     {
-        uint32_t id = CALL(Card_GetId, (uint32_t)action->cardId);
+        uint32_t id = CALL(Card_Kind, (uint32_t)action->cardId);
         uint32_t selected = CALL(Selection_Build,
                                        (uint32_t)(action->flags & 1),
                                        id, 0);
@@ -64,8 +64,8 @@ GAME_FN(0x58f640, CDECLCALL, uint16_t, sub_58f640, (CardAction *action)) {
         }
 
         {
-            uint32_t cardId = CALL(Card_GetIntID, 0x2fau);
-            uint32_t strId = CALL(sub_402290, cardId);
+            uint32_t cardId = CALL(Card_FromKind, 0x2fau);
+            uint32_t strId = CALL(Card_Name, cardId);
             CALL(Format_ExpandString, buffer, 0x47u, strId);
             CALL(sub_5bf800, buffer);
             CALL(SetGlobalPair_5bf9a0, 1u, 0u);

@@ -57,7 +57,7 @@ GAME_FN(0x442220, THISCALL, void, sub_442220, (uint8_t *self)) {
 
             uint32_t arg = *(uint32_t *)(self + 0x188) + 1;
             uint32_t data_ptr = *(volatile uint32_t *)&ref.obj;
-            uint32_t r = CALL(sub_402590, arg);
+            uint32_t r = CALL(Card_TypeText, arg);
             CALL(sub_563110, data_ptr, r);
 
             uint32_t dp1 = *(volatile uint32_t *)&ref.obj;

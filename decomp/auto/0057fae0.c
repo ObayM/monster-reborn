@@ -16,13 +16,13 @@ GAME_FN(0x57fae0, CDECLCALL, uint32_t, sub_57fae0, (uint32_t param_1, uint32_t p
     side = uVar2 & 1;
     off = side * 0xd44u + uVar3 * 0x90u;
 
-    if ((*(const uint32_t *)((const uint8_t *)0xa55d74 + off) & 0xfff) == 0) {
+    if ((*(const uint32_t *)((const uint8_t *)Place_Card + off) & 0xfff) == 0) {
         return 1;
     }
-    if ((*(const uint8_t *)((const uint8_t *)0xa55d7a + off) & 1) != 0) {
+    if ((*(const uint8_t *)((const uint8_t *)Place_Flags + off) & 1) != 0) {
         return 1;
     }
-    if (CALL(sub_56c510, uVar2, uVar3) == 0) {
+    if (CALL(Place_CanBeTargeted, uVar2, uVar3) == 0) {
         return 1;
     }
     if ((uint32_t)(p[2] & 1) != uVar2) {

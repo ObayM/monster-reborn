@@ -7,7 +7,7 @@ GAME_FN(0x5a0dd0, CDECLCALL, uint32_t, sub_5a0dd0, (uint32_t param_1)) {
         return 0;
     }
     off = (param_1 & 1) * 0xd44;
-    if ((GAME_VAR(uint32_t, 0xa56430 + off) & 0x40000) != 0) {
+    if ((GAME_VAR(uint32_t, Player_State + off) & 0x40000) != 0) {
         return 0;
     }
     CALL(sub_5a0d60, 0xa55d64, param_1, 0, 1);

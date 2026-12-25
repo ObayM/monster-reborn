@@ -6,7 +6,7 @@ GAME_FN(0x40b370, CDECLCALL, void, sub_40b370, (void)) {
     uint32_t hi = *(uint16_t *)0xa550a2;
     uint32_t edi = hi * 0x90u + bit15 * 0xd44u;
 
-    uint32_t stage = (uint32_t)(*(uint16_t *)(0xa55d7a + edi) >> 6) & 7u;
+    uint32_t stage = (uint32_t)(*(uint16_t *)(Place_Flags + edi) >> 6) & 7u;
     uint32_t ebx = GAME_VAR(uint32_t, 0xa550a4);
     if (stage == 0 || (int32_t)stage > (int32_t)(ebx & 0xffffu)) {
         ebx &= 0xffffu;
@@ -14,7 +14,7 @@ GAME_FN(0x40b370, CDECLCALL, void, sub_40b370, (void)) {
         ebx = stage;
     }
 
-    if ((*(uint32_t *)(0xa55d74 + edi) & 0xfffu) == 0) {
+    if ((*(uint32_t *)(Place_Card + edi) & 0xfffu) == 0) {
         GAME_VAR(uint32_t, 0xa558ac) &= 0xffffbfffu;
         return;
     }
@@ -23,9 +23,9 @@ GAME_FN(0x40b370, CDECLCALL, void, sub_40b370, (void)) {
     if (state == 0) {
         uint32_t entry = CALL(Slot_GetEntry, bit15, hi, 0);
         if (entry != 0) {
-            uint16_t w = *(uint16_t *)(0xa55d7a + edi);
+            uint16_t w = *(uint16_t *)(Place_Flags + edi);
             w = (uint16_t)(((ebx & 7u) << 6) | (w & 0xfe3fu));
-            *(uint16_t *)(0xa55d7a + edi) = w;
+            *(uint16_t *)(Place_Flags + edi) = w;
             *(uint32_t *)(entry + 0x18) = 4;
             *(uint32_t *)(entry + 0x1c) = 0x200;
         }

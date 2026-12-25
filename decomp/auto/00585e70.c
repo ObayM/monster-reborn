@@ -16,14 +16,14 @@ GAME_FN(0x585e70, CDECLCALL, uint16_t, sub_585e70, (uint8_t *base)) {
     uint32_t mid = (v >> 8) & 0xffu;
     uint32_t idx = mid * 0x90u + (low & 1u) * 0xd44u;
 
-    uint32_t word = (uint32_t)(*(uint16_t *)((uint8_t *)0xa55d74 + idx)) & 0xfffu;
+    uint32_t word = (uint32_t)(*(uint16_t *)((uint8_t *)Place_Card + idx)) & 0xfffu;
     if (word == 0) {
         return 0;
     }
     if (low == (uint32_t)(*(uint8_t *)(card + 2) & 1u)) {
         return 0;
     }
-    if (*(uint8_t *)((uint8_t *)0xa55d7a + idx) & 2u) {
+    if (*(uint8_t *)((uint8_t *)Place_Flags + idx) & 2u) {
         return 0;
     }
 

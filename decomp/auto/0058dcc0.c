@@ -17,7 +17,7 @@ GAME_FN(0x58dcc0, CDECLCALL, uint32_t, sub_58dcc0, (uint8_t *param)) {
     if ((FIELD(uint8_t, param, 4) & 4) != 0)
         return 0;
 
-    r = GAME_VAR(uint8_t, 0xa577ec);
+    r = GAME_VAR(uint8_t, Duel_Flags);
     if ((r & 1) != 0 || (r & 2) == 0)
         return 0;
 
@@ -29,9 +29,9 @@ GAME_FN(0x58dcc0, CDECLCALL, uint32_t, sub_58dcc0, (uint8_t *param)) {
     edi = (v >> 8) & 0xff;
     off = edi * 0x90u + (v & 1u) * 0xd44u;
 
-    if ((FIELD(uint8_t, (uint8_t *)0xa55d7a, off) & 2) == 0)
+    if ((FIELD(uint8_t, (uint8_t *)Place_Flags, off) & 2) == 0)
         return 0;
-    if ((FIELD(uint32_t, (uint8_t *)0xa55d74, off) & 0xfff) == 0)
+    if ((FIELD(uint32_t, (uint8_t *)Place_Card, off) & 0xfff) == 0)
         return 0;
 
     CALL(Event_Post_5b9170,
@@ -40,7 +40,7 @@ GAME_FN(0x58dcc0, CDECLCALL, uint32_t, sub_58dcc0, (uint8_t *param)) {
                1u, 0u);
     CALL(sub_5798f0, 1u, 0u);
 
-    if ((FIELD(uint8_t, (uint8_t *)0xa55d7a, off) & 1) != 0)
+    if ((FIELD(uint8_t, (uint8_t *)Place_Flags, off) & 1) != 0)
         CALL(sub_5751e0, param, esi, edi, 0u, 0u);
 
     w = FIELD(uint16_t, param, 0x12);

@@ -8,7 +8,7 @@ GAME_FN(0x57ac40, CDECLCALL, uint32_t, sub_57ac40, (uint32_t param_1, uint32_t p
     }
 
     uint32_t idx = v * 144u + (param_2 & 1u) * 3396u;
-    uint8_t *base = (uint8_t *)&GAME_VAR(uint32_t, 0xa55d74);
+    uint8_t *base = (uint8_t *)&GAME_VAR(uint32_t, Place_Card);
 
     if ((FIELD(uint32_t, base, idx) & 0xfffu) == 0) {
         return 0;

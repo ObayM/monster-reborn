@@ -20,7 +20,7 @@ GAME_FN(0x5b9e50, CDECLCALL, uint32_t, sub_5b9e50, (void)) {
     CALL(sub_569380, 1);
     CALL(sub_568d80, (GAME_VAR(uint32_t, Duel_Seats) >> 3) & 1, 8);
     CALL(sub_568d80, 1 - ((GAME_VAR(uint32_t, Duel_Seats) >> 3) & 1), 8);
-    GAME_VAR(uint16_t, 0xa55d64) = 8000;
+    GAME_VAR(uint16_t, Player_LifePoints) = 8000;
     GAME_VAR(uint16_t, 0xa56aa8) = 8000;
     return 1;
 }

@@ -40,14 +40,14 @@ GAME_FN(0x5ae3e0, CDECLCALL, uint32_t, sub_5ae3e0, (uint32_t p, int32_t v, uint3
 
     if (id < 0x1ac) {
         if (id == 0x1ab) {
-            return CALL(sub_56a8e0, p, 0x16) == 0;
+            return CALL(Grave_CountType, p, 0x16) == 0;
         }
         if (id > 0xdf) {
             switch (id) {
             case 0x109:
                 return CALL(sub_56aa50, 1 - p, 0) == 0;
             case 0x182: case 0x18c: case 0x18d: case 0x1a5:
-                return CALL(sub_5699c0, 0x52b) == 0;
+                return CALL(Field_CountActiveBoth, 0x52b) == 0;
             default:
                 return 0;
             }
@@ -61,14 +61,14 @@ GAME_FN(0x5ae3e0, CDECLCALL, uint32_t, sub_5ae3e0, (uint32_t p, int32_t v, uint3
             return c > 0;
         case 0x27:
             q = 1 - p;
-            if (CALL(sub_5699a0, q, 0x148) != 0) return 0;
+            if (CALL(Field_CountActive, q, 0x148) != 0) return 0;
             a = (int32_t)CALL(Player_CountCardsWithId_56d2c0, q, 0x148);
-            b = (int32_t)CALL(Player_CountCardsWithId_56cbd0, q, 0x148);
+            b = (int32_t)CALL(Grave_CountKind, q, 0x148);
             return (a + b) > 0;
         case 0x39:
             return 1;
         case 0x65:
-            return CALL(sub_56a8e0, p, 0x15) == 0;
+            return CALL(Grave_CountType, p, 0x15) == 0;
         default:
             return 0;
         }
@@ -78,23 +78,23 @@ GAME_FN(0x5ae3e0, CDECLCALL, uint32_t, sub_5ae3e0, (uint32_t p, int32_t v, uint3
                 if (id == 0x76d) return 1;
                 return 0;
             }
-            if (CALL(sub_56b220, 0x14d) != 0) return 0;
+            if (CALL(Terrain_Is, 0x14d) != 0) return 0;
             a = (int32_t)CALL(Player_CountCardsWithId_56d2c0, p, 0x14d);
-            b = (int32_t)CALL(Player_CountCardsWithId_56cbd0, p, 0x14d);
+            b = (int32_t)CALL(Grave_CountKind, p, 0x14d);
             if (a + b < 1) return 0;
             return 1;
         }
         if (id == 0x4de) {
-            return CALL(CountSlots_569d90, 1 - p, 1, 0) == 0;
+            return CALL(Field_CountMonstersIf, 1 - p, 1, 0) == 0;
         }
         switch (id) {
         case 0x1e7: case 0x27a:
-            return CALL(sub_5699c0, 0x52b) == 0;
+            return CALL(Field_CountActiveBoth, 0x52b) == 0;
         case 0x246:
             q = 1 - p;
-            if (CALL(sub_5699a0, q, 0x15b) != 0) return 0;
+            if (CALL(Field_CountActive, q, 0x15b) != 0) return 0;
             a = (int32_t)CALL(Player_CountCardsWithId_56d2c0, q, 0x15b);
-            b = (int32_t)CALL(Player_CountCardsWithId_56cbd0, q, 0x15b);
+            b = (int32_t)CALL(Grave_CountKind, q, 0x15b);
             return (a + b) > 0;
         case 0x249:
             return CALL(sub_56aa50, 1 - p, 0) == 0;

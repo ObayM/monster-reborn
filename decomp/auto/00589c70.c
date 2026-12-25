@@ -42,15 +42,15 @@ GAME_FN(0x589c70, CDECLCALL, uint16_t, sub_589c70, (uint8_t *param_1, uint8_t *p
     if (r == 0)
         return 0;
 
-    r = CALL(sub_56fb40, esi_v, edi_v);
+    r = CALL(Place_AttachedTo, esi_v, edi_v);
     if ((r & 0xffffu) == local1)
         return 0;
 
-    flags = *(volatile uint8_t *)(0x00a55e00u + edi_v * 0x90u + (esi_v & 1u) * 0xd44u);
+    flags = *(volatile uint8_t *)(Place_State + edi_v * 0x90u + (esi_v & 1u) * 0xd44u);
     if ((flags & 2u) == 0)
         goto call_fail;
 
-    r = CALL(sub_56fb40, esi_v, edi_v);
+    r = CALL(Place_AttachedTo, esi_v, edi_v);
     if ((r & 0xffffu) != 0xffffu)
         goto call_fail;
 

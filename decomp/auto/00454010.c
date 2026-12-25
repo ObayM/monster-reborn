@@ -26,7 +26,7 @@ static void circle(int k, int *x, int *y)
 
 static uint32_t card_picture(int k)
 {
-    int id = (uint16_t)CALL(Card_GetIntID, GAME_VAR(uint16_t, 0x5db2b0 + k * 4));
+    int id = (uint16_t)CALL(Card_FromKind, GAME_VAR(uint16_t, 0x5db2b0 + k * 4));
     return picture((void *)GAME_VAR(uint32_t, 0x5f2ff8), &id);
 }
 

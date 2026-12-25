@@ -10,7 +10,7 @@ GAME_FN(0x58f2d0, CDECLCALL, uint16_t, sub_58f2d0, (uint8_t *param_1)) {
     uint32_t edi = (v >> 8) & 0xff;
     if (CALL(sub_583510, param_1, esi, edi) == 0) return 0;
 
-    uint8_t *entry_ptr = (uint8_t *)0xa55d74 + edi * 0x90 + (esi & 1) * 0xd44;
+    uint8_t *entry_ptr = (uint8_t *)Place_Card + edi * 0x90 + (esi & 1) * 0xd44;
     uint32_t entry = *(const uint32_t *)entry_ptr;
     if ((entry & 0xfff) == 0) return entry & 0xffff0000u;
 
@@ -20,11 +20,11 @@ GAME_FN(0x58f2d0, CDECLCALL, uint16_t, sub_58f2d0, (uint8_t *param_1)) {
     if (CALL(sub_577950, param_1, esi, edi, 0x40) == 0) return 0;
 
     uint32_t last;
-    uint32_t id1 = CALL(Card_GetId, (uint32_t)(*(const uint16_t *)entry_ptr) & 0xfffu);
+    uint32_t id1 = CALL(Card_Kind, (uint32_t)(*(const uint16_t *)entry_ptr) & 0xfffu);
     if ((id1 & 0xffffu) < 0x780u) {
         last = id1;
     } else {
-        uint32_t id2 = CALL(Card_GetId, (uint32_t)(*(const uint16_t *)entry_ptr) & 0xfffu);
+        uint32_t id2 = CALL(Card_Kind, (uint32_t)(*(const uint16_t *)entry_ptr) & 0xfffu);
         if ((id2 & 0xffffu) <= 0x783u) return id2 & 0xffff0000u;
         last = id2;
     }

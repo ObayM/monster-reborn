@@ -20,7 +20,7 @@ GAME_FN(0x487e70, THISCALL, void, sub_487e70, (uint32_t self, uint32_t arg1, uin
     s = arg1;
     FIELD(uint32_t, self, 0x44) = arg2;
     if ((s & 0xfffe0000) == 0) {
-        s = CALL(sub_402560, s);
+        s = CALL(Dialog_Text, s);
     }
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0x10), self, 0, 0);
 

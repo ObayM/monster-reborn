@@ -7,7 +7,7 @@ GAME_FN(0x5a59b0, CDECLCALL, uint32_t, State_Process, (void)) {
 
     if (state != 0) {
         if (state == 1) {
-            if (CALL(sub_5709d0, side, 0x517) != 0) {
+            if (CALL(Player_HasMark, side, 0x517) != 0) {
                 CALL(Player_SetFlagBit_579930, side, 0x17, 1);
             }
         }

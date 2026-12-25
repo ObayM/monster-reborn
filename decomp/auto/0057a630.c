@@ -6,7 +6,7 @@ GAME_FN(0x57a630, CDECLCALL, uint32_t, sub_57a630, (uint32_t param_1, uint32_t p
     uint32_t idx = (param_2 >> 8) & 0xff;
     uint32_t bit = side & 1;
     uint32_t off = idx * 0x90 + bit * 0xd44;
-    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, 0xa55d74);
+    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
 
     if ((*(uint32_t *)(base + off) & 0xfff) == 0) {
         return 0;
@@ -15,11 +15,11 @@ GAME_FN(0x57a630, CDECLCALL, uint32_t, sub_57a630, (uint32_t param_1, uint32_t p
         return 0;
     }
 
-    if ((int32_t)CALL(sub_56f690, side, idx) > 1000) {
+    if ((int32_t)CALL(Monster_Attack, side, idx) > 1000) {
         return 0;
     }
 
-    if (CALL(sub_56c510, side, idx) == 0) {
+    if (CALL(Place_CanBeTargeted, side, idx) == 0) {
         return 0;
     }
 

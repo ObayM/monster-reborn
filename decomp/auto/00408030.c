@@ -5,7 +5,7 @@ GAME_FN(0x408030, CDECLCALL, void, sub_408030, (void)) {
     uint32_t raw = GAME_VAR(uint32_t, 0xa550a0);
     uint32_t side = ((raw & 0xffffu) >> 15) & 1u;
     uint32_t row = GAME_VAR(uint16_t, 0xa550a2);
-    uint8_t *entry = (uint8_t *)(0xa55d74u + row * 0x90u + side * 0xd44u);
+    uint8_t *entry = (uint8_t *)(Place_Card + row * 0x90u + side * 0xd44u);
 
     uint32_t stateReg = GAME_VAR(uint32_t, 0xa558ac);
     uint32_t card = FIELD(uint32_t, entry, 0) & 0xfffu;
@@ -21,7 +21,7 @@ GAME_FN(0x408030, CDECLCALL, void, sub_408030, (void)) {
     }
 
     if (state == 0u) {
-        uint32_t id = CALL(Card_GetId, card) & 0xffffu;
+        uint32_t id = CALL(Card_Kind, card) & 0xffffu;
         CALL(sub_403bc0, side, id);
 
         uint32_t x = GAME_VAR(uint32_t, 0xa558ac);
@@ -71,9 +71,9 @@ GAME_FN(0x408030, CDECLCALL, void, sub_408030, (void)) {
         FIELD(uint16_t, entry, 4) = counter;
         GAME_VAR(uint16_t, 0xa55d60) = (uint16_t)(counter + 1u);
 
-        CALL(Flags_SetBit_570710, side, row, 1u, 1u);
+        CALL(Place_SetFlag, side, row, 1u, 1u);
 
-        uint32_t id = CALL(Card_GetId, card) & 0xffffu;
+        uint32_t id = CALL(Card_Kind, card) & 0xffffu;
         CALL(sub_403bf0, side, id);
 
         uint32_t x = GAME_VAR(uint32_t, 0xa558ac);

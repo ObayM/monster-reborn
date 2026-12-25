@@ -9,8 +9,8 @@ GAME_FN(0x5920d0, CDECLCALL, void, ZoneList_Remove, (uint32_t param)) {
         do {
             uint16_t v = *slot;
             if (v != 0) {
-                uint32_t u = CALL(Card_GetId, (uint32_t)v) & 0xffff;
-                uint32_t b = CALL(Card_GetId, param) & 0xffff;
+                uint32_t u = CALL(Card_Kind, (uint32_t)v) & 0xffff;
+                uint32_t b = CALL(Card_Kind, param) & 0xffff;
                 if (b >= 0x7d0) b -= 0x7d0;
                 if (u >= 0x7d0) u -= 0x7d0;
                 if (u == b) {

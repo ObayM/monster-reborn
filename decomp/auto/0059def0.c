@@ -3,7 +3,7 @@
 /* maps a card's id to a category value (3/2/1/0) */
 GAME_FN(0x59def0, CDECLCALL, uint32_t, Card_GetCategory, (uint32_t card))
 {
-    uint32_t id = CALL(Card_GetId, card) & 0xffff;
+    uint32_t id = CALL(Card_Kind, card) & 0xffff;
 
     switch (id) {
     case 0x5ea:

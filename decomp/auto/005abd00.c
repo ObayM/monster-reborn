@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 static uint32_t Ent_5abd00(uint32_t g) {
-    return GAME_VAR(uint32_t, 0xa55d74 + (((((g >> 1) & 0x1f) * 0x24) + ((g & 1) * 0x351)) * 4));
+    return GAME_VAR(uint32_t, Place_Card + (((((g >> 1) & 0x1f) * 0x24) + ((g & 1) * 0x351)) * 4));
 }
 
 static void StateAdvance_5abd00(void) {
@@ -29,7 +29,7 @@ GAME_FN(0x5abd00, THISCALL, uint32_t, sub_5abd00, (uint32_t ecx_in)) {
     case 1:
         g = GAME_VAR(uint32_t, 0xa55080);
         if (g & 0x4000) {
-            id = CALL(Card_GetId, GAME_VAR(uint16_t, 0xa55084));
+            id = CALL(Card_Kind, GAME_VAR(uint16_t, 0xa55084));
             CALL(Event_Post_5b9170, (GAME_VAR(uint32_t, 0xa55080) << 15) | 0xe6, id, 0,
                        ((g >> 0x1a) & 1) + ((g >> 0x19) & 1));
             g = GAME_VAR(uint32_t, 0xa55080);
@@ -60,7 +60,7 @@ GAME_FN(0x5abd00, THISCALL, uint32_t, sub_5abd00, (uint32_t ecx_in)) {
         }
         a3 = (((g >> 15) & 1) << 8) | ((g >> 14) & 1);
         a2 = ((((g >> 1) & 0x1f)) << 8) | ((g >> 6) & 0xff);
-        id = CALL(Card_GetId, GAME_VAR(uint16_t, 0xa55084));
+        id = CALL(Card_Kind, GAME_VAR(uint16_t, 0xa55084));
         CALL(Event_Post_5b9170, (GAME_VAR(uint32_t, 0xa55080) << 15) | 0xce, id, a2, a3);
         StateAdvance_5abd00();
         return 0;
@@ -70,7 +70,7 @@ GAME_FN(0x5abd00, THISCALL, uint32_t, sub_5abd00, (uint32_t ecx_in)) {
             GAME_VAR(uint16_t, 0xa5508e) = (uint16_t)((st & 0xf15f) | 0x140);
             return 0;
         }
-        id = CALL(Card_GetId, GAME_VAR(uint16_t, 0xa55084));
+        id = CALL(Card_Kind, GAME_VAR(uint16_t, 0xa55084));
         CALL(Event_Post_5b9170, (GAME_VAR(uint32_t, 0xa55080) << 15) | 0x6f, id, (g >> 1) & 0x1f, 0);
         st = GAME_VAR(uint16_t, 0xa5508e);
         GAME_VAR(uint16_t, 0xa5508e) = (uint16_t)((st & 0xf07f) | 0x60);
@@ -90,7 +90,7 @@ GAME_FN(0x5abd00, THISCALL, uint32_t, sub_5abd00, (uint32_t ecx_in)) {
     g = GAME_VAR(uint32_t, 0xa55080);
     if (!(g & 0x4000)) goto done;
     e = Ent_5abd00(g);
-    if (CALL(sub_56b440, GAME_VAR(uint16_t, 0xa55084),
+    if (CALL(Card_IsProhibited, GAME_VAR(uint16_t, 0xa55084),
                    ((e >> 12) & 1) + ((e >> 24) & 0x7f) * 2) != 0)
         goto done;
     {
@@ -104,7 +104,7 @@ GAME_FN(0x5abd00, THISCALL, uint32_t, sub_5abd00, (uint32_t ecx_in)) {
         al &= 0xff;
         L = (uint16_t)(cx ^ al);
     }
-    id = CALL(Card_GetId, GAME_VAR(uint16_t, 0xa55084)) & 0xffff;
+    id = CALL(Card_Kind, GAME_VAR(uint16_t, 0xa55084)) & 0xffff;
 
     {
         int doA = 0, doB = 0, doS = 0;

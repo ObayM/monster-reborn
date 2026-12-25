@@ -22,7 +22,7 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, sub_5bf590, (uint8_t *out, uint32_t arg)
     const char *p;
 
     if ((arg & 0xfffe0000) == 0)
-        s = (char *)CALL(sub_402560, arg);
+        s = (char *)CALL(Dialog_Text, arg);
     if (CALL(strncmp_5c5e20, s, 0x5efd40, 2) == 0)
         s += 2;
 

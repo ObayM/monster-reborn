@@ -7,7 +7,7 @@ GAME_FN(0x598ed0, CDECLCALL, int32_t, Card_FindSlotById, (uint32_t idx)) {
 
     if ((*entry & 0x3ffe000) != 0) {
         for (;;) {
-            uint32_t id = CALL(Card_GetId, idx);
+            uint32_t id = CALL(Card_Kind, idx);
             uint32_t cur = *entry;
             if ((uint16_t)((cur >> 13) & 0x1fff) == (uint16_t)id) {
                 return i;

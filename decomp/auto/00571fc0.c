@@ -16,7 +16,7 @@ GAME_FN(0x571fc0, CDECLCALL, uint32_t, Command_571fc0, (void))
         return NEXT_STEP();
     }
     if (step > 2) { END_COMMAND(); return count; }
-    if (away) CALL(CardRecord_Add, &MOVING, 0); else CALL(Card_AppendEntry, &MOVING);
+    if (away) CALL(Banished_AddCard, &MOVING, 0); else CALL(Grave_AddCard, &MOVING);
     state = STATE;
     STATE = (state & ~0x3f80u) | (((state & ~0x7fu) - 1) & 0x3f80);
     return GO_TO_STEP(STATE & 0x3f80 ? STATE - 1 : STATE + 1);

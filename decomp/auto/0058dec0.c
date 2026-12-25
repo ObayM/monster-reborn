@@ -34,21 +34,21 @@ GAME_FN(0x58dec0, CDECLCALL, uint16_t, sub_58dec0, (Msg_58dec0 *msg)) {
 
         if (mode == 0x80) {
             side = msg->flags & 1u;
-            if (CALL(sub_570b40, side) == 0) {
+            if (CALL(Player_CanSpecialSummon, side) == 0) {
                 return 0;
             }
 
             side = msg->flags & 1u;
-            if (CALL(CountActiveSlots_56a000, side) == 0) {
+            if (CALL(Field_CountFreeZones, side) == 0) {
                 return 0;
             }
 
             side = msg->flags & 1u;
-            if (FIELD(uint32_t, (uint8_t *)&GAME_VAR(uint8_t, 0x00a56430), side * 0xd44u) & 0x10000u) {
+            if (FIELD(uint32_t, (uint8_t *)&GAME_VAR(uint8_t, Player_State), side * 0xd44u) & 0x10000u) {
                 return 0;
             }
 
-            card = CALL(Card_GetId, (uint32_t)msg->id);
+            card = CALL(Card_Kind, (uint32_t)msg->id);
             side = msg->flags & 1u;
             result = CALL(Selection_Build, side, card, 0u);
             return result ? 0x7fu : 0u;

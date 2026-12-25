@@ -28,10 +28,10 @@ GAME_FN(0x58a690, CDECLCALL, uint16_t, sub_58a690, (uint8_t *p))
                 side = (uint32_t)(p[2] & 1);
 
             int k = 0;
-            uint8_t *pb = (uint8_t *)0xa55d7a + (side & 1) * 0xd44;
+            uint8_t *pb = (uint8_t *)Place_Flags + (side & 1) * 0xd44;
             do {
                 if ((*(uint32_t *)(pb - 6) & 0xfff) != 0 && (*pb & 2) != 0) {
-                    uint32_t r = CALL(sub_56f9e0, side, (uint32_t)k);
+                    uint32_t r = CALL(Monster_Attribute, side, (uint32_t)k);
                     if ((r & 0xffff) == idx)
                         mask |= 1u << (((side << 4) + (uint32_t)k) & 31);
                 }
@@ -57,7 +57,7 @@ GAME_FN(0x58a690, CDECLCALL, uint16_t, sub_58a690, (uint8_t *p))
                     b++;
                 } while ((g & (1u << (b & 31))) == 0);
             }
-            uint32_t v = CALL(sub_4025b0, idx);
+            uint32_t v = CALL(Card_AttributeText, idx);
             uint32_t buf = (uint32_t)((uint8_t *)guest_frame() + 0xc);
             CALL(Format_ExpandString, buf, 0x108, v);
             CALL(sub_5bf800, buf);

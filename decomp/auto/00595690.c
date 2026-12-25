@@ -10,15 +10,15 @@ GAME_FN(0x595690, CDECLCALL, uint32_t, sub_595690, (uint32_t param_1, uint32_t p
     uint32_t r2 = CALL(sub_583440, param_1, 0);
     uint32_t b1 = (r2 >> 8) & 0xff;
 
-    uint32_t r3 = CALL(sub_56fb40, b0, b1);
+    uint32_t r3 = CALL(Place_AttachedTo, b0, b1);
     uint32_t ebp_val = r3 & 0xffff;
 
-    uint32_t r4 = CALL(sub_56c510, low, high);
+    uint32_t r4 = CALL(Place_CanBeTargeted, low, high);
     if (r4 == 0) {
         return 0;
     }
 
-    if ((*(uint8_t *)(0xa55e00 + b1 * 0x90 + (b0 & 1) * 0xd44) & 2) != 0 && ebp_val == 0xffff) {
+    if ((*(uint8_t *)(Place_State + b1 * 0x90 + (b0 & 1) * 0xd44) & 2) != 0 && ebp_val == 0xffff) {
         uint32_t r5 = CALL(sub_583440, param_2, 0);
         uint32_t mask = (high << 8) | low;
         if (r5 == mask) {

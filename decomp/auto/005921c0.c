@@ -20,12 +20,12 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
         else
             v = 0;
 
-        uint32_t third = CALL(Card_GetId, v);
-        uint32_t second = CALL(Card_GetId, (uint32_t)(&GAME_VAR(uint16_t, 0xa55d40))[1]);
-        uint32_t first = CALL(Card_GetId, (uint32_t)(&GAME_VAR(uint16_t, 0xa55d40))[0]);
+        uint32_t third = CALL(Card_Kind, v);
+        uint32_t second = CALL(Card_Kind, (uint32_t)(&GAME_VAR(uint16_t, 0xa55d40))[1]);
+        uint32_t first = CALL(Card_Kind, (uint32_t)(&GAME_VAR(uint16_t, 0xa55d40))[0]);
         CALL(Event_Post_5b9170, side | 0xe8u, first, second, third);
 
-        r = CALL(Card_GetId, GAME_VAR(uint32_t, 0xa55d3c) >> 8);
+        r = CALL(Card_Kind, GAME_VAR(uint32_t, 0xa55d3c) >> 8);
         CALL(Event_Post_5b9170, side | 0xe9u, r, 0u, 0u);
 
         r = CALL(Table_GetEntry);
@@ -71,9 +71,9 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
 
                 idx = (GAME_VAR(uint32_t, 0xa55d3c) >> 26) & 3u;
                 (&GAME_VAR(uint16_t, 0xa55d40))[idx] =
-                    (uint16_t)((&GAME_VAR(uint32_t, 0xa55d74))[item * 0x24u + sel * 0x351u] & 0xfffu);
+                    (uint16_t)((&GAME_VAR(uint32_t, Place_Card))[item * 0x24u + sel * 0x351u] & 0xfffu);
 
-                if ((uint16_t)CALL(Card_GetId, (uint32_t)param_1[0]) != 0x60b) {
+                if ((uint16_t)CALL(Card_Kind, (uint32_t)param_1[0]) != 0x60b) {
                     CALL(BitTest_577b90, sel, item);
                     return 0x64;
                 }
@@ -97,14 +97,14 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
             {
                 uint32_t idx = (GAME_VAR(uint32_t, 0xa55d3c) >> 26) & 3u;
                 (&GAME_VAR(uint16_t, 0xa55d40))[idx] =
-                    (uint16_t)((&GAME_VAR(uint32_t, 0xa56434))[item + sel * 0x351u] & 0xfffu);
+                    (uint16_t)((&GAME_VAR(uint32_t, Player_Hand))[item + sel * 0x351u] & 0xfffu);
             }
 
-            if ((uint16_t)CALL(Card_GetId, (uint32_t)param_1[0]) == 0x60b) {
-                uint32_t r = CALL(sub_5700f0, sel, 0xbu, item);
+            if ((uint16_t)CALL(Card_Kind, (uint32_t)param_1[0]) == 0x60b) {
+                uint32_t r = CALL(Card_At, sel, 0xbu, item);
                 CALL(sub_575a80, sel, r, 0x10u);
             } else {
-                uint32_t r = CALL(sub_5700f0, sel, 0xbu, item);
+                uint32_t r = CALL(Card_At, sel, 0xbu, item);
                 CALL(sub_575af0, sel, r, 0x20u);
             }
             return 0x64;
@@ -129,7 +129,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
 
         if (GAME_VAR(uint32_t, 0xa55048) == 0u) {
             uint32_t idx = GAME_VAR(uint32_t, 0xa5504c) * 0x24u + sel * 0x351u;
-            uint32_t e = (&GAME_VAR(uint32_t, 0xa55d74))[idx];
+            uint32_t e = (&GAME_VAR(uint32_t, Place_Card))[idx];
             item = (uint32_t)(uint16_t)e;
             kind = (int32_t)((e >> 12) & 1u) + (int32_t)(((e >> 24) & 0x7fu) * 2u);
         } else {
@@ -138,14 +138,14 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
             if (GAME_VAR(uint32_t, 0xa55048) != 0xbu)
                 return 0x7d;
             idx = GAME_VAR(uint32_t, 0xa5504c) + sel * 0x351u;
-            e = (&GAME_VAR(uint32_t, 0xa56434))[idx];
+            e = (&GAME_VAR(uint32_t, Player_Hand))[idx];
             item = (uint32_t)(uint16_t)e;
             kind = (int32_t)((e >> 12) & 1u) + (int32_t)(((e >> 24) & 0x7fu) * 2u);
         }
 
         item &= 0xfffu;
 
-        r = (int32_t)CALL(sub_56b440, item, (uint32_t)kind);
+        r = (int32_t)CALL(Card_IsProhibited, item, (uint32_t)kind);
         if (r != 0)
             return 0x7d;
         if (item == 0u)
@@ -187,14 +187,14 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
             } while (cnt != 0);
         }
 
-        r = (int32_t)CALL(sub_56a030, sel);
+        r = (int32_t)CALL(Field_FindFreeZone, sel);
         {
             uint32_t fcur = GAME_VAR(uint32_t, 0xa55d3c);
             if ((r < 0) &&
                 (((fcur >> 26) & 3u) == (((fcur >> 24) & 3u) - 1u))) {
                 if (GAME_VAR(uint32_t, 0xa55048) != 0u)
                     return 0x7d;
-                r = (int32_t)CALL(sub_569e10,
+                r = (int32_t)CALL(Zone_IsUsable,
                                         GAME_VAR(uint32_t, 0xa55044),
                                         GAME_VAR(uint32_t, 0xa5504c));
                 if (r == 0)
@@ -235,7 +235,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
         break;
 
     case 0x7f: {
-        uint32_t r = CALL(Card_GetId, (uint32_t)param_1[0]);
+        uint32_t r = CALL(Card_Kind, (uint32_t)param_1[0]);
         CALL(sub_40c940, sel, 6u, (uint32_t)(uint16_t)r, 0u);
         return 0x7e;
     }
@@ -300,11 +300,11 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
                     uint16_t val = 0;
 
                     if ((st & 0x8000u) != 0u) {
-                        val = (uint16_t)((&GAME_VAR(uint32_t, 0xa56434))[
+                        val = (uint16_t)((&GAME_VAR(uint32_t, Player_Hand))[
                                   sel * 0x351u + (uint32_t)(st & 0xffu)] & 0xfffu);
                     }
                     if ((st & 0x4000u) != 0u) {
-                        val = (uint16_t)((&GAME_VAR(uint32_t, 0xa55d74))[
+                        val = (uint16_t)((&GAME_VAR(uint32_t, Place_Card))[
                                   (uint32_t)(st & 0xffu) * 0x24u + sel * 0x351u] & 0xfffu);
                     }
                     (&GAME_VAR(uint16_t, 0xa55d40))[i] = val;

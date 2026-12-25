@@ -28,7 +28,7 @@ GAME_FN(0x5904b0, CDECLCALL, uint16_t, sub_5904b0, (StateObj_5904b0 *self)) {
     case 0x7c: {
         uint8_t b;
         uint32_t p;
-        b = (uint8_t)CALL(sub_56a030, (uint32_t)(self->flag & 1));
+        b = (uint8_t)CALL(Field_FindFreeZone, (uint32_t)(self->flag & 1));
         GAME_VAR(uint8_t, 0xa55c8b) = b;
         uint32_t side = self->flag & 1;
         p = CALL(Table_GetEntry);
@@ -38,17 +38,17 @@ GAME_FN(0x5904b0, CDECLCALL, uint16_t, sub_5904b0, (StateObj_5904b0 *self)) {
 
     case 0x7d: {
         uint32_t v;
-        v = CALL(Card_GetId, (uint32_t)self->value);
+        v = CALL(Card_Kind, (uint32_t)self->value);
         CALL(sub_40c940, (uint32_t)(self->flag & 1), 6, v & 0xffff, 0);
         return 0x7c;
     }
 
     case 0x80:
-        if (CALL(sub_570b40, (uint32_t)(self->flag & 1)) != 0) {
-            if (CALL(CountActiveSlots_56a000, (uint32_t)(self->flag & 1)) != 0) {
+        if (CALL(Player_CanSpecialSummon, (uint32_t)(self->flag & 1)) != 0) {
+            if (CALL(Field_CountFreeZones, (uint32_t)(self->flag & 1)) != 0) {
                 uint32_t v;
                 uint32_t r;
-                v = CALL(Card_GetId, (uint32_t)self->value);
+                v = CALL(Card_Kind, (uint32_t)self->value);
                 r = CALL(Selection_Build, (uint32_t)(self->flag & 1), v, 0);
                 if (r != 0) {
                     uint32_t f;

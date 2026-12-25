@@ -19,7 +19,7 @@ GAME_FN(0x58ca70, CDECLCALL, uint32_t, sub_58ca70, (CardActionParam *param)) {
     }
 
     uint32_t idArg = (uVar3 & 0xffff0000u) | (uint32_t)param->id;
-    uint32_t id = CALL(Card_GetId, idArg) & 0xffffu;
+    uint32_t id = CALL(Card_Kind, idArg) & 0xffffu;
 
     uint32_t ebx, edi, eax_cmp;
     if (id == 0x4b3u) {
@@ -43,7 +43,7 @@ GAME_FN(0x58ca70, CDECLCALL, uint32_t, sub_58ca70, (CardActionParam *param)) {
 
     uint32_t idx = ebx & 1u;
     uint32_t eax_state = idx;
-    uint8_t *p = (uint8_t *)&GAME_VAR(uint8_t, 0xa55d74) + idx * 0xd44u;
+    uint8_t *p = (uint8_t *)&GAME_VAR(uint8_t, Place_Card) + idx * 0xd44u;
 
     for (int i = 0; i < 5; i++, p += 0x90) {
         if ((*(uint8_t *)(p + 6) & 2) != 0 && (*(uint32_t *)p & 0xfffu) != 0) {

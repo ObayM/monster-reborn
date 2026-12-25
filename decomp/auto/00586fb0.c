@@ -16,13 +16,13 @@ GAME_FN(0x586fb0, CDECLCALL, uint16_t, sub_586fb0, (uint32_t p))
     if (CALL(sub_583470, p, 0, &out) == 0)
         return 0;
 
-    ebx = (int32_t)CALL(sub_56a400, FIELD(uint8_t, (void *)p, 2) & 1);
+    ebx = (int32_t)CALL(Field_FindFreeSpellZone, FIELD(uint8_t, (void *)p, 2) & 1);
 
     w1 = FIELD(uint16_t, (void *)p, 2);
     offset = (w1 & 1) * 0xd44 + ((w1 >> 1) & 0x1f) * 0x90;
 
-    if ((FIELD(uint32_t, (void *)0xa55d74, offset) & 0xfff) != 0 &&
-        (FIELD(uint8_t, (void *)0xa55d7a, offset) & 2) != 0 &&
+    if ((FIELD(uint32_t, (void *)Place_Card, offset) & 0xfff) != 0 &&
+        (FIELD(uint8_t, (void *)Place_Flags, offset) & 2) != 0 &&
         ebx >= 0) {
         (void)CALL(Check_577ca0, p, out & 0xff, (out >> 8) & 0xff,
                          1 - (out & 0xff), (uint32_t)ebx);

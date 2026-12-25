@@ -42,7 +42,7 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
         uint32_t w;
         uint32_t st;
 
-        byte = *(uint8_t *)(uintptr_t)(0xa55d7a + u7 * 0x90u + (local8 & 1u) * 0xd44u);
+        byte = *(uint8_t *)(uintptr_t)(Place_Flags + u7 * 0x90u + (local8 & 1u) * 0xd44u);
         w = (((byte << 8) | (u7 & 0xffu)) << 6) | (local8 & 1u);
         (void)w;
         (void)CALL(sub_486cc0, local8, u7);
@@ -61,30 +61,30 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
         uint32_t local4_w, lc_orig, t, flag, lc, l4, lc16, p3, r1, r2;
         uint32_t orig4, local4_slot, st;
 
-        p = (uint32_t *)(uintptr_t)CALL(sub_5700f0, local8, u7, 0);
+        p = (uint32_t *)(uintptr_t)CALL(Card_At, local8, u7, 0);
         v = *p;
         v2 = v & 0xff1fffffu;
         *p = v2;
 
         if (local8 == ((v2 >> 12) & 1u) && (int32_t)u7 < 5 && u11 == 0) {
-            id1 = CALL(Card_GetId, v2 & 0xfffu) & 0xffffu;
+            id1 = CALL(Card_Kind, v2 & 0xfffu) & 0xffffu;
             do_or = 0;
             if (id1 < 0x780u) {
                 do_or = 1;
             } else {
-                id2 = CALL(Card_GetId, (*p) & 0xfffu) & 0xffffu;
+                id2 = CALL(Card_Kind, (*p) & 0xfffu) & 0xffffu;
                 if (id2 > 0x783u)
                     do_or = 1;
             }
             if (do_or) {
-                *(uint32_t *)(uintptr_t)(0xa56430 + (local8 & 1u) * 0xd44u) |= 0x1000000u;
+                *(uint32_t *)(uintptr_t)(Player_State + (local8 & 1u) * 0xd44u) |= 0x1000000u;
             }
         }
 
         (void)CALL(CopyWord_5675c0, (uint32_t *)0xa558b0, p);
 
         l8 = local8 & 1u;
-        tableword = *(uint16_t *)(uintptr_t)(0xa55d7a + u7 * 0x90u + l8 * 0xd44u);
+        tableword = *(uint16_t *)(uintptr_t)(Place_Flags + u7 * 0x90u + l8 * 0xd44u);
         local4_w = (((((uint32_t)tableword << 13) & 0xffffu) | (u7 & 0x1fu)) << 1) | l8;
         rec = GAME_VAR(uint32_t, 0xa558b0);
         lc_orig = ORIG_STACK(uint32_t, 0x0c);
@@ -95,17 +95,17 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
         lc = (lc_orig & 0xffff0000u) | (t & 0xffffu);
 
         l4 = local4_w & 0xffffu;
-        (void)CALL(sub_570790, l4 & 1u, (l4 >> 1) & 0x1fu, (l4 >> 6) & 0xffu);
+        (void)CALL(Card_TakeAway, l4 & 1u, (l4 >> 1) & 0x1fu, (l4 >> 6) & 0xffu);
 
         lc16 = lc & 0xffffu;
         p3 = (u11 != 0) ? 0u : ((lc >> 6) & 0xffu);
-        (void)CALL(sub_5708d0, lc16 & 1u, (lc16 >> 1) & 0x1fu, p3, (uint32_t *)0xa558b0);
+        (void)CALL(Card_PutAt, lc16 & 1u, (lc16 >> 1) & 0x1fu, p3, (uint32_t *)0xa558b0);
 
         r1 = CALL(sub_5703a0, lc16 & 1u, (lc16 >> 1) & 0x1fu, (lc16 >> 6) & 0xffu);
         lc = (lc & 0xffff0000u) | ((lc & 0xbfffu) | ((r1 & 1u) << 14));
 
         lc16 = lc & 0xffffu;
-        r2 = CALL(sub_570420, lc16 & 1u, (lc16 >> 1) & 0x1fu, (lc16 >> 6) & 0xffu);
+        r2 = CALL(Card_IsFaceUp, lc16 & 1u, (lc16 >> 1) & 0x1fu, (lc16 >> 6) & 0xffu);
         lc = (lc & 0xffff0000u) | ((lc & 0x7fffu) | ((r2 & 1u) << 15));
 
         orig4 = ORIG_STACK(uint32_t, 0x14);

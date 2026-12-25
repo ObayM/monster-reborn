@@ -10,7 +10,7 @@ GAME_FN(0x57ce10, CDECLCALL, uint32_t, sub_57ce10, (uint8_t *param_1)) {
     }
 
     {
-        uint32_t card_id = CALL(Card_GetId, (uint32_t)*(uint16_t *)param_1);
+        uint32_t card_id = CALL(Card_Kind, (uint32_t)*(uint16_t *)param_1);
         uint32_t selector = (uint32_t)(*(uint8_t *)(param_1 + 2) & 1);
         CALL(sub_5797c0, selector, card_id & 0xffff, 0);
     }

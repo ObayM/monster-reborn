@@ -14,14 +14,14 @@ GAME_FN(0x5b53e0, CDECLCALL, uint32_t, sub_5b53e0, (uint8_t *card)) {
 
     CALL(sub_5aff10, skip, (uint32_t)(frame + 0x10), (uint32_t)(frame + 0x8), 1u);
 
-    if ((uint16_t)CALL(sub_4027b0, id) > 0x6a4) {
+    if ((uint16_t)CALL(Card_Attack, id) > 0x6a4) {
         int32_t a = *(int32_t *)(frame + 0x10);
         int32_t b = *(int32_t *)(frame + 0x8);
         int32_t mx = (a > b) ? a : b;
-        uint32_t v = CALL(sub_4027b0, id) & 0xffff;
+        uint32_t v = CALL(Card_Attack, id) & 0xffff;
         if ((int32_t)v > mx) return 1;
     }
-    if ((uint16_t)CALL(sub_402740, id) == 1) {
+    if ((uint16_t)CALL(Card_Frame, id) == 1) {
         if (CALL(Card_IsSpecial_567620, id, 0xffffffffu) == 0) return 1;
     }
     return 0;

@@ -36,11 +36,11 @@ GAME_FN(0x582c70, CDECLCALL, int32_t, sub_582c70, (uint8_t *param1, uint8_t *par
     }
 
     index = uVar4 * 144u + ((uVar3 & 1u) * 3396u);
-    if ((FIELD(uint32_t, (uint8_t *)0x00a55d74, index) & 0xfffu) == 0u) {
+    if ((FIELD(uint32_t, (uint8_t *)Place_Card, index) & 0xfffu) == 0u) {
         return 0;
     }
 
-    result = (int32_t)CALL(sub_569820, uVar3, 0x57d, uVar4);
+    result = (int32_t)CALL(Field_CountActiveExcept, uVar3, 0x57d, uVar4);
     if (result <= 0) {
         return 0;
     }

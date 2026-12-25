@@ -15,13 +15,13 @@ GAME_FN(0x59ccf0, CDECLCALL, void, CheckFlags_PostEvent, (void)) {
         ecx -= eax;
         ecx <<= 4;
         ecx += eax;
-        ptr = (uint8_t *)0x0a5604a + ecx * 4u;
+        ptr = (uint8_t *)SpellPlace_Flags + ecx * 4u;
 
         for (index = 5; index < 10; index++) {
             uint32_t value = *(uint16_t *)(ptr - 6) & 0xfffu;
 
             if (value != 0 && (*ptr & 2u) != 0) {
-                if ((uint16_t)CALL(Bits_Get20, value) == 0x15) {
+                if ((uint16_t)CALL(Card_Type, value) == 0x15) {
                     uint32_t arg1 = (group != 0) ? 0x80b1u : 0xb1u;
                     CALL(Event_Post_5b9170, arg1, index, 1, 0);
                 }

@@ -66,7 +66,7 @@ GAME_FN(0x40d070, CDECLCALL, void, sub_40d070, (void)) {
                 a = e & 1u;
                 kind = (e >> 6) & 0xffu;
                 {
-                    uint8_t bv = GAME_VAR(uint8_t, 0x00a55d6a + 3396u * a);
+                    uint8_t bv = GAME_VAR(uint8_t, Player_GraveCount + 3396u * a);
                     bad = (((uint32_t)bv ^ kind) & 0xffffu) != 0;
                 }
             } else {
@@ -162,9 +162,9 @@ state_10:
     }
 
     {
-        uint16_t cid = (uint16_t)CALL(Card_GetId, saved_g6c);
+        uint16_t cid = (uint16_t)CALL(Card_Kind, saved_g6c);
         if (cid >= 0x780) {
-            cid = (uint16_t)CALL(Card_GetId, saved_g6c);
+            cid = (uint16_t)CALL(Card_Kind, saved_g6c);
             if (cid <= 0x783) {
                 uint32_t k = ((uint32_t)GAME_VAR(uint8_t, 0x00a55072) >> 1) & 0x1fu;
                 if (k >= 0xc && k <= 0xf) {

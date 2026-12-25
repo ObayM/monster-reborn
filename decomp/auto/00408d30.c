@@ -21,10 +21,10 @@ GAME_FN(0x408d30, CDECLCALL, void, sub_408d30, (void)) {
     uint32_t offset = 144u * B + 3396u * t;
 
     if (low == 1) {
-        uint32_t src = 0x00a55d74u + offset;
+        uint32_t src = Place_Card + offset;
         CALL(CopyWord_5675c0, (uint32_t *)0x00a558b0, (uint32_t *)(uintptr_t)src);
 
-        uint16_t raw = *(uint16_t *)(uintptr_t)(0x00a55d7a + offset);
+        uint16_t raw = *(uint16_t *)(uintptr_t)(Place_Flags + offset);
         uint32_t edx = (uint32_t)(uint16_t)((uint32_t)raw << 13);
         edx |= (B & 0x1f);
         edx = (edx << 1) | (A & 1);
@@ -59,7 +59,7 @@ GAME_FN(0x408d30, CDECLCALL, void, sub_408d30, (void)) {
         return;
     }
 
-    CALL(MemZero_5bddf0, (void *)(uintptr_t)(0x00a55d74u + offset), 0x90u);
+    CALL(MemZero_5bddf0, (void *)(uintptr_t)(Place_Card + offset), 0x90u);
     state = GAME_VAR(uint32_t, 0x00a558ac) & 0xffffbfff;
     GAME_VAR(uint32_t, 0x00a558ac) = state;
 }

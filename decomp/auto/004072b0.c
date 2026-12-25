@@ -4,7 +4,7 @@
 GAME_FN(0x4072b0, CDECLCALL, void, sub_4072b0, (void)) {
     uint32_t ab = GAME_VAR(uint32_t, 0xa550a0);
     uint32_t side = (ab & 0xffffu) >> 15;
-    uint32_t id = CALL(Card_GetIntID, (ab >> 16) & 0xffffu) & 0xffffu;
+    uint32_t id = CALL(Card_FromKind, (ab >> 16) & 0xffffu) & 0xffffu;
 
     uint32_t a4 = GAME_VAR(uint32_t, 0xa550a4);
     uint32_t local_4 = a4 & 0xffu;
@@ -29,7 +29,7 @@ GAME_FN(0x4072b0, CDECLCALL, void, sub_4072b0, (void)) {
         uint32_t r = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
         if ((r & 0xffu) == 0) {
             uint32_t a = side & 1u;
-            uint32_t bval = *(uint8_t *)(0xa55d6au + a * 0xd44u);
+            uint32_t bval = *(uint8_t *)(Player_GraveCount + a * 0xd44u);
 
             CALL(Table_RemoveAt, side, bval - 1u, 0xa558b0u);
 

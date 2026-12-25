@@ -7,13 +7,13 @@ GAME_FN(0x5749b0, CDECLCALL, uint32_t, sub_5749b0, (uint32_t param_1, uint32_t p
     uint32_t idx = hi * 0x90u + (param_2 & 1u) * 0xd44u;
 
     if (param_4 == 1u) {
-        uint32_t id = FIELD(uint16_t, (void *)0xa55d74, idx) & 0xfffu;
-        uint32_t card = CALL(Card_GetId, id);
+        uint32_t id = FIELD(uint16_t, (void *)Place_Card, idx) & 0xfffu;
+        uint32_t card = CALL(Card_Kind, id);
         if ((card & 0xffffu) == 0x4eau) {
             uint32_t code = ((low != 0u) ? 0x8000u : 0u) | 0x88u;
             CALL(Event_Post_5b9170, code, hi, 1u - (param_3 & 0xffu), 0u);
         }
-        if ((FIELD(uint8_t, (void *)0xa55d7a, idx) & 0x3cu) != 0u) {
+        if ((FIELD(uint8_t, (void *)Place_Flags, idx) & 0x3cu) != 0u) {
             uint32_t code = ((low != 0u) ? 0x8000u : 0u) | 0x8au;
             CALL(Event_Post_5b9170, code, hi, 0u, 0u);
         }

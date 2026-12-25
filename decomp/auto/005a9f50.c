@@ -8,7 +8,7 @@ GAME_FN(0x5a9f50, CDECLCALL, uint32_t, sub_5a9f50, (uint32_t param)) {
     }
 
     uint32_t idx = (0xffffffffu - param) & 1u;
-    if (*((uint8_t *)0xa55d69u + idx * 0xd44u) == 0) {
+    if (*((uint8_t *)Player_DeckCount + idx * 0xd44u) == 0) {
         return 1u;
     }
 

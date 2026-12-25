@@ -24,7 +24,7 @@ GAME_FN(0x5b3fa0, CDECLCALL, uint32_t, sub_5b3fa0, (uint8_t *s, uint32_t param_2
     /* param_3 == 0x12c */
     bit = *(uint8_t *)(s + 2) & 1;
     edi = bit;
-    eax = CALL(Card_GetId, (uint32_t)*(uint16_t *)s);
+    eax = CALL(Card_Kind, (uint32_t)*(uint16_t *)s);
     eax &= 0xffff;
     if (eax > 0x4ea) goto L407a;
     if (eax >= 0x4e9) goto L4088;
@@ -35,8 +35,8 @@ GAME_FN(0x5b3fa0, CDECLCALL, uint32_t, sub_5b3fa0, (uint8_t *s, uint32_t param_2
 
 L403a:
     ecx = *(uint8_t *)(s + 2) & 1;
-    if (*(uint16_t *)((uint8_t *)0xa55d64 + ecx * 0xd44u)
-        <= *(uint16_t *)((uint8_t *)0xa55d64 + (1 - ecx) * 0xd44u))
+    if (*(uint16_t *)((uint8_t *)Player_LifePoints + ecx * 0xd44u)
+        <= *(uint16_t *)((uint8_t *)Player_LifePoints + (1 - ecx) * 0xd44u))
         goto L4095;
     goto L408e;
 
@@ -63,7 +63,7 @@ L4095:
     return 1;
 
 L40e0:
-    eax = CALL(Card_GetId, (uint32_t)*(uint16_t *)s);
+    eax = CALL(Card_Kind, (uint32_t)*(uint16_t *)s);
     if ((uint16_t)eax == 0x15c) {
         bit = *(uint8_t *)(s + 2) & 1;
         if (bit == *(uint8_t *)(s + 0x10))
@@ -89,11 +89,11 @@ L416c:
     bit = *(uint8_t *)(s + 2) & 1;
     player = 1 - bit;
     {
-        uint8_t *ent = (uint8_t *)0xa55d74 + player * 0xd44u + edi;
+        uint8_t *ent = (uint8_t *)Place_Card + player * 0xd44u + edi;
         if ((*(uint32_t *)ent & 0xfff) == 0) goto L41da;
         if ((*(uint8_t *)(ent + 0x8c) & 2) == 0) goto L41da;
         card = (uint32_t)(*(uint16_t *)ent) & 0xfff;
-        eax = CALL(sub_402700, card);
+        eax = CALL(Card_SpellIcon, card);
         eax &= 0xffff;
         if ((int32_t)eax < 2) goto L41da;
         if ((int32_t)eax > 4) goto L41da;
@@ -114,7 +114,7 @@ L41f3:
     bit = *(uint8_t *)(s + 2) & 1;
     player = 1 - bit;
     {
-        uint8_t *ent = (uint8_t *)0xa55d74 + player * 0xd44u + edi;
+        uint8_t *ent = (uint8_t *)Place_Card + player * 0xd44u + edi;
         if ((*(uint32_t *)ent & 0xfff) == 0) goto L423d;
         if ((*(uint8_t *)(ent + 6) & 2) == 0) goto L423d;
         if ((*(uint8_t *)(ent + 0x8c) & 2) != 0) goto L423d;
@@ -144,7 +144,7 @@ L42a2:
     bit = *(uint8_t *)(s + 2) & 1;
     player = 1 - bit;
     {
-        uint8_t *ent = (uint8_t *)0xa55d74 + player * 0xd44u + edi;
+        uint8_t *ent = (uint8_t *)Place_Card + player * 0xd44u + edi;
         eax = *(uint32_t *)ent & 0xfff;
         if (eax == 0) goto L4307;
         if ((*(uint8_t *)(ent + 6) & 2) != 0) goto L4307;
@@ -194,7 +194,7 @@ L43c2:
     return 1;
 
 L441c:
-    eax = CALL(Card_GetId, (uint32_t)*(uint16_t *)s) & 0xffff;
+    eax = CALL(Card_Kind, (uint32_t)*(uint16_t *)s) & 0xffff;
     if (eax > 0x434) goto L44d9;
     if (eax == 0x434) goto L4456;
     if (eax == 0x3f7) goto L44ef;
@@ -213,7 +213,7 @@ L44ef:
         edi = *(uint8_t *)(s + 0x11);
     else
         edi = *(uint8_t *)(s + 0x13);
-    if ((*(uint8_t *)((uint8_t *)0xa55d7a + bit * 0xd44u + edi * 0x90u) & 1) != 0)
+    if ((*(uint8_t *)((uint8_t *)Place_Flags + bit * 0xd44u + edi * 0x90u) & 1) != 0)
         goto L456a;
     if (CALL(Card_DispatchHandler, (uint32_t)s, bit, edi) == 0)
         goto L456a;
@@ -226,7 +226,7 @@ L4456:
         edi = *(uint8_t *)(s + 0x11);
     else
         edi = *(uint8_t *)(s + 0x13);
-    if ((*(uint8_t *)((uint8_t *)0xa55d7a + bit * 0xd44u + edi * 0x90u) & 1) == 0)
+    if ((*(uint8_t *)((uint8_t *)Place_Flags + bit * 0xd44u + edi * 0x90u) & 1) == 0)
         goto L456a;
     if (CALL(Card_DispatchHandler, (uint32_t)s, bit, edi) == 0)
         goto L456a;
@@ -245,7 +245,7 @@ L4582:
         edi = *(uint8_t *)(s + 0x11);
     else
         edi = *(uint8_t *)(s + 0x13);
-    if ((*(uint8_t *)((uint8_t *)0xa55d7a + player * 0xd44u + edi * 0x90u) & 1) == 0)
+    if ((*(uint8_t *)((uint8_t *)Place_Flags + player * 0xd44u + edi * 0x90u) & 1) == 0)
         goto L4316;
     if (CALL(Card_DispatchHandler, (uint32_t)s, player, edi) == 0)
         goto L4316;
@@ -268,12 +268,12 @@ L4647:
 L464d:
     bit = *(uint8_t *)(s + 2) & 1;
     {
-        uint8_t *ent = (uint8_t *)0xa55d74 + bit * 0xd44u + edi;
+        uint8_t *ent = (uint8_t *)Place_Card + bit * 0xd44u + edi;
         if ((*(uint32_t *)ent & 0xfff) != 0 && (*(uint8_t *)(ent + 6) & 1) == 0) {
-            eax = CALL(sub_56f690, bit, ebx);
+            eax = CALL(Monster_Attack, bit, ebx);
             if ((int32_t)ebp <= (int32_t)eax) {
                 bit = *(uint8_t *)(s + 2) & 1;
-                eax = CALL(sub_56f690, bit, ebx);
+                eax = CALL(Monster_Attack, bit, ebx);
                 ebp = eax;
             }
         }
@@ -292,7 +292,7 @@ L46cc:
     bit = *(uint8_t *)(s + 2) & 1;
     if (CALL(Card_DispatchHandler, (uint32_t)s, 1 - bit, edi) != 0) {
         bit = *(uint8_t *)(s + 2) & 1;
-        CALL(Duel_CalcCardValue, 1 - bit, edi, (uint32_t)&out);
+        CALL(Monster_CalcStats, 1 - bit, edi, (uint32_t)&out);
         if ((int32_t)out.f1 >= (int32_t)ebp && out.f2 < (int32_t)ebp) {
             bit = *(uint8_t *)(s + 2) & 1;
             CALL(sub_592a90, (uint32_t)s, 1 - bit, edi);
@@ -312,12 +312,12 @@ L4742:
         for (;;) {
             bit = *(uint8_t *)(s + 2) & 1;
             player = 1 - bit;
-            edi = *(uint32_t *)((uint8_t *)0xa55d74 + player * 0xd44u + ebp) & 0xfff;
+            edi = *(uint32_t *)((uint8_t *)Place_Card + player * 0xd44u + ebp) & 0xfff;
             if (edi != 0) {
                 if (CALL(Card_DispatchHandler, (uint32_t)s, player, i) != 0) {
-                    eax = CALL(sub_4027b0, edi) & 0xffff;
+                    eax = CALL(Card_Attack, edi) & 0xffff;
                     if ((int32_t)eax > (int32_t)ebx) {
-                        eax = CALL(sub_4027b0, edi);
+                        eax = CALL(Card_Attack, edi);
                         ebx = eax & 0xffff;
                         bestIdx = (int32_t)i;
                     }

@@ -5,11 +5,11 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, sub_576b30,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5)) {
     uint32_t side = param_1 & 1u;
     uint32_t card_offset = param_2 * 0x90u + side * 0xd44u;
-    uint8_t *card = (uint8_t *)(0x00a55d74u + card_offset);
+    uint8_t *card = (uint8_t *)(Place_Card + card_offset);
     uint32_t card_id = FIELD(uint16_t, card, 0) & 0xfffu;
-    uint32_t r20 = CALL(Bits_Get20, param_5);
+    uint32_t r20 = CALL(Card_Type, param_5);
 
-    if ((((uint16_t)r20 == 0x16u) && (CALL(sub_56c460, param_1, param_2) != 0u)) ||
+    if ((((uint16_t)r20 == 0x16u) && (CALL(Monster_IgnoresSpells, param_1, param_2) != 0u)) ||
         ((param_3 != 0xeu && param_3 != 0xfu &&
           ((FIELD(uint8_t, card, 0x8c) & 4u) != 0u))) ||
         card_id == 0u) {
@@ -27,11 +27,11 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, sub_576b30,
     uint32_t bVar3 = 0u;
 
     if (p3 == 0xeu) {
-        uint16_t idv = (uint16_t)CALL(Card_GetId, card_id);
+        uint16_t idv = (uint16_t)CALL(Card_Kind, card_id);
         if (idv < 0x780u) {
             bVar3 = 1u;
         } else {
-            idv = (uint16_t)CALL(Card_GetId, card_id);
+            idv = (uint16_t)CALL(Card_Kind, card_id);
             bVar3 = (idv > 0x783u) ? 1u : 0u;
         }
     }
@@ -82,11 +82,11 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, sub_576b30,
         arg3 = ((p3 & 0xffu) << 8) | ((bit17 ^ low_p1) & 0xffu);
         CALL(Event_Post_5b9170, hi | 0x83u, arg2, arg3, 0u);
     } else {
-        uint16_t idv = (uint16_t)CALL(Card_GetId, card_id);
+        uint16_t idv = (uint16_t)CALL(Card_Kind, card_id);
         uint32_t in_range = 0u;
 
         if (idv >= 0x780u) {
-            idv = (uint16_t)CALL(Card_GetId, card_id);
+            idv = (uint16_t)CALL(Card_Kind, card_id);
             if (idv <= 0x783u) {
                 in_range = 1u;
             }
@@ -111,7 +111,7 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, sub_576b30,
                 if (sel == 0u) {
                     uint32_t sx = x & 1u;
                     edx0 = 0x351u * sx;
-                    bVar10 = *(uint8_t *)(0x00a55d68u + sx * 0xd44u);
+                    bVar10 = *(uint8_t *)(Player_HandCount + sx * 0xd44u);
                 } else if (sel == 2u) {
                     edx0 = sel;
                     bVar10 = 0u;
@@ -143,12 +143,12 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, sub_576b30,
 
         CALL(sub_576f40, edi, card);
 
-        idv = (uint16_t)CALL(Card_GetId, card_id);
+        idv = (uint16_t)CALL(Card_Kind, card_id);
         if (idv < 0x780u) {
             uint32_t sel = (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1u);
             CALL(sub_598590, sel, 0x1cu, edi);
         } else {
-            idv = (uint16_t)CALL(Card_GetId, card_id);
+            idv = (uint16_t)CALL(Card_Kind, card_id);
             if (idv > 0x783u) {
                 uint32_t sel = (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1u);
                 CALL(sub_598590, sel, 0x1cu, edi);

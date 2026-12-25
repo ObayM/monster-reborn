@@ -8,8 +8,8 @@ GAME_FN(0x5b4f10, CDECLCALL, uint32_t, sub_5b4f10, (uint8_t *param_1)) {
     uint32_t dl, uvar1;
     uint32_t r;
 
-    first = CALL(CountKind_569c50, (uint32_t)(param_1[2] & 1), 0x4ce);
-    second = CALL(CountKind_569c50, (uint32_t)(param_1[2] & 1), 0x15b);
+    first = CALL(Field_CountKind, (uint32_t)(param_1[2] & 1), 0x4ce);
+    second = CALL(Field_CountKind, (uint32_t)(param_1[2] & 1), 0x15b);
     sum = (int32_t)(first + second);
 
     w = *(uint16_t *)(param_1 + 2);

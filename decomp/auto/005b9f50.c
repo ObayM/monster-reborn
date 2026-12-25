@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
-/* updates input-state words at 0xa577f4/0xa577fa/0xa577fe and posts input events */
+/* updates input-state words at Duel_Terrain/0xa577fa/0xa577fe and posts input events */
 GAME_FN(0x5b9f50, CDECLCALL, uint32_t, sub_5b9f50, (void)) {
     uint8_t al = GAME_VAR(uint8_t, Duel_Seats);
     uint16_t fa = GAME_VAR(uint16_t, 0xa577fa);
 
-    GAME_VAR(uint16_t, 0xa577f4) &= 0xffefu;
+    GAME_VAR(uint16_t, Duel_Terrain) &= 0xffefu;
     fa = (uint16_t)((fa & 0xfffeu) | ((uint32_t)(al >> 3) & 1u));
     GAME_VAR(uint16_t, 0xa577fa) = fa;
 

@@ -17,8 +17,8 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, sub_58fa90, (uint16_t *param_1, uint32_t 
 
         idx = (uint32_t)(GAME_VAR(uint16_t, 0xA55C8A) >> 8);
         v = (uint32_t)param_1[idx + 3];
-        p = (uint16_t *)CALL(sub_5700f0, (uint32_t)(pb[2] & 1), 0xB, v);
-        r = CALL(sub_402690, (uint32_t)(*p & 0xFFF));
+        p = (uint16_t *)CALL(Card_At, (uint32_t)(pb[2] & 1), 0xB, v);
+        r = CALL(Card_IsMonster, (uint32_t)(*p & 0xFFF));
         if ((int32_t)r != 0) {
             CALL(sub_5adb10, (uint32_t)(pb[2] & 1), (uint32_t)p, 1, 0, 0xB, v);
             return 0;
@@ -37,7 +37,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, sub_58fa90, (uint16_t *param_1, uint32_t 
         do {
             if (i != (uint32_t)(GAME_VAR(uint16_t, 0xA55C8A) >> 8)) {
                 v = (uint32_t)*pu;
-                u = CALL(sub_5700f0, (uint32_t)(pb[2] & 1), 0xB, v);
+                u = CALL(Card_At, (uint32_t)(pb[2] & 1), 0xB, v);
                 CALL(sub_575af0, (uint32_t)(pb[2] & 1), u, 0);
 
                 idx = (uint32_t)(GAME_VAR(uint16_t, 0xA55C8A) >> 8);
@@ -57,7 +57,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, sub_58fa90, (uint16_t *param_1, uint32_t 
 
         idx = (uint32_t)(GAME_VAR(uint16_t, 0xA55C8A) >> 8);
         u = CALL(sub_570230, (uint32_t)(pb[2] & 1), 0xB, (uint32_t)param_1[idx + 3]);
-        u = CALL(sub_402290, u);
+        u = CALL(Card_Name, u);
         buf = (uint8_t *)guest_frame() + 0xC;
         CALL(Format_ExpandString, (uint32_t)buf, 0x108, u);
         CALL(sub_5bf800, (uint32_t)buf);
@@ -132,7 +132,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, sub_58fa90, (uint16_t *param_1, uint32_t 
         idxval = GAME_VAR(uint32_t, 0xA5504C);
         a = (uint32_t)(pb[2] & 1);
         item = (uint16_t *)(0xA56434u + 4u * (idxval + a * 0x351u));
-        r = CALL(sub_402690, (uint32_t)(*item & 0xFFF));
+        r = CALL(Card_IsMonster, (uint32_t)(*item & 0xFFF));
         if (r != 0) {
             return 0x7B;
         }
@@ -172,7 +172,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, sub_58fa90, (uint16_t *param_1, uint32_t 
         idxval = GAME_VAR(uint32_t, 0xA5504C);
         a = (uint32_t)(pb[2] & 1);
         item = (uint16_t *)(0xA56434u + 4u * (idxval + a * 0x351u));
-        r = CALL(sub_402690, (uint32_t)(*item & 0xFFF));
+        r = CALL(Card_IsMonster, (uint32_t)(*item & 0xFFF));
         if (r != 0) {
             return 0x7D;
         }
@@ -215,7 +215,7 @@ GAME_FN(0x58FA90, CDECLCALL, uint16_t, sub_58fa90, (uint16_t *param_1, uint32_t 
             item = (uint16_t *)(0xA56434u + 4u * (idxval + a * 0x351u));
             uv = *item;
 
-            r = CALL(sub_402690, (uint32_t)(uv & 0xFFF));
+            r = CALL(Card_IsMonster, (uint32_t)(uv & 0xFFF));
             if (r != 0) {
                 r = CALL(sub_570b70, (uint32_t)(pb[2] & 1),
                                (uint32_t)(uv & 0xFFF));

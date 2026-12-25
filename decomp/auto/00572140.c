@@ -16,7 +16,7 @@ GAME_FN(0x572140, CDECLCALL, uint32_t, Command_572140, (void))
     if (step > 2) return step - 2;
     uint32_t busy = CALL(List_AnyPredicateTrue_44ba10);
     if (busy) return busy;
-    CALL(CardRecord_Add, &MOVING, 0);
+    CALL(Banished_AddCard, &MOVING, 0);
     state = STATE;
     STATE = (state & ~0x3f80u) | (((state & ~0x7fu) - 1) & 0x3f80);
     return STATE & 0x3f80 ? GO_TO_STEP(STATE - 1) : END_COMMAND();

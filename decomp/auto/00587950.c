@@ -7,7 +7,7 @@ GAME_FN(0x587950, CDECLCALL, uint16_t, Effect_587950, (uint8_t *card))
     if (card[4] & 4 || !CALL(sub_583470, card, 0, &place)) return 0;
     uint32_t player = place & 0xff, i = place >> 8 & 0xff;
     if (!ID(PLACE(player, i)) || !(PLACE(player, i)[6] & 2)) return 0;
-    uint32_t attack = CALL(sub_56f690, player, i);
+    uint32_t attack = CALL(Monster_Attack, player, i);
     switch (KIND(EFFECT_ID(card))) {
     case 0x3ab:
         CALL(sub_579810);

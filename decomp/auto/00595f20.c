@@ -7,7 +7,7 @@ GAME_FN(0x595f20, CDECLCALL, uint32_t, Ask_595f20, (uint8_t *card))
     case 0:
         if (COMPUTER(OWNER(card))) {
             uint32_t other = -1 - OWNER(card) & 1, count = COUNT(other, 4) & 0xff;
-            ANSWER = count ? GAME_VAR(uint16_t, 0xa56434 + other * SIDE + CALL(Rand_Range, count) * 4) & 0xfff : CALL(Card_GetIntID, 0x3f0);
+            ANSWER = count ? GAME_VAR(uint16_t, Player_Hand + other * SIDE + CALL(Rand_Range, count) * 4) & 0xfff : CALL(Card_FromKind, 0x3f0);
             GAME_VAR(uint16_t, 0xa55c8e) = (GAME_VAR(uint16_t, 0xa55c8e) & 0xff05) | 5;
             return 0;
         }

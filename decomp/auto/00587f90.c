@@ -33,14 +33,14 @@ GAME_FN(0x587f90, CDECLCALL, uint16_t, sub_587f90, (uint8_t *param_1)) {
                 return 0x7e;
             }
 
-            ptr = 0x00a56434u + 4 * (GAME_VAR(uint32_t, 0x00a5504c)
+            ptr = Player_Hand + 4 * (GAME_VAR(uint32_t, 0x00a5504c)
                   + (uint32_t)(param_1[2] & 1) * 0x351u);
             u1 = *(uint16_t *)(uintptr_t)ptr;
 
-            if ((int16_t)CALL(Bits_Get20, (uint32_t)(u1 & 0xfffu)) != 1) {
+            if ((int16_t)CALL(Card_Type, (uint32_t)(u1 & 0xfffu)) != 1) {
                 return 0x7e;
             }
-            if ((int32_t)CALL(sub_567a00, (uint32_t)(u1 & 0xfffu)) != 0) {
+            if ((int32_t)CALL(Card_IsSpecialSummonOnly, (uint32_t)(u1 & 0xfffu)) != 0) {
                 return 0x7e;
             }
             if (CALL(sub_5aa480) == 0) {
@@ -49,7 +49,7 @@ GAME_FN(0x587f90, CDECLCALL, uint16_t, sub_587f90, (uint8_t *param_1)) {
 
             {
                 uint32_t idx = (uint32_t)(param_1[2] & 1);
-                ptr = 0x00a56434u + 4 * (GAME_VAR(uint32_t, 0x00a5504c) + idx * 0x351u);
+                ptr = Player_Hand + 4 * (GAME_VAR(uint32_t, 0x00a5504c) + idx * 0x351u);
                 (void)CALL(sub_5adb10, idx, ptr, 1u, 0u, 0xbu,
                                  GAME_VAR(uint32_t, 0x00a5504c));
             }

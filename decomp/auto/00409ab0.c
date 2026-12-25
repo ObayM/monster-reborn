@@ -73,14 +73,14 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, sub_409ab0, (void)) {
         uint16_t word1 = (uint16_t)((gw & 0xffcbu) | 0x000au);
         word1 = (uint16_t)((word1 & 0xfffeu) | (bit & 1u));
 
-        uint32_t base_tbl = 0xa56044u + 0xd44u * bit;
+        uint32_t base_tbl = SpellPlace_Card + 0xd44u * bit;
         for (uint32_t i = 0; i < 5; i++) {
             uint32_t entry_addr = 0x5da410u + i * 4u;
             uint32_t matched = 0;
             uint32_t j;
             for (j = 0; j < 5; j++) {
                 uint32_t idval = *(uint16_t *)(uintptr_t)entry_addr;
-                uint32_t cr = CALL(Card_GetIntID, idval);
+                uint32_t cr = CALL(Card_FromKind, idval);
                 uint32_t ev = *(uint32_t *)(uintptr_t)(base_tbl + j * 0x90u);
                 if ((uint16_t)cr == (uint16_t)(ev & 0xfffu)) {
                     matched = 1;

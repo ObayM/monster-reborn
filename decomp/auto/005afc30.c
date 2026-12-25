@@ -2,7 +2,7 @@
 
 /* scans the global card list for the first usable entry whose low 12 bits match the card's int ID */
 GAME_FN(0x5afc30, CDECLCALL, int32_t, Card_FindByIntID, (uint32_t card)) {
-    uint16_t target = (uint16_t)CALL(Card_GetIntID, card);
+    uint16_t target = (uint16_t)CALL(Card_FromKind, card);
     int32_t i = 0;
     if (GAME_VAR(uint16_t, 0xa585a4) != 0) {
         for (;;) {

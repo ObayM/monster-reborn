@@ -24,7 +24,7 @@ GAME_FN(0x406060, CDECLCALL, void, sub_406060, (void)) {
         CALL(sub_5c3bf5, edi);
         if (CALL(Player_ShuffleWords, esi) != 0) {
             uint32_t off = (esi & 1) * 0xd44;
-            if (*(uint8_t *)(0xa55d68 + off) != 0) {
+            if (*(uint8_t *)(Player_HandCount + off) != 0) {
                 uint32_t i = 0;
                 do {
                     uint32_t e = CALL(Slot_GetEntry, esi, 0xb, i);
@@ -33,12 +33,12 @@ GAME_FN(0x406060, CDECLCALL, void, sub_406060, (void)) {
                         *(uint32_t *)(e + 0x1c) = 0x200;
                     }
                     i++;
-                } while ((int32_t)i < (int32_t)(uint32_t)*(uint8_t *)(0xa55d68 + off));
+                } while ((int32_t)i < (int32_t)(uint32_t)*(uint8_t *)(Player_HandCount + off));
             }
         }
         {
             uint32_t off = (esi & 1) * 0xd44;
-            uint32_t *p = (uint32_t *)(0xa56430 + off);
+            uint32_t *p = (uint32_t *)(Player_State + off);
             *p &= ~0x10u;
         }
         {

@@ -18,9 +18,9 @@ GAME_FN(0x5a6030, CDECLCALL, uint32_t, sub_5a6030, (uint32_t param)) {
         g = GAME_VAR(uint32_t, 0xa57800);
         slot = (g >> 8) & 0x7fu;
 
-        value = FIELD(uint32_t, (void *)0xa55d74, slot_base + slot * 0x90u) & 0xfffu;
+        value = FIELD(uint32_t, (void *)Place_Card, slot_base + slot * 0x90u) & 0xfffu;
 
-        if (CALL(sub_569790, param, slot, 0x228u) != 0) {
+        if (CALL(Place_HasActive, param, slot, 0x228u) != 0) {
             CALL(sub_578390, param, value, slot);
             CALL(sub_5784e0, param, 0x12cu);
 

@@ -14,6 +14,6 @@ GAME_FN(0x5831f0, CDECLCALL, uint32_t, sub_5831f0, (uint8_t *obj)) {
     }
 
     uint32_t index = obj[0x11];
-    uint32_t result = CALL(sub_56c510, side, index);
+    uint32_t result = CALL(Place_CanBeTargeted, side, index);
     return result != 0;
 }

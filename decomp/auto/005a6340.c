@@ -19,10 +19,10 @@ GAME_FN(0x5a6340, CDECLCALL, uint32_t, sub_5a6340, (uint32_t param_1)) {
     for (;;) {
         uint32_t slot = (GAME_VAR(uint32_t, 0x00a57800) >> 8) & 0x7f;
         uint32_t ebx = slot * 0x90 + ebp;
-        uint32_t edi = GAME_VAR(uint32_t, 0x00a55d74 + ebx) & 0xfff;
+        uint32_t edi = GAME_VAR(uint32_t, Place_Card + ebx) & 0xfff;
 
-        uint32_t r = CALL(sub_569790, param_1, slot, 0x59e);
-        if (r != 0 && (GAME_VAR(uint8_t, 0x00a55d7a + ebx) & 1)) {
+        uint32_t r = CALL(Place_HasActive, param_1, slot, 0x59e);
+        if (r != 0 && (GAME_VAR(uint8_t, Place_Flags + ebx) & 1)) {
             CALL(sub_578390, param_1, edi, slot);
             CALL(sub_5787f0, param_1, 1000);
 

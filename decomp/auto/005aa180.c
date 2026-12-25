@@ -9,8 +9,8 @@ GAME_FN(0x5aa180, CDECLCALL, uint32_t, sub_5aa180, (uint32_t param_1, int32_t pa
     uint32_t v;
 
     if (param_2 < 10) {
-        p = (uint8_t *)(0xa55d74 + (uint32_t)(param_3 + param_2) * 0x90 + a * 0xd44);
-        t = CALL(Bits_Get20, (uint32_t)(*(uint16_t *)p & 0xfff));
+        p = (uint8_t *)(Place_Card + (uint32_t)(param_3 + param_2) * 0x90 + a * 0xd44);
+        t = CALL(Card_Type, (uint32_t)(*(uint16_t *)p & 0xfff));
     }
 
     switch (param_2) {
@@ -67,7 +67,7 @@ GAME_FN(0x5aa180, CDECLCALL, uint32_t, sub_5aa180, (uint32_t param_1, int32_t pa
     case 0xb:
         sh = (param_1 == ((uint8_t)~GAME_VAR(uint8_t, Duel_Seats) & 1)) << 4;
         if ((param_4 & (1u << sh)) == 0) return 0;
-        v = *(uint8_t *)(0xa55d68 + a * 0xd44);
+        v = *(uint8_t *)(Player_HandCount + a * 0xd44);
         if (param_3 < (int32_t)v) return 1;
         return 0;
     }

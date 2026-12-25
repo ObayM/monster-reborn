@@ -30,7 +30,7 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
     }
 
     uint32_t qbits = (((q >> 5) & 1u) << 1) | ((q >> 4) & 1u);
-    uint32_t *pu = (uint32_t *)CALL(sub_5700f0, pb, C, Z);
+    uint32_t *pu = (uint32_t *)CALL(Card_At, pb, C, Z);
     uint32_t oldv = *pu;
     uint32_t newv = (((((q & 1u) << 3) | (qbits & 3u)) << 19) |
                      (oldv & 0xff07ffffu));
@@ -38,14 +38,14 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
 
     if (pb == pPlayer && (int32_t)C < 5 && field == 0xeu) {
         if ((q & 8u) == 0u) {
-            uint32_t id = (uint16_t)CALL(Card_GetId, newv & 0xfffu);
+            uint32_t id = (uint16_t)CALL(Card_Kind, newv & 0xfffu);
             int set = (id < 0x780u);
             if (!set) {
-                id = (uint16_t)CALL(Card_GetId, (*pu) & 0xfffu);
+                id = (uint16_t)CALL(Card_Kind, (*pu) & 0xfffu);
                 set = (id > 0x783u);
             }
             if (set) {
-                uint32_t *ps = (uint32_t *)(0x00a56430u + pb * 0xd44u);
+                uint32_t *ps = (uint32_t *)(Player_State + pb * 0xd44u);
                 *ps = *ps | 0x01000000u;
             }
         }
@@ -60,27 +60,27 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
     uint32_t ebx = wAhigh;
     switch (field) {
     case 0xbu:
-        ebx = (uint32_t)*(uint8_t *)(0x00a55d68u + pPlayer * 0xd44u);
-        CALL(Player_SetFlagBit_5706b0, pPlayer, 4, 1);
+        ebx = (uint32_t)*(uint8_t *)(Player_HandCount + pPlayer * 0xd44u);
+        CALL(Player_SetFlag, pPlayer, 4, 1);
         break;
     case 0xcu:
         if (ebx != 0u) {
-            ebx = ((uint32_t)*(uint16_t *)(0x00a55d6au + pPlayer * 0xd44u)) >> 8;
+            ebx = ((uint32_t)*(uint16_t *)(Player_GraveCount + pPlayer * 0xd44u)) >> 8;
         }
         break;
     case 0xdu:
         if (ebx != 0u) {
-            ebx = ((uint32_t)*(uint16_t *)(0x00a55d68u + pPlayer * 0xd44u)) >> 8;
+            ebx = ((uint32_t)*(uint16_t *)(Player_HandCount + pPlayer * 0xd44u)) >> 8;
         }
         break;
     case 0xeu:
         if (ebx != 0u) {
-            ebx = (uint32_t)*(uint8_t *)(0x00a55d6au + pPlayer * 0xd44u);
+            ebx = (uint32_t)*(uint8_t *)(Player_GraveCount + pPlayer * 0xd44u);
         }
         break;
     case 0xfu:
         if (ebx != 0u) {
-            ebx = (uint32_t)*(uint8_t *)(0x00a55d6cu + pPlayer * 0xd44u);
+            ebx = (uint32_t)*(uint8_t *)(Player_BanishedCount + pPlayer * 0xd44u);
         }
         break;
     }
@@ -93,7 +93,7 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
                             (L1 >> 6) & 0xffu);
     L1 = (uint16_t)((L1 & 0xbfffu) | ((r & 1u) << 14));
 
-    r = CALL(sub_570420, L1 & 1u, (L1 >> 1) & 0x1fu,
+    r = CALL(Card_IsFaceUp, L1 & 1u, (L1 >> 1) & 0x1fu,
                    (L1 >> 6) & 0xffu);
     L1 = (uint16_t)((L1 & 0x7fffu) | (r << 15));
 
@@ -101,7 +101,7 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
     uint32_t bits2 = ((((pPlayer ^ (Z & 0xffu)) & 1u) ^ Z) & 0xc001u);
     uint16_t L2 = (uint16_t)(base2 | bits2);
 
-    CALL(sub_570790, L1 & 1u, (L1 >> 1) & 0x1fu,
+    CALL(Card_TakeAway, L1 & 1u, (L1 >> 1) & 0x1fu,
                (L1 >> 6) & 0xffu);
 
     uint32_t cval = (field == 0xfu) ? 0u : (((uint32_t)L2 >> 6) & 0xffu);
@@ -113,14 +113,14 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
         cval = ((uint32_t)al << 8) | 0x40u;
     }
 
-    CALL(sub_5708d0, L2 & 1u, (L2 >> 1) & 0x1fu, cval,
+    CALL(Card_PutAt, L2 & 1u, (L2 >> 1) & 0x1fu, cval,
                (uint32_t *)0x00a558b0);
 
     r = CALL(sub_5703a0, L2 & 1u, (L2 >> 1) & 0x1fu,
                    (L2 >> 6) & 0xffu);
     L2 = (uint16_t)((L2 & 0xbfffu) | ((r & 1u) << 14));
 
-    r = CALL(sub_570420, L2 & 1u, (L2 >> 1) & 0x1fu,
+    r = CALL(Card_IsFaceUp, L2 & 1u, (L2 >> 1) & 0x1fu,
                    (L2 >> 6) & 0xffu);
     L2 = (uint16_t)((L2 & 0x7fffu) | (r << 15));
 

@@ -12,7 +12,7 @@ GAME_FN(0x5a4f00, CDECLCALL, uint32_t, sub_5a4f00, (uint32_t param_1))
         uint32_t rel = idx - dat;
         uint32_t elem = *(uint16_t *)(uintptr_t)(0x5efa44u + rel * 6u);
         if (GAME_VAR(uint16_t, 0xa558b4) != 0) {
-            uint32_t id = CALL(Card_GetIntID, elem) & 0xffff;
+            uint32_t id = CALL(Card_FromKind, elem) & 0xffff;
             uint32_t v = id | (param_1 << 31) | 0x085f0000;
             CALL(sub_5ba490, v, 0, 0);
         } else {
@@ -33,7 +33,7 @@ GAME_FN(0x5a4f00, CDECLCALL, uint32_t, sub_5a4f00, (uint32_t param_1))
 
     for (;;) {
         uint32_t elem = *(uint16_t *)(uintptr_t)(0x5efa44u + idx * 6u);
-        uint32_t id = CALL(Card_GetIntID, elem) & 0xffff;
+        uint32_t id = CALL(Card_FromKind, elem) & 0xffff;
         uint32_t v = id | (param_1 << 31) | 0x085f0000;
         uint32_t r = CALL(sub_57ee80, v, 0, 0);
         if (r != 0) {
@@ -42,7 +42,7 @@ GAME_FN(0x5a4f00, CDECLCALL, uint32_t, sub_5a4f00, (uint32_t param_1))
             if (s != 0 || *(uint16_t *)(uintptr_t)(0x5efa48u + idx * 6u) == 0) {
                 GAME_VAR(uint16_t, 0xa558b4) = 1;
             } else {
-                uint32_t a = CALL(sub_402290, id);
+                uint32_t a = CALL(Card_Name, id);
                 CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0xfa, a);
                 CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);
                 CALL(SetGlobalPair_5bf9a0, 1, 0);

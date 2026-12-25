@@ -28,7 +28,7 @@ GAME_FN(0x58e1f0, CDECLCALL, uint16_t, sub_58e1f0, (uint8_t *param_1)) {
         for (uint32_t ebp = 0; ebp < 2; ebp++) {
             uint32_t bit = GAME_VAR(uint8_t, 0xa577fa) & 1u;
             uint32_t esi = bit ^ ebp;
-            volatile uint8_t *table = (volatile uint8_t *)(0x00a55d68u + esi * 0xD44u);
+            volatile uint8_t *table = (volatile uint8_t *)(Player_HandCount + esi * 0xD44u);
 
             uint8_t first = *table;
             *(uint16_t *)(param_1 + 6u + esi * 2u) = (uint16_t)first;

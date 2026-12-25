@@ -7,11 +7,11 @@ GAME_FN(0x5a4860, CDECLCALL, uint32_t, sub_5a4860, (int32_t param)) {
         for (;;) {
             uint32_t slot = ((GAME_VAR(uint32_t, 0xa57800) >> 8) & 0x7f) + 5;
             uint32_t idx = slot * 0x24 + (side & 1) * 0x351;
-            uint32_t low = GAME_VAR(uint32_t, 0xa55d74 + idx * 4) & 0xfff;
-            if (CALL(sub_569790, side, slot, 0x5f8) != 0) {
-                int32_t r = (int32_t)CALL(sub_56a400, side);
+            uint32_t low = GAME_VAR(uint32_t, Place_Card + idx * 4) & 0xfff;
+            if (CALL(Place_HasActive, side, slot, 0x5f8) != 0) {
+                int32_t r = (int32_t)CALL(Field_FindFreeSpellZone, side);
                 if (r > -1) {
-                    uint32_t v = GAME_VAR(uint32_t, 0xa55d74 + idx * 4);
+                    uint32_t v = GAME_VAR(uint32_t, Place_Card + idx * 4);
                     uint32_t a1 = (((slot & 0x1f) | (side << 15) | 0x820) << 16) | (low & 0xffff);
                     uint32_t a2 = ((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2;
                     CALL(sub_5ba490, a1, a2, 0);

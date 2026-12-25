@@ -37,8 +37,8 @@ GAME_FN(0x4030f0, CDECLCALL, void, sub_4030f0, (uint32_t param_1, uint32_t param
             edi = 7; esi = 0x10000067;
         }
     } else {
-        uint32_t id = CALL(Card_GetIntID, param_2);
-        uint32_t kind = CALL(Bits_Get20, id) & 0xffff;
+        uint32_t id = CALL(Card_FromKind, param_2);
+        uint32_t kind = CALL(Card_Type, id) & 0xffff;
         if (kind == 0x15) {
             uint32_t r;
             edi = 4;

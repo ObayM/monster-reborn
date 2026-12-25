@@ -46,12 +46,12 @@ GAME_FN(0x590ba0, CDECLCALL, uint16_t, sub_590ba0, (Obj590ba0 *obj, Ctx590ba0 *c
     if (selector == 0x7f) {
         for (outer = 0; outer < 2; outer++) {
             uint32_t uVar6 = ((uint32_t)GAME_VAR(uint8_t, 0xa577fa) & 1u) ^ outer;
-            uint8_t *rec = (uint8_t *)0xa56044u + uVar6 * 0xd44u;
+            uint8_t *rec = (uint8_t *)SpellPlace_Card + uVar6 * 0xd44u;
             for (j = 5; j < 10; j++, rec += 0x90) {
                 uint32_t v = (uint32_t)(*(uint16_t *)(void *)rec) & 0xfffu;
                 if (v == 0) continue;
                 if (CALL(sub_598b50, uVar6, j, v) == 0) continue;
-                if ((int32_t)CALL(FindTableEntry_56dc10, uVar4 & 0xff, b1, uVar6, j) >= 0) continue;
+                if ((int32_t)CALL(Place_FindLink, uVar4 & 0xff, b1, uVar6, j) >= 0) continue;
                 if (CALL(sub_56fc50, uVar6, j, uVar4 & 0xff, b1) == 0) {
                     obj->mask[uVar6] = (uint16_t)(obj->mask[uVar6] | (uint16_t)(1u << (j & 31)));
                 } else if ((rec[0x8c] & 2) == 0) {

@@ -34,7 +34,7 @@ GAME_FN(0x585b10, CDECLCALL, uint16_t, sub_585b10, (uint32_t param_1)) {
         return 0x80;
     }
     if (v == 0x80) {
-        if (*(uint8_t *)(0xa55d68 + bit * 0xd44) == 0) {
+        if (*(uint8_t *)(Player_HandCount + bit * 0xd44) == 0) {
             return 0;
         }
         CALL(sub_5bf800, 0x1e);

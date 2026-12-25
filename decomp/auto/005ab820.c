@@ -23,7 +23,7 @@ GAME_FN(0x5ab820, CDECLCALL, uint32_t, RunAction_5ab820, (void))
         uint16_t what = SERIAL(card) | (player | (target >> 1 & 0xf) << 1 | (target >> 15 & 1) << 5 | (target >> 14 & 1) << 6) << 8 | (ORIG_STACK(uint16_t, 8) & 0x8000);
         switch (ACTION >> 2 & 7) {
         case 1: case 2: how = target & 0x4000 ? 5 : 8; break;
-        case 3: how = CALL(Card_IsSpecial_5675f0, id) ? 7 : 6; break;
+        case 3: how = CALL(Card_IsToon, id) ? 7 : 6; break;
         }
         if (GAME_VAR(uint8_t, 0xa5508c) & 0x20) {
             uint32_t owner = CARD(PLACE(TARGET, TARGET >> 1 & 0x1f)) >> 12 & 1;
@@ -37,19 +37,19 @@ GAME_FN(0x5ab820, CDECLCALL, uint32_t, RunAction_5ab820, (void))
         if (open) {
             uint32_t extra[4];
             player = TARGET & 1, place = TARGET >> 1 & 0x1f;
-            if (!CALL(sub_56c460, player, place) && CALL(sub_5699c0, 0x610)) {
+            if (!CALL(Monster_IgnoresSpells, player, place) && CALL(Field_CountActiveBoth, 0x610)) {
                 extra[0] = TARGET << 15 | 0x1e;
                 CALL(Event_Post_5b9170, extra[0], 0x610, 1, 0);
                 CALL(Flags_CheckAndUpdate, TARGET & 1, TARGET >> 1 & 0x1f, 0x12, 1, extra[0], 0x610, 1, 0);
             }
             player = TARGET & 1, place = TARGET >> 1 & 0x1f;
-            if (!CALL(sub_56b440, id, SERIAL(CARD(PLACE(player, place))))) switch (KIND(id)) {
+            if (!CALL(Card_IsProhibited, id, SERIAL(CARD(PLACE(player, place))))) switch (KIND(id)) {
                 case 0x2d6: case 0x2d7: case 0x2d8: case 0x2fe:
                     CALL(Flags_CheckAndUpdate, TARGET & 1, TARGET >> 1 & 0x1f, 0x12, 1);
                     break;
                 case 0x2ef:
                     place = TARGET >> 1 & 0x1f;
-                    id = CALL(Card_GetIntID, 0x2ef, place);
+                    id = CALL(Card_FromKind, 0x2ef, place);
                     CALL(sub_578390, TARGET & 1, id, place);
                     CALL(CheckFlags_PostEvent);
             }

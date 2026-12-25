@@ -9,23 +9,23 @@ GAME_FN(0x56ad50, CDECLCALL, void, sub_56ad50, (const uint32_t *param)) {
         uint32_t pair = outer & 1;
         int32_t esiVal = 0x168;
         uint32_t middle = 5;
-        uint8_t *base1 = (uint8_t *)0xa560d0 + pair * 0xd44;
+        uint8_t *base1 = (uint8_t *)SpellPlace_State + pair * 0xd44;
 
         while (esiVal <= 0x2d0) {
-            uint32_t id = CALL(Card_GetId, (uint32_t)(*(uint16_t *)(base1 - 0x8c) & 0xfff));
+            uint32_t id = CALL(Card_Kind, (uint32_t)(*(uint16_t *)(base1 - 0x8c) & 0xfff));
             if ((uint16_t)id == 0x48a) {
                 uint32_t x = *(uint32_t *)base1;
                 uint32_t b = (uint32_t)*(uint8_t *)(base1 - 0x86);
                 if ((((b >> 1) & ~(x >> 5) & ~(x >> 1)) & 1) != 0) {
                     int32_t j = (int32_t)(uint32_t)*(uint16_t *)(base1 - 0x82) - 1;
                     if (j >= 0) {
-                        uint8_t *pb = (uint8_t *)0xa55dc0 + (uint32_t)esiVal * 2 + pair * 0xd44 + (uint32_t)j * 2;
+                        uint8_t *pb = (uint8_t *)Place_LinkKind + (uint32_t)esiVal * 2 + pair * 0xd44 + (uint32_t)j * 2;
                         do {
                             if ((*pb & 0x0f) == 0x0b) {
-                                uint32_t iid = CALL(Card_GetIntID, 0x48a);
+                                uint32_t iid = CALL(Card_FromKind, 0x48a);
                                 if (*(uint16_t *)(pb - 0x40) == (uint16_t)iid) {
                                     if ((uint32_t)pb[1] == derived) {
-                                        CALL(TableSlot_Remove, outer, middle, (uint32_t)j);
+                                        CALL(Place_RemoveLink, outer, middle, (uint32_t)j);
                                     }
                                 }
                             }

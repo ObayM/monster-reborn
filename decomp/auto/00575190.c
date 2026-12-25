@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
-/* checks a value's low 16 bits; if 0x16 and sub_56c460 reports nonzero, returns 0, else delegates */
+/* checks a value's low 16 bits; if 0x16 and Monster_IgnoresSpells reports nonzero, returns 0, else delegates */
 GAME_FN(0x575190, CDECLCALL, uint32_t, sub_575190,
         (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5)) {
-    uint32_t v = CALL(Bits_Get20, param_5);
+    uint32_t v = CALL(Card_Type, param_5);
     if ((uint16_t)v == 0x16) {
-        if (CALL(sub_56c460, param_1, param_2) != 0) {
+        if (CALL(Monster_IgnoresSpells, param_1, param_2) != 0) {
             return 0;
         }
     }

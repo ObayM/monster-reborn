@@ -12,7 +12,7 @@ GAME_FN(0x58bf40, CDECLCALL, uint16_t, sub_58bf40, (uint8_t *param))
         return 0;
 
     mode = GAME_VAR(uint8_t, 0xa55c8a);
-    table = (uint8_t *)&GAME_VAR(uint8_t, 0xa55d74);
+    table = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
 
     if (mode == 0x7f) {
         uint32_t count = 0;
@@ -26,7 +26,7 @@ GAME_FN(0x58bf40, CDECLCALL, uint16_t, sub_58bf40, (uint8_t *param))
                 if ((FIELD(uint32_t, rec, 0) & 0xfff) != 0) {
                     if ((FIELD(uint8_t, rec, 6) & 2) != 0) {
                         uint32_t id = FIELD(uint16_t, rec, 0) & 0xfff;
-                        if (CALL(Card_CheckPredicate, id) != 0)
+                        if (CALL(Card_IsEffectMonster, id) != 0)
                             count++;
                     }
                 }

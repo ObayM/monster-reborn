@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 static uint32_t Tbl_Get_5be1f0(uint32_t id) {
-    uint32_t r = CALL(Card_GetIntID, id);
+    uint32_t r = CALL(Card_FromKind, id);
     return *(uint16_t *)(0xa53ccc + (r & 0xffff) * 2);
 }
 
@@ -10,7 +10,7 @@ GAME_FN(0x5be1f0, CDECLCALL, uint32_t, Card_LinkedCheck, (uint32_t param)) {
     uint32_t t = *(uint16_t *)(0xa53ccc + (param & 0xffff) * 2);
     int32_t s = (int32_t)(((t >> 12) & 3) + ((t >> 10) & 3) + ((t >> 8) & 3));
     int32_t lim = (int32_t)CALL(Card_LookupTable, param);
-    uint32_t id = CALL(Card_GetId, param) & 0xffff;
+    uint32_t id = CALL(Card_Kind, param) & 0xffff;
     uint32_t a = 0, b = 0;
     int kind = 0; /* 0 none, 1 pair 8+10, 2 bit12 only, 3 quad */
 

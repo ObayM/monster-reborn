@@ -9,12 +9,12 @@ GAME_FN(0x5a4560, CDECLCALL, uint32_t, Board_ScanActivated, (uint32_t param_1)) 
 
     if ((GAME_VAR(uint32_t, 0xa57800) & 0x7f00) != 0)
         return 1;
-    if (CALL(sub_5699c0, 0x52a) == 0)
+    if (CALL(Field_CountActiveBoth, 0x52a) == 0)
         return 1;
 
     accum = 0;
     for (outer = 0, bitBase = 0; bitBase < 0x20; outer++, bitBase += 0x10) {
-        uint8_t *p = (uint8_t *)0xa55d74 + (outer & 1) * 0xd44;
+        uint8_t *p = (uint8_t *)Place_Card + (outer & 1) * 0xd44;
         for (i = 0; i < 5; i++, p += 0x90) {
             uint32_t raw;
             uint16_t r;
@@ -23,7 +23,7 @@ GAME_FN(0x5a4560, CDECLCALL, uint32_t, Board_ScanActivated, (uint32_t param_1)) 
             if ((p[6] & 2) == 0)
                 continue;
             raw = (uint32_t)*(uint16_t *)p & 0xfff;
-            r = (uint16_t)CALL(sub_4026c0, raw);
+            r = (uint16_t)CALL(Card_Level, raw);
             if (r > 3)
                 continue;
             if ((*(uint32_t *)(p + 0x8c) & 0x10000) == 0)
@@ -40,11 +40,11 @@ GAME_FN(0x5a4560, CDECLCALL, uint32_t, Board_ScanActivated, (uint32_t param_1)) 
         uint32_t id;
         uint32_t d, cx;
 
-        if (CALL(sub_5699a0, esi, 0x52a) == 0)
+        if (CALL(Field_CountActive, esi, 0x52a) == 0)
             esi = param_1;
         eventArg = (esi != 0) ? 0x801e : 0x1e;
         CALL(Event_Post_5b9170, eventArg, 0x52a, 1, 0);
-        id = CALL(Card_GetIntID, 0x52a) & 0xffff;
+        id = CALL(Card_FromKind, 0x52a) & 0xffff;
         /* accum was left on the stack by the previous call's push pair and is the third argument here */
         CALL(sub_5777f0, esi, id, accum);
         d = GAME_VAR(uint32_t, 0xa57800);

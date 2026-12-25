@@ -13,7 +13,7 @@ _Static_assert(sizeof(SlotInfo) == 12, "SlotInfo");
 GAME_FN(0x5b0090, CDECLCALL, int32_t, Slot_PickBest, (uint32_t param_1, uint32_t param_2, int32_t param_3, int32_t param_4, int32_t param_5)) {
     int32_t bestIdx = -1;
     int32_t bestScore = -1;
-    uint32_t tableBase = 0xa55d74u + (param_2 & 1u) * 0xd44u;
+    uint32_t tableBase = Place_Card + (param_2 & 1u) * 0xd44u;
     int32_t i;
     for (i = 0; i < 5; i++) {
         uint32_t slot = *(uint32_t *)(uintptr_t)(tableBase + (uint32_t)i * 0x90u);

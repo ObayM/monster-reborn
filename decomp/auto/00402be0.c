@@ -13,8 +13,8 @@ GAME_FN(0x402be0, CDECLCALL, uint32_t, sub_402be0, (uint32_t param_1, int32_t pa
         } else if (param_2 != 0x28a && param_2 != 0x3c7 && param_2 != 0x3de &&
                    param_2 != 0x438 && param_2 != 0x443 && param_2 != 0x4b3 &&
                    param_2 != 0x4b4 && param_2 != 0x4de && param_2 != 0x76e) {
-            uint32_t id = CALL(Card_GetIntID, (uint32_t)param_2);
-            uint32_t bits = CALL(Bits_Get20, id) & 0xffff;
+            uint32_t id = CALL(Card_FromKind, (uint32_t)param_2);
+            uint32_t bits = CALL(Card_Type, id) & 0xffff;
             if (bits == 0x15) {
                 uint8_t f = GAME_VAR(uint8_t, 0xa577fa);
                 uint32_t one = (((f & 1) != param_1) && ((f & 0xe) == 6)) ? 1 : 0;
@@ -35,8 +35,8 @@ GAME_FN(0x402be0, CDECLCALL, uint32_t, sub_402be0, (uint32_t param_1, int32_t pa
                     }
                 }
             } else if (bits == 0x16) {
-                uint32_t id2 = CALL(Card_GetIntID, (uint32_t)param_2);
-                uint32_t r = CALL(sub_402700, id2);
+                uint32_t id2 = CALL(Card_FromKind, (uint32_t)param_2);
+                uint32_t r = CALL(Card_SpellIcon, id2);
                 a = 7;
                 b = ((uint16_t)r == 2) ? 0x10000051 : 0x1000003a;
             }

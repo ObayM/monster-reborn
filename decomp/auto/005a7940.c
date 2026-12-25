@@ -4,9 +4,9 @@
 GAME_FN(0x5a7940, CDECLCALL, uint32_t, sub_5a7940, (uint32_t p)) {
     while ((GAME_VAR(uint32_t, 0xa57800) & 0x7f00) <= 0x400) {
         uint32_t idx = (GAME_VAR(uint32_t, 0xa57800) >> 8) & 0x7f;
-        uint32_t base = 0xa55d74 + idx * 0x90 + (p & 1) * 0xd44;
+        uint32_t base = Place_Card + idx * 0x90 + (p & 1) * 0xd44;
         uint32_t v = GAME_VAR(uint32_t, base) & 0xfff;
-        uint32_t r = CALL(sub_569790, p, idx, 0x2db);
+        uint32_t r = CALL(Place_HasActive, p, idx, 0x2db);
         if (r != 0) {
             uint32_t e = GAME_VAR(uint32_t, base);
             uint32_t a1 = (((idx & 0x1f) | (p << 15) | 0x20) << 16) | (v & 0xffff);

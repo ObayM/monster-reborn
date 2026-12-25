@@ -44,19 +44,19 @@ GAME_FN(0x589610, CDECLCALL, uint16_t, sub_589610, (uint8_t *p)) {
         return 0x7d;
 
     case 0x7f:
-        t = CALL(Card_GetId, Value_589610(p)) & 0xffff;
+        t = CALL(Card_Kind, Value_589610(p)) & 0xffff;
         CALL(sub_40c940, FlagBit_589610(p), 6, t, 0);
         return 0x7e;
 
     case 0x80:
-        t = CALL(sub_570b40, (uint32_t)(flags & 1));
+        t = CALL(Player_CanSpecialSummon, (uint32_t)(flags & 1));
         if (t != 0) {
-            t = CALL(CountActiveSlots_56a000, FlagBit_589610(p));
+            t = CALL(Field_CountFreeZones, FlagBit_589610(p));
             if (t != 0) {
-                u = CALL(Card_GetId, Value_589610(p));
+                u = CALL(Card_Kind, Value_589610(p));
                 t = CALL(Selection_Build, FlagBit_589610(p), u, 0);
                 if (t != 0) {
-                    u = CALL(Card_GetId, (t & 0xffff0000u) | Value_589610(p)) & 0xffff;
+                    u = CALL(Card_Kind, (t & 0xffff0000u) | Value_589610(p)) & 0xffff;
                     CALL(sub_5797c0, FlagBit_589610(p), u, 0);
                     if (CheckCond_589610(p))
                         CALL(sub_5bf800, 0x30);

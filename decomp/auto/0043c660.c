@@ -10,12 +10,12 @@ GAME_FN(0x43c660, THISCALL, void, Duel_AdvanceFieldState, (uint8_t *self)) {
     if ((f0 & 0x3e) == 0x1a) {
         v = 0;
     } else {
-        r = CALL(Duel_GetSideField, f0 & 1, (f0 >> 1) & 0x1f);
+        r = CALL(Place_CountCards, f0 & 1, (f0 >> 1) & 0x1f);
         v = (int32_t)(r - 1);
     }
 
     f = FIELD(uint16_t, self, 0x24);
-    r = CALL(sub_570420, f & 1, (f >> 1) & 0x1f, v);
+    r = CALL(Card_IsFaceUp, f & 1, (f >> 1) & 0x1f, v);
     b = (r != 0) ? 1 : 0;
 
     f = FIELD(uint16_t, self, 0x24);

@@ -6,7 +6,7 @@ GAME_FN(0x40b4d0, CDECLCALL, void, sub_40b4d0, (void)) {
     uint32_t sh = GAME_VAR(uint16_t, 0xa550a2);
     uint32_t *p;
     idx &= 1;
-    p = (uint32_t *)(0xa56430 + idx * 0xd44);
+    p = (uint32_t *)(Player_State + idx * 0xd44);
     if (GAME_VAR(uint16_t, 0xa550a4) != 0) {
         *p = *p | (1u << (sh & 31));
     } else {

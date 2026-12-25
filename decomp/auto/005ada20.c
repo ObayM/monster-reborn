@@ -2,7 +2,7 @@
 
 /* updates a packed set of display/state globals from the given parameters */
 GAME_FN(0x5ada20, CDECLCALL, uint32_t, sub_5ada20, (uint32_t param_1, uint32_t *param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5, int32_t param_6, uint32_t param_7)) {
-    uint32_t uVar1 = CALL(sub_56a030, param_1);
+    uint32_t uVar1 = CALL(Field_FindFreeZone, param_1);
     if ((int32_t)uVar1 < 0) {
         return uVar1;
     }
@@ -14,7 +14,7 @@ GAME_FN(0x5ada20, CDECLCALL, uint32_t, sub_5ada20, (uint32_t param_1, uint32_t *
     }
 
     uint32_t ecxVar;
-    if (CALL(sub_5699c0, 0x47f) == 0) {
+    if (CALL(Field_CountActiveBoth, 0x47f) == 0) {
         ecxVar = param_3;
     } else {
         ecxVar = 1;

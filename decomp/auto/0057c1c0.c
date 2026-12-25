@@ -8,7 +8,7 @@ GAME_FN(0x57c1c0, CDECLCALL, uint32_t, sub_57c1c0, (uint8_t *param_1, uint32_t p
     }
     uint32_t bit0 = param_2 & 1;
     uint32_t idx = uVar2 * 0x90 + bit0 * 0xd44;
-    uint8_t *tbl = (uint8_t *)0xa55d74;
+    uint8_t *tbl = (uint8_t *)Place_Card;
     if ((*(uint32_t *)(tbl + idx) & 0xfff) == 0) {
         return 0;
     }
@@ -17,7 +17,7 @@ GAME_FN(0x57c1c0, CDECLCALL, uint32_t, sub_57c1c0, (uint8_t *param_1, uint32_t p
     }
     if (*(uint16_t *)(param_1 + 8) != 0) {
         uint32_t val = *(uint16_t *)(tbl + idx) & 0xfff;
-        uint16_t r = (uint16_t)CALL(sub_4026c0, val);
+        uint16_t r = (uint16_t)CALL(Card_Level, val);
         if (r == *(uint16_t *)(param_1 + 8)) {
             return 1;
         }

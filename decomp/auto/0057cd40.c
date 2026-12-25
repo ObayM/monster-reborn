@@ -19,7 +19,7 @@ GAME_FN(0x57cd40, THISCALL, uint32_t, sub_57cd40, (uint32_t self))
         if (hi == 0) {
             uint8_t *buf = (uint8_t *)guest_frame();
             uint32_t id = (self & 0xffff0000u) | (uint32_t)(uint16_t)param[0];
-            uint32_t r = CALL(sub_402290, id);
+            uint32_t r = CALL(Card_Name, id);
 
             CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0xfa, r);
             CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);

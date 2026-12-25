@@ -34,7 +34,7 @@ GAME_FN(0x5846b0, CDECLCALL, uint16_t, sub_5846b0, (StepArg_5846b0 *param_1, uin
         return 0x7d;
     }
     case 0x7f: {
-        uint32_t v = CALL(Card_GetId, (uint32_t)param_1->w0);
+        uint32_t v = CALL(Card_Kind, (uint32_t)param_1->w0);
         CALL(sub_40c940, (uint32_t)(param_1->w1 & 1u), 6, v & 0xffffu, 0);
         return 0x7e;
     }
@@ -49,21 +49,21 @@ GAME_FN(0x5846b0, CDECLCALL, uint16_t, sub_5846b0, (StepArg_5846b0 *param_1, uin
                 }
                 n = (int32_t)CALL(Selection_Build, (uint32_t)(param_1->w1 & 1u), 0x13d, 0);
                 for (i = 0; i < n; i++) {
-                    uint32_t rv = CALL(Card_GetId, (uint32_t)(*(const uint16_t *)(0xa582a4u + (uint32_t)i * 4u) & 0xfffu), 0) & 0xffffu;
+                    uint32_t rv = CALL(Card_Kind, (uint32_t)(*(const uint16_t *)(0xa582a4u + (uint32_t)i * 4u) & 0xfffu), 0) & 0xffffu;
                     if (rv == 0x3e) {
                         CALL(sub_40caa0, (uint32_t)i);
                         return 0x7e;
                     }
                 }
                 for (i = 0; i < n; i++) {
-                    uint32_t rv = CALL(Card_GetId, (uint32_t)(*(const uint16_t *)(0xa582a4u + (uint32_t)i * 4u) & 0xfffu), 0) & 0xffffu;
+                    uint32_t rv = CALL(Card_Kind, (uint32_t)(*(const uint16_t *)(0xa582a4u + (uint32_t)i * 4u) & 0xfffu), 0) & 0xffffu;
                     if (rv == 0x4e1) {
                         CALL(sub_40caa0, (uint32_t)i);
                         return 0x7e;
                     }
                 }
                 for (i = 0; i < n; i++) {
-                    uint32_t rv = CALL(Card_GetId, (uint32_t)(*(const uint16_t *)(0xa582a4u + (uint32_t)i * 4u) & 0xfffu), 0) & 0xffffu;
+                    uint32_t rv = CALL(Card_Kind, (uint32_t)(*(const uint16_t *)(0xa582a4u + (uint32_t)i * 4u) & 0xfffu), 0) & 0xffffu;
                     if (rv == 0x3d) {
                         CALL(sub_40caa0, (uint32_t)i);
                         return 0x7e;

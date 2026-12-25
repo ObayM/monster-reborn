@@ -5,8 +5,8 @@ GAME_FN(0x5b0420, CDECLCALL, int32_t, Slot_CardScan, (uint32_t slot))
 {
     uint32_t sel = slot & 1u;
     uint32_t base = sel * 0xd44u;
-    const uint8_t *cntp = (const uint8_t *)(0xa55d68u + base);
-    const uint16_t *ep = (const uint16_t *)(0xa56434u + base);
+    const uint8_t *cntp = (const uint8_t *)(Player_HandCount + base);
+    const uint16_t *ep = (const uint16_t *)(Player_Hand + base);
     const uint16_t *tp;
     int32_t i;
     uint16_t w;
@@ -29,7 +29,7 @@ GAME_FN(0x5b0420, CDECLCALL, int32_t, Slot_CardScan, (uint32_t slot))
         if (*cntp != 0) {
             do {
                 w = ep[i * 2];
-                r = (int32_t)CALL(Card_GetId, (uint32_t)(w & 0xfffu));
+                r = (int32_t)CALL(Card_Kind, (uint32_t)(w & 0xfffu));
                 if ((uint16_t)r == *tp)
                     return i;
                 i++;

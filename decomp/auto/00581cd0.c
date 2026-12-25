@@ -17,12 +17,12 @@ GAME_FN(0x581cd0, CDECLCALL, uint32_t, sub_581cd0, (uint8_t *param)) {
     }
 
     uint32_t c = v & 1;
-    if (*(uint16_t *)((uint8_t *)0xa55d64 + c * 0xd44) <= 0x1f4u) {
+    if (*(uint16_t *)((uint8_t *)Player_LifePoints + c * 0xd44) <= 0x1f4u) {
         return 0;
     }
 
     uint32_t d = (0xffffffffu - c) & 1;
-    if (*(uint8_t *)((uint8_t *)0xa55d68 + d * 0xd44) == 0) {
+    if (*(uint8_t *)((uint8_t *)Player_HandCount + d * 0xd44) == 0) {
         return 0;
     }
 

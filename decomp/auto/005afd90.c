@@ -2,7 +2,7 @@
 
 /* finds the index of a card slot whose 12-bit field and flag bit match, or -1 */
 GAME_FN(0x5afd90, CDECLCALL, int32_t, Card_FindSlot, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t id = CALL(Card_GetIntID, param_2) & 0xffff;
+    uint32_t id = CALL(Card_FromKind, param_2) & 0xffff;
     uint32_t count = (uint32_t)GAME_VAR(uint16_t, 0xa585a4) & 0xffff;
     int32_t i = 0;
 

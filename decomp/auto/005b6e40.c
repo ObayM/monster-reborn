@@ -11,16 +11,16 @@ GAME_FN(0x5b6e40, CDECLCALL, uint32_t, CardEvaluate_5b6e40, (uint32_t slot))
     uint8_t *base;
 
     side = (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1);
-    if (CALL(Card_CanUse_56b5a0, side, slot) == 0)
+    if (CALL(Monster_CanChangePosition, side, slot) == 0)
         return 0;
 
     side = (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1);
-    if (CALL(sub_570a70, side) == 0)
+    if (CALL(Player_CanNormalSummon, side) == 0)
         return 0;
 
     side = (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1);
     idx = slot * 0x90u + side * 0xd44u;
-    base = (uint8_t *)0xa55d74;
+    base = (uint8_t *)Place_Card;
     card = *(uint32_t *)(base + idx) & 0xfffu;
     if (*(uint8_t *)(base + idx + 6) & 2)
         return 0;
@@ -28,11 +28,11 @@ GAME_FN(0x5b6e40, CDECLCALL, uint32_t, CardEvaluate_5b6e40, (uint32_t slot))
     if (CALL(Card_IsSpecial_567620, card, 0) == 0)
         return 0;
 
-    id = CALL(Card_GetId, card) & 0xffffu;
+    id = CALL(Card_Kind, card) & 0xffffu;
 
     if (id == 0x24eu) {
         side = (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1);
-        if (*(uint8_t *)(0xa55d68 + side * 0xd44u) <= 5)
+        if (*(uint8_t *)(Player_HandCount + side * 0xd44u) <= 5)
             return 1;
         return 0;
     }
@@ -56,7 +56,7 @@ GAME_FN(0x5b6e40, CDECLCALL, uint32_t, CardEvaluate_5b6e40, (uint32_t slot))
         if (id != 0x249u)
             return 1;
         side = (uint32_t)((~GAME_VAR(uint8_t, 0xa577fa)) & 1);
-        r1 = CALL(sub_56a320, side, 0, 0, 1);
+        r1 = CALL(Field_CountSpells, side, 0, 0, 1);
         if ((int32_t)r1 >= 2)
             return 1;
         return 0;
@@ -71,14 +71,14 @@ GAME_FN(0x5b6e40, CDECLCALL, uint32_t, CardEvaluate_5b6e40, (uint32_t slot))
     side = (uint32_t)((~GAME_VAR(uint8_t, 0xa577fa)) & 1);
     r1 = CALL(sub_56aa50, side, 0);
     side = (uint32_t)((~GAME_VAR(uint8_t, 0xa577fa)) & 1);
-    r2 = CALL(CountKind16Entries_56a880, side);
+    r2 = CALL(Field_CountFaceUpSpells, side);
     if (r1 + r2 != 0)
         return 1;
     return 0;
 
 L_count_active:
     side = (uint32_t)((~GAME_VAR(uint8_t, 0xa577fa)) & 1);
-    r1 = CALL(CountActiveSlots_569d50, side);
+    r1 = CALL(Field_CountMonsters, side);
     if (r1 != 0)
         return 1;
     return 0;

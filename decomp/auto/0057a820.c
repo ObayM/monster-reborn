@@ -12,13 +12,13 @@ GAME_FN(0x57a820, CDECLCALL, uint32_t, sub_57a820, (const uint16_t *param_1, uin
     }
 
     packed = (param_2 & 0xffff0000u) | (uint32_t)*param_1;
-    result = CALL(Bits_Get20, packed);
+    result = CALL(Card_Type, packed);
     if ((result & 0xffffu) == 0x16u) {
-        if (CALL(sub_56c460, low, side) != 0) {
+        if (CALL(Monster_IgnoresSpells, low, side) != 0) {
             return 0;
         }
     }
 
-    result = GAME_VAR(uint32_t, 0x00a55d74u + side * 0x90u + (param_2 & 1u) * 0xd44u);
+    result = GAME_VAR(uint32_t, Place_Card + side * 0x90u + (param_2 & 1u) * 0xd44u);
     return ((result & 0xfffu) != 0) ? 1u : 0u;
 }

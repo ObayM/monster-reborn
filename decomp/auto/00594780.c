@@ -5,7 +5,7 @@ GAME_FN(0x594780, CDECLCALL, uint32_t, sub_594780, (uint8_t *param_1, uint32_t p
     uint16_t word = *(uint16_t *)(param_1 + 2);
 
     if ((word & 0x3000) == 0x1000) {
-        uint32_t result = CALL(sub_56fb40, word & 1u, (word >> 1) & 0x1fu);
+        uint32_t result = CALL(Place_AttachedTo, word & 1u, (word >> 1) & 0x1fu);
         uint32_t bx = result & 0xffffu;
 
         word = *(uint16_t *)(param_1 + 2);

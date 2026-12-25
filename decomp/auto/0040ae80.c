@@ -4,7 +4,7 @@
 GAME_FN(0x40ae80, CDECLCALL, uint32_t, sub_40ae80, (void)) {
     uint32_t arg = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
     uint32_t idx = (GAME_VAR(uint32_t, 0xa550a0) & 0xffffu) >> 15;
-    CALL(Card_GetIntID, arg);
+    CALL(Card_FromKind, arg);
 
     uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
     uint32_t kind = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;

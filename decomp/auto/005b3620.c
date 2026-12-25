@@ -74,7 +74,7 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, sub_5b3620,
     uint32_t p;
     int32_t i;
 
-    id = CALL(Card_GetIntID, (uint32_t)GAME_VAR(uint16_t, card)) & 0xffffu;
+    id = CALL(Card_FromKind, (uint32_t)GAME_VAR(uint16_t, card)) & 0xffffu;
 
     if (CALL(sub_598c40, player, 5u, id) != 0) {
         return 0;
@@ -95,10 +95,10 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, sub_5b3620,
         } while (i < (int32_t)count);
     }
 
-    if (CALL(sub_402690, id) != 0) {
+    if (CALL(Card_IsMonster, id) != 0) {
         uint32_t pbit = player & 1u;
         uint32_t poff = pbit * 0xd44u;
-        uint32_t ptr = 0xa55d74u + poff;
+        uint32_t ptr = Place_Card + poff;
         int32_t idx;
 
         for (idx = 0; idx <= 4; ++idx, ptr += 0x90u) {
@@ -121,7 +121,7 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, sub_5b3620,
     } else {
         uint32_t pbit = player & 1u;
         uint32_t poff = pbit * 0xd44u;
-        uint32_t ptr = 0xa56044u + poff;
+        uint32_t ptr = SpellPlace_Card + poff;
         int32_t idx;
 
         for (idx = 5; idx <= 10; ++idx, ptr += 0x90u) {
@@ -148,7 +148,7 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, sub_5b3620,
 
         {
             uint32_t raw = GAME_VAR(uint16_t, card);
-            int32_t found = (int32_t)CALL(Player_FindCardById, player, raw);
+            int32_t found = (int32_t)CALL(Hand_FindKind, player, raw);
             uint32_t tblIndex;
             uint32_t entryAddr;
             uint32_t entry;
@@ -157,7 +157,7 @@ GAME_FN(0x5b3620, CDECLCALL, uint32_t, sub_5b3620,
             if (found < 0) return 0;
 
             tblIndex = (uint32_t)found + pbit * 0x351u;
-            entryAddr = 0xa56434u + tblIndex * 4u;
+            entryAddr = Player_Hand + tblIndex * 4u;
             entry = GAME_VAR(uint32_t, entryAddr);
 
             InitCardAction(&act, id, pbit | 0x16u, entry);

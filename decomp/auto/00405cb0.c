@@ -32,7 +32,7 @@ static int RunObjs_405cb0(void) {
 /* state machine step for a pending card/summon action driven by globals 0xa550a0/0xa550a4 and 0xa558ac */
 GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
     uint32_t l28 = (GAME_VAR(uint32_t, 0xa550a0) & 0xffff) >> 15;
-    uint32_t pa = CALL(Card_GetIntID, (uint32_t)(uint16_t)(GAME_VAR(uint32_t, 0xa550a0) >> 16));
+    uint32_t pa = CALL(Card_FromKind, (uint32_t)(uint16_t)(GAME_VAR(uint32_t, 0xa550a0) >> 16));
     uint32_t d4 = GAME_VAR(uint32_t, 0xa550a4);
     uint32_t uVar12 = d4 & 0xff;
     uint32_t l24 = (d4 >> 8) & 0xff;
@@ -40,8 +40,8 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
     uint32_t l14 = d4 >> 24;
     uint32_t l20 = 5;
     if ((int32_t)l24 >= 5) l24 -= 5;
-    if ((uint16_t)CALL(Bits_Get20, pa) == 0x16 &&
-        (uint16_t)CALL(sub_402700, pa) == 2) {
+    if ((uint16_t)CALL(Card_Type, pa) == 0x16 &&
+        (uint16_t)CALL(Card_SpellIcon, pa) == 2) {
         l20 = 10;
         l24 = 0;
     }
@@ -50,10 +50,10 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
     if (st == 0) {
         if (l14 == 0) {
             if (uVar11 == 0) {
-                uint32_t r = CALL(Card_GetId, pa);
+                uint32_t r = CALL(Card_Kind, pa);
                 CALL(sub_403c50, l28, r & 0xffff);
             } else {
-                uint32_t r = CALL(Card_GetId, pa);
+                uint32_t r = CALL(Card_Kind, pa);
                 CALL(sub_403bc0, l28, r & 0xffff);
             }
         }
@@ -93,7 +93,7 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
             return;
         }
         if (l14 == 0) {
-            uint32_t r = CALL(Card_GetId, pa);
+            uint32_t r = CALL(Card_Kind, pa);
             CALL(sub_403bf0, l28, r & 0xffff);
         }
         Advance_405cb0();
@@ -105,17 +105,17 @@ GAME_FN(0x405cb0, CDECLCALL, void, sub_405cb0, (void)) {
         uint32_t uStack1c = 0;
         uint16_t uStack2a;
         if (RunObjs_405cb0()) return;
-        CALL(CopyWord_5675c0, 0xa558b0, 0xa56434 + 4 * (uVar12 + (l28 & 1) * 0x351));
+        CALL(CopyWord_5675c0, 0xa558b0, Player_Hand + 4 * (uVar12 + (l28 & 1) * 0x351));
         w1 = (((uVar12 | (uVar11 << 9)) << 6) | (l28 & 1) | 0x16) & 0xffff;
         w2 = (((((l24 & 0xff) | (uVar11 << 9)) << 5) | (l20 & 0x1f)) << 1 | (l28 & 1)) & 0xffff;
         uStack1c = w1;
         uStack2a = (uint16_t)w2;
-        CALL(sub_570790, w1 & 1, (w1 >> 1) & 0x1f, (w1 >> 6) & 0xff);
+        CALL(Card_TakeAway, w1 & 1, (w1 >> 1) & 0x1f, (w1 >> 6) & 0xff);
         sum = l20 + l24;
         CALL(sub_5686e0, l28, sum, 0xa558b0, uVar11);
         CALL(sub_40cdb0, pa, (uint32_t)&uStack1c, (uint32_t)&uStack2a);
         if (l14 == 0 && uVar11 != 0) {
-            CALL(Flags_SetBit_570710, l28, sum, 1, 1);
+            CALL(Place_SetFlag, l28, sum, 1, 1);
         }
         Advance_405cb0();
     }

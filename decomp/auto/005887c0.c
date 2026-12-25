@@ -10,7 +10,7 @@ GAME_FN(0x5887c0, CDECLCALL, uint32_t, sub_5887c0, (uint32_t ptr)) {
     if (flags & 4) {
         return ptr & 0xffff0000;
     }
-    id = CALL(Card_GetId, (uint32_t)*(uint16_t *)ptr) & 0xffff;
+    id = CALL(Card_Kind, (uint32_t)*(uint16_t *)ptr) & 0xffff;
     if (id == 0x21b) {
         esi = 1;
     } else if (id == 0x3f2) {

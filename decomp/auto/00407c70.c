@@ -17,7 +17,7 @@ GAME_FN(0x407c70, CDECLCALL, void, sub_407c70, (void)) {
     edx <<= 4;
     edx += b;
     uint32_t eax = (ebxVal * 9) << 4;
-    uint32_t edi = 0xa55d74u + eax + edx * 4;
+    uint32_t edi = Place_Card + eax + edx * 4;
 
     if ((*(uint16_t *)edi & 0xfff) == 0) {
         uint32_t s = GAME_VAR(uint32_t, 0xa558ac);
@@ -57,7 +57,7 @@ GAME_FN(0x407c70, CDECLCALL, void, sub_407c70, (void)) {
         uint32_t arg     = (hi << 24) | (lowbyte << 16) | ((ebxVal & 0xff) << 8) | (b & 0xff);
         CALL(sub_40cd70, 1, arg);
         if (uVar5 != 0 && uVar7 != 0) {
-            CALL(Flags_SetBit_570710, b, ebxVal, 1, 1);
+            CALL(Place_SetFlag, b, ebxVal, 1, 1);
         }
         st = GAME_VAR(uint32_t, 0xa558ac);
         GAME_VAR(uint32_t, 0xa558ac) = st ^ (((st + 1) ^ st) & 0x7f);

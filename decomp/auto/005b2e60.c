@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 static uint8_t LookupBit_5b2e60(uint32_t player, uint32_t slot) {
-    return ((const uint8_t *)&GAME_VAR(uint8_t, 0x00a55d7a))[slot * 0x90 + player * 0xd44];
+    return ((const uint8_t *)&GAME_VAR(uint8_t, Place_Flags))[slot * 0x90 + player * 0xd44];
 }
 
 static uint32_t PositiveNeg_5b2e60(uint32_t x) {
@@ -30,18 +30,18 @@ GAME_FN(0x5b2e60, CDECLCALL, uint32_t, sub_5b2e60, (uint8_t *param)) {
     uint32_t stack10 = 0;
     uint32_t uVar9 = 0;
 
-    CALL(sub_56f690, bit0, bits8);
+    CALL(Monster_Attack, bit0, bits8);
 
     if (slot < 5) {
         uint8_t lk = LookupBit_5b2e60(bit1, slot);
         if (lk & 1) {
-            CALL(Duel_GetCardValue, bit1, slot);
+            CALL(Monster_Defense, bit1, slot);
         } else {
-            CALL(sub_56f690, bit1, slot);
+            CALL(Monster_Attack, bit1, slot);
         }
     }
 
-    uint32_t id = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, param, 0)) & 0xffffu;
+    uint32_t id = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param, 0)) & 0xffffu;
 
     if (id > 0x43a) {
         if (id > 0x587) {
@@ -72,13 +72,13 @@ GAME_FN(0x5b2e60, CDECLCALL, uint32_t, sub_5b2e60, (uint8_t *param)) {
     if (slot >= 5) {
         uint32_t sum = 0;
         for (uint32_t i = 0; i < 5; i++) {
-            sum += CALL(sub_56b730, bit0, i, 1);
+            sum += CALL(Monster_CanAttack, bit0, i, 1);
         }
         if ((int32_t)sum <= 1) {
             return 0;
         }
 
-        uint32_t id2 = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, param, 0)) & 0xffffu;
+        uint32_t id2 = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param, 0)) & 0xffffu;
         if (id2 == 0x4b3) {
             return ((FIELD(uint8_t, param, 2) & 1u) == bit0) ? 1u : 0u;
         }
@@ -97,15 +97,15 @@ GAME_FN(0x5b2e60, CDECLCALL, uint32_t, sub_5b2e60, (uint8_t *param)) {
 
     if (cardFlag == bit1) {
         uint8_t lk = LookupBit_5b2e60(cardFlag, slot);
-        int32_t first = (int32_t)CALL(sub_56f690, 1u - cardFlag, bits8);
+        int32_t first = (int32_t)CALL(Monster_Attack, 1u - cardFlag, bits8);
         int32_t second;
         uint32_t extra;
 
         if (lk & 1) {
-            second = (int32_t)CALL(Duel_GetCardValue, cardFlag, slot);
+            second = (int32_t)CALL(Monster_Defense, cardFlag, slot);
             extra = PositiveNeg_5b2e60(uVar9) + PositiveSelf_5b2e60(stack10);
         } else {
-            second = (int32_t)CALL(sub_56f690, cardFlag, slot);
+            second = (int32_t)CALL(Monster_Attack, cardFlag, slot);
             extra = PositiveNeg_5b2e60(uVar9) + PositiveSelf_5b2e60(uVar9);
         }
 
@@ -116,15 +116,15 @@ GAME_FN(0x5b2e60, CDECLCALL, uint32_t, sub_5b2e60, (uint8_t *param)) {
         return 0;
     } else {
         uint8_t lk = LookupBit_5b2e60(1u - cardFlag, slot);
-        int32_t first = (int32_t)CALL(sub_56f690, cardFlag, bits8);
+        int32_t first = (int32_t)CALL(Monster_Attack, cardFlag, bits8);
         int32_t second;
         uint32_t extra;
 
         if (lk & 1) {
-            second = (int32_t)CALL(Duel_GetCardValue, 1u - cardFlag, slot);
+            second = (int32_t)CALL(Monster_Defense, 1u - cardFlag, slot);
             extra = PositiveNeg_5b2e60(stack10) + PositiveSelf_5b2e60(uVar9);
         } else {
-            second = (int32_t)CALL(sub_56f690, 1u - cardFlag, slot);
+            second = (int32_t)CALL(Monster_Attack, 1u - cardFlag, slot);
             extra = PositiveNeg_5b2e60(uVar9) + PositiveSelf_5b2e60(uVar9);
         }
 

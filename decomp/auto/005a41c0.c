@@ -21,7 +21,7 @@ GAME_FN(0x5a41c0, CDECLCALL, uint32_t, StateMachine_Step_5a41c0, (void))
 
     switch (phase) {
     case 0: {
-        uint32_t val = *(uint32_t *)(0xa56430 + (a & 1u) * 0xd44u);
+        uint32_t val = *(uint32_t *)(Player_State + (a & 1u) * 0xd44u);
         if ((val & 2u) != 0 || (val & 0x800000u) != 0) {
             CALL(Player_SetFlagBit_579930, a, 1u, 0u);
             return 1u;
@@ -34,7 +34,7 @@ GAME_FN(0x5a41c0, CDECLCALL, uint32_t, StateMachine_Step_5a41c0, (void))
         return 0u;
     }
     case 1: {
-        int32_t res = (int32_t)CALL(sub_5709f0, a, 0x520u);
+        int32_t res = (int32_t)CALL(Player_FindMark, a, 0x520u);
         uint32_t b;
         uint32_t cnt;
         if (res < 0) {

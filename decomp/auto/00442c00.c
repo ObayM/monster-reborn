@@ -80,7 +80,7 @@ GAME_FN(0x442c00, THISCALL, void, sub_442c00, (uint8_t *self)) {
 
         obj_initial = w[1];
         idx1 = *(uint32_t *)(self + 0x188) + 1u;
-        r = CALL(sub_4025b0, idx1);
+        r = CALL(Card_AttributeText, idx1);
         CALL(sub_563110, obj_initial, r);
 
         obj = w[1];

@@ -13,7 +13,7 @@ GAME_FN(0x419b70, THISCALL, void, sub_419b70, (uint32_t self, uint32_t arg)) {
     int32_t sign, half, ebp, esi;
 
     if (((uint8_t)w & 0x3e) < 10) {
-        CALL(Duel_CalcCardValue, w & 1, ((w >> 6) & 0xff) + ((w >> 1) & 0x1f), &s[7]);
+        CALL(Monster_CalcStats, w & 1, ((w >> 6) & 0xff) + ((w >> 1) & 0x1f), &s[7]);
         {
             uint32_t v = (uint32_t)(uint16_t)(s[7] >> 16);
             s[2] = v >> 8;
@@ -23,7 +23,7 @@ GAME_FN(0x419b70, THISCALL, void, sub_419b70, (uint32_t self, uint32_t arg)) {
         uint32_t code, p, idx, off;
         s[1] = 0;
         s[2] = 0;
-        code = CALL(Card_GetId, RD(self, 0x10)) & 0xffff;
+        code = CALL(Card_Kind, RD(self, 0x10)) & 0xffff;
         w = RD16(self, 0x24);
         p = w & 1;
         idx = ((w >> 6) & 0xff) + ((w >> 1) & 0x1f);
@@ -36,7 +36,7 @@ GAME_FN(0x419b70, THISCALL, void, sub_419b70, (uint32_t self, uint32_t arg)) {
             uint32_t count = RD16(0xa55d7e, off);
             if ((int32_t)count > 0) {
                 uint32_t j = 0;
-                uint32_t pp = 0xa55dc0 + off;
+                uint32_t pp = Place_LinkKind + off;
                 do {
                     if ((RD8(pp, 0) & 0xf) == 9) {
                         int32_t W = (int32_t)GAME_VAR(uint32_t, 0x5f3004);
@@ -74,7 +74,7 @@ GAME_FN(0x419b70, THISCALL, void, sub_419b70, (uint32_t self, uint32_t arg)) {
 
     if (s[1] != 0 && (int32_t)s[1] < 0x15) {
         uint32_t A = s[1];
-        uint32_t r = CALL(Bits_Get20, RD(self, 0x10)) & 0xffff;
+        uint32_t r = CALL(Card_Type, RD(self, 0x10)) & 0xffff;
         if (A != r) {
             obj = GAME_VAR(uint32_t, 0x5f2fd8);
             s[0] = 5;
@@ -105,7 +105,7 @@ GAME_FN(0x419b70, THISCALL, void, sub_419b70, (uint32_t self, uint32_t arg)) {
 
     if (s[2] != 0 && (int32_t)s[2] < 7) {
         uint32_t B = s[2];
-        uint32_t r = CALL(sub_402650, RD(self, 0x10)) & 0xffff;
+        uint32_t r = CALL(Card_Attribute, RD(self, 0x10)) & 0xffff;
         if (B != r) {
             obj = GAME_VAR(uint32_t, 0x5f2fd8);
             s[1] = 4;

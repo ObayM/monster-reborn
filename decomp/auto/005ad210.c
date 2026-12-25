@@ -49,7 +49,7 @@ GAME_FN(0x5ad210, THISCALL, uint32_t, StateStep_5ad210, (uint32_t self)) {
         } else {
             uint32_t id, v, ecx, arg;
             CALL(sub_5bf800, 0xf7u);
-            id = CALL(Card_GetId, (uint32_t)GAME_VAR(uint16_t, 0xa55084));
+            id = CALL(Card_Kind, (uint32_t)GAME_VAR(uint16_t, 0xa55084));
             v = GAME_VAR(uint32_t, 0xa55080);
             ecx = ((~v) >> 14) & 1u;
             ecx <<= 16;

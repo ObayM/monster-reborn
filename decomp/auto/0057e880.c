@@ -21,11 +21,11 @@ GAME_FN(0x57e880, CDECLCALL, uint32_t, Card_CheckUsable, (uint16_t *p, uint16_t 
     if (a >= 2) goto lab_9a5;
 
     if ((p[1] & 0xfc0) != 0) {
-        if (CALL(sub_402690, (uint32_t)p[0]) == 0) goto lab_988;
+        if (CALL(Card_IsMonster, (uint32_t)p[0]) == 0) goto lab_988;
         if ((((uint8_t)p[1]) & 0x3e) == 0x16) goto lab_988;
     }
 
-    id = CALL(Card_GetId, (uint32_t)p[0]) & 0xffff;
+    id = CALL(Card_Kind, (uint32_t)p[0]) & 0xffff;
     if ((int32_t)id > 0x428) {
         if (id == 0x489) goto lab_9a5;
     } else {
@@ -43,7 +43,7 @@ lab_988:
     return 0;
 
 lab_9a5:
-    if ((GAME_VAR(uint8_t, 0xa577ec) & 1) != 0) {
+    if ((GAME_VAR(uint8_t, Duel_Flags) & 1) != 0) {
         if (CALL(Card_CheckIdSet, (uint32_t)p[0], (w1 >> 6) & 0x3f) == 0) {
             if (esi == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
                 CALL(sub_45e240, 0x15);

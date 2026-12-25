@@ -34,7 +34,7 @@ GAME_FN(0x57ffd0, CDECLCALL, uint32_t, sub_57ffd0, (uint8_t *param_1, uint32_t p
         return 0;
     }
 
-    if (CALL(sub_56a140, sel, sel, idx) == 0) {
+    if (CALL(Place_CanTribute, sel, sel, idx) == 0) {
         return 0;
     }
     return 1;

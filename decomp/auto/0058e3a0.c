@@ -14,7 +14,7 @@ GAME_FN(0x58e3a0, CDECLCALL, uint32_t, sub_58e3a0, (uint32_t param_1))
             return 0;
         w1 = *(uint16_t *)(param_1 + 2);
         p1 = ((uint32_t)w1 << 15) | 0x1fu;
-        val = *(uint8_t *)(0xa55d68u + (uint32_t)(w1 & 1u) * 0xd44u);
+        val = *(uint8_t *)(Player_HandCount + (uint32_t)(w1 & 1u) * 0xd44u);
         CALL(Event_Post_5b9170, p1, 0x2eau, val, 0u);
         w2 = *(uint16_t *)(param_1 + 2);
         r2 = CALL(Event_Post_5b9170, ((uint32_t)(w2 & 1u) << 15) | 0x60u, 0u, 0u, 0u);
@@ -34,8 +34,8 @@ GAME_FN(0x58e3a0, CDECLCALL, uint32_t, sub_58e3a0, (uint32_t param_1))
             }
             {
                 uint8_t buf[0x100];
-                uint32_t id = CALL(Card_GetIntID, 0x2eau);
-                uint32_t s = CALL(sub_402290, id);
+                uint32_t id = CALL(Card_FromKind, 0x2eau);
+                uint32_t s = CALL(Card_Name, id);
                 uint32_t r;
                 CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0x41u, s);
                 CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);

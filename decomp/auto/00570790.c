@@ -1,8 +1,7 @@
 #include "../decomp.h"
 
-/* clears or handles a card slot/zone entry depending on zone index p2 (0xb-0xf special cases) */
-GAME_FN(0x570790, CDECLCALL, void, sub_570790, (uint32_t p1, uint32_t p2, int32_t p3)) {
-    uint32_t r = CALL(sub_5700f0, p1, p2, p3);
+GAME_FN(0x570790, CDECLCALL, void, Card_TakeAway, (uint32_t p1, uint32_t p2, int32_t p3)) {
+    uint32_t r = CALL(Card_At, p1, p2, p3);
     int32_t idx;
     uint32_t v;
     uint32_t addr;
@@ -31,8 +30,8 @@ GAME_FN(0x570790, CDECLCALL, void, sub_570790, (uint32_t p1, uint32_t p2, int32_
 
     idx = (int32_t)(p2 + (uint32_t)p3);
     if (idx <= 0xa) {
-        CALL(Board_RemoveMatching, p1, idx);
-        addr = 0xa55d74 + (uint32_t)idx * 0x90 + (p1 & 1) * 0xd44;
+        CALL(Place_DropLinks, p1, idx);
+        addr = Place_Card + (uint32_t)idx * 0x90 + (p1 & 1) * 0xd44;
         CALL(MemZero_5bddf0, addr, 0x90);
         GAME_VAR(uint32_t, 0xa577f0) = GAME_VAR(uint32_t, 0xa577f0) &
             ~(1u << (((p1 << 4) + p2 + (uint32_t)p3) & 31));

@@ -38,10 +38,10 @@ GAME_FN(0x58f1a0, CDECLCALL, uint16_t, sub_58f1a0, (uint32_t param))
         if (((uint32_t)h & 0xe000u) != 0x2000u)
             return eax & 0xffff0000u;
         bit = (uint32_t)*(uint8_t *)(param + 2) & 1u;
-        eax = CALL(sub_570b40, bit);
+        eax = CALL(Player_CanSpecialSummon, bit);
         if (eax == 0)
             return 0;
-        eax = CALL(CountActiveSlots_56a000, bit);
+        eax = CALL(Field_CountFreeZones, bit);
         if (eax == 0)
             return 0;
         eax = CALL(Selection_Build, bit, 0x526, (uint32_t)*(uint16_t *)(param + 6));

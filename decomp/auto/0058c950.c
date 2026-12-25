@@ -20,16 +20,16 @@ GAME_FN(0x58c950, CDECLCALL, uint16_t, sub_58c950, (uint8_t *param)) {
     uint32_t lo1 = slot1 & 0xff;
     uint32_t hi1 = (slot1 >> 8) & 0xff;
 
-    uint32_t v = CALL(sub_56f690, lo0, hi0);
+    uint32_t v = CALL(Monster_Attack, lo0, hi0);
     int32_t q = (int32_t)CALL(sub_5be050, v);
 
     uint32_t index0 = 144u * hi0 + 3396u * (lo0 & 1u);
-    if (((*(uint8_t *)(0xa55d7a + index0)) & 2u) == 0) {
+    if (((*(uint8_t *)(Place_Flags + index0)) & 2u) == 0) {
         return 0;
     }
 
     uint32_t index1 = 144u * hi1 + 3396u * (lo1 & 1u);
-    if (((*(uint8_t *)(0xa55d7a + index1)) & 2u) == 0) {
+    if (((*(uint8_t *)(Place_Flags + index1)) & 2u) == 0) {
         return 0;
     }
 

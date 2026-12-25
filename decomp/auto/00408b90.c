@@ -25,7 +25,7 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Ref_Update, (void)) {
         idx = idx - e;
         idx = idx << 4;
         idx = idx + e;
-        uint32_t w = (uint32_t)*(uint16_t *)(0xa55d68 + idx * 4);
+        uint32_t w = (uint32_t)*(uint16_t *)(Player_HandCount + idx * 4);
         uint32_t tag = w & 0xff00;
         if (tag < 0x200) {
             uint32_t v = GAME_VAR(uint32_t, 0xa558ac) & ~0x4000u;

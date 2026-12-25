@@ -4,7 +4,7 @@
 GAME_FN(0x5bde30, CDECLCALL, uint32_t, Str_CopyResolveIndex, (char *dst, char *src)) {
     uint32_t s = (uint32_t)src;
     if ((s & 0xfffe0000u) == 0) {
-        s = CALL(sub_402560, s);
+        s = CALL(Dialog_Text, s);
     }
 
     uint32_t n = 0;

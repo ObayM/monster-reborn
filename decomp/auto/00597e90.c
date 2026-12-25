@@ -121,7 +121,7 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
             GAME_VAR(uint16_t, 0xa57804) &= 0xfffd;
             side = (bp >> 8) & 1u;
             idx = (edx & 0xffu) + edi;
-            flag = (GAME_VAR(uint8_t, 0xa55d7a + idx * 0x90 + side * 0xd44) & 2u) ? 1u : 0u;
+            flag = (GAME_VAR(uint8_t, Place_Flags + idx * 0x90 + side * 0xd44) & 2u) ? 1u : 0u;
             if (!flag) {
                 CALL(Event_Post_5b9170, ((bp & 0xff01u) << 7) | 0x91u,
                            (edx & 0xffu) + (bp >> 9), 0, 0);
@@ -133,7 +133,7 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, StateMachine_Step_597e90, (void)) {
             a1 = ((((bp & 0xff00u) << 2) | flag) << 0x15) |
                  ((idx << 16) & 0x1f0000u) |
                  (uint32_t)GAME_VAR(uint16_t, 0xa57802);
-            tv = GAME_VAR(uint32_t, 0xa55d74 + idx * 0x90 + side * 0xd44);
+            tv = GAME_VAR(uint32_t, Place_Card + idx * 0x90 + side * 0xd44);
             a2 = ((tv >> 0xcu) & 1u) + ((tv >> 0x18) & 0x7fu) * 2u;
             CALL(sub_5ba4d0, a1, a2, 0);
         } else if (edi == 0xb) {

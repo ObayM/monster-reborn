@@ -10,7 +10,7 @@ GAME_FN(0x575a10, CDECLCALL, void, sub_575a10, (uint32_t param_1, int32_t param_
 
     if (param_2 < 0) return;
 
-    puVar1 = (uint32_t *)CALL(sub_5700f0, param_1, 0xb, (uint32_t)param_2);
+    puVar1 = (uint32_t *)CALL(Card_At, param_1, 0xb, (uint32_t)param_2);
     CALL(sub_5759a0, param_1, (uint32_t)param_2, (uint32_t)puVar1, 0);
 
     v = *puVar1;
@@ -18,7 +18,7 @@ GAME_FN(0x575a10, CDECLCALL, void, sub_575a10, (uint32_t param_1, int32_t param_
 
     r = CALL(sub_570c70, param_1, idx);
     if (r != 0) {
-        id = CALL(Card_GetIntID, 0x443);
+        id = CALL(Card_FromKind, 0x443);
         CALL(sub_578400, param_1, id);
         CALL(sub_5784e0, param_1, 2000);
     }

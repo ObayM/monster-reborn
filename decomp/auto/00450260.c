@@ -52,7 +52,7 @@ GAME_FN(0x450260, THISCALL, uint8_t *, DuelEffect_Construct_450260, (uint8_t *se
     }
     FIELD(uint32_t, self, 0x0c) = anim;
 
-    r = CALL(sub_402690, arg1);
+    r = CALL(Card_IsMonster, arg1);
     FIELD(uint8_t, self, 0x1c) = (uint8_t)(r != 0);
 
     ret1 = (uint8_t *)(uintptr_t)CALL(String_Construct, str1, (const char *)0x5ebd14, (uint8_t *)&arg2);

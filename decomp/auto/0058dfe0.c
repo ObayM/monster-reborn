@@ -15,12 +15,12 @@ GAME_FN(0x58dfe0, CDECLCALL, uint16_t, sub_58dfe0, (uint8_t *obj)) {
             uint32_t w0 = FIELD(uint16_t, obj, 0);
             uint32_t s = FIELD(uint8_t, obj, 2) & 1;
             CALL(Event_Post_Flag, s, (u2 & 0xffff0000u) | w0, u2, (c << 8) | 0xd);
-            if (CALL(sub_56c460, u2lo, hi) == 0) {
+            if (CALL(Monster_IgnoresSpells, u2lo, hi) == 0) {
                 uint32_t ebx = row;
-                uint32_t *tbl = &GAME_VAR(uint32_t, 0xa55d74);
+                uint32_t *tbl = &GAME_VAR(uint32_t, Place_Card);
                 uint32_t idx = row * 0x24 + (c & 1) * 0x351;
                 if (tbl[idx] & 0xfff) {
-                    ebx = CALL(sub_56a030, c);
+                    ebx = CALL(Field_FindFreeZone, c);
                 }
                 if ((int32_t)ebx >= 0) {
                     uint32_t s2 = FIELD(uint8_t, obj, 2) & 1;

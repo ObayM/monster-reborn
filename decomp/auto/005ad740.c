@@ -12,7 +12,7 @@ GAME_FN(0x5ad740, CDECLCALL, void, sub_5ad740, (uint32_t p1, uint32_t p2, uint32
         v = (v & 0xffffbfffu) | 0x8000;
     }
     GAME_VAR(uint32_t, 0xa55080) = v;
-    e = CALL(sub_5699c0, 0x47f);
+    e = CALL(Field_CountActiveBoth, 0x47f);
     v = GAME_VAR(uint32_t, 0xa55080);
     if (e != 0) v |= 0x4000;
     if (p4 != 0) {
@@ -45,7 +45,7 @@ GAME_FN(0x5ad740, CDECLCALL, void, sub_5ad740, (uint32_t p1, uint32_t p2, uint32
         GAME_VAR(uint16_t, 0xa5508c) = 2;
         uint32_t w = GAME_VAR(uint16_t, 0xa5508e);
         w = (w & 0xffe7) | 4;
-        uint32_t tv = GAME_VAR(uint32_t, 0xa56434 + idx * 4);
+        uint32_t tv = GAME_VAR(uint32_t, Player_Hand + idx * 4);
         GAME_VAR(uint16_t, 0xa5508e) = (uint16_t)w;
         GAME_VAR(uint32_t, 0xa55084) = (tv & 0xfff) | old84;
     }

@@ -91,7 +91,7 @@ GAME_FN(0x409d00, CDECLCALL, void, sub_409d00, (void)) {
                     uint16_t word = *(uint16_t *)(0x5da424u + sel * 4u);
                     uint32_t saved = se->field10;
                     uint32_t arg = (ent & 0xffff0000u) | (uint32_t)word;
-                    uint32_t r = CALL(Card_GetIntID, arg) & 0xffffu;
+                    uint32_t r = CALL(Card_FromKind, arg) & 0xffffu;
                     if (saved == r) {
                         se->field20 = 0;
                         uint32_t p = CALL(new_54a1d0, 0x24u);

@@ -123,7 +123,7 @@ GAME_FN(0x447000, THISCALL, void, Title_Step, (uint8_t *self, uint32_t dst))
             made = 0;
             if (p) {
                 guest_shift(-0x18);
-                uint32_t title = CALL(sub_402560, 0x102c);
+                uint32_t title = CALL(Dialog_Text, 0x102c);
                 CALL(String_Construct, base - 0x18, title, &unused[1]);
                 made = CALL(sub_41c370);
                 guest_shift(0x18);

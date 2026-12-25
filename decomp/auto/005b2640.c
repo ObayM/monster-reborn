@@ -13,19 +13,19 @@ GAME_FN(0x5b2640, CDECLCALL, uint32_t, sub_5b2640, (uint8_t *p)) {
     uint32_t uStack_4 = (v >> 11) & 7;
     int bVar1 = (uStack_4 >= 5);
 
-    uint32_t puVar4 = CALL(sub_56f690, uVar9, uVar7);
+    uint32_t puVar4 = CALL(Monster_Attack, uVar9, uVar7);
     uint32_t iStack_8;
     if (bVar1) {
         iStack_8 = 0;
     } else {
         uint32_t idx = uVar3 * 0xd44 + uStack_4 * 0x90;
-        if (*(uint8_t *)((uint8_t *)0xa55d7a + idx) & 1)
-            iStack_8 = CALL(Duel_GetCardValue, uVar3, uStack_4);
+        if (*(uint8_t *)((uint8_t *)Place_Flags + idx) & 1)
+            iStack_8 = CALL(Monster_Defense, uVar3, uStack_4);
         else
-            iStack_8 = CALL(sub_56f690, uVar3, uStack_4);
+            iStack_8 = CALL(Monster_Attack, uVar3, uStack_4);
     }
 
-    uint32_t id = CALL(Card_GetId, *(uint16_t *)p) & 0xffff;
+    uint32_t id = CALL(Card_Kind, *(uint16_t *)p) & 0xffff;
 
     if ((int32_t)id > 0x44a) goto L_gt44a;
     if (id == 0x44a) {
@@ -42,7 +42,7 @@ GAME_FN(0x5b2640, CDECLCALL, uint32_t, sub_5b2640, (uint8_t *p)) {
     if (uVar9 != 1 - uVar8) return 0;
     if (bVar1) return 0;
     if ((int32_t)puVar4 < (int32_t)iStack_8) return 0;
-    if (CALL(CountSlots_569d90, uVar8, 1, 0) == 0) return 0;
+    if (CALL(Field_CountMonstersIf, uVar8, 1, 0) == 0) return 0;
     return 1;
 
 L_gt2ad:
@@ -51,10 +51,10 @@ L_gt2ad:
         if (uVar9 != 1 - uVar8) return 0;
         if (bVar1) return 0;
         uint32_t idx = uVar3 * 0xd44 + uStack_4 * 0x90;
-        uint32_t card = *(uint32_t *)((uint8_t *)0xa55d74 + idx) & 0xfff;
+        uint32_t card = *(uint32_t *)((uint8_t *)Place_Card + idx) & 0xfff;
         uint32_t r = CALL(Card_IsSpecial_567620, card, 0xffffffff);
         if (r != 0) {
-            return (uint32_t)((*(uint8_t *)((uint8_t *)0xa55d7a + idx) >> 1) & 1);
+            return (uint32_t)((*(uint8_t *)((uint8_t *)Place_Flags + idx) >> 1) & 1);
         }
         if ((int32_t)puVar4 < (int32_t)iStack_8) return 0;
         if ((int32_t)iStack_8 < 0x708) return 0;
@@ -64,7 +64,7 @@ L_gt2ad:
 L_3c0:
     if (uVar9 != 1 - uVar8) return 0;
     if (bVar1) {
-        uint16_t th = *(uint16_t *)((uint8_t *)0xa55d64 + uVar8 * 0xd44);
+        uint16_t th = *(uint16_t *)((uint8_t *)Player_LifePoints + uVar8 * 0xd44);
         if ((int32_t)puVar4 < (int32_t)th) {
             if ((int32_t)puVar4 < 0x5dc) return 0;
             return 1;
@@ -107,9 +107,9 @@ L_15c:
     {
         uint32_t opp = 1 - uVar8;
         if (uVar9 != opp) return 0;
-        if (CALL(sub_5699a0, uVar8, 0x15c) != 0) return 1;
+        if (CALL(Field_CountActive, uVar8, 0x15c) != 0) return 1;
         if (bVar1) {
-            uint16_t th = *(uint16_t *)((uint8_t *)0xa55d64 + uVar8 * 0xd44);
+            uint16_t th = *(uint16_t *)((uint8_t *)Player_LifePoints + uVar8 * 0xd44);
             if ((int32_t)puVar4 < (int32_t)th) return 0;
             return 1;
         } else {
@@ -123,10 +123,10 @@ L_15c:
 L_41f:
     if (uVar9 != 1 - uVar8) return 0;
     if (bVar1) {
-        uint16_t th = *(uint16_t *)((uint8_t *)0xa55d64 + uVar8 * 0xd44);
+        uint16_t th = *(uint16_t *)((uint8_t *)Player_LifePoints + uVar8 * 0xd44);
         if ((int32_t)puVar4 >= (int32_t)th) return 1;
         if ((int32_t)puVar4 >= 0x5dc) return 1;
-        CALL(CountSlots_569d90, 1 - uVar8, 1, 1);
+        CALL(Field_CountMonstersIf, 1 - uVar8, 1, 1);
         return 1;
     } else {
         if ((int32_t)puVar4 >= (int32_t)iStack_8) return 1;
@@ -137,26 +137,26 @@ L_41f:
 L_447:
     if (uVar9 != 1 - uVar8) return 0;
     if (!bVar1) return 0;
-    if (CALL(CountActiveSlots_569d50, (*(uint8_t *)(p + 2)) & 1) != 0) return 0;
+    if (CALL(Field_CountMonsters, (*(uint8_t *)(p + 2)) & 1) != 0) return 0;
     return 1;
 
 L_52b:
     if (uVar9 != 1 - uVar8) return 0;
     {
         uint32_t idx = uVar7 * 0x90 + uVar9 * 0xd44;
-        uint16_t card = *(uint16_t *)((uint8_t *)0xa55d74 + idx);
+        uint16_t card = *(uint16_t *)((uint8_t *)Place_Card + idx);
         card &= 0xfff;
-        uint32_t r = CALL(sub_4026c0, card);
+        uint32_t r = CALL(Card_Level, card);
         return ((uint16_t)r >= 4) ? 1 : 0;
     }
 
 L_4be:
     if (uVar9 == 1 - uVar8) {
-        uint16_t th = *(uint16_t *)((uint8_t *)0xa55d64 + (1 - uVar8) * 0xd44);
+        uint16_t th = *(uint16_t *)((uint8_t *)Player_LifePoints + (1 - uVar8) * 0xd44);
         if ((int32_t)puVar4 >= (int32_t)th) return 1;
         if ((int32_t)puVar4 > 0x5db) return 1;
         if (bVar1) {
-            uint16_t th2 = *(uint16_t *)((uint8_t *)0xa55d64 + uVar8 * 0xd44);
+            uint16_t th2 = *(uint16_t *)((uint8_t *)Player_LifePoints + uVar8 * 0xd44);
             if ((int32_t)puVar4 >= (int32_t)th2) return 1;
         } else {
             if ((int32_t)puVar4 >= (int32_t)iStack_8) return 1;
@@ -171,9 +171,9 @@ L_525:
         do {
             if (i != uStack_4) {
                 uint32_t idx = off + uVar8 * 0xd44;
-                if ((*(uint32_t *)((uint8_t *)0xa55d74 + idx) & 0xfff) != 0 &&
-                    (*(uint8_t *)((uint8_t *)0xa55d7a + idx) & 1) == 0) {
-                    uint32_t val = CALL(sub_56f690, uVar8, i);
+                if ((*(uint32_t *)((uint8_t *)Place_Card + idx) & 0xfff) != 0 &&
+                    (*(uint8_t *)((uint8_t *)Place_Flags + idx) & 1) == 0) {
+                    uint32_t val = CALL(Monster_Attack, uVar8, i);
                     if ((int32_t)puVar4 < (int32_t)val) return 1;
                 }
             }
@@ -195,9 +195,9 @@ L_5f9:
         do {
             if (i != uVar7) {
                 uint32_t idx = off + opp * 0xd44;
-                if ((*(uint32_t *)((uint8_t *)0xa55d74 + idx) & 0xfff) != 0 &&
-                    (*(uint8_t *)((uint8_t *)0xa55d7a + idx) & 2) != 0) {
-                    uint32_t val = CALL(sub_56f690, opp, i);
+                if ((*(uint32_t *)((uint8_t *)Place_Card + idx) & 0xfff) != 0 &&
+                    (*(uint8_t *)((uint8_t *)Place_Flags + idx) & 2) != 0) {
+                    uint32_t val = CALL(Monster_Attack, opp, i);
                     if ((int32_t)val < (int32_t)iStack_8) return 1;
                 }
             }

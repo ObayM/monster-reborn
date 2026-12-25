@@ -1,18 +1,17 @@
 #include "../decomp.h"
 
-/* looks up a card for a slot and checks its initial-handling/state flags */
-GAME_FN(0x56bfd0, CDECLCALL, uint32_t, sub_56bfd0, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x56bfd0, CDECLCALL, uint32_t, Monster_AttacksDirectly, (uint32_t param_1, uint32_t param_2)) {
     uint32_t half = param_1 & 1;
     uint32_t idx = param_2 * 0x24 + half * 0x351;
-    uint32_t packed = FIELD(uint32_t, (void *)0x00a55d74, idx * 4);
+    uint32_t packed = FIELD(uint32_t, (void *)Place_Card, idx * 4);
     uint32_t card = packed & 0xfff;
     uint32_t count = ((packed >> 12) & 1) + ((packed >> 24) & 0x7f) * 2;
 
-    if (CALL(sub_56b440, card, count) != 0) {
+    if (CALL(Card_IsProhibited, card, count) != 0) {
         return 0;
     }
 
-    uint32_t id = CALL(Card_GetId, card) & 0xffff;
+    uint32_t id = CALL(Card_Kind, card) & 0xffff;
 
     if (id < 0x27a) {
         switch (id) {
@@ -35,9 +34,9 @@ GAME_FN(0x56bfd0, CDECLCALL, uint32_t, sub_56bfd0, (uint32_t param_1, uint32_t p
     case 0x2d7:
     case 0x2d8:
     case 0x2fe:
-        return CALL(sub_56a780, 1 - param_1) == 0;
+        return CALL(Field_HasActiveToon, 1 - param_1) == 0;
     case 0x32c:
-        return CALL(sub_56a810, 1 - param_1);
+        return CALL(Field_LetsDrillagoPass, 1 - param_1);
     default:
         return 0;
     }

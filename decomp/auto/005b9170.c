@@ -24,14 +24,14 @@ GAME_FN(0x5b9170, CDECLCALL, void, Event_Post_5b9170, (uint32_t p1, uint32_t p2,
     case 0x7d: case 0x7e: case 0xc2: case 0xcb: case 0xd2: case 0xd3: case 0xd4:
     case 0xd7: case 0xdc: case 0xdd: case 0xde:
         t = ((p3 & 0xffff) << 16) | (p2 & 0xffff);
-        r = CALL(Card_GetId, t & 0xfff);
+        r = CALL(Card_Kind, t & 0xfff);
         t = (r & 0xfff) | (t & 0xfffff000);
         b = (uint16_t)t;
         c = (uint16_t)(t >> 16);
         break;
     case 0x71: case 0x77: case 0xa5: case 0xa6: case 0xaa:
         t = ((p4 & 0xffff) << 16) | (p3 & 0xffff);
-        r = CALL(Card_GetId, t & 0xfff);
+        r = CALL(Card_Kind, t & 0xfff);
         t = (r & 0xfff) | (t & 0xfffff000);
         c = (uint16_t)t;
         d = (uint16_t)(t >> 16);

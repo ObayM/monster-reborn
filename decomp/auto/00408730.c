@@ -51,12 +51,12 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
     }
 
     idx = slot * 0x90u + side * 0xd44u;
-    if ((FIELD(uint32_t, 0xa55d74, idx) & 0xfffu) == 0) {
+    if ((FIELD(uint32_t, Place_Card, idx) & 0xfffu) == 0) {
         return sub_408730_clr14();
     }
 
     setv = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
-    CALL(Flags_SetBit_570710, side, slot, 5, setv);
+    CALL(Place_SetFlag, side, slot, 5, setv);
 
     if ((uint16_t)GAME_VAR(uint32_t, 0xa550a4) == 0) {
         return sub_408730_inc7();
@@ -87,7 +87,7 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, sub_408730, (void)) {
         rem = slot % 5u;
     }
 
-    tablebyte = (uint32_t)FIELD(uint8_t, 0xa55d7a, idx);
+    tablebyte = (uint32_t)FIELD(uint8_t, Place_Flags, idx);
     x = (((tablebyte << 8) | (rem & 0xffu)) << 6) |
         ((uint32_t)FIELD(uint8_t, base, 0x10) & 0x3fu);
     FIELD(uint16_t, base, 0x10) = (uint16_t)x;

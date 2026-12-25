@@ -15,15 +15,15 @@ GAME_FN(0x57b0e0, CDECLCALL, uint32_t, sub_57b0e0, (uint8_t *param_1, uint32_t p
 
     byte_offset = (side & 1u) * 3396u + index * 144u;
 
-    if ((FIELD(uint32_t, (void *)0xa55d74, byte_offset) & 0xfffu) == 0)
+    if ((FIELD(uint32_t, (void *)Place_Card, byte_offset) & 0xfffu) == 0)
         return 0;
 
-    result = CALL(sub_56c510, side, index);
+    result = CALL(Place_CanBeTargeted, side, index);
     if (result == 0)
         return 0;
 
     if ((uint16_t)param_2 == FIELD(uint16_t, param_1, 0x10))
         return 0;
 
-    return ((uint32_t)FIELD(uint8_t, (void *)0xa55d7a, byte_offset) >> 1) & 1u;
+    return ((uint32_t)FIELD(uint8_t, (void *)Place_Flags, byte_offset) >> 1) & 1u;
 }

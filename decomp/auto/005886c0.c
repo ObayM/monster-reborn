@@ -59,7 +59,7 @@ GAME_FN(0x5886c0, CDECLCALL, uint16_t, sub_5886c0, (State_5886c0 *p, uint32_t ar
 
         *slot = dword;
 
-        r56a = CALL(sub_56a030, (uint32_t)(self->b2 & 1u));
+        r56a = CALL(Field_FindFreeZone, (uint32_t)(self->b2 & 1u));
 
         cur = *slot;
         combo = ((r56a & 0xffu) << 8) |

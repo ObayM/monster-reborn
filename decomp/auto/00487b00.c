@@ -24,7 +24,7 @@ GAME_FN(0x487b00, THISCALL, void, sub_487b00, (uint32_t self, uint32_t p1, uint3
     int32_t sum = (int32_t)(p2 + p3);
     uint32_t bit = 0;
     if (sum < 5) {
-        uint32_t addr = 0xa55d7au + (p1 & 1u) * 0xd44u + (uint32_t)sum * 0x90u;
+        uint32_t addr = Place_Flags + (p1 & 1u) * 0xd44u + (uint32_t)sum * 0x90u;
         bit = (uint32_t)*(uint8_t *)addr & 1u;
     }
 

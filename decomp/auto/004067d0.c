@@ -37,7 +37,7 @@ GAME_FN(0x4067d0, CDECLCALL, void, sub_4067d0, (void)) {
     uint32_t key = ((uint32_t)w6 << 16) | (d4raw & 0xffffu);
     *slot_18 = key;
 
-    uint32_t card = CALL(Card_GetIntID, key & 0xfffu);
+    uint32_t card = CALL(Card_FromKind, key & 0xfffu);
     *slot_18 = (key & 0xfffff000u) | (card & 0xfffu);
     uint32_t uVar3 = *slot_18 & 0xfffu;
 

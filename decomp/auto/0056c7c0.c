@@ -3,14 +3,14 @@
 /* Removes an entry from the selected table, copies it out, and shifts later entries down. */
 GAME_FN(0x56c7c0, CDECLCALL, uint32_t, Table_RemoveAt, (uint32_t param_1, int32_t param_2, uint32_t *out)) {
     uint32_t selector = param_1 & 1u;
-    uint8_t *count_ptr = (uint8_t *)(0xa55d6au + selector * 0xd44u);
+    uint8_t *count_ptr = (uint8_t *)(Player_GraveCount + selector * 0xd44u);
     uint32_t initial_count = (uint32_t)*count_ptr;
 
     if (param_2 >= (int32_t)initial_count) {
         return 0;
     }
 
-    uint32_t entry_addr = 0xa566f0u + selector * 0xd44u + 4u * (uint32_t)param_2;
+    uint32_t entry_addr = Player_Grave + selector * 0xd44u + 4u * (uint32_t)param_2;
     CALL(CopyWord_5675c0, out, (uint32_t *)entry_addr);
 
     uint16_t oldw = *(uint16_t *)count_ptr;

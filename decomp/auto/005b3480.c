@@ -16,7 +16,7 @@ GAME_FN(0x5b3480, CDECLCALL, uint32_t, sub_5b3480, (const uint8_t *param_1, cons
     if (param_2 == NULL)
         return 0;
 
-    id = CALL(Card_GetId, (uint32_t)*(const uint16_t *)param_2) & 0xffff;
+    id = CALL(Card_Kind, (uint32_t)*(const uint16_t *)param_2) & 0xffff;
 
     if (id > 0x426) {
         if (id > 0x46f) {

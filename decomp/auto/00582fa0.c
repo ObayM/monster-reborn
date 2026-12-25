@@ -29,12 +29,12 @@ GAME_FN(0x582fa0, CDECLCALL, uint32_t, sub_582fa0, (FlagEntry *entry, uint32_t u
         return 0;
     }
 
-    if (CALL(sub_5709d0, side, 0x60fu) != 0) {
-        r = CALL(CountActiveSlots_569d50, side);
+    if (CALL(Player_HasMark, side, 0x60fu) != 0) {
+        r = CALL(Field_CountMonsters, side);
         return ((int32_t)r > 1) ? 1u : 0u;
     }
 
-    r = CALL(Card_GetId, (uint32_t)entry->value, 0u);
+    r = CALL(Card_Kind, (uint32_t)entry->value, 0u);
     r = CALL(Selection_Build, side, r, 0u);
     return ((int32_t)r > 0) ? 1u : 0u;
 }

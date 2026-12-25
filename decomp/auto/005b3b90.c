@@ -4,8 +4,8 @@
 GAME_FN(0x5b3b90, CDECLCALL, uint32_t, sub_5b3b90, (uint32_t param_1, uint16_t *param_2)) {
     uint32_t bits = (uint32_t)param_2[1];
     if ((((bits >> 14) & 1) ^ (bits & 1)) == param_1) {
-        if (CALL(sub_402690, (uint32_t)param_2[0]) == 0) {
-            if ((uint16_t)CALL(Card_GetId, (uint32_t)param_2[0]) != 0x590) {
+        if (CALL(Card_IsMonster, (uint32_t)param_2[0]) == 0) {
+            if ((uint16_t)CALL(Card_Kind, (uint32_t)param_2[0]) != 0x590) {
                 return 0;
             }
         }

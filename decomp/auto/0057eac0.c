@@ -5,9 +5,9 @@ GAME_FN(0x57eac0, CDECLCALL, uint32_t, Card_TryPlay, (uint16_t *p2, uint16_t *p3
     uint32_t v = p2[1];
     uint32_t side = ((v >> 14) & 1) ^ (v & 1);
     uint32_t flag = (((v & 0xff) & 0x3e) == 0x16) ? 1 : 0;
-    uint32_t id = CALL(Card_GetId, (uint32_t)p2[0]) & 0xffff;
+    uint32_t id = CALL(Card_Kind, (uint32_t)p2[0]) & 0xffff;
     if (id != 0x51 && id != 0x186) {
-        if (CALL(sub_56b440, (uint32_t)p2[0], (uint32_t)((p2[2] >> 5) & 0xff)) != 0) {
+        if (CALL(Card_IsProhibited, (uint32_t)p2[0], (uint32_t)((p2[2] >> 5) & 0xff)) != 0) {
             if (side == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
                 CALL(sub_45e240, 0x10);
             }
@@ -15,12 +15,12 @@ GAME_FN(0x57eac0, CDECLCALL, uint32_t, Card_TryPlay, (uint16_t *p2, uint16_t *p3
         }
     }
     {
-        uint32_t r = CALL(Bits_Get20, (uint32_t)p2[0]) & 0xffff;
+        uint32_t r = CALL(Card_Type, (uint32_t)p2[0]) & 0xffff;
         int blocked = 0;
-        if (r == 0x15 && CALL(sub_5699c0, 0x2ef) != 0) {
+        if (r == 0x15 && CALL(Field_CountActiveBoth, 0x2ef) != 0) {
             blocked = 1;
         } else if (CALL(Card_IsSpecial_567620, (uint32_t)p2[0], 0xffffffffu) != 0 &&
-                   CALL(sub_5699c0, 0x5fa) != 0) {
+                   CALL(Field_CountActiveBoth, 0x5fa) != 0) {
             blocked = 1;
         }
         if (blocked) {
@@ -38,11 +38,11 @@ GAME_FN(0x57eac0, CDECLCALL, uint32_t, Card_TryPlay, (uint16_t *p2, uint16_t *p3
     {
         int32_t cost = (int32_t)CALL(Card_GetValue, side, (uint32_t)p2[0]);
         if (flag) {
-            int32_t m = (int32_t)CALL(sub_5699c0, 0x436);
+            int32_t m = (int32_t)CALL(Field_CountActiveBoth, 0x436);
             cost = cost + m * 500;
         }
         {
-            uint32_t lim = GAME_VAR(uint16_t, 0xa55d64 + (side & 1) * 0xd44);
+            uint32_t lim = GAME_VAR(uint16_t, Player_LifePoints + (side & 1) * 0xd44);
             if ((int32_t)lim <= cost) {
                 if (side == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
                     CALL(sub_45e240, 0x17);

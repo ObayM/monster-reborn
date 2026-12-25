@@ -1,10 +1,9 @@
 #include "../decomp.h"
 
-/* counts matching entries in the two-player per-position table (other player all slots, own player excluding current position) */
-GAME_FN(0x56aa70, CDECLCALL, int32_t, sub_56aa70, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x56aa70, CDECLCALL, int32_t, Field_CountSameName, (uint32_t param_1, uint32_t param_2)) {
     uint32_t idx = (param_1 & 1) * 0xd44 + param_2 * 0x90;
-    uint16_t uVar1 = *(uint16_t *)(uintptr_t)(0xa55d74 + idx);
-    uint8_t cflag = *(uint8_t *)(uintptr_t)(0xa55d7a + idx);
+    uint16_t uVar1 = *(uint16_t *)(uintptr_t)(Place_Card + idx);
+    uint8_t cflag = *(uint8_t *)(uintptr_t)(Place_Flags + idx);
 
     uVar1 &= 0xfff;
     if ((cflag & 2) == 0) return 0;
@@ -25,9 +24,9 @@ GAME_FN(0x56aa70, CDECLCALL, int32_t, sub_56aa70, (uint32_t param_1, uint32_t pa
             if (doCheck && param_2 == pos) continue;
 
             uint32_t innerIdx = pos * 0x90 + (uVar4 & 1) * 0xd44;
-            uint16_t uVar3 = *(uint16_t *)(uintptr_t)(0xa55d74 + innerIdx) & 0xfff;
-            if (uVar3 != 0 && (*(uint8_t *)(uintptr_t)(0xa55d7a + innerIdx) & 2) != 0) {
-                if (CALL(Card_Compatible, (uint32_t)uVar3, (uint32_t)uVar1) != 0)
+            uint16_t uVar3 = *(uint16_t *)(uintptr_t)(Place_Card + innerIdx) & 0xfff;
+            if (uVar3 != 0 && (*(uint8_t *)(uintptr_t)(Place_Flags + innerIdx) & 2) != 0) {
+                if (CALL(Card_SameName, (uint32_t)uVar3, (uint32_t)uVar1) != 0)
                     count++;
             }
         }

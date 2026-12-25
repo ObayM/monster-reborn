@@ -22,16 +22,16 @@ GAME_FN(0x5b2310, CDECLCALL, uint32_t, sub_5b2310, (uint8_t *param_1)) {
         idx = (w >> 9) & 0xf;
         off = side * 0xd44 + idx * 0x90;
 
-        if ((*(uint8_t *)(0xa55d7a + off) & 2) == 0)
+        if ((*(uint8_t *)(Place_Flags + off) & 2) == 0)
             continue;
 
-        if (CALL(sub_56c510, side, idx) == 0)
+        if (CALL(Place_CanBeTargeted, side, idx) == 0)
             continue;
 
-        if ((int32_t)CALL(sub_56f690, side, idx) > 0x7d0)
+        if ((int32_t)CALL(Monster_Attack, side, idx) > 0x7d0)
             continue;
 
-        id = CALL(Card_GetId, *(uint16_t *)(0xa55d74 + off) & 0xfff);
+        id = CALL(Card_Kind, *(uint16_t *)(Place_Card + off) & 0xfff);
         if (CALL(sub_569300, side, id) != 0)
             return 1;
     }

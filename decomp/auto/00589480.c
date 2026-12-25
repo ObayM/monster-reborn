@@ -24,7 +24,7 @@ GAME_FN(0x589480, CDECLCALL, uint32_t, sub_589480, (uint8_t *param_1)) {
         do {
             uint16_t w0 = FIELD(uint16_t, param_1, 0);
             *elem = 0;
-            int16_t r = (int16_t)CALL(Card_GetId, (uint32_t)w0);
+            int16_t r = (int16_t)CALL(Card_Kind, (uint32_t)w0);
             uint32_t baseOff = off + side * 0xD44u;
             if ( ((r != (int16_t)0x49f) || (side != (FIELD(uint8_t, param_1, 2) & 1u)))
                  && ((*(const uint32_t *)(uintptr_t)(0x00A55D74u + baseOff) & 0xFFFu) != 0u)

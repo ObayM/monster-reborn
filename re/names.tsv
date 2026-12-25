@@ -9,12 +9,25 @@ fn	00401c70	AnsiToWide_401c70
 fn	00401cc0	WCharToAnsi_401cc0	
 fn	00401d40	ValidateAndCall_401d40	
 fn	00401f20	SetFontNames_401f20	
-fn	004022e0	Card_GetId	
-fn	00402460	Card_GetIntID	
+fn	00402290	Card_Name	
+fn	004022b0	Card_Text	
+fn	004022e0	Card_Kind	which card it is (CARD_ID.bin), the same number for every picture of it
+fn	00402340	DataFile_Init	a file from Mege, opened by name
+fn	00402460	Card_FromKind	the id of the card with this number (CARD_IntID.bin), from 2000 up its second picture
 fn	004024e0	CardPack_GetEntry	
 fn	00402540	GetWord_402540	
-fn	004025d0	Bits_Get20	
+fn	00402560	Dialog_Text	
+fn	00402590	Card_TypeText	
+fn	004025b0	Card_AttributeText	
+fn	004025d0	Card_Type	1 to 0x14 a monster's race, 0x15 trap, 0x16 spell, 0x17 and 0x18 god cards
 fn	004025f0	CardProp_Get	
+fn	00402650	Card_Attribute	1 light, 2 dark, 3 water, 4 fire, 5 earth, 6 wind, 8 spell, 9 trap
+fn	00402690	Card_IsMonster	
+fn	004026c0	Card_Level	
+fn	00402700	Card_SpellIcon	1 counter, 2 field, 3 equip, 4 continuous, 5 quick-play, 6 ritual
+fn	00402740	Card_Frame	0 normal, 1 effect, 2 fusion, 3 ritual, 7 spell, 8 trap, 9 other
+fn	004027b0	Card_Attack	
+fn	00402800	Card_Defense	
 fn	00402850	RefString_Release	
 fn	004028a0	String_AppendN	
 fn	00402980	StrBuf_Reserve	
@@ -1377,12 +1390,14 @@ fn	00567300	List_PushBack_567300
 fn	00567360	List_RemoveByValue	
 fn	005673c0	WndProcDispatch_5673c0	
 fn	005674a0	MaskFlags_5674a0	
-fn	005674e0	Card_Compatible	
+fn	005674e0	Card_SameName	Harpie Lady and Cyber Harpie Lady count as one, and so on
 fn	005675c0	CopyWord_5675c0	
 fn	005675d0	SwapDwords_5675d0	
-fn	005675f0	Card_IsSpecial_5675f0	
+fn	005675f0	Card_IsToon	
 fn	00567620	Card_IsSpecial_567620	
-fn	00567990	Card_CheckPredicate	
+fn	00567990	Card_IsEffectMonster	
+fn	00567a00	Card_IsSpecialSummonOnly	
+fn	00567ad0	Card_IsFusion	
 fn	00567b00	InList_567b00	
 fn	00567c90	InList_567c90	
 fn	00567f80	InList_567f80	
@@ -1395,57 +1410,113 @@ fn	005687d0	Card_FindLocation
 fn	00568b90	Card_GetMappedValue	
 fn	00568c00	Stack_Push	
 fn	00568ca0	CopyWordAndAdvance_568ca0	
-fn	00568d10	CopyWordAndIncHigh_568d10	
+fn	00568d10	Fusion_AddCard	
 fn	00568fa0	Table_FindAndCopy	
 fn	00569010	List_RemoveAt	
 fn	005690d0	Table_FindAndRemove	
 fn	00569200	Array_RemoveMatch	
-fn	005695e0	TableSlot_Remove	
-fn	00569660	Id_ToIndex	
-fn	00569720	FindCardSlot_569720	
-fn	005699f0	Card_CountMatching	
-fn	00569ae0	Card_CountMatchingAll	
-fn	00569bf0	CountMatching_569bf0	
-fn	00569c50	CountKind_569c50	
-fn	00569d50	CountActiveSlots_569d50	
-fn	00569d90	CountSlots_569d90	
-fn	0056a000	CountActiveSlots_56a000	
-fn	0056a3c0	Slot_LowBitsZero	
-fn	0056a490	Board_RemoveMatching	
-fn	0056a5c0	ClearSlot_56a5c0	
-fn	0056a880	CountKind16Entries_56a880	
+fn	005695e0	Place_RemoveLink	
+fn	00569660	Terrain_FromKind	1 to 14, which terrain a field spell makes
+fn	00569720	Field_FindFaceUpSpell	
+fn	00569790	Place_HasActive	whether this very card lies there face up and nothing stops its effect
+fn	00569820	Field_CountActiveExcept	
+fn	005699a0	Field_CountActive	face-up cards of this kind whose effect works
+fn	005699c0	Field_CountActiveBoth	
+fn	005699f0	Field_CountFaceUpExcept	
+fn	00569ae0	Field_CountFaceUp	
+fn	00569b00	Field_CountFaceUpBoth	
+fn	00569b30	Field_CountActiveBelow	active cards of this kind that have counted fewer than limit turns
+fn	00569bf0	Field_CountRace	
+fn	00569c50	Field_CountKind	
+fn	00569cb0	Player_HasToonWorld	
+fn	00569cd0	Field_CountInPosition	
+fn	00569d50	Field_CountMonsters	
+fn	00569d90	Field_CountMonstersIf	only the face-up ones, only the ones in attack position
+fn	00569e10	Zone_IsUsable	not blocked by Ground Collapse or a card that is away for a turn
+fn	00569f70	Zone_IsFree	
+fn	00569fc0	Zone_ShowBlocked	
+fn	0056a000	Field_CountFreeZones	
+fn	0056a030	Field_FindFreeZone	
+fn	0056a0d0	Place_CanTributeForSummon	
+fn	0056a140	Place_CanTribute	
+fn	0056a200	Field_CountTributesForSummon	
+fn	0056a290	Field_CountTributes	
+fn	0056a320	Field_CountSpells	the spell and trap places: count face-up ones, face-down ones, the field spell too
+fn	0056a3c0	Place_IsEmpty	
+fn	0056a400	Field_FindFreeSpellZone	
+fn	0056a430	Field_HasRoomForSpell	
+fn	0056a490	Place_DropLinks	
+fn	0056a570	Place_MoveToGrave	
+fn	0056a5c0	Place_Clear	
+fn	0056a600	Place_MoveToBanished	
+fn	0056a650	Place_MoveToGraveOrBanished	
+fn	0056a680	Place_MoveToHand	
+fn	0056a700	Place_MoveToDeck	
+fn	0056a780	Field_HasActiveToon	
+fn	0056a810	Field_LetsDrillagoPass	
+fn	0056a880	Field_CountFaceUpSpells	
+fn	0056a8e0	Grave_CountType	
 fn	0056a960	Field_CountMatching	
+fn	0056aa70	Field_CountSameName	
+fn	0056b220	Terrain_Is	
 fn	0056b360	UnitTable_ReplaceId	
-fn	0056b5a0	Card_CanUse_56b5a0	
+fn	0056b440	Card_IsProhibited	named by Prohibition
+fn	0056b5a0	Monster_CanChangePosition	
+fn	0056b730	Monster_CanAttack	
 fn	0056b7d0	Card_CanActivate	
-fn	0056bce0	Field_HasCard47a	
-fn	0056c180	Card_MarkSlot	
-fn	0056c590	Card_AppendEntry	
-fn	0056c640	CardRecord_Add	
+fn	0056bce0	Race_IsForbidden	by The Regulation of Tribe
+fn	0056bd80	Monster_CanFight	whether the first one may attack the second one
+fn	0056bf20	Monster_CanHitPlayer	
+fn	0056bfd0	Monster_AttacksDirectly	
+fn	0056c180	Monster_MarkAttacked	
+fn	0056c460	Monster_IgnoresSpells	The Legendary Fisherman and Aquabizarre under Umi
+fn	0056c510	Place_CanBeTargeted	
+fn	0056c590	Grave_AddCard	
+fn	0056c640	Banished_AddCard	
 fn	0056c720	Bank_RemoveIndex	
 fn	0056c7c0	Table_RemoveAt	
-fn	0056cbd0	Player_CountCardsWithId_56cbd0	
+fn	0056cbd0	Grave_CountKind	
 fn	0056cc50	Array_RemoveAt	
 fn	0056cd20	Table_Lookup_56cd20	
 fn	0056d010	EntryList_RemoveMatch	
 fn	0056d100	Table_FindMatch	
 fn	0056d190	List_RemoveEmpty	
 fn	0056d2c0	Player_CountCardsWithId_56d2c0	
-fn	0056d340	Player_FindCardById	
+fn	0056d340	Hand_FindKind	
 fn	0056d3c0	Player_GetFlagBit3	
 fn	0056d460	Player_ShuffleWords	
 fn	0056d560	Table_Lookup_56d560	
-fn	0056da10	Field_FindSlotByCardId	
-fn	0056daa0	Zone_CountCardId	
+fn	0056d740	Place_CountAffecting	
+fn	0056d790	Place_CountAttached	how many cards of this kind on the table work on this one
+fn	0056d8d0	Place_CountAttachedBy	
+fn	0056da10	Place_FindMark	a mark is an effect that stays after its card is gone
+fn	0056daa0	Place_CountMarks	
+fn	0056db30	Place_HasMark	
 fn	0056db60	FindEntryByTag_56db60	
-fn	0056dc10	FindTableEntry_56dc10	
-fn	0056dd30	Duel_CalcCardValue	
-fn	0056f6b0	Duel_GetCardValue	
+fn	0056dc10	Place_FindLink	
+fn	0056dcc0	Field_CountAffected	
+fn	0056dd30	Monster_CalcStats	
+fn	0056f690	Monster_Attack	
+fn	0056f6b0	Monster_Defense	
+fn	0056f6d0	Monster_Race	
+fn	0056f9e0	Monster_Attribute	
+fn	0056fb40	Place_AttachedTo	the place this card is equipped to or works on, 0xffff if none
 fn	0056fd40	CardAdjustOutcome_56fd40	
-fn	00570560	Duel_GetSideField	
-fn	00570670	Flags_SetBit_570670	
-fn	005706b0	Player_SetFlagBit_5706b0	
-fn	00570710	Flags_SetBit_570710	
+fn	005700f0	Card_At	
+fn	00570420	Card_IsFaceUp	
+fn	00570560	Place_CountCards	
+fn	00570670	Duel_SetFlag	
+fn	005706b0	Player_SetFlag	
+fn	00570710	Place_SetFlag	
+fn	00570790	Card_TakeAway	
+fn	005708d0	Card_PutAt	
+fn	005709d0	Player_HasMark	
+fn	005709f0	Player_FindMark	
+fn	00570a10	Player_CanPayChainEnergy	
+fn	00570a70	Player_CanNormalSummon	
+fn	00570ac0	Player_CanSetMonster	
+fn	00570af0	Player_CanSpecialSummonTokens	
+fn	00570b40	Player_CanSpecialSummon	
 fn	00570be0	Field_FindSlot	
 fn	00570cf0	Command_570cf0	
 fn	00570dd0	Command_570dd0	
@@ -2030,3 +2101,32 @@ fn	005cfd6a	StrChrMb_5cfd6a
 fn	005cfe01	Str_Duplicate	
 fn	005cfe40	strchr_5cfe40	
 var	00a54e5c	Duel_Seats	bit 0 the player on the screen, bits 1 and 2 which players the computer plays
+var	00a55d64	Player_LifePoints	
+var	00a55d68	Player_HandCount	
+var	00a55d69	Player_DeckCount	
+var	00a55d6a	Player_GraveCount	
+var	00a55d6b	Player_FusionCount	
+var	00a55d6c	Player_BanishedCount	
+var	00a55d74	Place_Card	low 12 bits the card, bit 12 its owner, 24 to 30 which copy
+var	00a55d7a	Place_Flags	bit 0 defense position, bit 1 face up, bits 2 to 5 turns counted
+var	00a55d7c	Place_Value	
+var	00a55d7e	Place_LinkCount	
+var	00a55d80	Place_LinkFrom	
+var	00a55dc0	Place_LinkKind	
+var	00a55dc1	Place_LinkValue	
+var	00a55e00	Place_State	
+var	00a56044	SpellPlace_Card	
+var	00a5604a	SpellPlace_Flags	
+var	00a560d0	SpellPlace_State	
+var	00a563ae	Player_MarkCount	
+var	00a563b0	Player_MarkFrom	
+var	00a563f0	Player_MarkKind	
+var	00a56430	Player_State	
+var	00a56434	Player_Hand	
+var	00a56574	Player_Deck	
+var	00a566b4	Player_Fusion	
+var	00a566f0	Player_Grave	
+var	00a5686c	Player_Banished	
+var	00a569e8	Player_BanishedHow	
+var	00a577ec	Duel_Flags	
+var	00a577f4	Duel_Terrain	

@@ -18,7 +18,7 @@ GAME_FN(0x57c910, CDECLCALL, uint32_t, sub_57c910, (uint16_t *param_1))
 
     if (st == 0) {
         uint32_t a = w2 & 1u;
-        if (GAME_VAR(uint16_t, 0xa55d64 + a * 0xd44u) <= 0x1f4u)
+        if (GAME_VAR(uint16_t, Player_LifePoints + a * 0xd44u) <= 0x1f4u)
             return 0;
 
         uint32_t found = 0;
@@ -48,7 +48,7 @@ GAME_FN(0x57c910, CDECLCALL, uint32_t, sub_57c910, (uint16_t *param_1))
                 GAME_VAR(uint16_t, 0xa558b4) = 1;
             } else {
                 char buf[256] = {0};
-                uint32_t r = CALL(sub_402290, (uint32_t)param_1[0]);
+                uint32_t r = CALL(Card_Name, (uint32_t)param_1[0]);
                 CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0x18u, r);
                 CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);
                 CALL(SetGlobalPair_5bf9a0, 1u, 0u);

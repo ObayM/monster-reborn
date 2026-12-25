@@ -7,10 +7,10 @@ GAME_FN(0x59d5f0, CDECLCALL, uint32_t, sub_59d5f0, (void)) {
     for (side = 0; (int32_t)side < 2; side++) {
         uint32_t who = (GAME_VAR(uint8_t, 0xa577fa) & 1) ^ side;
         uint32_t i;
-        uint8_t *p = (uint8_t *)0xa560d0 + (who & 1) * 0x351 * 4;
+        uint8_t *p = (uint8_t *)SpellPlace_State + (who & 1) * 0x351 * 4;
         for (i = 5; (int32_t)i < 10; i++) {
             uint32_t card = FIELD(uint32_t, p, -0x8c) & 0xfff;
-            uint16_t id = (uint16_t)CALL(Card_GetId, card);
+            uint16_t id = (uint16_t)CALL(Card_Kind, card);
             if (id == 0x519 && FIELD(uint16_t, p, -0x84) != 0) {
                 uint32_t arg = (who != 0 ? 0x8000u : 0u) | 0x88u;
                 CALL(Event_Post_5b9170, arg, i, 0, 0);

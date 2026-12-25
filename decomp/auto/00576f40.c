@@ -12,13 +12,13 @@ GAME_FN(0x576f40, CDECLCALL, uint32_t, sub_576f40, (uint32_t param_1, uint32_t *
     uint32_t uVar3 = ((P1 & 0x3c0000) == 0x380000) ? 1 : 0;
     uint32_t r, eax;
 
-    r = CALL(Card_GetId, idx);
+    r = CALL(Card_Kind, idx);
     if ((uint16_t)r >= 0x780) {
-        r = CALL(Card_GetId, idx);
+        r = CALL(Card_Kind, idx);
         if ((uint16_t)r <= 0x783)
             return r;
     }
-    r = CALL(Card_GetId, idx) & 0xffff;
+    r = CALL(Card_Kind, idx) & 0xffff;
     eax = r;
 
     if ((int32_t)r > 0x456) goto L_gt456;
@@ -104,7 +104,7 @@ L_5ea: {
     if (uVar3 == 0) return eax;
     if (local2 == 0) return eax;
     cnt = bit12 + ((p2 >> 24) & 0x7f) * 2;
-    res = CALL(sub_56b440, idx, cnt);
+    res = CALL(Card_IsProhibited, idx, cnt);
     if (res != 0) return res;
     p2 = *param_2;
     bit12 = (p2 >> 12) & 1;

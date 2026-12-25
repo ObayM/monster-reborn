@@ -66,14 +66,14 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
         e = D55080;
         B80A = 0;
         D55080 = e & 0xf1ffffff;
-        id = CALL(Card_GetId, (uint32_t)W802) & 0xffff;
+        id = CALL(Card_Kind, (uint32_t)W802) & 0xffff;
         if (id > 0x4e2) {
             if (id > 0x546) {
                 if (id >= 0x5ea && id <= 0x5ef) { St_Set_59df40(0x32); return 0; }
             } else if (id == 0x546) {
                 ph = (D804 >> 3) & 0xf;
                 if (ph >= 10 && ph <= 11) {
-                    r = CALL(sub_56a030, PLAYER, 0, param_1);
+                    r = CALL(Field_FindFreeZone, PLAYER, 0, param_1);
                     CALL(sub_5adbf0, PLAYER, (uint32_t)B80C, r, 0, param_1);
                     goto L_ret1;
                 }
@@ -88,24 +88,24 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
                 St_Set_59df40(0x14); return 0;
             }
         }
-        t = CALL(sub_4026c0, (uint32_t)W802) & 0xffff;
+        t = CALL(Card_Level, (uint32_t)W802) & 0xffff;
         if (t > 6) { St_Set_59df40(1); return 0; }
         if (t >= 5) { St_Set_59df40(10); return 0; }
         if (param_2 == 0) {
-            r = CALL(sub_56a030, PLAYER, 0, param_1);
+            r = CALL(Field_FindFreeZone, PLAYER, 0, param_1);
             CALL(sub_5ad740, PLAYER, (uint32_t)B80C, r, 0, param_1);
             if (param_3) CALL(Player_SetFlagBit_579930, PLAYER, 0x11, 1);
         } else {
-            r = CALL(sub_56a030, PLAYER, 0, param_1);
+            r = CALL(Field_FindFreeZone, PLAYER, 0, param_1);
             CALL(sub_5adbf0, PLAYER, (uint32_t)B80C, r, 0, param_1);
         }
-        if ((uint16_t)CALL(Card_GetId, (uint32_t)W802) == 0x5f0) {
+        if ((uint16_t)CALL(Card_Kind, (uint32_t)W802) == 0x5f0) {
             ph = (D804 >> 3) & 0xf;
             if (ph >= 10 && ph <= 11
                 && CALL(Selection_Build, 1 - PLAYER, 0x5f0, 0) != 0
-                && (int32_t)CALL(CountActiveSlots_56a000, 1 - PLAYER) > 0
-                && CALL(sub_570b40, 1 - PLAYER) != 0) {
-                r = CALL(sub_56a030, PLAYER, (uint32_t)B80E);
+                && (int32_t)CALL(Field_CountFreeZones, 1 - PLAYER) > 0
+                && CALL(Player_CanSpecialSummon, 1 - PLAYER) != 0) {
+                r = CALL(Field_FindFreeZone, PLAYER, (uint32_t)B80E);
                 a = (uint32_t)W80A;
                 b = (((r & 0x1f) | ((a & 0xff00) << 7)) | 0x20) << 16 | (uint32_t)W802;
                 CALL(sub_5ba860, b, (uint32_t)B80E);
@@ -140,13 +140,13 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
             return 0;
         }
         if (!CALL(sub_5aa440, 0xf000f0)) return 0;
-        if (!CALL(sub_56a0d0, PLAYER, D55044, D5504C)) {
+        if (!CALL(Place_CanTributeForSummon, PLAYER, D55044, D5504C)) {
             if (param_2 == 0) return 0;
-            if (!CALL(sub_56a140, PLAYER, D55044, D5504C)) return 0;
+            if (!CALL(Place_CanTribute, PLAYER, D55044, D5504C)) return 0;
         }
-        if (!CALL(CountActiveSlots_56a000, PLAYER)) {
+        if (!CALL(Field_CountFreeZones, PLAYER)) {
             if (D55044 != PLAYER) return 0;
-            if (!CALL(sub_569e10, D55044, D5504C)) return 0;
+            if (!CALL(Zone_IsUsable, D55044, D5504C)) return 0;
         }
         if (!CALL(sub_5aa480)) return 0;
         CALL(Event_Dispatch, 1);
@@ -166,9 +166,9 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
         if (!CALL(sub_5aa440, 0xf000f0)) return 0;
         e = D55080;
         if (D55044 == ((e >> 28) & 1) && D5504C == ((e >> 16) & 7)) return 0;
-        if (!CALL(sub_56a0d0, PLAYER, D55044, D5504C)) {
+        if (!CALL(Place_CanTributeForSummon, PLAYER, D55044, D5504C)) {
             if (param_2 == 0) return 0;
-            if (!CALL(sub_56a140, PLAYER, D55044, D5504C)) return 0;
+            if (!CALL(Place_CanTribute, PLAYER, D55044, D5504C)) return 0;
         }
         if (!CALL(sub_5aa480)) return 0;
         CALL(Event_Dispatch, 1);
@@ -196,13 +196,13 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
             return 0;
         }
         if (!CALL(sub_5aa440, 0xf000f0)) return 0;
-        if (!CALL(sub_56a0d0, PLAYER, D55044, D5504C)) {
+        if (!CALL(Place_CanTributeForSummon, PLAYER, D55044, D5504C)) {
             if (param_2 == 0) return 0;
-            if (!CALL(sub_56a140, PLAYER, D55044, D5504C)) return 0;
+            if (!CALL(Place_CanTribute, PLAYER, D55044, D5504C)) return 0;
         }
-        if (!CALL(CountActiveSlots_56a000, PLAYER)) {
+        if (!CALL(Field_CountFreeZones, PLAYER)) {
             if (D55044 != PLAYER) return 0;
-            r = CALL(sub_569e10, D55044, D5504C);
+            r = CALL(Zone_IsUsable, D55044, D5504C);
             goto L_59ebe9;
         }
         goto L_59ebf0;
@@ -218,16 +218,16 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
         e12 = (e >> 16) & 7;
         flags |= ((e >> 24) & 0x10) + (e12 + ((e >> 18) & 0x80));
         if ((e & 0x2000000) && (((e >> 28) & 1) == PLAYER)
-            && CALL(sub_569e10, PLAYER, e12)) {
+            && CALL(Zone_IsUsable, PLAYER, e12)) {
             v = (D55080 >> 16) & 7;
         } else if ((D55080 & 0x4000000) && (((D55080 >> 29) & 1) == PLAYER)
-                   && CALL(sub_569e10, PLAYER, (D55080 >> 19) & 7)) {
+                   && CALL(Zone_IsUsable, PLAYER, (D55080 >> 19) & 7)) {
             v = (D55080 >> 19) & 7;
         } else if ((D55080 & 0x8000000) && (((D55080 >> 30) & 1) == PLAYER)
-                   && CALL(sub_569e10, PLAYER, (D55080 >> 22) & 7)) {
+                   && CALL(Zone_IsUsable, PLAYER, (D55080 >> 22) & 7)) {
             v = (D55080 >> 22) & 7;
         } else {
-            v = CALL(sub_56a030, PLAYER);
+            v = CALL(Field_FindFreeZone, PLAYER);
         }
         if ((int32_t)v < 0) {
             CALL(sub_486d20);
@@ -243,10 +243,10 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
     }
 
     case 0x14:
-        a = CALL(sub_402290, (uint32_t)W802);
+        a = CALL(Card_Name, (uint32_t)W802);
         CALL(Format_ExpandString, buf100, 0xd1, a);
-        b = CALL(Card_GetIntID, 0x115);
-        c = CALL(sub_402290, b);
+        b = CALL(Card_FromKind, 0x115);
+        c = CALL(Card_Name, b);
         CALL(Format_ExpandString, buf200, buf100, c);
         CALL(sub_5bf800, buf200);
         goto L_adv0;
@@ -265,8 +265,8 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
         goto L_59ebe9;
 
     case 0x1e:
-        a = CALL(Card_GetIntID, (uint32_t)B80A + 0x172);
-        b = CALL(sub_402290, a);
+        a = CALL(Card_FromKind, (uint32_t)B80A + 0x172);
+        b = CALL(Card_Name, a);
         CALL(Format_ExpandString, buf200, 0xd2, b);
         CALL(sub_5bf800, buf200);
         goto L_adv0;
@@ -281,29 +281,29 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
         cc = D5504C;
         q = pp & 1;
         off = cc * 0x90 + q * 0xd44;
-        w = (uint32_t)GAME_VAR(uint16_t, (0xa55d74 + off)) & 0xfff;
+        w = (uint32_t)GAME_VAR(uint16_t, (Place_Card + off)) & 0xfff;
         p = PLAYER;
         flag = 0;
-        if (!CALL(CountActiveSlots_56a000, p)) {
+        if (!CALL(Field_CountFreeZones, p)) {
             flag = 1;
             for (i = (int32_t)B80A + 1; i < 3; i++) {
-                w2 = CALL(Card_GetIntID, (uint32_t)(i + 0x172)) & 0xffff;
+                w2 = CALL(Card_FromKind, (uint32_t)(i + 0x172)) & 0xffff;
                 for (k = 0; k < 5; k++) {
-                    if ((GAME_VAR(uint32_t, (0xa55d74 + p * 0xd44 + k * 0x90)) & 0xfff) == w2
-                        && CALL(sub_56a140, p, p, k)
-                        && CALL(sub_569e10, p, k)) {
+                    if ((GAME_VAR(uint32_t, (Place_Card + p * 0xd44 + k * 0x90)) & 0xfff) == w2
+                        && CALL(Place_CanTribute, p, p, k)
+                        && CALL(Zone_IsUsable, p, k)) {
                         flag = 0;
                         break;
                     }
                 }
             }
         }
-        if ((CALL(Card_GetId, w) & 0xffff) != (uint32_t)B80A + 0x172) return 0;
-        if (!CALL(sub_56a140, p, pp, cc)) return 0;
+        if ((CALL(Card_Kind, w) & 0xffff) != (uint32_t)B80A + 0x172) return 0;
+        if (!CALL(Place_CanTribute, p, pp, cc)) return 0;
         if (flag) {
             if (pp != p) return 0;
-            if (!CALL(sub_569e10, pp, cc)) return 0;
-        } else if (pp != p && !(GAME_VAR(uint8_t, (0xa55d7a + off)) & 2)) {
+            if (!CALL(Zone_IsUsable, pp, cc)) return 0;
+        } else if (pp != p && !(GAME_VAR(uint8_t, (Place_Flags + off)) & 2)) {
             return 0;
         }
         if (!CALL(sub_5aa480)) return 0;
@@ -326,25 +326,25 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
     case 0x28:
         if (!Side_Bit_59df40()) {
             w = GAME_VAR(uint16_t, (0x5dcff8 + (uint32_t)B80A * 4));
-            b = CALL(Card_GetIntID, w);
-            c = CALL(sub_402290, b & 0xffff);
+            b = CALL(Card_FromKind, w);
+            c = CALL(Card_Name, b & 0xffff);
             CALL(Format_ExpandString, buf200, 0xd3, c);
             CALL(sub_5bf800, buf200);
         }
         goto L_adv0;
 
     case 0x29:
-        w = CALL(Card_GetIntID, (uint32_t)GAME_VAR(uint16_t, (0x5dd004 + (uint32_t)B80A * 4))) & 0xffff;
+        w = CALL(Card_FromKind, (uint32_t)GAME_VAR(uint16_t, (0x5dd004 + (uint32_t)B80A * 4))) & 0xffff;
         p = PLAYER;
         flag = 0;
-        if (!CALL(CountActiveSlots_56a000, p)) {
+        if (!CALL(Field_CountFreeZones, p)) {
             flag = 1;
             for (i = (int32_t)B80A + 1; i < 3; i++) {
-                w2 = CALL(Card_GetIntID, (uint32_t)GAME_VAR(uint16_t, (0x5dd004 + (uint32_t)i * 4))) & 0xffff;
+                w2 = CALL(Card_FromKind, (uint32_t)GAME_VAR(uint16_t, (0x5dd004 + (uint32_t)i * 4))) & 0xffff;
                 for (k = 0; k < 5; k++) {
-                    if ((GAME_VAR(uint32_t, (0xa55d74 + p * 0xd44 + k * 0x90)) & 0xfff) == w2
-                        && CALL(sub_56a140, p, p, k)
-                        && CALL(sub_569e10, p, k)) {
+                    if ((GAME_VAR(uint32_t, (Place_Card + p * 0xd44 + k * 0x90)) & 0xfff) == w2
+                        && CALL(Place_CanTribute, p, p, k)
+                        && CALL(Zone_IsUsable, p, k)) {
                         flag = 0;
                         break;
                     }
@@ -355,18 +355,18 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
             side = p;
             base = 0;
             if (!flag) {
-                cnt = GAME_VAR(uint8_t, (0xa55d68 + p * 0xd44));
+                cnt = GAME_VAR(uint8_t, (Player_HandCount + p * 0xd44));
                 for (idx = 0; (int32_t)idx < (int32_t)cnt; idx++) {
-                    if ((GAME_VAR(uint32_t, (0xa56434 + p * 0xd44 + idx * 4)) & 0xfff) == w)
+                    if ((GAME_VAR(uint32_t, (Player_Hand + p * 0xd44 + idx * 4)) & 0xfff) == w)
                         goto L_59f2f2;
                 }
             }
             for (j = 0; j < 2; j++) {
                 side = (uint32_t)(j == 0) ^ p;
                 for (idx = 0; idx < 5; idx++) {
-                    uint32_t addr = 0xa55d7a + (side & 1) * 0xd44 + idx * 0x90;
+                    uint32_t addr = Place_Flags + (side & 1) * 0xd44 + idx * 0x90;
                     if ((GAME_VAR(uint32_t, (addr - 6)) & 0xfff) == w
-                        && CALL(sub_56a140, p, side, idx)) {
+                        && CALL(Place_CanTribute, p, side, idx)) {
                         if (side == p || (GAME_VAR(uint8_t, addr) & 2))
                             goto L_59f2e9;
                     }
@@ -387,11 +387,11 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
         if (flag || pp != p || ee != 0xb) {
             if ((int32_t)ee > 4) return 0;
             k = cc + ee;
-            if (!CALL(sub_56a140, p, pp, k)) return 0;
+            if (!CALL(Place_CanTribute, p, pp, k)) return 0;
             if (flag) {
                 if (pp != p) return 0;
-                if (!CALL(sub_569e10, pp, k)) return 0;
-            } else if (pp != p && !(GAME_VAR(uint8_t, (0xa55d7a + k * 0x90 + (pp & 1) * 0xd44)) & 2)) {
+                if (!CALL(Zone_IsUsable, pp, k)) return 0;
+            } else if (pp != p && !(GAME_VAR(uint8_t, (Place_Flags + k * 0x90 + (pp & 1) * 0xd44)) & 2)) {
                 return 0;
             }
         }
@@ -402,16 +402,16 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
         goto L_59f2e9;
 
     case 0x2a:
-        if (!CALL(CountActiveSlots_56a000, PLAYER)) goto L_ret1;
+        if (!CALL(Field_CountFreeZones, PLAYER)) goto L_ret1;
         /* fallthrough */
     case 0x35:
-        r = CALL(sub_56a030, PLAYER, 0, param_1);
+        r = CALL(Field_FindFreeZone, PLAYER, 0, param_1);
         CALL(sub_5adbf0, PLAYER, (uint32_t)B80C, r, 0, param_1);
         goto L_ret1;
 
     case 0x32:
         n = CALL(Card_GetCategory, (uint32_t)W802);
-        id = CALL(Card_GetId, (uint32_t)W802) & 0xffff;
+        id = CALL(Card_Kind, (uint32_t)W802) & 0xffff;
         msg = 0;
         switch (id) {
         case 0x5ea: msg = 0x1f7; break;
@@ -423,7 +423,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
         default: break;
         }
         B80A = (uint8_t)n;
-        if (CALL(sub_5709d0, PLAYER, 0x60f)) {
+        if (CALL(Player_HasMark, PLAYER, 0x60f)) {
             if ((int32_t)n >= 2) {
                 CALL(Format_ExpandString, buf100, 0xd6, msg);
                 CALL(Format_PercentD, buf200, buf100, n);
@@ -446,7 +446,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
     case 0x33:
         if (!Side_Bit_59df40()) {
             uint32_t sv = W80A;
-            a = CALL(Card_GetId, (uint32_t)W802);
+            a = CALL(Card_Kind, (uint32_t)W802);
             CALL(sub_40c940, (sv >> 8) & 1, (sv & 0xff) + 6, a & 0xffff, 0);
         }
         B80A = 0;
@@ -474,13 +474,13 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
         } else if (!CALL(sub_5aa440, 0xf0)) {
             return 0;
         }
-        id = CALL(Card_GetId, (uint32_t)W802);
+        id = CALL(Card_Kind, (uint32_t)W802);
         if ((uint16_t)id == 0x5ea) {
-            r = CALL(sub_56f6d0, D55044, D5504C);
+            r = CALL(Monster_Race, D55044, D5504C);
             a = ((uint16_t)r == 3);
         } else {
-            r = CALL(sub_56f9e0, D55044, D5504C);
-            b = CALL(sub_402650, (uint32_t)W802);
+            r = CALL(Monster_Attribute, D55044, D5504C);
+            b = CALL(Card_Attribute, (uint32_t)W802);
             a = ((uint16_t)r == (uint16_t)b);
         }
         if (!a) return 0;
@@ -494,11 +494,11 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
         return 0;
 
     case 0x50:
-        a = CALL(Card_GetIntID, 0x582);
-        b = CALL(sub_402290, a);
+        a = CALL(Card_FromKind, 0x582);
+        b = CALL(Card_Name, a);
         CALL(Format_ExpandString, buf100, 0xda, b);
-        c = CALL(Card_GetIntID, 0x584);
-        a = CALL(sub_402290, c);
+        c = CALL(Card_FromKind, 0x584);
+        a = CALL(Card_Name, c);
         CALL(Format_ExpandString, buf200, buf100, a);
         CALL(sub_5bf800, buf200);
         goto L_adv0;
@@ -512,10 +512,10 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
         if (!CALL(sub_5aa440, 0xf000f0)) return 0;
         pp = D55044;
         k = D55048 + D5504C;
-        if (!CALL(sub_56a140, PLAYER, pp, k)) return 0;
-        w = (uint32_t)GAME_VAR(uint16_t, (0xa55d74 + k * 0x90 + (pp & 1) * 0xd44)) & 0xfff;
-        if ((uint16_t)CALL(Card_GetId, w) != 0x582) {
-            if ((uint16_t)CALL(Card_GetId, w) != 0x584) return 0;
+        if (!CALL(Place_CanTribute, PLAYER, pp, k)) return 0;
+        w = (uint32_t)GAME_VAR(uint16_t, (Place_Card + k * 0x90 + (pp & 1) * 0xd44)) & 0xfff;
+        if ((uint16_t)CALL(Card_Kind, w) != 0x582) {
+            if ((uint16_t)CALL(Card_Kind, w) != 0x584) return 0;
         }
         if (!CALL(sub_5aa480)) return 0;
         CALL(Event_Dispatch, 1);
@@ -538,7 +538,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
         pp = D55044;
         k = D55048 + D5504C;
         if (pp == ((e >> 28) & 1) && k == ((e >> 16) & 7)) return 0;
-        if (!CALL(sub_56a140, PLAYER, pp, k)) return 0;
+        if (!CALL(Place_CanTribute, PLAYER, pp, k)) return 0;
         if (!CALL(sub_5aa480)) return 0;
         CALL(Event_Dispatch, 1);
         CALL(sub_486ca0, pp, k);
@@ -547,15 +547,15 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
 
     case 0x5a:
         if (param_1 == 0
-            || GAME_VAR(uint8_t, (0xa55d68 + PLAYER * 0xd44)) != 1
-            || !CALL(CountActiveSlots_56a000, PLAYER)) {
+            || GAME_VAR(uint8_t, (Player_HandCount + PLAYER * 0xd44)) != 1
+            || !CALL(Field_CountFreeZones, PLAYER)) {
             W558B4 = 0;
         } else {
-            r = CALL(sub_56a200, PLAYER, 0xffffffff);
+            r = CALL(Field_CountTributesForSummon, PLAYER, 0xffffffff);
             if ((int32_t)r < 2) {
                 W558B4 = 1;
             } else {
-                a = CALL(sub_402290, (uint32_t)W802);
+                a = CALL(Card_Name, (uint32_t)W802);
                 CALL(Format_ExpandString, buf200, 0x72, a);
                 CALL(sub_5bf800, buf200);
                 CALL(SetGlobalPair_5bf9a0, 1, 0);
@@ -568,7 +568,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32
             St_Set_59df40(1);
             return 0;
         }
-        r = CALL(sub_56a030, PLAYER, 0, 1);
+        r = CALL(Field_FindFreeZone, PLAYER, 0, 1);
         CALL(sub_5ad740, PLAYER, (uint32_t)B80C, r, 0, 1);
         if (param_3) CALL(Player_SetFlagBit_579930, PLAYER, 0x11, 1);
         goto L_ret1;
@@ -596,7 +596,7 @@ L_59f2e9:
 
 L_59f2f2:
     if ((int32_t)idx < (int32_t)(uint32_t)B80C) B80C = (uint8_t)(B80C - 1);
-    r = CALL(sub_5700f0, side, 0xb, idx, 0);
+    r = CALL(Card_At, side, 0xb, idx, 0);
     CALL(sub_575af0, side, r, 0);
 L_59f342:
     B80A = (uint8_t)(B80A + 1);

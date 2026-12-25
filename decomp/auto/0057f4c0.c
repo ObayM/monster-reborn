@@ -8,6 +8,6 @@ GAME_FN(0x57f4c0, CDECLCALL, uint32_t, sub_57f4c0, (uint32_t param_1, uint32_t p
     uint16_t w = *(uint16_t *)(param_1 + 2);
     uint32_t a = (uint32_t)w & 1;
     uint32_t b = ((((uint32_t)w >> 1) & 0x1f) << 8) | ((uint32_t)w & 1);
-    int32_t r = (int32_t)CALL(sub_56a290, a, b);
+    int32_t r = (int32_t)CALL(Field_CountTributes, a, b);
     return (r > 0) ? 1u : 0u;
 }

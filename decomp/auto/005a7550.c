@@ -18,13 +18,13 @@ GAME_FN(0x5a7550, CDECLCALL, uint32_t, sub_5a7550, (uint32_t param_1)) {
             return 1;
 
         entry_index = idx * 0x24u + (v & 1u) * 0x351u;
-        entry = GAME_VAR(uint32_t, 0xa55d74u + entry_index * 4u);
+        entry = GAME_VAR(uint32_t, Place_Card + entry_index * 4u);
         low = entry & 0xfffu;
 
         event_arg = ((v != 0) ? 0x8000u : 0u) | 0x91u;
         CALL(Event_Post_5b9170, event_arg, idx, 0u, 0u);
 
-        entry = GAME_VAR(uint32_t, 0xa55d74u + entry_index * 4u);
+        entry = GAME_VAR(uint32_t, Place_Card + entry_index * 4u);
         arg1 = ((((idx & 0x1fu) | (v << 15) | 0x20u) << 16) | (low & 0xffffu));
         arg2 = ((entry >> 12) & 1u) + (((entry >> 24) & 0x7fu) * 2u);
 
@@ -51,10 +51,10 @@ GAME_FN(0x5a7550, CDECLCALL, uint32_t, sub_5a7550, (uint32_t param_1)) {
 
         cur_idx = (curg >> 8) & 0x7fu;
         entry_index = cur_idx * 0x24u + (v & 1u) * 0x351u;
-        entry = GAME_VAR(uint32_t, 0xa55d74u + entry_index * 4u);
+        entry = GAME_VAR(uint32_t, Place_Card + entry_index * 4u);
         low = entry & 0xfffu;
 
-        card_id = CALL(Card_GetId, low);
+        card_id = CALL(Card_Kind, low);
         if ((uint16_t)card_id == 0x0489u) {
             if (CALL(sub_57ec70, v, cur_idx, low) != 0) {
                 CALL(sub_5bcf40, v, 0x0489u);

@@ -14,7 +14,7 @@ GAME_FN(0x5818c0, CDECLCALL, uint32_t, Card_CheckCondition_5818c0,
         return 0;
     }
 
-    id = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, param_1, 0x00)) & 0xffffu;
+    id = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param_1, 0x00)) & 0xffffu;
     if (id - 0x470u > 0xa8u) {
         return 0;
     }
@@ -25,8 +25,8 @@ GAME_FN(0x5818c0, CDECLCALL, uint32_t, Card_CheckCondition_5818c0,
 
     case 0x471:
         if (param_2 != 0 &&
-            ((uint16_t)CALL(Bits_Get20, (uint32_t)FIELD(uint16_t, param_2, 0x00))) == 0x16u &&
-            ((uint16_t)CALL(sub_402700, (uint32_t)FIELD(uint16_t, param_2, 0x00))) == 2u) {
+            ((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param_2, 0x00))) == 0x16u &&
+            ((uint16_t)CALL(Card_SpellIcon, (uint32_t)FIELD(uint16_t, param_2, 0x00))) == 2u) {
             return 1;
         }
         return 0;
@@ -35,19 +35,19 @@ GAME_FN(0x5818c0, CDECLCALL, uint32_t, Card_CheckCondition_5818c0,
         if (param_2 == 0) {
             return 0;
         }
-        if (((uint16_t)CALL(Bits_Get20, (uint32_t)FIELD(uint16_t, param_2, 0x00))) != 0x16u) {
+        if (((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param_2, 0x00))) != 0x16u) {
             return 0;
         }
-        return ((uint16_t)CALL(sub_402700, (uint32_t)FIELD(uint16_t, param_2, 0x00))) == 4u;
+        return ((uint16_t)CALL(Card_SpellIcon, (uint32_t)FIELD(uint16_t, param_2, 0x00))) == 4u;
 
     case 0x473:
         if (param_2 == 0) {
             return 0;
         }
-        if (((uint16_t)CALL(Bits_Get20, (uint32_t)FIELD(uint16_t, param_2, 0x00))) != 0x15u) {
+        if (((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param_2, 0x00))) != 0x15u) {
             return 0;
         }
-        return ((uint16_t)CALL(sub_402700, (uint32_t)FIELD(uint16_t, param_2, 0x00))) == 4u;
+        return ((uint16_t)CALL(Card_SpellIcon, (uint32_t)FIELD(uint16_t, param_2, 0x00))) == 4u;
 
     case 0x474:
     case 0x518:

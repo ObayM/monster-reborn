@@ -11,7 +11,7 @@ GAME_FN(0x585f50, CDECLCALL, uint32_t, sub_585f50, (State_585f50 *self)) {
     uint32_t mask = 0;
     int32_t off = 0x2d0;
     int32_t slot = 5;
-    uint8_t *table = (uint8_t *)0xa55d74;
+    uint8_t *table = (uint8_t *)Place_Card;
 
     while (off < 0x5a0) {
         uint32_t side = (uint32_t)(((uint8_t *)self)[2] & 1u);
@@ -21,7 +21,7 @@ GAME_FN(0x585f50, CDECLCALL, uint32_t, sub_585f50, (State_585f50 *self)) {
         uint8_t flags = table[6 + table_off];
 
         if ((flags & 2u) != 0u) {
-            uint32_t id = CALL(Card_GetId, card);
+            uint32_t id = CALL(Card_Kind, card);
             if ((id & 0xffffu) == 0x15bu) {
                 uint32_t side2 = (uint32_t)(((uint8_t *)self)[2] & 1u);
                 uint32_t shift = (uint32_t)slot + 0x10u - (side2 << 4);

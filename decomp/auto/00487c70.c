@@ -22,7 +22,7 @@ GAME_FN(0x487c70, THISCALL, uint32_t, sub_487c70, (uint8_t *self, uint32_t param
         bVar2 = 0;
     } else {
         uint32_t off = param3 * 0x90u + (param2 & 1u) * 0xd44u;
-        bVar2 = *(uint8_t *)(uintptr_t)(0xa55d7au + off) & 1u;
+        bVar2 = *(uint8_t *)(uintptr_t)(Place_Flags + off) & 1u;
     }
 
     uint32_t val = ((bVar2 | 0xfeu) << 8) | (param4 & 0xffu);

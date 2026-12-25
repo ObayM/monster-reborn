@@ -51,7 +51,7 @@ GAME_FN(0x40b6c0, CDECLCALL, uint32_t, sub_40b6c0, (void)) {
     table[24] = 0x104u;
     table[25] = 100u;
 
-    uint32_t ret = CALL(sub_402560, arg);
+    uint32_t ret = CALL(Dialog_Text, arg);
     uint32_t e = sel * 3u;
     uint32_t last = (param == 0u) ? 1u : 0u;
     uint32_t a4 = table[e + 2u];

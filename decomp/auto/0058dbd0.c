@@ -15,13 +15,13 @@ GAME_FN(0x58dbd0, CDECLCALL, uint16_t, sub_58dbd0, (uint8_t *param)) {
         return 0;
 
     uint32_t w2 = FIELD(uint16_t, param, 0x02);
-    uint32_t entry = (&GAME_VAR(uint32_t, 0xa55d74))[
+    uint32_t entry = (&GAME_VAR(uint32_t, Place_Card))[
         ((w2 >> 1) & 0x1f) * 36u + (w2 & 1u) * 849u
     ];
     if ((uint16_t)(entry & 0x0fffu) != FIELD(uint16_t, param, 0x00))
         return 0;
 
-    uint32_t flags = GAME_VAR(uint8_t, 0xa577ec);
+    uint32_t flags = GAME_VAR(uint8_t, Duel_Flags);
     if ((flags & 1u) != 0 || (flags & 2u) == 0)
         return 0;
 

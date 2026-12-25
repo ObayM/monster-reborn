@@ -12,7 +12,7 @@ GAME_FN(0x57bd30, CDECLCALL, uint32_t, sub_57bd30, (uint32_t param_1, uint32_t p
         return 0;
     }
 
-    if (CALL(sub_56c510, lo, hi) == 0) {
+    if (CALL(Place_CanBeTargeted, lo, hi) == 0) {
         return 0;
     }
 

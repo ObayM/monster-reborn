@@ -63,18 +63,18 @@ GAME_FN(0x43b280, THISCALL, void, Window_Draw, (uint8_t *self, uint32_t dst))
             DRAW_PICTURE(dst, pic, x, -(h / 2) - tall / 2 + at[1] - 8, 0);
             x += w;
         }
-        if (FIELD(uint8_t, CALL(GetField24_418b50, *slot, &unused[2]), 1) & 0x80 && CALL(sub_402690, id)) {
+        if (FIELD(uint8_t, CALL(GetField24_418b50, *slot, &unused[2]), 1) & 0x80 && CALL(Card_IsMonster, id)) {
             text.digits = CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f33ec), 0);
             int width = FIELD(int, FIELD(uint32_t, GAME_VAR(uint32_t, 0x5f33ec), 8), 4);
             text.width = width ? width : 10;
             y = GAME_VAR(int, 0x5f3008) / 2 + at[1] + 4;
             CALL(sub_480280, &text, dst, at[0] + 3, y, 10, 0);
             guest_shift(-8);
-            uint32_t value = CALL(sub_4027b0, id) & 0xffff;
+            uint32_t value = CALL(Card_Attack, id) & 0xffff;
             guest_shift(8);
             CALL(sub_4803c0, &text, dst, at[0] - 3, y, value, 0, 0);
             guest_shift(-8);
-            value = CALL(sub_402800, id) & 0xffff;
+            value = CALL(Card_Defense, id) & 0xffff;
             guest_shift(8);
             CALL(sub_4803c0, &text, dst, at[0] + 0x1b, y, value, 0, 0);
         }

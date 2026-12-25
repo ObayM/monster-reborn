@@ -73,14 +73,14 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
             off = B[j] * 0x90u;
             CALL(MemCopy_5bde10,
                        (uint32_t *)(localC + off),
-                       (uint32_t *)(0x00a55d74u + base + off),
+                       (uint32_t *)(Place_Card + base + off),
                        0x90u);
         }
 
         for (i = 0; i < count; i++) {
             off = A[i] * 0x90u;
             CALL(MemCopy_5bde10,
-                       (uint32_t *)(0x00a55d74u + base + off),
+                       (uint32_t *)(Place_Card + base + off),
                        (uint32_t *)(localC + B[i] * 0x90u),
                        0x90u);
         }
@@ -97,7 +97,7 @@ GAME_FN(0x40afc0, CDECLCALL, uint32_t, sub_40afc0, (void)) {
                 if (entryAddr != 0) {
                     entry = (uint32_t *)entryAddr;
                     vtbl = (uint32_t *)entry[0];
-                    val = *(uint32_t *)(0x00a55d74u + base + (uint32_t)i * 0x90u) & 0xfffu;
+                    val = *(uint32_t *)(Place_Card + base + (uint32_t)i * 0x90u) & 0xfffu;
                     CALL_THIS(vtbl[4], entry, val);
                     entry[6] = 5;
                     entry[7] = 0x200;

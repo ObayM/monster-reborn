@@ -12,6 +12,6 @@ GAME_FN(0x57f5c0, CDECLCALL, uint32_t, sub_57f5c0, (uint8_t *param_1, uint32_t p
 
     w = *(uint16_t *)(param_1 + 2);
     index = ((w >> 1) & 0x1f) * 0x90u + (w & 1) * 0xd44u;
-    value = *(const uint8_t *)(0x00a55d7a + index);
+    value = *(const uint8_t *)(Place_Flags + index);
     return (uint32_t)((value >> 1) & 1);
 }

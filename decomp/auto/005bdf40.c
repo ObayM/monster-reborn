@@ -7,11 +7,11 @@ GAME_FN(0x5bdf40, CDECLCALL, void, Format_ExpandString, (char *dst, uint32_t fmt
 
     dst[0] = '\0';
     if ((s & 0xfffe0000u) == 0) {
-        s = CALL(sub_402560, s);
+        s = CALL(Dialog_Text, s);
     }
     a = arg;
     if ((a & 0xfffe0000u) == 0) {
-        a = CALL(sub_402560, a);
+        a = CALL(Dialog_Text, a);
     }
     if (s != 0) {
         char c = *(char *)s;

@@ -46,7 +46,7 @@ static void Dlg348_Make_4717f0(uint8_t *self, uint32_t id) {
         uint32_t o16[4] = {0, 0, 0, 0};
         uint8_t dummy = 0;
         uint32_t s, t;
-        s = CALL(sub_402560, id);
+        s = CALL(Dialog_Text, id);
         CALL(String_Construct, (uint32_t)o16, s, (uint32_t)&dummy);
         t = CALL(sub_462590, self);
         res = CALL(sub_474680, obj, t, o16[0], o16[1], o16[2], o16[3], 0x190, 0x12c);

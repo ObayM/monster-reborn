@@ -14,33 +14,33 @@ GAME_FN(0x5804f0, CDECLCALL, uint32_t, sub_5804f0, (uint8_t *p))
         return 0;
 
     off = idx * 0x90u + side * 0xd44u;
-    base = (uint8_t *)&GAME_VAR(uint8_t, 0xa55d74);
+    base = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
 
     if ((*(uint32_t *)(base + off) & 0xfffu) == 0)
         return 0;
     if ((base[off + 6] & 2u) == 0)
         return 0;
 
-    if (CALL(sub_56c510, side, idx) == 0)
+    if (CALL(Place_CanBeTargeted, side, idx) == 0)
         return 0;
 
     if (side == (FIELD(uint16_t, p, 0x2) & 1u))
         return 0;
 
     {
-        uint32_t id = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, p, 0)) & 0xffffu;
+        uint32_t id = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, p, 0)) & 0xffffu;
         uint32_t v;
 
         if (id == 0x2a8u) {
-            v = CALL(Duel_GetCardValue, side, idx);
+            v = CALL(Monster_Defense, side, idx);
             return (int32_t)v <= 500;
         }
         if (id == 0x2a9u) {
-            v = CALL(sub_56f690, side, idx);
+            v = CALL(Monster_Attack, side, idx);
             return (int32_t)v <= 500;
         }
         if (id == 0x3eau) {
-            v = CALL(sub_56f690, side, idx);
+            v = CALL(Monster_Attack, side, idx);
             return (int32_t)v >= 1000;
         }
         return 0;

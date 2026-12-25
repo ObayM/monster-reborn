@@ -26,8 +26,8 @@ GAME_FN(0x57d8f0, CDECLCALL, uint32_t, sub_57d8f0, (uint16_t *card)) {
 
         {
             uint8_t buf[0x200] = {0};
-            uint32_t v = CALL(Card_GetIntID, 0x39);
-            v = CALL(sub_402290, v);
+            uint32_t v = CALL(Card_FromKind, 0x39);
+            v = CALL(Card_Name, v);
             CALL(Format_ExpandString, buf, 0x13, v);
             CALL(sub_5bf800, buf);
             {

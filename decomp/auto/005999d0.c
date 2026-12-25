@@ -26,23 +26,23 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
         uint16_t card;
         p = self->unk2 & 1;
         i = 0;
-        count = *(uint8_t *)(0xa55d68u + 0xd44u * p);
+        count = *(uint8_t *)(Player_HandCount + 0xd44u * p);
         if (count == 0) return 0;
         do {
-            card = *(uint16_t *)(0xa56434u + 4u * (i + 0x351u * p));
-            cid = CALL(Card_GetId, (uint32_t)(card & 0xfff));
+            card = *(uint16_t *)(Player_Hand + 4u * (i + 0x351u * p));
+            cid = CALL(Card_Kind, (uint32_t)(card & 0xfff));
             idx = CALL(Card_FindSlotById, (uint32_t)self->id);
             data = ((uint32_t *)0x5ed060u)[idx] & 0x1fff;
             if ((cid & 0xffff) == data) {
                 p = self->unk2 & 1;
-                src = 0xa56434u + 4u * (i + 0x351u * p);
+                src = Player_Hand + 4u * (i + 0x351u * p);
                 CALL(CopyWord_5675c0, 0xa55c90u, src);
                 GAME_VAR(uint32_t, 0xa53750) = i;
                 return 0x63;
             }
             p = self->unk2 & 1;
             i++;
-            count = *(uint8_t *)(0xa55d68u + 0xd44u * p);
+            count = *(uint8_t *)(Player_HandCount + 0xd44u * p);
         } while (i < count);
         return 0;
     }
@@ -57,10 +57,10 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
         card_found = 0;
         p = self->unk2 & 1;
         i = 0;
-        count = *(uint8_t *)(0xa55d68u + 0xd44u * p);
+        count = *(uint8_t *)(Player_HandCount + 0xd44u * p);
         if (count != 0) {
             do {
-                uint32_t card = *(uint16_t *)(0xa56434u + 4u * (i + 0x351u * p)) & 0xfff;
+                uint32_t card = *(uint16_t *)(Player_Hand + 4u * (i + 0x351u * p)) & 0xfff;
                 if (card != 0) {
                     if (CALL(sub_599140, (uint32_t)self, p, 0xbu, i) != 0) {
                         found = 1;
@@ -71,12 +71,12 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
                 }
                 p = self->unk2 & 1;
                 i++;
-                count = *(uint8_t *)(0xa55d68u + 0xd44u * p);
+                count = *(uint8_t *)(Player_HandCount + 0xd44u * p);
             } while (i < count);
         }
 
         if (found) {
-            uint32_t u = CALL(sub_4026c0, card_found) & 0xffff;
+            uint32_t u = CALL(Card_Level, card_found) & 0xffff;
             uint32_t diff = (uint32_t)GAME_VAR(uint8_t, 0xa55c8b) - u;
             uint32_t clamp = ((int32_t)diff < 0) ? 0 : diff;
             uint32_t c_low = GAME_VAR(uint8_t, 0xa55c8c);
@@ -85,7 +85,7 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
             GAME_VAR(uint8_t, 0xa55c8b) = (uint8_t)clamp;
             GAME_VAR(uint8_t, 0xa55c8c) = (uint8_t)minv;
             p = self->unk2 & 1;
-            res = CALL(sub_5700f0, p, 0xbu, found_i);
+            res = CALL(Card_At, p, 0xbu, found_i);
             CALL(sub_575af0, self->unk2 & 1u, res, 0u);
             return 0x78;
         }
@@ -94,10 +94,10 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
         off = 0;
         for (;;) {
             uint32_t p2 = self->unk2 & 1;
-            uint32_t card2 = *(uint16_t *)(0xa55d74u + off + 0xd44u * p2) & 0xfff;
+            uint32_t card2 = *(uint16_t *)(Place_Card + off + 0xd44u * p2) & 0xfff;
             if (card2 != 0) {
                 if (CALL(sub_599140, (uint32_t)self, p2, 0u, k) != 0) {
-                    uint32_t u = CALL(sub_4026c0, card2) & 0xffff;
+                    uint32_t u = CALL(Card_Level, card2) & 0xffff;
                     uint32_t diff = (uint32_t)GAME_VAR(uint8_t, 0xa55c8b) - u;
                     uint32_t clamp = ((int32_t)diff < 0) ? 0 : diff;
                     uint32_t c_low = GAME_VAR(uint8_t, 0xa55c8c);

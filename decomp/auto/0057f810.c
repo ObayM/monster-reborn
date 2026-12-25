@@ -18,9 +18,9 @@ GAME_FN(0x57f810, CDECLCALL, uint32_t, sub_57f810,
 
     u0 = (uint32_t)ax & 1;
     u1 = ((uint32_t)ax >> 1) & 0x1f;
-    if ((*(uint8_t *)((uint32_t)0xa55d7a + u0 * 0xd44u + u1 * 0x90u) & 2) == 0) return 0;
+    if ((*(uint8_t *)((uint32_t)Place_Flags + u0 * 0xd44u + u1 * 0x90u) & 2) == 0) return 0;
 
-    if (CALL(sub_56a140, u0, u0, u1) == 0) return 0;
+    if (CALL(Place_CanTribute, u0, u0, u1) == 0) return 0;
 
     slot = (uint32_t *)((uint8_t *)guest_frame() + 0x1c);
     *slot = 0;

@@ -33,7 +33,7 @@ GAME_FN(0x583d20, CDECLCALL, uint16_t, ScriptCmd_Exec, (Cmd583d20 *cmd)) {
     case 0x7e: {
         uint32_t p = CALL(Table_GetEntry);
         uint32_t v = *(uint16_t *)(uintptr_t)p;
-        uint32_t u = CALL(Card_GetId, v & 0xfff);
+        uint32_t u = CALL(Card_Kind, v & 0xfff);
         if (CALL(CardBank_FindAndPost, cmd->w1 & 1u, u) != 0) {
             uint32_t msk;
             uint8_t idx;
@@ -41,21 +41,21 @@ GAME_FN(0x583d20, CDECLCALL, uint16_t, ScriptCmd_Exec, (Cmd583d20 *cmd)) {
             v = *(uint16_t *)(uintptr_t)p;
             msk = v & 0xfff;
             CALL(sub_578430, cmd->w1 & 1u, msk);
-            idx = ((uint8_t *)&GAME_VAR(uint8_t, 0xA55D68))[(cmd->w1 & 1u) * 0xd44];
+            idx = ((uint8_t *)&GAME_VAR(uint8_t, Player_HandCount))[(cmd->w1 & 1u) * 0xd44];
             p = CALL(Table_GetEntry);
             v = *(uint16_t *)(uintptr_t)p;
-            u = CALL(Card_GetId, v & 0xfff);
+            u = CALL(Card_Kind, v & 0xfff);
             CALL(Event_Post_5b9170, (((cmd->w1 & 1u) << 15) | 0x1f), u, (uint32_t)idx, 0);
         }
         return 100;
     }
     case 0x7f: {
-        uint32_t r = CALL(Card_GetId, (uint32_t)cmd->w0);
+        uint32_t r = CALL(Card_Kind, (uint32_t)cmd->w0);
         CALL(sub_40c940, b, 6, r & 0xffff, 0);
         return 0x7e;
     }
     case 0x80: {
-        uint32_t r = CALL(Card_GetId, (uint32_t)cmd->w0);
+        uint32_t r = CALL(Card_Kind, (uint32_t)cmd->w0);
         if (CALL(Selection_Build, b, r, 0) == 0) {
             m = (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3;
             if ((~((uint8_t)(m >> (cmd->w1 & 1u))) & 1) != 0)

@@ -12,7 +12,7 @@ GAME_FN(0x5af600, CDECLCALL, uint32_t, Duel_SelectCard, (uint32_t param_1, uint3
     if (count == 0) return 0xffffffff;
 
     if (CALL(Player_CheckCardConditions, param_1, 0x14) != 0) {
-        id = CALL(Card_GetId, param_2) & 0xffff;
+        id = CALL(Card_Kind, param_2) & 0xffff;
         if (id > 0x447) {
             if ((uint32_t)(id - 0x45c) <= 0x2c) {
                 if (id == 0x45c || id == 0x487 || id == 0x488) goto case_45c;
@@ -70,7 +70,7 @@ case_439:
     return CALL(sub_5afca0, 0x14);
 
 main_filter:
-    id = CALL(Card_GetId, param_2) & 0xffff;
+    id = CALL(Card_Kind, param_2) & 0xffff;
     if (id > 0x443) {
         if (id > 0x5ef) {
             if (id == 0x5fc) goto min_select;
@@ -78,7 +78,7 @@ main_filter:
         }
         if (id >= 0x5ea) goto min_select;
         if (id != 0x45c) goto filter_select;
-        if (CALL(sub_5699c0, 0x47f) != 0) goto filter_select;
+        if (CALL(Field_CountActiveBoth, 0x47f) != 0) goto filter_select;
         if ((int32_t)count <= 0) return 0xffffffff;
         for (i = 0; i < count; i++) {
             if (CALL(sub_5afc10, i) == 0) {
@@ -123,7 +123,7 @@ table_scan:
         for (i = 0; i < count; i++) {
             if (CALL(sub_5afc10, i) == 0) {
                 cid = cards[i] & 0xfff;
-                v1 = CALL(Card_GetId, cid) & 0xffff;
+                v1 = CALL(Card_Kind, cid) & 0xffff;
                 if ((uint16_t)v1 == *(uint16_t *)j) return i;
             }
         }
@@ -137,12 +137,12 @@ min_select:
         for (i = 0; i < count; i++) {
             if (CALL(sub_5afc10, i) != 0) continue;
             cid = cards[i] & 0xfff;
-            v1 = CALL(sub_402800, cid) & 0xffff;
-            v2 = CALL(sub_4027b0, cid) & 0xffff;
+            v1 = CALL(Card_Defense, cid) & 0xffff;
+            v2 = CALL(Card_Attack, cid) & 0xffff;
             if ((uint16_t)v2 > (uint16_t)v1)
-                val = CALL(sub_4027b0, cid) & 0xffff;
+                val = CALL(Card_Attack, cid) & 0xffff;
             else
-                val = CALL(sub_402800, cid) & 0xffff;
+                val = CALL(Card_Defense, cid) & 0xffff;
             if (best < 0 || (int32_t)val < best) {
                 best = (int32_t)val;
                 bestIdx = i;
@@ -157,37 +157,37 @@ filter_select:
     cand = 0xffffffff;
     validCount = 0;
     maxOut2 = 0;
-    id = CALL(Card_GetId, param_2) & 0xffff;
+    id = CALL(Card_Kind, param_2) & 0xffff;
     if (id != 0x447 && id != 0x488) {
         maxOut1 = 0;
         for (j = 0; j < 5; j++) {
-            CALL(Duel_CalcCardValue, 1u - param_1, j, (uint32_t)(uintptr_t)out);
+            CALL(Monster_CalcStats, 1u - param_1, j, (uint32_t)(uintptr_t)out);
             if (maxOut1 < out[1]) maxOut1 = out[1];
             if (maxOut2 < out[2]) maxOut2 = out[2];
         }
         for (j = 0; j < count; j++) {
             if (CALL(sub_5afc10, j) != 0) continue;
             cid = cards[j] & 0xfff;
-            v1 = CALL(sub_402800, cid) & 0xffff;
-            v2 = CALL(sub_4027b0, cid) & 0xffff;
+            v1 = CALL(Card_Defense, cid) & 0xffff;
+            v2 = CALL(Card_Attack, cid) & 0xffff;
             if ((uint16_t)v2 <= (uint16_t)v1)
-                val = CALL(sub_402800, cid) & 0xffff;
+                val = CALL(Card_Defense, cid) & 0xffff;
             else
-                val = CALL(sub_4027b0, cid) & 0xffff;
+                val = CALL(Card_Attack, cid) & 0xffff;
             if (bestVal >= val) continue;
-            w = CALL(sub_4027b0, cid) & 0xffff;
+            w = CALL(Card_Attack, cid) & 0xffff;
             if (maxOut1 <= (int32_t)w) {
                 bestVal = val;
                 cand = j;
                 continue;
             }
-            w = CALL(sub_4027b0, cid) & 0xffff;
+            w = CALL(Card_Attack, cid) & 0xffff;
             if (maxOut2 < (int32_t)w) {
                 bestVal = val;
                 cand = j;
                 continue;
             }
-            w = CALL(sub_402800, cid) & 0xffff;
+            w = CALL(Card_Defense, cid) & 0xffff;
             if (maxOut1 > (int32_t)w) continue;
             bestVal = val;
             cand = j;
@@ -202,9 +202,9 @@ filter_select:
         for (j = 0; j < count; j++) {
             if (CALL(sub_5afc10, j) != 0) continue;
             cid = cards[j] & 0xfff;
-            v1 = CALL(sub_4027b0, cid) & 0xffff;
+            v1 = CALL(Card_Attack, cid) & 0xffff;
             if ((int32_t)best2 < (int32_t)v1) {
-                v2 = CALL(sub_4027b0, cid) & 0xffff;
+                v2 = CALL(Card_Attack, cid) & 0xffff;
                 best2 = v2;
                 cand = j;
             }

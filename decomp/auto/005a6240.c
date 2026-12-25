@@ -18,10 +18,10 @@ GAME_FN(0x5a6240, CDECLCALL, uint32_t, sub_5a6240, (uint32_t param_1)) {
     for (;;) {
         slot = (g >> 8) & 0x7f;
         ebx = slot * 0x90 + side_offset;
-        edi = (*(uint32_t *)(0x00a55d74 + ebx)) & 0xfff;
+        edi = (*(uint32_t *)(Place_Card + ebx)) & 0xfff;
 
-        r = CALL(sub_569790, param_1, slot, 0x59d);
-        if (r != 0 && ((*(uint8_t *)(0x00a55d7a + ebx)) & 1) == 0) {
+        r = CALL(Place_HasActive, param_1, slot, 0x59d);
+        if (r != 0 && ((*(uint8_t *)(Place_Flags + ebx)) & 1) == 0) {
             CALL(sub_578390, param_1, edi, slot);
             CALL(sub_5787f0, param_1, 1000);
 

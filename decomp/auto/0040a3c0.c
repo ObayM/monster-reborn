@@ -18,7 +18,7 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0, (void)) {
 
     ebx >>= 15;
 
-    uint32_t r = CALL(Card_GetIntID, var_10 & 0xfffu);
+    uint32_t r = CALL(Card_FromKind, var_10 & 0xfffu);
     uint32_t old10 = *(volatile uint32_t *)(fr + 0x10);
     uint32_t new10 = (old10 & 0xfffff000u) | (r & 0xfffu);
     *(volatile uint32_t *)(fr + 0x10) = new10;
@@ -37,10 +37,10 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, sub_40a3c0, (void)) {
         CALL(sub_568610, ebx, a0c, (uint32_t *)(fr + 0x10), a18, a14);
 
         uint32_t cur0c = *(volatile uint32_t *)(fr + 0x0c);
-        uint32_t tbl_addr = 0xa55e00u + 0x90u * cur0c + 0xd44u * (ebx & 1u);
+        uint32_t tbl_addr = Place_State + 0x90u * cur0c + 0xd44u * (ebx & 1u);
         GAME_VAR(uint32_t, tbl_addr) |= 0x20008u;
 
-        uint32_t ptr = CALL(sub_5700f0, ebx, cur0c, 0);
+        uint32_t ptr = CALL(Card_At, ebx, cur0c, 0);
         uint32_t toff = 0xd44u * (ebx & 1u);
 
         uint32_t old = GAME_VAR(uint32_t, ptr);

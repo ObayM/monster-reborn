@@ -5,7 +5,7 @@ GAME_FN(0x568610, CDECLCALL, void, sub_568610, (uint32_t side, int32_t idx, uint
     uint32_t a = side & 1;
     uint32_t sideOff = a * 0xd44;
     uint32_t off = (uint32_t)idx * 0x90 + sideOff;
-    uint8_t *slot = (uint8_t *)(0xa55d74 + off);
+    uint8_t *slot = (uint8_t *)(Place_Card + off);
     uint32_t cmp;
     uint16_t w;
     uint32_t t;
@@ -20,10 +20,10 @@ GAME_FN(0x568610, CDECLCALL, void, sub_568610, (uint32_t side, int32_t idx, uint
     t = ((p5 & 1) | 0x100) << 1;
     FIELD(uint16_t, slot, 6) = (uint16_t)(((w & 0xfffc) ^ (p4 & 1)) | t);
 
-    FIELD(uint32_t, (uint8_t *)(0xa55e00 + off), 0) |= 0x20000;
+    FIELD(uint32_t, (uint8_t *)(Place_State + off), 0) |= 0x20000;
 
     cmp = (side != ((*src >> 12) & 1)) ? 1 : 0;
-    CALL(Flags_SetBit_570710, side, idx, 0, cmp);
+    CALL(Place_SetFlag, side, idx, 0, cmp);
 
     GAME_VAR(uint16_t, 0xa55d70 + sideOff) &= (uint16_t)~(1u << ((uint32_t)idx & 31));
 }

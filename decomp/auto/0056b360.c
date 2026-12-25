@@ -9,7 +9,7 @@ GAME_FN(0x56b360, CDECLCALL, uint32_t, UnitTable_ReplaceId, (uint32_t param_1, u
     uint32_t outer;
 
     for (outer = 0; outer < 2; outer++) {
-        uint8_t *block = (uint8_t *)0xa55d7e + (outer & 1) * 0xd44;
+        uint8_t *block = (uint8_t *)Place_LinkCount + (outer & 1) * 0xd44;
         uint32_t k;
 
         for (k = 0; k < 11; k++) {

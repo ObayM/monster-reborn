@@ -11,16 +11,16 @@ GAME_FN(0x5b1360, CDECLCALL, int32_t, sub_5b1360, (uint32_t param_1, int32_t par
     uint32_t buf[3];
     uint32_t *pp;
 
-    if (GAME_VAR(uint8_t, 0xa55d68 + off) == 0)
+    if (GAME_VAR(uint8_t, Player_HandCount + off) == 0)
         return -1;
-    pp = (uint32_t *)(0xa56434 + off);
+    pp = (uint32_t *)(Player_Hand + off);
     do {
         uint32_t card = *(uint16_t *)pp & 0xfff;
         if (CALL(Card_CheckPlayable_5aab90, pl, card) != 0) {
-            uint32_t id = CALL(Card_GetId, card);
+            uint32_t id = CALL(Card_Kind, card);
             if (CALL(sub_5ae3e0, pl, 2, id) == 0 && CALL(sub_5ae220, card) == 0) {
                 uint32_t mode = 0;
-                uint32_t t = CALL(sub_4026c0, card) & 0xffff;
+                uint32_t t = CALL(Card_Level, card) & 0xffff;
                 int go = 0;
                 if (t >= 1 && t <= 4) {
                     if (param_2 != 1) go = 1;
@@ -48,11 +48,11 @@ GAME_FN(0x5b1360, CDECLCALL, int32_t, sub_5b1360, (uint32_t param_1, int32_t par
                     CALL(sub_5b08e0, pl);
                     CALL(sub_5b09c0, pl);
                     ret = CALL(Slot_Update, pl, card, mode, &param_1);
-                    CALL(Duel_CalcCardValue, pl, ret, buf);
+                    CALL(Monster_CalcStats, pl, ret, buf);
                     score = (int32_t)CALL(sub_5b0a50, pl);
-                    v = CALL(CountActiveSlots_569d50, pl);
+                    v = CALL(Field_CountMonsters, pl);
                     GAME_VAR(uint16_t, 0xa579aa) = (uint16_t)(((v & 7) << 6) | (GAME_VAR(uint16_t, 0xa579aa) & 0xfe3f));
-                    v = CALL(CountActiveSlots_569d50, 1 - pl);
+                    v = CALL(Field_CountMonsters, 1 - pl);
                     GAME_VAR(uint16_t, 0xa579aa) = (uint16_t)(((v & 7) << 9) | (GAME_VAR(uint16_t, 0xa579aa) & 0xf1ff));
                     CALL(sub_5b0950, pl);
                     if ((int32_t)buf[1] >= 900 &&
@@ -72,6 +72,6 @@ GAME_FN(0x5b1360, CDECLCALL, int32_t, sub_5b1360, (uint32_t param_1, int32_t par
         }
         idx++;
         pp++;
-    } while (idx < (int32_t)GAME_VAR(uint8_t, 0xa55d68 + off));
+    } while (idx < (int32_t)GAME_VAR(uint8_t, Player_HandCount + off));
     return best;
 }

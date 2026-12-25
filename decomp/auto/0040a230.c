@@ -25,8 +25,8 @@ GAME_FN(0x40a230, CDECLCALL, void, sub_40a230, (void)) {
         GAME_VAR(uint32_t, 0xa558ac) = newFlags;
 
         uint32_t idx = 0x90u * hi + 0xd44u * bit;
-        uint32_t tblDw = *(uint32_t *)(uintptr_t)(0xa55d74u + idx);
-        uint16_t tblW = *(uint16_t *)(uintptr_t)(0xa55d7au + idx);
+        uint32_t tblDw = *(uint32_t *)(uintptr_t)(Place_Card + idx);
+        uint16_t tblW = *(uint16_t *)(uintptr_t)(Place_Flags + idx);
         uint32_t uVar2 = tblDw & 0xfffu;
 
         uint32_t tmp = ((uint32_t)(tblW & 0xfffeu) << 13) | (hi & 0x1fu);

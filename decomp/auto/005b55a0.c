@@ -15,17 +15,17 @@ GAME_FN(0x5b55a0, CDECLCALL, uint32_t, sub_5b55a0, (uint8_t *param)) {
     int32_t *outB = (int32_t *)((uint8_t *)guest_frame() + 0x8);
     CALL(sub_5aff10, 1 - bit2, (uint32_t)outA, (uint32_t)outB, 1);
 
-    uint32_t r = CALL(sub_4027b0, idx);
+    uint32_t r = CALL(Card_Attack, idx);
     if ((uint16_t)r > 0x6a4) {
         int32_t a = *outA;
         int32_t b = *outB;
         int32_t maxv = (a > b) ? a : b;
-        uint32_t r2 = CALL(sub_4027b0, idx);
+        uint32_t r2 = CALL(Card_Attack, idx);
         if ((int32_t)(r2 & 0xffff) >= maxv)
             return 1;
     }
 
-    uint32_t r3 = CALL(sub_402740, idx);
+    uint32_t r3 = CALL(Card_Frame, idx);
     if ((uint16_t)r3 != 1)
         return 0;
 

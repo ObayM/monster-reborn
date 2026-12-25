@@ -25,17 +25,17 @@ GAME_FN(0x58add0, CDECLCALL, uint16_t, sub_58add0, (Cmd *cmd)) {
     case 1: {
         uint16_t *p = (uint16_t *)CALL(Table_GetEntry);
         uint32_t uv = (uint32_t)(*p & 0xfffu);
-        uv = CALL(Card_GetId, uv);
+        uv = CALL(Card_Kind, uv);
         uint32_t cond = CALL(CardBank_FindAndPost, (uint32_t)(((uint8_t *)cmd)[2] & 1u), uv);
         if (cond != 0) {
             p = (uint16_t *)CALL(Table_GetEntry);
             CALL(sub_578430, (uint32_t)(((uint8_t *)cmd)[2] & 1u),
                        (uint32_t)(*p & 0xfffu));
             uint32_t tab = ((uint32_t)(((uint8_t *)cmd)[2] & 1u)) * 0xd44u;
-            uint32_t b = (uint32_t)(*(uint8_t *)((uint8_t *)0xa55d68 + tab));
+            uint32_t b = (uint32_t)(*(uint8_t *)((uint8_t *)Player_HandCount + tab));
             p = (uint16_t *)CALL(Table_GetEntry);
             uint32_t uv2 = (uint32_t)(*p & 0xfffu);
-            uv2 = CALL(Card_GetId, uv2);
+            uv2 = CALL(Card_Kind, uv2);
             uint32_t v = (((uint32_t)cmd->w1 & 1u) << 15) | 0x1fu;
             CALL(Event_Post_5b9170, v, uv2, b, 0u);
         }
@@ -43,7 +43,7 @@ GAME_FN(0x58add0, CDECLCALL, uint16_t, sub_58add0, (Cmd *cmd)) {
     }
     case 2: {
         uint32_t a = (uint32_t)cmd->w0;
-        uint32_t r = (uint32_t)(uint16_t)CALL(Card_GetId, a);
+        uint32_t r = (uint32_t)(uint16_t)CALL(Card_Kind, a);
         uint32_t sel = (uint32_t)(((uint8_t *)cmd)[2] & 1u);
         CALL(sub_40c940, sel, 6u, r, 0u);
         return 0x7d;
@@ -57,7 +57,7 @@ GAME_FN(0x58add0, CDECLCALL, uint16_t, sub_58add0, (Cmd *cmd)) {
     }
     case 4: {
         uint32_t a = (uint32_t)cmd->w0;
-        uint32_t res = CALL(Card_GetId, a);
+        uint32_t res = CALL(Card_Kind, a);
         uint32_t sel = (uint32_t)(((uint8_t *)cmd)[2] & 1u);
         uint32_t cond = CALL(Selection_Build, sel, res, 0u);
         if (cond != 0) {
@@ -69,7 +69,7 @@ GAME_FN(0x58add0, CDECLCALL, uint16_t, sub_58add0, (Cmd *cmd)) {
                 return 0x7d;
             }
             uint32_t a2 = (uint32_t)cmd->w0;
-            uint32_t r2 = (uint32_t)(uint16_t)CALL(Card_GetId, a2);
+            uint32_t r2 = (uint32_t)(uint16_t)CALL(Card_Kind, a2);
             uint32_t code;
             if (r2 == 0x455u) {
                 code = 0x31u;

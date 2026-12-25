@@ -20,7 +20,7 @@ GAME_FN(0x576960, CDECLCALL, uint32_t, sub_576960, (uint16_t *p1, uint32_t p2, i
 
     if (GAME_VAR(uint32_t, 0xa577f0) != 0) {
         CALL(sub_598d70);
-        if (CALL(sub_5699c0, 0x453) != 0) {
+        if (CALL(Field_CountActiveBoth, 0x453) != 0) {
             p4 |= 0x10000;
         }
         CALL(sub_579810);
@@ -33,8 +33,8 @@ GAME_FN(0x576960, CDECLCALL, uint32_t, sub_576960, (uint16_t *p1, uint32_t p2, i
             for (;;) {
                 uint32_t b = 1u << (sh & 31);
                 if (mask & b) {
-                    uint32_t w = (uint32_t)*(uint16_t *)(0xa55d74 + off + (s & 1) * 0xd44) & 0xfff;
-                    int32_t r = (int32_t)CALL(sub_567ad0, w);
+                    uint32_t w = (uint32_t)*(uint16_t *)(Place_Card + off + (s & 1) * 0xd44) & 0xfff;
+                    int32_t r = (int32_t)CALL(Card_IsFusion, w);
                     int32_t t = p3;
                     uint32_t v;
                     if (r != 0 && (p3 == 0xb || p3 == 0xd)) {

@@ -3,8 +3,8 @@
 /* shuffles/reorders a player's dword table (index = param & 1) depending on a game-state value */
 GAME_FN(0x568d80, CDECLCALL, void, sub_568d80, (uint32_t param_1, int32_t param_2)) {
     uint32_t idx = param_1 & 1;
-    uint32_t pbase = 0xa55d68 + idx * 0xd44;
-    uint32_t tbase = 0xa56574 + idx * 0x351 * 4;
+    uint32_t pbase = Player_HandCount + idx * 0xd44;
+    uint32_t tbase = Player_Deck + idx * 0x351 * 4;
 
     if (GAME_VAR(uint8_t, pbase + 1) == 0)
         return;

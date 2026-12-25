@@ -266,7 +266,7 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, sub_5bd2d0, (void)) {
             uint32_t idx, r;
             idx = (uint32_t)GAME_VAR(uint16_t, 0xa57f62);
             idx += 0x9c4u;
-            r = CALL(sub_402560, idx);
+            r = CALL(Dialog_Text, idx);
             CALL(sub_48dd00, 1u, r);
             return 1u;
         }

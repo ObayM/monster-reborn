@@ -7,12 +7,12 @@ GAME_FN(0x59dab0, CDECLCALL, uint32_t, sub_59dab0, (void)) {
     for (;;) {
         uint32_t p = (GAME_VAR(uint8_t, 0xa577fa) & 1) ^ outer;
         uint32_t pi = p & 1;
-        uint8_t *base = (uint8_t *)0xa55e00 + pi * 0x351 * 4;
+        uint8_t *base = (uint8_t *)Place_State + pi * 0x351 * 4;
         int32_t slot = 0;
         do {
             uint32_t ebx = FIELD(uint32_t, base, -0x8c) & 0xfff;
             uint32_t esi = FIELD(uint16_t, base, -0x84);
-            if ((uint16_t)CALL(Card_GetId, ebx) == 0x59a && esi != 0) {
+            if ((uint16_t)CALL(Card_Kind, ebx) == 0x59a && esi != 0) {
                 uint32_t arg = (p != 0 ? 0x8000u : 0u) | 0x88u;
                 CALL(Event_Post_5b9170, arg, (uint32_t)slot, 0, 0);
                 uint32_t v = FIELD(uint32_t, base, 0);

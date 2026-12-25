@@ -4,7 +4,7 @@
 GAME_FN(0x57e220, CDECLCALL, uint32_t, sub_57e220, (uint16_t *rec, uint32_t sel, int32_t base)) {
     uint32_t e = sel & 1;
     uint32_t idx = (uint32_t)base + e * 0x350 + e;
-    uint32_t *p = (uint32_t *)(0xa56434 + idx * 4);
+    uint32_t *p = (uint32_t *)(Player_Hand + idx * 4);
     uint32_t t;
     uint32_t w2;
     uint32_t v;

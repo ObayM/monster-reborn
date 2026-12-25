@@ -24,7 +24,7 @@ GAME_FN(0x409700, CDECLCALL, void, TickCardState_409700, (void)) {
     if (state == 0) {
         uint32_t gate = CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c));
         if ((gate & 0xff) == 0) {
-            uint32_t ptr = CALL(sub_5700f0, b0, A, (uint32_t)B);
+            uint32_t ptr = CALL(Card_At, b0, A, (uint32_t)B);
             uint32_t field = *(uint32_t *)ptr;
             field &= 0xff1fffff;
             *(uint32_t *)ptr = field;
@@ -44,7 +44,7 @@ GAME_FN(0x409700, CDECLCALL, void, TickCardState_409700, (void)) {
                                      (uint32_t)((H >> 6) & 0xff));
             H = (uint16_t)((H & 0xbfff) | ((r3 & 1) << 14));
 
-            uint32_t r4 = CALL(sub_570420,
+            uint32_t r4 = CALL(Card_IsFaceUp,
                                      (uint32_t)(H & 1),
                                      (uint32_t)((H >> 1) & 0x1f),
                                      (uint32_t)((H >> 6) & 0xff));
@@ -57,13 +57,13 @@ GAME_FN(0x409700, CDECLCALL, void, TickCardState_409700, (void)) {
             uint32_t ecx_val = ((E << 1) | (F & 1)) << 14;
             B = (uint16_t)((edx_val | ecx_val) & 0xffff);
 
-            CALL(sub_570790,
+            CALL(Card_TakeAway,
                        (uint32_t)(H & 1),
                        (uint32_t)((H >> 1) & 0x1f),
                        (uint32_t)((H >> 6) & 0xff));
 
             uint32_t b32 = (uint32_t)B;
-            CALL(sub_5708d0,
+            CALL(Card_PutAt,
                        b32 & 1,
                        (b32 >> 1) & 0x1f,
                        (F << 8) | E,

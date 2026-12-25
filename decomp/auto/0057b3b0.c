@@ -14,7 +14,7 @@ GAME_FN(0x57b3b0, CDECLCALL, uint32_t, sub_57b3b0, (uint32_t unused_arg1, uint32
     }
 
     idx = 0x90u * uVar4 + 0xd44u * (uVar6 & 1u);
-    tableVal = FIELD(uint32_t, (void *)0x00a55d74u, idx) & 0xfffu;
+    tableVal = FIELD(uint32_t, (void *)Place_Card, idx) & 0xfffu;
     if (tableVal == 0) {
         return 0;
     }
@@ -23,8 +23,8 @@ GAME_FN(0x57b3b0, CDECLCALL, uint32_t, sub_57b3b0, (uint32_t unused_arg1, uint32
         return 0;
     }
 
-    uVar1 = CALL(sub_56fb40, uVar6, uVar4);
-    flags = FIELD(uint8_t, (void *)0x00a55e00u, idx);
+    uVar1 = CALL(Place_AttachedTo, uVar6, uVar4);
+    flags = FIELD(uint8_t, (void *)Place_State, idx);
 
     if ((flags & 2u) && (uint16_t)uVar1 == 0xffffu) {
         uint32_t count = 0;

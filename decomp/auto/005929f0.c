@@ -13,7 +13,7 @@ GAME_FN(0x5929f0, CDECLCALL, uint32_t, sub_5929f0, (uint32_t param_1, uint32_t p
     tableOff <<= 4;
 
     uint8_t lo = (uint8_t)(((param_3 & 0xff) << 4) | (param_2 & 0xf));
-    uint32_t value = *(uint32_t *)(0xa55d74u + tableOff + idx * 4);
+    uint32_t value = *(uint32_t *)(Place_Card + tableOff + idx * 4);
 
     uint8_t hi = (uint8_t)((value >> 24) & 0x7f);
     hi = (uint8_t)(hi << 1);

@@ -4,7 +4,7 @@
 GAME_FN(0x41a070, THISCALL, void, sub_41a070, (char *self, uint32_t *param)) {
     uint32_t cx = *(uint16_t *)(self + 0x24);
     uint32_t idx = (((cx >> 6) & 0xff) + ((cx >> 1) & 0x1f)) * 0x90 + (cx & 1) * 0xd44;
-    int32_t tile = (FIELD(uint8_t, (char *)0xa55d7a, idx) >> 2) & 0xf;
+    int32_t tile = (FIELD(uint8_t, (char *)Place_Flags, idx) >> 2) & 0xf;
     int32_t flip = ((~GAME_VAR(uint8_t, Duel_Seats)) & 1) ^ ((~cx) & 1);
     int32_t e = GAME_VAR(int32_t, 0x5f3004);
     int32_t edi = (1 - flip * 2) * (GAME_VAR(int32_t, 0x5f3008) / 2 - 5) + FIELD(int32_t, self, 0x34);

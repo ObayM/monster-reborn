@@ -10,7 +10,7 @@ GAME_FN(0x5687d0, CDECLCALL, uint32_t, Card_FindLocation, (int32_t key)) {
     uint32_t k = (uint32_t)key;
 
     for (i = 0; i < 2; i++) {
-        uint32_t *p = (uint32_t *)(0xa55d74 + (i & 1) * 0xd44);
+        uint32_t *p = (uint32_t *)(Place_Card + (i & 1) * 0xd44);
         for (j = 0; j <= 10; j++, p += 0x24) {
             uint32_t v = *p;
             if ((v & 0xfff) != 0 && Key_5687d0(v) == k)
@@ -20,31 +20,31 @@ GAME_FN(0x5687d0, CDECLCALL, uint32_t, Card_FindLocation, (int32_t key)) {
 
     for (i = 0; i < 2; i++) {
         uint32_t base = (i & 1) * 0xd44;
-        uint16_t w = *(uint16_t *)(0xa55d6a + base);
+        uint16_t w = *(uint16_t *)(Player_GraveCount + base);
         int32_t n;
         int32_t c;
         uint32_t *p;
 
         n = w & 0xff;
-        p = (uint32_t *)(0xa566f0 + base);
+        p = (uint32_t *)(Player_Grave + base);
         for (c = 0; c < n; c++, p++)
             if (Key_5687d0(*p) == k)
                 return ((uint32_t)(c & 0xffff) << 16) | (i & 0xff) | 0xe00;
 
-        n = *(uint8_t *)(0xa55d6c + base);
-        p = (uint32_t *)(0xa5686c + base);
+        n = *(uint8_t *)(Player_BanishedCount + base);
+        p = (uint32_t *)(Player_Banished + base);
         for (c = 0; c < n; c++, p++)
             if (Key_5687d0(*p) == k)
                 return ((uint32_t)(c & 0xffff) << 16) | (i & 0xff) | 0xf00;
 
-        n = (*(uint16_t *)(0xa55d68 + base)) >> 8;
-        p = (uint32_t *)(0xa56574 + base);
+        n = (*(uint16_t *)(Player_HandCount + base)) >> 8;
+        p = (uint32_t *)(Player_Deck + base);
         for (c = 0; c < n; c++, p++)
             if (Key_5687d0(*p) == k)
                 return ((uint32_t)(c & 0xffff) << 16) | (i & 0xff) | 0xd00;
 
         n = w >> 8;
-        p = (uint32_t *)(0xa566b4 + base);
+        p = (uint32_t *)(Player_Fusion + base);
         for (c = 0; c < n; c++, p++)
             if (Key_5687d0(*p) == k)
                 return ((uint32_t)(c & 0xffff) << 16) | (i & 0xff) | 0xc00;
@@ -52,9 +52,9 @@ GAME_FN(0x5687d0, CDECLCALL, uint32_t, Card_FindLocation, (int32_t key)) {
 
     for (i = 0; i < 2; i++) {
         uint32_t base = (i & 1) * 0xd44;
-        int32_t n = *(uint8_t *)(0xa55d68 + base);
+        int32_t n = *(uint8_t *)(Player_HandCount + base);
         int32_t c;
-        uint32_t *p = (uint32_t *)(0xa56434 + base);
+        uint32_t *p = (uint32_t *)(Player_Hand + base);
         for (c = 0; c < n; c++, p++)
             if (Key_5687d0(*p) == k)
                 return ((uint32_t)(c & 0xffff) << 16) | (i & 0xff) | 0xb00;

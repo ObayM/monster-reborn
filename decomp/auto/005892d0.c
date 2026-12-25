@@ -18,7 +18,7 @@ GAME_FN(0x5892d0, CDECLCALL, uint16_t, sub_5892d0, (uint8_t *param)) {
         uint32_t idx = FIELD(uint8_t, param, 2) & 1;
         if (CALL(CardBank_FindAndPost, idx, 0x3eb) != 0) {
             uint32_t word = FIELD(uint16_t, param, 2);
-            uint32_t tableVal = GAME_VAR(uint8_t, 0xa55d68 + idx * 0xd44);
+            uint32_t tableVal = GAME_VAR(uint8_t, Player_HandCount + idx * 0xd44);
             /* 32-bit shift: the whole 16-bit word goes into bits 15..30 */
             CALL(Event_Post_5b9170, (word << 15) | 0x1f, 0x3eb, tableVal, 0);
             return 100;
@@ -29,7 +29,7 @@ GAME_FN(0x5892d0, CDECLCALL, uint16_t, sub_5892d0, (uint8_t *param)) {
         uint32_t idx = FIELD(uint8_t, param, 2) & 1;
         if (CALL(CardBank_FindAndPost, idx, 0x40a) != 0) {
             uint32_t word = FIELD(uint16_t, param, 2);
-            uint32_t tableVal = GAME_VAR(uint8_t, 0xa55d68 + idx * 0xd44);
+            uint32_t tableVal = GAME_VAR(uint8_t, Player_HandCount + idx * 0xd44);
             CALL(Event_Post_5b9170, (word << 15) | 0x1f, 0x40a, tableVal, 0);
             return 100;
         }

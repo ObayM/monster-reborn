@@ -11,13 +11,13 @@ GAME_FN(0x5a7c50, CDECLCALL, uint32_t, sub_5a7c50, (uint32_t param_1)) {
         uint32_t col = (param_1 & 1u) * 0xd44u;
         for (;;) {
             uint32_t esi = (val >> 8) & 0x7fu;
-            uint32_t entry = *(const uint32_t *)(uintptr_t)(0xa55d74u + esi * 0x90u + col);
+            uint32_t entry = *(const uint32_t *)(uintptr_t)(Place_Card + esi * 0x90u + col);
             uint32_t edi = entry & 0xfffu;
 
-            if ((uint16_t)CALL(Card_GetId, edi) == 0x243u) {
+            if ((uint16_t)CALL(Card_Kind, edi) == 0x243u) {
                 if (CALL(sub_57ec70, param_1, esi, edi) != 0) {
-                    uint32_t w = (uint32_t)(*(const uint16_t *)(uintptr_t)(0xa55d74u + esi * 0x90u + col)) & 0xfffu;
-                    uint32_t a = CALL(sub_402290, w);
+                    uint32_t w = (uint32_t)(*(const uint16_t *)(uintptr_t)(Place_Card + esi * 0x90u + col)) & 0xfffu;
+                    uint32_t a = CALL(Card_Name, w);
                     uint8_t *dst = (uint8_t *)guest_frame() + 0x10;
                     CALL(Format_ExpandString, (uint32_t)(uintptr_t)dst, 0xfau, a);
                     CALL(sub_5bf800, (uint32_t)(uintptr_t)dst);
@@ -43,7 +43,7 @@ GAME_FN(0x5a7c50, CDECLCALL, uint32_t, sub_5a7c50, (uint32_t param_1)) {
         uint32_t e = ((val >> 8) & 0x7fu) - 5u;
         if (GAME_VAR(uint16_t, 0xa558b4) != 0) {
             uint32_t col = (param_1 & 1u) * 0xd44u;
-            uint32_t entry = *(const uint32_t *)(uintptr_t)(0xa55d74u + e * 0x90u + col);
+            uint32_t entry = *(const uint32_t *)(uintptr_t)(Place_Card + e * 0x90u + col);
             uint32_t arg2 = ((entry >> 24) & 0x7fu) * 2u + ((entry >> 12) & 1u);
             uint32_t tmp = ((param_1 << 15) | (e & 0x1fu)) | 0x20u;
             uint32_t arg1 = (tmp << 16) | (entry & 0xfffu);

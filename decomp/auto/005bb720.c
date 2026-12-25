@@ -30,8 +30,8 @@ static void RunCase66_5bb720(void) {
             uint32_t p = (uint32_t)(field & 1u);
             uint32_t idx = (uint32_t)((field >> 1) & 0x1fu);
             uint32_t off = p * 0xd44u + idx * 0x90u;
-            if ((*(uint32_t *)(uintptr_t)(0xa55d74u + off) & 0xfffu) != 0u &&
-                (*(uint8_t *)(uintptr_t)(0xa55e00u + off) & 4u) != 0u) {
+            if ((*(uint32_t *)(uintptr_t)(Place_Card + off) & 0xfffu) != 0u &&
+                (*(uint8_t *)(uintptr_t)(Place_State + off) & 4u) != 0u) {
                 CALL(Flag_HasBit, block, p, idx);
             }
         }
@@ -78,13 +78,13 @@ GAME_FN(0x5bb720, THISCALL, uint32_t, StateUpdate_5bb720, (uint32_t self)) {
 
     case 4: {
         uint16_t card = *(uint16_t *)(uintptr_t)esi;
-        uint32_t r1 = CALL(sub_402690, (self & 0xffff0000u) | (uint32_t)card);
+        uint32_t r1 = CALL(Card_IsMonster, (self & 0xffff0000u) | (uint32_t)card);
 
         if (r1 != 0u) {
             uint16_t card2 = *(uint16_t *)(uintptr_t)esi;
             uint32_t r2 = CALL(Card_IsSpecial_567620, (uint32_t)card2, 0u);
             if (r2 != 0u) {
-                uint32_t r3 = CALL(sub_5699c0, 0x5fau);
+                uint32_t r3 = CALL(Field_CountActiveBoth, 0x5fau);
                 if (r3 != 0u ||
                     (*(uint8_t *)(uintptr_t)(esi + 4u) & 4u) != 0u) {
                     EmitEvent_5bb720(r3, esi);
@@ -238,7 +238,7 @@ GAME_FN(0x5bb720, THISCALL, uint32_t, StateUpdate_5bb720, (uint32_t self)) {
                 return 1u;
             }
 
-            uint32_t cardId = CALL(Card_GetIntID, 0x443u);
+            uint32_t cardId = CALL(Card_FromKind, 0x443u);
             CALL(sub_578400,
                 (uint32_t)(*(uint8_t *)(uintptr_t)(esi + 2u) & 1u),
                 cardId
@@ -258,7 +258,7 @@ GAME_FN(0x5bb720, THISCALL, uint32_t, StateUpdate_5bb720, (uint32_t self)) {
             uint32_t p = (uint32_t)(field & 1u);
             uint32_t idx2 = (uint32_t)((field >> 1) & 0x1fu);
             uint32_t off = p * 0xd44u + idx2 * 0x90u;
-            if ((*(uint8_t *)(uintptr_t)(0xa55e00u + off) & 2u) != 0u) {
+            if ((*(uint8_t *)(uintptr_t)(Place_State + off) & 2u) != 0u) {
                 CALL(Flags_CheckAndUpdate, p, idx2, 1u, 0u);
                 return 1u;
             }

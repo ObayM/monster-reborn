@@ -21,24 +21,24 @@ GAME_FN(0x578030, CDECLCALL, uint32_t, sub_578030, (void *card, int32_t idx)) {
     base = 0xa57864u + (uint32_t)idx * 0x90u;
     cardid = (*(uint16_t *)base) & 0xfff;
 
-    if ((uint16_t)CALL(Bits_Get20, (uint32_t)*(uint16_t *)card) == 0x16) {
-        if (CALL(sub_56c460, side, u7) != 0)
+    if ((uint16_t)CALL(Card_Type, (uint32_t)*(uint16_t *)card) == 0x16) {
+        if (CALL(Monster_IgnoresSpells, side, u7) != 0)
             return 0;
     }
     if (cardid == 0)
         return 0;
 
-    r = (int32_t)CALL(sub_5699c0, 0x453);
+    r = (int32_t)CALL(Field_CountActiveBoth, 0x453);
     pos = (r > 0) ? 1u : 0u;
 
     if (pos != 0) {
         bFlag = 0;
     } else {
-        x = (uint16_t)CALL(Card_GetId, cardid);
+        x = (uint16_t)CALL(Card_Kind, cardid);
         if (x < 0x780) {
             bFlag = 1;
         } else {
-            y = (uint16_t)CALL(Card_GetId, cardid);
+            y = (uint16_t)CALL(Card_Kind, cardid);
             bFlag = (y > 0x783) ? 1u : 0u;
         }
     }
@@ -73,11 +73,11 @@ GAME_FN(0x578030, CDECLCALL, uint32_t, sub_578030, (void *card, int32_t idx)) {
     CALL(sub_576f40, u11, base);
 
     doSound = 0;
-    z = (uint16_t)CALL(Card_GetId, cardid);
+    z = (uint16_t)CALL(Card_Kind, cardid);
     if (z < 0x780) {
         doSound = 1;
     } else {
-        z2 = (uint16_t)CALL(Card_GetId, cardid);
+        z2 = (uint16_t)CALL(Card_Kind, cardid);
         doSound = (z2 > 0x783) ? 1 : 0;
     }
     if (doSound) {

@@ -19,7 +19,7 @@ GAME_FN(0x5938d0, CDECLCALL, uint32_t, StateStep_5938d0, (uint8_t *obj)) {
         uint32_t lo = (uint8_t)value;
         uint32_t hi = (uint8_t)(value >> 8);
 
-        uint32_t converted = CALL(sub_56f690, lo, hi);
+        uint32_t converted = CALL(Monster_Attack, lo, hi);
         uint32_t result = CALL(sub_5be050, converted);
 
         (void)CALL(CheckFlag_577b30, lo, hi);

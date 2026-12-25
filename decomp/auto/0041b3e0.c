@@ -21,7 +21,7 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
         return;
     }
     FIELD(uint32_t, me, 0x14) = card;
-    if (CALL(sub_402690, card) != 0) {
+    if (CALL(Card_IsMonster, card) != 0) {
         uint8_t *e = me + 0x15c;
         uint32_t v;
         uint32_t r800, r7b0;
@@ -33,8 +33,8 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
         CALL(sub_544b20, e, v);
         CALL(sub_544b70, e, 0x2bc);
         CALL(Obj_SetField18, e, FIELD(uint32_t, me, 0x1d8));
-        r800 = CALL(sub_402800, card) & 0xffff;
-        r7b0 = CALL(sub_4027b0, card) & 0xffff;
+        r800 = CALL(Card_Defense, card) & 0xffff;
+        r7b0 = CALL(Card_Attack, card) & 0xffff;
         CALL(Str_Format, e, (const char *)0x5eb914, r7b0, r800);
         CALL(sub_564900, me + 0xdc);
     }
@@ -55,11 +55,11 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
     StrFree_41b3e0(s2);
     StrFree_41b3e0(s1);
 
-    p = (const char *)CALL(sub_402290, card);
+    p = (const char *)CALL(Card_Name, card);
     StrAppendC_41b3e0(str, p);
     StrAppendC_41b3e0(str, (const char *)0x5eb8ec);
 
-    if (CALL(sub_402690, card) != 0) {
+    if (CALL(Card_IsMonster, card) != 0) {
         StrInit_41b3e0(s1);
         StrAssign_41b3e0(s1, (const char *)0x5eb8e8);
         p = (const char *)CALL(sub_41bb00, FIELD(uint32_t, me, 0x1d0));
@@ -75,8 +75,8 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
         StrFree_41b3e0(s3);
         StrFree_41b3e0(s2);
         StrFree_41b3e0(s1);
-        n = CALL(Bits_Get20, card) & 0xffff;
-        p = (const char *)CALL(sub_402590, n);
+        n = CALL(Card_Type, card) & 0xffff;
+        p = (const char *)CALL(Card_TypeText, n);
         StrAppendC_41b3e0(str, p);
         StrAppendC_41b3e0(str, (const char *)0x5eb8d8);
     }
@@ -97,7 +97,7 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
     StrFree_41b3e0(s2);
     StrFree_41b3e0(s1);
 
-    p = (const char *)CALL(sub_4022b0, card);
+    p = (const char *)CALL(Card_Text, card);
     StrAppendC_41b3e0(str, p);
 
     n = CLen_41b3e0((const char *)0x5eb8c8);

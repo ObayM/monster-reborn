@@ -40,22 +40,22 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         case 0x0c:
             type = 8;
             src_count = get_list_count(0xa55d6b, side);
-            src_base = 0xa566b4;
+            src_base = Player_Fusion;
             break;
         case 0x0d:
             type = 2;
             src_count = get_list_count(0xa55d69, side);
-            src_base = 0xa56574;
+            src_base = Player_Deck;
             break;
         case 0x0e:
             type = 4;
             src_count = get_list_count(0xa55d6a, side);
-            src_base = 0xa566f0;
+            src_base = Player_Grave;
             break;
         case 0x0f:
             type = 0x10;
             src_count = get_list_count(0xa55d6c, side);
-            src_base = 0xa5686c;
+            src_base = Player_Banished;
             break;
         default:
             return 0;
@@ -78,13 +78,13 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d68, s); i++) {
             uint32_t e = get_list_entry(0xa56434, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL(Card_GetId, id) == 0x4b2u)
+            if ((uint16_t)CALL(Card_Kind, id) == 0x4b2u)
                 push_entry(get_list_entry(0xa56434, s, i), 1);
         }
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL(Card_GetId, id) == 0x4b2u)
+            if ((uint16_t)CALL(Card_Kind, id) == 0x4b2u)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -95,8 +95,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u &&
-                (uint16_t)CALL(sub_4027b0, id) <= 0x5dcu)
+            if ((uint16_t)CALL(Card_Type, id) < 0x15u &&
+                (uint16_t)CALL(Card_Attack, id) <= 0x5dcu)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -106,7 +106,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL(Bits_Get20, id) == 0x15u)
+            if ((uint16_t)CALL(Card_Type, id) == 0x15u)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -125,13 +125,13 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d68, s); i++) {
             uint32_t e = get_list_entry(0xa56434, s, i);
-            uint32_t r = (uint16_t)CALL(Card_GetId, e & 0xfffu);
+            uint32_t r = (uint16_t)CALL(Card_Kind, e & 0xfffu);
             if (r > 0x3cu && (r < 0x3fu || r == 0x4e1u))
                 push_entry(get_list_entry(0xa56434, s, i), 1);
         }
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
-            uint32_t r = (uint16_t)CALL(Card_GetId, e & 0xfffu);
+            uint32_t r = (uint16_t)CALL(Card_Kind, e & 0xfffu);
             if (r > 0x3cu && (r < 0x3fu || r == 0x4e1u))
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
@@ -141,7 +141,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            uint32_t r = (uint16_t)CALL(Card_GetId, e & 0xfffu);
+            uint32_t r = (uint16_t)CALL(Card_Kind, e & 0xfffu);
             if (r == 0x3ebu || r == 0x40au)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
@@ -159,7 +159,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
-            if ((uint16_t)CALL(Card_GetId, e & 0xfffu) == 0x1a8u)
+            if ((uint16_t)CALL(Card_Kind, e & 0xfffu) == 0x1a8u)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -168,7 +168,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if ((uint16_t)CALL(Bits_Get20, e & 0xfffu) == 0x16u)
+            if ((uint16_t)CALL(Card_Type, e & 0xfffu) == 0x16u)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -179,8 +179,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u &&
-                (uint16_t)CALL(sub_402800, id) <= 0x5dcu)
+            if ((uint16_t)CALL(Card_Type, id) < 0x15u &&
+                (uint16_t)CALL(Card_Defense, id) <= 0x5dcu)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -190,8 +190,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if (CALL(sub_402690, id) == 0) {
-                uint32_t r = (uint16_t)CALL(Card_GetId, id);
+            if (CALL(Card_IsMonster, id) == 0) {
+                uint32_t r = (uint16_t)CALL(Card_Kind, id);
                 if (r < 0x605u || r > 0x608u)
                     push_entry(get_list_entry(0xa56574, s, i), 2);
             }
@@ -217,7 +217,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
             for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
                 uint32_t e = get_list_entry(0xa566f0, s, i);
                 uint32_t id = e & 0xfffu;
-                if ((uint16_t)CALL(Bits_Get20, id) < 0x15u &&
+                if ((uint16_t)CALL(Card_Type, id) < 0x15u &&
                     CALL(sub_599e00, x, i) != 0)
                     push_entry(get_list_entry(0xa566f0, s, i), 4);
             }
@@ -229,7 +229,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = (~param1) & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if (CALL(sub_402690, e & 0xfffu) != 0)
+            if (CALL(Card_IsMonster, e & 0xfffu) != 0)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -258,7 +258,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
-            uint32_t r = (uint16_t)CALL(Card_GetId, e & 0xfffu);
+            uint32_t r = (uint16_t)CALL(Card_Kind, e & 0xfffu);
             if (r == 0x3ebu || r == 0x40au)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
@@ -269,8 +269,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u &&
-                (uint16_t)CALL(sub_4027b0, id) <= 0x5dcu &&
+            if ((uint16_t)CALL(Card_Type, id) < 0x15u &&
+                (uint16_t)CALL(Card_Attack, id) <= 0x5dcu &&
                 CALL(sub_570b70, param1, id) != 0)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
@@ -303,7 +303,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = (~param1) & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if ((uint16_t)CALL(Bits_Get20, e & 0xfffu) == 0x16u)
+            if ((uint16_t)CALL(Card_Type, e & 0xfffu) == 0x16u)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -316,7 +316,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u &&
+            if ((uint16_t)CALL(Card_Type, id) < 0x15u &&
                 CALL(sub_599e00, param1, i) != 0)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
@@ -332,9 +332,9 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u &&
-                (uint16_t)CALL(sub_4027b0, id) <= 0x5dcu) {
-                uint16_t r = (uint16_t)CALL(sub_402650, id);
+            if ((uint16_t)CALL(Card_Type, id) < 0x15u &&
+                (uint16_t)CALL(Card_Attack, id) <= 0x5dcu) {
+                uint16_t r = (uint16_t)CALL(Card_Attribute, id);
                 int ok = 0;
                 switch (sel) {
                 case 0x0454: ok = (r == 5); break;
@@ -355,8 +355,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u &&
-                (uint16_t)CALL(sub_402740, id) == 3u)
+            if ((uint16_t)CALL(Card_Type, id) < 0x15u &&
+                (uint16_t)CALL(Card_Frame, id) == 3u)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -367,7 +367,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
-            if ((uint16_t)CALL(Card_GetId, e & 0xfffu) == (uint16_t)param2)
+            if ((uint16_t)CALL(Card_Kind, e & 0xfffu) == (uint16_t)param2)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -377,7 +377,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
             uint32_t id = e & 0xfffu;
-            if (CALL(sub_402690, id) != 0 &&
+            if (CALL(Card_IsMonster, id) != 0 &&
                 CALL(sub_599e00, param1, i) != 0) {
                 uint32_t x = ((e >> 12) & 1u) + ((e >> 24) & 0x7fu) * 2u;
                 if (x != param3)
@@ -391,8 +391,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL(Bits_Get20, id) == 0x16u &&
-                (uint16_t)CALL(sub_402700, id) == 6u)
+            if ((uint16_t)CALL(Card_Type, id) == 0x16u &&
+                (uint16_t)CALL(Card_SpellIcon, id) == 6u)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -402,9 +402,9 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
             uint32_t id = e & 0xfffu;
-            if (CALL(sub_402690, id) != 0 &&
-                (uint16_t)CALL(sub_4027b0, id) <= 0x5dcu &&
-                CALL(Card_CheckPredicate, id) == 0)
+            if (CALL(Card_IsMonster, id) != 0 &&
+                (uint16_t)CALL(Card_Attack, id) <= 0x5dcu &&
+                CALL(Card_IsEffectMonster, id) == 0)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -413,7 +413,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
-            if ((uint16_t)CALL(Bits_Get20, e & 0xfffu) == 0x16u)
+            if ((uint16_t)CALL(Card_Type, e & 0xfffu) == 0x16u)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -422,7 +422,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
-            uint32_t r = (uint16_t)CALL(Card_GetId, e & 0xfffu);
+            uint32_t r = (uint16_t)CALL(Card_Kind, e & 0xfffu);
             if (r == 0x22u || r == 0x4bau || r == 0x7f2u)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
@@ -432,7 +432,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
-            if ((uint16_t)CALL(Card_GetId, e & 0xfffu) == 0x2eau)
+            if ((uint16_t)CALL(Card_Kind, e & 0xfffu) == 0x2eau)
                 push_entry(get_list_entry(0xa56574, s, i), 2);
         }
         break;
@@ -441,7 +441,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            uint32_t r = (uint16_t)CALL(Card_GetId, e & 0xfffu);
+            uint32_t r = (uint16_t)CALL(Card_Kind, e & 0xfffu);
             if (r == 0x2eau || r == 0x4d8u)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
@@ -452,8 +452,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL(Bits_Get20, id) == 10u) {
-                uint32_t r = (uint32_t)(uint16_t)CALL(sub_4026c0, id);
+            if ((uint16_t)CALL(Card_Type, id) == 10u) {
+                uint32_t r = (uint32_t)(uint16_t)CALL(Card_Level, id);
                 if (r == param3 && CALL(sub_570b70, param1, id) != 0)
                     push_entry(get_list_entry(0xa56574, s, i), 2);
             }
@@ -465,8 +465,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d69, s); i++) {
             uint32_t e = get_list_entry(0xa56574, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL(Card_GetId, id) == 0x2fau) {
-                uint32_t ptr = (uint32_t)(uintptr_t)((uint32_t *)(0xa56574u + side_off(s)) + i);
+            if ((uint16_t)CALL(Card_Kind, id) == 0x2fau) {
+                uint32_t ptr = (uint32_t)(uintptr_t)((uint32_t *)(Player_Deck + side_off(s)) + i);
                 if (CALL(Field_FindSlot, param1, ptr) == 0)
                     push_entry(get_list_entry(0xa56574, s, i), 2);
             }
@@ -490,7 +490,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if (CALL(sub_402690, e & 0xfffu) != 0 && (e & 0x200000u) != 0)
+            if (CALL(Card_IsMonster, e & 0xfffu) != 0 && (e & 0x200000u) != 0)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -499,7 +499,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if ((uint16_t)CALL(Bits_Get20, e & 0xfffu) == 0x16u &&
+            if ((uint16_t)CALL(Card_Type, e & 0xfffu) == 0x16u &&
                 (get_list_entry(0xa566f0, s, i) & 0x400000u) != 0)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
@@ -510,7 +510,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = (~param1) & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if (CALL(sub_402690, e & 0xfffu) != 0)
+            if (CALL(Card_IsMonster, e & 0xfffu) != 0)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -520,7 +520,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if ((uint16_t)CALL(Bits_Get20, e & 0xfffu) < 0x15u)
+            if ((uint16_t)CALL(Card_Type, e & 0xfffu) < 0x15u)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -530,7 +530,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if ((uint16_t)CALL(Bits_Get20, e & 0xfffu) == 3u)
+            if ((uint16_t)CALL(Card_Type, e & 0xfffu) == 3u)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -545,10 +545,10 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u) {
-                uint32_t tmp = CALL(Card_GetIntID, param2);
-                uint16_t a = (uint16_t)CALL(sub_402650, tmp);
-                uint16_t b = (uint16_t)CALL(sub_402650, id);
+            if ((uint16_t)CALL(Card_Type, id) < 0x15u) {
+                uint32_t tmp = CALL(Card_FromKind, param2);
+                uint16_t a = (uint16_t)CALL(Card_Attribute, tmp);
+                uint16_t b = (uint16_t)CALL(Card_Attribute, id);
                 if (a == b)
                     push_entry(get_list_entry(0xa566f0, s, i), 4);
             }
@@ -569,7 +569,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint32_t s = param1 & 1u;
         for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
             uint32_t e = get_list_entry(0xa566f0, s, i);
-            if ((uint16_t)CALL(Bits_Get20, e & 0xfffu) < 0x15u)
+            if ((uint16_t)CALL(Card_Type, e & 0xfffu) < 0x15u)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -588,7 +588,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
                         if (CALL(sub_599e00, param1, i) != 0 &&
                             (get_list_entry(0xa566f0, s, i) & 0x180000u) != 0) {
                             uint32_t tmp = CALL(sub_5918c0, param3, (uint32_t)k);
-                            if (CALL(Card_Compatible, id, tmp) != 0) {
+                            if (CALL(Card_SameName, id, tmp) != 0) {
                                 uint32_t total = GAME_VAR(uint16_t, 0xa585a4);
                                 uint32_t j = 0;
                                 if (total != 0) {
@@ -631,8 +631,8 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         for (uint32_t i = 0; i < get_list_count(0xa55d6c, s); i++) {
             uint32_t e = get_list_entry(0xa5686c, s, i);
             uint32_t id = e & 0xfffu;
-            if ((uint16_t)CALL(Bits_Get20, id) < 0x15u) {
-                uint8_t b = *(uint8_t *)(0xa569e8u + side_off(s) + i * 2u);
+            if ((uint16_t)CALL(Card_Type, id) < 0x15u) {
+                uint8_t b = *(uint8_t *)(Player_BanishedHow + side_off(s) + i * 2u);
                 if (b != 0x80u)
                     push_entry(e, 0x10);
             }
@@ -652,10 +652,10 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
         uint16_t *types = (uint16_t *)0xa584a4;
 
         if (!flag1) {
-            if (CALL(sub_569cb0, param1) == 0) {
+            if (CALL(Player_HasToonWorld, param1) == 0) {
                 uint32_t i = 0;
                 while (i < *count) {
-                    if (CALL(Card_IsSpecial_5675f0, ids[i] & 0xfffu) != 0) {
+                    if (CALL(Card_IsToon, ids[i] & 0xfffu) != 0) {
                         for (int32_t j = (int32_t)i; j < (int32_t)*count - 1; j++) {
                             ids[j] = ids[j + 1];
                             types[j] = types[j + 1];

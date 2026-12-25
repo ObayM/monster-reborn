@@ -111,7 +111,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         FIELD(uint32_t, fr, 0x2c) = high16;
         FIELD(uint16_t, fr, 0x28) = (uint16_t)byte1;
 
-        uint32_t q = CALL(sub_5700f0, r & 0xffu, byte1,
+        uint32_t q = CALL(Card_At, r & 0xffu, byte1,
                                 high16 & 0xffffu);
         CALL(CopyWord_5675c0, 0xa558b0u, q);
 
@@ -127,7 +127,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         l30 = (uint16_t)((l30 & 0xbfffu) | ((rv1 & 1u) << 14));
         FIELD(uint16_t, fr, 0x10) = l30;
 
-        uint32_t rv2 = CALL(sub_570420, l30 & 1u,
+        uint32_t rv2 = CALL(Card_IsFaceUp, l30 & 1u,
                                   (l30 >> 1) & 0x1fu,
                                   (l30 >> 6) & 0xffu);
         l30 = (uint16_t)((l30 & 0x7fffu) | ((rv2 << 15) & 0xffffu));
@@ -146,14 +146,14 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         uint16_t l20 = (uint16_t)l20_pack;
         FIELD(uint16_t, fr, 0x20) = l20;
 
-        CALL(sub_570790, l30 & 1u,
+        CALL(Card_TakeAway, l30 & 1u,
                    (l30 >> 1) & 0x1fu,
                    (l30 >> 6) & 0xffu);
 
         uint32_t packedAB =
             ((FIELD(uint8_t, fr, 0x14) & 0xffu) << 8) |
             (FIELD(uint8_t, fr, 0x18) & 0xffu);
-        CALL(sub_5708d0, l20 & 1u, (l20 >> 1) & 0x1fu,
+        CALL(Card_PutAt, l20 & 1u, (l20 >> 1) & 0x1fu,
                    packedAB, 0xa558b0u);
 
         uint32_t rec = GAME_VAR(uint32_t, 0xa558b0) & 0xfffu;
@@ -161,7 +161,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
                    (uint32_t)(fr + 0x20));
 
         uint32_t fA3d = FIELD(uint32_t, fr, 0x24);
-        CALL(Flags_SetBit_570710, fA2, fA3d, 1u, 1u);
+        CALL(Place_SetFlag, fA2, fA3d, 1u, 1u);
 
         uint32_t st = GAME_VAR(uint32_t, 0xa558ac);
         st ^= ((st + 1u) ^ st) & 0x7fu;

@@ -11,13 +11,13 @@ _Static_assert(offsetof(SmartObj, ptr) == 4 && offsetof(SmartObj, owned) == 8 &&
 static uint32_t ExtractAt(uint32_t sel, uint32_t addr) {
     switch (sel) {
     case 0: return CALL(GetWord_402540, *(volatile uint32_t *)addr) & 0xffffu;
-    case 1: return CALL(sub_4027b0, *(volatile uint32_t *)addr) & 0xffffu;
-    case 2: return CALL(sub_402800, *(volatile uint32_t *)addr) & 0xffffu;
-    case 3: return CALL(Bits_Get20, *(volatile uint32_t *)addr) & 0xffffu;
-    case 4: return CALL(sub_402650, *(volatile uint32_t *)addr) & 0xffffu;
-    case 5: return CALL(sub_4026c0, *(volatile uint32_t *)addr) & 0xffffu;
-    case 6: return CALL(sub_402740, *(volatile uint32_t *)addr) & 0xffffu;
-    case 7: return CALL(sub_402700, *(volatile uint32_t *)addr) & 0xffffu;
+    case 1: return CALL(Card_Attack, *(volatile uint32_t *)addr) & 0xffffu;
+    case 2: return CALL(Card_Defense, *(volatile uint32_t *)addr) & 0xffffu;
+    case 3: return CALL(Card_Type, *(volatile uint32_t *)addr) & 0xffffu;
+    case 4: return CALL(Card_Attribute, *(volatile uint32_t *)addr) & 0xffffu;
+    case 5: return CALL(Card_Level, *(volatile uint32_t *)addr) & 0xffffu;
+    case 6: return CALL(Card_Frame, *(volatile uint32_t *)addr) & 0xffffu;
+    case 7: return CALL(Card_SpellIcon, *(volatile uint32_t *)addr) & 0xffffu;
     default: return 0;
     }
 }

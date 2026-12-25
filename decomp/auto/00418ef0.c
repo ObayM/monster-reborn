@@ -57,7 +57,7 @@ GAME_FN(0x418ef0, THISCALL, void, Sprite_Draw, (uint8_t *self, uint32_t param_2)
                 uint32_t a = ww & 1;
                 uint32_t idx = ((ww >> 6) & 0xff) + a * 849;
                 CALL_THIS(vfn_418ef0((uint32_t)self, 0x10), (uint32_t)self,
-                          GAME_VAR(uint32_t, 0xa56434 + idx * 4) & 0xfff);
+                          GAME_VAR(uint32_t, Player_Hand + idx * 4) & 0xfff);
             }
             return;
         } else {
@@ -150,7 +150,7 @@ GAME_FN(0x418ef0, THISCALL, void, Sprite_Draw, (uint8_t *self, uint32_t param_2)
             g = GAME_VAR(uint8_t, Duel_Seats);
             f = ((~w) & 1) ^ (((uint8_t)~g) & 1);
             if ((((w ^ g) & 1) == 0 || (w & 0x8000) != 0) && (w & 0x3e) < 0x20) {
-                uint32_t p = CALL(sub_5700f0, w & 1, (w >> 1) & 0x1f, (w >> 6) & 0xff);
+                uint32_t p = CALL(Card_At, w & 1, (w >> 1) & 0x1f, (w >> 6) & 0xff);
                 f = (((~FIELD(uint32_t, (uint8_t *)p, 0)) >> 12) & 1) ^
                     (((uint8_t)~GAME_VAR(uint8_t, Duel_Seats)) & 1);
             }

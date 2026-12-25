@@ -33,17 +33,17 @@ GAME_FN(0x4194d0, THISCALL, void, sub_4194d0, (uint8_t *self, uint32_t param_)) 
     uint32_t out[3];
 
     if (cnt > 10) {
-        FIELD(uint32_t, self, 0x4c) = CALL(sub_4027b0, FIELD(uint32_t, self, 0x10)) & 0xffff;
-        FIELD(uint32_t, self, 0x50) = CALL(sub_402800, FIELD(uint32_t, self, 0x10)) & 0xffff;
+        FIELD(uint32_t, self, 0x4c) = CALL(Card_Attack, FIELD(uint32_t, self, 0x10)) & 0xffff;
+        FIELD(uint32_t, self, 0x50) = CALL(Card_Defense, FIELD(uint32_t, self, 0x10)) & 0xffff;
         return;
     }
     if ((flags & 0x3e) ||
         ((((GAME_VAR(uint8_t, Duel_Seats) ^ flags) & 1) != 0) && !(flags & 0x8000))) {
-        FIELD(uint32_t, self, 0x4c) = CALL(sub_4027b0, FIELD(uint32_t, self, 0x10)) & 0xffff;
-        FIELD(uint32_t, self, 0x50) = CALL(sub_402800, FIELD(uint32_t, self, 0x10)) & 0xffff;
+        FIELD(uint32_t, self, 0x4c) = CALL(Card_Attack, FIELD(uint32_t, self, 0x10)) & 0xffff;
+        FIELD(uint32_t, self, 0x50) = CALL(Card_Defense, FIELD(uint32_t, self, 0x10)) & 0xffff;
         goto done;
     }
-    CALL(Duel_CalcCardValue, flags & 1, (uint32_t)cnt, (uint32_t)(uintptr_t)out);
+    CALL(Monster_CalcStats, flags & 1, (uint32_t)cnt, (uint32_t)(uintptr_t)out);
     if (FIELD(uint32_t, self, 0x10) != (out[0] & 0xffff)) goto done;
 
     {
@@ -71,12 +71,12 @@ GAME_FN(0x4194d0, THISCALL, void, sub_4194d0, (uint8_t *self, uint32_t param_)) 
         uint32_t sel = (uint32_t)((((uint8_t)~GAME_VAR(uint8_t, Duel_Seats)) ^ FIELD(uint8_t, self, 0x24)) & 1);
         int32_t iVar6 = (int32_t)(((sel ? 0x5cu : 0u) - 0x2eu) + FIELD(uint32_t, self, 0x34)) - h / 2;
 
-        v = CALL(sub_402800, (uint32_t)FIELD(uint16_t, self, 0x10)) & 0xffff;
+        v = CALL(Card_Defense, (uint32_t)FIELD(uint16_t, self, 0x10)) & 0xffff;
         if (newy > (int32_t)v) {
             FIELD(uint32_t, self, 0xb0) = CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f33ec), 2);
             v = Cfg_4194d0(0x14);
         } else {
-            uint32_t v2 = CALL(sub_402800, (uint32_t)FIELD(uint16_t, self, 0x10)) & 0xffff;
+            uint32_t v2 = CALL(Card_Defense, (uint32_t)FIELD(uint16_t, self, 0x10)) & 0xffff;
             if (newy < (int32_t)v2) {
                 FIELD(uint32_t, self, 0xb0) = CALL(sub_417f40, GAME_VAR(uint32_t, 0x5f33ec), 3);
                 v = Cfg_4194d0(0x1c);
@@ -117,14 +117,14 @@ GAME_FN(0x4194d0, THISCALL, void, sub_4194d0, (uint8_t *self, uint32_t param_)) 
         CALL(sub_480300, sb, param_, (uint32_t)(FIELD(int32_t, self, 0x30) + l18),
                   (uint32_t)iVar6, 10, 0xa0, 0);
 
-        v = CALL(sub_4027b0, (uint32_t)FIELD(uint16_t, self, 0x10)) & 0xffff;
+        v = CALL(Card_Attack, (uint32_t)FIELD(uint16_t, self, 0x10)) & 0xffff;
         if (newx > (int32_t)v) {
             uint8_t *g = (uint8_t *)GAME_VAR(uint32_t, 0x5f33ec);
             uint32_t idx = Slot_Acquire_4194d0(g, 2);
             FIELD(uint32_t, self, 0xb0) = Slot_Tex_4194d0(g, idx);
             v = Cfg_4194d0(0x14);
         } else {
-            uint32_t v2 = CALL(sub_4027b0, (uint32_t)FIELD(uint16_t, self, 0x10)) & 0xffff;
+            uint32_t v2 = CALL(Card_Attack, (uint32_t)FIELD(uint16_t, self, 0x10)) & 0xffff;
             uint8_t *g = (uint8_t *)GAME_VAR(uint32_t, 0x5f33ec);
             if (newx < (int32_t)v2) {
                 uint32_t idx = Slot_Acquire_4194d0(g, 3);

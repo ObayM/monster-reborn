@@ -11,7 +11,7 @@ GAME_FN(0x573430, CDECLCALL, void, Command_573430, (void)) {
         STATE ^= ((STATE + 1) ^ STATE) & 0x7f;
         break;
     case 1: {
-        uint32_t *slot = (uint32_t *)(0xa56434 + side * 0xd44 + place * 4);
+        uint32_t *slot = (uint32_t *)(Player_Hand + side * 0xd44 + place * 4);
         uint16_t how[2];
         CALL(CopyWord_5675c0, 0xa558b0, slot);
         *slot &= 0xfffff000;
@@ -27,7 +27,7 @@ GAME_FN(0x573430, CDECLCALL, void, Command_573430, (void)) {
         if (flags & 0x10) CARD = (CARD & 0xffefffff) | 0x80000;
         if (flags & 0x20) CARD = (CARD & 0xfff7ffff) | 0x100000;
         if (flags & 1) CARD |= 0x400000;
-        CALL(CardRecord_Add, 0xa558b0, 0);
+        CALL(Banished_AddCard, 0xa558b0, 0);
         STATE &= ~0x4000u;
         break;
     }

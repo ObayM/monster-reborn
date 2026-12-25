@@ -31,9 +31,9 @@ GAME_FN(0x590870, CDECLCALL, uint16_t, sub_590870, (uint8_t *param))
         sel = 1u - (uint32_t)(FIELD(uint8_t, param, 2) & 1);
         if (CALL(Selection_Build, sel, 0x5f0, 0) == 0)
             return 0;
-        if (CALL(CountActiveSlots_56a000, sel) == 0)
+        if (CALL(Field_CountFreeZones, sel) == 0)
             return 0;
-        if (CALL(sub_570b40, sel) == 0)
+        if (CALL(Player_CanSpecialSummon, sel) == 0)
             return 0;
         r = CALL(sub_5bcf40, sel, 0x5f0);
         return (r & 0xFFFF0000u) | 0x7fu;

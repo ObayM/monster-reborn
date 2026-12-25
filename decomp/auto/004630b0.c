@@ -113,7 +113,7 @@ scan_again:
             id = *(uint32_t *)(elem + 0x50);
         }
 
-        pStr = CALL(sub_402290, id);
+        pStr = CALL(Card_Name, id);
         n = 0;
         while (*(uint8_t *)(pStr + n) != 0) {
             n++;

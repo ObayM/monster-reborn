@@ -66,8 +66,8 @@ GAME_FN(0x593cf0, CDECLCALL, uint32_t, sub_593cf0, (TargetObj *self)) {
             return 0;
         if (CALL(sub_592b00, self, v44, sum) == 0)
             return 0;
-        s = CALL(CountActiveSlots_569d50, 1);
-        s += CALL(CountActiveSlots_569d50, 0);
+        s = CALL(Field_CountMonsters, 1);
+        s += CALL(Field_CountMonsters, 0);
         if (s != 1) {
             GAME_VAR(uint8_t, 0xa55c8e) = (uint8_t)(GAME_VAR(uint8_t, 0xa55c8e) + 1);
             return 0;

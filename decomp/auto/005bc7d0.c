@@ -34,28 +34,28 @@ GAME_FN(0x5bc7d0, CDECLCALL, uint32_t, sub_5bc7d0, (uint32_t param1, uint32_t pa
         if (id == 0x529) {
             CALL(Str_CopyResolveIndex, (uint32_t)buf, 0xb);
         } else if (id == 0x5f0) {
-            uint32_t r = CALL(Card_GetIntID, param2);
-            r = CALL(sub_402290, r);
+            uint32_t r = CALL(Card_FromKind, param2);
+            r = CALL(Card_Name, r);
             CALL(Format_ExpandString, (uint32_t)buf, 0xe, r);
         } else {
-            uint32_t r = CALL(Card_GetIntID, param2);
-            r = CALL(sub_402290, r);
+            uint32_t r = CALL(Card_FromKind, param2);
+            r = CALL(Card_Name, r);
             CALL(Format_ExpandString, (uint32_t)buf, 0xfa, r);
         }
     } else if (id == 0x48a) {
-        uint32_t r = CALL(sub_402290, param3);
+        uint32_t r = CALL(Card_Name, param3);
         CALL(Format_ExpandString, (uint32_t)buf, 0x106, r);
         flag = 0;
     } else if (id == 0x39) {
-        uint32_t r = CALL(Card_GetIntID, param2);
-        r = CALL(sub_402290, r);
+        uint32_t r = CALL(Card_FromKind, param2);
+        r = CALL(Card_Name, r);
         CALL(Format_ExpandString, (uint32_t)buf, 0xe3, r);
     } else if (id == 0x47d) {
         CALL(Str_CopyResolveIndex, (uint32_t)buf, 0xed);
         flag = 0;
     } else {
-        uint32_t r = CALL(Card_GetIntID, param2);
-        r = CALL(sub_402290, r);
+        uint32_t r = CALL(Card_FromKind, param2);
+        r = CALL(Card_Name, r);
         CALL(Format_ExpandString, (uint32_t)buf, 0xfa, r);
     }
 

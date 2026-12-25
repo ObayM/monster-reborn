@@ -12,7 +12,7 @@ GAME_FN(0x58e580, CDECLCALL, uint16_t, sub_58e580, (uint8_t *self)) {
         return 0;
 
     bit = FIELD(uint8_t, card, 2) & 1;
-    if (CALL(sub_56a400, bit) == 0xffffffffu)
+    if (CALL(Field_FindFreeSpellZone, bit) == 0xffffffffu)
         return 0;
 
     if (CALL(sub_583470, card, 0, &self) == 0)
@@ -25,7 +25,7 @@ GAME_FN(0x58e580, CDECLCALL, uint16_t, sub_58e580, (uint8_t *self)) {
         return 0;
 
     bit = FIELD(uint8_t, card, 2) & 1;
-    h = CALL(sub_56a400, bit);
+    h = CALL(Field_FindFreeSpellZone, bit);
 
     bit = FIELD(uint8_t, card, 2) & 1;
     r = (FIELD(uint16_t, card, 4) >> 5) & 0xff;

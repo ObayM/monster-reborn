@@ -99,6 +99,6 @@ GAME_FN(0x48ddd0, THISCALL, uint32_t, sub_48ddd0, (uint8_t *self)) {
         delay = 100;
     }
 
-    uint32_t res = CALL(sub_402560, newsel + 0x105eu);
+    uint32_t res = CALL(Dialog_Text, newsel + 0x105eu);
     return CALL(sub_48c3a0, (void *)(self + 0xa8), 0x104u, delay, res, p1, 0);
 }

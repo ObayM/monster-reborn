@@ -8,7 +8,7 @@ GAME_FN(0x5889a0, CDECLCALL, uint16_t, sub_5889a0, (uint8_t *param)) {
     if (((param[6] ^ (uint8_t)w2) & 1) == 0)
         return 0;
     uint32_t sel = 1u - (uint32_t)(w2 & 1);
-    if (*(const uint8_t *)(0xa55d68u + sel * 3396u) == 0)
+    if (*(const uint8_t *)(Player_HandCount + sel * 3396u) == 0)
         return 0;
     uint32_t st = GAME_VAR(uint8_t, 0xa55c8a);
     if (st == 0x7f) {
@@ -34,7 +34,7 @@ GAME_FN(0x5889a0, CDECLCALL, uint16_t, sub_5889a0, (uint8_t *param)) {
         b = GAME_VAR(uint32_t, 0xa55048);
         c = GAME_VAR(uint32_t, 0xa5504c);
         r = CALL(sub_570230, a, b, c);
-        r = CALL(Card_GetId, r);
+        r = CALL(Card_Kind, r);
 
         uint32_t bit = (uint32_t)(param[2] & 1);
         uint32_t e1 = ((1u - bit) ? 0x8000u : 0u) | 0x1fu;

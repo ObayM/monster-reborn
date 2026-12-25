@@ -20,10 +20,10 @@ GAME_FN(0x5868a0, CDECLCALL, uint16_t, sub_5868a0, (uint8_t *param_1)) {
     idx = uVar6 * 0x90u + uVar3 * 0xd44u;
 
     mode = GAME_VAR(uint8_t, 0xa55c8a);
-    uVar9 = (uint32_t)FIELD(uint16_t, (uint8_t *)0xa55d74, idx) & 0xfffu;
+    uVar9 = (uint32_t)FIELD(uint16_t, (uint8_t *)Place_Card, idx) & 0xfffu;
 
     if (mode == 0x7eu) {
-        uint32_t v = CALL(Duel_GetCardValue, uVar8, uVar6);
+        uint32_t v = CALL(Monster_Defense, uVar8, uVar6);
         if ((int32_t)v > 2000) {
             CALL(sub_574f40, param_1, uVar8, uVar6, 0);
         } else {
@@ -55,11 +55,11 @@ GAME_FN(0x5868a0, CDECLCALL, uint16_t, sub_5868a0, (uint8_t *param_1)) {
         if (CALL(sub_583470, param_1, 0, 0) == 0)
             return 0;
 
-        condw = FIELD(uint16_t, (uint8_t *)0xa55d74, idx + 6);
+        condw = FIELD(uint16_t, (uint8_t *)Place_Card, idx + 6);
         if ((condw & 1u) == 0 || (condw & 2u) != 0)
             return 0;
 
-        id = CALL(Card_GetId, uVar9) & 0xffffu;
+        id = CALL(Card_Kind, uVar9) & 0xffffu;
         if (id != 0x1cdu && id != 0x45cu) {
             CALL(sub_574f40, param_1, uVar8, uVar6, 1);
             return 0x7fu;
@@ -67,8 +67,8 @@ GAME_FN(0x5868a0, CDECLCALL, uint16_t, sub_5868a0, (uint8_t *param_1)) {
 
         CALL(sub_574f40, param_1, uVar8, uVar6, 0);
 
-        dw = FIELD(uint32_t, (uint8_t *)0xa55d74, idx);
-        b6 = (uint32_t)FIELD(uint8_t, (uint8_t *)0xa55d74, idx + 6);
+        dw = FIELD(uint32_t, (uint8_t *)Place_Card, idx);
+        b6 = (uint32_t)FIELD(uint8_t, (uint8_t *)Place_Card, idx + 6);
         i4 = ((dw >> 12) & 1u) + (((dw >> 24) & 0x7fu) * 2u);
         flagBits = b6 & 3u;
         v = (((flagBits << 4) | (uVar6 & 0xfu)) << 1) | (uVar8 & 1u);

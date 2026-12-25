@@ -41,7 +41,7 @@ GAME_FN(0x58b400, CDECLCALL, uint16_t, sub_58b400, (uint8_t *param_1)) {
 
     if (cmd == 0x7fu) {
         uint8_t *slot = (uint8_t *)guest_frame() + 0xc;
-        uint32_t r = CALL(CountActiveSlots_56a000, idx);
+        uint32_t r = CALL(Field_CountFreeZones, idx);
 
         if (r != 0 &&
             (((uint32_t)GAME_VAR(uint8_t, 0xa55c8c) >> (idx & 0x1fu)) & 1u) != 0 &&
@@ -51,9 +51,9 @@ GAME_FN(0x58b400, CDECLCALL, uint16_t, sub_58b400, (uint8_t *param_1)) {
 
             r = CALL(sub_56cb40, idx, slot);
             if (r != 0) {
-                int16_t t = (int16_t)CALL(Card_GetId, (uint32_t)load16(base));
+                int16_t t = (int16_t)CALL(Card_Kind, (uint32_t)load16(base));
                 if (t == 0x45c) {
-                    uint32_t r2 = CALL(sub_567a00, load32(slot) & 0xfffu);
+                    uint32_t r2 = CALL(Card_IsSpecialSummonOnly, load32(slot) & 0xfffu);
                     CALL(sub_5adb10, idx, slot, (r2 != 0) ? 1u : 0u, 0x20u, 0xeu, idx);
                 } else if (t == 0x487) {
                     CALL(sub_5ada20, idx, slot, 0u, 1u, 0x20u, 0xeu, idx);
@@ -67,8 +67,8 @@ GAME_FN(0x58b400, CDECLCALL, uint16_t, sub_58b400, (uint8_t *param_1)) {
     if (cmd == 0x80u) {
         GAME_VAR(uint16_t, 0xa55c8a) = (uint16_t)(state & 0xffu);
 
-        uint8_t b = (uint8_t)CALL(sub_570b40, 0u);
-        uint16_t u = (uint16_t)CALL(sub_570b40, 1u);
+        uint8_t b = (uint8_t)CALL(Player_CanSpecialSummon, 0u);
+        uint16_t u = (uint16_t)CALL(Player_CanSpecialSummon, 1u);
 
         uint8_t oldbyte = GAME_VAR(uint8_t, 0xa55c8c);
         uint16_t oldlow = GAME_VAR(uint16_t, 0xa55c8c);

@@ -19,15 +19,15 @@ GAME_FN(0x594520, CDECLCALL, uint32_t, sub_594520, (uint8_t *param_1))
             uint8_t bVar6 = FIELD(uint8_t, param_1, 0x10);
             uint32_t uVar5 = (uint32_t)FIELD(uint8_t, param_1, 0x11);
             uint32_t idx1 = (uint32_t)(bVar6 & 1u) * 0x351u + uVar5 * 0x24u;
-            uint32_t v1 = GAME_VAR(uint32_t, (0xa55d74u + idx1 * 4u));
+            uint32_t v1 = GAME_VAR(uint32_t, (Place_Card + idx1 * 4u));
 
             if ((v1 & 0xfffu) != 0) {
-                uint32_t addr2 = 0xa55d7au + uVar5 * 0x90u
+                uint32_t addr2 = Place_Flags + uVar5 * 0x90u
                                  + (uint32_t)(bVar6 & 1u) * 0xd44u;
                 uint8_t v2 = GAME_VAR(uint8_t, addr2);
 
                 if ((v2 & 1u) == 0) {
-                    if (CALL(sub_56c510, (uint32_t)bVar6, uVar5) != 0) {
+                    if (CALL(Place_CanBeTargeted, (uint32_t)bVar6, uVar5) != 0) {
                         if (((uint32_t)FIELD(uint16_t, param_1, 2) & 1u)
                             != (uint32_t)bVar6) {
                             bVar1 = 1;

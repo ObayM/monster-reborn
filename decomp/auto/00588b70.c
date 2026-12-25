@@ -12,11 +12,11 @@ GAME_FN(0x588b70, CDECLCALL, uint16_t, Duel_CheckAction, (uint8_t *self, uint32_
 
     v = *(uint16_t *)(self + 2);
     idx = ((((uint32_t)v >> 1) & 0x1f) * 0x90) + (((uint32_t)v & 1) * 0xd44);
-    d = *(uint32_t *)(0xa55d74 + idx) & 0xfff;
+    d = *(uint32_t *)(Place_Card + idx) & 0xfff;
     if ((uint16_t)d != *(uint16_t *)self)
         return 0;
 
-    if (GAME_VAR(uint8_t, 0xa577ec) & 1)
+    if (GAME_VAR(uint8_t, Duel_Flags) & 1)
         return 0;
 
     if (*(uint16_t *)(self + 6) == 0)

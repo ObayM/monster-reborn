@@ -17,7 +17,7 @@ GAME_FN(0x584390, CDECLCALL, uint16_t, sub_584390, (uint32_t param_1)) {
     }
     if (mode == 0x80) {
         uint32_t a = (*(uint16_t *)(p + 2)) & 1;
-        uint8_t flag = a ? GAME_VAR(uint8_t, 0xa56aad) : GAME_VAR(uint8_t, 0xa55d69);
+        uint8_t flag = a ? GAME_VAR(uint8_t, 0xa56aad) : GAME_VAR(uint8_t, Player_DeckCount);
         if (flag != 0) {
             uint32_t t = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3;
             t = (t >> (a & 31)) & 1;

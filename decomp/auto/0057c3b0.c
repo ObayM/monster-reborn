@@ -6,7 +6,7 @@ GAME_FN(0x57c3b0, CDECLCALL, uint32_t, sub_57c3b0, (uint32_t param_1, uint32_t p
     uint32_t idx = (param_2 >> 8) & 0xffu;
     uint32_t low = param_2 & 0xffu;
     uint32_t off = idx * 0x90u + side * 0xd44u;
-    uint32_t code = *(uint16_t *)(0x00a55d74u + off) & 0xfffu;
+    uint32_t code = *(uint16_t *)(Place_Card + off) & 0xfffu;
 
     (void)param_1;
 
@@ -16,14 +16,14 @@ GAME_FN(0x57c3b0, CDECLCALL, uint32_t, sub_57c3b0, (uint32_t param_1, uint32_t p
     if (code == 0) {
         return 0;
     }
-    if ((*(uint8_t *)(0x00a55d7au + off) & 2u) == 0) {
+    if ((*(uint8_t *)(Place_Flags + off) & 2u) == 0) {
         return 0;
     }
-    if (CALL(sub_56c510, low, idx) == 0) {
+    if (CALL(Place_CanBeTargeted, low, idx) == 0) {
         return 0;
     }
-    if ((uint16_t)CALL(Bits_Get20, code) >= 0x15u) {
+    if ((uint16_t)CALL(Card_Type, code) >= 0x15u) {
         return 0;
     }
-    return ((uint16_t)CALL(sub_402740, code) == 2u) ? 1u : 0u;
+    return ((uint16_t)CALL(Card_Frame, code) == 2u) ? 1u : 0u;
 }

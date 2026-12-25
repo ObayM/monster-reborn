@@ -17,7 +17,7 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, sub_5872b0, (uint16_t *param_1)) {
     uint32_t parity = (uint32_t)second & 1u;
     uint32_t index = ((uint32_t)second >> 1) & 0x1fu;
     uint32_t entry = *(volatile uint32_t *)(uintptr_t)(
-        0xa55d74u + index * 0x90u + parity * 0xd44u);
+        Place_Card + index * 0x90u + parity * 0xd44u);
 
     if ((entry & 0xfffu) != (uint32_t)first) {
         return 0;
@@ -27,7 +27,7 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, sub_5872b0, (uint16_t *param_1)) {
 
     switch (state - 0x78u) {
     case 0: {
-        uint16_t id = (uint16_t)CALL(Card_GetId, (uint32_t)first);
+        uint16_t id = (uint16_t)CALL(Card_Kind, (uint32_t)first);
 
         if (id < 0x483u) {
             if (id == 0x482u) {
@@ -73,26 +73,26 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, sub_5872b0, (uint16_t *param_1)) {
         uint32_t col = chosen & 1u;
         uint32_t row = (uint32_t)GAME_VAR(uint8_t, 0xa55c8c);
         uint32_t raw = *(volatile uint32_t *)(uintptr_t)(
-            0xa55d74u + row * 0x90u + col * 0xd44u);
+            Place_Card + row * 0x90u + col * 0xd44u);
         uint32_t key = raw & 0xfffu;
 
         if (key != 0u && (chosen != parity || row != index)) {
             uint8_t flags = *(volatile uint8_t *)(uintptr_t)(
-                0xa55d7au + row * 0x90u + col * 0xd44u);
+                Place_Flags + row * 0x90u + col * 0xd44u);
 
             if ((flags & 2u) != 0) {
                 uint32_t result = 0;
                 uint16_t id =
-                    (uint16_t)CALL(Card_GetId, (uint32_t)first);
+                    (uint16_t)CALL(Card_Kind, (uint32_t)first);
 
                 if (id < 0x483u) {
                     if (id == 0x482u) {
                         uint16_t r =
-                            (uint16_t)CALL(Bits_Get20, key);
+                            (uint16_t)CALL(Card_Type, key);
                         result = (r != 0x15u);
                     } else if (id == 0x2efu || id == 0x409u) {
                         uint16_t r =
-                            (uint16_t)CALL(Bits_Get20, key);
+                            (uint16_t)CALL(Card_Type, key);
                         result = (r == 0x15u);
                     }
                 } else if (id == 0x601u) {
@@ -100,10 +100,10 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, sub_5872b0, (uint16_t *param_1)) {
                 }
 
                 uint32_t raw2 = *(volatile uint32_t *)(uintptr_t)(
-                    0xa55d74u + row * 0x90u + col * 0xd44u);
+                    Place_Card + row * 0x90u + col * 0xd44u);
                 uint32_t key2 = raw2 & 0xfffu;
                 uint16_t id2 =
-                    (uint16_t)CALL(Card_GetId, key2);
+                    (uint16_t)CALL(Card_Kind, key2);
 
                 if (id2 != 0x603u && result != 0u) {
                     uint32_t code = (chosen << 15) | 0xb1u;

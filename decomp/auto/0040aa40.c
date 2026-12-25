@@ -14,7 +14,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
     uint32_t bit15 = (word0 & 0x8000u) >> 15;
     FIELD(uint32_t, frame, 0x2c) = bit15;
 
-    uint32_t id = CALL(Card_GetIntID, word0 >> 16) & 0xffffu;
+    uint32_t id = CALL(Card_FromKind, word0 >> 16) & 0xffffu;
 
     FIELD(uint32_t, frame, 0x28) = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
     FIELD(uint32_t, frame, 0x14) = id;
@@ -22,8 +22,8 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
     uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
 
     if (state == 0) {
-        if (CALL(sub_402690, id) != 0) {
-            uint32_t cid = CALL(Card_GetId, id) & 0xffffu;
+        if (CALL(Card_IsMonster, id) != 0) {
+            uint32_t cid = CALL(Card_Kind, id) & 0xffffu;
             CALL(sub_403bf0, bit15, cid);
         }
         return BumpTickState_40aa40();
@@ -43,7 +43,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
         }
 
         FIELD(uint32_t, frame, 0x20) = 0;
-        if (CALL(sub_402690, id) != 0) {
+        if (CALL(Card_IsMonster, id) != 0) {
             FIELD(uint32_t, frame, 0x1c) = 0;
             FIELD(uint32_t, frame, 0x18) = 4;
         } else {
@@ -62,7 +62,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, GameTickState_40aa40, (void)) {
                 int32_t end = (int32_t)FIELD(uint32_t, frame, 0x18);
 
                 if (start <= end) {
-                    uint8_t *p = (uint8_t *)(0xa55e00u + (uint32_t)start * 0x90u +
+                    uint8_t *p = (uint8_t *)(Place_State + (uint32_t)start * 0x90u +
                                              ((uint32_t)ii & 1u) * 0xd44u);
                     int32_t k = start;
                     do {

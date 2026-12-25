@@ -12,7 +12,7 @@ GAME_FN(0x57dc40, CDECLCALL, uint32_t, sub_57dc40, (uint16_t *p))
     st = (uint32_t)(GAME_VAR(uint16_t, 0xa55c8c) >> 8);
     if (st == 0) {
         uint32_t idx = v & 1;
-        uint16_t *tbl = &GAME_VAR(uint16_t, 0xa55d64);
+        uint16_t *tbl = &GAME_VAR(uint16_t, Player_LifePoints);
 
         if (tbl[idx * 1698u] <= 1000u)
             return 0xffffffffu;
@@ -22,7 +22,7 @@ GAME_FN(0x57dc40, CDECLCALL, uint32_t, sub_57dc40, (uint16_t *p))
         } else {
             uint8_t buf[256];
             uint32_t arg = *(uint16_t *)p;
-            uint32_t r = CALL(sub_402290, arg);
+            uint32_t r = CALL(Card_Name, arg);
             CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0x48, r);
             CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);
             CALL(SetGlobalPair_5bf9a0, 1, 0);

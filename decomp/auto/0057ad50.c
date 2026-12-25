@@ -10,7 +10,7 @@ GAME_FN(0x57ad50, CDECLCALL, uint32_t, sub_57ad50, (uint32_t unused, uint32_t pa
         return 0;
     }
 
-    flags = *(uint16_t *)(0xa55d7a + idx * 0x90 + channel * 0xd44);
+    flags = *(uint16_t *)(Place_Flags + idx * 0x90 + channel * 0xd44);
     if (flags & 2) {
         return 0;
     }

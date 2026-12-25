@@ -1,11 +1,10 @@
 #include "../decomp.h"
 
-/* counts how many of the 5 slots (0..4) report nonzero from the slot check */
-GAME_FN(0x56a000, CDECLCALL, int32_t, CountActiveSlots_56a000, (uint32_t arg)) {
+GAME_FN(0x56a000, CDECLCALL, int32_t, Field_CountFreeZones, (uint32_t arg)) {
     int32_t count = 0;
     int32_t i = 0;
     do {
-        if (CALL(sub_569f70, arg, i) != 0) {
+        if (CALL(Zone_IsFree, arg, i) != 0) {
             count++;
         }
         i++;

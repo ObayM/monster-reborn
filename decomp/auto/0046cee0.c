@@ -367,7 +367,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                 baseObj = FIELD(uint32_t, frame, 0x14);
                 CALL(Obj_SetField18, (void *)baseObj, value);
 
-                strPtr = CALL(sub_402290, cardId);
+                strPtr = CALL(Card_Name, cardId);
 
                 FIELD(uint32_t, frame, 0x2c) = strPtr;
                 FIELD(uint8_t, frame, 0x30) = ORIG_STACK(uint8_t, 0x12);
@@ -395,7 +395,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
 
                 CALL(sub_564900, (void *)(baseObj - 0x80u));
 
-                val1 = CALL(sub_4027b0, cardId) & 0xffffu;
+                val1 = CALL(Card_Attack, cardId) & 0xffffu;
                 tmp = frame - 0x14;
                 FIELD(uint32_t, frame - 4, 0) = val1;
                 FIELD(uint32_t, frame, 0x2c) = (uint32_t)tmp;
@@ -407,7 +407,7 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                           FIELD(uint32_t, tmp, 12),
                           val1);
 
-                val2 = CALL(sub_402800, cardId) & 0xffffu;
+                val2 = CALL(Card_Defense, cardId) & 0xffffu;
                 tmp = frame - 0x14;
                 FIELD(uint32_t, frame - 4, 0) = val2;
                 FIELD(uint32_t, frame, 0x2c) = (uint32_t)tmp;
@@ -419,31 +419,31 @@ GAME_FN(0x46cee0, THISCALL, void, Board_Update, (uint8_t *self)) {
                           FIELD(uint32_t, tmp, 12),
                           val2);
 
-                v = CALL(sub_402650, cardId);
+                v = CALL(Card_Attribute, cardId);
                 widx = (int32_t)((v & 0xffffu) - 1u);
                 CALL(Widget_SetIndex, (void *)(outerPtr + 0x870u), (uint32_t)widx);
 
-                if (CALL(sub_402690, cardId) != 0) {
+                if (CALL(Card_IsMonster, cardId) != 0) {
                     widgetPtr = (uint8_t *)outerPtr + 0x10e0;
                     CALL(sub_46ff50, widgetPtr, 8u, 0x10u);
 
-                    v = CALL(Bits_Get20, cardId);
+                    v = CALL(Card_Type, cardId);
                     widx = (int32_t)((v & 0xffffu) - 1u);
                     CALL(Widget_SetIndex, widgetPtr, (uint32_t)widx);
 
-                    v = CALL(sub_4026c0, cardId);
+                    v = CALL(Card_Level, cardId);
                     widx = (int32_t)((v & 0xffffu) - 1u);
                     CALL(Widget_SetIndex, (void *)(outerPtr + 0x1950u), (uint32_t)widx);
 
                     FIELD(uint8_t, (void *)outerPtr, 0x118c) = 1;
                     FIELD(uint8_t, (void *)outerPtr, 0x19fc) = 1;
                 } else {
-                    v = CALL(sub_402700, cardId);
+                    v = CALL(Card_SpellIcon, cardId);
                     if ((uint16_t)v != 0) {
                         widgetPtr = (uint8_t *)outerPtr + 0x10e0;
                         CALL(sub_46ff50, widgetPtr, 9u, 0x10u);
 
-                        v = CALL(sub_402700, cardId);
+                        v = CALL(Card_SpellIcon, cardId);
                         widx = (int32_t)((v & 0xffffu) - 1u);
                         CALL(Widget_SetIndex, widgetPtr, (uint32_t)widx);
 

@@ -13,7 +13,7 @@ GAME_FN(0x580600, CDECLCALL, uint32_t, sub_580600, (uint32_t param_1)) {
     flags = *(uint16_t *)(uintptr_t)(param_1 + 2);
     flag = (((uint32_t)flags >> 14) & 1) ^ ((uint32_t)flags & 1);
 
-    if (CALL(sub_570b40, flag) == 0) {
+    if (CALL(Player_CanSpecialSummon, flag) == 0) {
         return 0;
     }
 
@@ -21,8 +21,8 @@ GAME_FN(0x580600, CDECLCALL, uint32_t, sub_580600, (uint32_t param_1)) {
         CALL(sub_45e240, 0xe);
     }
 
-    count_word = &GAME_VAR(uint16_t, 0xa55d6a) + flag * 0x6a2;
-    entry = &GAME_VAR(uint16_t, 0xa566b4) + flag * 0x6a2;
+    count_word = &GAME_VAR(uint16_t, Player_GraveCount) + flag * 0x6a2;
+    entry = &GAME_VAR(uint16_t, Player_Fusion) + flag * 0x6a2;
 
     w = *count_word;
     if ((w & 0xff00) == 0) {

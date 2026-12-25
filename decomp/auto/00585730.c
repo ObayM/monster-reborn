@@ -47,7 +47,7 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, sub_585730, (Cmd_585730 *cmd)) {
         int32_t cmp;
         uint32_t field;
 
-        value = CALL(Card_GetId, (uint32_t)cmd->id);
+        value = CALL(Card_Kind, (uint32_t)cmd->id);
 
         bit = (uint32_t)(((uint8_t *)cmd)[2] & 1u);
         cmp = (int32_t)CALL(Selection_Build, bit, value, 0);
@@ -61,8 +61,8 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, sub_585730, (Cmd_585730 *cmd)) {
             return 0x7d;
         }
 
-        value = CALL(Card_GetIntID, 0x1a8);
-        value = CALL(sub_402290, value);
+        value = CALL(Card_FromKind, 0x1a8);
+        value = CALL(Card_Name, value);
 
         uint8_t buf[0x100];
         CALL(Format_ExpandString, (uint32_t)buf, 0x1c, value);
@@ -78,7 +78,7 @@ GAME_FN(0x585730, CDECLCALL, uint16_t, sub_585730, (Cmd_585730 *cmd)) {
         if (present != 0) {
             uint16_t w = cmd->flags;
             uint32_t table_index = (uint32_t)(w & 1u);
-            uint32_t table_value = GAME_VAR(uint8_t, 0xa55d68 + table_index * 0xd44u);
+            uint32_t table_value = GAME_VAR(uint8_t, Player_HandCount + table_index * 0xd44u);
             uint32_t arg = ((uint32_t)w << 15) | 0x1fu;
             uint8_t low;
             uint16_t old_word;

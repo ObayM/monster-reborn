@@ -14,15 +14,15 @@ GAME_FN(0x57a8a0, CDECLCALL, uint32_t, sub_57a8a0, (uint8_t *p1, uint32_t param2
 
     uint32_t word = (uint32_t)*(uint16_t *)p1;
     uint32_t pushed = ((uint32_t)(uintptr_t)p1 & 0xffff0000u) | (word & 0xffffu);
-    uint32_t r = CALL(Bits_Get20, pushed);
+    uint32_t r = CALL(Card_Type, pushed);
     if ((r & 0xffffu) == 0x16u) {
-        uint32_t r2 = CALL(sub_56c460, low, idx);
+        uint32_t r2 = CALL(Monster_IgnoresSpells, low, idx);
         if (r2 != 0) {
             return 0;
         }
     }
 
     uint32_t sidebit = low & 1u;
-    uint32_t value = FIELD(uint32_t, (uint8_t *)0xa55d74, idx * 144u + sidebit * 3396u);
+    uint32_t value = FIELD(uint32_t, (uint8_t *)Place_Card, idx * 144u + sidebit * 3396u);
     return (value & 0xfffu) != 0;
 }

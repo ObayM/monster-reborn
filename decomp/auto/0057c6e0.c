@@ -36,7 +36,7 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, sub_57c6e0, (uint16_t *param_1)) {
         return 1;
     }
 
-    if (CALL(sub_56a290, (uint32_t)(flags & 1), 0xffffffffu) == 0) {
+    if (CALL(Field_CountTributes, (uint32_t)(flags & 1), 0xffffffffu) == 0) {
         return -1;
     }
 
@@ -82,13 +82,13 @@ GAME_FN(0x57c6e0, CDECLCALL, int32_t, sub_57c6e0, (uint16_t *param_1)) {
     uint32_t bit = (((g >> 1) & 3u) >> (uint32_t)(param_1[1] & 1u)) & 1u;
     if (bit == 0) {
         uint32_t id = (uint32_t)param_1[0];
-        uint32_t expanded = CALL(sub_402290, id);
+        uint32_t expanded = CALL(Card_Name, id);
         uint8_t *buf = (uint8_t *)guest_frame() + 0xc;
         CALL(Format_ExpandString, buf, 0x17u, expanded);
         CALL(sub_5bf800, buf);
         CALL(SetGlobalPair_5bf9a0, 1u, 0u);
     } else {
-        uint32_t count = CALL(CountActiveSlots_569d50, (uint32_t)(param_1[1] & 1u));
+        uint32_t count = CALL(Field_CountMonsters, (uint32_t)(param_1[1] & 1u));
         GAME_VAR(uint16_t, 0xa558b4) = ((int32_t)count > 1) ? 1 : 0;
     }
 

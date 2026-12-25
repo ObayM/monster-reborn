@@ -150,7 +150,7 @@ static uint32_t message_48a150(uint32_t id, uint8_t alloc)
     uint8_t *mem = (uint8_t *)CALL(new_54a1d0, 0x348);
     if (!mem) return 0;
     Arg_48a150 text;
-    uint32_t words = CALL(sub_402560, id);
+    uint32_t words = CALL(Dialog_Text, id);
     CALL(String_Construct, &text, words, &alloc);
     uint32_t input = CALL(sub_41c370);
     return CALL(sub_474680, mem, input, WORDS(text), 0x190, 0x12c);

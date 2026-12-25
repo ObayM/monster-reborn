@@ -10,7 +10,7 @@ GAME_FN(0x57b4d0, CDECLCALL, uint32_t, sub_57b4d0, (uint32_t param1, uint32_t pa
         (int32_t)tableIndex >= 5 && (int32_t)tableIndex <= 10) {
         uint32_t side = lowByte & 1;
         uint32_t index = tableIndex * 0x24 + side * 0x351;
-        uint32_t value = ((uint32_t *)&GAME_VAR(uint32_t, 0xa55d74))[index];
+        uint32_t value = ((uint32_t *)&GAME_VAR(uint32_t, Place_Card))[index];
         return (value & 0xfff) != 0;
     }
     return 0;

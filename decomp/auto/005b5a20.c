@@ -12,7 +12,7 @@ GAME_FN(0x5b5a20, CDECLCALL, uint32_t, sub_5b5a20, (uint8_t *param)) {
         return 0;
 
     flag = param[2] & 1;
-    second = (int32_t)CALL(sub_56f690, flag, (uint32_t)first);
+    second = (int32_t)CALL(Monster_Attack, flag, (uint32_t)first);
     if (second < 0x514)
         return 0;
 

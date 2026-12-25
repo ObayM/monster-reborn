@@ -12,13 +12,13 @@ GAME_FN(0x5a02a0, CDECLCALL, uint32_t, sub_5a02a0, (uint32_t p1, uint32_t p2, ui
         return 0;
     }
     ebp = p1 & 0xffff;
-    if (CALL(sub_56b440, ebp, 0xffffffff) != 0) {
+    if (CALL(Card_IsProhibited, ebp, 0xffffffff) != 0) {
         if (p2 == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
             CALL(sub_45e240, 0x10);
         }
         return 0;
     }
-    if (CALL(sub_570a10, p2, ebp) == 0) {
+    if (CALL(Player_CanPayChainEnergy, p2, ebp) == 0) {
         if (p2 == (GAME_VAR(uint32_t, Duel_Seats) & 1)) {
             CALL(sub_45e240, 0x17);
         }
@@ -26,26 +26,26 @@ GAME_FN(0x5a02a0, CDECLCALL, uint32_t, sub_5a02a0, (uint32_t p1, uint32_t p2, ui
     }
     mode = (GAME_VAR(uint8_t, 0xa577fa) >> 1) & 7;
     if (mode == 3) {
-        t = CALL(Bits_Get20, p1) & 0xffff;
+        t = CALL(Card_Type, p1) & 0xffff;
         if (t == 0x15) {
             arg = 0xf;
         } else if (t == 0x16) {
-            if ((CALL(sub_402700, p1) & 0xffff) == 5) goto L47a;
+            if ((CALL(Card_SpellIcon, p1) & 0xffff) == 5) goto L47a;
             arg = 5;
         } else {
             arg = 6;
         }
         CALL(sub_45e240, arg);
     } else if (mode == 2 || mode == 4) {
-        t = CALL(Bits_Get20, p1) & 0xffff;
+        t = CALL(Card_Type, p1) & 0xffff;
         if (t == 0x15) {
-            if (CALL(sub_56a430, p2, p1) != 0) {
+            if (CALL(Field_HasRoomForSpell, p2, p1) != 0) {
                 ebx = 0x10;
                 goto L47a;
             }
             CALL(sub_45e240, 0xc);
         } else if (t == 0x16) {
-            if (CALL(sub_56a430, p2, p1) == 0) {
+            if (CALL(Field_HasRoomForSpell, p2, p1) == 0) {
                 CALL(sub_45e240, 0xc);
             } else {
                 if (CALL(sub_57edd0, p2, p3, ebp) != 0) {
@@ -58,10 +58,10 @@ GAME_FN(0x5a02a0, CDECLCALL, uint32_t, sub_5a02a0, (uint32_t p1, uint32_t p2, ui
             }
         } else {
             int log = 0;
-            if (CALL(sub_567a00, p1) != 0) {
+            if (CALL(Card_IsSpecialSummonOnly, p1) != 0) {
                 arg = 0xd;
                 log = 1;
-            } else if ((GAME_VAR(uint32_t, 0xa56430 + (p2 & 1) * 0xd44) & 0x20000) != 0) {
+            } else if ((GAME_VAR(uint32_t, Player_State + (p2 & 1) * 0xd44) & 0x20000) != 0) {
                 arg = 2;
                 log = 1;
             }
@@ -81,17 +81,17 @@ GAME_FN(0x5a02a0, CDECLCALL, uint32_t, sub_5a02a0, (uint32_t p1, uint32_t p2, ui
     }
 L47a:
     if ((((GAME_VAR(uint8_t, 0xa577fa) ^ GAME_VAR(uint8_t, Duel_Seats)) & 1) == 0)
-        && (CALL(Bits_Get20, p1) & 0xffff) == 0x16
-        && (CALL(sub_402700, p1) & 0xffff) == 5
-        && CALL(sub_56a430, p2, p1) != 0
+        && (CALL(Card_Type, p1) & 0xffff) == 0x16
+        && (CALL(Card_SpellIcon, p1) & 0xffff) == 5
+        && CALL(Field_HasRoomForSpell, p2, p1) != 0
         && CALL(sub_57edd0, p2, p3, ebp) != 0) {
         ebx |= 8;
     }
-    if ((CALL(Bits_Get20, p1) & 0xffff) == 0x16 && (ebx & 8) != 0
-        && CALL(sub_5699c0, 0x49c) != 0) {
+    if ((CALL(Card_Type, p1) & 0xffff) == 0x16 && (ebx & 8) != 0
+        && CALL(Field_CountActiveBoth, 0x49c) != 0) {
         ebx &= 0xfff7;
     }
-    if (CALL(sub_402690, p1) == 0 && CALL(sub_5709d0, p2, 0x520) != 0) {
+    if (CALL(Card_IsMonster, p1) == 0 && CALL(Player_HasMark, p2, 0x520) != 0) {
         ebx &= 0xffe7;
     }
     return ebx & 0xffff;

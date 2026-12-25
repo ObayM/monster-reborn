@@ -2,7 +2,7 @@
 
 /* Handles a table-driven card/event action with several side-effect callbacks */
 GAME_FN(0x575210, CDECLCALL, uint32_t, sub_575210, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5)) {
-    uint8_t *tbl = &GAME_VAR(uint8_t, 0x00a55d74);
+    uint8_t *tbl = &GAME_VAR(uint8_t, Place_Card);
     uint32_t idx = param_2 * 0x90u + (param_1 & 1u) * 0xd44u;
     uint16_t word0 = FIELD(uint16_t, tbl, idx);
     uint32_t cardid = (uint32_t)word0 & 0xfffu;
@@ -45,12 +45,12 @@ GAME_FN(0x575210, CDECLCALL, uint32_t, sub_575210, (uint32_t param_1, uint32_t p
         int do_call = 0;
 
         if (A == 0) {
-            uint32_t id = CALL(Card_GetId, cardid);
+            uint32_t id = CALL(Card_Kind, cardid);
             if ((uint16_t)id == 0x5eu) {
                 do_call = 1;
             }
         } else {
-            uint32_t id = CALL(Card_GetId, cardid) & 0xffffu;
+            uint32_t id = CALL(Card_Kind, cardid) & 0xffffu;
             if (id == 0x77u || id == 0xa1u || id == 0x1f0u) {
                 do_call = 1;
             }
@@ -68,7 +68,7 @@ GAME_FN(0x575210, CDECLCALL, uint32_t, sub_575210, (uint32_t param_1, uint32_t p
         }
         if (B == 0) {
             if (CALL(Card_IsSpecial_567620, cardid, 0) != 0) {
-                if (CALL(sub_5699c0, 0x5fau) == 0) {
+                if (CALL(Field_CountActiveBoth, 0x5fau) == 0) {
                     uint32_t arg1 = ((((param_2 & 0x1fu) | (param_1 << 15)) | 0x1420u) << 16) | cardid;
                     CALL(sub_5ba490, arg1, (uint32_t)(final_word & 0xffu), (uint32_t)final_word);
                 }

@@ -9,7 +9,7 @@ GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0, (void)) {
     uint32_t ebp = d4 & 0xffffu;
     uint32_t w = (d4 >> 16) & 0xffffu;
 
-    uint32_t r0 = CALL(Card_GetIntID, ebp);
+    uint32_t r0 = CALL(Card_FromKind, ebp);
     uint32_t slotA = ((r0 & 0xfffu) | ((side & 1u) << 12)) | 0x4000u;
 
     uint32_t ptr = 0;
@@ -34,11 +34,11 @@ GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0, (void)) {
         built = (built << 1) | (side & 1u);
         slotB = (slotB & 0xffff0000u) | (built & 0xffffu);
 
-        uint32_t r2 = CALL(Card_GetIntID, ebp) & 0xffffu;
+        uint32_t r2 = CALL(Card_FromKind, ebp) & 0xffffu;
         CALL(sub_41d160, thisPtr, r2, (uint32_t)&slotB);
         CALL(sub_568610, side, (uint32_t)((int32_t)esi % 5),
                    (uint32_t)&slotA, slotC, slot4);
-        ptr = CALL(sub_5700f0, side, esi, 0);
+        ptr = CALL(Card_At, side, esi, 0);
         do_tail = 1;
     } else if (!((int32_t)esi > 10)) {
         uint32_t flag = (w == 0) ? 1u : 0u;
@@ -58,10 +58,10 @@ GAME_FN(0x40bbb0, CDECLCALL, uint32_t, sub_40bbb0, (void)) {
         built = (built << 1) | (side & 1u);
         uint16_t slot4 = (uint16_t)(built & 0xffffu);
 
-        uint32_t r2 = CALL(Card_GetIntID, ebp) & 0xffffu;
+        uint32_t r2 = CALL(Card_FromKind, ebp) & 0xffffu;
         CALL(sub_41d160, thisPtr, r2, (uint32_t)&slot4);
         CALL(sub_5686e0, side, esi, (uint32_t)&slotA, flag);
-        ptr = CALL(sub_5700f0, side, esi, 0);
+        ptr = CALL(Card_At, side, esi, 0);
         do_tail = 1;
     }
 

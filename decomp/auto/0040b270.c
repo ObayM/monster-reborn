@@ -8,7 +8,7 @@ GAME_FN(0x40b270, CDECLCALL, void, Cell_Tick, (void)) {
     uint32_t cnt = GAME_VAR(uint32_t, 0xa550a4) & 0xffff;
     uint32_t idx = row * 0xd44 + col * 0x90;
 
-    if ((*(uint32_t *)((uint8_t *)0xa55d74 + idx) & 0xfff) == 0) {
+    if ((*(uint32_t *)((uint8_t *)Place_Card + idx) & 0xfff) == 0) {
         GAME_VAR(uint32_t, 0xa558ac) = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfff;
         return;
     }
@@ -17,11 +17,11 @@ GAME_FN(0x40b270, CDECLCALL, void, Cell_Tick, (void)) {
     if ((state & 0x7f) == 0) {
         uint32_t entry = CALL(Slot_GetEntry, row, col, 0);
         if (entry != 0) {
-            uint32_t w = *(uint16_t *)((uint8_t *)0xa55d7a + idx);
+            uint32_t w = *(uint16_t *)((uint8_t *)Place_Flags + idx);
             uint32_t n = ((w >> 2) & 0xf) + cnt;
             if (n > 0xf) n = 0xf;
             n &= 0xf;
-            *(uint16_t *)((uint8_t *)0xa55d7a + idx) = (uint16_t)((n << 2) | (w & 0xffc3));
+            *(uint16_t *)((uint8_t *)Place_Flags + idx) = (uint16_t)((n << 2) | (w & 0xffc3));
             *(uint32_t *)((uint8_t *)(uintptr_t)entry + 0x18) = 3;
             *(uint32_t *)((uint8_t *)(uintptr_t)entry + 0x1c) = 0x200;
         }

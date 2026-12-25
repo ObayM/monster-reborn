@@ -17,7 +17,7 @@ GAME_FN(0x5986a0, CDECLCALL, uint32_t, PickTarget_5986a0, (void))
         if (with) {
             uint32_t text = TYPE(*card) < 0x15 ? 7 : 8;
             id = *card;
-            CALL(Format_ExpandString, line, text, CALL(sub_402290, id), id);
+            CALL(Format_ExpandString, line, text, CALL(Card_Name, id), id);
         } else CALL(sub_597b50, line);
         SHOW(line);
         CALL(SetGlobalPair_5bf9a0, 1, 0, line);

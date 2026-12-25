@@ -32,7 +32,7 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, sub_58ac10, (uint8_t *p)) {
 
     case 3:
         w0 = FIELD(uint16_t, p, 0);
-        r = CALL(Card_GetId, (uint32_t)w0);
+        r = CALL(Card_Kind, (uint32_t)w0);
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
         CALL(sub_40c940, flag, 6u, r & 0xffffu, 0u);
         return 0x7du;
@@ -42,15 +42,15 @@ GAME_FN(0x58ac10, CDECLCALL, uint16_t, sub_58ac10, (uint8_t *p)) {
 
     case 5:
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        r = CALL(CountActiveSlots_56a000, flag);
+        r = CALL(Field_CountFreeZones, flag);
         if (r == 0u) return 0u;
 
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        r = CALL(sub_570b40, flag);
+        r = CALL(Player_CanSpecialSummon, flag);
         if (r == 0u) return 0u;
 
         w0 = FIELD(uint16_t, p, 0);
-        obj = CALL(Card_GetId, (uint32_t)w0);
+        obj = CALL(Card_Kind, (uint32_t)w0);
         flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
         chk = CALL(Selection_Build, flag, obj, 0u);
 

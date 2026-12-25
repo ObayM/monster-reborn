@@ -9,9 +9,9 @@ GAME_FN(0x577cf0, CDECLCALL, uint32_t, sub_577cf0, (uint32_t param_1, int32_t pa
     if ((val & 0xfffu) == 0) return val;
     if (param_2 >= 5) return val;
 
-    id = (uint16_t)CALL(Card_GetId, val & 0xfffu);
+    id = (uint16_t)CALL(Card_Kind, val & 0xfffu);
     if (id >= 0x780u) {
-        id = (uint16_t)CALL(Card_GetId, (*param_3) & 0xfffu);
+        id = (uint16_t)CALL(Card_Kind, (*param_3) & 0xfffu);
         if (id <= 0x783u) {
             uint32_t p1 = (param_1 != 0) ? 0x807cu : 0x7cu;
             CALL(Event_Post_5b9170, p1, (uint32_t)param_2, 0u, (uint32_t)(param_4 != 0));
@@ -19,7 +19,7 @@ GAME_FN(0x577cf0, CDECLCALL, uint32_t, sub_577cf0, (uint32_t param_1, int32_t pa
         }
     }
 
-    if (CALL(sub_5699c0, 0x453u) != 0) {
+    if (CALL(Field_CountActiveBoth, 0x453u) != 0) {
         uint32_t p1 = (param_1 != 0) ? 0x807cu : 0x7cu;
         CALL(Event_Post_5b9170, p1, (uint32_t)param_2, 1u, (uint32_t)(param_4 != 0));
         goto L_f98;
@@ -30,7 +30,7 @@ GAME_FN(0x577cf0, CDECLCALL, uint32_t, sub_577cf0, (uint32_t param_1, int32_t pa
         CALL(Event_Post_5b9170, p1, (uint32_t)param_2, 0u, (uint32_t)(param_4 != 0));
     }
     CALL(sub_59d6e0, ((*param_3) >> 12) & 1u, 1u);
-    id = (uint16_t)CALL(Card_GetId, (*param_3) & 0xfffu);
+    id = (uint16_t)CALL(Card_Kind, (*param_3) & 0xfffu);
 
     if (id > 0x454u) goto L_e7f;
     if (id == 0x454u) goto L_ec9;
@@ -91,7 +91,7 @@ L_f0a:
         if (param_1 != bit12) goto L_f98;
         if (param_4 == 0) goto L_f98;
         cnt = bit12 + ((val >> 24) & 0x7fu) * 2u;
-        if (CALL(sub_56b440, val & 0xfffu, cnt) != 0) goto L_f98;
+        if (CALL(Card_IsProhibited, val & 0xfffu, cnt) != 0) goto L_f98;
         val = *param_3;
         cnt = ((val >> 12) & 1u) + ((val >> 24) & 0x7fu) * 2u;
         CALL(Event_PostCardEvent, param_1, 0xeu, val & 0xfffu, cnt);
@@ -117,7 +117,7 @@ L_ec9:
 
 L_f98:
     val = *param_3;
-    if ((uint16_t)CALL(Card_GetId, val & 0xfffu) == 0x4d9u) {
+    if ((uint16_t)CALL(Card_Kind, val & 0xfffu) == 0x4d9u) {
         uint32_t arg1, arg2;
         val = *param_3;
         arg1 = (val & 0xfffu) | (param_1 << 31) | 0x2a5f0000u;

@@ -78,9 +78,9 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, sub_597b50, (uint8_t *param_1))
             sel4 = (u >> 1) & 1u;
             sel2 = (u >> 11) & 7u;
             off = sel4 * 0xd44u + sel2 * 0x90u;
-            id = *(const uint16_t *)(0xa55d74u + off) & 0xfffu;
-            if (id != 0 && (*(const uint8_t *)(0xa55d7au + off) & 2u) != 0) {
-                r = CALL(sub_402290, id);
+            id = *(const uint16_t *)(Place_Card + off) & 0xfffu;
+            if (id != 0 && (*(const uint8_t *)(Place_Flags + off) & 2u) != 0) {
+                r = CALL(Card_Name, id);
                 CALL(Format_ExpandString, param_1, 0xb1, r);
             }
         }

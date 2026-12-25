@@ -169,14 +169,14 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
         if (ebx_u == ((newv >> 12) & 1) &&
             (int32_t)word_a2 < 5 &&
             edi_u == 0) {
-            uint32_t r1 = CALL(Card_GetId, newv & 0xfff);
+            uint32_t r1 = CALL(Card_Kind, newv & 0xfff);
             int set_flag = 0;
 
             if ((uint16_t)r1 < 0x780) {
                 set_flag = 1;
             } else {
                 uint32_t id2 = read32_405190(ptr) & 0xfff;
-                uint32_t r2 = CALL(Card_GetId, id2);
+                uint32_t r2 = CALL(Card_Kind, id2);
                 if ((uint16_t)r2 > 0x783) {
                     set_flag = 1;
                 }
@@ -184,7 +184,7 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
 
             if (set_flag) {
                 uint32_t off = (ebx_u & 1) * 0xd44;
-                uint8_t *fp = (uint8_t *)(0xa56430 + off);
+                uint8_t *fp = (uint8_t *)(Player_State + off);
                 uint32_t cur = read32_405190(fp);
                 write32_405190(fp, cur | 0x1000000);
             }
@@ -218,13 +218,13 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
         write16_405190(slotA, (uint16_t)edx);
 
         uint32_t bcur = read32_405190(slotB) & 0xffff;
-        CALL(sub_570790,
+        CALL(Card_TakeAway,
                    bcur & 1,
                    (bcur >> 1) & 0x1f,
                    (bcur >> 6) & 0xff);
 
         uint32_t acur = read32_405190(slotA) & 0xffff;
-        CALL(sub_5708d0,
+        CALL(Card_PutAt,
                    acur & 1,
                    (acur >> 1) & 0x1f,
                    (acur >> 6) & 0xff,
@@ -241,7 +241,7 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
         write16_405190(slotA, (uint16_t)v3);
 
         acur = read32_405190(slotA) & 0xffff;
-        uint32_t r4 = CALL(sub_570420,
+        uint32_t r4 = CALL(Card_IsFaceUp,
                                  acur & 1,
                                  (acur >> 1) & 0x1f,
                                  (acur >> 6) & 0xff);
@@ -263,7 +263,7 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
 
     case 3: {
         uint32_t id = GAME_VAR(uint32_t, 0xa558b0) & 0xfff;
-        uint32_t cardid = CALL(Card_GetId, id) & 0xffff;
+        uint32_t cardid = CALL(Card_Kind, id) & 0xffff;
         CALL(sub_403cb0, ebx_u, cardid);
 
         uint32_t s = GAME_VAR(uint32_t, 0xa558ac);

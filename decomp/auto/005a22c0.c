@@ -1,15 +1,15 @@
 #include "../decomp.h"
 
 static uint32_t table_read32(uint32_t off) {
-    return GAME_VAR(uint32_t, 0xa55d74u + off);
+    return GAME_VAR(uint32_t, Place_Card + off);
 }
 
 static uint16_t table_read16(uint32_t off) {
-    return GAME_VAR(uint16_t, 0xa55d74u + off);
+    return GAME_VAR(uint16_t, Place_Card + off);
 }
 
 static uint8_t table_read8(uint32_t off) {
-    return GAME_VAR(uint8_t, 0xa55d74u + off);
+    return GAME_VAR(uint8_t, Place_Card + off);
 }
 
 static void advance_state(void) {
@@ -85,8 +85,8 @@ GAME_FN(0x5a22c0, CDECLCALL, uint32_t, sub_5a22c0, (void)) {
         {
             uint32_t cnt1 = ((entry1 >> 12) & 1u) +
                             ((entry1 >> 24) & 0x7fu) * 2u;
-            if (CALL(sub_56b440, entry1_low, cnt1) == 0) {
-                if ((uint16_t)CALL(Card_GetId, entry1_low) == 0x540u) {
+            if (CALL(Card_IsProhibited, entry1_low, cnt1) == 0) {
+                if ((uint16_t)CALL(Card_Kind, entry1_low) == 0x540u) {
                     uint32_t s = GAME_VAR(uint32_t, 0xa57840);
                     uint32_t a1 = (s << 15) | 0x94u;
                     uint32_t a2 = (uint32_t)GAME_VAR(uint8_t, 0xa57841) & 7u;
@@ -104,8 +104,8 @@ GAME_FN(0x5a22c0, CDECLCALL, uint32_t, sub_5a22c0, (void)) {
                 uint32_t cnt2 = ((ent >> 12) & 1u) +
                                 ((ent >> 24) & 0x7fu) * 2u;
 
-                if (CALL(sub_56b440, entry2_low, cnt2) == 0) {
-                    if ((uint16_t)CALL(Card_GetId, entry2_low) == 0x4b1u) {
+                if (CALL(Card_IsProhibited, entry2_low, cnt2) == 0) {
+                    if ((uint16_t)CALL(Card_Kind, entry2_low) == 0x4b1u) {
                         s = GAME_VAR(uint32_t, 0xa57840);
                         low = (uint16_t)s;
                         b1 = (low >> 1) & 1u;
@@ -134,7 +134,7 @@ GAME_FN(0x5a22c0, CDECLCALL, uint32_t, sub_5a22c0, (void)) {
 
             if ((al & 4u) == 0 && (((dl ^ al) & 1u) != 0)) {
                 uint32_t card = (uint32_t)(table_read16(off2) & 0xfffu);
-                uint32_t id = (uint16_t)CALL(Card_GetId, card);
+                uint32_t id = (uint16_t)CALL(Card_Kind, card);
                 int accepted = 0;
 
                 if (id > 0x4dbu) {

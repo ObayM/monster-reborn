@@ -28,7 +28,7 @@ GAME_FN(0x58ed20, CDECLCALL, uint16_t, StateHandler_58ed20, (StateParam *p)) {
         uint32_t stored = GAME_VAR(uint16_t, 0xa558b4);
         if (r == stored) {
             uint32_t b = (uint32_t)p->w2 & 1u;
-            uint16_t val = *(uint16_t *)(uintptr_t)(0xa55d68u + b * 0xd44u);
+            uint16_t val = *(uint16_t *)(uintptr_t)(Player_HandCount + b * 0xd44u);
             uint32_t v8 = (uint32_t)val & 0xffu;
             if (v8 < 5u) {
                 CALL(sub_578b60, b, 5u - v8);

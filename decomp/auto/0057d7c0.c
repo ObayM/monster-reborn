@@ -2,7 +2,7 @@
 
 /* checks a card id and, for a few known ids, triggers a board effect based on the card's low flag byte */
 GAME_FN(0x57d7c0, CDECLCALL, uint32_t, sub_57d7c0, (uint8_t *param)) {
-    uint32_t id = CALL(Card_GetId, (uint32_t)*(uint16_t *)param);
+    uint32_t id = CALL(Card_Kind, (uint32_t)*(uint16_t *)param);
     id &= 0xffff;
     if ((uint32_t)(id - 0x3ff) > 0x31) {
         return 1;

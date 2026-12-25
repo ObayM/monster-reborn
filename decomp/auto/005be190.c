@@ -2,7 +2,7 @@
 
 /* looks up a card id in a table of (id, value) u16 pairs; returns the value, 1 if the value is 0 and the flag is clear, or 3 if not found */
 GAME_FN(0x5be190, CDECLCALL, uint32_t, Card_LookupTable, (uint32_t idx)) {
-    uint32_t id = CALL(Card_GetId, idx) & 0xffff;
+    uint32_t id = CALL(Card_Kind, idx) & 0xffff;
     uint32_t i = 0;
     uint32_t p = 0x5efbcc;
     for (;;) {

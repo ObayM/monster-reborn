@@ -25,15 +25,15 @@ GAME_FN(0x5b5e00, CDECLCALL, uint32_t, sub_5b5e00, (uint32_t player, uint8_t *re
     int32_t idx;
     int k;
 
-    id = CALL(Card_GetIntID, (uint32_t)*(uint16_t *)req) & 0xffff;
+    id = CALL(Card_FromKind, (uint32_t)*(uint16_t *)req) & 0xffff;
     if (CALL(sub_598c40, player, 5, id) != 0)
         return 0;
 
     off = (player & 1) * 0xd44;
 
-    if (CALL(sub_402690, id) != 0) {
+    if (CALL(Card_IsMonster, id) != 0) {
         for (i = 0; (int32_t)i <= 4; i++) {
-            p = (uint32_t *)(0xa55d74 + off + i * 0x90);
+            p = (uint32_t *)(Place_Card + off + i * 0x90);
             e = *p;
             if ((e & 0xfff) == id && (FIELD(uint8_t, p, 6) & 2)) {
                 for (k = 0; k < 10; k++) w[k] = 0;
@@ -42,7 +42,7 @@ GAME_FN(0x5b5e00, CDECLCALL, uint32_t, sub_5b5e00, (uint32_t player, uint8_t *re
                 w[2] = (uint16_t)((CardVal_5b5e00(e) << 5) & 0x1fe0);
                 if (CALL(sub_57e490, w, 0) != 0 &&
                     CALL_CDECL(FIELD(uint32_t, req, 4), w, 0) != 0) {
-                    Finish1_5b5e00(id, player, (int32_t)i, (uint32_t *)(0xa55d74 + off + i * 0x90));
+                    Finish1_5b5e00(id, player, (int32_t)i, (uint32_t *)(Place_Card + off + i * 0x90));
                     return 1;
                 }
             }
@@ -51,7 +51,7 @@ GAME_FN(0x5b5e00, CDECLCALL, uint32_t, sub_5b5e00, (uint32_t player, uint8_t *re
     }
 
     for (i = 5; (int32_t)i <= 10; i++) {
-        p = (uint32_t *)(0xa55d74 + off + i * 0x90);
+        p = (uint32_t *)(Place_Card + off + i * 0x90);
         e = *p;
         if ((e & 0xfff) == id) {
             for (k = 0; k < 10; k++) w[k] = 0;
@@ -60,19 +60,19 @@ GAME_FN(0x5b5e00, CDECLCALL, uint32_t, sub_5b5e00, (uint32_t player, uint8_t *re
             w[2] = (uint16_t)((CardVal_5b5e00(e) << 5) & 0x1fe0);
             if (CALL(sub_57e160, w, player, player, i) != 0 &&
                 CALL_CDECL(FIELD(uint32_t, req, 4), w, 0) != 0) {
-                Finish1_5b5e00(id, player, (int32_t)i, (uint32_t *)(0xa55d74 + off + i * 0x90));
+                Finish1_5b5e00(id, player, (int32_t)i, (uint32_t *)(Place_Card + off + i * 0x90));
                 return 1;
             }
         }
     }
 
-    idx = (int32_t)CALL(Player_FindCardById, player, (uint32_t)*(uint16_t *)req);
+    idx = (int32_t)CALL(Hand_FindKind, player, (uint32_t)*(uint16_t *)req);
     if (idx < 0)
         return 0;
 
     {
         uint32_t pl = player & 1;
-        uint32_t *q = (uint32_t *)(0xa56434 + (pl * 0x351 + (uint32_t)idx) * 4);
+        uint32_t *q = (uint32_t *)(Player_Hand + (pl * 0x351 + (uint32_t)idx) * 4);
         uint32_t v, c;
         for (k = 0; k < 10; k++) w[k] = 0;
         w[0] = (uint16_t)id;

@@ -28,12 +28,12 @@ GAME_FN(0x58c080, CDECLCALL, uint16_t, sub_58c080, (Obj58c080 *obj)) {
         CALL(sub_5bcf20, (uint32_t)(obj->flags & 1));
         return 0x7c;
     case 0x7e: {
-        uint32_t r = CALL(Card_GetId, (uint32_t)obj->value);
+        uint32_t r = CALL(Card_Kind, (uint32_t)obj->value);
         CALL(sub_579020, 1 - (uint32_t)(obj->flags & 1), r, 1, 1);
         return 0x7d;
     }
     case 0x7f: {
-        uint32_t r = CALL(Card_GetId, (uint32_t)obj->value);
+        uint32_t r = CALL(Card_Kind, (uint32_t)obj->value);
         CALL(sub_579020, (uint32_t)(obj->flags & 1), r, 1, 0);
         return 0x7e;
     }
@@ -45,23 +45,23 @@ GAME_FN(0x58c080, CDECLCALL, uint16_t, sub_58c080, (Obj58c080 *obj)) {
         esi = out & 0xff;
         ebx = (out >> 8) & 0xff;
         off = 0xd44u * (esi & 1) + 0x90u * ebx;
-        if ((*(uint32_t *)(0xa55d74u + off) & 0xfff) == 0) return 0;
-        if ((*(uint8_t *)(0xa55d7au + off) & 2) != 0) return 0;
+        if ((*(uint32_t *)(Place_Card + off) & 0xfff) == 0) return 0;
+        if ((*(uint8_t *)(Place_Flags + off) & 2) != 0) return 0;
         if (CALL(sub_583510, card, esi, ebx) == 0) return 0;
-        val = *(uint16_t *)(0xa55d74u + off) & 0xfff;
+        val = *(uint16_t *)(Place_Card + off) & 0xfff;
         card->value = (uint16_t)val;
         CALL(sub_574f40, card, esi, ebx, 0);
         CALL(sub_578430, esi, val);
         CALL(sub_577950, card, esi, ebx, 0);
-        id = CALL(Card_GetId, (uint32_t)card->id) & 0xffff;
+        id = CALL(Card_Kind, (uint32_t)card->id) & 0xffff;
         if (id == 0x485) {
-            b = CALL(Bits_Get20, val);
+            b = CALL(Card_Type, val);
             if ((uint16_t)b < 0x15 && CALL(Card_IsSpecial_567620, val, 0xffffffffu) != 0)
                 return 0x7f;
             return 0;
         }
         if (id == 0x486) {
-            b = CALL(Bits_Get20, val);
+            b = CALL(Card_Type, val);
             return ((uint16_t)(b - 0x15) == 0) ? 0x7f : 0;
         }
         return 0;

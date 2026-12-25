@@ -56,17 +56,17 @@ GAME_FN(0x5baab0, CDECLCALL, uint32_t, StateStep_5baab0, (uint16_t *param_1, uin
             {
                 uint16_t w1 = *param_1;
                 uint32_t arg0 = (edx & 0xffff0000u) | (uint32_t)w1;
-                uint32_t r1 = CALL(Bits_Get20, arg0);
+                uint32_t r1 = CALL(Card_Type, arg0);
 
                 if ((uint16_t)r1 < 0x15u) {
                     uint32_t v = (r1 & 0xffff0000u) | (uint32_t)(*param_1);
-                    uint32_t r2 = CALL(sub_402290, v);
+                    uint32_t r2 = CALL(Card_Name, v);
                     CALL(Format_ExpandString, (uint32_t)buf, 7u, r2, v);
                     CALL(sub_5bf800, (uint32_t)buf);
                     CALL(SetGlobalPair_5bf9a0, 1u, 0u);
                 } else {
                     uint32_t v = (uint32_t)(*param_1);
-                    uint32_t r2 = CALL(sub_402290, v);
+                    uint32_t r2 = CALL(Card_Name, v);
                     CALL(Format_ExpandString, (uint32_t)buf, 8u, r2, v);
                     CALL(sub_5bf800, (uint32_t)buf);
                     CALL(SetGlobalPair_5bf9a0, 1u, 0u);
@@ -211,7 +211,7 @@ GAME_FN(0x5baab0, CDECLCALL, uint32_t, StateStep_5baab0, (uint16_t *param_1, uin
                     eax2 <<= 4;
                     eax2 += ecx;
 
-                    uint8_t tbl = GAME_VAR(uint8_t, 0xa55d7a + edi + eax2 * 4u);
+                    uint8_t tbl = GAME_VAR(uint8_t, Place_Flags + edi + eax2 * 4u);
 
                     if ((tbl & 2u) == 0) {
                         bvar8 = 0;

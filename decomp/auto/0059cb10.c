@@ -12,8 +12,8 @@ GAME_FN(0x59cb10, CDECLCALL, void, sub_59cb10, (uint32_t side, int32_t idx)) {
         }
         do {
             if ((s != side || i != idx) &&
-                CALL(sub_569790, s, i, 0xa5) != 0) {
-                uint32_t v = GAME_VAR(uint16_t, 0xa55d74 + (s & 1) * 0xd44 + off) & 0xfff;
+                CALL(Place_HasActive, s, i, 0xa5) != 0) {
+                uint32_t v = GAME_VAR(uint16_t, Place_Card + (s & 1) * 0xd44 + off) & 0xfff;
                 CALL(sub_578390, s, v, i);
                 CALL(sub_5787f0, s, 500);
             }

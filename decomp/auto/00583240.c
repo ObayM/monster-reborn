@@ -9,21 +9,21 @@ GAME_FN(0x583240, CDECLCALL, uint32_t, CheckState_583240, (uint32_t a1, uint32_t
     }
     if (CALL(sub_570bb0, (uint32_t)(p[2] & 1)) != 0) {
         uint32_t v;
-        if (CALL(sub_5709d0, (uint32_t)(p[2] & 1), 0x60f) != 0) {
-            v = CALL(CountActiveSlots_569d50, (uint32_t)(p[2] & 1));
+        if (CALL(Player_HasMark, (uint32_t)(p[2] & 1), 0x60f) != 0) {
+            v = CALL(Field_CountMonsters, (uint32_t)(p[2] & 1));
         } else {
             v = CALL(sub_56cdc0, (uint32_t)(p[2] & 1));
         }
         if (v != 0) {
             int ebp, ebx;
             for (ebp = 0; ebp < 2; ebp++) {
-                uint8_t *edi = (uint8_t *)(0xa55d7a + (uint32_t)(ebp & 1) * 0xd44);
+                uint8_t *edi = (uint8_t *)(Place_Flags + (uint32_t)(ebp & 1) * 0xd44);
                 for (ebx = 0; ebx < 5; ebx++, edi += 0x90) {
                     uint32_t si = *(uint16_t *)(edi - 6) & 0xfff;
                     uint8_t al = *edi;
                     if ((al & 2) != 0 && si != 0) {
-                        if ((uint16_t)CALL(sub_4026c0, si) != 0) {
-                            uint32_t r = CALL(sub_4026c0, si) & 0xffff;
+                        if ((uint16_t)CALL(Card_Level, si) != 0) {
+                            uint32_t r = CALL(Card_Level, si) & 0xffff;
                             if ((int32_t)r <= (int32_t)v) {
                                 return 2;
                             }

@@ -18,7 +18,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
         if ((uint8_t)CALL(sub_41d050, GAME_VAR(uint32_t, 0x5f300c)) != 0)
             return;
         if ((l1c & 0xff) == ebx && ((l1c >> 8) & 0xff) == l18) {
-            uint32_t *p = (uint32_t *)CALL(sub_5700f0, ebx, l18, l10);
+            uint32_t *p = (uint32_t *)CALL(Card_At, ebx, l18, l10);
             uint32_t v = *p;
             uint32_t ecx = ((l4 & 1) << 22) | (v & 0xff1fffff);
             uint32_t r;
@@ -31,7 +31,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
             }
             CALL(CopyWord_5675c0, 0xa558b0, p);
             if (l14 == 0xb) {
-                lc = GAME_VAR(uint8_t, 0xa55d68 + (l8 & 1) * 3396);
+                lc = GAME_VAR(uint8_t, Player_HandCount + (l8 & 1) * 3396);
             }
             {
                 uint32_t t = ((((l10 & 0xff) << 5) | (l18 & 0x1f)) << 1) |
@@ -46,7 +46,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
             }
             {
                 uint32_t a = l18 & 0xffff;
-                r = CALL(sub_570420, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
+                r = CALL(Card_IsFaceUp, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
                 uint32_t t = (r << 15) | (l18 & 0x7fff);
                 l18 = (l18 & 0xffff0000) | (t & 0xffff);
             }
@@ -57,7 +57,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
             }
             {
                 uint32_t a = l18 & 0xffff;
-                CALL(sub_570790, a & 1, (a >> 1) & 0x1f, l10);
+                CALL(Card_TakeAway, a & 1, (a >> 1) & 0x1f, l10);
             }
             {
                 uint32_t u;
@@ -69,7 +69,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
                 if (l4 & 0x80)
                     u = 0x80;
                 a = l1c & 0xffff;
-                CALL(sub_5708d0, a & 1, (a >> 1) & 0x1f, u, 0xa558b0);
+                CALL(Card_PutAt, a & 1, (a >> 1) & 0x1f, u, 0xa558b0);
             }
             {
                 uint32_t a = l1c & 0xffff;
@@ -79,7 +79,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
             }
             {
                 uint32_t a = l1c & 0xffff;
-                r = CALL(sub_570420, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
+                r = CALL(Card_IsFaceUp, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
                 uint32_t t = (r << 15) | (l1c & 0x7fff);
                 l1c = (l1c & 0xffff0000) | (t & 0xffff);
             }

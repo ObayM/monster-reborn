@@ -14,11 +14,11 @@ GAME_FN(0x582f20, CDECLCALL, uint32_t, sub_582f20, (uint32_t param1, uint32_t pa
     }
 
     flags = *(uint16_t *)((uint8_t *)param1 + 2);
-    if (CALL(sub_56a290,
+    if (CALL(Field_CountTributes,
                    (uint32_t)(flags & 1),
                    ((uint32_t)((flags >> 1) & 0x1f) << 8) | (flags & 1)) == 0) {
         return 0;
     }
 
-    return CALL(sub_570b40, (uint32_t)(*((uint8_t *)param1 + 2) & 1)) != 0;
+    return CALL(Player_CanSpecialSummon, (uint32_t)(*((uint8_t *)param1 + 2) & 1)) != 0;
 }

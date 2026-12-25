@@ -13,7 +13,7 @@ GAME_FN(0x408410, CDECLCALL, uint32_t, sub_408410, (void)) {
     off <<= 4;
     off += sel;
     void *obj = (void *)(GAME_VAR(uint32_t, 0x5f3280) + (v << 6) + 0xe68u);
-    *(uint16_t *)(0xa55d64u + off * 4u) = 0;
+    *(uint16_t *)(Player_LifePoints + off * 4u) = 0;
     uint32_t r = CALL(ClampNegAt24_47c4d0, obj, 0);
     uint32_t g = GAME_VAR(uint32_t, 0xa558ac);
     GAME_VAR(uint16_t, Duel_Seats) |= 0x240;

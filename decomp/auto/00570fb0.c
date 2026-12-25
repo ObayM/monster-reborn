@@ -4,6 +4,6 @@
 GAME_FN(0x570fb0, CDECLCALL, uint32_t, Command_570fb0, (void))
 {
     uint32_t player = GAME_VAR(uint16_t, 0xa550a0) >> 15;
-    GAME_VAR(uint32_t, 0xa55d74 + player * 0xd44 + GAME_VAR(uint16_t, 0xa550a2) * 0x90) &= 0xfffff000;
+    GAME_VAR(uint32_t, Place_Card + player * 0xd44 + GAME_VAR(uint16_t, 0xa550a2) * 0x90) &= 0xfffff000;
     return GAME_VAR(uint32_t, 0xa558ac) &= ~0x4000u;
 }

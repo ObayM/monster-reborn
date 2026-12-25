@@ -13,13 +13,13 @@ GAME_FN(0x5859e0, CDECLCALL, uint16_t, sub_5859e0, (uint32_t base)) {
     uint32_t hi = (out >> 8) & 0xff;
     uint32_t idx = hi * 0x90 + (lo & 1) * 0xd44;
 
-    uint8_t *tbl = (uint8_t *)0xa55d74;
+    uint8_t *tbl = (uint8_t *)Place_Card;
     uint32_t val = (uint32_t)(*(uint16_t *)(tbl + idx)) & 0xfff;
     if (val == 0)
         return 0;
 
     if ((tbl[idx + 6] & 2) != 0) {
-        uint32_t r = CALL(Bits_Get20, val);
+        uint32_t r = CALL(Card_Type, val);
         if ((r & 0xffff) == 0x15)
             return 0;
         CALL(BitFlag_Test, base, lo, hi);
@@ -29,7 +29,7 @@ GAME_FN(0x5859e0, CDECLCALL, uint16_t, sub_5859e0, (uint32_t base)) {
     CALL(sub_575160, lo, hi, 1);
     CALL(sub_578430, lo, val);
     CALL(Event_Post_5b9170, (lo != 0) ? 0x80f1 : 0x00f1, 0xf, 0, 0);
-    uint32_t r = CALL(Bits_Get20, val);
+    uint32_t r = CALL(Card_Type, val);
     if ((r & 0xffff) != 0x15) {
         CALL(BitFlag_Test, base, lo, hi);
         return 0;

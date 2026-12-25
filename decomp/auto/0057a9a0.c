@@ -11,16 +11,16 @@ GAME_FN(0x57a9a0, CDECLCALL, uint32_t, sub_57a9a0, (uint16_t *param_1, uint32_t 
     if ((int32_t)idx >= 5)
         return 0;
 
-    r = CALL(sub_56c510, side, idx);
+    r = CALL(Place_CanBeTargeted, side, idx);
     if (r == 0)
         return 0;
 
-    bits = CALL(Bits_Get20, (r & 0xffff0000u) | (uint32_t)*param_1);
+    bits = CALL(Card_Type, (r & 0xffff0000u) | (uint32_t)*param_1);
     if ((bits & 0xffffu) == 0x16) {
-        if (CALL(sub_56c460, side, idx) != 0)
+        if (CALL(Monster_IgnoresSpells, side, idx) != 0)
             return 0;
     }
 
-    value = (&GAME_VAR(uint32_t, 0xa55d74))[idx * 0x24u + (side & 1u) * 0x351u];
+    value = (&GAME_VAR(uint32_t, Place_Card))[idx * 0x24u + (side & 1u) * 0x351u];
     return (value & 0xfffu) != 0 ? 1u : 0u;
 }

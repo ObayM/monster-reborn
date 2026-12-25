@@ -17,7 +17,7 @@ GAME_FN(0x58d860, CDECLCALL, uint32_t, sub_58d860, (const uint8_t *param_1)) {
         if (((uint16_t)(entry & 0xfff) == *(const uint16_t *)param_1) &&
             uVar4 != uVar5 &&
             (uVar1 & 0xfc0) == 0x480) {
-            int32_t r = (int32_t)CALL(FindTableEntry_56dc10, uVar4, ebx, uVar5, uVar6);
+            int32_t r = (int32_t)CALL(Place_FindLink, uVar4, ebx, uVar5, uVar6);
             if (r >= 0) {
                 ret = (uint32_t)r;
             } else {

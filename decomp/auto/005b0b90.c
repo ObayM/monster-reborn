@@ -11,7 +11,7 @@ GAME_FN(0x5b0b90, CDECLCALL, uint32_t, sub_5b0b90, (uint32_t param_1)) {
     GAME_VAR(uint16_t, 0xa579a8) = 0;
 
     for (i = 0; i < 5; i++) {
-        if (CALL(sub_56b730, param_1, i, 1)) {
+        if (CALL(Monster_CanAttack, param_1, i, 1)) {
             arr[n] = i;
             n++;
         }
@@ -30,9 +30,9 @@ GAME_FN(0x5b0b90, CDECLCALL, uint32_t, sub_5b0b90, (uint32_t param_1)) {
                 uint32_t base = sel * 0xd44;
                 for (j = o; j < n; j++) {
                     int32_t c = arr[j];
-                    uint32_t r = CALL(sub_56f690, p, c);
-                    uint32_t w = GAME_VAR(uint16_t, 0xa55d74 + (uint32_t)c * 0x90 + base) & 0xfff;
-                    uint32_t v = CALL(Card_GetId, w) & 0xffff;
+                    uint32_t r = CALL(Monster_Attack, p, c);
+                    uint32_t w = GAME_VAR(uint16_t, Place_Card + (uint32_t)c * 0x90 + base) & 0xfff;
+                    uint32_t v = CALL(Card_Kind, w) & 0xffff;
                     uint32_t cls = 2;
                     if (v <= 0x2f9) {
                         if (v == 0x2f9 || v == 0x226 || v == 0x2e8)
@@ -58,7 +58,7 @@ GAME_FN(0x5b0b90, CDECLCALL, uint32_t, sub_5b0b90, (uint32_t param_1)) {
 
     for (k = 0; k < n; k++) {
         int32_t c = arr[k];
-        CALL(sub_56f690, p, c);
+        CALL(Monster_Attack, p, c);
         if (CALL(sub_5b0d90, p, c, 1, &param_1)) {
             CALL(MemCopy_5bde10, 0xa579a6, &param_1, 4);
             GAME_VAR(uint8_t, 0xa579a6) |= 4;

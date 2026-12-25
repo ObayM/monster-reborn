@@ -20,10 +20,10 @@ GAME_FN(0x5835f0, CDECLCALL, uint16_t, Effect_5835f0, (uint8_t *effect))
         CALL(Event_Post_5b9170, (uint16_t)(OWN(effect) | 0xe0), ANSWER, thrown, EFFECT_AT(effect) >> 1 & 0x1f);
         if (thrown == ANSWER) {
             CALL(sub_576940, effect, 0x1f << (16 - OWNER(effect) * 16));
-            if ((int)CALL(CountActiveSlots_56a000, OWNER(effect)) <= 0 || (int)CALL(Selection_Build, OWNER(effect), 0xf, 0) <= 0 || !CALL(sub_570b40, OWNER(effect)) || CALL(sub_5699c0, 0x58a)) return 10;
-            return CALL(sub_5699a0, OWNER(effect), 0x22) || CALL(sub_5699a0, OWNER(effect), 0x4ba) || CALL(sub_5699a0, OWNER(effect), 0x7f2) ? 0x78 : 10;
+            if ((int)CALL(Field_CountFreeZones, OWNER(effect)) <= 0 || (int)CALL(Selection_Build, OWNER(effect), 0xf, 0) <= 0 || !CALL(Player_CanSpecialSummon, OWNER(effect)) || CALL(Field_CountActiveBoth, 0x58a)) return 10;
+            return CALL(Field_CountActive, OWNER(effect), 0x22) || CALL(Field_CountActive, OWNER(effect), 0x4ba) || CALL(Field_CountActive, OWNER(effect), 0x7f2) ? 0x78 : 10;
         }
-        for (uint32_t i = 0; i < 5; i++) if (ID(PLACE(OWNER(effect), i))) total += CALL(sub_56f690, OWNER(effect), i);
+        for (uint32_t i = 0; i < 5; i++) if (ID(PLACE(OWNER(effect), i))) total += CALL(Monster_Attack, OWNER(effect), i);
         CALL(sub_576940, effect, 0x1f << OWNER(effect) * 16);
         total = CALL(ScaledParam_5be070, total);
         CALL(sub_5784e0, OWNER(effect), total);
@@ -31,16 +31,16 @@ GAME_FN(0x5835f0, CDECLCALL, uint16_t, Effect_5835f0, (uint8_t *effect))
     }
     case 0x78:
         if (COMPUTER(OWNER(effect))) { ANSWER = 0; return 0x77; }
-        id = CALL(Card_GetIntID, 0x22);
-        CALL(Format_ExpandString, with, 0x39, CALL(sub_402290, id));
-        id = CALL(Card_GetIntID, 0x4b2);
-        CALL(Format_ExpandString, line, with, CALL(sub_402290, id));
+        id = CALL(Card_FromKind, 0x22);
+        CALL(Format_ExpandString, with, 0x39, CALL(Card_Name, id));
+        id = CALL(Card_FromKind, 0x4b2);
+        CALL(Format_ExpandString, line, with, CALL(Card_Name, id));
         SHOW(line);
         YES_OR_NO(1, 0);
         return 0x77;
     case 0x77:
         if (!ANSWER) return 10;
-        id = CALL(Card_GetIntID, 0x22);
+        id = CALL(Card_FromKind, 0x22);
         SHOW_NAME(0x100, 0x13, id);
         return 0x6d;
     case 0x6d:
@@ -48,7 +48,7 @@ GAME_FN(0x5835f0, CDECLCALL, uint16_t, Effect_5835f0, (uint8_t *effect))
             uint32_t player = PICKED_PLAYER, place = PICKED_PLACE;
             uint8_t *card = PLACE(player, place);
             id = ID(card);
-            if (CALL(sub_56a140, OWNER(effect), player, place) && (player == OWNER(effect) || card[6] & 2) && CALL(Card_Compatible, id, CALL(Card_GetIntID, 0x22)) && CALL(sub_5aa480)) {
+            if (CALL(Place_CanTribute, OWNER(effect), player, place) && (player == OWNER(effect) || card[6] & 2) && CALL(Card_SameName, id, CALL(Card_FromKind, 0x22)) && CALL(sub_5aa480)) {
                 CALL(CheckFlag_577b30, player, place);
                 return 0x64;
             }

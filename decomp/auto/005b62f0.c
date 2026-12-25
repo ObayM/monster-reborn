@@ -29,22 +29,22 @@ GAME_FN(0x5b62f0, CDECLCALL, uint32_t, sub_5b62f0, (void)) {
     }
 
 L1: {
-    uint32_t id = CALL(Card_GetIntID, 0x1a8) & 0xffff;
-    if (CALL(sub_570a10, player, id) == 0)
+    uint32_t id = CALL(Card_FromKind, 0x1a8) & 0xffff;
+    if (CALL(Player_CanPayChainEnergy, player, id) == 0)
         goto L1_Fail;
     if (CALL(Player_CountCardsWithId_56d2c0, player, 0x1a8) == 0)
         goto L1_Fail;
     if ((int32_t)CALL(Selection_Build, player, 0x1a8, 0) <= 0)
         goto L1_Fail;
     {
-        uint32_t idx = CALL(Player_FindCardById, player, 0x1a8);
+        uint32_t idx = CALL(Hand_FindKind, player, 0x1a8);
         uint32_t card, dval, arg1;
         GAME_VAR(uint8_t, 0xa55c95) |= 0x80;
         CALL(sub_59d040, player);
         CALL(sub_575a10, player, idx);
         card = ((uint32_t *)0xa56434)[idx + 0x351 * player];
         dval = ((card >> 24) & 0x7f) * 2 + ((card >> 12) & 1);
-        arg1 = (CALL(Card_GetIntID, 0x1a8) & 0xffff) | (player << 31) | 0x4e0000;
+        arg1 = (CALL(Card_FromKind, 0x1a8) & 0xffff) | (player << 31) | 0x4e0000;
         CALL(sub_5ba860, arg1, dval);
         GAME_VAR(uint16_t, 0xa579a2) &= 0xff00;
         return 0;
@@ -55,11 +55,11 @@ L1_Fail:
 
 L2: {
     uint32_t baseOff = player * 0xd44;
-    uint32_t count = *(uint8_t *)(0xa55d68 + baseOff);
+    uint32_t count = *(uint8_t *)(Player_HandCount + baseOff);
     uint32_t i;
     for (i = 0; i < count; i++) {
-        uint32_t cardid = ((uint32_t *)(0xa56434 + baseOff))[i] & 0xfff;
-        uint32_t t = CALL(Card_GetId, cardid) & 0xffff;
+        uint32_t cardid = ((uint32_t *)(Player_Hand + baseOff))[i] & 0xfff;
+        uint32_t t = CALL(Card_Kind, cardid) & 0xffff;
         int match = 0;
         if (t <= 0x546) {
             if (t == 0x546 || t == 0x17a || t == 0x34d)

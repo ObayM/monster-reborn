@@ -9,23 +9,23 @@ GAME_FN(0x5bc3c0, CDECLCALL, uint32_t, sub_5bc3c0, (void)) {
 
     uint32_t st = (uint32_t)GAME_VAR(uint16_t, 0xa577fe) >> 8;
     if (st == 0) {
-        if (((GAME_VAR(uint32_t, 0xa55d6c) & 0x200) != 0) ||
+        if (((GAME_VAR(uint32_t, Player_BanishedCount) & 0x200) != 0) ||
             ((GAME_VAR(uint32_t, 0xa56ab0) & 0x200) != 0)) {
             uint32_t ecx = GAME_VAR(uint32_t, Duel_Seats);
             uint32_t idx = ecx & 1;
             uint32_t e;
-            if ((*(uint16_t *)(0xa55d6c + idx * 0x351 * 4) & 0x200) != 0)
+            if ((*(uint16_t *)(Player_BanishedCount + idx * 0x351 * 4) & 0x200) != 0)
                 e = idx;
             else
                 e = (~ecx) & 1;
             CALL(Event_Post_5b9170, e ? 0x8005u : 0x0005u, 0, 0, 0);
         }
-        if (((GAME_VAR(uint32_t, 0xa55d6c) & 0x400) != 0) ||
+        if (((GAME_VAR(uint32_t, Player_BanishedCount) & 0x400) != 0) ||
             ((GAME_VAR(uint32_t, 0xa56ab0) & 0x400) != 0)) {
             uint32_t ecx = GAME_VAR(uint32_t, Duel_Seats);
             uint32_t idx = ecx & 1;
             uint32_t e;
-            if ((*(uint16_t *)(0xa55d6c + idx * 0x351 * 4) & 0x400) != 0)
+            if ((*(uint16_t *)(Player_BanishedCount + idx * 0x351 * 4) & 0x400) != 0)
                 e = idx;
             else
                 e = (~ecx) & 1;

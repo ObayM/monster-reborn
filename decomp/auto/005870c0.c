@@ -11,7 +11,7 @@ GAME_FN(0x5870c0, CDECLCALL, uint16_t, sub_5870c0, (uint8_t *effect)) {
     }
     uint32_t total = 0;
     for (uint32_t i = 0; i < 5; i++)
-        if (ID(PLACE(OWNER(effect), i))) total += CALL(sub_56f690, OWNER(effect), i);
+        if (ID(PLACE(OWNER(effect), i))) total += CALL(Monster_Attack, OWNER(effect), i);
     CALL(sub_576940, effect, 0x1f << OWNER(effect) * 16);
     uint32_t damage = CALL(sub_5be050, total);
     CALL(sub_5784e0, 1 - OWNER(effect), damage);

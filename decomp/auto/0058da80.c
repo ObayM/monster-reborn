@@ -12,7 +12,7 @@ GAME_FN(0x58da80, CDECLCALL, uint16_t, sub_58da80, (void *param_1)) {
         return 0;
 
     v = FIELD(uint16_t, p, 2);
-    val = GAME_VAR(uint32_t, 0xa55d74u + ((v >> 1) & 0x1f) * 0x90u + (v & 1) * 0xd44u);
+    val = GAME_VAR(uint32_t, Place_Card + ((v >> 1) & 0x1f) * 0x90u + (v & 1) * 0xd44u);
     if ((uint16_t)(val & 0xfff) != FIELD(uint16_t, p, 0))
         return 0;
 

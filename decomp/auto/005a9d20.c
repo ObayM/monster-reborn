@@ -14,7 +14,7 @@ GAME_FN(0x5a9d20, CDECLCALL, uint32_t, sub_5a9d20, (uint32_t param_1, uint32_t p
     if (state == 0) {
         uint32_t d = old;
         if (!BitTest_5a9d20(param_1)) {
-            uint32_t id = CALL(Card_GetId, param_2) & 0xffff;
+            uint32_t id = CALL(Card_Kind, param_2) & 0xffff;
             if (id == 0x435) {
                 CALL(sub_5bf800, 0x1f);
             } else if (id == 0x446) {
@@ -36,7 +36,7 @@ GAME_FN(0x5a9d20, CDECLCALL, uint32_t, sub_5a9d20, (uint32_t param_1, uint32_t p
         uint16_t sel;
         if (BitTest_5a9d20(param_1)) {
             uint32_t a = param_1 & 1;
-            uint8_t b = *(uint8_t *)(0xa55d68 + 0xd44 * a);
+            uint8_t b = *(uint8_t *)(Player_HandCount + 0xd44 * a);
             sel = (uint16_t)CALL(Rand_Range, (uint32_t)b);
         } else {
             CALL(sub_5929d0);
@@ -54,16 +54,16 @@ GAME_FN(0x5a9d20, CDECLCALL, uint32_t, sub_5a9d20, (uint32_t param_1, uint32_t p
         GAME_VAR(uint16_t, 0xa57822) = sel;
         {
             uint32_t idx = 0x351 * (param_1 & 1) + (uint32_t)sel;
-            uint32_t edi = (*(uint32_t *)(0xa56434 + idx * 4)) & 0xfff;
-            uint32_t id = CALL(Card_GetId, param_2) & 0xffff;
+            uint32_t edi = (*(uint32_t *)(Player_Hand + idx * 4)) & 0xfff;
+            uint32_t id = CALL(Card_Kind, param_2) & 0xffff;
             if (id == 0x435) {
             } else if (id == 0x446) {
-                if (CALL(sub_402690, edi) != 0) return 0;
+                if (CALL(Card_IsMonster, edi) != 0) return 0;
                 if (CALL(sub_5685c0, edi) != 0) return 0;
             } else if (id == 0x47d) {
-                if (CALL(sub_402690, edi) == 0) return 0;
-                if ((uint16_t)CALL(sub_4026c0, edi) >= 5) return 0;
-                if (CALL(sub_567a00, edi) != 0) return 0;
+                if (CALL(Card_IsMonster, edi) == 0) return 0;
+                if ((uint16_t)CALL(Card_Level, edi) >= 5) return 0;
+                if (CALL(Card_IsSpecialSummonOnly, edi) != 0) return 0;
             } else {
                 return 0;
             }

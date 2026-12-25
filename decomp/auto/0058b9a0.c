@@ -19,7 +19,7 @@ GAME_FN(0x58b9a0, CDECLCALL, uint16_t, Unit_CheckAndDispatch, (UnitState *p)) {
     idx = (f >> 1) & 0x1f;
     off = side * 0xd44u + idx * 0x90u;
 
-    if ((*(uint32_t *)(uintptr_t)(0xa55d74u + off) & 0xfffu) != (uint32_t)p->id) {
+    if ((*(uint32_t *)(uintptr_t)(Place_Card + off) & 0xfffu) != (uint32_t)p->id) {
         return 0;
     }
     if ((f & 0x3000u) != 0x1000u) {
@@ -29,8 +29,8 @@ GAME_FN(0x58b9a0, CDECLCALL, uint16_t, Unit_CheckAndDispatch, (UnitState *p)) {
     switch (*(uint8_t *)(uintptr_t)0xa55c8au) {
     case 0x7f: {
         uint32_t other = 1 - side;
-        uint32_t n = (uint32_t)*(uint16_t *)(uintptr_t)(0xa55d7cu + off) + 1;
-        uint32_t lim = (uint32_t)*(uint8_t *)(uintptr_t)(0xa55d68u + other * 0xd44u);
+        uint32_t n = (uint32_t)*(uint16_t *)(uintptr_t)(Place_Value + off) + 1;
+        uint32_t lim = (uint32_t)*(uint8_t *)(uintptr_t)(Player_HandCount + other * 0xd44u);
         if (n >= lim) {
             n = lim;
         }

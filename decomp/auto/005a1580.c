@@ -28,16 +28,16 @@ GAME_FN(0x5a1580, CDECLCALL, uint32_t, sub_5a1580, (uint32_t p)) {
     switch (DS_R32 & 0xff) {
     case 0: {
         uint32_t edi;
-        if (CALL(sub_56bf20, p, (DS_S32 >> 8) & 7) != 0) goto set4;
-        if (CALL(sub_56c460, p, (DS_S32 >> 8) & 7) == 0) {
+        if (CALL(Monster_CanHitPlayer, p, (DS_S32 >> 8) & 7) != 0) goto set4;
+        if (CALL(Monster_IgnoresSpells, p, (DS_S32 >> 8) & 7) == 0) {
             edi = 1 - p;
-            if ((int32_t)CALL(sub_56dcc0, edi, 0x422) > 0) {
+            if ((int32_t)CALL(Field_CountAffected, edi, 0x422) > 0) {
                 uint32_t b;
                 CALL(Event_Post_5b9170, sub_5a1580_flag(edi) | 0x1e, 0x422, 0, 0);
-                if (CALL(sub_56dcc0, edi, 0x422) != 1) goto set2;
+                if (CALL(Field_CountAffected, edi, 0x422) != 1) goto set2;
                 b = 0;
                 do {
-                    if (CALL(sub_56d740, edi, b, 0x422) != 0) break;
+                    if (CALL(Place_CountAffecting, edi, b, 0x422) != 0) break;
                     b++;
                 } while ((int32_t)b < 5);
                 {
@@ -49,7 +49,7 @@ GAME_FN(0x5a1580, CDECLCALL, uint32_t, sub_5a1580, (uint32_t p)) {
                 return 0;
             }
         }
-        if (CALL(sub_56bfd0, p, (DS_S32 >> 8) & 7) == 0) goto set2;
+        if (CALL(Monster_AttacksDirectly, p, (DS_S32 >> 8) & 7) == 0) goto set2;
         {
             uint32_t v = GAME_VAR(uint8_t, Duel_Seats);
             v = (v >> 1) & 3;
@@ -109,7 +109,7 @@ GAME_FN(0x5a1580, CDECLCALL, uint32_t, sub_5a1580, (uint32_t p)) {
     case 3:
         CALL(sub_5929d0);
         if (CALL(sub_5aa440, 0xf00000) == 0 ||
-            CALL(sub_56bd80, p, (DS_S32 >> 8) & 7, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa5504c)) == 0 ||
+            CALL(Monster_CanFight, p, (DS_S32 >> 8) & 7, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa5504c)) == 0 ||
             CALL(sub_5aa480) == 0) {
             if ((GAME_VAR(uint32_t, 0xa54e54) & 0x102) != 0) {
                 CALL(Event_Dispatch, 2);

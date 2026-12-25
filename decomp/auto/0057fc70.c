@@ -2,7 +2,7 @@
 
 static uint32_t Table_GetEntry_57fc70(uint32_t lowbit, uint32_t slot)
 {
-    return (uint32_t)(GAME_VAR(uint16_t, 0x00a55d74u + slot * 0x90u + lowbit * 0x0d44u) & 0x0fffu);
+    return (uint32_t)(GAME_VAR(uint16_t, Place_Card + slot * 0x90u + lowbit * 0x0d44u) & 0x0fffu);
 }
 
 GAME_FN(0x57fc70, CDECLCALL, uint32_t, sub_57fc70, (uint8_t *param1, uint8_t *param2, uint32_t param3))
@@ -26,7 +26,7 @@ GAME_FN(0x57fc70, CDECLCALL, uint32_t, sub_57fc70, (uint8_t *param1, uint8_t *pa
         return 0;
 
     cardw = FIELD(uint16_t, param2, 0);
-    id = CALL(Card_GetId, (uint32_t)cardw) & 0xffffu;
+    id = CALL(Card_Kind, (uint32_t)cardw) & 0xffffu;
 
     if (id > 0x426u) {
         if (id > 0x46fu) {
@@ -46,7 +46,7 @@ GAME_FN(0x57fc70, CDECLCALL, uint32_t, sub_57fc70, (uint8_t *param1, uint8_t *pa
             if (low == p1low && high == p1slot)
                 return 0;
 
-            if ((uint16_t)CALL(Bits_Get20, entry) == 0x15u)
+            if ((uint16_t)CALL(Card_Type, entry) == 0x15u)
                 return 1;
 
             (void)CALL(sub_57ed20, low, high, entry);
@@ -98,7 +98,7 @@ common_single:
     if (low == p1low && high == p1slot)
         return 0;
 
-    return ((uint16_t)CALL(Bits_Get20, entry) == 0x15u) ? 1u : 0u;
+    return ((uint16_t)CALL(Card_Type, entry) == 0x15u) ? 1u : 0u;
 
 scan_slots:
     {
@@ -110,7 +110,7 @@ scan_slots:
 
             entry = Table_GetEntry_57fc70(p1low, slot);
             if (entry != 0 && slot != p1slot) {
-                if ((uint16_t)CALL(Bits_Get20, entry) == 0x15u)
+                if ((uint16_t)CALL(Card_Type, entry) == 0x15u)
                     return 1;
             }
         }
@@ -132,7 +132,7 @@ loop_249:
                 p1slot = (p1w >> 1) & 0x1fu;
 
                 if (!(low == p1low && high == p1slot)) {
-                    if ((uint16_t)CALL(Bits_Get20, entry) == 0x15u)
+                    if ((uint16_t)CALL(Card_Type, entry) == 0x15u)
                         return 1;
                 }
             }

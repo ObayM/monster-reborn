@@ -9,9 +9,9 @@ GAME_FN(0x5a6440, CDECLCALL, uint32_t, sub_5a6440, (uint32_t param_1)) {
         side_off = (param_1 & 1u) * 0xd44u;
         do {
             slot = (g >> 8) & 0x7fu;
-            val = GAME_VAR(uint32_t, 0xa55d74u + slot * 0x90u + side_off) & 0xfffu;
+            val = GAME_VAR(uint32_t, Place_Card + slot * 0x90u + side_off) & 0xfffu;
 
-            if (CALL(sub_569790, param_1, slot, 0x5a1u) != 0) {
+            if (CALL(Place_HasActive, param_1, slot, 0x5a1u) != 0) {
                 CALL(sub_578390, param_1, val, slot);
                 CALL(sub_5787f0, param_1, 800u);
 

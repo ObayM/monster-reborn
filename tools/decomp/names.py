@@ -22,6 +22,11 @@ MADE = re.compile(r"^((?:POLY|BLIT|DRAW|TREE|WIPE)\w*)\((0x[0-9a-fA-F]+)\s*,\s*(
 COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
 
 
+# a global's address where something is read there or it is counted from, but not one just handed to a function
+READ = re.compile(r"(\b(?:GAME_VAR|FIELD)\(\w+(?: \w+)*[ *]*, *(?:\([\w *]+\))* *)(0x[0-9a-fA-F]+)[uU]?(?= *[,)])")
+COUNTED = re.compile(r"()\b(0x0*[a5][0-9a-fA-F]{5})[uU]?\b(?! *[,)])")
+
+
 def read_list():
     fn, var = {}, {}
     for n, line in enumerate(open(TSV) if os.path.exists(TSV) else [], 1):
@@ -66,6 +71,7 @@ def main():
     old |= {n: a for a, (_, n) in defined.items()}
     new_fn = {n: name[a] for n, a in old.items() if a in name}
     new_var = {n: var[a][0] if a in var else f"0x{a:x}" for n, a in old.items() if a not in name}
+    gone = {n: m for n, m in new_var.items() if n != m}
     moved = {n: m for n, m in {**new_fn, **new_var}.items() if n != m and "_" in n}
     real = {a: n for a, n in name.items() if a in fn}
 
@@ -85,13 +91,9 @@ def main():
         t = re.sub(r"\bAT_(\w+)", lambda m: "AT_" + new_fn.get(m[1], m[1]), t)
         if pointers: t = re.sub(r"(?<!GAME_FN\()\b0x0*[45][0-9a-fA-F]{5}[uU]?\b", named, t)
         if here: t = re.sub(r"\b\w+\b", lambda m: here.get(m[0], m[0]), t)
-        out, i = [], 0
-        for m in re.finditer(r"\bGAME_VAR\(", t):
-            if m.start() < i: continue
-            j = args_end(t, m.end()); part = t[m.end():j]
-            part = re.sub(r"\b0x[0-9a-fA-F]+[uU]?\b", lambda x: var.get(int(x[0].rstrip("uU"), 16), (x[0],))[0], part)
-            out += [t[i:m.end()], re.sub(r"\b\w+\b", lambda x: new_var.get(x[0], x[0]), part)]; i = j
-        return "".join(out) + t[i:]
+        for where in READ, COUNTED: t = where.sub(lambda m: m[1] + var[int(m[2], 16)][0] if int(m[2], 16) in var else m[0], t)
+        if gone: t = re.sub(r"\b[A-Z]\w*_\w+\b", lambda m: gone.get(m[0], m[0]), t)
+        return t
 
     def comment(t):
         t = re.sub(r"\b\w+\b", lambda m: moved.get(m[0], m[0]), t)

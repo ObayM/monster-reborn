@@ -13,7 +13,7 @@ GAME_FN(0x5a5a40, THISCALL, uint32_t, StateMachine_5a5a40, (void *self)) {
         uint32_t entry;
         uint16_t sel;
         bit = (uint32_t)GAME_VAR(uint16_t, 0xa577fa) & 1u;
-        entry = bit ? GAME_VAR(uint32_t, 0xa57174) : GAME_VAR(uint32_t, 0xa56430);
+        entry = bit ? GAME_VAR(uint32_t, 0xa57174) : GAME_VAR(uint32_t, Player_State);
         if (entry & 0x800000u) return 1;
         sel = GAME_VAR(uint16_t, 0xa577fa);
         CALL(Event_Post_5b9170, ((uint32_t)(sel & 1u) << 15) | 0x52u, 0u, 0u, 0u);

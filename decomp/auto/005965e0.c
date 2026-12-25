@@ -35,7 +35,7 @@ GAME_FN(0x5965e0, CDECLCALL, int32_t, sub_5965e0, (uint16_t *param_1)) {
             } while (i < (int32_t)((VR32(0xa55c94) >> 8) & 0x7fu));
         }
         if (matched) {
-            int32_t r = (int32_t)CALL(sub_56a400, (uint32_t)(PR8(param_1, 2) & 1));
+            int32_t r = (int32_t)CALL(Field_FindFreeSpellZone, (uint32_t)(PR8(param_1, 2) & 1));
             if (r == -1) return -1;
             r = (int32_t)CALL(sub_59dca0, (uint32_t)(uintptr_t)param_1);
             if (r == 0) return -1;
@@ -57,7 +57,7 @@ GAME_FN(0x5965e0, CDECLCALL, int32_t, sub_5965e0, (uint16_t *param_1)) {
         uint32_t v = ((uint32_t)VR8(0xa54e5c) >> 1) & 3u;
         uint32_t shifted = (v >> (bit_pre & 31u)) & 1u;
         if (shifted == 0) {
-            uint32_t s = CALL(sub_402290, (uint32_t)PR16(param_1, 0));
+            uint32_t s = CALL(Card_Name, (uint32_t)PR16(param_1, 0));
             CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0x42, s);
             CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);
             CALL(SetGlobalPair_5bf9a0, 1, 0);
@@ -74,9 +74,9 @@ GAME_FN(0x5965e0, CDECLCALL, int32_t, sub_5965e0, (uint16_t *param_1)) {
             if (idx < 0) return -1;
             uint32_t bit_mid = (uint32_t)(PR8(param_1, 2) & 1);
             uint32_t sel = 1u - bit_mid;
-            uint32_t addr = 0xa55d74u + 0x90u * (uint32_t)idx + 0xd44u * sel;
+            uint32_t addr = Place_Card + 0x90u * (uint32_t)idx + 0xd44u * sel;
             uint16_t cell = VR16(addr);
-            uint32_t id = CALL(Card_GetId, (uint32_t)(cell & 0xfff));
+            uint32_t id = CALL(Card_Kind, (uint32_t)(cell & 0xfff));
             if ((uint16_t)id == 0x547) return -1;
             uint32_t bit_post = (uint32_t)(PR8(param_1, 2) & 1);
             CALL(sub_592a90, (uint32_t)(uintptr_t)param_1,

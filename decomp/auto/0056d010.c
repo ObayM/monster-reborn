@@ -4,8 +4,8 @@
 GAME_FN(0x56d010, CDECLCALL, uint32_t, EntryList_RemoveMatch, (uint32_t param_1, uint32_t *param_2)) {
     uint32_t sel = param_1 & 1;
     uint32_t stride = sel * 0xd44;
-    uint8_t *countp = (uint8_t *)&GAME_VAR(uint8_t, 0xa55d68) + stride;
-    uint32_t *entries = (uint32_t *)((uint8_t *)&GAME_VAR(uint32_t, 0xa56434) + stride);
+    uint8_t *countp = (uint8_t *)&GAME_VAR(uint8_t, Player_HandCount) + stride;
+    uint32_t *entries = (uint32_t *)((uint8_t *)&GAME_VAR(uint32_t, Player_Hand) + stride);
 
     if (countp[0] == 0) {
         return 0;

@@ -14,15 +14,15 @@ GAME_FN(0x5b5490, CDECLCALL, uint32_t, sub_5b5490, (uint8_t *p))
     if (r >= 0) {
         uint32_t entry = CALL(Table_GetEntry);
         uint32_t id = (*(uint32_t *)entry) & 0xfff;
-        uint32_t a = CALL(sub_402800, id);
-        uint32_t b = CALL(sub_4027b0, id);
+        uint32_t a = CALL(Card_Defense, id);
+        uint32_t b = CALL(Card_Attack, id);
         uint16_t A = (uint16_t)a;
         uint16_t B = (uint16_t)b;
         uint32_t chosen;
         if (B <= A) {
-            chosen = CALL(sub_402800, id);
+            chosen = CALL(Card_Defense, id);
         } else {
-            chosen = CALL(sub_4027b0, id);
+            chosen = CALL(Card_Attack, id);
         }
         esi = chosen & 0xffff;
     }
@@ -51,14 +51,14 @@ GAME_FN(0x5b5490, CDECLCALL, uint32_t, sub_5b5490, (uint8_t *p))
     }
     esi = (uint32_t)s;
 
-    uint32_t v = CALL(sub_4027b0, id2);
+    uint32_t v = CALL(Card_Attack, id2);
     if ((uint16_t)v > 0x6a4) {
-        uint32_t u = CALL(sub_402800, id2) & 0xffff;
+        uint32_t u = CALL(Card_Defense, id2) & 0xffff;
         if ((int32_t)u >= (int32_t)esi) {
             return 1;
         }
     }
-    uint32_t w = CALL(sub_402740, id2);
+    uint32_t w = CALL(Card_Frame, id2);
     if ((uint16_t)w == 1) {
         return 1;
     }

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* checks a flagged object's state against a table and delegates to sub_56a290 */
+/* checks a flagged object's state against a table and delegates to Field_CountTributes */
 GAME_FN(0x580f70, CDECLCALL, int32_t, sub_580f70, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint32_t flags;
     uint32_t uVar4;
@@ -31,13 +31,13 @@ GAME_FN(0x580f70, CDECLCALL, int32_t, sub_580f70, (uint32_t param_1, uint32_t pa
         return 0;
     }
 
-    entry = *(const uint32_t *)(uintptr_t)(0xa55d74u + 144u * uVar1 + 3396u * uVar4);
+    entry = *(const uint32_t *)(uintptr_t)(Place_Card + 144u * uVar1 + 3396u * uVar4);
     if ((entry & 0xfff) == 0) {
         return 0;
     }
 
     a = w & 1;
     b = ((uVar1 & 0xff) << 8) | (uVar4 & 0xff);
-    r = (int32_t)CALL(sub_56a290, a, b);
+    r = (int32_t)CALL(Field_CountTributes, a, b);
     return r != 0 ? 1 : 0;
 }

@@ -6,7 +6,7 @@ GAME_FN(0x56fd40, CDECLCALL, uint32_t, CardAdjustOutcome_56fd40,
 {
     uint32_t d1 = 0;
     uint32_t d2 = 0;
-    uint32_t id = CALL(Card_GetId, cardIndex) & 0xffffu;
+    uint32_t id = CALL(Card_Kind, cardIndex) & 0xffffu;
 
     switch (id) {
     case 0x12c:
@@ -59,11 +59,11 @@ GAME_FN(0x56fd40, CDECLCALL, uint32_t, CardAdjustOutcome_56fd40,
         if (card[2] == 0x13) { d1 = 300; d2 = 300; }
         break;
     case 0x13c:
-        if ((CALL(Card_GetId, (uint32_t)*(uint16_t *)card) & 0xffffu) == 0x3d) {
+        if ((CALL(Card_Kind, (uint32_t)*(uint16_t *)card) & 0xffffu) == 0x3d) {
             d1 = 500;
-        } else if ((CALL(Card_GetId, (uint32_t)*(uint16_t *)card) & 0xffffu) == 0x3e) {
+        } else if ((CALL(Card_Kind, (uint32_t)*(uint16_t *)card) & 0xffffu) == 0x3e) {
             d1 = 500;
-        } else if ((CALL(Card_GetId, (uint32_t)*(uint16_t *)card) & 0xffffu) == 0x4e1) {
+        } else if ((CALL(Card_Kind, (uint32_t)*(uint16_t *)card) & 0xffffu) == 0x4e1) {
             d1 = 500;
         }
         break;
@@ -136,7 +136,7 @@ GAME_FN(0x56fd40, CDECLCALL, uint32_t, CardAdjustOutcome_56fd40,
         if (card[2] == 0x0f) d1 = 800;
         break;
     case 0x604:
-        if ((CALL(Card_GetId, (uint32_t)*(uint16_t *)card) & 0xffffu) == 0x53b) d1 = 300;
+        if ((CALL(Card_Kind, (uint32_t)*(uint16_t *)card) & 0xffffu) == 0x53b) d1 = 300;
         break;
     default:
         break;

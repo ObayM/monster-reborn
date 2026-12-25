@@ -2,7 +2,7 @@
 
 /* Sums card counts for a card and its linked cards, comparing against a lookup value. */
 static uint32_t CardCheck_Slot_4673b0(void *self, uint32_t mode, uint32_t card) {
-    uint32_t id = CALL(Card_GetIntID, card) & 0xffffu;
+    uint32_t id = CALL(Card_FromKind, card) & 0xffffu;
     return CALL(sub_4672f0, self, mode, id);
 }
 
@@ -22,7 +22,7 @@ GAME_FN(0x4673b0, THISCALL, uint32_t, CheckCardCounts_4673b0, (void *self, uint3
     sum += CALL(sub_4672f0, self, 0, arg1);
 
     limit = CALL(Card_LookupTable, arg1);
-    id = CALL(Card_GetId, arg1) & 0xffffu;
+    id = CALL(Card_Kind, arg1) & 0xffffu;
 
     switch (id) {
     case 0x0u:

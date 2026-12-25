@@ -15,7 +15,7 @@ GAME_FN(0x57e490, CDECLCALL, uint32_t, sub_57e490, (uint16_t *p, uint32_t arg2))
     {
         uint32_t a = fl & 1;
         uint32_t b = (fl >> 1) & 0x1f;
-        if ((GAME_VAR(uint8_t, 0xa55d7a + b * 0x90 + a * 0xd44) & 2) == 0) return 0;
+        if ((GAME_VAR(uint8_t, Place_Flags + b * 0x90 + a * 0xd44) & 2) == 0) return 0;
     }
     r = CALL(Card_IsSpecialId_568030, id);
     if (r == 0) return 0;
@@ -23,12 +23,12 @@ GAME_FN(0x57e490, CDECLCALL, uint32_t, sub_57e490, (uint16_t *p, uint32_t arg2))
         r = CALL(Card_IsInSet, id);
         if (r == 0) return 0;
     }
-    r = CALL(sub_402690, (r & 0xffff0000u) | p[0]);
+    r = CALL(Card_IsMonster, (r & 0xffff0000u) | p[0]);
     if (r != 0) {
         if ((FIELD(uint8_t, p, 2) & 0x3e) >= 10) return 0;
     } else {
         if ((FIELD(uint8_t, p, 2) & 0x3e) < 10) return 0;
-        if (CALL(sub_5709d0, 0, 0x520) != 0) {
+        if (CALL(Player_HasMark, 0, 0x520) != 0) {
             uint16_t f = p[1];
             uint16_t v = (uint16_t)(((f >> 14) & 1) ^ (f & 1));
             if (v == (uint16_t)(GAME_VAR(uint8_t, Duel_Seats) & 1)) {

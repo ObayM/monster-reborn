@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* scans a flag-selected table of 4-byte entries; returns 1 if any entry's masked 12-bit field yields a value < 0x15 from Bits_Get20 */
+/* scans a flag-selected table of 4-byte entries; returns 1 if any entry's masked 12-bit field yields a value < 0x15 from Card_Type */
 GAME_FN(0x580de0, CDECLCALL, uint32_t, sub_580de0, (uint8_t *param)) {
     uint32_t flag;
     uint32_t count;
@@ -12,8 +12,8 @@ GAME_FN(0x580de0, CDECLCALL, uint32_t, sub_580de0, (uint8_t *param)) {
         return 0;
     i = 0;
     for (;;) {
-        uint16_t w = *(uint16_t *)(0xa56434 + 4u * (i + 849u * flag));
-        uint16_t r = (uint16_t)CALL(Bits_Get20, (uint32_t)(w & 0xfff));
+        uint16_t w = *(uint16_t *)(Player_Hand + 4u * (i + 849u * flag));
+        uint16_t r = (uint16_t)CALL(Card_Type, (uint32_t)(w & 0xfff));
         if (r < 0x15)
             return 1;
         i++;

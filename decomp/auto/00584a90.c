@@ -17,7 +17,7 @@ GAME_FN(0x584a90, CDECLCALL, uint16_t, FieldCard_584a90, (uint8_t *effect)) {
         }
 
     if (EFFECT_ID(effect) == other) return 0;
-    uint32_t card = CALL(Id_ToIndex, KIND(EFFECT_ID(effect)));
+    uint32_t card = CALL(Terrain_FromKind, KIND(EFFECT_ID(effect)));
     CALL(Event_Post_5b9170, (uint16_t)(EFFECT_AT(effect) << 15) | 0x11, card, 1, 0);
     if (KIND(other) != 0x14d) return 0;
 

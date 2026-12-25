@@ -18,16 +18,16 @@ GAME_FN(0x580960, CDECLCALL, uint32_t, Duel_CheckCondition, (uint8_t *param1, ui
     if ((p2flags & 0x3000) != 0)
         return 0;
 
-    if ((uint16_t)CALL(Card_GetId, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x603)
+    if ((uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x603)
         return 0;
 
-    id = (uint16_t)CALL(Card_GetId, (uint32_t)FIELD(uint16_t, param1, 0));
+    id = (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param1, 0));
 
     if (id > 0x426) {
         if (id > 0x5f5) {
             if (id != 0x5fb)
                 return 0;
-            if ((uint16_t)CALL(Bits_Get20, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x16)
+            if ((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x16)
                 return 0;
             return CALL(InList_567c90, (uint32_t)param2) != 0;
         }
@@ -45,11 +45,11 @@ GAME_FN(0x580960, CDECLCALL, uint32_t, Duel_CheckCondition, (uint8_t *param1, ui
             if (combo2 == combo1)
                 return 0;
 
-            if ((uint16_t)CALL(Bits_Get20, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x16)
+            if ((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x16)
                 return 0;
 
             p1flags = FIELD(uint16_t, param1, 2);
-            return CALL(sub_56a140,
+            return CALL(Place_CanTribute,
                               ((uint32_t)(p1flags >> 14) & 1) ^ ((uint32_t)p1flags & 1),
                               (uint32_t)(p1flags & 1),
                               (uint32_t)((p1flags >> 1) & 0x1f));
@@ -59,7 +59,7 @@ GAME_FN(0x580960, CDECLCALL, uint32_t, Duel_CheckCondition, (uint8_t *param1, ui
             if (CALL(InList_567f80, (uint32_t)FIELD(uint16_t, param2, 0)) == 0)
                 return 0;
 
-            id = (uint16_t)CALL(Card_GetId, (uint32_t)FIELD(uint16_t, param2, 0));
+            id = (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param2, 0));
             if ((uint32_t)id - 0x3f6 > 0x3f)
                 return 1;
 
@@ -69,10 +69,10 @@ GAME_FN(0x580960, CDECLCALL, uint32_t, Duel_CheckCondition, (uint8_t *param1, ui
             case 0x42f:
             case 0x435:
                 idx = FIELD(uint8_t, param1, 2) & 1;
-                return FIELD(uint8_t, (uint8_t *)0xa55d68, idx * 0xd44) != 0;
+                return FIELD(uint8_t, (uint8_t *)Player_HandCount, idx * 0xd44) != 0;
             case 0x401:
                 idx = (FIELD(uint8_t, param1, 2) & 1) ^ 1;
-                return FIELD(uint8_t, (uint8_t *)0xa55d68, idx * 0xd44) != 0;
+                return FIELD(uint8_t, (uint8_t *)Player_HandCount, idx * 0xd44) != 0;
             default:
                 return 1;
             }
@@ -81,7 +81,7 @@ GAME_FN(0x580960, CDECLCALL, uint32_t, Duel_CheckCondition, (uint8_t *param1, ui
         if (id == 0x529) {
             if (((FIELD(uint8_t, param1, 2) ^ FIELD(uint8_t, param2, 2)) & 1) == 0)
                 return 0;
-            return (uint16_t)CALL(Bits_Get20, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x16;
+            return (uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x16;
         }
 
         return 0;
@@ -90,7 +90,7 @@ GAME_FN(0x580960, CDECLCALL, uint32_t, Duel_CheckCondition, (uint8_t *param1, ui
     if (id == 0x426) {
         if (((FIELD(uint8_t, param1, 2) ^ FIELD(uint8_t, param2, 2)) & 1) == 0)
             return 0;
-        return (uint16_t)CALL(Card_GetId, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x29f;
+        return (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x29f;
     }
 
     idx = (uint32_t)id - 0x3fb;
@@ -101,24 +101,24 @@ GAME_FN(0x580960, CDECLCALL, uint32_t, Duel_CheckCondition, (uint8_t *param1, ui
     case 0:
         if (((FIELD(uint8_t, param1, 2) ^ FIELD(uint8_t, param2, 2)) & 1) == 0)
             return 0;
-        return (uint16_t)CALL(Card_GetId, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x14f;
+        return (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x14f;
     case 2:
         if (((FIELD(uint8_t, param1, 2) ^ FIELD(uint8_t, param2, 2)) & 1) == 0)
             return 0;
-        return (uint16_t)CALL(Card_GetId, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x3f0;
+        return (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x3f0;
     case 3:
         if (((FIELD(uint8_t, param1, 2) ^ FIELD(uint8_t, param2, 2)) & 1) == 0)
             return 0;
-        return (uint16_t)CALL(Card_GetId, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x150;
+        return (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param2, 0)) == 0x150;
     case 0xa:
-        if ((uint16_t)CALL(Bits_Get20, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x16)
+        if ((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x16)
             return 0;
         return CALL(sub_57f130, (uint32_t)(FIELD(uint8_t, param1, 2) & 1), 1, 0, 0, 0) != 0;
     case 0xb:
-        if ((uint16_t)CALL(Bits_Get20, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x15)
+        if ((uint16_t)CALL(Card_Type, (uint32_t)FIELD(uint16_t, param2, 0)) != 0x15)
             return 0;
         idx = FIELD(uint8_t, param1, 2) & 1;
-        return FIELD(uint16_t, (uint8_t *)0xa55d64, idx * 0xd44) > 1000;
+        return FIELD(uint16_t, (uint8_t *)Player_LifePoints, idx * 0xd44) > 1000;
     default:
         return 0;
     }

@@ -22,22 +22,22 @@ GAME_FN(0x5865c0, CDECLCALL, uint16_t, sub_5865c0, (uint8_t *p)) {
     if (low == 0x7fu) {
         uint32_t a = esi & 1u;
         uint32_t idx0 = (g >> 8) & 0xffu;
-        uint32_t cnt = (uint32_t)*(uint8_t *)(0xa55d68u + 0xd44u * a);
+        uint32_t cnt = (uint32_t)*(uint8_t *)(Player_HandCount + 0xd44u * a);
         if (idx0 >= cnt) {
             return 0x7eu;
         }
-        uint32_t card = (uint32_t)(*(uint16_t *)(0xa56434u + 0xd44u * a + 4u * idx0)) & 0xfffu;
+        uint32_t card = (uint32_t)(*(uint16_t *)(Player_Hand + 0xd44u * a + 4u * idx0)) & 0xfffu;
         CALL(sub_578430, esi, card);
         uint32_t idx1 = ((uint32_t)(*(uint16_t *)0xa55c8a) >> 8) & 0xffu;
-        uint32_t id = CALL(Card_GetId, card);
+        uint32_t id = CALL(Card_Kind, card);
         uint32_t p1 = (esi ? 0x8000u : 0u) | 0x1fu;
         CALL(Event_Post_5b9170, p1, id, idx1, 0u);
-        uint32_t v = CALL(Bits_Get20, card);
+        uint32_t v = CALL(Card_Type, card);
         if ((uint16_t)v < 0x15u) {
-            uint32_t v2 = CALL(sub_4027b0, card);
+            uint32_t v2 = CALL(Card_Attack, card);
             if ((uint16_t)v2 >= 0x5dcu) {
                 uint32_t idx2 = ((uint32_t)(*(uint16_t *)0xa55c8a) >> 8) & 0xffu;
-                uint32_t r = CALL(sub_5700f0, esi, 0xbu, idx2);
+                uint32_t r = CALL(Card_At, esi, 0xbu, idx2);
                 uint32_t idx3 = ((uint32_t)(*(uint16_t *)0xa55c8a) >> 8) & 0xffu;
                 CALL(sub_579310, esi, idx3, r, 1u);
                 return 0x7fu;
@@ -52,7 +52,7 @@ GAME_FN(0x5865c0, CDECLCALL, uint16_t, sub_5865c0, (uint8_t *p)) {
 
     if (low == 0x80u) {
         uint32_t a = esi & 1u;
-        uint8_t *slot = (uint8_t *)(0xa55d7au + 0xd44u * a);
+        uint8_t *slot = (uint8_t *)(Place_Flags + 0xd44u * a);
         for (uint32_t i = 0; i < 5u; i++) {
             uint32_t entry = (uint32_t)(*(uint16_t *)(slot - 6)) & 0xfffu;
             if (entry != 0) {
@@ -66,14 +66,14 @@ GAME_FN(0x5865c0, CDECLCALL, uint16_t, sub_5865c0, (uint8_t *p)) {
                     CALL(sub_578430, esi, entry);
                     uint32_t ev = (esi ? 0x8000u : 0u) | 0xf1u;
                     CALL(Event_Post_5b9170, ev, 0x1eu, 0u, 0u);
-                    uint32_t v = CALL(sub_4027b0, entry);
+                    uint32_t v = CALL(Card_Attack, entry);
                     if ((uint16_t)v < 0x5dcu) {
                         CALL(sub_575160, esi, i, 0u);
                     } else {
                         CALL(BitFlag_Test, (uint32_t)p, esi, i);
                     }
                 } else {
-                    uint32_t v = CALL(sub_56f690, esi, i);
+                    uint32_t v = CALL(Monster_Attack, esi, i);
                     if ((int32_t)v >= 0x5dc) {
                         CALL(BitFlag_Test, (uint32_t)p, esi, i);
                     }

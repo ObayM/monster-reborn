@@ -21,7 +21,7 @@ GAME_FN(0x581d60, CDECLCALL, uint32_t, sub_581d60, (uint8_t *param_1)) {
         return 0;
     }
 
-    if (CALL(sub_56c510, global & 1, (global >> 8) & 7) == 0) {
+    if (CALL(Place_CanBeTargeted, global & 1, (global >> 8) & 7) == 0) {
         return 0;
     }
 

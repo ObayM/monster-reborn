@@ -62,7 +62,7 @@ GAME_FN(0x5bf9c0, CDECLCALL, uint32_t, sub_5bf9c0, (void)) {
             if (!name) name = 0x5da40c;
             v = GAME_VAR(uint32_t, 0xa53758);
             flag = (v & 0xffff0000) == 0;
-            v = CALL(Card_GetIntID, v) & 0xffff;
+            v = CALL(Card_FromKind, v) & 0xffff;
             obj = CALL(sub_4404e0, obj, name, v, flag);
         }
         break;

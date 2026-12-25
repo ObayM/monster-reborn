@@ -8,18 +8,18 @@ GAME_FN(0x5829d0, CDECLCALL, uint32_t, sub_5829d0, (uint8_t *self, uint32_t unus
     uint32_t present = 0; /* [esp+0x10] local */
 
     slot = self[2] & 1;
-    if (CALL(CountActiveSlots_56a000, slot) == 0) return 0;
+    if (CALL(Field_CountFreeZones, slot) == 0) return 0;
 
     slot = self[2] & 1;
-    if (CALL(sub_570b40, slot) == 0) return 0;
+    if (CALL(Player_CanSpecialSummon, slot) == 0) return 0;
 
     slot = self[2] & 1;
-    count = *(uint8_t *)(0xa55d68u + slot * 0xd44u);
+    count = *(uint8_t *)(Player_HandCount + slot * 0xd44u);
     if (count != 0) {
         i = 0;
         do {
-            uint32_t val = *(uint16_t *)(0xa56434u + i * 4u + slot * 0xd44u) & 0xfff;
-            if (CALL(sub_402690, val) == 0) {
+            uint32_t val = *(uint16_t *)(Player_Hand + i * 4u + slot * 0xd44u) & 0xfff;
+            if (CALL(Card_IsMonster, val) == 0) {
                 missing++;
             } else {
                 uint32_t s = self[2] & 1;
@@ -29,7 +29,7 @@ GAME_FN(0x5829d0, CDECLCALL, uint32_t, sub_5829d0, (uint8_t *self, uint32_t unus
             }
             i++;
             slot = self[2] & 1;
-            count = *(uint8_t *)(0xa55d68u + slot * 0xd44u);
+            count = *(uint8_t *)(Player_HandCount + slot * 0xd44u);
         } while ((int32_t)i < (int32_t)count);
     }
 

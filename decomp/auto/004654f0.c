@@ -4,6 +4,6 @@
 GAME_FN(0x4654f0, CDECLCALL, int32_t, Compare_4654f0, (uint32_t *a, uint32_t *b))
 {
     uint32_t x = *a;
-    uint16_t y = CALL(sub_402650, *b);
-    return (uint16_t)CALL(sub_402650, x) - y;
+    uint16_t y = CALL(Card_Attribute, *b);
+    return (uint16_t)CALL(Card_Attribute, x) - y;
 }

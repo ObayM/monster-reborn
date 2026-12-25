@@ -60,7 +60,7 @@ GAME_FN(0x5a1240, CDECLCALL, uint32_t, sub_5a1240, (uint32_t param_1)) {
             if (CALL(sub_5a0cd0) != 0) return 0;
             edi = CALL(sub_481a10);
             if ((int32_t)edi > 0) {
-                if (CALL(sub_5709d0, param_1, 0x246) != 0) {
+                if (CALL(Player_HasMark, param_1, 0x246) != 0) {
                     esi = 2;
                     check45 = 0;
                 } else {
@@ -92,7 +92,7 @@ GAME_FN(0x5a1240, CDECLCALL, uint32_t, sub_5a1240, (uint32_t param_1)) {
                 }
             }
             if (GAME_VAR(uint32_t, 0xa54e54) & 0x102u) {
-                esi = CALL(sub_5709d0, param_1, 0x246) + 1u;
+                esi = CALL(Player_HasMark, param_1, 0x246) + 1u;
             }
             if (esi == 0) return 0;
             CALL(sub_5bf800, 0xddu - (esi == 2 ? 1u : 0u));
@@ -112,7 +112,7 @@ GAME_FN(0x5a1240, CDECLCALL, uint32_t, sub_5a1240, (uint32_t param_1)) {
             return 0;
         }
         {
-            uint32_t r = CALL(sub_5709d0, param_1, 0x246);
+            uint32_t r = CALL(Player_HasMark, param_1, 0x246);
             uint32_t diff = (uint32_t)GAME_VAR(uint16_t, 0xa558b4) - r;
             if (diff == 0xffffffffu) {
                 uint32_t v = GAME_VAR(uint8_t, 0xa577fa);

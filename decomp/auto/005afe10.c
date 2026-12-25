@@ -2,7 +2,7 @@
 
 /* Finds up to maxCount matching cards, numbers them sequentially and returns how many were numbered */
 GAME_FN(0x5afe10, CDECLCALL, uint32_t, NumberMatchingCards_5afe10, (uint32_t p1, uint32_t p2, uint32_t p3, int32_t maxCount)) {
-    uint32_t id = CALL(Card_GetId, p2);
+    uint32_t id = CALL(Card_Kind, p2);
     int32_t bound = (int32_t)CALL(Selection_Build, p1, id, p3 & 0xffff);
     int32_t count = 0;
 

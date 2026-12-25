@@ -1,11 +1,11 @@
 #include "../decomp.h"
 
-/* Card event handler: calls 0x575a80 when 0x5699c0(0x453) is nonzero, otherwise logs the event and fires follow-up calls */
+/* Card event handler: calls 0x575a80 when Field_CountActiveBoth(0x453) is nonzero, otherwise logs the event and fires follow-up calls */
 GAME_FN(0x575af0, CDECLCALL, void, sub_575af0, (uint32_t p1, uint32_t *p2, uint32_t p3)) {
     uint32_t odd = p3 & 1;
     uint32_t v, bit, idx, id, a2;
 
-    if (CALL(sub_5699c0, 0x453) != 0) {
+    if (CALL(Field_CountActiveBoth, 0x453) != 0) {
         CALL(sub_575a80, p1, p2, p3);
         return;
     }
@@ -15,7 +15,7 @@ GAME_FN(0x575af0, CDECLCALL, void, sub_575af0, (uint32_t p1, uint32_t *p2, uint3
     a2 = (idx << 8) | ((p1 & 1) | 0x16);
     CALL(Event_Post_5b9170, 0x8e, a2, bit | 0x11c, p3);
 
-    id = CALL(Card_GetId, (uint32_t)(*(uint16_t *)p2 & 0xfff)) & 0xffff;
+    id = CALL(Card_Kind, (uint32_t)(*(uint16_t *)p2 & 0xfff)) & 0xffff;
 
     int doit = 0;
     if (id > 0x215) {

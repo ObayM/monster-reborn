@@ -12,6 +12,6 @@ GAME_FN(0x582EA0, CDECLCALL, uint32_t, sub_582ea0, (uint8_t *param_1)) {
     ecx <<= 4;
     ecx += a;
 
-    uint32_t value = *(uint8_t *)(0xa55d68u + ecx * 4u);
+    uint32_t value = *(uint8_t *)(Player_HandCount + ecx * 4u);
     return value >= 2u ? 1u : 0u;
 }

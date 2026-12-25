@@ -11,8 +11,8 @@ GAME_FN(0x57b180, CDECLCALL, uint32_t, sub_57b180, (int param_1, uint32_t param_
     }
     uint32_t bit = low & 1;
     uint32_t off = uVar1 * 0x90 + bit * 0xd44;
-    if ((FIELD(uint32_t, (void *)0, 0xa55d74 + off) & 0xfff) == 0) {
+    if ((FIELD(uint32_t, (void *)0, Place_Card + off) & 0xfff) == 0) {
         return 0;
     }
-    return ((uint32_t)FIELD(uint8_t, (void *)0, 0xa55d7a + off) >> 1) & 1;
+    return ((uint32_t)FIELD(uint8_t, (void *)0, Place_Flags + off) >> 1) & 1;
 }

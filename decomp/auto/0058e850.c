@@ -16,15 +16,15 @@ GAME_FN(0x58e850, CDECLCALL, uint32_t, sub_58e850, (uint8_t *self)) {
     if (CALL(sub_57b860, (uint32_t)self, uStack_8) == 0)
         return 0;
 
-    uint32_t slotB = CALL(sub_56f690, uVar5, byte1);
+    uint32_t slotB = CALL(Monster_Attack, uVar5, byte1);
 
     uint32_t a = (0xffffffffu - uVar5) & 1u;
-    uint8_t *p = (uint8_t *)0xa55d7au + a * 0xd44u;
+    uint8_t *p = (uint8_t *)Place_Flags + a * 0xd44u;
 
     uint32_t mask = 0;
     for (int32_t i = 0; i < 5; i++) {
         if ((FIELD(uint32_t, p, -6) & 0xfffu) != 0 && (FIELD(uint8_t, p, 0) & 2u) != 0) {
-            uint32_t cv = CALL(Duel_GetCardValue, 1u - uVar5, (uint32_t)i);
+            uint32_t cv = CALL(Monster_Defense, 1u - uVar5, (uint32_t)i);
             if ((int32_t)cv <= (int32_t)slotB) {
                 uint32_t sh = ((uint32_t)i - (uVar5 << 4) + 0x10u) & 31u;
                 mask |= 1u << sh;

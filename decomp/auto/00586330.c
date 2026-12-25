@@ -10,10 +10,10 @@ GAME_FN(0x586330, CDECLCALL, uint16_t, sub_586330, (uint8_t *param_1)) {
     uint32_t idx = (flags >> 1) & 0x1fu;
     uint32_t off = flag * 0xd44u + idx * 0x90u;
 
-    if ((FIELD(uint32_t, (void *)0x00a55d74, off) & 0xfffu) != FIELD(uint16_t, param_1, 0)) {
+    if ((FIELD(uint32_t, (void *)Place_Card, off) & 0xfffu) != FIELD(uint16_t, param_1, 0)) {
         return 0;
     }
-    if ((FIELD(uint8_t, (void *)0x00a55d74, off + 6u) & 0x02u) == 0) {
+    if ((FIELD(uint8_t, (void *)Place_Card, off + 6u) & 0x02u) == 0) {
         return 0;
     }
 
@@ -37,21 +37,21 @@ GAME_FN(0x586330, CDECLCALL, uint16_t, sub_586330, (uint8_t *param_1)) {
     }
 
     off = oldflag * 0xd44u + u5 * 0x90u;
-    if ((FIELD(uint32_t, (void *)0x00a55d74, off) & 0xfffu) == 0) {
+    if ((FIELD(uint32_t, (void *)Place_Card, off) & 0xfffu) == 0) {
         return 0;
     }
 
     off = (outlow & 1u) * 0xd44u + outhigh * 0x90u;
-    if ((FIELD(uint32_t, (void *)0x00a55d74, off) & 0xfffu) == 0) {
+    if ((FIELD(uint32_t, (void *)Place_Card, off) & 0xfffu) == 0) {
         return 0;
     }
 
     uint32_t card = FIELD(uint16_t, param_1, 0);
-    uint32_t cid1 = CALL(Card_GetId, card) & 0xffffu;
+    uint32_t cid1 = CALL(Card_Kind, card) & 0xffffu;
     CALL(sub_574900, oldflag, u5, cid1, 1u);
 
     card = FIELD(uint16_t, param_1, 0);
-    uint32_t cid2 = CALL(Card_GetId, card) & 0xffffu;
+    uint32_t cid2 = CALL(Card_Kind, card) & 0xffffu;
     uint32_t ret2 = CALL(sub_574900, outlow, outhigh, cid2, 1u);
 
     *(uint16_t *)(frame + 0x10) = (uint16_t)outlow;

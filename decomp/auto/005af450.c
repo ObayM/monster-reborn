@@ -22,15 +22,15 @@ GAME_FN(0x5af450, CDECLCALL, int32_t, Field_FindFirstValid,
         uint32_t value = *key & 0xfff;
 
         if (useFilter1 != 0) {
-            if (CALL(sub_402690, value) == 0)
+            if (CALL(Card_IsMonster, value) == 0)
                 flag = 0;
         }
         if (requireType16 != 0) {
-            if ((uint16_t)CALL(Bits_Get20, value) != 0x16)
+            if ((uint16_t)CALL(Card_Type, value) != 0x16)
                 flag = 0;
         }
         if (excludeType16 != 0) {
-            if ((uint16_t)CALL(Bits_Get20, value) == 0x16)
+            if ((uint16_t)CALL(Card_Type, value) == 0x16)
                 flag = 0;
         }
         if (CALL(Field_FindSlot, side, key) == 0 && flag != 0)

@@ -15,13 +15,13 @@ GAME_FN(0x57c100, CDECLCALL, uint32_t, sub_57c100, (uint32_t arg1, uint32_t arg2
     uint32_t bit = lo & 1;
     uint32_t off = hi * 0x90 + bit * 0xd44;
 
-    uint32_t id = CALL(Card_GetIntID, 0x57d);
-    uint32_t entry = *(uint32_t *)(0xa55d74 + off);
+    uint32_t id = CALL(Card_FromKind, 0x57d);
+    uint32_t entry = *(uint32_t *)(Place_Card + off);
     if ((entry & 0xfff) != (id & 0xffff)) {
         return 0;
     }
 
-    if (CALL(sub_56c510, lo, (int32_t)hi) == 0) {
+    if (CALL(Place_CanBeTargeted, lo, (int32_t)hi) == 0) {
         return 0;
     }
 
@@ -29,5 +29,5 @@ GAME_FN(0x57c100, CDECLCALL, uint32_t, sub_57c100, (uint32_t arg1, uint32_t arg2
         return 0;
     }
 
-    return (*(uint8_t *)(0xa55d7a + off) >> 1) & 1;
+    return (*(uint8_t *)(Place_Flags + off) >> 1) & 1;
 }

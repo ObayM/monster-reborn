@@ -108,11 +108,11 @@ GAME_FN(0x5b8910, CDECLCALL, uint32_t, sub_5b8910, (void)) {
         b = GAME_VAR(uint32_t, 0xa55048);
         GAME_VAR(uint16_t, 0xa57802) = r2;
         a = GAME_VAR(uint32_t, 0xa55044);
-        p1 = (uint32_t *)CALL(sub_5700f0, a, b, c);
+        p1 = (uint32_t *)CALL(Card_At, a, b, c);
         c = GAME_VAR(uint32_t, 0xa5504c);
         b = GAME_VAR(uint32_t, 0xa55048);
         a = GAME_VAR(uint32_t, 0xa55044);
-        p2 = (uint32_t *)CALL(sub_5700f0, a, b, c);
+        p2 = (uint32_t *)CALL(Card_At, a, b, c);
         t = (*p1 >> 24) & 0x7f;
         u = (*p2 >> 12) & 1;
         bl = GAME_VAR(uint8_t, 0xa5780c);

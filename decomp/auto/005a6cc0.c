@@ -13,9 +13,9 @@ GAME_FN(0x5a6cc0, CDECLCALL, uint32_t, sub_5a6cc0, (uint32_t param_1)) {
 
     for (;;) {
         uint32_t esi = ((eax >> 8) & 0x7f) + 5;
-        uint32_t edi = GAME_VAR(uint32_t, 0xa55d74 + esi * 144u + ebp) & 0xfff;
+        uint32_t edi = GAME_VAR(uint32_t, Place_Card + esi * 144u + ebp) & 0xfff;
 
-        if (CALL(sub_569790, ebx, esi, 0x516) != 0) {
+        if (CALL(Place_HasActive, ebx, esi, 0x516) != 0) {
             CALL(sub_578390, ebx, edi, esi);
             CALL(sub_5784e0, 1 - ebx, 0x1f4);
             eax = GAME_VAR(uint32_t, 0xa57800);

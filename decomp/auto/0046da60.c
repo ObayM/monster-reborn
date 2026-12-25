@@ -35,7 +35,7 @@ GAME_FN(0x46da60, THISCALL, void, Gui_DrawSlots, (uint8_t *self, uint8_t *dev, i
             uint32_t yy = y + GAME_VAR(uint32_t, 0x5db69c) + 9;
             uint32_t xx = GAME_VAR(uint32_t, 0x5db698) + 0x2b;
             CALL_THIS(VT46(dev, 0x13), dev, q, xx, yy, 0, 0, rect);
-            if ((uint16_t)CALL(sub_402740, val) < 7) {
+            if ((uint16_t)CALL(Card_Frame, val) < 7) {
                 FIELD(uint32_t, p, -4) = GAME_VAR(uint32_t, 0x5db698) + 0x2a;
                 FIELD(uint32_t, p, 0) = y + GAME_VAR(uint32_t, 0x5db69c) + 0x1c;
                 FIELD(uint32_t, p, 0x86c) = GAME_VAR(uint32_t, 0x5db698) + 0x48;
@@ -76,7 +76,7 @@ GAME_FN(0x46da60, THISCALL, void, Gui_DrawSlots, (uint8_t *self, uint8_t *dev, i
             uint8_t *a = FIELD(uint8_t *, self, 0x228);
             if (SlotCount_46da60(a) <= idx) break;
             uint8_t *item = FIELD(uint8_t *, FIELD(uint8_t *, a, 0x54), off + 4);
-            if ((uint16_t)CALL(sub_402740, FIELD(uint32_t, item, 0x50)) < 7) {
+            if ((uint16_t)CALL(Card_Frame, FIELD(uint32_t, item, 0x50)) < 7) {
                 FIELD(uint32_t, p, -4) = GAME_VAR(uint32_t, 0x5db698) + 0x2d;
                 FIELD(uint32_t, p, 0) = y + GAME_VAR(uint32_t, 0x5db69c) + 0xc;
                 FIELD(uint32_t, p, 0x86c) = GAME_VAR(uint32_t, 0x5db698) + 0x2d;

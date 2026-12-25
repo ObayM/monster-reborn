@@ -7,13 +7,13 @@ GAME_FN(0x407440, CDECLCALL, void, sub_407440, (void)) {
 
     lo = GAME_VAR(uint32_t, 0xa550a0);
     esi = ((lo & 0xffffu) >> 15);
-    r = CALL(Card_GetIntID, lo >> 16) & 0xffffu;
+    r = CALL(Card_FromKind, lo >> 16) & 0xffffu;
 
     ecx_v = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
     dl = (uint8_t)GAME_VAR(uint32_t, 0xa558ac);
 
     if ((dl & 0x7f) == 0) {
-        id = CALL(Card_GetId, r) & 0xffffu;
+        id = CALL(Card_Kind, r) & 0xffffu;
         CALL(sub_403c80, esi, id, ecx_v);
         v = GAME_VAR(uint32_t, 0xa558ac);
         GAME_VAR(uint32_t, 0xa558ac) = v ^ (((v + 1u) ^ v) & 0x7fu);

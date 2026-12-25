@@ -39,7 +39,7 @@ GAME_FN(0x591760, CDECLCALL, uint16_t, sub_591760, (Ctx591760 *ctx, uint32_t par
         return 0;
     }
     case 0x7e: {
-        uint32_t v = CALL(Card_GetId, (uint32_t)ctx->word0) & 0xffffu;
+        uint32_t v = CALL(Card_Kind, (uint32_t)ctx->word0) & 0xffffu;
         CALL(sub_40c940, (uint32_t)(ctx->flag2 & 1), 9, v, 0);
         return 0x7d;
     }

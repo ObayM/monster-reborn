@@ -4,7 +4,7 @@
 GAME_FN(0x5B1D60, CDECLCALL, uint32_t, sub_5b1d60, (uint8_t *param)) {
     uint32_t found = 0;
     uint32_t off = 0;
-    uint8_t *base = (uint8_t *)&GAME_VAR(uint32_t, 0xa55d74);
+    uint8_t *base = (uint8_t *)&GAME_VAR(uint32_t, Place_Card);
 
     do {
         uint32_t bank = (param[2] & 1u) ? 0u : 0xd44u;
@@ -12,14 +12,14 @@ GAME_FN(0x5B1D60, CDECLCALL, uint32_t, sub_5b1d60, (uint8_t *param)) {
         uint32_t id = *(uint32_t *)(base + index) & 0xfffu;
 
         if (id != 0 && (*(uint8_t *)(base + index + 6) & 2u) != 0) {
-            uint32_t first = CALL(sub_402650, id) & 0xffffu;
+            uint32_t first = CALL(Card_Attribute, id) & 0xffffu;
             if (first != found) {
-                uint32_t second = CALL(sub_402650, id);
+                uint32_t second = CALL(Card_Attribute, id);
                 if ((second & 0xffffu) < 7u) {
                     if (found != 0) {
                         return 1;
                     }
-                    found = CALL(sub_402650, id) & 0xffffu;
+                    found = CALL(Card_Attribute, id) & 0xffffu;
                 }
             }
         }

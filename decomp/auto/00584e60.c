@@ -18,12 +18,12 @@ GAME_FN(0x584e60, CDECLCALL, uint16_t, sub_584e60, (CardCmd *cmd)) {
 
     if (b[4] & 4) return 0;
 
-    v = CALL(Card_GetId, (uint32_t)cmd->id) & 0xffffu;
+    v = CALL(Card_Kind, (uint32_t)cmd->id) & 0xffffu;
     switch (v) {
     case 0x58:
         return CALL(sub_5784e0, side, (uint32_t)cmd->val) & 0xffff0000u;
     case 0x109:
-        return CALL(sub_5784e0, side, CALL(sub_56a320, side, 0u, 0u, 1u) * 500u) & 0xffff0000u;
+        return CALL(sub_5784e0, side, CALL(Field_CountSpells, side, 0u, 0u, 1u) * 500u) & 0xffff0000u;
     case 0x156:
         return CALL(sub_5784e0, (uint32_t)(b[6] & 1u), 200u) & 0xffff0000u;
     case 0x157:
@@ -40,7 +40,7 @@ GAME_FN(0x584e60, CDECLCALL, uint16_t, sub_584e60, (CardCmd *cmd)) {
     case 0x3ef:
         return CALL(sub_5784e0, (uint32_t)(b[6] & 1u), 300u) & 0xffff0000u;
     case 0x408:
-        return CALL(sub_5784e0, side, CALL(CountActiveSlots_569d50, side) * 500u) & 0xffff0000u;
+        return CALL(sub_5784e0, side, CALL(Field_CountMonsters, side) * 500u) & 0xffff0000u;
     case 0x40f: {
         uint32_t a = (uint32_t)(b[6] & 1u);
         uint32_t c = ((const uint8_t *)0xa55d68)[a * 3396u];

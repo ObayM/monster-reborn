@@ -7,10 +7,10 @@ GAME_FN(0x5b2110, CDECLCALL, uint32_t, sub_5b2110, (uint8_t *param)) {
     uint32_t bit;
 
     bit = param[2] & 1;
-    a = CALL(CountSlots_569d90, 1 - bit, 0, 0);
+    a = CALL(Field_CountMonstersIf, 1 - bit, 0, 0);
 
     bit = param[2] & 1;
-    b = CALL(CountSlots_569d90, bit, 0, 0);
+    b = CALL(Field_CountMonstersIf, bit, 0, 0);
 
     if ((int32_t)(a + b) > 2) {
         bit = param[2] & 1;

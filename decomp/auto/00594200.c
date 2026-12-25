@@ -17,7 +17,7 @@ GAME_FN(0x594200, CDECLCALL, int32_t, sub_594200, (uint16_t *param_1)) {
 
         uVar4 = param_1[1] & 1;
         uVar2 = (param_1[1] >> 1) & 0x1f;
-        tab = *(uint32_t *)((uint8_t *)0xa55d74 + uVar2 * 144 + uVar4 * 3396);
+        tab = *(uint32_t *)((uint8_t *)Place_Card + uVar2 * 144 + uVar4 * 3396);
         ebx = 0;
         if ((tab & 0xfff) == param_1[0]) {
             CALL(sub_592a90, param_1, uVar4, uVar2);

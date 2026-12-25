@@ -24,7 +24,7 @@ GAME_FN(0x596d70, CDECLCALL, uint32_t, sub_596d70, (uint8_t *param_1)) {
             int32_t inner = 0;
             uint32_t b = (FIELD(uint8_t, param_1, 2) & 1u) ^ (outer == 0 ? 1u : 0u);
             do {
-                uint32_t r = CALL(sub_569f70, b, (uint32_t)inner);
+                uint32_t r = CALL(Zone_IsFree, b, (uint32_t)inner);
                 if (r != 0u) {
                     uint32_t low = (((uint32_t)FIELD(uint16_t, param_1, 2) << 15) & 0xffffu) | 8u;
                     uint32_t third = ((uint32_t)(uint8_t)inner) << 8;
@@ -56,7 +56,7 @@ GAME_FN(0x596d70, CDECLCALL, uint32_t, sub_596d70, (uint8_t *param_1)) {
         if (4 < idx) {
             return 0;
         }
-        uint32_t r = CALL(sub_569f70, GAME_VAR(uint32_t, 0x00A55044), (uint32_t)idx);
+        uint32_t r = CALL(Zone_IsFree, GAME_VAR(uint32_t, 0x00A55044), (uint32_t)idx);
         if (r == 0u) {
             return 0;
         }
@@ -96,7 +96,7 @@ GAME_FN(0x596d70, CDECLCALL, uint32_t, sub_596d70, (uint8_t *param_1)) {
         if (4 < idx) {
             return 0;
         }
-        uint32_t r = CALL(sub_569f70, GAME_VAR(uint32_t, 0x00A55044), (uint32_t)idx);
+        uint32_t r = CALL(Zone_IsFree, GAME_VAR(uint32_t, 0x00A55044), (uint32_t)idx);
         if (r == 0u) {
             return 0;
         }

@@ -28,11 +28,11 @@ GAME_FN(0x580870, CDECLCALL, uint32_t, Card_CheckPlayable_580870,
 
     index = field & 1;
     i = 0;
-    count = *(uint8_t *)(0xa55d68 + index * 0xd44);
+    count = *(uint8_t *)(Player_HandCount + index * 0xd44);
 
     if (count != 0) {
         do {
-            uint16_t entry = *(uint16_t *)(0xa56434 + (index * 0x351 + i) * 4);
+            uint16_t entry = *(uint16_t *)(Player_Hand + (index * 0x351 + i) * 4);
             uint32_t arg2 = entry & 0xfff;
 
             if (CALL(Card_CheckPlayable_5aab90, index, arg2) != 0) {
@@ -41,7 +41,7 @@ GAME_FN(0x580870, CDECLCALL, uint32_t, Card_CheckPlayable_580870,
 
             i++;
             index = (*(uint8_t *)(card + 2)) & 1;
-            count = *(uint8_t *)(0xa55d68 + index * 0xd44);
+            count = *(uint8_t *)(Player_HandCount + index * 0xd44);
         } while ((int32_t)i < (int32_t)count);
     }
 

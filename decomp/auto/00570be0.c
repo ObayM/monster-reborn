@@ -8,11 +8,11 @@ GAME_FN(0x570be0, CDECLCALL, int32_t, Field_FindSlot, (uint32_t side, uint32_t *
     uint32_t p = side & 1;
     uint32_t base = p * 0xd44;
 
-    if (GAME_VAR(uint16_t, 0xa563ae + base) != 0) {
-        uint32_t addr = 0xa563f0 + base;
+    if (GAME_VAR(uint16_t, Player_MarkCount + base) != 0) {
+        uint32_t addr = Player_MarkKind + base;
         do {
             if ((GAME_VAR(uint8_t, addr) & 0xf) == 0xd) {
-                uint16_t id = (uint16_t)CALL(Card_GetIntID, 0x2fa);
+                uint16_t id = (uint16_t)CALL(Card_FromKind, 0x2fa);
                 if (GAME_VAR(uint16_t, addr - 0x40) == id &&
                     (uint32_t)GAME_VAR(uint8_t, addr + 1) == want) {
                     return i + 1;
@@ -20,7 +20,7 @@ GAME_FN(0x570be0, CDECLCALL, int32_t, Field_FindSlot, (uint32_t side, uint32_t *
             }
             i++;
             addr += 2;
-        } while (i < (int32_t)(uint32_t)GAME_VAR(uint16_t, 0xa563ae + base));
+        } while (i < (int32_t)(uint32_t)GAME_VAR(uint16_t, Player_MarkCount + base));
     }
     return 0;
 }

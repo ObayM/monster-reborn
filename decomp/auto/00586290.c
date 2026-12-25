@@ -4,7 +4,7 @@
 GAME_FN(0x586290, CDECLCALL, uint32_t, Event_CheckPost, (uint16_t *p)) {
     uint32_t u = p[1];
     uint32_t idx = ((u >> 1) & 0x1fu) * 0x24u + (u & 1u) * 0x351u;
-    uint32_t v = FIELD(uint32_t, (void *)0xa55d74, idx * 4u) & 0xfffu;
+    uint32_t v = FIELD(uint32_t, (void *)Place_Card, idx * 4u) & 0xfffu;
 
     if ((uint16_t)v == p[0]) {
         uint32_t p1 = (u << 15) | 0x94u;

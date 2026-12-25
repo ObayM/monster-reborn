@@ -38,7 +38,7 @@ GAME_FN(0x5995e0, THISCALL, uint32_t, sub_5995e0, (uint32_t self))
     if (GAME_VAR(uint16_t, 0xa558a8) != 0) return 0;
 
     bit = (uint32_t)(*(uint8_t *)(base + 2)) & 1u;
-    r = (int32_t)CALL(sub_56a030, bit);
+    r = (int32_t)CALL(Field_FindFreeZone, bit);
     mode = 0xf0u;
     if (r >= 0) mode = 0xf1u;
     key = (mode << 16) | (mode & 0xffffu);
@@ -48,11 +48,11 @@ GAME_FN(0x5995e0, THISCALL, uint32_t, sub_5995e0, (uint32_t self))
     if (casev == 0) {
         uint32_t a44 = GAME_VAR(uint32_t, 0xa55044);
         uint32_t idxc = GAME_VAR(uint32_t, 0xa5504c);
-        uint32_t wordaddr = 0xa55d74 + 0x90u * idxc + 4u * (0x351u * (a44 & 1u));
+        uint32_t wordaddr = Place_Card + 0x90u * idxc + 4u * (0x351u * (a44 & 1u));
         uint32_t edi = (uint32_t)(*(uint16_t *)wordaddr) & 0xfffu;
         if (CALL(sub_599140, base, a44, 0, idxc) == 0) goto done;
         if (CALL(sub_5aa480) == 0) goto done;
-        sub_5995e0_apply(CALL(sub_4026c0, edi) & 0xffffu);
+        sub_5995e0_apply(CALL(Card_Level, edi) & 0xffffu);
         CALL(CheckFlag_577b30, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa5504c));
     } else if (casev == 0xb) {
         uint32_t b = (uint32_t)(*(uint8_t *)(base + 2)) & 1u;
@@ -60,12 +60,12 @@ GAME_FN(0x5995e0, THISCALL, uint32_t, sub_5995e0, (uint32_t self))
         uint32_t idxc, wordaddr, edi, res;
         if (b != a44) return 0;
         idxc = GAME_VAR(uint32_t, 0xa5504c);
-        wordaddr = 0xa56434 + 4u * (idxc + 0x351u * b);
+        wordaddr = Player_Hand + 4u * (idxc + 0x351u * b);
         edi = (uint32_t)(*(uint16_t *)wordaddr) & 0xfffu;
         if (CALL(sub_599140, base, b, 0xb, idxc) == 0) goto done;
         if (CALL(sub_5aa480) == 0) goto done;
-        sub_5995e0_apply(CALL(sub_4026c0, edi) & 0xffffu);
-        res = CALL(sub_5700f0, *(uint8_t *)(base + 2) & 1u, 0xb, GAME_VAR(uint32_t, 0xa5504c), 0);
+        sub_5995e0_apply(CALL(Card_Level, edi) & 0xffffu);
+        res = CALL(Card_At, *(uint8_t *)(base + 2) & 1u, 0xb, GAME_VAR(uint32_t, 0xa5504c), 0);
         CALL(sub_575af0, *(uint8_t *)(base + 2) & 1u, res, 0);
     }
 done:

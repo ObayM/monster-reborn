@@ -18,14 +18,14 @@ GAME_FN(0x58a2c0, CDECLCALL, uint16_t, sub_58a2c0, (uint8_t *param)) {
         break;
     case 0x7f:
         if (((const uint8_t *)0xa55d68)[(FIELD(uint8_t, param, 2) & 1) * 0xd44] != 0 &&
-            (int32_t)CALL(sub_56a400, (uint32_t)(FIELD(uint8_t, param, 2) & 1)) != -1) {
+            (int32_t)CALL(Field_FindFreeSpellZone, (uint32_t)(FIELD(uint8_t, param, 2) & 1)) != -1) {
             uint32_t block = FIELD(uint8_t, param, 2) & 1;
             if (((const uint8_t *)0xa55d68)[block * 0xd44] != 0) {
                 int32_t i = 0;
                 uint32_t v = block;
                 for (;;) {
                     v = ((const uint32_t *)0xa56434)[i + v * 0x351];
-                    int32_t r = (int32_t)CALL(sub_402690, v & 0xfff);
+                    int32_t r = (int32_t)CALL(Card_IsMonster, v & 0xfff);
                     if (r == 0) {
                         r = (int32_t)CALL(sub_5685c0, v & 0xfff);
                         if (r == 0)

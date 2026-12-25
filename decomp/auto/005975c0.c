@@ -12,7 +12,7 @@ GAME_FN(0x5975c0, CDECLCALL, uint16_t, sub_5975c0,
 
     case 0xb: {
         uint32_t elem = p4 + (p2 & 1u) * 0x351u;
-        volatile uint16_t *rec = (volatile uint16_t *)(0xa56434u + elem * 4u);
+        volatile uint16_t *rec = (volatile uint16_t *)(Player_Hand + elem * 4u);
 
         if ((int32_t)CALL(sub_57e0c0, (uint32_t)*rec & 0xfffu) <= 0)
             return 0;

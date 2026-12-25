@@ -4,8 +4,8 @@
 GAME_FN(0x5852a0, CDECLCALL, uint16_t, sub_5852a0, (uint8_t *p)) {
     uint32_t esi;
     int32_t ebp;
-    uint8_t *const table = (uint8_t *)0xa55d74;
-    uint8_t *const flags = (uint8_t *)0xa55d7a;
+    uint8_t *const table = (uint8_t *)Place_Card;
+    uint8_t *const flags = (uint8_t *)Place_Flags;
 
     if ((p[4] & 4) != 0) {
         return 0;

@@ -1,8 +1,7 @@
 #include "../decomp.h"
 
-/* returns a value derived from the 20-bit-field result: 0 for 0x15..0x17, 4000 for 0x18, else bits 9..17 of the other getter times 10 */
-GAME_FN(0x4027b0, CDECLCALL, uint32_t, sub_4027b0, (uint32_t value)) {
-    uint32_t t = CALL(Bits_Get20, value) & 0xffff;
+GAME_FN(0x4027b0, CDECLCALL, uint32_t, Card_Attack, (uint32_t value)) {
+    uint32_t t = CALL(Card_Type, value) & 0xffff;
     if ((int32_t)t >= 0x15) {
         if ((int32_t)t <= 0x17) {
             return 0;

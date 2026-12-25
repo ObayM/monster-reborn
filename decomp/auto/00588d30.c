@@ -16,11 +16,11 @@ GAME_FN(0x588d30, CDECLCALL, uint32_t, Card_TriggerEffect, (CardEffectState *sta
     }
     uint32_t bit = state->side & 1;
     uint32_t idx = (0xffffffffu - bit) & 1;
-    if (*(uint8_t *)(0xa55d69 + idx * 0xd44) == 0) {
+    if (*(uint8_t *)(Player_DeckCount + idx * 0xd44) == 0) {
         return 0;
     }
     uint32_t id = state->id;
-    uint32_t cardId = CALL(Card_GetId, id);
+    uint32_t cardId = CALL(Card_Kind, id);
     uint32_t bit2 = state->side & 1;
     uint32_t r = CALL(sub_40c940, bit2, 5, cardId & 0xffff, 0);
     return r & 0xffff0000;

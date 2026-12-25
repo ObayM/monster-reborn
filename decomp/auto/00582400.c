@@ -9,5 +9,5 @@ GAME_FN(0x582400, CDECLCALL, uint32_t, sub_582400, (const uint8_t *param_1)) {
     }
 
     idx = param_1[2] & 1u;
-    return ((~(*(uint32_t *)(0xa56430u + idx * 0xd44u))) >> 0x13) & 1u;
+    return ((~(*(uint32_t *)(Player_State + idx * 0xd44u))) >> 0x13) & 1u;
 }

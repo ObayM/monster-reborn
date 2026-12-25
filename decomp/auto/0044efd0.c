@@ -34,7 +34,7 @@ GAME_FN(0x44efd0, THISCALL, uint8_t *, DuelEffect_Ctor, (uint8_t *self, uint32_t
     FIELD(uint32_t, self, 0x14) = (uint32_t)r;
     FIELD(uint32_t, self, 0x18) = (uint32_t)(r >> 32);
     FIELD(uint16_t, self, 0x1c) = *card;
-    uint32_t t = CALL(sub_402690, param_2);
+    uint32_t t = CALL(Card_IsMonster, param_2);
     FIELD(uint8_t, self, 0x1e) = (t != 0);
 
     uint8_t strA[16], strB[16];

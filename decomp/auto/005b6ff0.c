@@ -3,18 +3,18 @@
 /* Handles a played card/effect: picks target slots via helpers, then commits the action */
 GAME_FN(0x5b6ff0, CDECLCALL, uint32_t, sub_5b6ff0, (uint32_t p1, uint32_t p2, uint32_t p3)) {
     uint32_t a = p1 & 1;
-    uint32_t v = FIELD(uint16_t, (void *)0xa56434, (p2 + a * 849) * 4) & 0xfff;
+    uint32_t v = FIELD(uint16_t, (void *)Player_Hand, (p2 + a * 849) * 4) & 0xfff;
     uint32_t r, A, B, idx, val, t, u;
 
-    if (CALL(sub_570a70, p1) == 0) {
+    if (CALL(Player_CanNormalSummon, p1) == 0) {
         p3 = 1;
     }
-    r = CALL(sub_4026c0, v) & 0xffff;
+    r = CALL(Card_Level, v) & 0xffff;
     if (r == 0) {
         return 1;
     }
     if (r <= 4) {
-        idx = CALL(sub_56a030, p1);
+        idx = CALL(Field_FindFreeZone, p1);
         CALL(sub_5ad740, p1, p2, idx, 0, (uint32_t)(p3 == 0));
         CALL(Player_SetFlagBit_579930, p1, 0x11, 1);
         return 1;
@@ -30,13 +30,13 @@ GAME_FN(0x5b6ff0, CDECLCALL, uint32_t, sub_5b6ff0, (uint32_t p1, uint32_t p2, ui
                 CALL(sub_5ad960, p1, hi);
                 return 0;
             }
-            if (CALL(sub_569e10, p1, hi) != 0) {
+            if (CALL(Zone_IsUsable, p1, hi) != 0) {
                 idx = hi;
             } else {
-                idx = CALL(sub_56a030, p1);
+                idx = CALL(Field_FindFreeZone, p1);
             }
         } else {
-            idx = CALL(sub_56a030, p1);
+            idx = CALL(Field_FindFreeZone, p1);
         }
         if ((int32_t)idx < 0) return 1;
         val = (hi | (lo << 4)) | 0x80;
@@ -68,15 +68,15 @@ GAME_FN(0x5b6ff0, CDECLCALL, uint32_t, sub_5b6ff0, (uint32_t p1, uint32_t p2, ui
         }
         if (aLo == p1) {
             idx = aHi;
-            if (CALL(sub_569e10, p1, idx) != 0) done = 1;
+            if (CALL(Zone_IsUsable, p1, idx) != 0) done = 1;
         }
         if (!done) {
             if (bLo == p1) {
                 idx = bHi;
-                if (CALL(sub_569e10, p1, idx) != 0) done = 1;
+                if (CALL(Zone_IsUsable, p1, idx) != 0) done = 1;
             }
             if (!done) {
-                idx = CALL(sub_56a030, p1);
+                idx = CALL(Field_FindFreeZone, p1);
             }
         }
         if ((int32_t)idx < 0) return 1;

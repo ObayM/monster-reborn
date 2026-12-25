@@ -25,8 +25,8 @@ GAME_FN(0x403310, CDECLCALL, void, sub_403310, (uint32_t param1, int32_t param2,
             switch (idx) {
             case 0:
             case 1: {
-                uint32_t r = CALL(Card_GetIntID, (uint32_t)param2);
-                r = CALL(sub_4027b0, r);
+                uint32_t r = CALL(Card_FromKind, (uint32_t)param2);
+                r = CALL(Card_Attack, r);
                 if ((uint16_t)r >= 0x7d0) ebx = 1;
                 local_34 = 0x10000054;
                 break;
@@ -109,8 +109,8 @@ L4035ae:
 
 L383:
     if (edi == 1 || edi == 2) {
-        uint32_t r = CALL(Card_GetIntID, (uint32_t)esi);
-        r = CALL(sub_4027b0, r);
+        uint32_t r = CALL(Card_FromKind, (uint32_t)esi);
+        r = CALL(Card_Attack, r);
         if ((uint16_t)r >= 0x73a) {
             uint32_t rr, len, i;
             const char *src = (const char *)0x5eb564;

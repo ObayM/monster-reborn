@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
-/* checks whether two card IDs belong to the same compatibility group */
-GAME_FN(0x5674e0, CDECLCALL, uint32_t, Card_Compatible, (uint32_t a, uint32_t b)) {
-    uint16_t x = (uint16_t)CALL(Card_GetId, a);
-    uint16_t y = (uint16_t)CALL(Card_GetId, b);
+/* Harpie Lady and Cyber Harpie Lady count as one, and so on */
+GAME_FN(0x5674e0, CDECLCALL, uint32_t, Card_SameName, (uint32_t a, uint32_t b)) {
+    uint16_t x = (uint16_t)CALL(Card_Kind, a);
+    uint16_t y = (uint16_t)CALL(Card_Kind, b);
 
     if (x >= 0x7d0) x = (uint16_t)(x - 2000);
     if (y >= 0x7d0) y = (uint16_t)(y - 2000);

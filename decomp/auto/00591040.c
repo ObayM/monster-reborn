@@ -19,7 +19,7 @@ GAME_FN(0x591040, CDECLCALL, uint16_t, sub_591040, (Ctx_591040 *ctx)) {
 
     b = (uint32_t)ctx->f1;
     idx = ((b >> 1) & 0x1f) * 0x24 + (b & 1) * 0x351;
-    if ((*(uint32_t *)(0xa55d74 + idx * 4) & 0xfff) != (uint32_t)ctx->f0) return 0;
+    if ((*(uint32_t *)(Place_Card + idx * 4) & 0xfff) != (uint32_t)ctx->f0) return 0;
     if (ctx->f3 == 0) return 0;
 
     b = (uint32_t)GAME_VAR(uint8_t, 0xa55c8a);

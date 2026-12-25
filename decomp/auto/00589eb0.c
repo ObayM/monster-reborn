@@ -27,20 +27,20 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, StateStep_589eb0, (uint16_t *param_1, uin
 
     case 123:
         bit = FIELD(uint8_t, param_1, 2) & 1u;
-        v = CALL(Card_GetId, (uint32_t)GAME_VAR(uint16_t, 0x00a57822u));
+        v = CALL(Card_Kind, (uint32_t)GAME_VAR(uint16_t, 0x00a57822u));
         CALL(CardBank_FindAndPost, bit, v);
-        v = CALL(Card_GetId, (uint32_t)GAME_VAR(uint16_t, 0x00a57822u));
+        v = CALL(Card_Kind, (uint32_t)GAME_VAR(uint16_t, 0x00a57822u));
         w1 = FIELD(uint16_t, param_1, 2);
         CALL(Event_Post_5b9170,
                    (v & 0xffff0000u) | (((uint32_t)w1 << 15) & 0xffffu) | 0x1fu,
-                   v, (uint32_t)GAME_VAR(uint8_t, 0x00a55d68u + bit * 0xd44u), 0u);
+                   v, (uint32_t)GAME_VAR(uint8_t, Player_HandCount + bit * 0xd44u), 0u);
         return 122;
 
     case 124:
         bit = FIELD(uint8_t, param_1, 2) & 1u;
         t = (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u;
         if (((t >> bit) & 1u) == 0u) {
-            v = CALL(sub_402290, (uint32_t)GAME_VAR(uint16_t, 0x00a57822u));
+            v = CALL(Card_Name, (uint32_t)GAME_VAR(uint16_t, 0x00a57822u));
             CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0x108u, v);
             CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);
         }
@@ -48,7 +48,7 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, StateStep_589eb0, (uint16_t *param_1, uin
 
     case 125:
         bit = FIELD(uint8_t, param_1, 2) & 1u;
-        base = 0x00a56574u + bit * 0xd44u;
+        base = Player_Deck + bit * 0xd44u;
         for (i = 0; i < 6; ++i) {
             arr[i] = (uint16_t)(GAME_VAR(uint16_t, base + (uint32_t)i * 4u) & 0x0fffu);
         }
@@ -66,7 +66,7 @@ GAME_FN(0x589eb0, CDECLCALL, uint16_t, StateStep_589eb0, (uint16_t *param_1, uin
 
     case 127:
         bit = FIELD(uint8_t, param_1, 2) & 1u;
-        v = (uint16_t)CALL(Card_GetId, (uint32_t)FIELD(uint16_t, param_1, 0));
+        v = (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param_1, 0));
         CALL(sub_40c940, bit, 0xbu, v, 0u);
         return 126;
 

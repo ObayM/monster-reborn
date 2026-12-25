@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* advances through a cursor in DAT_00a57800 (bits 8-14), calling 0x569790 for each slot until one succeeds, then fires 0x5ba490 */
+/* advances through a cursor in DAT_00a57800 (bits 8-14), calling Place_HasActive for each slot until one succeeds, then fires 0x5ba490 */
 static void AdvanceCursor_5a76e0(void) {
     uint32_t w = GAME_VAR(uint32_t, 0xa57800);
     uint16_t dx = (uint16_t)((((w & 0xff00) + 0x100) ^ w) & 0x7f00);
@@ -12,12 +12,12 @@ GAME_FN(0x5a76e0, CDECLCALL, uint32_t, sub_5a76e0, (int32_t param)) {
     if ((st & 0x7f00) > 0x400)
         return 1;
     uint32_t side = 1 - (uint32_t)param;
-    uint32_t base = 0xa55d74 + (side & 1) * 3396;
+    uint32_t base = Place_Card + (side & 1) * 3396;
     for (;;) {
         uint32_t idx = (st >> 8) & 0x7f;
         uint32_t addr = base + idx * 0x90;
         uint32_t lo = GAME_VAR(uint32_t, addr) & 0xfff;
-        uint32_t r = CALL(sub_569790, side, idx, 0x5ed);
+        uint32_t r = CALL(Place_HasActive, side, idx, 0x5ed);
         if (r != 0) {
             uint32_t v = GAME_VAR(uint32_t, addr);
             uint32_t a = ((idx & 0x1f) | (side << 15)) | 0x20;

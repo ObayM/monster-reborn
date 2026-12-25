@@ -17,12 +17,12 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, sub_406f70, (void)) {
     uint32_t cardArg = (uint32_t)GAME_VAR(uint16_t, 0xa550a2);
     uint32_t playerBit = ((uint32_t)GAME_VAR(uint16_t, 0xa550a0)) >> 15;
 
-    uint32_t cardId = CALL(Card_GetIntID, cardArg) & 0xffffu;
+    uint32_t cardId = CALL(Card_FromKind, cardArg) & 0xffffu;
     uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
 
     if (state == 0) {
-        if (CALL(sub_402690, cardId) != 0) {
-            uint32_t playedId = CALL(Card_GetId, cardId) & 0xffffu;
+        if (CALL(Card_IsMonster, cardId) != 0) {
+            uint32_t playedId = CALL(Card_Kind, cardId) & 0xffffu;
             CALL(sub_403bf0, playerBit, playedId, cardId);
         }
 

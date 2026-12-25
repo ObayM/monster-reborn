@@ -19,7 +19,7 @@ GAME_FN(0x583470, CDECLCALL, int32_t, sub_583470, (uint8_t *base, int32_t index,
     }
 
     uint32_t table_index = hi_nib * 0x24u + (lo_nib & 1u) * 0x351u;
-    uint32_t value = FIELD(uint32_t, (void *)0xa55d74, table_index * 4u);
+    uint32_t value = FIELD(uint32_t, (void *)Place_Card, table_index * 4u);
 
     if ((value & 0xfffu) == 0) {
         return 0;

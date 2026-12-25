@@ -3,21 +3,21 @@
 /* Updates flags 2..5 from game state, then syncs per-slot flag 0x20 for both sides; returns 1 if anything changed */
 GAME_FN(0x598d70, CDECLCALL, uint32_t, sub_598d70, (void)) {
     uint32_t uVar5 = 0;
-    uint32_t esi = (GAME_VAR(uint32_t, 0xa577ec) >> 0x13) & 1;
+    uint32_t esi = (GAME_VAR(uint32_t, Duel_Flags) >> 0x13) & 1;
     uint32_t local_8 = 0;
     uint32_t local_4 = 0;
     uint32_t b6 = 0;
     uint32_t b7 = 0;
 
-    if (CALL(sub_5699c0, 0x2ef) != 0) {
+    if (CALL(Field_CountActiveBoth, 0x2ef) != 0) {
         local_4 = 1;
     } else if (esi == 0) {
-        if (CALL(sub_569b00, 0x409) != 0) {
+        if (CALL(Field_CountFaceUpBoth, 0x409) != 0) {
             local_4 = 1;
         } else {
-            if (CALL(sub_569b00, 0x482) != 0) b6 = 1;
-            if (CALL(sub_569b00, 0x601) != 0) b7 = 1;
-            if (CALL(sub_569b00, 0x5fa) != 0) uVar5 = 1;
+            if (CALL(Field_CountFaceUpBoth, 0x482) != 0) b6 = 1;
+            if (CALL(Field_CountFaceUpBoth, 0x601) != 0) b7 = 1;
+            if (CALL(Field_CountFaceUpBoth, 0x5fa) != 0) uVar5 = 1;
         }
     }
 
@@ -27,7 +27,7 @@ GAME_FN(0x598d70, CDECLCALL, uint32_t, sub_598d70, (void)) {
     CALL(sub_5798f0, 5, uVar5);
 
     for (int32_t side = 0; side < 2; side++) {
-        uint32_t base = 0xa55d74 + (uint32_t)(side & 1) * 0x351 * 4;
+        uint32_t base = Place_Card + (uint32_t)(side & 1) * 0x351 * 4;
         for (int32_t i = 0; i <= 10; i++, base += 0x90) {
             uint32_t v = GAME_VAR(uint32_t, base) & 0xfff;
             if (v != 0 && (GAME_VAR(uint8_t, base + 6) & 2) != 0) {

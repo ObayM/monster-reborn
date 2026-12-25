@@ -13,7 +13,7 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
     uint32_t idx;
     uint32_t *arg1_slot;
 
-    if (CALL(sub_5699c0, 0x453u) != 0) {
+    if (CALL(Field_CountActiveBoth, 0x453u) != 0) {
         CALL(sub_579020, p1, p2, p3, p4);
         return;
     }
@@ -22,16 +22,16 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
     arg1_slot = (uint32_t *)((uint8_t *)guest_frame() + 0x10);
     group_off = (p1 & 1u) * 0xd44u;
 
-    if ((GAME_VAR(uint16_t, 0xa55d68u + group_off) & 0xff00u) != 0) {
-        uint32_t base = 0xa56574u + group_off;
+    if ((GAME_VAR(uint16_t, Player_HandCount + group_off) & 0xff00u) != 0) {
+        uint32_t base = Player_Deck + group_off;
         idx = 0;
         *arg1_slot = base;
 
         for (;;) {
             uint32_t entry_addr = base + idx * 4u;
             uint32_t low12 = GAME_VAR(uint16_t, entry_addr) & 0xfffu;
-            uint32_t card_id = CALL(Card_GetIntID, p2);
-            uint32_t match = CALL(Card_Compatible, low12, card_id, p2);
+            uint32_t card_id = CALL(Card_FromKind, p2);
+            uint32_t match = CALL(Card_SameName, low12, card_id, p2);
 
             if (match != 0) {
                 uint32_t entry = GAME_VAR(uint32_t, entry_addr);
@@ -64,7 +64,7 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
                             uint32_t trigger_entry = GAME_VAR(uint32_t, entry_addr);
                             uint32_t index = ((trigger_entry >> 12) & 1u)
                                            + ((trigger_entry >> 24) & 0x7fu) * 2u;
-                            uint32_t id = CALL(Card_GetIntID, p2, index, 0);
+                            uint32_t id = CALL(Card_FromKind, p2, index, 0);
                             uint32_t value = (id & 0xffffu)
                                            | (p1 << 31)
                                            | 0x3a4e0000u;
@@ -79,7 +79,7 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
             *arg1_slot = base + idx * 4u;
 
             {
-                uint32_t hdr = GAME_VAR(uint16_t, 0xa55d68u + group_off);
+                uint32_t hdr = GAME_VAR(uint16_t, Player_HandCount + group_off);
                 if (idx >= (hdr >> 8)) {
                     break;
                 }
@@ -89,16 +89,16 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
 
     idx = 0;
 
-    if ((GAME_VAR(uint16_t, 0xa55d6au + group_off) & 0xff00u) != 0) {
-        uint32_t base = 0xa566b4u + group_off;
+    if ((GAME_VAR(uint16_t, Player_GraveCount + group_off) & 0xff00u) != 0) {
+        uint32_t base = Player_Fusion + group_off;
         idx = 0;
         *arg1_slot = base;
 
         for (;;) {
             uint32_t entry_addr = base + idx * 4u;
             uint32_t low12 = GAME_VAR(uint16_t, entry_addr) & 0xfffu;
-            uint32_t card_id = CALL(Card_GetIntID, p2);
-            uint32_t match = CALL(Card_Compatible, low12, card_id, p2);
+            uint32_t card_id = CALL(Card_FromKind, p2);
+            uint32_t match = CALL(Card_SameName, low12, card_id, p2);
 
             if (match != 0) {
                 if (p3 == 0 && count != 0) {
@@ -128,7 +128,7 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
                         uint32_t trigger_entry = GAME_VAR(uint32_t, entry_addr);
                         uint32_t index = ((trigger_entry >> 12) & 1u)
                                        + ((trigger_entry >> 24) & 0x7fu) * 2u;
-                        uint32_t id = CALL(Card_GetIntID, p2, index, 0);
+                        uint32_t id = CALL(Card_FromKind, p2, index, 0);
                         uint32_t value = (id & 0xffffu)
                                        | (p1 << 31)
                                        | 0x3a4e0000u;
@@ -142,7 +142,7 @@ GAME_FN(0x578d00, CDECLCALL, void, sub_578d00,
             *arg1_slot = base + idx * 4u;
 
             {
-                uint32_t hdr = GAME_VAR(uint16_t, 0xa55d6au + group_off);
+                uint32_t hdr = GAME_VAR(uint16_t, Player_GraveCount + group_off);
                 if (idx >= (hdr >> 8)) {
                     break;
                 }

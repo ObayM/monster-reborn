@@ -10,8 +10,8 @@ GAME_FN(0x582ed0, CDECLCALL, uint32_t, sub_582ed0, (uint8_t *param1, uint32_t pa
     }
     idx = param1[2] & 1;
     offset = idx * 3396u;
-    if ((&GAME_VAR(uint8_t, 0xa55d68))[offset] == 0) {
+    if ((&GAME_VAR(uint8_t, Player_HandCount))[offset] == 0) {
         return 0;
     }
-    return (int32_t)CALL(sub_5699c0, 0x453) <= 0;
+    return (int32_t)CALL(Field_CountActiveBoth, 0x453) <= 0;
 }

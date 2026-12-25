@@ -10,18 +10,18 @@ GAME_FN(0x5bbda0, CDECLCALL, uint32_t, sub_5bbda0, (uint8_t *param_1)) {
             return 1;
         }
 
-        value = CALL(Bits_Get20, (uint32_t)*(volatile uint16_t *)(param_1 + 0));
+        value = CALL(Card_Type, (uint32_t)*(volatile uint16_t *)(param_1 + 0));
         if ((uint16_t)value < 0x15) {
             return 0;
         }
 
-        value = CALL(sub_402700, (uint32_t)*(volatile uint16_t *)(param_1 + 0));
+        value = CALL(Card_SpellIcon, (uint32_t)*(volatile uint16_t *)(param_1 + 0));
         value &= 0xffff;
         if ((int32_t)value >= 2 && (int32_t)value <= 4) {
             return 0;
         }
 
-        value = CALL(Card_GetId, (uint32_t)*(volatile uint16_t *)(param_1 + 0));
+        value = CALL(Card_Kind, (uint32_t)*(volatile uint16_t *)(param_1 + 0));
         value &= 0xffff;
         if ((int32_t)value <= 0x28a) {
             if (value == 0x28a || value == 0x47 || value == 0x15b) {

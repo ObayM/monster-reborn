@@ -15,7 +15,7 @@ GAME_FN(0x58cc00, CDECLCALL, uint32_t, sub_58cc00, (uint32_t param_1)) {
             uint32_t bit = entry & 1;
             uint32_t kind = (entry >> 1) & 7;
             uint32_t id = (uint32_t)entry >> 8;
-            uint32_t value = *(uint32_t *)(0xa55d74 + kind * 0x90 + bit * 0xd44);
+            uint32_t value = *(uint32_t *)(Place_Card + kind * 0x90 + bit * 0xd44);
 
             if ((((value >> 24) & 0x7f) * 2 + ((value >> 12) & 1)) == id) {
                 result = CALL(sub_577950, param_1, bit, kind, 0);

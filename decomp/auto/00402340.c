@@ -10,7 +10,8 @@ typedef struct LocalStr {
 _Static_assert(offsetof(LocalStr, ptr) == 4 && offsetof(LocalStr, len) == 8 &&
                offsetof(LocalStr, cap) == 0xc && sizeof(LocalStr) == 0x10, "LocalStr");
 
-GAME_FN(0x402340, THISCALL, uint32_t *, sub_402340, (uint32_t *self, const char *src)) {
+/* a file from Mege, opened by name */
+GAME_FN(0x402340, THISCALL, uint32_t *, DataFile_Init, (uint32_t *self, const char *src)) {
     LocalStr s = {0};
     uint32_t len;
     uint32_t i;

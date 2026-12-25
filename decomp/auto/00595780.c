@@ -78,7 +78,7 @@ GAME_FN(0x595780, CDECLCALL, uint32_t, sub_595780, (uint32_t param_1, uint32_t p
             uStack_104 = CALL(sub_583440, param_1, 0);
             uStack_104 = uStack_104 & 0xffu;
             ret2 = CALL(sub_583440, param_1, 0);
-            CALL(sub_56fb40, uStack_104, (uint8_t)(ret2 >> 8));
+            CALL(Place_AttachedTo, uStack_104, (uint8_t)(ret2 >> 8));
             iVar3 = 0;
             do {
                 uStack_104 = uStack_104 ^ 1u;
@@ -100,9 +100,9 @@ GAME_FN(0x595780, CDECLCALL, uint32_t, sub_595780, (uint32_t param_1, uint32_t p
         r = CALL(sub_583440, param_1, 0);
         idx1 = (r >> 8) & 0xffu;
         idx2 = r & 1u;
-        addr = 0xa55d74u + idx1 * 0x90u + idx2 * 0xd44u;
+        addr = Place_Card + idx1 * 0x90u + idx2 * 0xd44u;
         val = *(uint16_t *)addr;
-        uVar2 = CALL(sub_402290, (uint32_t)(val & 0xfffu));
+        uVar2 = CALL(Card_Name, (uint32_t)(val & 0xfffu));
         buf = (uint8_t *)guest_frame() + 0x14;
         CALL(Format_ExpandString, buf, 0x8c, uVar2);
         CALL(sub_5bf800, buf);

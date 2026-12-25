@@ -26,12 +26,12 @@ GAME_FN(0x590080, CDECLCALL, uint16_t, sub_590080, (MenuParam_590080 *p)) {
         return 0x78;
     }
     if (mode == 0x7f) {
-        uint32_t card = CALL(Card_GetId, (uint32_t)p->word0) & 0xffff;
+        uint32_t card = CALL(Card_Kind, (uint32_t)p->word0) & 0xffff;
         CALL(sub_40c940, p->word2 & 1, 6, card, 0);
         return 0x7e;
     }
     if (mode == 0x80) {
-        uint32_t id = CALL(Card_GetId, (uint32_t)p->word0);
+        uint32_t id = CALL(Card_Kind, (uint32_t)p->word0);
         uint32_t sel = CALL(Selection_Build, p->word2 & 1, id, 0);
         if (sel == 0)
             return 0;

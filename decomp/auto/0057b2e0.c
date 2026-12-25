@@ -12,7 +12,7 @@ GAME_FN(0x57b2e0, CDECLCALL, uint32_t, sub_57b2e0, (uint8_t *param_1, uint32_t p
         return 0;
 
     uint32_t idx = side * 0x90 + (sub & 1) * 0xd44;
-    uint8_t *slot = (uint8_t *)0xa55d74u + idx;
+    uint8_t *slot = (uint8_t *)Place_Card + idx;
 
     if ((*(uint32_t *)slot & 0xfff) == 0)
         return 0;
@@ -20,14 +20,14 @@ GAME_FN(0x57b2e0, CDECLCALL, uint32_t, sub_57b2e0, (uint8_t *param_1, uint32_t p
     if ((slot[6] & 2) == 0)
         return 0;
 
-    uint32_t r = CALL(sub_56c510, sub, side);
+    uint32_t r = CALL(Place_CanBeTargeted, sub, side);
     if (r == 0)
         return 0;
 
     uint32_t value = (r & 0xffff0000u) | (uint32_t)*(uint16_t *)param_1;
-    uint32_t bits = CALL(Bits_Get20, value);
+    uint32_t bits = CALL(Card_Type, value);
     if ((uint16_t)bits == 0x16) {
-        if (CALL(sub_56c460, sub, side) != 0)
+        if (CALL(Monster_IgnoresSpells, sub, side) != 0)
             return 0;
     }
 

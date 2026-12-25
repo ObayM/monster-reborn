@@ -6,7 +6,7 @@ GAME_FN(0x5a90e0, CDECLCALL, uint32_t, sub_5a90e0, (uint32_t p1, uint32_t p2, ui
     uint32_t st;
     uint32_t v;
 
-    if (GAME_VAR(uint8_t, 0xa55d68 + (p1 & 1) * 3396) == 0) {
+    if (GAME_VAR(uint8_t, Player_HandCount + (p1 & 1) * 3396) == 0) {
         return 1;
     }
     edx = GAME_VAR(uint32_t, 0xa57810);

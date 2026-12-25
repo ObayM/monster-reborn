@@ -22,7 +22,7 @@ GAME_FN(0x580ec0, CDECLCALL, uint32_t, sub_580ec0, (uint32_t param_1, uint32_t p
     eax = (eax >> 9) & 0xfu;
     eax *= 144u;
     edx = ecx * 849u;
-    if ((*(uint32_t *)(0xa55d74u + eax + edx * 4u) & 0xfffu) != 0)
+    if ((*(uint32_t *)(Place_Card + eax + edx * 4u) & 0xfffu) != 0)
         return 1;
 
 check_param2:
@@ -32,7 +32,7 @@ check_param2:
 
     /* mov cx preserves the upper half of ecx, which differs by incoming path */
     ecx = (ecx & 0xffff0000u) | (uint32_t)*(uint16_t *)esi;
-    eax = CALL(Bits_Get20, ecx);
+    eax = CALL(Card_Type, ecx);
     if ((uint16_t)eax < 0x15u)
         return 0;
 
@@ -44,6 +44,6 @@ check_param2:
 
     /* only the low 16 bits are replaced; the upper half still comes from the first call */
     eax = (eax & 0xffff0000u) | (uint32_t)*(uint16_t *)esi;
-    eax = CALL(Card_GetId, eax);
+    eax = CALL(Card_Kind, eax);
     return ((uint16_t)eax != 0x603u) ? 1u : 0u;
 }

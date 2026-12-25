@@ -5,17 +5,17 @@ GAME_FN(0x57aaa0, CDECLCALL, uint32_t, sub_57aaa0, (uint16_t *param_1, uint32_t 
     uint16_t card = *param_1;
     uint32_t lo = param_2 & 0xff;
     uint32_t hi = (param_2 >> 8) & 0xff;
-    uint32_t r = CALL(sub_56f6d0, lo, hi);
+    uint32_t r = CALL(Monster_Race, lo, hi);
     /* original spills the call result over its dead first-argument stack slot */
     *(uint32_t *)((uint8_t *)guest_frame() + 0x14) = r;
     uint16_t s = (uint16_t)r;
 
     if (hi < 5) {
         uint32_t off = hi * 0x90 + (lo & 1) * 0xd44;
-        if ((*(uint32_t *)((uint8_t *)0xa55d74 + off) & 0xfff) != 0
-            && CALL(sub_56c460, lo, hi) == 0
-            && (*(uint8_t *)((uint8_t *)0xa55d7a + off) & 2) != 0) {
-            uint32_t id = CALL(Card_GetId, (uint32_t)card) & 0xffff;
+        if ((*(uint32_t *)((uint8_t *)Place_Card + off) & 0xfff) != 0
+            && CALL(Monster_IgnoresSpells, lo, hi) == 0
+            && (*(uint8_t *)((uint8_t *)Place_Flags + off) & 2) != 0) {
+            uint32_t id = CALL(Card_Kind, (uint32_t)card) & 0xffff;
             if (id > 0x296) {
                 if (id == 0x297) return s == 8;
                 if (id == 0x40c) return s == 0x12;

@@ -15,7 +15,7 @@ GAME_FN(0x595360, CDECLCALL, uint32_t, sub_595360, (CardSlot *a, CardSlot *b)) {
         uint32_t bit = (((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3) >> (a->flags & 1);
         if ((bit & 1) == 0) {
             uint32_t buf = (uint32_t)((uint8_t *)guest_frame() + 0x14);
-            uint32_t id = CALL(sub_402290, (uint32_t)b->id);
+            uint32_t id = CALL(Card_Name, (uint32_t)b->id);
             CALL(Format_ExpandString, buf, 0x8a, id);
             CALL(sub_5bf800, buf);
         }
@@ -25,7 +25,7 @@ GAME_FN(0x595360, CDECLCALL, uint32_t, sub_595360, (CardSlot *a, CardSlot *b)) {
         return 0;
     }
 
-    uint32_t id = CALL(Card_GetId, (uint32_t)a->id) & 0xffff;
+    uint32_t id = CALL(Card_Kind, (uint32_t)a->id) & 0xffff;
     uint32_t esi_val;
     if (id == 0x431) {
         esi_val = 0xf000f0;
@@ -45,7 +45,7 @@ GAME_FN(0x595360, CDECLCALL, uint32_t, sub_595360, (CardSlot *a, CardSlot *b)) {
                     return 1;
                 }
             }
-            if ((CALL(Card_GetId, (uint32_t)a->id) & 0xffff) == 0x525) {
+            if ((CALL(Card_Kind, (uint32_t)a->id) & 0xffff) == 0x525) {
                 return 1;
             }
         }

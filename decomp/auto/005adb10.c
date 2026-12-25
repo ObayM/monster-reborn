@@ -3,14 +3,14 @@
 /* builds the 0xa55080..0xa5508f state block from the given parameters and applies it */
 GAME_FN(0x5adb10, CDECLCALL, void, sub_5adb10,
         (uint32_t side, uint32_t *src, uint32_t param3, uint32_t param4, int32_t param5, uint32_t param6)) {
-    int32_t res = (int32_t)CALL(sub_56a030, side);
+    int32_t res = (int32_t)CALL(Field_FindFreeZone, side);
     if (res >= 0) {
         uint32_t uVar1 = (uint32_t)res;
         if (param5 == -1) {
             param5 = 0;
             uVar1 = param6;
         }
-        int32_t c = (int32_t)CALL(sub_5699c0, 0x47f);
+        int32_t c = (int32_t)CALL(Field_CountActiveBoth, 0x47f);
         uint32_t uVar3 = (c == 0) ? param3 : 1;
 
         uint32_t eax = GAME_VAR(uint32_t, 0xa55080) & 0xffffffc0;

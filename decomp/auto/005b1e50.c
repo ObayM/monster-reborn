@@ -10,7 +10,7 @@ GAME_FN(0x5b1e50, CDECLCALL, uint32_t, sub_5b1e50, (uint8_t *param_1)) {
         if (!((int32_t)CALL(sub_5afe90, objBit) > 0)) {
             uint32_t newObjBit = param_1[2] & 1;
             uint32_t player = 1 - newObjBit;
-            if (CALL(CountSlots_569d90, player, 1, 1) != 0) {
+            if (CALL(Field_CountMonstersIf, player, 1, 1) != 0) {
                 return 1;
             }
         }

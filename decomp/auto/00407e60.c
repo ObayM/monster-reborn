@@ -10,7 +10,7 @@ GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState, (void)) {
     uint32_t flagbit = w6 & 2u;
     uint32_t a7 = (uint32_t)GAME_VAR(uint8_t, 0xa550a7);
     uint32_t a4_low = GAME_VAR(uint32_t, 0xa550a4) & 0xffu;
-    uint8_t *slot = (uint8_t *)(0x00a55d74u + uVar2 * 0x90u + uVar7 * 0xd44u);
+    uint8_t *slot = (uint8_t *)(Place_Card + uVar2 * 0x90u + uVar7 * 0xd44u);
 
     if ((FIELD(uint32_t, slot, 0) & 0xfffu) == 0) {
         uint32_t f = GAME_VAR(uint32_t, 0xa558ac) & 0xffffbfffu;
@@ -44,7 +44,7 @@ GAME_FN(0x407e60, CDECLCALL, uint32_t, Slot_UpdateState, (void)) {
                          | (high << 24);
         CALL(sub_40cd70, 2u, payload);
         if (flagbit != 0) {
-            CALL(Flags_SetBit_570710, uVar7, uVar2, 1u, 1u);
+            CALL(Place_SetFlag, uVar7, uVar2, 1u, 1u);
         }
         uint32_t f = GAME_VAR(uint32_t, 0xa558ac);
         uint32_t nf = f ^ (((f + 1u) ^ f) & 0x7fu);

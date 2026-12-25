@@ -12,17 +12,17 @@ GAME_FN(0x579330, CDECLCALL, uint32_t, sub_579330,
 
     id0 = (uint32_t)(*(volatile uint16_t *)pcard) & 0xfffu;
 
-    t = (int32_t)CALL(sub_5699c0, 0x453u);
+    t = (int32_t)CALL(Field_CountActiveBoth, 0x453u);
     bVar1 = (t > 0) ? 1u : 0u;
 
     if (bVar1) {
         bVar2 = 0u;
     } else {
-        uint32_t v = CALL(Card_GetId, id0) & 0xffffu;
+        uint32_t v = CALL(Card_Kind, id0) & 0xffffu;
         if (v < 0x780u) {
             bVar2 = 1u;
         } else {
-            v = CALL(Card_GetId, id0) & 0xffffu;
+            v = CALL(Card_Kind, id0) & 0xffffu;
             bVar2 = (v <= 0x783u) ? 0u : 1u;
         }
     }
@@ -40,7 +40,7 @@ GAME_FN(0x579330, CDECLCALL, uint32_t, sub_579330,
         CALL(sub_59d6e0, (w >> 12) & 1u, 1u);
     }
 
-    id = CALL(Card_GetId, id0) & 0xffffu;
+    id = CALL(Card_Kind, id0) & 0xffffu;
 
     if (id > 0x412u) {
         if (id == 0x4dau) goto check_bp;
@@ -53,7 +53,7 @@ GAME_FN(0x579330, CDECLCALL, uint32_t, sub_579330,
             if (!bVar2) goto done;
             if (a5 == 0u) goto done;
             val = bit + ((w >> 24) & 0x7fu) * 2u;
-            if (CALL(sub_56b440, id0 & 0xffffu, val) != 0) goto done;
+            if (CALL(Card_IsProhibited, id0 & 0xffffu, val) != 0) goto done;
         }
         {
             uint32_t w2 = *(volatile uint32_t *)pcard;
@@ -89,19 +89,19 @@ GAME_FN(0x579330, CDECLCALL, uint32_t, sub_579330,
         for (;;) {
             uint32_t u = (outer == 0u) ? side : (1u - side);
             uint32_t base = (u & 1u) * 0xd44u;
-            uint32_t flag_addr = 0x00a55d7au + base + outer * 0x90u;
+            uint32_t flag_addr = Place_Flags + base + outer * 0x90u;
             int32_t j;
             *slot_ptr = flag_addr;
             for (j = 0; j < 5; j++) {
-                uint32_t word_addr = 0x00a55d74u + base + (uint32_t)j * 0x90u;
+                uint32_t word_addr = Place_Card + base + (uint32_t)j * 0x90u;
                 uint32_t flagp = *slot_ptr;
                 uint16_t cw16 = *(volatile uint16_t *)(uintptr_t)word_addr;
                 uint32_t cid = (uint32_t)cw16 & 0xfffu;
                 if ((*(volatile uint8_t *)(uintptr_t)flagp & 2u) != 0) {
-                    if (CALL(Card_IsSpecial_5675f0, cid) != 0) {
+                    if (CALL(Card_IsToon, cid) != 0) {
                         uint32_t cw32 = *(volatile uint32_t *)(uintptr_t)word_addr;
                         uint32_t val = ((cw32 >> 12) & 1u) + ((cw32 >> 24) & 0x7fu) * 2u;
-                        if (CALL(sub_56b440, cid, val) == 0) {
+                        if (CALL(Card_IsProhibited, cid, val) == 0) {
                             CALL(sub_577840, u, (uint32_t)j, a5, 0u);
                         }
                     }

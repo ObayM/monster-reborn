@@ -16,13 +16,13 @@ GAME_FN(0x5ae9c0, CDECLCALL, uint32_t, sub_5ae9c0, (uint32_t param_1, uint32_t p
         }
     }
 
-    base = 0xa55d74 + (me & 1) * 0x351 * 4;
+    base = Place_Card + (me & 1) * 0x351 * 4;
 
     p = base;
     for (i = 0; (int32_t)i < 5; i++, p += 0x90) {
         if ((FIELD(uint16_t, p, 0) & 0xfff) != 0 &&
             param_2 != (((i & 0xff) << 8) | (me & 0xff)) &&
-            CALL(sub_56db30, me, i, 0x403) != 0 &&
+            CALL(Place_HasMark, me, i, 0x403) != 0 &&
             CALL(sub_5aecb0, me, me, i, param_3) != 0) {
             return ((i & 0xff) << 8) | (me & 0xff);
         }
@@ -34,7 +34,7 @@ GAME_FN(0x5ae9c0, CDECLCALL, uint32_t, sub_5ae9c0, (uint32_t param_1, uint32_t p
         if ((uint16_t)v != 0 &&
             param_2 != (((i & 0xff) << 8) | (me & 0xff)) &&
             ((FIELD(uint32_t, p, 0) >> 12) & 1) == me) {
-            uint32_t id = CALL(Card_GetId, v) & 0xffff;
+            uint32_t id = CALL(Card_Kind, v) & 0xffff;
             if ((id == 0x2f || id == 0x23d) &&
                 CALL(sub_5aecb0, me, me, i, param_3) != 0) {
                 return ((i & 0xff) << 8) | (me & 0xff);
@@ -46,11 +46,11 @@ GAME_FN(0x5ae9c0, CDECLCALL, uint32_t, sub_5ae9c0, (uint32_t param_1, uint32_t p
     for (i = 0; (int32_t)i < 5; i++, p += 0x90) {
         if ((FIELD(uint16_t, p, 0) & 0xfff) != 0 &&
             param_2 != (((i & 0xff) << 8) | (me & 0xff))) {
-            if (CALL(sub_56d790, me, i, 0x60c) != 0 ||
-                CALL(sub_56d790, me, i, 0x2df) != 0 ||
-                CALL(sub_56d790, me, i, 0x58b) != 0 ||
-                CALL(sub_56d790, me, i, 0x4dc) != 0 ||
-                CALL(sub_56d790, me, i, 0x15c) != 0) {
+            if (CALL(Place_CountAttached, me, i, 0x60c) != 0 ||
+                CALL(Place_CountAttached, me, i, 0x2df) != 0 ||
+                CALL(Place_CountAttached, me, i, 0x58b) != 0 ||
+                CALL(Place_CountAttached, me, i, 0x4dc) != 0 ||
+                CALL(Place_CountAttached, me, i, 0x15c) != 0) {
                 return ((i & 0xff) << 8) | (me & 0xff);
             }
         }
@@ -68,9 +68,9 @@ GAME_FN(0x5ae9c0, CDECLCALL, uint32_t, sub_5ae9c0, (uint32_t param_1, uint32_t p
             uint32_t key = (((i & 0xff) << 8) & 0xffff) | (me & 0xff);
             if (key != param_2 &&
                 CALL(sub_5aecb0, me, me, i, 0) != 0 &&
-                (uint16_t)CALL(sub_402740, v) == 0) {
+                (uint16_t)CALL(Card_Frame, v) == 0) {
                 int32_t a, b, m;
-                CALL(Duel_CalcCardValue, me, i, buf);
+                CALL(Monster_CalcStats, me, i, buf);
                 a = (int32_t)buf[1];
                 b = (int32_t)buf[2];
                 m = (a > b) ? a : b;

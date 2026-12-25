@@ -9,7 +9,7 @@ GAME_FN(0x5afca0, CDECLCALL, int32_t, sub_5afca0, (uint32_t param_1)) {
     int32_t eligible;
     uint32_t r;
 
-    id = CALL(Card_GetIntID, param_1) & 0xffff;
+    id = CALL(Card_FromKind, param_1) & 0xffff;
     eligible = 0;
     g = GAME_VAR(uint32_t, 0xa585a4);
 

@@ -7,7 +7,7 @@ GAME_FN(0x5732d0, CDECLCALL, uint32_t, Command_5732d0, (void))
     if (!ARG(2)) return player;
     if (step == 0) return (NEXT_STEP() ^ state) & 0x7f;
     if (step == 1) {
-        uint32_t *card = (uint32_t *)(0xa56434 + player * SIDE + i * 4);
+        uint32_t *card = (uint32_t *)(Player_Hand + player * SIDE + i * 4);
         CALL(CopyWord_5675c0, &MOVING, card);
         *card &= ~0xfffu;
         show_move(MOVING, SPOT(player, 0xb, i) | 0x8000, (MOVING >> 12 & 1) | 0x805c);
@@ -17,7 +17,7 @@ GAME_FN(0x5732d0, CDECLCALL, uint32_t, Command_5732d0, (void))
     CALL(List_RemoveEmpty, player);
     if (how & 0x20) MOVING = (MOVING & ~0x80000u) | 0x100000;
     if (how & 1) MOVING |= 0x400000;
-    uint32_t r = CALL(Card_AppendEntry, &MOVING);
+    uint32_t r = CALL(Grave_AddCard, &MOVING);
     END_COMMAND();
     return r;
 }

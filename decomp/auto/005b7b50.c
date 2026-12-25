@@ -3,7 +3,7 @@
 /* Tests a state flag and optional callback, updates packed state if the callback succeeds. */
 GAME_FN(0x5b7b50, CDECLCALL, uint32_t, sub_5b7b50, (void)) {
     uint32_t idx = GAME_VAR(uint8_t, 0xa577fa) & 1;
-    uint32_t flags = idx ? GAME_VAR(uint32_t, 0xa57174) : GAME_VAR(uint32_t, 0xa56430);
+    uint32_t flags = idx ? GAME_VAR(uint32_t, 0xa57174) : GAME_VAR(uint32_t, Player_State);
 
     if ((flags & 0x800000u) != 0)
         return 1;

@@ -6,8 +6,8 @@ GAME_FN(0x58a200, CDECLCALL, uint16_t, sub_58a200, (uint8_t *param)) {
         return 0;
     }
 
-    uint32_t count1 = CALL(CountActiveSlots_569d50, (uint32_t)1);
-    uint32_t count0 = CALL(CountActiveSlots_569d50, (uint32_t)0);
+    uint32_t count1 = CALL(Field_CountMonsters, (uint32_t)1);
+    uint32_t count0 = CALL(Field_CountMonsters, (uint32_t)0);
     uint32_t total = count1 + count0;
 
     if ((int32_t)total > 0) {

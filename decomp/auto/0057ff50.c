@@ -18,11 +18,11 @@ GAME_FN(0x57ff50, CDECLCALL, uint32_t, sub_57ff50, (uint8_t *param1, uint32_t pa
         return 0;
     }
 
-    tableIndex = CALL(sub_56a400, selector);
+    tableIndex = CALL(Field_FindFreeSpellZone, selector);
     if (tableIndex == 0xffffffffu) {
         return 0;
     }
 
-    entry = *(uint16_t *)((uint8_t *)0xa55d7a + selector * 0xd44u + index * 0x90u);
+    entry = *(uint16_t *)((uint8_t *)Place_Flags + selector * 0xd44u + index * 0x90u);
     return ((uint32_t)entry >> 9) & 1u;
 }

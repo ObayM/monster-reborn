@@ -11,14 +11,14 @@ GAME_FN(0x580d60, CDECLCALL, uint32_t, sub_580d60, (uint8_t *param_1)) {
     }
 
     side = (uint32_t)(*(volatile uint8_t *)(param_1 + 2) & 1);
-    result = CALL(sub_5709d0, side, 0x60f);
+    result = CALL(Player_HasMark, side, 0x60f);
     if (result != 0) {
         side = (uint32_t)(*(volatile uint8_t *)(param_1 + 2) & 1);
-        result = CALL(CountActiveSlots_569d50, side);
+        result = CALL(Field_CountMonsters, side);
         return ((int32_t)result > 0) ? 1 : 0;
     }
 
-    if ((GAME_VAR(uint32_t, 0xa55d6a) & 0xff) != 0) {
+    if ((GAME_VAR(uint32_t, Player_GraveCount) & 0xff) != 0) {
         return 1;
     }
 

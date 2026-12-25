@@ -7,11 +7,11 @@ GAME_FN(0x58b810, CDECLCALL, uint16_t, Effect_58b810, (uint8_t *card))
     switch (KIND(EFFECT_ID(card))) {
     case 0x474:
         CALL(sub_5787f0, OWNER(card), 1000);
-        for (int n = 0; n < (int)CALL(Player_CountCardsWithId_56cbd0, OWNER(card), CALL(Card_GetId, EFFECT_ID(card))); n++) CALL(sub_5787f0, OWNER(card), 500);
+        for (int n = 0; n < (int)CALL(Grave_CountKind, OWNER(card), CALL(Card_Kind, EFFECT_ID(card))); n++) CALL(sub_5787f0, OWNER(card), 500);
         break;
     case 0x518:
         CALL(sub_5784e0, 1 - OWNER(card), 700);
-        for (int n = 0; n < (int)CALL(Player_CountCardsWithId_56cbd0, OWNER(card), CALL(Card_GetId, EFFECT_ID(card))); n++) CALL(sub_5784e0, 1 - OWNER(card), 300);
+        for (int n = 0; n < (int)CALL(Grave_CountKind, OWNER(card), CALL(Card_Kind, EFFECT_ID(card))); n++) CALL(sub_5784e0, 1 - OWNER(card), 300);
     }
     return 0;
 }

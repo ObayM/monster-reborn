@@ -16,8 +16,8 @@ GAME_FN(0x588260, CDECLCALL, uint32_t, sub_588260, (uint8_t *p))
     low = (uint32_t)(w & 0xffu);
     high = (uint32_t)(w >> 8);
 
-    countTable = &GAME_VAR(uint8_t, 0xa55d68);
-    entryTable = &GAME_VAR(uint32_t, 0xa56434);
+    countTable = &GAME_VAR(uint8_t, Player_HandCount);
+    entryTable = &GAME_VAR(uint32_t, Player_Hand);
 
     if (low == 0x7fu) {
         uint32_t byteOffset = side * 0xd44u;

@@ -19,7 +19,7 @@ GAME_FN(0x5b3d80, CDECLCALL, int32_t, sub_5b3d80,
     int32_t idx = 0;
     EvalOut_5b3d80 out;
     uint32_t bankWords = (param_2 & 1u) * 849u; /* 0xd44 / 4 */
-    uint32_t *chk = &GAME_VAR(uint32_t, 0xa55d74);
+    uint32_t *chk = &GAME_VAR(uint32_t, Place_Card);
     uint32_t *tbl = &GAME_VAR(uint32_t, 0x5ed0b0);
 
     for (; off < 0x2d0; off += 0x90, idx++) {
@@ -39,7 +39,7 @@ GAME_FN(0x5b3d80, CDECLCALL, int32_t, sub_5b3d80,
             }
         }
 
-        CALL(Duel_CalcCardValue, param_2, (uint32_t)idx, (uint32_t)(uintptr_t)&out);
+        CALL(Monster_CalcStats, param_2, (uint32_t)idx, (uint32_t)(uintptr_t)&out);
 
         if (param_3 != 0) {
             val = out.f1;

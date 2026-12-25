@@ -9,7 +9,7 @@
 GAME_FN(0x5a8090, CDECLCALL, uint32_t, Upkeep_5a8090, (void))
 {
     char text[0x80], line[0x100];
-    uint32_t player = TURN_OF, flags = GAME_VAR(uint32_t, 0xa56430 + player * SIDE), skip = flags & 0x800004, id, kind, i, cost;
+    uint32_t player = TURN_OF, flags = GAME_VAR(uint32_t, Player_State + player * SIDE), skip = flags & 0x800004, id, kind, i, cost;
     switch (UPKEEP >> 8) {
     case 0:
         if (skip) { GO_TO(0xc8); return 0; }
@@ -36,11 +36,11 @@ GAME_FN(0x5a8090, CDECLCALL, uint32_t, Upkeep_5a8090, (void))
             id = ID(card);
             switch (KIND(id)) {
             case 0x44b: case 0x46b: case 0x482: case 0x58c: case 0x590:
-                kind = CALL(Card_GetId, id);
+                kind = CALL(Card_Kind, id);
                 if (LIFE(player) > (int)CALL(sub_5a8040, kind)) { GO_TO(0x6e); return 0; }
                 break;
             case 0x47a: case 0x597:
-                if ((int)CALL(sub_56a290, player, i << 8 | player) > 0) { GO_TO(0x78); return 0; }
+                if ((int)CALL(Field_CountTributes, player, i << 8 | player) > 0) { GO_TO(0x78); return 0; }
                 break;
             default: continue;
             }
@@ -56,8 +56,8 @@ GAME_FN(0x5a8090, CDECLCALL, uint32_t, Upkeep_5a8090, (void))
             if (kind == 0x44b) ANSWER = LIFE(player) > 6000;
             else if (kind == 0x482) ANSWER = (int)CALL(sub_5afe90, player) <= 0;
         } else {
-            CALL(Format_ExpandString, text, 0xe8, CALL(sub_402290, id));
-            cost = CALL(sub_5a8040, CALL(Card_GetId, id));
+            CALL(Format_ExpandString, text, 0xe8, CALL(Card_Name, id));
+            cost = CALL(sub_5a8040, CALL(Card_Kind, id));
             CALL(Format_PercentD, line, text, cost);
             SHOW(line);
             YES_OR_NO(1, 0);
@@ -68,7 +68,7 @@ GAME_FN(0x5a8090, CDECLCALL, uint32_t, Upkeep_5a8090, (void))
     case 0x6f:
         i = ENDING;
         id = ID(PLACE(player, i));
-        if (ANSWER) CALL(sub_578460, player, CALL(sub_5a8040, CALL(Card_GetId, id)));
+        if (ANSWER) CALL(sub_578460, player, CALL(sub_5a8040, CALL(Card_Kind, id)));
         else CALL(sub_577840, player, i, 0, id);
         NEXT_CARD();
         GO_TO(0x65);
@@ -77,7 +77,7 @@ GAME_FN(0x5a8090, CDECLCALL, uint32_t, Upkeep_5a8090, (void))
         if (COMPUTER(player)) ANSWER = 0;
         else {
             id = ID(PLACE(player, ENDING));
-            CALL(Format_ExpandString, line, 0xe9, CALL(sub_402290, id));
+            CALL(Format_ExpandString, line, 0xe9, CALL(Card_Name, id));
             SHOW(line);
             YES_OR_NO(1, 0);
         }
@@ -94,7 +94,7 @@ GAME_FN(0x5a8090, CDECLCALL, uint32_t, Upkeep_5a8090, (void))
         if (CANCELLED) { GO_TO(0x78); return 0; }
         if (!CALL(sub_5aa440, 0xf000f0)) return 0;
         uint32_t side = GAME_VAR(uint32_t, 0xa55044), place = GAME_VAR(uint32_t, 0xa5504c) + GAME_VAR(uint32_t, 0xa55048);
-        if (!CALL(sub_56a140, player, side, place) || side == player && place == ENDING || !CALL(sub_5aa480)) return 0;
+        if (!CALL(Place_CanTribute, player, side, place) || side == player && place == ENDING || !CALL(sub_5aa480)) return 0;
         CALL(CheckFlag_577b30, GAME_VAR(uint32_t, 0xa55044), GAME_VAR(uint32_t, 0xa5504c));
         NEXT_CARD();
         GO_TO(0x65);
@@ -116,9 +116,9 @@ GAME_FN(0x5a8090, CDECLCALL, uint32_t, Upkeep_5a8090, (void))
             uint32_t other = 1 - player;
             uint8_t *card = PLACE(other, i);
             if (!ID(card) || !(card[6] & 2) || KIND(ID(card)) != 0x2df) continue;
-            uint16_t on = CALL(sub_56fb40, other, i);
+            uint16_t on = CALL(Place_AttachedTo, other, i);
             if (on == 0xffff) continue;
-            uint32_t slot = CALL(FindTableEntry_56dc10, on & 0xff, on >> 8, other, i);
+            uint32_t slot = CALL(Place_FindLink, on & 0xff, on >> 8, other, i);
             if ((FIELD(uint8_t, PLACE(on, on >> 8), 0x4c + slot * 2) & 0xf) == 1) CALL(Event_Post_5b9170, SIDE_BIT(other) | 0x8b, i, 1, 0);
         }
         CALL(Player_SetFlagBit_579930, player, 2, 0);

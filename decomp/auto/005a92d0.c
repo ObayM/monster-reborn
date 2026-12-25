@@ -4,7 +4,7 @@
    posts events / invokes a handler and updates the global state bytes; returns 1 if idle. */
 GAME_FN(0x5a92d0, CDECLCALL, uint32_t, sub_5a92d0, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint32_t idx = param_1 & 1;
-    uint16_t w = FIELD(uint16_t, (void *)0xa55d68, idx * 0xd44);
+    uint16_t w = FIELD(uint16_t, (void *)Player_HandCount, idx * 0xd44);
 
     if ((uint8_t)w == 0)
         return 1;

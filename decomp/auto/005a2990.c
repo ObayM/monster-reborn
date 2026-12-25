@@ -30,7 +30,7 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, CardEventStep_5a2990, (uint32_t p))
             {
                 uint32_t row = (0xffffffffu - p) & 1u;
                 uint32_t rowOff = row * 0xd44u;
-                uint8_t *countPtr = (uint8_t *)(0x00a55d68u + rowOff);
+                uint8_t *countPtr = (uint8_t *)(Player_HandCount + rowOff);
                 uint32_t *cards;
                 uint32_t i;
 
@@ -38,17 +38,17 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, CardEventStep_5a2990, (uint32_t p))
                     break;
                 }
 
-                cards = (uint32_t *)(0x00a56434u + rowOff);
+                cards = (uint32_t *)(Player_Hand + rowOff);
                 i = 0;
                 for (;;) {
                     uint32_t raw = cards[i];
                     uint32_t id = raw & 0xfffu;
-                    uint32_t r = CALL(Card_GetId, id);
+                    uint32_t r = CALL(Card_Kind, id);
                     uint32_t matched = ((uint16_t)r == 0x39u);
 
                     if (!matched) {
                         id = cards[i] & 0xfffu;
-                        r = CALL(Card_GetId, id);
+                        r = CALL(Card_Kind, id);
                         matched = ((uint16_t)r == 0x76du);
                     }
 
@@ -127,23 +127,23 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, CardEventStep_5a2990, (uint32_t p))
         if (GAME_VAR(uint16_t, 0xa57822) != 0) {
             uint32_t row = bit1 & 1u;
             uint32_t rowOff = row * 0xd44u;
-            uint8_t *countPtr = (uint8_t *)(0x00a55d68u + rowOff);
+            uint8_t *countPtr = (uint8_t *)(Player_HandCount + rowOff);
 
             if (*countPtr != 0) {
-                uint32_t *cards = (uint32_t *)(0x00a56434u + rowOff);
+                uint32_t *cards = (uint32_t *)(Player_Hand + rowOff);
                 uint32_t *argslot =
                     (uint32_t *)((uint8_t *)guest_frame() + 0x30u);
                 uint32_t i = 0;
 
-                *argslot = 0x00a56434u + rowOff;
+                *argslot = Player_Hand + rowOff;
                 for (;;) {
                     uint32_t raw = cards[i];
                     uint32_t id = raw & 0xfffu;
-                    uint32_t r = CALL(Card_GetId, id);
+                    uint32_t r = CALL(Card_Kind, id);
                     uint32_t matched = ((uint16_t)r == 0x39u);
 
                     if (!matched) {
-                        r = CALL(Card_GetId, id);
+                        r = CALL(Card_Kind, id);
                         matched = ((uint16_t)r == 0x76du);
                     }
 
@@ -163,7 +163,7 @@ GAME_FN(0x5a2990, CDECLCALL, uint32_t, CardEventStep_5a2990, (uint32_t p))
                     }
 
                     ++i;
-                    *argslot = 0x00a56434u + rowOff + i * 4u;
+                    *argslot = Player_Hand + rowOff + i * 4u;
                     if (!(i < (uint32_t)*countPtr)) {
                         break;
                     }

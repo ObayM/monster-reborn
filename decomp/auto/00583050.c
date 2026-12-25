@@ -9,7 +9,7 @@ GAME_FN(0x583050, CDECLCALL, uint32_t, sub_583050, (uint32_t param_1)) {
         return 0;
     }
 
-    result = (int32_t)CALL(sub_56a400, (uint32_t)(flags & 1));
+    result = (int32_t)CALL(Field_FindFreeSpellZone, (uint32_t)(flags & 1));
     if (result < 0) {
         return 0;
     }

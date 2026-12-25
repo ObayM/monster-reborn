@@ -5,7 +5,7 @@ GAME_FN(0x585dc0, CDECLCALL, uint32_t, Card_ProcessField, (uint8_t *p)) {
     uint32_t w0 = *(uint16_t *)(p + 0);
     uint32_t w1 = *(uint16_t *)(p + 2);
 
-    uint32_t id = CALL(Card_GetId, w0, 1);
+    uint32_t id = CALL(Card_Kind, w0, 1);
     CALL(sub_574900, w1 & 1, (w1 >> 1) & 0x1f, id & 0xffff, 1);
 
     uint8_t b = *(uint8_t *)(p + 2);
@@ -13,7 +13,7 @@ GAME_FN(0x585dc0, CDECLCALL, uint32_t, Card_ProcessField, (uint8_t *p)) {
     uint32_t a3 = ((uint32_t)(uint8_t)(1 - bit0) << 8) | 0xd;
     uint32_t a2 = ((uint32_t)((*(uint8_t *)(p + 2) >> 1) & 0x1f) << 8) | bit0;
 
-    uint32_t r = CALL(Card_GetIntID, 0x228, a2, a3);
+    uint32_t r = CALL(Card_FromKind, 0x228, a2, a3);
     uint32_t flag = *(uint8_t *)(p + 2) & 1;
     uint32_t e = CALL(Event_Post_Flag, flag, r, a2, a3);
     return e & 0xffff0000u;

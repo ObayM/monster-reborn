@@ -12,28 +12,28 @@ GAME_FN(0x5aae00, CDECLCALL, uint32_t, CanActivate_5aae00, (uint32_t p1, uint32_
     uint32_t v;
 
     if ((uint16_t)p2 == 0) return 0;
-    if (CALL(sub_402690, p2) == 0) return 0;
-    if ((uint16_t)CALL(Card_GetId, p2) != 0x17a &&
-        CALL(sub_56b440, p2 & 0xffff, 0xffffffff) != 0) {
+    if (CALL(Card_IsMonster, p2) == 0) return 0;
+    if ((uint16_t)CALL(Card_Kind, p2) != 0x17a &&
+        CALL(Card_IsProhibited, p2 & 0xffff, 0xffffffff) != 0) {
         Notify_5aae00(p1, 0x10);
         return 0;
     }
-    if (CALL(sub_570a10, p1, p2 & 0xffff) == 0) {
+    if (CALL(Player_CanPayChainEnergy, p1, p2 & 0xffff) == 0) {
         Notify_5aae00(p1, 0x17);
         return 0;
     }
-    if (CALL(sub_570b40, p1) == 0) {
+    if (CALL(Player_CanSpecialSummon, p1) == 0) {
         Notify_5aae00(p1, 0x11);
         return 0;
     }
-    id = CALL(Card_GetId, p2) & 0xffff;
+    id = CALL(Card_Kind, p2) & 0xffff;
 
     if (id > 0x2fe) {
         if (id > 0x546) {
             if (id < 0x5ea) return 0;
             if (id > 0x5ef) {
                 if (id != 0x5f0) return 0;
-                if (CALL(CountActiveSlots_56a000, p1) == 0) return 0;
+                if (CALL(Field_CountFreeZones, p1) == 0) return 0;
                 return 0xc00;
             }
             if (CALL(sub_5ab640, p1, p2) == 0) return 0;
@@ -41,9 +41,9 @@ GAME_FN(0x5aae00, CDECLCALL, uint32_t, CanActivate_5aae00, (uint32_t p1, uint32_
         }
         if (id == 0x546) {
             int32_t a, b;
-            if (CALL(CountActiveSlots_56a000, p1) == 0) return 0;
-            a = (int32_t)CALL(CountActiveSlots_569d50, 1 - p1);
-            b = (int32_t)CALL(CountActiveSlots_569d50, p1);
+            if (CALL(Field_CountFreeZones, p1) == 0) return 0;
+            a = (int32_t)CALL(Field_CountMonsters, 1 - p1);
+            b = (int32_t)CALL(Field_CountMonsters, p1);
             if (b + 1 >= a) return 0;
             return 0xc00;
         }
@@ -68,27 +68,27 @@ GAME_FN(0x5aae00, CDECLCALL, uint32_t, CanActivate_5aae00, (uint32_t p1, uint32_
             return 0xc00;
         }
         if (id == 0x17a) {
-            if (CALL(CountActiveSlots_56a000, p1) == 0) return 0;
-            if (CALL(sub_5699c0, 0x4db) == 0) return 0;
+            if (CALL(Field_CountFreeZones, p1) == 0) return 0;
+            if (CALL(Field_CountActiveBoth, 0x4db) == 0) return 0;
             return 0xc00;
         }
         if (id < 0x2d6) return 0;
         if (id > 0x2d8) return 0;
     }
 
-    if (CALL(sub_569cb0, p1) == 0) return 0;
-    v = CALL(sub_4026c0, p2) & 0xffff;
+    if (CALL(Player_HasToonWorld, p1) == 0) return 0;
+    v = CALL(Card_Level, p2) & 0xffff;
 
     if (v <= 4) {
-        if (CALL(CountActiveSlots_56a000, p1) != 0) return 0xc00;
+        if (CALL(Field_CountFreeZones, p1) != 0) return 0xc00;
     } else if (v <= 6) {
-        if ((int32_t)CALL(sub_56a290, p1, 0xffffffff) < 1) {
+        if ((int32_t)CALL(Field_CountTributes, p1, 0xffffffff) < 1) {
             Notify_5aae00(p1, 0);
             return 0;
         }
         if (CALL(sub_5aab30, p1, 1) != 0) return 0xc00;
     } else {
-        if ((int32_t)CALL(sub_56a290, p1, 0xffffffff) < 2) {
+        if ((int32_t)CALL(Field_CountTributes, p1, 0xffffffff) < 2) {
             Notify_5aae00(p1, 0);
             return 0;
         }

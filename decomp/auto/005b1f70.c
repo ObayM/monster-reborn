@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 static uint16_t LookupLimit_5b1f70(uint32_t side) {
-    return *(volatile uint16_t *)(0x00a55d64u + side * 0xd44u);
+    return *(volatile uint16_t *)(Player_LifePoints + side * 0xd44u);
 }
 
 /* validates an index against one side's table, retrying with the alternate side */

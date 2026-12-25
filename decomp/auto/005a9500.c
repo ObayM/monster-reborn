@@ -16,7 +16,7 @@ GAME_FN(0x5a9500, CDECLCALL, uint32_t, sub_5a9500, (uint32_t param_1, uint32_t p
 
     switch (state) {
     case 0:
-        if (CALL(sub_56a290, param_1, param_2) == 0) {
+        if (CALL(Field_CountTributes, param_1, param_2) == 0) {
             return 1;
         }
         {
@@ -57,7 +57,7 @@ GAME_FN(0x5a9500, CDECLCALL, uint32_t, sub_5a9500, (uint32_t param_1, uint32_t p
             uint32_t c = GAME_VAR(uint32_t, 0xa5504c);
             uint32_t a = GAME_VAR(uint32_t, 0xa55044);
             uint32_t sum = c + b;
-            uint32_t r = CALL(sub_56a140, param_1, a, sum);
+            uint32_t r = CALL(Place_CanTribute, param_1, a, sum);
             if (r != 0) {
                 uint32_t lowb = sum & 0xffu;
                 uint32_t combined = (lowb << 8) | (a & 0xffu);

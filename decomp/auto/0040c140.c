@@ -13,7 +13,7 @@ GAME_FN(0x40c140, CDECLCALL, uint32_t, sub_40c140, (void)) {
                 uint32_t v = CALL(sub_40cc90, (uint32_t)esi);
                 if (v == edi) {
                     uint32_t x = CALL(sub_40caf0, (uint32_t)esi);
-                    uint32_t id = CALL(Card_GetId, x);
+                    uint32_t id = CALL(Card_Kind, x);
                     GAME_VAR(uint16_t, 0xa558b4) = (uint16_t)id;
                     break;
                 }

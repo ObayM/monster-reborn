@@ -30,7 +30,7 @@ GAME_FN(0x466010, THISCALL, void, sub_466010, (uint8_t *self, int32_t idx, uint3
             if (first == 0) cnt = 0;
             else cnt = (int32_t)(FIELD(uint32_t, vec7, 8) - first) >> 4;
             if (i >= cnt) break;
-            r = CALL(sub_402740, *(uint32_t *)FIELD(uint32_t, (uint8_t *)(FIELD(uint32_t, self, idx * 16 + 0x74) + off), 4));
+            r = CALL(Card_Frame, *(uint32_t *)FIELD(uint32_t, (uint8_t *)(FIELD(uint32_t, self, idx * 16 + 0x74) + off), 4));
             if ((r & 0xffff) != id) return;
             last = FIELD(uint32_t, vec, 8);
             elem = off + FIELD(uint32_t, self, idx * 16 + 0x74);

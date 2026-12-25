@@ -51,7 +51,7 @@ GAME_FN(0x449ef0, CDECLCALL, uint32_t, Stream_XferRecord, (uint8_t *s, uint8_t *
             uint8_t *src = p;
             uint32_t k = 0;
             do {
-                ret = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, src, 0));
+                ret = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, src, 0));
                 FIELD(uint32_t, f, 0x18) = ret;
                 CALL(Stream_ReadTwo, s, f + 0x18);
                 src += 2;
@@ -68,7 +68,7 @@ GAME_FN(0x449ef0, CDECLCALL, uint32_t, Stream_XferRecord, (uint8_t *s, uint8_t *
             uint8_t *src = p + 0xbe;
             uint32_t k = 0;
             do {
-                ret = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, src, 0));
+                ret = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, src, 0));
                 FIELD(uint32_t, f, 0x18) = ret;
                 CALL(Stream_ReadTwo, s, f + 0x18);
                 src += 2;
@@ -86,7 +86,7 @@ GAME_FN(0x449ef0, CDECLCALL, uint32_t, Stream_XferRecord, (uint8_t *s, uint8_t *
             uint8_t *q = p + 0xa0;
             FIELD(uint32_t, f, 0x10) = (uint32_t)q;
             do {
-                ret = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, q, 0));
+                ret = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, q, 0));
                 FIELD(uint32_t, f, 0x18) = ret;
                 Xfer2_449ef0(s, f + 0x18);
                 q += 2;
@@ -111,7 +111,7 @@ GAME_FN(0x449ef0, CDECLCALL, uint32_t, Stream_XferRecord, (uint8_t *s, uint8_t *
         FIELD(uint32_t, f, 0x10) = (uint32_t)q;
         do {
             Xfer2_449ef0(s, f + 0x18);
-            ret = CALL(Card_GetIntID, FIELD(uint32_t, f, 0x18));
+            ret = CALL(Card_FromKind, FIELD(uint32_t, f, 0x18));
             FIELD(uint16_t, q, 0) = (uint16_t)ret;
             q += 2;
             FIELD(uint32_t, f, 0x10) = (uint32_t)q;
@@ -133,7 +133,7 @@ GAME_FN(0x449ef0, CDECLCALL, uint32_t, Stream_XferRecord, (uint8_t *s, uint8_t *
         FIELD(uint32_t, f, 0x10) = (uint32_t)q;
         do {
             Xfer2_449ef0(s, f + 0x18);
-            ret = CALL(Card_GetIntID, FIELD(uint32_t, f, 0x18));
+            ret = CALL(Card_FromKind, FIELD(uint32_t, f, 0x18));
             FIELD(uint16_t, q, 0) = (uint16_t)ret;
             q += 2;
             FIELD(uint32_t, f, 0x10) = (uint32_t)q;
@@ -155,7 +155,7 @@ GAME_FN(0x449ef0, CDECLCALL, uint32_t, Stream_XferRecord, (uint8_t *s, uint8_t *
         FIELD(uint32_t, f, 0x10) = (uint32_t)q;
         do {
             Xfer2_449ef0(s, f + 0x18);
-            ret = CALL(Card_GetIntID, FIELD(uint32_t, f, 0x18));
+            ret = CALL(Card_FromKind, FIELD(uint32_t, f, 0x18));
             FIELD(uint16_t, q, 0) = (uint16_t)ret;
             q += 2;
             FIELD(uint32_t, f, 0x10) = (uint32_t)q;

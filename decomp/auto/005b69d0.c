@@ -24,7 +24,7 @@ GAME_FN(0x5b69d0, CDECLCALL, uint32_t, sub_5b69d0, (void))
         uint32_t base_idx;
         uint32_t i;
 
-        count_base = 0xa55d68u + player * 0xd44u;
+        count_base = Player_HandCount + player * 0xd44u;
         count = GAME_VAR(uint8_t, count_base);
         if (count != 0) {
             base_idx = player * 0x351u;
@@ -36,9 +36,9 @@ GAME_FN(0x5b69d0, CDECLCALL, uint32_t, sub_5b69d0, (void))
                 uint32_t flag;
                 int found;
 
-                entry = GAME_VAR(uint32_t, 0xa56434u + (base_idx + i) * 4u);
+                entry = GAME_VAR(uint32_t, Player_Hand + (base_idx + i) * 4u);
                 card = entry & 0xfffu;
-                id = CALL(Card_GetId, card) & 0xffffu;
+                id = CALL(Card_Kind, card) & 0xffffu;
                 flag = 0;
                 found = 0;
 
@@ -71,7 +71,7 @@ GAME_FN(0x5b69d0, CDECLCALL, uint32_t, sub_5b69d0, (void))
                         (uint16_t)(GAME_VAR(uint16_t, 0xa57808) & 0x00ffu);
                     GAME_VAR(uint16_t, 0xa57802) = (uint16_t)card;
 
-                    entry2 = GAME_VAR(uint32_t, 0xa56434u + (base_idx + i) * 4u);
+                    entry2 = GAME_VAR(uint32_t, Player_Hand + (base_idx + i) * 4u);
                     computed = (((entry2 >> 12) & 1u) +
                                 (((entry2 >> 24) & 0x7fu) << 1)) & 0xffu;
 
@@ -116,7 +116,7 @@ GAME_FN(0x5b69d0, CDECLCALL, uint32_t, sub_5b69d0, (void))
         uint32_t cur;
         uint32_t count;
 
-        count_base = 0xa55d68u + player * 0xd44u;
+        count_base = Player_HandCount + player * 0xd44u;
         base_idx = player * 0x351u;
         cur = (uint32_t)(GAME_VAR(uint16_t, 0xa579a0) >> 8);
         count = GAME_VAR(uint8_t, count_base);
@@ -129,10 +129,10 @@ GAME_FN(0x5b69d0, CDECLCALL, uint32_t, sub_5b69d0, (void))
                 uint16_t nw;
 
                 cur = (uint32_t)(GAME_VAR(uint16_t, 0xa579a0) >> 8);
-                entry = GAME_VAR(uint32_t, 0xa56434u + (base_idx + cur) * 4u);
+                entry = GAME_VAR(uint32_t, Player_Hand + (base_idx + cur) * 4u);
                 card = entry & 0xfffu;
 
-                if (CALL(sub_570a10, player, card) != 0 &&
+                if (CALL(Player_CanPayChainEnergy, player, card) != 0 &&
                     CALL(Card_CheckSlots, player, card) != 0 &&
                     CALL(sub_5685c0, card) == 0) {
                     uint32_t flag;
@@ -141,13 +141,13 @@ GAME_FN(0x5b69d0, CDECLCALL, uint32_t, sub_5b69d0, (void))
                     int matched;
 
                     flag = 0;
-                    r = CALL(Bits_Get20, card) & 0xffffu;
+                    r = CALL(Card_Type, card) & 0xffffu;
                     if (r == 0x15u) {
                         flag = 1;
                     } else if (r == 0x16u) {
-                        if ((CALL(sub_402700, card) & 0xffffu) == 5u) {
+                        if ((CALL(Card_SpellIcon, card) & 0xffffu) == 5u) {
                             flag = 1;
-                        } else if (CALL(sub_5699c0, 0x49cu) != 0) {
+                        } else if (CALL(Field_CountActiveBoth, 0x49cu) != 0) {
                             flag = 1;
                         }
                     }
@@ -156,13 +156,13 @@ GAME_FN(0x5b69d0, CDECLCALL, uint32_t, sub_5b69d0, (void))
                         uint32_t cur12;
                         uint32_t e12;
                         cur12 = (uint32_t)(GAME_VAR(uint16_t, 0xa579a0) >> 8);
-                        e12 = GAME_VAR(uint32_t, 0xa56434u + (base_idx + cur12) * 4u);
+                        e12 = GAME_VAR(uint32_t, Player_Hand + (base_idx + cur12) * 4u);
                         if (((e12 >> 12) & 1u) != player) {
                             flag = 0;
                         }
                     }
 
-                    id = CALL(Card_GetId, card) & 0xffffu;
+                    id = CALL(Card_Kind, card) & 0xffffu;
                     matched = 0;
                     if (id == 0x136u) {
                         matched = 1;
@@ -186,7 +186,7 @@ GAME_FN(0x5b69d0, CDECLCALL, uint32_t, sub_5b69d0, (void))
                         GAME_VAR(uint16_t, 0xa57802) = (uint16_t)card;
 
                         curout = (uint32_t)(GAME_VAR(uint16_t, 0xa579a0) >> 8);
-                        e3 = GAME_VAR(uint32_t, 0xa56434u + (base_idx + curout) * 4u);
+                        e3 = GAME_VAR(uint32_t, Player_Hand + (base_idx + curout) * 4u);
                         computed = (((e3 >> 12) & 1u) +
                                     (((e3 >> 24) & 0x7fu) << 1)) & 0xffu;
 

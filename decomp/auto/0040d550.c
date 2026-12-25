@@ -72,9 +72,9 @@ GAME_FN(0x40d550, CDECLCALL, uint32_t, sub_40d550, (void))
         esi = FIELD(uint32_t, (void *)r2, 0x10);
     }
 
-    uint16_t id1 = (uint16_t)CALL(Card_GetId, esi);
+    uint16_t id1 = (uint16_t)CALL(Card_Kind, esi);
     if (id1 >= 0x780u) {
-        uint16_t id2 = (uint16_t)CALL(Card_GetId, esi);
+        uint16_t id2 = (uint16_t)CALL(Card_Kind, esi);
         if (id2 <= 0x783u) {
             uint8_t hb = GAME_VAR(uint8_t, 0xa55072);
             uint32_t fieldh = ((uint32_t)hb >> 1) & 0x1fu;

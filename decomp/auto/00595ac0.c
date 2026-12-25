@@ -14,9 +14,9 @@ GAME_FN(0x595ac0, CDECLCALL, uint32_t, sub_595ac0, (uint16_t *param_1)) {
         break;
 
     case 1:
-        if (CALL(CountActiveSlots_56a000, uVar4) != 0 &&
-            CALL(sub_570b40, uVar4) != 0) {
-            tmp = CALL(Card_GetId, (uint32_t)*param_1);
+        if (CALL(Field_CountFreeZones, uVar4) != 0 &&
+            CALL(Player_CanSpecialSummon, uVar4) != 0) {
+            tmp = CALL(Card_Kind, (uint32_t)*param_1);
             if (CALL(Selection_Build, uVar4, tmp, (uint32_t)(((uint16_t)param_1[2] & 0x1fe0) >> 5)) != 0) {
                 CALL(sub_5bcfc0,
                            uVar4,
@@ -39,7 +39,7 @@ GAME_FN(0x595ac0, CDECLCALL, uint32_t, sub_595ac0, (uint16_t *param_1)) {
         uint32_t g22 = GAME_VAR(uint16_t, 0xa57822);
         uint32_t g24 = GAME_VAR(uint32_t, 0xa57824);
 
-        tmp = CALL(Card_GetId, g22 & 0xfffu);
+        tmp = CALL(Card_Kind, g22 & 0xfffu);
         CALL(Event_Post_5b9170, flag | 0xdfu, tmp, ((g22 & 0x1000u) >> 0xc) +
                              ((((g24 & 0xffffu) >> 8) & 0x7fu) * 2u), 0);
         CALL(Event_Post_5b9170, flag | 8u, uVar4, 0xeu, 0);

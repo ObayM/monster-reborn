@@ -2,7 +2,7 @@
 
 /* compares the two per-side table entries, then runs a lookup chain and checks the result against 1500 */
 GAME_FN(0x5b5950, CDECLCALL, uint32_t, sub_5b5950, (uint8_t *param_1)) {
-    uint16_t *tbl = (uint16_t *)0xa55d64;
+    uint16_t *tbl = (uint16_t *)Player_LifePoints;
     uint32_t bit = param_1[2] & 1;
     uint32_t other = bit ^ 1;
     uint16_t self_val = tbl[bit * 0x6a2];
@@ -26,7 +26,7 @@ GAME_FN(0x5b5950, CDECLCALL, uint32_t, sub_5b5950, (uint8_t *param_1)) {
     }
 
     uint32_t bit4 = param_1[2] & 1;
-    uint32_t value = CALL(sub_56f690, bit4, handle);
+    uint32_t value = CALL(Monster_Attack, bit4, handle);
 
     if ((int32_t)value >= 0x5dc) {
         return 1;

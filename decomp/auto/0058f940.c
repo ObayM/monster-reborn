@@ -13,11 +13,11 @@ GAME_FN(0x58f940, CDECLCALL, uint16_t, sub_58f940, (uint8_t *param)) {
     do {
         uint32_t b = FIELD(uint8_t, param, 2) & 1u;
         uint32_t idx = esi + 0xd44u * (1u - b);
-        uint32_t word = GAME_VAR(uint16_t, 0xa55d74u + idx);
-        uint8_t flags = GAME_VAR(uint8_t, 0xa55d7au + idx);
+        uint32_t word = GAME_VAR(uint16_t, Place_Card + idx);
+        uint8_t flags = GAME_VAR(uint8_t, Place_Flags + idx);
 
         if ((flags & 2u) != 0) {
-            uint32_t r = CALL(sub_4026c0, word & 0xfffu);
+            uint32_t r = CALL(Card_Level, word & 0xfffu);
             if ((r & 0xffffu) == 4u) {
                 uint32_t b2 = FIELD(uint8_t, param, 2) & 1u;
                 uint32_t shift = (i + 0x10u - (b2 << 4)) & 31u;

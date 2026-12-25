@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* validates a packed descriptor word against the current selection state and calls sub_56c510 */
+/* validates a packed descriptor word against the current selection state and calls Place_CanBeTargeted */
 GAME_FN(0x57f6f0, CDECLCALL, uint32_t, sub_57f6f0, (uint8_t *param)) {
     uint16_t w = *(uint16_t *)(param + 2);
     uint32_t side;
@@ -32,5 +32,5 @@ GAME_FN(0x57f6f0, CDECLCALL, uint32_t, sub_57f6f0, (uint8_t *param)) {
         return 0;
     }
 
-    return CALL(sub_56c510, dat & 1, (dat >> 8) & 7) != 0 ? 1 : 0;
+    return CALL(Place_CanBeTargeted, dat & 1, (dat >> 8) & 7) != 0 ? 1 : 0;
 }

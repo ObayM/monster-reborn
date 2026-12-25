@@ -15,7 +15,7 @@ GAME_FN(0x58ba80, CDECLCALL, uint16_t, sub_58ba80, (uint8_t *p)) {
         uint32_t w = *(uint16_t *)(p + 4 + idx * 2);
         int32_t v = (int32_t)CALL(sub_568ad0, (uint32_t)(p[2] & 1), w);
         if (v >= 0) {
-            uint32_t r = CALL(sub_5700f0, (uint32_t)(p[2] & 1), 0xe, (uint32_t)v);
+            uint32_t r = CALL(Card_At, (uint32_t)(p[2] & 1), 0xe, (uint32_t)v);
             CALL(sub_575d50, (uint32_t)(uintptr_t)p, (uint32_t)(p[2] & 1), r);
         }
     }

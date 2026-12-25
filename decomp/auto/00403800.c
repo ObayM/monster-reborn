@@ -5,12 +5,12 @@ GAME_FN(0x403800, CDECLCALL, void, sub_403800, (uint32_t param_1, uint32_t param
     uint16_t v;
 
     if (param_1 == ((~GAME_VAR(uint8_t, Duel_Seats)) & 1)) {
-        uint32_t id = CALL(Card_GetIntID, param_2);
-        v = (uint16_t)CALL(sub_4027b0, id);
+        uint32_t id = CALL(Card_FromKind, param_2);
+        v = (uint16_t)CALL(Card_Attack, id);
         if (v < 2000) return;
 
-        id = CALL(Card_GetIntID, param_2);
-        v = (uint16_t)CALL(sub_4026c0, id);
+        id = CALL(Card_FromKind, param_2);
+        v = (uint16_t)CALL(Card_Level, id);
         if (v <= 4) return;
 
         {
@@ -23,8 +23,8 @@ GAME_FN(0x403800, CDECLCALL, void, sub_403800, (uint32_t param_1, uint32_t param
             }
         }
     } else {
-        uint32_t id = CALL(Card_GetIntID, param_2);
-        v = (uint16_t)CALL(sub_4027b0, id);
+        uint32_t id = CALL(Card_FromKind, param_2);
+        v = (uint16_t)CALL(Card_Attack, id);
         if (v < 0x960) return;
 
         {

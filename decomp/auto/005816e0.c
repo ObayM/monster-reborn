@@ -8,13 +8,13 @@ GAME_FN(0x5816e0, CDECLCALL, uint32_t, sub_5816e0, (uint8_t *p)) {
     uint32_t sel;
 
     t = *(uint8_t *)(p + 2) & 1;
-    if (CALL(sub_570b40, t) == 0) return 0;
+    if (CALL(Player_CanSpecialSummon, t) == 0) return 0;
 
     t = *(uint8_t *)(p + 2) & 1;
-    if (CALL(CountActiveSlots_56a000, t) == 0) return 0;
+    if (CALL(Field_CountFreeZones, t) == 0) return 0;
 
     id = (uint32_t)*(uint16_t *)p;
-    r = CALL(Card_GetId, id, 0);
+    r = CALL(Card_Kind, id, 0);
 
     t = *(uint8_t *)(p + 2) & 1;
     sel = CALL(Selection_Build, t, r, 0);

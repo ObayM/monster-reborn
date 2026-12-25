@@ -10,11 +10,11 @@ GAME_FN(0x43c5a0, THISCALL, void, sub_43c5a0, (uint8_t *self, uint32_t p2, uint3
     if (((uint8_t)w & 0x3e) == 0x1a) {
         r = 0;
     } else {
-        r = CALL(Duel_GetSideField, w & 1, (w >> 1) & 0x1f);
+        r = CALL(Place_CountCards, w & 1, (w >> 1) & 0x1f);
         r = r - 1;
     }
     w = FIELD(uint16_t, self, 0x24);
-    r = CALL(sub_570420, w & 1, (w >> 1) & 0x1f, r);
+    r = CALL(Card_IsFaceUp, w & 1, (w >> 1) & 0x1f, r);
     p3 = (p3 & 0xffffff00u) | (r != 0 ? 1u : 0u);
     w = FIELD(uint16_t, self, 0x24);
     CALL(sub_43c550, self, w & 1, (w >> 1) & 0x1f, p3);

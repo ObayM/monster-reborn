@@ -11,7 +11,7 @@ GAME_FN(0x58f4b0, CDECLCALL, uint32_t, sub_58f4b0, (uint8_t *p1, uint8_t *p2)) {
     if (mode == 0x7eu) {
         if (p2 != (uint8_t *)0) {
             uint32_t value = (uint32_t)FIELD(uint16_t, p2, 0);
-            uint32_t bits = CALL(Bits_Get20, value);
+            uint32_t bits = CALL(Card_Type, value);
             if ((bits & 0xffffu) == 0x16u) {
                 uint32_t payload = (uint32_t)FIELD(uint16_t, p2, 2);
                 uint8_t flags = FIELD(uint8_t, p2, 4);
@@ -46,7 +46,7 @@ GAME_FN(0x58f4b0, CDECLCALL, uint32_t, sub_58f4b0, (uint8_t *p1, uint8_t *p2)) {
     }
 
     if (mode == 0x80u) {
-        uint32_t result = CALL(sub_5699c0, 0x49cu);
+        uint32_t result = CALL(Field_CountActiveBoth, 0x49cu);
         if (result != 0) {
             return (result & 0xffff0000u) | 0x7eu;
         }

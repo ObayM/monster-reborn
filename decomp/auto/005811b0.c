@@ -10,7 +10,7 @@ GAME_FN(0x5811b0, CDECLCALL, uint32_t, sub_5811b0, (uint32_t param_1)) {
 
         if (side == 1 - (flags & 1)) {
             uint32_t idx = ((global & 0xffff) >> 8) & 7;
-            if (CALL(sub_56c510, side, idx) != 0) {
+            if (CALL(Place_CanBeTargeted, side, idx) != 0) {
                 return 1;
             }
         }

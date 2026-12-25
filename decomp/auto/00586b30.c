@@ -13,7 +13,7 @@ GAME_FN(0x586b30, CDECLCALL, uint16_t, sub_586b30, (uint8_t *p1, uint8_t *p2)) {
     uint32_t off, word, id, out, bit, row, lowbyte, highbyte, r, ev, cnt;
 
     frame = (uint8_t *)guest_frame();
-    tbl = (uint8_t *)&GAME_VAR(uint8_t, 0xa55d74);
+    tbl = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
 
     if ((FIELD(uint8_t, p1, 4) & 4) != 0) return 0;
     if (p2 == 0) return 0;
@@ -24,7 +24,7 @@ GAME_FN(0x586b30, CDECLCALL, uint16_t, sub_586b30, (uint8_t *p1, uint8_t *p2)) {
     word = (uint32_t)FIELD(uint16_t, tbl, off) & 0xfffu;
     if ((uint16_t)word != FIELD(uint16_t, p1, 0)) return 0;
 
-    id = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, p2, 0)) & 0xffffu;
+    id = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, p2, 0)) & 0xffffu;
 
     if (id > 0x426u) {
         if (id > 0x46fu) {
@@ -58,7 +58,7 @@ loop2:
         off = cell_off_586b30(bit, highbyte);
         FIELD(uint32_t, frame, 0x14) = off;
         word = (uint32_t)FIELD(uint16_t, tbl, off) & 0xfffu;
-        if (word != 0 && (CALL(Bits_Get20, word) & 0xffffu) == 0x15u
+        if (word != 0 && (CALL(Card_Type, word) & 0xffffu) == 0x15u
             && (FIELD(uint8_t, tbl, off + 6) & 2) == 0) {
             CALL(sub_575160, lowbyte, highbyte, 1);
             r = CALL(sub_578430, (uint32_t)v & 1u, word);
@@ -77,7 +77,7 @@ loop6:
     for (row = 5; row <= 10; row++) {
         off = cell_off_586b30((uint32_t)v & 1u, row);
         word = (uint32_t)FIELD(uint16_t, tbl, off) & 0xfffu;
-        if (word != 0 && (CALL(Bits_Get20, word) & 0xffffu) == 0x15u
+        if (word != 0 && (CALL(Card_Type, word) & 0xffffu) == 0x15u
             && (FIELD(uint8_t, tbl, off + 6) & 2) == 0) {
             CALL(sub_575160, (uint32_t)v & 1u, row, 1);
             CALL(sub_578430, (uint32_t)v & 1u, word);
@@ -100,7 +100,7 @@ single:
     word = (uint32_t)FIELD(uint16_t, tbl, off) & 0xfffu;
     if (word == 0) return 0;
     if (lowbyte == ((uint32_t)v & 1u) && highbyte == (((uint32_t)v >> 1) & 0x1fu)) return 0;
-    if ((CALL(Bits_Get20, word) & 0xffffu) != 0x15u) goto single_setflag;
+    if ((CALL(Card_Type, word) & 0xffffu) != 0x15u) goto single_setflag;
     if ((FIELD(uint8_t, tbl, off + 6) & 2) == 0) {
         CALL(sub_575160, lowbyte, highbyte, 1);
         CALL(sub_578430, (uint32_t)v & 1u, word);

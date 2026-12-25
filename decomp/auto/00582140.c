@@ -12,7 +12,7 @@ GAME_FN(0x582140, CDECLCALL, uint32_t, sub_582140, (uint8_t *obj)) {
     uint32_t index = (uint32_t)(u & 1) * 0xd44u
                    + (uint32_t)((u >> 1) & 0x1f) * 0x90u;
 
-    if ((*(uint8_t *)((uint8_t *)0x00a55d7au + index) & 1) == 0)
+    if ((*(uint8_t *)((uint8_t *)Place_Flags + index) & 1) == 0)
         return 0;
 
     return 1;

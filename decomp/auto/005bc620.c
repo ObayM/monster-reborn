@@ -12,7 +12,7 @@ GAME_FN(0x5bc620, THISCALL, uint32_t, sub_5bc620, (uint32_t this_val)) {
 
     if (((cl & 0x10u) != 0 &&
          (GAME_VAR(uint8_t, 0xa58260) & 0x20u) != 0) ||
-        (GAME_VAR(uint8_t, 0xa577f4) & 0x10u) != 0) {
+        (GAME_VAR(uint8_t, Duel_Terrain) & 0x10u) != 0) {
         return 1;
     }
 

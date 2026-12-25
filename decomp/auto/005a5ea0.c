@@ -6,10 +6,10 @@ GAME_FN(0x5a5ea0, CDECLCALL, uint32_t, sub_5a5ea0, (uint32_t param_1)) {
     uint16_t count;
     uint32_t i;
 
-    if (CALL(sub_5709d0, param_1, 0x527) == 0)
+    if (CALL(Player_HasMark, param_1, 0x527) == 0)
         return 1;
 
-    area = (uint8_t *)&GAME_VAR(uint8_t, 0x00a563ae) + (param_1 & 1) * 0xd44u;
+    area = (uint8_t *)&GAME_VAR(uint8_t, Player_MarkCount) + (param_1 & 1) * 0xd44u;
     count = FIELD(uint16_t, area, 0);
     if (count == 0)
         return 1;
@@ -21,7 +21,7 @@ GAME_FN(0x5a5ea0, CDECLCALL, uint32_t, sub_5a5ea0, (uint32_t param_1)) {
         if ((attr & 0x0f) != 3)
             continue;
 
-        if ((uint16_t)CALL(Card_GetId, (uint32_t)cardIdx) != 0x527)
+        if ((uint16_t)CALL(Card_Kind, (uint32_t)cardIdx) != 0x527)
             continue;
 
         uint8_t b1 = FIELD(uint8_t, area, 0x43 + 2 * i);
@@ -32,7 +32,7 @@ GAME_FN(0x5a5ea0, CDECLCALL, uint32_t, sub_5a5ea0, (uint32_t param_1)) {
 
         uint32_t low = loc & 0xff;
         uint32_t idx = (loc >> 16) + (low & 1) * 0x6a2u;
-        uint8_t *tbl = (uint8_t *)&GAME_VAR(uint8_t, 0x00a569e8);
+        uint8_t *tbl = (uint8_t *)&GAME_VAR(uint8_t, Player_BanishedHow);
 
         if (FIELD(uint8_t, tbl, idx * 2) != 0x40)
             continue;
@@ -40,7 +40,7 @@ GAME_FN(0x5a5ea0, CDECLCALL, uint32_t, sub_5a5ea0, (uint32_t param_1)) {
         uint8_t b2 = FIELD(uint8_t, tbl, idx * 2 + 1);
         uint32_t bit = (uint32_t)(b2 & 1);
         uint32_t high = (uint32_t)(b2 >> 4);
-        uint32_t tmp = CALL(Card_GetIntID, 0x527);
+        uint32_t tmp = CALL(Card_FromKind, 0x527);
 
         CALL(sub_578400, param_1, tmp);
         CALL(sub_576110, low, 0x0f, (uint32_t)b1, bit, high,

@@ -33,7 +33,7 @@ GAME_FN(0x590a20, CDECLCALL, uint16_t, sub_590a20, (StateArg590a20 *p)) {
         return (uint32_t)(uint16_t)((int32_t)GAME_VAR(uint8_t, 0xa55c8a) - 1);
     }
     case 0x7e: {
-        uint32_t r = CALL(Card_GetId, (uint32_t)p->w0);
+        uint32_t r = CALL(Card_Kind, (uint32_t)p->w0);
         CALL(sub_40c940, bit, 8, r & 0xffffu, 0);
         return 0x7d;
     }

@@ -17,7 +17,7 @@ GAME_FN(0x467920, THISCALL, uint32_t, sub_467920, (uint32_t self, uint32_t a1, u
         }
     }
 
-    eax = (CALL(sub_402740, a1) & 0xffffu) - 2u;
+    eax = (CALL(Card_Frame, a1) & 0xffffu) - 2u;
 
     if (eax == 0) {
         if (a3 != 2 && a3 != 3) {

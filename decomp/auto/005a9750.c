@@ -13,7 +13,7 @@ GAME_FN(0x5a9750, CDECLCALL, uint32_t, sub_5a9750, (uint32_t a1, uint32_t a2, ui
             return 1;
         }
         {
-            uint32_t id = CALL(Card_GetId, a2) & 0xffff;
+            uint32_t id = CALL(Card_Kind, a2) & 0xffff;
             CALL(sub_40c940, a1, 6, id, a3 & 0xffff);
         }
     } else {
@@ -27,7 +27,7 @@ GAME_FN(0x5a9750, CDECLCALL, uint32_t, sub_5a9750, (uint32_t a1, uint32_t a2, ui
             return 1;
         }
         {
-            uint32_t id = CALL(Card_GetId, a2) & 0xffff;
+            uint32_t id = CALL(Card_Kind, a2) & 0xffff;
             uint32_t code;
             if (id == 0x45c) {
                 code = 0xf0;

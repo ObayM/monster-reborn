@@ -28,17 +28,17 @@ GAME_FN(0x585420, CDECLCALL, uint16_t, CardAction_Process, (CardAction *p))
         return 0;
     }
     if (mode == 0x7f) {
-        uint32_t id = CALL(Card_GetId, (uint32_t)p->id, 0);
+        uint32_t id = CALL(Card_Kind, (uint32_t)p->id, 0);
         id &= 0xffff;
         CALL(sub_40c940, sel, 6, id, 0);
         return 0x7e;
     }
     if (mode == 0x80) {
-        if (GAME_VAR(uint8_t, 0xa55d6b + sel * 0xd44) == 0)
+        if (GAME_VAR(uint8_t, Player_FusionCount + sel * 0xd44) == 0)
             return 0;
-        if (CALL(CountActiveSlots_56a000, sel) == 0)
+        if (CALL(Field_CountFreeZones, sel) == 0)
             return 0;
-        if (CALL(sub_570b40, sel) == 0)
+        if (CALL(Player_CanSpecialSummon, sel) == 0)
             return 0;
         if ((((GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3) >> sel) & 1) {
             CALL(sub_5af5a0, sel, (uint32_t)p->id, 0);

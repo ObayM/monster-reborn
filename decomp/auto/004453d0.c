@@ -30,7 +30,7 @@ GAME_FN(0x4453d0, THISCALL, void, InitCardList_4453d0, (uint8_t *self))
         CALL(Obj_SetField18, line, 0xffff);
         CALL(sub_544b20, line, 14);
         CALL(sub_544b70, line, 700);
-        const char *name = (const char *)CALL(sub_402290, FIELD(uint16_t, self, 0x20 + i * 4));
+        const char *name = (const char *)CALL(Card_Name, FIELD(uint16_t, self, 0x20 + i * 4));
         uint32_t n = 0;
         text.alloc = unset[1];
         text.text = 0;

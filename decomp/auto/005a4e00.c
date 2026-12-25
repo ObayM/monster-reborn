@@ -8,7 +8,7 @@ GAME_FN(0x5a4e00, CDECLCALL, uint32_t, sub_5a4e00, (uint32_t param_1)) {
 
     for (;;) {
         uint32_t esi = ((g >> 8) & 0x7fu) ^ param_1;
-        int32_t slot = (int32_t)CALL(Field_FindSlotByCardId, esi, 0xbu, 0x5eau);
+        int32_t slot = (int32_t)CALL(Place_FindMark, esi, 0xbu, 0x5eau);
 
         if (slot >= 0) {
             uint32_t uVar1 = *(const uint8_t *)(0xa563f1u
@@ -17,7 +17,7 @@ GAME_FN(0x5a4e00, CDECLCALL, uint32_t, sub_5a4e00, (uint32_t param_1)) {
             uint32_t r = CALL(Card_FindLocation, uVar1);
 
             if (((r >> 8) & 0xffu) == 0xeu) {
-                uint32_t id = CALL(Card_GetIntID, 0x5eau);
+                uint32_t id = CALL(Card_FromKind, 0x5eau);
                 uint32_t composed = (id & 0xffffu)
                                   | ((esi & 1u) << 31)
                                   | 0x084e0000u;

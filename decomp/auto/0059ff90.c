@@ -6,7 +6,7 @@ GAME_FN(0x59ff90, CDECLCALL, uint32_t, Table_FindKey, (uint32_t unused, uint32_t
     uint8_t *p = (uint8_t *)0x5efa44;
     while (i < GAME_VAR(int32_t, 0x5efa64)) {
         if (id == (uint32_t)FIELD(uint16_t, p, 2)) {
-            uint32_t r = CALL(Card_GetIntID, (uint32_t)FIELD(uint16_t, p, 0));
+            uint32_t r = CALL(Card_FromKind, (uint32_t)FIELD(uint16_t, p, 0));
             uint32_t key = (r & 0xffff) | (flag << 31) | 0x5f0000;
             if (CALL(sub_57ee80, key, 0, 0) != 0) {
                 return key;

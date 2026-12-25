@@ -13,10 +13,10 @@ GAME_FN(0x589200, CDECLCALL, uint16_t, sub_589200, (uint8_t *p)) {
     hi = (v >> 8) & 0xffu;
 
     if (lo == (uint32_t)(FIELD(uint8_t, p, 2) & 1u)) return 0;
-    if ((*(const uint32_t *)(0xa55d74u + hi * 0x90u + (lo & 1u) * 0xd44u) & 0xfffu) == 0) return 0;
+    if ((*(const uint32_t *)(Place_Card + hi * 0x90u + (lo & 1u) * 0xd44u) & 0xfffu) == 0) return 0;
     if (CALL(sub_583510, p, lo, hi) == 0) return 0;
 
-    card = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, p, 0)) & 0xffffu;
+    card = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, p, 0)) & 0xffffu;
     CALL(sub_574900, lo, hi, card, 1u);
 
     u = ((uint32_t)(FIELD(uint8_t, p, 2) & 1u) << 8) | 3u;

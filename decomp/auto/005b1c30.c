@@ -11,7 +11,7 @@ GAME_FN(0x5b1c30, CDECLCALL, uint32_t, sub_5b1c30, (uint32_t param_1)) {
                     (&GAME_VAR(uint32_t, 0xa55ca8))[i] & 0xffu);
 
                 if (loc != 0x1000u) {
-                    uint32_t obj = CALL(sub_5700f0,
+                    uint32_t obj = CALL(Card_At,
                         loc & 0xffu,
                         (loc >> 8) & 0xffu,
                         loc >> 16);
@@ -19,12 +19,12 @@ GAME_FN(0x5b1c30, CDECLCALL, uint32_t, sub_5b1c30, (uint32_t param_1)) {
                     if (((((&GAME_VAR(uint32_t, 0xa55ca8))[i] >> 8) & 1u) ^
                          (((uint32_t)*(uint8_t *)(param_1 + 2)) & 1u)) == 0) {
                         uint32_t attr = (uint32_t)*(uint16_t *)obj & 0xfffu;
-                        if ((uint16_t)CALL(sub_4026c0, attr) > 4u)
+                        if ((uint16_t)CALL(Card_Level, attr) > 4u)
                             return 1;
                     }
 
                     {
-                        uint32_t id = CALL(Card_GetId,
+                        uint32_t id = CALL(Card_Kind,
                             (uint32_t)*(uint16_t *)obj & 0xfffu) & 0xffffu;
 
                         if (id == 0x2fu || id == 0x23du) {

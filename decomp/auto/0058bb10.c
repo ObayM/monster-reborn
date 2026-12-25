@@ -32,11 +32,11 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, sub_58bb10, (uint8_t *param_1)) {
     case 0x7b: {
         uint32_t idx = GAME_VAR(uint16_t, 0xa57822);
         uint32_t ch = uVar7 & 1u;
-        uint32_t rec_addr = 0xa56434u + (idx + ch * 0x351u) * 4u;
+        uint32_t rec_addr = Player_Hand + (idx + ch * 0x351u) * 4u;
 
         CALL(sub_5ada20, uVar7, rec_addr, 0u, 1u, 0u, 0xbu, idx);
 
-        uint8_t bVar1 = (uint8_t)CALL(sub_56a030, uVar7);
+        uint8_t bVar1 = (uint8_t)CALL(Field_FindFreeZone, uVar7);
         uint16_t flg = FIELD(uint16_t, param_1, (uVar7 + 5u) * 2u);
         flg = (uint16_t)(flg | (uint16_t)(1u << (bVar1 & 0x1fu)));
         FIELD(uint16_t, param_1, (uVar7 + 5u) * 2u) = flg;
@@ -62,19 +62,19 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, sub_58bb10, (uint8_t *param_1)) {
             int32_t iVar8 = 0;
             uint32_t uStack_8 = 0;
 
-            if (GAME_VAR(uint8_t, 0xa55d68u + ch * 0xd44u) != 0) {
+            if (GAME_VAR(uint8_t, Player_HandCount + ch * 0xd44u) != 0) {
                 do {
                     uint16_t uVar2 = (uint16_t)(
-                        GAME_VAR(uint16_t, 0xa56434u + ch * 0xd44u + (uint32_t)iVar8 * 4u) & 0xfffu
+                        GAME_VAR(uint16_t, Player_Hand + ch * 0xd44u + (uint32_t)iVar8 * 4u) & 0xfffu
                     );
-                    int32_t iVar9 = (int32_t)CALL(sub_402690, (uint32_t)uVar2);
+                    int32_t iVar9 = (int32_t)CALL(Card_IsMonster, (uint32_t)uVar2);
 
                     if (iVar9 != 0) {
-                        uint16_t uVar3 = (uint16_t)CALL(sub_4026c0, (uint32_t)uVar2);
+                        uint16_t uVar3 = (uint16_t)CALL(Card_Level, (uint32_t)uVar2);
                         if (uVar3 < 5u) {
                             uint32_t g = (uint32_t)GAME_VAR(uint8_t, 0xa55c8c);
                             if (((g >> (uVar7 & 0x1fu)) & 1u) != 0) {
-                                iVar9 = (int32_t)CALL(sub_567a00, (uint32_t)uVar2);
+                                iVar9 = (int32_t)CALL(Card_IsSpecialSummonOnly, (uint32_t)uVar2);
                                 if (iVar9 == 0) {
                                     uStack_8++;
                                 }
@@ -83,13 +83,13 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, sub_58bb10, (uint8_t *param_1)) {
                     }
 
                     iVar8++;
-                } while (iVar8 < (int32_t)(uint32_t)GAME_VAR(uint8_t, 0xa55d68u + ch * 0xd44u));
+                } while (iVar8 < (int32_t)(uint32_t)GAME_VAR(uint8_t, Player_HandCount + ch * 0xd44u));
             }
 
             uint32_t uVar10 = uStack_8;
-            int32_t t = (int32_t)CALL(CountActiveSlots_56a000, uVar7);
+            int32_t t = (int32_t)CALL(Field_CountFreeZones, uVar7);
             if (t <= (int32_t)uVar10) {
-                uVar10 = CALL(CountActiveSlots_56a000, uVar7);
+                uVar10 = CALL(Field_CountFreeZones, uVar7);
             }
 
             CALL(Player_SetFlagBit_579930, uVar7, 3u, 1u);
@@ -118,8 +118,8 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, sub_58bb10, (uint8_t *param_1)) {
     case 0x7f: {
         GAME_VAR(uint16_t, 0xa55c8a) = (uint16_t)(GAME_VAR(uint16_t, 0xa55c8a) & 0xffu);
 
-        uint8_t bVar1 = (uint8_t)CALL(sub_570b40, 0u);
-        uint16_t uVar2 = (uint16_t)CALL(sub_570b40, 1u);
+        uint8_t bVar1 = (uint8_t)CALL(Player_CanSpecialSummon, 0u);
+        uint16_t uVar2 = (uint16_t)CALL(Player_CanSpecialSummon, 1u);
 
         uint8_t db = GAME_VAR(uint8_t, 0xa55c8c);
         uint16_t w = GAME_VAR(uint16_t, 0xa55c8c);
@@ -151,22 +151,22 @@ GAME_FN(0x58bb10, CDECLCALL, uint16_t, sub_58bb10, (uint8_t *param_1)) {
 
                 do {
                     if ((mask & (1u << ((uint32_t)bit & 0x1fu))) != 0) {
-                        uint32_t addr = 0xa55d74u + (ch & 1u) * 0xd44u + (uint32_t)off;
+                        uint32_t addr = Place_Card + (ch & 1u) * 0xd44u + (uint32_t)off;
                         uint32_t uVar10 = GAME_VAR(uint32_t, addr) & 0xfffu;
-                        int32_t iVar4 = (int32_t)CALL(sub_402690, uVar10);
+                        int32_t iVar4 = (int32_t)CALL(Card_IsMonster, uVar10);
 
                         if (iVar4 != 0) {
-                            uint16_t uVar2 = (uint16_t)CALL(Card_GetId, uVar10);
+                            uint16_t uVar2 = (uint16_t)CALL(Card_Kind, uVar10);
                             int cond;
                             if (uVar2 < 0x780u) {
                                 cond = 1;
                             } else {
-                                uVar2 = (uint16_t)CALL(Card_GetId, uVar10);
+                                uVar2 = (uint16_t)CALL(Card_Kind, uVar10);
                                 cond = (uVar2 > 0x783u);
                             }
 
                             if (cond) {
-                                int32_t r = (int32_t)CALL(sub_567ad0, uVar10);
+                                int32_t r = (int32_t)CALL(Card_IsFusion, uVar10);
                                 if (r == 0) {
                                     uint32_t val = GAME_VAR(uint32_t, addr);
                                     uint32_t idx = (val >> 12) & 1u;

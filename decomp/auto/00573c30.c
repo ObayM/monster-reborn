@@ -11,18 +11,18 @@ GAME_FN(0x573c30, CDECLCALL, void, sub_573c30, (void)) {
     uint32_t v;
 
     if (flags & 1) {
-        v = FIELD(uint32_t, (void *)0xa55d74, off);
+        v = FIELD(uint32_t, (void *)Place_Card, off);
         v |= 0x4000;
-        FIELD(uint32_t, (void *)0xa55d74, off) = v;
+        FIELD(uint32_t, (void *)Place_Card, off) = v;
     }
-    v = FIELD(uint32_t, (void *)0xa55e00, off);
+    v = FIELD(uint32_t, (void *)Place_State, off);
     if (GAME_VAR(uint8_t, 0xa550a4) & 4)
         v |= 8;
     else
         v |= 0x10000;
-    FIELD(uint32_t, (void *)0xa55e00, off) = v;
+    FIELD(uint32_t, (void *)Place_State, off) = v;
 
-    CALL(Flags_SetBit_570710, edi, ebx, 1, 0);
+    CALL(Place_SetFlag, edi, ebx, 1, 0);
 
     {
         uint32_t al = GAME_VAR(uint8_t, 0xa577fa);

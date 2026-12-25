@@ -10,7 +10,7 @@ GAME_FN(0x5a9870, CDECLCALL, uint32_t, sub_5a9870, (uint32_t param_1, uint32_t p
         CALL(sub_5bf800, 0xf1u);
         CALL(SetGlobalPair_5bf9a0, 4u, 0u);
     } else {
-        int32_t id = (int32_t)(CALL(Card_GetId, param_2) & 0xffffu);
+        int32_t id = (int32_t)(CALL(Card_Kind, param_2) & 0xffffu);
         uint16_t result = 0;
 
         if (id == 0x479) {
@@ -27,8 +27,8 @@ GAME_FN(0x5a9870, CDECLCALL, uint32_t, sub_5a9870, (uint32_t param_1, uint32_t p
             if (idx >= 0) {
                 uint32_t parity = (0xffffffffu - param_1) & 1u;
                 uint32_t off = (uint32_t)idx * 0x90u + parity * 0xd44u;
-                uint32_t value = FIELD(uint16_t, (void *)0xa55d74, off) & 0xfffu;
-                result = (uint16_t)CALL(Bits_Get20, value);
+                uint32_t value = FIELD(uint16_t, (void *)Place_Card, off) & 0xfffu;
+                result = (uint16_t)CALL(Card_Type, value);
             }
             GAME_VAR(uint16_t, 0xa558b4) = (uint16_t)(result - 1);
         }

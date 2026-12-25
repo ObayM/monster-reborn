@@ -19,7 +19,7 @@ GAME_FN(0x57ef90, CDECLCALL, uint32_t, sub_57ef90, (uint32_t param_1, uint32_t p
     buf.w2 = (uint16_t)(buf.w2 ^ (uint16_t)((param_2 ^ (uint32_t)oldbit) & 1u));
 
     uint32_t edi = idx * 0xd44u;
-    uint32_t base1 = 0xa55d74u + edi;
+    uint32_t base1 = Place_Card + edi;
 
     for (uint32_t i = 0; i < 10; i++) {
         const uint32_t *ep = (const uint32_t *)(base1 + i * 0x90u);
@@ -45,11 +45,11 @@ GAME_FN(0x57ef90, CDECLCALL, uint32_t, sub_57ef90, (uint32_t param_1, uint32_t p
 
     if (param_2 != (uint32_t)(GAME_VAR(uint8_t, 0xa577fa) & 1u)) return 0;
 
-    const uint8_t *countp = (const uint8_t *)(0xa55d68u + edi);
+    const uint8_t *countp = (const uint8_t *)(Player_HandCount + edi);
     uint32_t count = (uint32_t)*countp;
     if (count == 0) return 0;
 
-    const uint32_t *ep2 = (const uint32_t *)(0xa56434u + edi);
+    const uint32_t *ep2 = (const uint32_t *)(Player_Hand + edi);
     uint32_t j = 0;
     do {
         uint32_t entry = *ep2;

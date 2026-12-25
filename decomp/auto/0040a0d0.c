@@ -27,7 +27,7 @@ GAME_FN(0x40a0d0, CDECLCALL, uint32_t, sub_40a0d0, (void)) {
     uint32_t fn;
     MsgRef local;
 
-    cardid = CALL(Card_GetIntID, (uint32_t)GAME_VAR(uint16_t, 0xa550a6)) & 0xffffu;
+    cardid = CALL(Card_FromKind, (uint32_t)GAME_VAR(uint16_t, 0xa550a6)) & 0xffffu;
     g = GAME_VAR(uint32_t, 0xa558ac);
     if ((g & 0x7fu) != 0) {
         heap = GAME_VAR(uint32_t, 0x5f3280);

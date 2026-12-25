@@ -10,21 +10,21 @@ GAME_FN(0x5a6f90, CDECLCALL, uint32_t, sub_5a6f90, (uint32_t param_1)) {
 
     for (;;) {
         uint32_t slot = ((g >> 8) & 0x7fu) + 5u;
-        uint32_t table_value = FIELD(uint32_t, (void *)0xa55d74u, slot * 0x90u + off) & 0xfffu;
+        uint32_t table_value = FIELD(uint32_t, (void *)Place_Card, slot * 0x90u + off) & 0xfffu;
 
-        if (CALL(sub_569790, side, slot, 0x492u) != 0u) {
-            uint32_t value = CALL(sub_56fb40, side, slot) & 0xffffu;
+        if (CALL(Place_HasActive, side, slot, 0x492u) != 0u) {
+            uint32_t value = CALL(Place_AttachedTo, side, slot) & 0xffffu;
             uint32_t low = value & 0xffu;
             uint32_t high = (value >> 8) & 0xffu;
 
             if (value != 0xffffu) {
-                uint32_t found = CALL(FindTableEntry_56dc10, low, high, side, slot);
+                uint32_t found = CALL(Place_FindLink, low, high, side, slot);
                 uint32_t idx = found + high * 0x48u + (low & 1u) * 0x6a2u;
-                uint8_t flag = FIELD(uint8_t, (void *)0xa55dc0u, idx * 2u);
+                uint8_t flag = FIELD(uint8_t, (void *)Place_LinkKind, idx * 2u);
 
                 if ((flag & 0xfu) == 1u) {
                     CALL(sub_578390, side, table_value, slot);
-                    uint32_t a = CALL(sub_56f690, low, high);
+                    uint32_t a = CALL(Monster_Attack, low, high);
                     uint32_t b = CALL(sub_5be050, a);
                     CALL(sub_5787f0, side, b);
 

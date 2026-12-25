@@ -30,10 +30,10 @@ GAME_FN(0x591210, CDECLCALL, uint16_t, sub_591210, (EventSource_591210 *src)) {
     r = CALL(sub_583440, src, 0);
     idx = (r & 1u) * 0xd44u + ((r >> 8) & 0xffu) * 0x90u;
 
-    if ((FIELD(uint8_t, (void *)0xa55d7a, idx) & 2) == 0) {
+    if ((FIELD(uint8_t, (void *)Place_Flags, idx) & 2) == 0) {
         return 0;
     }
-    if ((FIELD(uint32_t, (void *)0xa55d74, idx) & 0xfffu) == 0) {
+    if ((FIELD(uint32_t, (void *)Place_Card, idx) & 0xfffu) == 0) {
         return 0;
     }
 

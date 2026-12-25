@@ -13,7 +13,7 @@ _Static_assert(offsetof(SRef_4059c0, vtbl) == 0 && offsetof(SRef_4059c0, obj) ==
 /* per-frame state machine step driven by the low 7 bits of the state word at 0xa558ac */
 GAME_FN(0x4059c0, CDECLCALL, void, sub_4059c0, (void)) {
     uint32_t a = (GAME_VAR(uint32_t, 0xa550a0) & 0xffff) >> 15;
-    uint32_t v = CALL(Card_GetIntID, (a << 16) | (uint32_t)GAME_VAR(uint16_t, 0xa550a2));
+    uint32_t v = CALL(Card_FromKind, (a << 16) | (uint32_t)GAME_VAR(uint16_t, 0xa550a2));
     uint32_t dw = GAME_VAR(uint32_t, 0xa550a4);
     uint32_t b0 = dw & 0xff;
     uint32_t b1 = (dw >> 8) & 0xff;
@@ -27,18 +27,18 @@ GAME_FN(0x4059c0, CDECLCALL, void, sub_4059c0, (void)) {
         uint32_t idx = b0 + aa * 0x351;
         uint32_t l18, t, dl;
         uint16_t l26, w;
-        CALL(CopyWord_5675c0, 0xa558b0, 0xa56434 + idx * 4);
+        CALL(CopyWord_5675c0, 0xa558b0, Player_Hand + idx * 4);
         t = ((b0 | (b2 << 9)) << 6) | aa;
         t |= 0x16;
         w = (uint16_t)t;
         l18 = w;
         dl = (b3 & 1) | ((b2 << 1) & 0xff);
         l26 = (uint16_t)((((dl << 8) | b1) << 6) | aa);
-        CALL(sub_570790, (uint32_t)(w & 1), (uint32_t)((w >> 1) & 0x1f), (uint32_t)((w >> 6) & 0xff));
+        CALL(Card_TakeAway, (uint32_t)(w & 1), (uint32_t)((w >> 1) & 0x1f), (uint32_t)((w >> 6) & 0xff));
         CALL(sub_568610, a, b1, 0xa558b0, b3, b2);
         CALL(sub_40cdb0, v, (uint32_t)&l18, (uint32_t)&l26);
         if (b2 != 0) {
-            CALL(Flags_SetBit_570710, a, b1, 1, 1);
+            CALL(Place_SetFlag, a, b1, 1, 1);
         }
         state = GAME_VAR(uint32_t, 0xa558ac);
         GAME_VAR(uint32_t, 0xa558ac) = state ^ (((state + 1) ^ state) & 0x7f);

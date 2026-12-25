@@ -25,6 +25,6 @@ GAME_FN(0x5bc700, CDECLCALL, uint32_t, StateDispatch_5bc700, (void)) {
             GAME_VAR(uint16_t, 0xa577fc) = (uint16_t)d;
         }
     }
-    CALL(sub_569fc0);
+    CALL(Zone_ShowBlocked);
     return 0;
 }

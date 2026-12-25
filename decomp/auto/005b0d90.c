@@ -6,13 +6,13 @@ GAME_FN(0x5b0d90, CDECLCALL, uint32_t, sub_5b0d90, (uint32_t p1, uint32_t p2, ui
     int32_t i;
     uint32_t inv;
 
-    if (CALL(sub_56bf20, p1, p2) != 0 || CALL(sub_56bfd0, p1, p2) != 0) {
+    if (CALL(Monster_CanHitPlayer, p1, p2) != 0 || CALL(Monster_AttacksDirectly, p1, p2) != 0) {
         uint16_t r;
         if (CALL(Card_CheckCondition_5b05a0, p1, p2, 5, p3) == 0) {
             return 0;
         }
         *(uint8_t *)out |= 2;
-        r = (uint16_t)CALL(sub_56f690, p1, p2);
+        r = (uint16_t)CALL(Monster_Attack, p1, p2);
         out[0] = (uint16_t)(((p2 & 7) << 4) | (out[0] & 0xf38f));
         out[1] = r;
         return (int16_t)r > 0;
@@ -25,7 +25,7 @@ GAME_FN(0x5b0d90, CDECLCALL, uint32_t, sub_5b0d90, (uint32_t p1, uint32_t p2, ui
         uint16_t cur;
         int doCopy;
 
-        if (CALL(sub_56bd80, p1, p2, inv, i) == 0) continue;
+        if (CALL(Monster_CanFight, p1, p2, inv, i) == 0) continue;
         if (CALL(Card_CheckCondition_5b05a0, p1, p2, i, p3) == 0) continue;
         CALL(sub_5b0f40, p1, p2, i, &buf);
         if ((buf & 8) == 0) continue;
@@ -43,11 +43,11 @@ GAME_FN(0x5b0d90, CDECLCALL, uint32_t, sub_5b0d90, (uint32_t p1, uint32_t p2, ui
             } else {
                 uint32_t idx = (buf >> 7) & 7;
                 uint32_t side = (-1u - p1) & 1;
-                if ((GAME_VAR(uint8_t, 0xa55d7a + idx * 0x90 + side * 0xd44) & 2) == 0) {
+                if ((GAME_VAR(uint8_t, Place_Flags + idx * 0x90 + side * 0xd44) & 2) == 0) {
                     doCopy = 1;
                 } else {
-                    int32_t a = (int32_t)CALL(Duel_GetCardValue, inv, idx);
-                    int32_t b = (int32_t)CALL(Duel_GetCardValue, inv, (uint32_t)((cur >> 7) & 7));
+                    int32_t a = (int32_t)CALL(Monster_Defense, inv, idx);
+                    int32_t b = (int32_t)CALL(Monster_Defense, inv, (uint32_t)((cur >> 7) & 7));
                     if (a <= b) continue;
                     doCopy = 1;
                 }

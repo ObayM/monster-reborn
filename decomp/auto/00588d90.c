@@ -17,7 +17,7 @@ GAME_FN(0x588d90, CDECLCALL, uint32_t, sub_588d90, (uint16_t *param_1, uint16_t 
     if (param_2 == 0) return 0;
     if (GAME_VAR(uint8_t, 0xa55c8a) != 0x80) return 0;
 
-    r = CALL(Card_GetId, (uint32_t)param_1[0]);
+    r = CALL(Card_Kind, (uint32_t)param_1[0]);
     id = r & 0xffffu;
 
     if (id > 0x426u) {
@@ -31,7 +31,7 @@ GAME_FN(0x588d90, CDECLCALL, uint32_t, sub_588d90, (uint16_t *param_1, uint16_t 
         w = param_1[1];
         bit = w & 1u;
         slot = (w >> 1) & 0x1fu;
-        tv = *(const uint32_t *)(uintptr_t)(0xa55d74u + slot * 0x90u + bit * 0xd44u);
+        tv = *(const uint32_t *)(uintptr_t)(Place_Card + slot * 0x90u + bit * 0xd44u);
         if ((tv & 0xfffu) != (uint32_t)param_1[0]) return 0;
         r = CALL(Card_IsSpecial_567620, (uint32_t)param_2[0], 0xffffffffu);
         if (r == 0) return 0;
@@ -40,7 +40,7 @@ GAME_FN(0x588d90, CDECLCALL, uint32_t, sub_588d90, (uint16_t *param_1, uint16_t 
     }
 
     if (id == 0x426u) {
-        r = CALL(Card_GetId, (uint32_t)param_2[0]);
+        r = CALL(Card_Kind, (uint32_t)param_2[0]);
         if ((r & 0xffffu) != 0x29fu) return r & 0xffff0000u;
         if (((param_2[1] ^ param_1[1]) & 1u) == 0) return r & 0xffff0000u;
         param_2[2] |= 4;
@@ -53,7 +53,7 @@ GAME_FN(0x588d90, CDECLCALL, uint32_t, sub_588d90, (uint16_t *param_1, uint16_t 
     if (eax > 0xbu) return eax & 0xffff0000u;
 
     if (id == 0x3fbu) {
-        sub = CALL(Card_GetId, (uint32_t)param_2[0]);
+        sub = CALL(Card_Kind, (uint32_t)param_2[0]);
         if ((sub & 0xffffu) != 0x14fu) return sub & 0xffff0000u;
         if (((param_2[1] ^ param_1[1]) & 1u) == 0) return sub & 0xffff0000u;
         param_2[2] |= 4;
@@ -62,7 +62,7 @@ GAME_FN(0x588d90, CDECLCALL, uint32_t, sub_588d90, (uint16_t *param_1, uint16_t 
         return r & 0xffff0000u;
     }
     if (id == 0x3fdu) {
-        sub = CALL(Card_GetId, (uint32_t)param_2[0]);
+        sub = CALL(Card_Kind, (uint32_t)param_2[0]);
         if ((sub & 0xffffu) != 0x3f0u) return sub & 0xffff0000u;
         w = param_2[1];
         if (((w ^ param_1[1]) & 1u) == 0) return sub & 0xffff0000u;
@@ -73,7 +73,7 @@ GAME_FN(0x588d90, CDECLCALL, uint32_t, sub_588d90, (uint16_t *param_1, uint16_t 
         return r & 0xffff0000u;
     }
     if (id == 0x3feu) {
-        sub = CALL(Card_GetId, (uint32_t)param_2[0]);
+        sub = CALL(Card_Kind, (uint32_t)param_2[0]);
         if ((sub & 0xffffu) != 0x150u) return sub & 0xffff0000u;
         if (((param_2[1] ^ param_1[1]) & 1u) == 0) return sub & 0xffff0000u;
         param_2[2] |= 4;

@@ -10,12 +10,12 @@ GAME_FN(0x57aa30, CDECLCALL, uint32_t, sub_57aa30, (uint8_t *param_1, uint32_t p
     uint32_t index = ((param_2 >> 8) & 0xffu) * 0x90u
                    + (low & 1u) * 0xd44u;
 
-    uint32_t *table = (uint32_t *)((uint8_t *)&GAME_VAR(uint32_t, 0xa55d74) + index);
+    uint32_t *table = (uint32_t *)((uint8_t *)&GAME_VAR(uint32_t, Place_Card) + index);
     if ((*table & 0xfffu) == 0) {
         return 0;
     }
 
-    uint32_t value = *(uint8_t *)((uint8_t *)&GAME_VAR(uint8_t, 0xa55d7a) + index);
+    uint32_t value = *(uint8_t *)((uint8_t *)&GAME_VAR(uint8_t, Place_Flags) + index);
     value = (~value) & 0xffu;
     return (value >> 1) & 1u;
 }

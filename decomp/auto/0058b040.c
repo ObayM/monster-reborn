@@ -41,7 +41,7 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, sub_58b040, (ActionParam *param)) {
         return 0;
 
     case 0x7d: {
-        uint32_t r = CALL(Card_GetId, (uint32_t)param->id);
+        uint32_t r = CALL(Card_Kind, (uint32_t)param->id);
         int16_t s = (int16_t)r;
         if (s == 0x45a) {
             uint32_t p = (uint32_t)(param->value & 1);
@@ -62,7 +62,7 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, sub_58b040, (ActionParam *param)) {
     }
 
     case 0x80: {
-        uint32_t r = CALL(Card_GetId, (uint32_t)param->id);
+        uint32_t r = CALL(Card_Kind, (uint32_t)param->id);
         int16_t s = (int16_t)r;
         if (s == 0x45a) {
             uint32_t p = (uint32_t)(param->value & 1);
@@ -81,17 +81,17 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, sub_58b040, (ActionParam *param)) {
         return 0;
     }
 
-    if (CALL(CountActiveSlots_56a000, (uint32_t)(param->value & 1)) == 0) {
+    if (CALL(Field_CountFreeZones, (uint32_t)(param->value & 1)) == 0) {
         return 0;
     }
-    if (CALL(sub_570b40, (uint32_t)(param->value & 1)) == 0) {
+    if (CALL(Player_CanSpecialSummon, (uint32_t)(param->value & 1)) == 0) {
         return 0;
     }
     {
         uint32_t x = (GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3u;
         int idx = (int)(param->value & 1);
         if (((x >> (idx & 31)) & 1u) == 0) {
-            uint32_t r = CALL(Card_GetId, (uint32_t)param->id);
+            uint32_t r = CALL(Card_Kind, (uint32_t)param->id);
             if (CALL(Selection_Build, (uint32_t)(param->value & 1), r, 0) == 0) {
                 CALL(sub_5bf800, 0x15);
                 return 1;
@@ -101,11 +101,11 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, sub_58b040, (ActionParam *param)) {
     CALL(sub_579810);
 
 LAB_0058b167:
-    if (CALL(CountActiveSlots_56a000, (uint32_t)(param->value & 1)) == 0) {
+    if (CALL(Field_CountFreeZones, (uint32_t)(param->value & 1)) == 0) {
         goto LAB_0058b25a;
     }
     {
-        uint32_t r = CALL(Card_GetId, (uint32_t)param->id);
+        uint32_t r = CALL(Card_Kind, (uint32_t)param->id);
         if (CALL(Selection_Build, (uint32_t)(param->value & 1), r, 0) == 0) {
             goto LAB_0058b25a;
         }
@@ -116,14 +116,14 @@ LAB_0058b167:
             return 0x7e;
         }
         {
-            int16_t s = (int16_t)CALL(Card_GetId, (uint32_t)param->id);
+            int16_t s = (int16_t)CALL(Card_Kind, (uint32_t)param->id);
             uint32_t u4;
             uint32_t fmt;
             if (s == 0x45a) {
-                u4 = CALL(sub_402290, (uint32_t)param->id);
+                u4 = CALL(Card_Name, (uint32_t)param->id);
                 fmt = 0x35;
             } else if (s == 0x45b || s == 0x51b) {
-                u4 = CALL(sub_402290, (uint32_t)param->id);
+                u4 = CALL(Card_Name, (uint32_t)param->id);
                 fmt = 0x34;
             } else {
                 goto LAB_0058b21f;

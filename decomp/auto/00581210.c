@@ -21,12 +21,12 @@ GAME_FN(0x581210, CDECLCALL, uint32_t, Card_CanUse_581210,
     if (mode == (uint8_t)(wordFlags & 1u))
         return 0;
 
-    id = CALL(Card_GetId, (uint32_t)FIELD(uint16_t, state, 0)) & 0xffffu;
+    id = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, state, 0)) & 0xffffu;
 
     if (id == 0x2adu) {
         uint32_t bit = FIELD(uint8_t, state, 2) & 1u;
         uint32_t sel = (0xffffffffu - bit) & 1u;
-        uint8_t *entry = (uint8_t *)&GAME_VAR(uint8_t, 0x00a55d7a) + sel * 0xd44u;
+        uint8_t *entry = (uint8_t *)&GAME_VAR(uint8_t, Place_Flags) + sel * 0xd44u;
         int i;
 
         for (i = 0; i < 5; ++i, entry += 0x90) {
@@ -42,17 +42,17 @@ GAME_FN(0x581210, CDECLCALL, uint32_t, Card_CanUse_581210,
     if (id == 0x3deu) {
         uint32_t bit = FIELD(uint8_t, state, 2) & 1u;
 
-        if (CALL(CountActiveSlots_569d50, bit) == 0u)
+        if (CALL(Field_CountMonsters, bit) == 0u)
             return 0;
 
         bit = FIELD(uint8_t, state, 2) & 1u;
-        return CALL(CountActiveSlots_56a000, bit) != 0u;
+        return CALL(Field_CountFreeZones, bit) != 0u;
     }
 
     if (id == 0x420u) {
         uint32_t bit = FIELD(uint8_t, state, 2) & 1u;
         uint32_t sel = (0xffffffffu - bit) & 1u;
-        uint8_t *entry = (uint8_t *)&GAME_VAR(uint8_t, 0x00a55d7a) + sel * 0xd44u;
+        uint8_t *entry = (uint8_t *)&GAME_VAR(uint8_t, Place_Flags) + sel * 0xd44u;
         int i;
 
         for (i = 0; i < 5; ++i, entry += 0x90) {

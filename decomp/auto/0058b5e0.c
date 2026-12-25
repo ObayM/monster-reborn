@@ -16,7 +16,7 @@ GAME_FN(0x58b5e0, CDECLCALL, uint16_t, sub_58b5e0, (CardCheckArg_58b5e0 *param))
     uint8_t mode = GAME_VAR(uint8_t, 0xa55c8a);
 
     if (mode == 0x7f) {
-        uint32_t id = CALL(Card_GetId, (uint32_t)param->word0) & 0xffff;
+        uint32_t id = CALL(Card_Kind, (uint32_t)param->word0) & 0xffff;
         uint32_t t = id - 0x470;
         if (t <= 3) {
             uint32_t ev;
@@ -32,7 +32,7 @@ GAME_FN(0x58b5e0, CDECLCALL, uint16_t, sub_58b5e0, (CardCheckArg_58b5e0 *param))
 
     if (mode != 0x80) return 0;
 
-    uint8_t *base0 = &GAME_VAR(uint8_t, 0xa5604a);
+    uint8_t *base0 = &GAME_VAR(uint8_t, SpellPlace_Flags);
     for (uint32_t i = 0; i < 2; i++) {
         uint32_t player;
         if (i == 0) player = 1u - (uint32_t)(param->word1 & 1);
@@ -47,28 +47,28 @@ GAME_FN(0x58b5e0, CDECLCALL, uint16_t, sub_58b5e0, (CardCheckArg_58b5e0 *param))
             if (cardId == 0) continue;
             if ((p[0] & 2) == 0) continue;
 
-            uint32_t id = CALL(Card_GetId, (uint32_t)param->word0) & 0xffff;
+            uint32_t id = CALL(Card_Kind, (uint32_t)param->word0) & 0xffff;
             uint32_t t = id - 0x470;
             if (t > 3) continue;
 
             int match = 0;
             if (t == 0) {
-                if ((uint16_t)CALL(sub_402700, cardId) == 3) {
+                if ((uint16_t)CALL(Card_SpellIcon, cardId) == 3) {
                     match = 1;
-                } else if ((uint16_t)CALL(Bits_Get20, cardId) < 0x15) {
+                } else if ((uint16_t)CALL(Card_Type, cardId) < 0x15) {
                     match = 1;
                 }
             } else if (t == 1) {
-                if ((uint16_t)CALL(sub_402700, cardId) == 2 &&
-                    (uint16_t)CALL(Bits_Get20, cardId) == 0x16)
+                if ((uint16_t)CALL(Card_SpellIcon, cardId) == 2 &&
+                    (uint16_t)CALL(Card_Type, cardId) == 0x16)
                     match = 1;
             } else if (t == 2) {
-                if ((uint16_t)CALL(sub_402700, cardId) == 4 &&
-                    (uint16_t)CALL(Bits_Get20, cardId) == 0x16)
+                if ((uint16_t)CALL(Card_SpellIcon, cardId) == 4 &&
+                    (uint16_t)CALL(Card_Type, cardId) == 0x16)
                     match = 1;
             } else {
-                if ((uint16_t)CALL(sub_402700, cardId) == 4 &&
-                    (uint16_t)CALL(Bits_Get20, cardId) == 0x15)
+                if ((uint16_t)CALL(Card_SpellIcon, cardId) == 4 &&
+                    (uint16_t)CALL(Card_Type, cardId) == 0x15)
                     match = 1;
             }
             if (match) {

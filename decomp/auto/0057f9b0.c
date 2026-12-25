@@ -4,12 +4,12 @@
 GAME_FN(0x57f9b0, CDECLCALL, uint32_t, Slot_CheckOtherActive, (const uint8_t *param))
 {
     uint32_t sel = param[2] & 1u;
-    uint16_t value = *(const uint16_t *)((const uint8_t *)0xa55d64 + sel * 0xd44u);
+    uint16_t value = *(const uint16_t *)((const uint8_t *)Player_LifePoints + sel * 0xd44u);
 
     if (value <= 0x1f4u) {
         return 0;
     }
 
-    uint32_t count = CALL(CountActiveSlots_56a000, 1u - sel);
+    uint32_t count = CALL(Field_CountFreeZones, 1u - sel);
     return (count != 0) ? 1u : 0u;
 }

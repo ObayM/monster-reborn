@@ -9,14 +9,14 @@ GAME_FN(0x591d10, CDECLCALL, uint32_t, sub_591d10, (uint32_t side, uint32_t card
     uint32_t p;
     int found;
 
-    if ((uint16_t)CALL(Bits_Get20, card) >= 0x15u) return 0;
-    if ((uint16_t)CALL(sub_402740, card) != 2u) return 0;
+    if ((uint16_t)CALL(Card_Type, card) >= 0x15u) return 0;
+    if ((uint16_t)CALL(Card_Frame, card) != 2u) return 0;
 
-    id = CALL(Card_GetId, card);
+    id = CALL(Card_Kind, card);
     if ((uint16_t)id >= 0x7d0u) id += 0xf830u;
     key = (uint16_t)id;
 
-    if (CALL(sub_56b440, card & 0xffffu, 0xffffffffu) != 0) return 0;
+    if (CALL(Card_IsProhibited, card & 0xffffu, 0xffffffffu) != 0) return 0;
 
     found = 0;
     idx = 0;
@@ -44,12 +44,12 @@ GAME_FN(0x591d10, CDECLCALL, uint32_t, sub_591d10, (uint32_t side, uint32_t card
             t = CALL(sub_591ca0, side, (uint32_t)out[1]);
             if (CALL(Card_IsSpecialId_568580, t & 0xffffu) != 0) return 0;
         }
-        if ((int32_t)CALL(sub_56a030, side) >= 0) return 1;
+        if ((int32_t)CALL(Field_FindFreeZone, side) >= 0) return 1;
         if ((out[0] & 0x4000u) != 0) {
-            if (CALL(sub_569e10, side, (uint32_t)(out[0] & 0xfffu)) != 0) return 1;
+            if (CALL(Zone_IsUsable, side, (uint32_t)(out[0] & 0xfffu)) != 0) return 1;
         }
         if ((out[1] & 0x4000u) == 0) return 0;
-        if (CALL(sub_569e10, side, (uint32_t)(out[1] & 0xfffu)) == 0) return 0;
+        if (CALL(Zone_IsUsable, side, (uint32_t)(out[1] & 0xfffu)) == 0) return 0;
         return 1;
     } else {
         uint32_t idx2, p2, w2, w4, w6, r1, r2, r3, t;
@@ -88,15 +88,15 @@ GAME_FN(0x591d10, CDECLCALL, uint32_t, sub_591d10, (uint32_t side, uint32_t card
             t = CALL(sub_591ca0, side, (uint32_t)out[2]);
             if (CALL(Card_IsSpecialId_568580, t & 0xffffu) != 0) return 0;
         }
-        if ((int32_t)CALL(sub_56a030, side) >= 0) return 1;
+        if ((int32_t)CALL(Field_FindFreeZone, side) >= 0) return 1;
         if ((out[0] & 0x4000u) != 0) {
-            if (CALL(sub_569e10, side, (uint32_t)(out[0] & 0xfffu)) != 0) return 1;
+            if (CALL(Zone_IsUsable, side, (uint32_t)(out[0] & 0xfffu)) != 0) return 1;
         }
         if ((out[1] & 0x4000u) != 0) {
-            if (CALL(sub_569e10, side, (uint32_t)(out[1] & 0xfffu)) != 0) return 1;
+            if (CALL(Zone_IsUsable, side, (uint32_t)(out[1] & 0xfffu)) != 0) return 1;
         }
         if ((out[2] & 0x4000u) == 0) return 0;
-        if (CALL(sub_569e10, side, (uint32_t)(out[2] & 0xfffu)) == 0) return 0;
+        if (CALL(Zone_IsUsable, side, (uint32_t)(out[2] & 0xfffu)) == 0) return 0;
         return 1;
     }
 }

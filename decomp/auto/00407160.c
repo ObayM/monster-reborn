@@ -3,14 +3,14 @@
 /* validates the active card/record against state 0xa550a0..a550a4 and dispatches error notifications */
 GAME_FN(0x407160, CDECLCALL, void, sub_407160, (void)) {
     uint32_t esi = (GAME_VAR(uint32_t, 0xa550a0) & 0xffffu) >> 15;
-    uint32_t edi = CALL(Card_GetIntID, (uint32_t)GAME_VAR(uint16_t, 0xa550a2)) & 0xffffu;
+    uint32_t edi = CALL(Card_FromKind, (uint32_t)GAME_VAR(uint16_t, 0xa550a2)) & 0xffffu;
     uint32_t cur = GAME_VAR(uint32_t, 0xa550a4) & 0xffffu;
     uint32_t state = GAME_VAR(uint32_t, 0xa558ac) & 0x7fu;
 
     if (state == 0) {
         if (cur != 0) {
             uint32_t x = esi & 1u;
-            uint8_t b = *(uint8_t *)(0xa55d6au + 0xd44u * x);
+            uint8_t b = *(uint8_t *)(Player_GraveCount + 0xd44u * x);
             uint32_t v = *(uint32_t *)(0xa566ecu + 4u * (uint32_t)b + 0xd44u * x);
             uint32_t expect = ((v >> 12) & 1u) + ((v >> 24) & 0x7fu) * 2u;
             if (expect != cur) {

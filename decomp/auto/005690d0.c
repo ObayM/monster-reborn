@@ -10,8 +10,8 @@ GAME_FN(0x5690d0, CDECLCALL, uint32_t, Table_FindAndRemove, (uint32_t param_1, u
 
     sel = param_1 & 1;
     esi = sel * 3396u;
-    hdr = (uint16_t *)(0xa55d68 + esi);
-    entries = (uint32_t *)(0xa56574 + esi);
+    hdr = (uint16_t *)(Player_HandCount + esi);
+    entries = (uint32_t *)(Player_Deck + esi);
 
     if ((*hdr & 0xff00) == 0)
         return 0;

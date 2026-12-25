@@ -7,7 +7,7 @@ GAME_FN(0x40cb50, CDECLCALL, uint32_t, sub_40cb50, (uint32_t idx)) {
     uint32_t flags = type;
     uint32_t r;
 
-    r = CALL(sub_402690, *entry & 0xfff);
+    r = CALL(Card_IsMonster, *entry & 0xfff);
     if (r != 0 && (type == 0x10 || type == 4)) {
         r = CALL(sub_568bd0, entry);
         if (r == 0)
@@ -24,7 +24,7 @@ GAME_FN(0x40cb50, CDECLCALL, uint32_t, sub_40cb50, (uint32_t idx)) {
         uint32_t loc = CALL(Card_FindLocation, key);
         if (((loc >> 8) & 0xff) == 0xf) {
             uint32_t index = (loc >> 0x10) + 1698u * (loc & 1);
-            uint8_t b = *(uint8_t *)(0xa569e8 + index * 2);
+            uint8_t b = *(uint8_t *)(Player_BanishedHow + index * 2);
             if (b == 0x40) {
                 flags |= 0x200;
             } else if (b == 0x80) {

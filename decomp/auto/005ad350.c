@@ -8,7 +8,7 @@ GAME_FN(0x5ad350, THISCALL, uint32_t, Duel_StepState, (uint32_t self)) {
         uint32_t g80 = GAME_VAR(uint32_t, 0xa55080);
         if (g80 & 0x4000) {
             uint32_t arg = (g80 & 0xffff0000) | (uint32_t)GAME_VAR(uint16_t, 0xa55084);
-            uint32_t id = CALL(Card_GetId, arg);
+            uint32_t id = CALL(Card_Kind, arg);
             g80 = GAME_VAR(uint32_t, 0xa55080);
             CALL(Event_Post_5b9170, (g80 << 15) | 0xe6, id, 0, 5);
             g80 = GAME_VAR(uint32_t, 0xa55080);
@@ -78,7 +78,7 @@ GAME_FN(0x5ad350, THISCALL, uint32_t, Duel_StepState, (uint32_t self)) {
         uint32_t g80 = GAME_VAR(uint32_t, 0xa55080);
         uint32_t idxNe = (g80 >> 1) & 0x1f;
         uint32_t bit0 = g80 & 1;
-        uint32_t card = GAME_VAR(uint32_t, 0xa55d74 + 4 * (idxNe * 36 + bit0 * 849));
+        uint32_t card = GAME_VAR(uint32_t, Place_Card + 4 * (idxNe * 36 + bit0 * 849));
         if ((card & 0xfff) == 0)
             return 1;
         uint32_t a3 = (card & 0xffff0000) | (uint32_t)GAME_VAR(uint16_t, 0xa5508c);
@@ -90,11 +90,11 @@ GAME_FN(0x5ad350, THISCALL, uint32_t, Duel_StepState, (uint32_t self)) {
             uint32_t cb = (uint32_t)(((((g80 >> 15) & 1) << 4) | ((g80 >> 1) & 0xf)) << 1 | (g80 & 1));
             uint32_t old = self;
             uint32_t w = (cb << 8) | (old & 0xc0ff);
-            card = GAME_VAR(uint32_t, 0xa55d74 + 4 * (idxNe * 36 + bit0 * 849));
+            card = GAME_VAR(uint32_t, Place_Card + 4 * (idxNe * 36 + bit0 * 849));
             uint32_t tmp = ((card >> 12) & 1) + 2 * ((card >> 24) & 0x7f);
             uint32_t x = (tmp ^ (w & 0xff)) & 0xff;
             w = (w ^ x) & 0xffff;
-            uint32_t id = CALL(Card_GetId, (uint32_t)GAME_VAR(uint16_t, 0xa55084));
+            uint32_t id = CALL(Card_Kind, (uint32_t)GAME_VAR(uint16_t, 0xa55084));
             id &= 0xffff;
             if (id == 0x4de || id == 0x5f6) {
                 uint32_t cur80 = GAME_VAR(uint32_t, 0xa55080);

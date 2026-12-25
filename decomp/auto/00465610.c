@@ -12,13 +12,13 @@ static int Key_465610(int kind, uint32_t v) {
     uint32_t addr;
     switch (kind) {
     case 1: addr = AT_GetWord_402540; break;
-    case 2: addr = 0x4027b0; break;
-    case 3: addr = 0x402800; break;
-    case 4: addr = AT_Bits_Get20; break;
-    case 5: addr = 0x402650; break;
-    case 6: addr = 0x4026c0; break;
-    case 7: addr = 0x402740; break;
-    case 8: addr = 0x402700; break;
+    case 2: addr = AT_Card_Attack; break;
+    case 3: addr = AT_Card_Defense; break;
+    case 4: addr = AT_Card_Type; break;
+    case 5: addr = AT_Card_Attribute; break;
+    case 6: addr = AT_Card_Level; break;
+    case 7: addr = AT_Card_Frame; break;
+    case 8: addr = AT_Card_SpellIcon; break;
     default: return 0;
     }
     return (int)(CALL_CDECL(addr, v) & 0xffff);

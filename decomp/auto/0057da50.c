@@ -47,8 +47,8 @@ GAME_FN(0x57da50, CDECLCALL, uint32_t, sub_57da50, (uint32_t param_1, uint32_t p
             uint32_t edi = GAME_VAR(volatile uint32_t, 0xa5504c);
             uint32_t bit = esi & 1u;
             uint32_t idx = edi + 849u * bit;
-            uint16_t raw = FIELD(volatile uint16_t, (void *)0xa56434u, 4u * idx);
-            uint32_t b = CALL(Bits_Get20, ((uint32_t)raw) & 0xfffu);
+            uint16_t raw = FIELD(volatile uint16_t, (void *)Player_Hand, 4u * idx);
+            uint32_t b = CALL(Card_Type, ((uint32_t)raw) & 0xfffu);
             if ((uint16_t)b == 0x16 && CALL(sub_5aa480) != 0) {
                 CALL(sub_575a10, esi, edi);
                 return 1;

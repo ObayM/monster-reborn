@@ -13,7 +13,7 @@ GAME_FN(0x585170, CDECLCALL, uint16_t, sub_585170, (uint8_t *param_1)) {
         return 0;
     }
 
-    base = (uint8_t *)&GAME_VAR(uint8_t, 0xa55d74);
+    base = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
     offset = 0;
     index = 0;
 

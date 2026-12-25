@@ -14,7 +14,7 @@ GAME_FN(0x5A6AB0, CDECLCALL, uint32_t, sub_5a6ab0, (uint32_t param_1)) {
                                        + slot * 0x90u
                                        + (side & 1u) * 0xD44u) & 0xfffu;
 
-        if (CALL(sub_569790, side, slot, 0x42cu) != 0) {
+        if (CALL(Place_HasActive, side, slot, 0x42cu) != 0) {
             CALL(sub_578390, side, value, slot);
             CALL(sub_5787f0, 1u - side, 1000u);
 

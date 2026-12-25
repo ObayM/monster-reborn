@@ -24,7 +24,7 @@ GAME_FN(0x5A6630, CDECLCALL, uint32_t, sub_5a6630, (uint32_t param_1)) {
         esi = (g >> 8) & 0x7fu;
         edi = (*(const uint32_t *)(0x00A55D74u + ebp + esi * 0x90u)) & 0x0fffu;
 
-        r = CALL(sub_569790, ebx, esi, 0x5fdu);
+        r = CALL(Place_HasActive, ebx, esi, 0x5fdu);
         if (r != 0u) {
             ebp = CALL(sub_56ce40, 1u - ebx, 1u);
             if (ebp != 0u) {

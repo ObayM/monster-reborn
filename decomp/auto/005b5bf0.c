@@ -9,7 +9,7 @@ _Static_assert(offsetof(SlotInfo, id) == 0 && offsetof(SlotInfo, flags) == 2, "S
 
 /* checks whether this occupied slot differs from the currently selected active card */
 GAME_FN(0x5b5bf0, CDECLCALL, int32_t, Slot_IsDifferentActiveCard, (SlotInfo *slot)) {
-    if ((int32_t)CALL(CountActiveSlots_569d50, (uint32_t)(slot->flags & 1)) < 2) {
+    if ((int32_t)CALL(Field_CountMonsters, (uint32_t)(slot->flags & 1)) < 2) {
         return 0;
     }
 
@@ -21,7 +21,7 @@ GAME_FN(0x5b5bf0, CDECLCALL, int32_t, Slot_IsDifferentActiveCard, (SlotInfo *slo
 
     uint32_t *entry = (uint32_t *)(uintptr_t)CALL(Table_GetEntry);
     uint32_t selected = *entry & 0xfff;
-    if (CALL(Card_CheckPredicate, selected) == 0) {
+    if (CALL(Card_IsEffectMonster, selected) == 0) {
         return 0;
     }
     if (selected == (uint32_t)slot->id) {

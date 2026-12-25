@@ -6,7 +6,7 @@ static uint32_t ShowCardMsg_592bb0(uint32_t id) {
 }
 
 GAME_FN(0x592bb0, CDECLCALL, uint32_t, Card_ShowMessage, (const uint16_t *code)) {
-    uint32_t id = CALL(Card_GetId, (uint32_t)*code) & 0xffffu;
+    uint32_t id = CALL(Card_Kind, (uint32_t)*code) & 0xffffu;
     uint8_t buf1[256];
     uint8_t buf2[256];
     uint32_t v;
@@ -61,8 +61,8 @@ GAME_FN(0x592bb0, CDECLCALL, uint32_t, Card_ShowMessage, (const uint16_t *code))
     case 0x4c4: return ShowCardMsg_592bb0(0x96);
     case 0x4de: return ShowCardMsg_592bb0(0x44);
     case 0x4e0:
-        v = CALL(Card_GetIntID, 0x15);
-        v = CALL(sub_402290, v);
+        v = CALL(Card_FromKind, 0x15);
+        v = CALL(Card_Name, v);
         CALL(Format_ExpandString, (uint32_t)buf2, 0x97, v);
         CALL(Format_ExpandString, (uint32_t)buf1, (uint32_t)buf2, 0x207);
         return CALL(sub_5bf800, (uint32_t)buf1);
@@ -74,8 +74,8 @@ GAME_FN(0x592bb0, CDECLCALL, uint32_t, Card_ShowMessage, (const uint16_t *code))
     case 0x539: return ShowCardMsg_592bb0(0x9d);
     case 0x589: return ShowCardMsg_592bb0(0x9e);
     case 0x594:
-        v = CALL(Card_GetIntID, 0x57d);
-        v = CALL(sub_402290, v);
+        v = CALL(Card_FromKind, 0x57d);
+        v = CALL(Card_Name, v);
         CALL(Format_ExpandString, (uint32_t)buf1, 0x99, v);
         return CALL(sub_5bf800, (uint32_t)buf1);
     case 0x5ed:

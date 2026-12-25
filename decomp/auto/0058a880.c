@@ -23,23 +23,23 @@ GAME_FN(0x58a880, CDECLCALL, uint16_t, Effect_58a880, (uint8_t *effect))
         WAIT = wait;
         FIELD(uint16_t, effect, 8) = 0;
         FIELD(uint16_t, effect, 6) = 0;
-        FIELD(uint16_t, effect, 10) = CALL(sub_570b40, 0);
-        FIELD(uint16_t, effect, 12) = CALL(sub_570b40, 1, 0);
+        FIELD(uint16_t, effect, 10) = CALL(Player_CanSpecialSummon, 0);
+        FIELD(uint16_t, effect, 12) = CALL(Player_CanSpecialSummon, 1, 0);
         CALL(Event_Post_5b9170, SIDE_BIT(ASKING & 0xff00) | 0xf1, 0x1e, 0, 0, 1, 0);
         CALL(sub_579810);
         return 0x7e;
     case 0x7e: {
         if (!(COUNT(side, 4) & 0xff00)) return 0x7a;
-        uint32_t *card = (uint32_t *)(0xa56574 + (side & 1) * SIDE);
+        uint32_t *card = (uint32_t *)(Player_Deck + (side & 1) * SIDE);
         id = *card & 0xfff, owner = *card >> 12 & 1;
         CALL(sub_578430, side, id);
         if (!CALL(Field_FindSlot, side, card, side, id)) {
-            uint32_t kind = CALL(Card_GetId, id, 0xd, 0);
+            uint32_t kind = CALL(Card_Kind, id, 0xd, 0);
             CALL(Event_Post_5b9170, SIDE_BIT(side) | 0x20, kind, 0xd, 0);
         }
         CALL(Event_Post_5b9170, SIDE_BIT(side) | 0xf1, 0x1e, 0, 0);
-        if (!CALL(sub_402690, id, SIDE_BIT(side) | 0xf1, 0x1e, 0, 0) || (uint16_t)CALL(sub_4026c0, id) >= 5 || CALL(sub_567a00, id)) return 0x7c;
-        if ((int)CALL(CountActiveSlots_56a000, owner) > 0 && FIELD(uint16_t, effect, 10 + owner * 2)) {
+        if (!CALL(Card_IsMonster, id, SIDE_BIT(side) | 0xf1, 0x1e, 0, 0) || (uint16_t)CALL(Card_Level, id) >= 5 || CALL(Card_IsSpecialSummonOnly, id)) return 0x7c;
+        if ((int)CALL(Field_CountFreeZones, owner) > 0 && FIELD(uint16_t, effect, 10 + owner * 2)) {
             CALL(CopyWord_5675c0, 0xa55c90, card);
             return 0x7d;
         }
@@ -49,7 +49,7 @@ GAME_FN(0x58a880, CDECLCALL, uint16_t, Effect_58a880, (uint8_t *effect))
     case 0x7d:
         owner = GAME_VAR(uint32_t, 0xa55c90) >> 12 & 1;
         CALL(sub_5adb10, owner, 0xa55c90, 0, 0, 0xd, side);
-        FIELD(uint16_t, effect, 6 + owner * 2) |= 1 << (CALL(sub_56a030, owner, owner, 0xa55c90, 0, 0, 0xd, side) & 31);
+        FIELD(uint16_t, effect, 6 + owner * 2) |= 1 << (CALL(Field_FindFreeZone, owner, owner, 0xa55c90, 0, 0, 0xd, side) & 31);
         return 0x7a;
     case 0x7c:
         CALL(Event_Post_5b9170, SIDE_BIT(side) | 0x61, 1, 1, 0);

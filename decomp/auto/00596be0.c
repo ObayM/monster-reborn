@@ -11,10 +11,10 @@ _Static_assert(offsetof(Card596be0, b02) == 2 && offsetof(Card596be0, w04) == 4,
 static uint32_t Card596be0_Finish(Card596be0 *card, uint32_t uVar2, uint32_t iVar4)
 {
     uint32_t offset = iVar4 * 0x90u + (uVar2 & 1u) * 0xd44u;
-    uint16_t *base = &GAME_VAR(uint16_t, 0xa55d74);
+    uint16_t *base = &GAME_VAR(uint16_t, Place_Card);
     uint16_t raw = *(uint16_t *)((uint8_t *)base + offset);
     uint32_t value = ((uint32_t)raw) & 0xfffu;
-    uint32_t result = CALL(sub_4026c0, value);
+    uint32_t result = CALL(Card_Level, value);
     result = result + 1u;
     CALL(sub_592a50, card, result);
     return 1;

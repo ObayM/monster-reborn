@@ -40,7 +40,7 @@ GAME_FN(0x595d60, CDECLCALL, uint32_t, StateMachine_Step_595d60, (uint8_t *param
 
             uint32_t arg1 = v & 0xfffu;
             uint32_t arg2 = ((v >> 12) & 1u) + (((v >> 24) & 0x7fu) * 2u);
-            uint32_t u5 = CALL(Card_GetId, arg1);
+            uint32_t u5 = CALL(Card_Kind, arg1);
 
             uint16_t field1 = *(uint16_t *)(param_1 + 2);
             uint32_t cmd1 = (uint32_t)((((uint32_t)field1 & 1u) << 15) | 0xdfu);

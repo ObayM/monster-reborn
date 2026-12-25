@@ -9,7 +9,7 @@ GAME_FN(0x57c250, CDECLCALL, uint32_t, sub_57c250, (uint32_t param1, uint32_t pa
         return 0;
     }
 
-    uint32_t entry = *(const uint32_t *)(0xa55d74u
+    uint32_t entry = *(const uint32_t *)(Place_Card
                                          + high_byte * 0x90u
                                          + (low_byte & 1u) * (0x351u * 4u));
 

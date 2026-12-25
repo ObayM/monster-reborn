@@ -10,7 +10,7 @@ GAME_FN(0x5735d0, CDECLCALL, uint32_t, Command_5735d0, (void))
     }
     if (step > 1) return END_COMMAND();
     if (!step) NEXT_STEP();
-    uint32_t *card = (uint32_t *)(0xa56434 + player * SIDE + i * 4);
+    uint32_t *card = (uint32_t *)(Player_Hand + player * SIDE + i * 4);
     CALL(CopyWord_5675c0, &MOVING, card);
     *card &= ~0xfffu;
     show_move(MOVING, SPOT(player, 0xb, i) | 0x8000, SPOT(MOVING >> 12, 0xd, !ARG(2)));

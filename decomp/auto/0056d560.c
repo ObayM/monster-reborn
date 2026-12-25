@@ -7,7 +7,7 @@ GAME_FN(0x56d560, CDECLCALL, uint32_t, Table_Lookup_56d560, (uint32_t param1, ui
     int32_t count = (int32_t)*(volatile uint16_t *)(t + 0x00a55d7eu);
 
     if (count > 0) {
-        uint32_t p = t + 0x00a55dc0u;
+        uint32_t p = t + Place_LinkKind;
         int32_t i = 0;
         do {
             uint8_t flag = *(volatile uint8_t *)p;

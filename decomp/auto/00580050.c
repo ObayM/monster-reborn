@@ -9,6 +9,6 @@ GAME_FN(0x580050, CDECLCALL, uint32_t, sub_580050, (uint32_t param1, uint32_t pa
     uint32_t bit0 = word & 1;
     uint32_t bits = (word >> 1) & 0x1f;
     uint32_t off = bit0 * 0xd44u + bits * 0x90u;
-    uint16_t v = *(const uint16_t *)(uintptr_t)(0x00a55d7a + off);
+    uint16_t v = *(const uint16_t *)(uintptr_t)(Place_Flags + off);
     return ((uint32_t)v >> 9) & 1;
 }

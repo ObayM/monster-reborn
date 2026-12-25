@@ -13,6 +13,6 @@ GAME_FN(0x572780, CDECLCALL, uint32_t, Command_572780, (void))
     }
     uint32_t busy = CALL(List_AnyPredicateTrue_44ba10);
     if (busy) return busy;
-    if (away) CALL(CardRecord_Add, &MOVING, 0); else CALL(Card_AppendEntry, &MOVING);
+    if (away) CALL(Banished_AddCard, &MOVING, 0); else CALL(Grave_AddCard, &MOVING);
     return END_COMMAND();
 }

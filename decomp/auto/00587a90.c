@@ -54,7 +54,7 @@ GAME_FN(0x587a90, CDECLCALL, uint16_t, Script_Run, (ScriptObj *p, uint32_t p2)) 
             return 0x7a;
         }
         uint32_t idx = (uint32_t)(st >> 8);
-        uint32_t q = CALL(sub_56a030, (uint32_t)(p->flags & 1));
+        uint32_t q = CALL(Field_FindFreeZone, (uint32_t)(p->flags & 1));
         uint32_t f = (uint32_t)(p->flags & 1);
         if (((((GAME_VAR(uint32_t, Duel_Seats) >> 1) & 3) >> (f & 31)) & 1) == 0) {
             CALL(FindEntryByHighByte_40ccb0, idx + 1);
@@ -78,7 +78,7 @@ GAME_FN(0x587a90, CDECLCALL, uint16_t, Script_Run, (ScriptObj *p, uint32_t p2)) 
         return 0x7b;
 
     case 5: {
-        uint32_t r = CALL(Card_GetId, (uint32_t)p->cmd);
+        uint32_t r = CALL(Card_Kind, (uint32_t)p->cmd);
         CALL(sub_40c940, (uint32_t)(p->flags & 1), 8, r & 0xffff, 0);
         return 0x7c;
     }

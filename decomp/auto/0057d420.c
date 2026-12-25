@@ -4,11 +4,11 @@
 GAME_FN(0x57d420, CDECLCALL, int32_t, sub_57d420, (uint32_t param_1)) {
     uint16_t unit = *(const volatile uint16_t *)(param_1 + 2);
     uint32_t bit = (uint32_t)unit & 1u;
-    uint32_t flags = ((uint32_t)*(volatile uint8_t *)0xa54e5c >> 1) & 3u;
+    uint32_t flags = ((uint32_t)*(volatile uint8_t *)Duel_Seats >> 1) & 3u;
     if (((flags >> bit) & 1u) != 0) {
         uint32_t other = (~bit) & 1u;
-        uint32_t v_other = *(volatile uint16_t *)(0xa55d64 + other * 0xd44u);
-        uint32_t v_this = *(volatile uint16_t *)(0xa55d64 + bit * 0xd44u);
+        uint32_t v_other = *(volatile uint16_t *)(Player_LifePoints + other * 0xd44u);
+        uint32_t v_this = *(volatile uint16_t *)(Player_LifePoints + bit * 0xd44u);
         if (v_this <= v_other + 1000u) {
             return -1;
         }

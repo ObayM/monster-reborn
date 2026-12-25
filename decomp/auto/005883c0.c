@@ -21,13 +21,13 @@ GAME_FN(0x5883c0, CDECLCALL, uint16_t, sub_5883c0, (uint8_t *card)) {
         }
 
         {
-            int32_t v = (int32_t)CALL(sub_56f690, 1u - (FIELD(uint8_t, card, 2) & 1u), (uint32_t)i);
+            int32_t v = (int32_t)CALL(Monster_Attack, 1u - (FIELD(uint8_t, card, 2) & 1u), (uint32_t)i);
 
             if (v == best) {
                 count++;
             } else {
                 uint32_t id =
-                    CALL(Card_GetId, (uint32_t)FIELD(uint16_t, card, 0)) & 0xffffu;
+                    CALL(Card_Kind, (uint32_t)FIELD(uint16_t, card, 0)) & 0xffffu;
 
                 if (id == 0x2adu) {
                     if (best < 0 || v > best) {
@@ -70,7 +70,7 @@ GAME_FN(0x5883c0, CDECLCALL, uint16_t, sub_5883c0, (uint8_t *card)) {
                     return sub_5883c0_failcode();
                 }
 
-                if ((int32_t)CALL(sub_56f690, a44, sum) != best) {
+                if ((int32_t)CALL(Monster_Attack, a44, sum) != best) {
                     return sub_5883c0_failcode();
                 }
 

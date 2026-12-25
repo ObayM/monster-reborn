@@ -18,8 +18,8 @@ GAME_FN(0x40be00, CDECLCALL, uint32_t, sub_40be00, (void)) {
             CALL(StrCat_5bde70, (uint32_t)(uintptr_t)buf, 0xcc);
             CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);
         } else if (code == 0x8cu) {
-            uint32_t v = CALL(Card_GetIntID, si);
-            v = CALL(sub_402290, v);
+            uint32_t v = CALL(Card_FromKind, si);
+            v = CALL(Card_Name, v);
             CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0x8cu, v);
             CALL(sub_5bf800, (uint32_t)(uintptr_t)buf);
         } else {

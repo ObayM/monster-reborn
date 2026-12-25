@@ -21,7 +21,7 @@ GAME_FN(0x403900, CDECLCALL, void, BustUpReaction_403900, (uint32_t player, uint
 
     if (player != (((uint8_t)~GAME_VAR(uint8_t, Duel_Seats)) & 1u)) return;
     if (delta >= 0) return;
-    lp = FIELD(uint16_t, (void *)0xa55d64, (player & 1u) * 3396u);
+    lp = FIELD(uint16_t, (void *)Player_LifePoints, (player & 1u) * 3396u);
     if (lp == 0) return;
 
     if ((int32_t)((uint32_t)lp + (uint32_t)delta) <= 0) {

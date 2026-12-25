@@ -24,7 +24,7 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
 
     uint32_t v0 = GAME_VAR(uint32_t, 0xa550a0);
     uint32_t esi = (v0 >> 15) & 1;
-    uint32_t ebp = CALL(Card_GetIntID, v0 >> 16) & 0xffff;
+    uint32_t ebp = CALL(Card_FromKind, v0 >> 16) & 0xffff;
 
     uint32_t v4 = GAME_VAR(uint32_t, 0xa550a4);
     uint32_t ebx = v4 & 0xff;
@@ -39,8 +39,8 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
         if ((r & 0xff) == esi && ((r >> 8) & 0xff) == ebx)
             edi = r >> 16;
     } else if (ebx == 0xe) {
-        uint32_t id = CALL(Card_GetId, ebp);
-        if (CALL(Player_CountCardsWithId_56cbd0, esi, id) == 0)
+        uint32_t id = CALL(Card_Kind, ebp);
+        if (CALL(Grave_CountKind, esi, id) == 0)
             edi = 0xffffffff;
     }
 
@@ -53,15 +53,15 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
                     StateStep_406b20();
                     return;
                 }
-                uint8_t b = *(uint8_t *)(uintptr_t)(0xa55d6a + (esi & 1) * 0xD44);
+                uint8_t b = *(uint8_t *)(uintptr_t)(Player_GraveCount + (esi & 1) * 0xD44);
                 if (edi == (uint32_t)((int32_t)b - 1)) {
                     StateStep_406b20();
                     return;
                 }
                 CALL(sub_56c9e0, esi, loc);
             } else {
-                uint32_t id = CALL(Card_GetId, ebp);
-                if (CALL(Player_CountCardsWithId_56cbd0, esi, id) == 0) {
+                uint32_t id = CALL(Card_Kind, ebp);
+                if (CALL(Grave_CountKind, esi, id) == 0) {
                     StateStep_406b20();
                     return;
                 }
@@ -81,8 +81,8 @@ GAME_FN(0x406b20, CDECLCALL, void, sub_406b20, (void))
     } else if (st == 1) {
         if ((CALL(sub_41d050, (void *)(uintptr_t)GAME_VAR(uint32_t, 0x5f300c)) & 0xff) != 0)
             return;
-        if (CALL(sub_402690, ebp) != 0) {
-            uint32_t id = CALL(Card_GetId, ebp) & 0xffff;
+        if (CALL(Card_IsMonster, ebp) != 0) {
+            uint32_t id = CALL(Card_Kind, ebp) & 0xffff;
             CALL(sub_403bf0, esi, id);
         }
         StateStep_406b20();

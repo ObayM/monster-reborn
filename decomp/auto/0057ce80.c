@@ -50,7 +50,7 @@ GAME_FN(0x57ce80, CDECLCALL, uint32_t, StateMachine_57ce80, (uint16_t *param_1, 
         return 1;
     }
 
-    if (CALL(sub_5709d0, (uint32_t)(param_1[1] & 1u), 0x60f) == 0) {
+    if (CALL(Player_HasMark, (uint32_t)(param_1[1] & 1u), 0x60f) == 0) {
         state = ((uint32_t)GAME_VAR(uint16_t, 0xa55c8c) >> 8) & 0xffu;
 
         switch (state) {
@@ -165,7 +165,7 @@ GAME_FN(0x57ce80, CDECLCALL, uint32_t, StateMachine_57ce80, (uint16_t *param_1, 
         }
 
         if (state == 3) {
-            uint32_t count = CALL(CountActiveSlots_569d50, (uint32_t)(param_1[1] & 1u));
+            uint32_t count = CALL(Field_CountMonsters, (uint32_t)(param_1[1] & 1u));
             if (count == 0) {
                 AdvanceW8c_57ce80();
                 return 0;
@@ -173,7 +173,7 @@ GAME_FN(0x57ce80, CDECLCALL, uint32_t, StateMachine_57ce80, (uint16_t *param_1, 
 
             {
                 uint32_t base = ((uint32_t)GAME_VAR(uint16_t, 0xa55c8e) >> 8) & 0xffu;
-                uint32_t count2 = CALL(CountActiveSlots_569d50, (uint32_t)(param_1[1] & 1u));
+                uint32_t count2 = CALL(Field_CountMonsters, (uint32_t)(param_1[1] & 1u));
                 uint32_t sum = base + count2;
                 uint32_t found = 0;
                 uint32_t outer;
@@ -184,7 +184,7 @@ GAME_FN(0x57ce80, CDECLCALL, uint32_t, StateMachine_57ce80, (uint16_t *param_1, 
 
                     for (inner = 0; inner < 5u; inner++) {
                         uint32_t offset = bank * 0xd44u + inner * 0x90u;
-                        uint32_t raw = *(uint32_t *)(0xa55d74u + offset);
+                        uint32_t raw = *(uint32_t *)(Place_Card + offset);
                         uint32_t value = raw & 0xfffu;
                         uint32_t r1;
                         uint32_t r2;
@@ -193,12 +193,12 @@ GAME_FN(0x57ce80, CDECLCALL, uint32_t, StateMachine_57ce80, (uint16_t *param_1, 
                             continue;
                         }
 
-                        r1 = CALL(sub_4026c0, value) & 0xffffu;
+                        r1 = CALL(Card_Level, value) & 0xffffu;
                         if ((int32_t)r1 <= (int32_t)base) {
                             continue;
                         }
 
-                        r2 = CALL(sub_4026c0, value) & 0xffffu;
+                        r2 = CALL(Card_Level, value) & 0xffffu;
                         if ((int32_t)r2 <= (int32_t)sum) {
                             found = 1;
                             break;
@@ -241,7 +241,7 @@ GAME_FN(0x57ce80, CDECLCALL, uint32_t, StateMachine_57ce80, (uint16_t *param_1, 
                     bank = GAME_VAR(uint32_t, 0xa55044) & 1u;
                     row = GAME_VAR(uint32_t, 0xa5504c);
                     offset = bank * 0xd44u + row * 0x90u;
-                    raw = *(uint32_t *)(0xa55d74u + offset);
+                    raw = *(uint32_t *)(Place_Card + offset);
                     if ((raw & 0xfffu) == 0) {
                         return 0;
                     }

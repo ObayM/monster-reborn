@@ -3,7 +3,7 @@
 /* Checks a computed baseline against qualifying entries in the slot table selected by bit 2 of the parameter. */
 GAME_FN(0x5b4d40, CDECLCALL, uint32_t, sub_5b4d40, (uint8_t *param)) {
     uint32_t b = (*(volatile uint8_t *)(param + 2)) & 1u;
-    if (CALL(sub_5709d0, 1u - b, 0x3ca) != 0) {
+    if (CALL(Player_HasMark, 1u - b, 0x3ca) != 0) {
         return 0;
     }
 
@@ -17,9 +17,9 @@ GAME_FN(0x5b4d40, CDECLCALL, uint32_t, sub_5b4d40, (uint8_t *param)) {
         uint32_t a = (0u - bb - 1u) & 1u;
         uint32_t off = esi + a * 0xd44u;
 
-        if ((*(uint32_t *)(0xa55d74u + off) & 0xfffu) != 0 &&
-            (*(uint8_t *)(0xa55d7au + off) & 1u) == 0) {
-            uint32_t r = CALL(sub_56f690, a, idx);
+        if ((*(uint32_t *)(Place_Card + off) & 0xfffu) != 0 &&
+            (*(uint8_t *)(Place_Flags + off) & 1u) == 0) {
+            uint32_t r = CALL(Monster_Attack, a, idx);
             if ((int32_t)r < (int32_t)threshold) {
                 return 1;
             }

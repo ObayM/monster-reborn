@@ -5,8 +5,8 @@ GAME_FN(0x44c320, CDECLCALL, uint32_t, sub_44c320, (void)) {
     uint32_t x = GAME_VAR(uint32_t, Duel_Seats);
     uint32_t b = x & 1;
     uint32_t a = (~x) & 1;
-    int32_t pa = (int32_t)(uint32_t)GAME_VAR(uint16_t, 0xa55d64 + a * 3396);
-    int32_t pb = (int32_t)(uint32_t)GAME_VAR(uint16_t, 0xa55d64 + b * 3396);
+    int32_t pa = (int32_t)(uint32_t)GAME_VAR(uint16_t, Player_LifePoints + a * 3396);
+    int32_t pb = (int32_t)(uint32_t)GAME_VAR(uint16_t, Player_LifePoints + b * 3396);
     int32_t diff = pa - pb;
     uint32_t mode;
     if (diff >= 3000) {

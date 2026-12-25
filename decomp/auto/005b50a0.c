@@ -11,5 +11,5 @@ GAME_FN(0x5b50a0, CDECLCALL, uint32_t, sub_5b50a0, (uint8_t *param)) {
         return 1;
 
     flag = param[2] & 1;
-    return ((int32_t)CALL(CountActiveSlots_569d50, 1 - flag) > 2) ? 1 : 0;
+    return ((int32_t)CALL(Field_CountMonsters, 1 - flag) > 2) ? 1 : 0;
 }

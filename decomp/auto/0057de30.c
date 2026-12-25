@@ -16,7 +16,7 @@ GAME_FN(0x57de30, CDECLCALL, uint32_t, sub_57de30, (TaskSlot *p)) {
     uint32_t state;
     uint32_t r;
 
-    edi = CALL(sub_5709d0, p->flags & 1, 0x60f);
+    edi = CALL(Player_HasMark, p->flags & 1, 0x60f);
     d = GAME_VAR(uint32_t, 0xa55c8c);
     if (((d & 0xffffu) >> 8) == 0) {
         uint32_t eax = (d & 0xffff0000u) | (uint32_t)p->flags;
@@ -27,7 +27,7 @@ GAME_FN(0x57de30, CDECLCALL, uint32_t, sub_57de30, (TaskSlot *p)) {
         r = CALL(sub_570bb0, p->flags & 1);
         if (r == 0) return 0xffffffffu;
         if (edi == 0) {
-            uint32_t cid = CALL(Card_GetId, (r & 0xffff0000u) | (uint32_t)p->id);
+            uint32_t cid = CALL(Card_Kind, (r & 0xffff0000u) | (uint32_t)p->id);
             uint32_t ok = CALL(Selection_Build, p->flags & 1, cid, 0);
             if (ok == 0) return 0xffffffffu;
             goto dispatch_b;
@@ -39,21 +39,21 @@ GAME_FN(0x57de30, CDECLCALL, uint32_t, sub_57de30, (TaskSlot *p)) {
 dispatch_a:
     state = (GAME_VAR(uint32_t, 0xa55c8c) & 0xffffu) >> 8;
     if (state == 0) {
-        uint32_t cid = CALL(Card_GetIntID, 0x60f);
+        uint32_t cid = CALL(Card_FromKind, 0x60f);
         CALL(sub_578400, p->flags & 1, cid);
         CALL(sub_5bf800, 0x50);
         goto update_state;
     }
     if (state == 1) {
         uint32_t a, b, idx, v;
-        if (CALL(CountActiveSlots_569d50, p->flags & 1) == 0) return 1;
+        if (CALL(Field_CountMonsters, p->flags & 1) == 0) return 1;
         if ((GAME_VAR(uint32_t, 0xa54e54) & 0x102u) != 0 && p->count != 0) return 1;
         CALL(sub_5929d0);
         if (CALL(sub_5aa440, 0xf0) == 0) return 0;
         a = GAME_VAR(uint32_t, 0xa55044) & 1u;
         b = GAME_VAR(uint32_t, 0xa5504c);
         idx = a * 0x351u + b * 0x24u;
-        v = *(uint32_t *)(uintptr_t)(0xa55d74u + idx * 4u);
+        v = *(uint32_t *)(uintptr_t)(Place_Card + idx * 4u);
         if ((v & 0xfffu) == 0) return 0;
         if (CALL(sub_5aa480) == 0) return 0;
         CALL(sub_577950, (uint32_t)(uintptr_t)p,
@@ -71,7 +71,7 @@ dispatch_b:
         goto update_state;
     }
     if (state == 1) {
-        uint32_t id = CALL(Card_GetId, (uint32_t)p->id);
+        uint32_t id = CALL(Card_Kind, (uint32_t)p->id);
         id &= 0xffffu;
         CALL(sub_40c940, p->flags & 1, 0x1a, id, 0);
         goto update_state;

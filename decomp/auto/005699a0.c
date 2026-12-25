@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* forwards to 0x569820 with a trailing -1 argument */
-GAME_FN(0x5699a0, CDECLCALL, uint32_t, sub_5699a0, (uint32_t a, uint32_t b)) {
-    return CALL(sub_569820, a, b, 0xffffffff);
+/* face-up cards of this kind whose effect works */
+GAME_FN(0x5699a0, CDECLCALL, uint32_t, Field_CountActive, (uint32_t a, uint32_t b)) {
+    return CALL(Field_CountActiveExcept, a, b, 0xffffffff);
 }

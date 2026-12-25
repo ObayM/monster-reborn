@@ -41,7 +41,7 @@ GAME_FN(0x578540, CDECLCALL, void, sub_578540, (uint32_t p1, uint32_t p2, uint16
     CALL(Event_Post_5b9170, ((p1 != 0) ? 0x8000u : 0u) | 0x43u, n, 0, 1);
 
     if (((s >> 8) & 0xf0000) != (s & 0xf0000)) {
-        uint32_t id = CALL(Card_GetId, (uint32_t)p3[1]) & 0xffff;
+        uint32_t id = CALL(Card_Kind, (uint32_t)p3[1]) & 0xffff;
         int hit = 0;
         if (id > 0x20a) {
             if (id == 0x530 || id == 0x5e7) hit = 1;
@@ -55,10 +55,10 @@ GAME_FN(0x578540, CDECLCALL, void, sub_578540, (uint32_t p1, uint32_t p2, uint16
         if (((s >> 16) & 0xf) != p1) {
             uint32_t i;
             uint32_t sel = (0xffffffffu - p1) & 1;
-            uint32_t base = 0xa56044u + sel * 849u * 4u;
+            uint32_t base = SpellPlace_Card + sel * 849u * 4u;
             for (i = 5; (int32_t)i <= 10; i++, base += 0x90) {
                 uint32_t e = GAME_VAR(uint32_t, base) & 0xfff;
-                uint32_t r = CALL(Card_GetId, e);
+                uint32_t r = CALL(Card_Kind, e);
                 if ((uint16_t)r == 0x415) {
                     uint32_t w = GAME_VAR(uint32_t, base + 0x8c);
                     uint32_t b6 = GAME_VAR(uint8_t, base + 6);
@@ -75,7 +75,7 @@ GAME_FN(0x578540, CDECLCALL, void, sub_578540, (uint32_t p1, uint32_t p2, uint16
     }
 
     {
-        uint16_t id2 = (uint16_t)CALL(Card_GetId, (uint32_t)p4[1]);
+        uint16_t id2 = (uint16_t)CALL(Card_Kind, (uint32_t)p4[1]);
         if (id2 == 0x2da && (*(uint8_t *)p4 & 0xc0) == 0) {
             uint32_t hi = (s >> 24) & 0xf;
             uint32_t sh = s >> 28;

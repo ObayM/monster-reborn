@@ -10,7 +10,7 @@ GAME_FN(0x57b530, CDECLCALL, uint32_t, sub_57b530, (uint32_t param_1, uint32_t p
 
     uint32_t bit = low & 1;
     uint32_t offset = mode * 0x90 + bit * 0xd44;
-    if ((*(uint32_t *)(0xa55d74 + offset) & 0xfff) == 0)
+    if ((*(uint32_t *)(Place_Card + offset) & 0xfff) == 0)
         return 0;
 
     uint32_t field = *(uint16_t *)(param_1 + 2);

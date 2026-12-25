@@ -18,12 +18,12 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, sub_5a2d60, (uint32_t param_1)) {
         uint16_t w44 = FIELD(uint16_t, (uint8_t *)(uintptr_t)(0xa57844u + esi), 0);
         uint16_t w46 = FIELD(uint16_t, (uint8_t *)(uintptr_t)(0xa57846u + esi), 0);
 
-        if (CALL(sub_56b440, (uint32_t)w46, (uint32_t)(w44 >> 8)) == 0) {
+        if (CALL(Card_IsProhibited, (uint32_t)w46, (uint32_t)(w44 >> 8)) == 0) {
             uint32_t f1 = GAME_VAR(uint32_t, 0xa57840);
             uint16_t w46_now = FIELD(uint16_t, (uint8_t *)(uintptr_t)(0xa57846u + esi), 0);
             uint32_t code1 = (((f1 & 0x700u) | (param_1 << 0x17) | 0x282000u) << 8) |
                              (uint32_t)w46_now;
-            uint32_t id = CALL(Card_GetId, (uint32_t)w46_now) & 0xffffu;
+            uint32_t id = CALL(Card_Kind, (uint32_t)w46_now) & 0xffffu;
 
             if (id <= 0x18eu) {
                 if (id == 0x18eu || id == 0x188u) {
@@ -47,7 +47,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, sub_5a2d60, (uint32_t param_1)) {
                 if ((half & 0x10u) != 0) {
                     uint32_t f2 = GAME_VAR(uint32_t, 0xa57840);
                     uint32_t small = (f2 >> 8) & 7u;
-                    uint32_t table_addr = 0xa55d74u + small * 0x90u +
+                    uint32_t table_addr = Place_Card + small * 0x90u +
                                           (param_1 & 1u) * 0xd44u;
                     uint32_t table_val = FIELD(uint32_t, (uint8_t *)(uintptr_t)table_addr, 0);
 
@@ -61,7 +61,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, sub_5a2d60, (uint32_t param_1)) {
 
                         b = GAME_VAR(uint8_t, 0xa57841);
                         packed = (((uint32_t)b & 7u) << 8) | (param_1 & 0xffu);
-                        res = CALL(Card_GetIntID, 0x5f3u);
+                        res = CALL(Card_FromKind, 0x5f3u);
                         CALL(Event_Post_Flag, param_1, res, packed, 0xbu);
                     }
                 }
@@ -73,7 +73,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, sub_5a2d60, (uint32_t param_1)) {
         uint16_t w0 = FIELD(uint16_t, (uint8_t *)(uintptr_t)slot_other, 0);
         uint16_t w2 = FIELD(uint16_t, (uint8_t *)(uintptr_t)slot_other, 2);
 
-        if (CALL(sub_56b440, (uint32_t)w2, (uint32_t)(w0 >> 8)) != 0) {
+        if (CALL(Card_IsProhibited, (uint32_t)w2, (uint32_t)(w0 >> 8)) != 0) {
             return 1;
         }
 
@@ -82,7 +82,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, sub_5a2d60, (uint32_t param_1)) {
             uint16_t w2_now = FIELD(uint16_t, (uint8_t *)(uintptr_t)slot_other, 2);
             uint32_t code2 = (((f2 & 0x3800u) | (flag_a << 0x1a) | 0x1410000u) << 5) |
                              (uint32_t)w2_now;
-            uint32_t id2 = CALL(Card_GetId, (uint32_t)w2_now) & 0xffffu;
+            uint32_t id2 = CALL(Card_Kind, (uint32_t)w2_now) & 0xffffu;
 
             if (id2 > 0x261u) {
                 if (id2 == 0x419u) {
@@ -94,7 +94,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, sub_5a2d60, (uint32_t param_1)) {
                     if ((half & 0x10u) != 0) {
                         uint32_t f3 = GAME_VAR(uint32_t, 0xa57840);
                         uint32_t small = (f3 >> 0xb) & 7u;
-                        uint32_t table_addr = 0xa55d74u + small * 0x90u +
+                        uint32_t table_addr = Place_Card + small * 0x90u +
                                               (flag_a & 1u) * 0xd44u;
                         uint32_t table_val = FIELD(uint32_t, (uint8_t *)(uintptr_t)table_addr, 0);
 
@@ -107,14 +107,14 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, sub_5a2d60, (uint32_t param_1)) {
 
                             f3 = GAME_VAR(uint32_t, 0xa57840);
                             packed = (((f3 >> 0xb) & 7u) << 8) | (flag_a & 0xffu);
-                            res = CALL(Card_GetIntID, 0x5f3u);
+                            res = CALL(Card_FromKind, 0x5f3u);
                             CALL(Event_Post_Flag, flag_a, res, packed, 0xbu);
                         }
                     }
                 }
             } else if (id2 == 0x261u) {
                 uint32_t f3 = GAME_VAR(uint32_t, 0xa57840);
-                uint32_t r = CALL(sub_56f6d0, param_1, (f3 >> 8) & 7u);
+                uint32_t r = CALL(Monster_Race, param_1, (f3 >> 8) & 7u);
 
                 if ((r & 0xffffu) != 2u) {
                     uint16_t w2_a = FIELD(uint16_t, (uint8_t *)(uintptr_t)slot_other, 2);
@@ -134,7 +134,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, sub_5a2d60, (uint32_t param_1)) {
                 CALL(sub_5ba490, code2, (uint32_t)b, 0u);
             } else if (id2 == 0x189u) {
                 uint32_t f3 = GAME_VAR(uint32_t, 0xa57840);
-                uint32_t r = CALL(sub_56f6d0, param_1, (f3 >> 8) & 7u);
+                uint32_t r = CALL(Monster_Race, param_1, (f3 >> 8) & 7u);
 
                 if ((r & 0xffffu) != 7u) {
                     uint32_t f4 = GAME_VAR(uint32_t, 0xa57840);
@@ -166,7 +166,7 @@ GAME_FN(0x5a2d60, CDECLCALL, uint32_t, sub_5a2d60, (uint32_t param_1)) {
 
                     if (CALL(sub_57ee80, code2, cx & 0xffu, cx) != 0) {
                         uint16_t card2 = GAME_VAR(uint16_t, 0xa57842);
-                        uint32_t card_id = CALL(Card_GetId, (uint32_t)card2);
+                        uint32_t card_id = CALL(Card_Kind, (uint32_t)card2);
                         uint32_t ev = flag_a ? 0x80adu : 0xadu;
                         uint8_t b;
 

@@ -21,8 +21,8 @@ GAME_FN(0x57cb80, CDECLCALL, uint32_t, sub_57cb80, (uint32_t param_1)) {
         if ((bit & 1u) != 0) {
             GAME_VAR(uint16_t, 0xa558b4) = 1;
         } else {
-            uint32_t id = CALL(Card_GetIntID, 0x228);
-            uint32_t v = CALL(sub_402290, id);
+            uint32_t id = CALL(Card_FromKind, 0x228);
+            uint32_t v = CALL(Card_Name, id);
             CALL(Format_ExpandString, (uint8_t *)guest_frame(), 0xe4, v);
             CALL(sub_5bf800, (uint8_t *)guest_frame());
             CALL(SetGlobalPair_5bf9a0, 1, 0);

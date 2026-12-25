@@ -5,7 +5,7 @@ GAME_FN(0x57b1f0, CDECLCALL, uint32_t, sub_57b1f0, (void *param_1, uint32_t para
     uint32_t side = param_2 & 0xff;
     uint32_t off;
     uint32_t result;
-    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, 0xa55d74);
+    uint8_t *base = (uint8_t *)&GAME_VAR(uint8_t, Place_Card);
 
     if (idx >= 5)
         return 0;
@@ -18,7 +18,7 @@ GAME_FN(0x57b1f0, CDECLCALL, uint32_t, sub_57b1f0, (void *param_1, uint32_t para
     if ((*(uint32_t *)(base + off) & 0xfff) == 0)
         return 0;
 
-    result = CALL(sub_56c510, side, idx);
+    result = CALL(Place_CanBeTargeted, side, idx);
     if (result == 0)
         return 0;
 

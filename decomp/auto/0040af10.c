@@ -3,7 +3,7 @@
 /* rolls a per-slot RNG value and requests an entry of kind 0xb, storing a non-null result as pending data */
 GAME_FN(0x40af10, CDECLCALL, void, Slot_RollEntry, (void)) {
     uint32_t idx = ((GAME_VAR(uint32_t, 0xa550a0) & 0xffff) >> 15) & 1;
-    uint16_t word = *(uint16_t *)(0xa55d68 + idx * 0xd44); /* 849 * 4 */
+    uint16_t word = *(uint16_t *)(Player_HandCount + idx * 0xd44); /* 849 * 4 */
     uint32_t low = word & 0xff;
 
     if (low < 2) {

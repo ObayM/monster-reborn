@@ -17,19 +17,19 @@ GAME_FN(0x58e670, CDECLCALL, uint32_t, ModeFlagUpdate_58e670, (uint8_t *self)) {
 
             if (mode == 0x80u) {
                 side = (*(volatile uint8_t *)(self + 2)) & 1u;
-                r = CALL(CountActiveSlots_56a000, side);
+                r = CALL(Field_CountFreeZones, side);
                 if ((int32_t)r < 4) {
                     return r & 0xffff0000u;
                 }
 
                 side = (*(volatile uint8_t *)(self + 2)) & 1u;
-                t = CALL(sub_570b40, side);
+                t = CALL(Player_CanSpecialSummon, side);
                 if (t == 0) {
                     return 0;
                 }
 
                 side = (*(volatile uint8_t *)(self + 2)) & 1u;
-                if ((*(volatile uint32_t *)&GAME_VAR(uint32_t, 0xa56430u + side * 0xd44u)
+                if ((*(volatile uint32_t *)&GAME_VAR(uint32_t, Player_State + side * 0xd44u)
                      & 0x10000u) != 0) {
                     return 0;
                 }
@@ -38,9 +38,9 @@ GAME_FN(0x58e670, CDECLCALL, uint32_t, ModeFlagUpdate_58e670, (uint8_t *self)) {
             }
 
             side = (*(volatile uint8_t *)(self + 2)) & 1u;
-            t = CALL(CountActiveSlots_56a000, side);
+            t = CALL(Field_CountFreeZones, side);
             if (t != 0) {
-                r = CALL(Card_GetIntID, 0x782u);
+                r = CALL(Card_FromKind, 0x782u);
                 side = (*(volatile uint8_t *)(self + 2)) & 1u;
                 *(uint32_t *)((uint8_t *)guest_frame() + 0x8) =
                     (side << 12) | (r & 0xfffu);

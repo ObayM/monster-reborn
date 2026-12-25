@@ -6,7 +6,7 @@ GAME_FN(0x575a80, CDECLCALL, uint32_t, sub_575a80, (uint32_t param_1, uint32_t *
     uint32_t bit12 = (v >> 12) & 1u;
 
     uint32_t tableIndex = bit12 * 0x351u;
-    uint8_t tableByte = *(uint8_t *)(0xa55d6c + tableIndex * 4u);
+    uint8_t tableByte = *(uint8_t *)(Player_BanishedCount + tableIndex * 4u);
 
     uint32_t p3 = ((uint32_t)tableByte << 8) | (bit12 | 0x1eu);
 
