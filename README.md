@@ -84,6 +84,7 @@ GAME=/path/to/game-folder tools/decomp/refs.sh        # record reference traces 
 GAME=/path/to/game-folder tools/decomp/verify.sh ADDR # verify one function against references
 GAME=/path/to/game-folder tools/decomp/gate.sh        # verify all functions together across the suite
 GAME=/path/to/game-folder tools/decomp/newgames.sh 1 20   # 20 random duels nobody recorded, original against C
+GAME=/path/to/game-folder tools/decomp/langames.sh 1 5    # the same over the LAN mode, two copies playing each other
 ```
 
 Replays only reach the code the game happens to run, so there are two more checks. The first runs a function next to the original in a made-up world, with every call faked, and keeps changing the values until each branch has gone both ways. The second plays the replays on the web build and compares every frame with the original.
@@ -97,7 +98,7 @@ make build/node/ygo.js && GAME=/path/to/game-folder tools/test/webreplay.sh   # 
 
 ## Not yet
 
-- 2-player LAN duels (needs DirectPlay)
+- 2-player LAN duels between two computers. Two copies on the same one can already find each other, start one with `YGO_LINK=host:/tmp/link` and the other with `YGO_LINK=join:/tmp/link` (`core/dplay.c` stands in for DirectPlay)
 
 ## License
 

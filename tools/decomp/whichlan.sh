@@ -5,7 +5,7 @@ set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); D=$(realpath $1); S=$2 L=$3; k=$(basename $D); shift 3
 export ROOT D S L k GAME=${GAME:-/root/yugioh/lr2} BIN=${BIN:-$ROOT/build/ygocore} W=$D/which_$(date +%H%M%S); mkdir -p $W
 t=$(sed -n ${L}p $D/none_$S.trace | grep -oE 't=[0-9]+' | cut -c3-)
-for x in host join; do { grep -v quit $ROOT/tests/scripts/lan_$x.script; echo "$((t + 200)) quit"; } > $W/$x.script; done
+for x in host join; do { grep -v '^600000' $D/none_$x/script; echo "$((t + 200)) quit"; } > $W/$x.script; done
 side() { # PART host|join SEED
     local d=$W/$1 v=(YGO_MONKEY=53000:$3); [ -n "${WILD:-}" ] && v=(YGO_WILD=53000:$3); [ -n "${RANDOM_ANSWERS:-}" ] && v+=(YGO_RIVAL_RANDOM=$3)
     "$ROOT/tools/mkgamedir.sh" $GAME $d/$2 DECKS=$3 > /dev/null

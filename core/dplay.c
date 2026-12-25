@@ -44,7 +44,7 @@ static void wire_open(void) {
 static void wire_send(uint32_t kind, const void *data, uint32_t size) {
 #ifndef __EMSCRIPTEN__
     struct packet p = { kind, now_ms(), size };
-    if (g_wire >= 0 && (send(g_wire, &p, sizeof p, MSG_NOSIGNAL) != sizeof p || size && send(g_wire, data, size, MSG_NOSIGNAL) != (ssize_t)size)) { close(g_wire); g_wire = -1; }
+    if (g_wire >= 0 && send(g_wire, &p, sizeof p, MSG_NOSIGNAL) == sizeof p && size) send(g_wire, data, size, MSG_NOSIGNAL);   /* wire_read notices when the other one is gone */
 #endif
 }
 /* takes in what has arrived; with YGO_DET, waits until the other clock is far enough that nothing earlier can still come */
