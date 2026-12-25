@@ -105,6 +105,24 @@ WIPE(0x54eac0, Wipe_Jitter)
         }
 }
 
+WIPE(0x54eee0, Wipe_Specks)
+{
+    for (int y = 0; y < h; y += 2)
+        for (int x = 0; x < w; x += 4) if ((int)RANDOM() <= t) part(p, x, y, least(4, w - x), least(2, h - y));
+}
+
+WIPE(0x550040, Wipe_FromTopRight)
+{
+    int n = most(w, h) * t >> 8, x = most(w - n, 0);
+    part(p, x, 0, x + n > w ? w - x : n, least(n, h));
+}
+
+WIPE(0x550250, Wipe_FromBottomLeft)
+{
+    int n = most(w, h) * t >> 8, y = most(h - n, 0);
+    part(p, 0, y, least(n, w), y + n > h ? h - y : n);
+}
+
 WIPE(0x550470, Wipe_FromCorner)
 {
     int n = most(w, h) * t >> 8, x = most(w - n, 0), y = most(h - n, 0);
@@ -118,6 +136,16 @@ WIPE(0x5506b0, Wipe_CombRows)
         int x = most(w - n - 1, 0);
         part(p, 0, y, least(n, w), least(1, h - y));
         part(p, x, y + 1, w - x, least(1, h - y - 1));
+    }
+}
+
+WIPE(0x5509f0, Wipe_CombColumns)
+{
+    int n = h * t >> 8;
+    for (int x = 0; x < w; x += 2) {
+        int y = most(h - n - 1, 0);
+        part(p, x, 0, least(1, w - x), least(n, h));
+        part(p, x + 1, y, least(1, w - x - 1), y + h > h ? h - y : h);
     }
 }
 
@@ -180,20 +208,48 @@ WIPE(0x5524b0, Wipe_RiseWithStrays)
 
 WIPE(0x552e40, Wipe_BlindsRight) { for (int i = 0; i < w; i++) if ((i & 7) <= t >> 5) part(p, i, 0, 1, h); }
 WIPE(0x553040, Wipe_BlindsLeft) { for (int i = 0; i < w; i++) if (7 - (i & 7) <= t >> 5) part(p, i, 0, 1, h); }
+WIPE(0x553240, Wipe_WideBlindsRight) { for (int i = 0; i < w; i++) if ((i & 15) <= t >> 4) part(p, i, 0, 1, h); }
 WIPE(0x553440, Wipe_WideBlindsLeft) { for (int i = 0; i < w; i++) if (15 - (i & 15) <= t >> 4) part(p, i, 0, 1, h); }
+WIPE(0x553640, Wipe_BlindsDown) { for (int i = 0; i < h; i++) if ((i & 7) <= t >> 5) part(p, 0, i, w, 1); }
 WIPE(0x553840, Wipe_BlindsUp) { for (int i = 0; i < h; i++) if (7 - (i & 7) <= t >> 5) part(p, 0, i, w, 1); }
+WIPE(0x553a40, Wipe_WideBlindsDown) { for (int i = 0; i < h; i++) if ((i & 15) <= t >> 4) part(p, 0, i, w, 1); }
 WIPE(0x553c40, Wipe_WideBlindsUp) { for (int i = 0; i < h; i++) if (15 - (i & 15) <= t >> 4) part(p, 0, i, w, 1); }
 
-WIPE(0x5540b0, Wipe_SlantedBlinds)
+/* every row starts a pixel before the one above, up to step - 2 of them */
+static void slanted(const struct wipe *p, int w, int h, int most_n, int step)
 {
     for (int y = 0; y < h; y++)
-        for (int x = -(y % 15); x < w; x += 16) {
-            int n = t >> 4;
+        for (int x = -(y % (step - 1)); x < w; x += step) {
+            int n = most_n;
             if (x + n > w) n = w - x;
             if (x < 0) part(p, 0, y, most(n + x, 0), 1);
             else part(p, x, y, n, 1);
         }
 }
+
+WIPE(0x553e40, Wipe_NarrowSlantedBlinds) { slanted(p, w, h, t >> 5, 8); }
+WIPE(0x5540b0, Wipe_SlantedBlinds) { slanted(p, w, h, t >> 4, 16); }
+
+/* squares that grow to fill their tile */
+static void squares(const struct wipe *p, int w, int h, int n, int step)
+{
+    for (int y = 0; y < h; y += step)
+        for (int x = 0; x < w; x += step) part(p, x, y, least(n, w - x), least(n, h - y));
+}
+
+WIPE(0x554590, Wipe_SmallSquares) { squares(p, w, h, t >> 5, 8); }
+WIPE(0x554800, Wipe_Squares) { squares(p, w, h, t >> 4, 16); }
+
+/* a circle around the middle of the top, then of the bottom */
+#define HALF_CIRCLE(row_at) \
+    int r = TRUNC(2 * sqrtl(w * w / 4 + h * h)) * t >> 8; \
+    for (int k = 0; k < r >> 1; k++) { \
+        int n = TRUNC(2 * sqrtl(r * r / 4 - k * k)), x = most((w >> 1) - (n >> 1), 0), y = most(row_at, 0); \
+        part(p, x, y, x + n > w ? w - x : n, least(1, h - y)); \
+    }
+
+WIPE(0x554a70, Wipe_CircleFromTop) { HALF_CIRCLE(k) }
+WIPE(0x554d20, Wipe_CircleFromBottom) { HALF_CIRCLE(h - k) }
 
 /* the three circles: around the middle of the left side, of the right side, and of the bottom's width */
 #define CIRCLE(r) \
@@ -237,6 +293,8 @@ static void dither(const struct wipe *p, int w, int h, int t, int step, uint32_t
 }
 
 WIPE(0x555820, Wipe_Dither1) { dither(p, w, h, t, 1, 0x5ecc9c); }
+WIPE(0x555a60, Wipe_Dither1Out) { dither(p, w, h, t, 1, 0x5eccdc); }
+WIPE(0x555ca0, Wipe_Dither2) { dither(p, w, h, t, 2, 0x5ecd1c); }
 WIPE(0x555f40, Wipe_Dither2Out) { dither(p, w, h, t, 2, 0x5ecd5c); }
 WIPE(0x5561e0, Wipe_Dither4) { dither(p, w, h, t, 4, 0x5ecd9c); }
 WIPE(0x556480, Wipe_Dither4Out) { dither(p, w, h, t, 4, 0x5ecddc); }
@@ -300,6 +358,16 @@ WIPE(0x559d40, Wipe_Turn)
     }
 }
 
+WIPE(0x55a480, Wipe_Rotate)
+{
+    ripple_table();
+    int angle = (0x100 - t) * 2;
+    FOR_BLOCKS(2, 2) {
+        int dx = x - w / 2, dy = y - h / 2, c = COS(angle), s = COS(angle - 0x80);
+        BLOCK(2, 2, (c * dx >> 16) - (s * dy >> 16) - dx, (c * dy >> 16) + (s * dx >> 16) - dy);
+    }
+}
+
 WIPE(0x55ae70, Wipe_Whirl)
 {
     const uint8_t *noise = ripple_table();
@@ -312,6 +380,16 @@ WIPE(0x55ae70, Wipe_Whirl)
     }
 }
 
+/* every tile slides in from its top edge, some sooner than others */
+WIPE(0x55b3d0, Wipe_TilesSlideIn)
+{
+    ripple_table();
+    FOR_BLOCKS(8, 8) {
+        int n = ((GAME_VAR(const uint8_t *, 0xa52eb4)[(x / 8 + y / 8 * 0x68) & 255] >> 1) + t >> 4) - 8;
+        if (n > 0) piece(p, x, y, least(8, w - x), least(least(n, 8), h - y), x, y + 8 - least(n, 8), NULL);
+    }
+}
+
 WIPE(0x55bca0, Wipe_Crumble)
 {
     const uint8_t *noise = ripple_table();
@@ -320,6 +398,23 @@ WIPE(0x55bca0, Wipe_Crumble)
         int col = x >> 2, row = y >> 2;
         BLOCK(4, 4, (noise[(col + 13 * row) & 255] - 0x80) * k >> 11, noise[(col + 19 * row) & 255] * k >> 11);
     }
+}
+
+/* the whole picture at once in coarse squares, which get finer until it's sharp */
+GAME_FN(0x557900, CDECLCALL, uint32_t, Wipe_Mosaic, (uint32_t dst, uint32_t src, int x, int y, int t, uint32_t mode, uint32_t level, struct rect *clip))
+{
+    struct wipe p = { dst, src, x, y, mode, level, (uint32_t)(uintptr_t)clip };
+    int w, h;
+    if (t <= 0) return 0;
+    if (t >= 0x100 && mode <= 3) return draw(&p, x, y, NULL, NULL);
+    CALL_THIS(METHOD(src, 0x38), src, &w, &h);
+    draw(&p, x, y, NULL, NULL);
+    struct rect all, seen;
+    CALL_STD(GAME_VAR(uint32_t, 0x5da2ac), &all, x, y, x + w, y + h);
+    int size = (0xff - t >> 2) + 1;
+    if (!clip) return CALL_THIS(METHOD(dst, 0x30), dst, size, &all);
+    CALL_STD(GAME_VAR(uint32_t, 0x5da2f4), &seen, &all, clip);
+    return CALL_THIS(METHOD(dst, 0x30), dst, size, &seen);
 }
 
 /* the whole picture at once, then the place it covers is passed on to the surface */
