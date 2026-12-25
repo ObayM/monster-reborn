@@ -1,27 +1,33 @@
-#include "../decomp.h"
+#include "../types/card_pile.h"
 
-/* updates a unit's flag word at +0x24 and increments its counter at +0xb8 */
-GAME_FN(0x43c5a0, THISCALL, void, Pile_AddCard, (uint8_t *self, uint32_t p2, uint32_t p3)) {
-    uint32_t w, r, a, b;
-    if ((uint8_t)p3 != 0) {
-        CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, self, 0), 0x10), self, p2);
+/* adds a card: shows it if asked, takes the facing of the current top card, and makes the new card the top one */
+GAME_FN(0x43c5a0, THISCALL, void, Pile_AddCard, (Pile *self, uint32_t card, uint32_t show_card)) {
+    uint32_t spot, top, word, count;
+
+    if ((uint8_t)show_card != 0) {
+        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), PILE_SET_CARD), self, card);
     }
-    w = FIELD(uint16_t, self, 0x24);
-    if (((uint8_t)w & 0x3e) == 0x1a) {
-        r = 0;
+
+    spot = self->spot;
+    if (((uint8_t)spot & 0x3e) == 0x1a) {
+        top = 0;
     } else {
-        r = CALL(Place_CountCards, w & 1, (w >> 1) & 0x1f);
-        r = r - 1;
+        top = CALL(Place_CountCards, spot & 1, (spot >> 1) & 0x1f);
+        top = top - 1;
     }
-    w = FIELD(uint16_t, self, 0x24);
-    r = CALL(Card_IsFaceUp, w & 1, (w >> 1) & 0x1f, r);
-    p3 = (p3 & 0xffffff00u) | (r != 0 ? 1u : 0u);
-    w = FIELD(uint16_t, self, 0x24);
-    CALL(Pile_SetPlace, self, w & 1, (w >> 1) & 0x1f, p3);
-    a = FIELD(uint16_t, self, 0x24);
-    b = FIELD(uint32_t, self, 0xb8) + 1;
-    FIELD(uint32_t, self, 0xb8) = b;
-    if (((uint8_t)a & 0x3e) != 0x1a) {
-        FIELD(uint16_t, self, 0x24) = (uint16_t)((((((b + 0x3ff) << 6) ^ a) & 0x3fc0) ^ a));
+
+    spot = self->spot;
+    top = CALL(Card_IsFaceUp, spot & 1, (spot >> 1) & 0x1f, top);
+
+    show_card = (show_card & 0xffffff00u) | (top != 0 ? 1u : 0u);
+
+    spot = self->spot;
+    CALL(Pile_SetPlace, self, spot & 1, (spot >> 1) & 0x1f, show_card);
+
+    word = self->spot;
+    count = self->count + 1;
+    self->count = count;
+    if (((uint8_t)word & 0x3e) != 0x1a) {
+        self->spot = (uint16_t)(((((count + 0x3ff) << 6) ^ word) & 0x3fc0) ^ word);
     }
 }

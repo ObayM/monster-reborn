@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* CRT _xtoa: converts an unsigned value to a string in the given radix, with optional leading '-' */
+/* CRT _xtoa: writes the digits of an unsigned value in the given radix, with an optional leading '-' */
 GAME_FN(0x5c4e68, CDECLCALL, void, Crt_UintToString, (uint32_t val, char *buf, uint32_t radix, int32_t is_neg)) {
     char *first;
     char *p = buf;
@@ -14,13 +14,13 @@ GAME_FN(0x5c4e68, CDECLCALL, void, Crt_UintToString, (uint32_t val, char *buf, u
         uint32_t digit = val % radix;
         val = val / radix;
         if (digit > 9) {
-            *p = (char)((uint8_t)digit + 0x57);
+            *p = (char)(digit + 0x57);
         } else {
-            *p = (char)((uint8_t)digit + 0x30);
+            *p = (char)(digit + 0x30);
         }
         p++;
     } while (val > 0);
-    *p = 0;
+    *p = '\0';
     p--;
     do {
         char t = *p;

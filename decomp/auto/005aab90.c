@@ -1,59 +1,52 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* 1 may be summoned, 0x10 may be set */
-GAME_FN(0x5aab90, CDECLCALL, uint32_t, Summon_CheckNormal, (uint32_t p1, uint32_t p2)) {
-    uint32_t local_4 = 0;
-    uint32_t a = 1;
-    uint32_t b = 0x10;
-    uint32_t idx;
+/* what may be done with a card in hand: 1 summon it, 0x10 set it */
+GAME_FN(0x5aab90, CDECLCALL, uint32_t, Summon_CheckNormal, (uint32_t player, uint32_t card)) {
+    uint32_t may_summon = 1;
+    uint32_t may_set = 0x10;
+    uint32_t may_summon_itself = 0;
 
-    if ((uint16_t)p2 == 0) return 0;
-    if (CALL(Card_IsMonster, p2) == 0) return 0;
-    idx = p2 & 0xffff;
-    if (CALL(Card_IsProhibited, idx, 0xffffffff) != 0) {
-        if (p1 == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1))
-            CALL(Hint_Set, 0x10);
+    if ((uint16_t)card == 0) return 0;
+    if (CALL(Card_IsMonster, card) == 0) return 0;
+    uint32_t kind = card & 0xffff;
+    if (CALL(Card_IsProhibited, kind, 0xffffffff) != 0) {
+        if (player == SEATS.viewer) CALL(Hint_Set, 0x10);
         return 0;
     }
-    if (CALL(Player_CanPayChainEnergy, p1, idx) == 0) {
-        if (p1 == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1))
-            CALL(Hint_Set, 0x17);
+    if (CALL(Player_CanPayChainEnergy, player, kind) == 0) {
+        if (player == SEATS.viewer) CALL(Hint_Set, 0x17);
         return 0;
     }
-    if (CALL(Card_IsSpecialSummonOnly, p2) != 0) return 0;
-    if (CALL(Player_CanNormalSummon, p1) == 0) {
-        if (CALL(Field_CountActiveBoth, 0x47f) != 0) b = 0;
-        a = 0;
-        if (p1 == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1))
-            CALL(Hint_Set, 0x11);
+    if (CALL(Card_IsSpecialSummonOnly, card) != 0) return 0;
+    if (CALL(Player_CanNormalSummon, player) == 0) {
+        /* Light of Intervention still allows setting */
+        if (CALL(Field_CountActiveBoth, KIND_LIGHT_OF_INTERVENTION) != 0) may_set = 0;
+        may_summon = 0;
+        if (player == SEATS.viewer) CALL(Hint_Set, 0x11);
     }
-    if ((uint16_t)CALL(Card_Kind, p2) == 0x4e2) {
-        if (GAME_VAR(uint8_t, ADDR(Player_HandCount) + (p1 & 1) * 0xd44) == 1) {
-            if (CALL(Field_CountFreeZones, p1) != 0) local_4 = a;
+    /* Swift Gaia: may be summoned without a tribute as the only card in hand */
+    if ((uint16_t)CALL(Card_Kind, card) == KIND_SWIFT_GAIA_THE_FIERCE_KNIGHT) {
+        if (PLAYER_OF(player)->hand_count == 1) {
+            if (CALL(Field_CountFreeZones, player) != 0) may_summon_itself = may_summon;
         }
     }
-    {
-        uint32_t t = CALL(Card_Level, p2) & 0xffff;
-        if (t <= 4) {
-            if (CALL(Field_CountFreeZones, p1) == 0) {
-                if (p1 == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1))
-                    CALL(Hint_Set, 0xb);
-                return local_4;
-            }
-        } else {
-            int32_t n = (int32_t)CALL(Field_CountTributesForSummon, p1, 0xffffffff);
-            int32_t lim = (t <= 6) ? 1 : 2;
-            if (n < lim) {
-                if (p1 == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1))
-                    CALL(Hint_Set, 0);
-                return local_4;
-            }
-            if (CALL(Summon_HasRoom, p1, 0) == 0) {
-                if (p1 == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1))
-                    CALL(Hint_Set, 0xb);
-                return local_4;
-            }
+    uint32_t level = CALL(Card_Level, card) & 0xffff;
+    if (level <= 4) {
+        if (CALL(Field_CountFreeZones, player) == 0) {
+            if (player == SEATS.viewer) CALL(Hint_Set, 0xb);
+            return may_summon_itself;
+        }
+    } else {
+        int32_t tributes = (int32_t)CALL(Field_CountTributesForSummon, player, 0xffffffff);
+        int32_t needed = (level <= 6) ? 1 : 2;
+        if (tributes < needed) {
+            if (player == SEATS.viewer) CALL(Hint_Set, 0);
+            return may_summon_itself;
+        }
+        if (CALL(Summon_HasRoom, player, 0) == 0) {
+            if (player == SEATS.viewer) CALL(Hint_Set, 0xb);
+            return may_summon_itself;
         }
     }
-    return local_4 | (b | a);
+    return may_summon_itself | (may_set | may_summon);
 }

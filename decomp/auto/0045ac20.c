@@ -1,34 +1,36 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
+#include "../types/font.h"
+#include "../types/text_layout.h"
 
 /* Draws one line in a font small enough to fit. */
 GAME_FN(0x45ac20, THISCALL, uint32_t, TextBox_DrawShrunk,
-        (uint8_t *this_, uint8_t *p1, uint32_t p2, uint32_t *p3)) {
-    uint32_t surf[25], *text = surf + 3;
+        (TextBox *self, TextStyle *style, uint32_t text, uint32_t *rect)) {
+    uint32_t image[25];
+    Font *font = (Font *)&image[3];
     int32_t w, h;
 
-    CALL(TextImage_Init, surf);
-    CALL(TextLayout_SetUpFont, this_, text, p1, &p2);
+    CALL(TextImage_Init, image);
+    CALL(TextLayout_SetUpFont, self, font, style, &text);
 
-    uint32_t n = FIELD(uint32_t, p1, 0x20);
-    text[19] = 1;
-    text[20] = 0;
+    uint32_t size = style->size;
+    image[22] = 1;
+    image[23] = 0;
 
     do {
-        CALL(Font_SetHeight, text, n);
-        CALL(Font_Measure, text, &w, &h);
-        n--;
-    } while (w >= FIELD(int32_t, p1, 4));
+        CALL(Font_SetHeight, font, size);
+        CALL(Font_Measure, font, &w, &h);
+        size--;
+    } while (w >= style->width);
 
-    CALL(TextImage_SetVertical, surf, *(uint8_t *)(this_ + 0x3b0));
-    CALL(TextImage_Draw, surf);
+    CALL(TextImage_SetVertical, image, self->layout.vertical);
+    CALL(TextImage_Draw, image);
+    CALL(Blit_DispatchByMode, &self->surface, image, rect[0], rect[1], 0, 0, 0);
+    CALL(Canvas_GetSize, image[2], &w, &h);
 
-    CALL(Blit_DispatchByMode, this_ + 0x3cc, surf, p3[0], p3[1], 0, 0, 0);
-    CALL(Canvas_GetSize, surf[2], &w, &h);
+    rect[2] = rect[0] + (uint32_t)w;
+    rect[3] = (uint32_t)h + rect[1];
+    image[0] = ADDR(TextImage_Vtable);
 
-    p3[2] = p3[0] + (uint32_t)w;
-    p3[3] = (uint32_t)h + p3[1];
-    surf[0] = ADDR(TextImage_Vtable);
-
-    CALL(Font_Destruct, text);
-    return CALL(CanvasRef_Destruct, surf);
+    CALL(Font_Destruct, font);
+    return CALL(CanvasRef_Destruct, (CanvasRef *)image);
 }

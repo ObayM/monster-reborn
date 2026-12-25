@@ -2,78 +2,78 @@
 
 /* destructor of a large game object: tears down its members in reverse order and resets vtables */
 GAME_FN(0x44d500, THISCALL, void, DuelField_Destruct, (uint8_t *self)) {
-    uint8_t *edi, *ebx;
-    uint32_t loc;
+    uint8_t *object, *pictures;
+    uint32_t key;
 
-    edi = self + 0x1338;
-    FIELD(uint32_t, edi, 0) = ADDR(TutorialRef_Vtable);
-    CALL(SharedRef_Release, edi);
-    FIELD(uint32_t, edi, 0) = ADDR(BaseRef_Vtable);
+    object = self + 0x1338;
+    FIELD(uint32_t, object, 0) = ADDR(TutorialRef_Vtable);
+    CALL(SharedRef_Release, object);
+    FIELD(uint32_t, object, 0) = ADDR(BaseRef_Vtable);
 
-    edi = self + 0x1324;
-    FIELD(uint32_t, edi, 0) = ADDR(ObjectList_Vtable);
-    loc = (uint32_t)edi;
-    CALL(DwordMap_EraseKey, 0x5f3328, &loc);
-    CALL(Vector_DestroyAll, edi ? (uint32_t)(edi + 4) : 0);
+    object = self + 0x1324;
+    FIELD(uint32_t, object, 0) = ADDR(ObjectList_Vtable);
+    key = (uint32_t)object;
+    CALL(DwordMap_EraseKey, 0x5f3328, &key);
+    CALL(Vector_DestroyAll, object ? (uint32_t)(object + 4) : 0);
 
-    edi = self + 0x1304;
-    FIELD(uint32_t, edi, 0) = ADDR(PopupRef_Vtable);
-    CALL(SharedRef_Release, edi);
-    FIELD(uint32_t, edi, 0) = ADDR(BaseRef_Vtable);
+    object = self + 0x1304;
+    FIELD(uint32_t, object, 0) = ADDR(PopupRef_Vtable);
+    CALL(SharedRef_Release, object);
+    FIELD(uint32_t, object, 0) = ADDR(BaseRef_Vtable);
 
-    edi = self + 0x12ec;
-    FIELD(uint32_t, edi, 0) = ADDR(ObjectList_Vtable);
-    loc = (uint32_t)edi;
-    CALL(DwordMap_EraseKey, 0x5f3328, &loc);
-    CALL(Vector_DestroyAll, edi ? (uint32_t)(edi + 4) : 0);
+    object = self + 0x12ec;
+    FIELD(uint32_t, object, 0) = ADDR(ObjectList_Vtable);
+    key = (uint32_t)object;
+    CALL(DwordMap_EraseKey, 0x5f3328, &key);
+    CALL(Vector_DestroyAll, object ? (uint32_t)(object + 4) : 0);
 
-    edi = self + 0x12d8;
-    FIELD(uint32_t, edi, 0) = ADDR(ObjectList_Vtable);
-    loc = (uint32_t)edi;
-    CALL(DwordMap_EraseKey, 0x5f3328, &loc);
-    CALL(Vector_DestroyAll, edi ? (uint32_t)(edi + 4) : 0);
+    object = self + 0x12d8;
+    FIELD(uint32_t, object, 0) = ADDR(ObjectList_Vtable);
+    key = (uint32_t)object;
+    CALL(DwordMap_EraseKey, 0x5f3328, &key);
+    CALL(Vector_DestroyAll, object ? (uint32_t)(object + 4) : 0);
 
-    edi = self + 0x1230;
-    ebx = edi + 0x1c;
-    CALL(String_Tidy, ebx + 0x7c, 1);
-    CALL(ImageList_Destruct, ebx);
-    CALL(ScreenObject_Destruct, edi);
+    object = self + 0x1230;
+    pictures = object + 0x1c;
+    CALL(String_Tidy, pictures + 0x7c, 1);
+    CALL(ImageList_Destruct, pictures);
+    CALL(ScreenObject_Destruct, object);
 
-    edi = self + 0x1160;
-    CALL(NumberFont_Destruct, edi + 0xc4);
-    ebx = edi + 0x38;
-    CALL(String_Tidy, ebx + 0x7c, 1);
-    CALL(ImageList_Destruct, ebx);
-    CALL(ScreenObject_Destruct, edi);
+    object = self + 0x1160;
+    CALL(NumberFont_Destruct, object + 0xc4);
+    pictures = object + 0x38;
+    CALL(String_Tidy, pictures + 0x7c, 1);
+    CALL(ImageList_Destruct, pictures);
+    CALL(ScreenObject_Destruct, object);
 
-    edi = self + 0x1008;
-    CALL(Layout_Destruct, edi + 0xb8);
-    CALL(DuelPhaseName_Destruct, edi + 0x10);
-    CALL(ScreenObject_Destruct, edi);
+    object = self + 0x1008;
+    CALL(Layout_Destruct, object + 0xb8);
+    CALL(DuelPhaseName_Destruct, object + 0x10);
+    CALL(ScreenObject_Destruct, object);
 
-    edi = self + 0xe68;
+    object = self + 0xe68;
     FIELD(uint32_t, self, 0x1000) = ADDR(DuelPointer_Vtable);
-    ebx = edi + 0x10c;
-    CALL(String_Tidy, ebx + 0x7c, 1);
-    CALL(ImageList_Destruct, ebx);
-    CALL(Layout_Destruct, edi + 0x80);
-    CALL(Array_DestructEach, edi, 0x40, 2, AT_LifeDisplay_Destruct);
+    pictures = object + 0x10c;
+    CALL(String_Tidy, pictures + 0x7c, 1);
+    CALL(ImageList_Destruct, pictures);
+    CALL(Layout_Destruct, object + 0x80);
+    CALL(Array_DestructEach, object, 0x40, 2, AT_LifeDisplay_Destruct);
 
-    edi = self + 0x47c;
-    CALL(AffectMarks_Destruct, edi + 0x8c0);
-    CALL(Array_DestructEach, edi, 0x460, 2, AT_SideViews_Destruct);
+    object = self + 0x47c;
+    CALL(AffectMarks_Destruct, object + 0x8c0);
+    CALL(Array_DestructEach, object, 0x460, 2, AT_SideViews_Destruct);
 
-    edi = self + 0x310;
-    CALL(SharedRef_DestructLayer, edi + 0x15c);
-    CALL(ScreenObject_Destruct, edi + 0x140);
-    CALL(Layout_Destruct, edi + 0xb4);
-    CALL(Layout_Destruct, edi + 0x28);
-    CALL(ScreenObject_Destruct, edi);
+    object = self + 0x310;
+    CALL(SharedRef_DestructLayer, object + 0x15c);
+    CALL(ScreenObject_Destruct, object + 0x140);
+    CALL(Layout_Destruct, object + 0xb4);
+    CALL(Layout_Destruct, object + 0x28);
+    CALL(ScreenObject_Destruct, object);
 
-    edi = self + 0x3c;
-    CALL(Control_Destruct, edi + 0x26c);
-    CALL(Layout_Destruct, edi + 0x1e0);
-    CALL(CardInfo_Destruct, edi);
+    object = self + 0x3c;
+    CALL(Control_Destruct, object + 0x26c);
+    CALL(Layout_Destruct, object + 0x1e0);
+    CALL(CardInfo_Destruct, object);
 
     FIELD(uint32_t, self, 0x10) = ADDR(DuelTransition_Vtable);
     DuelTransition_Instance = 0;

@@ -1,46 +1,42 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5ae270, CDECLCALL, int32_t, Cpu_PickSummonPosition, (uint32_t param_1, uint32_t param_2, int32_t param_3, int32_t param_4)) {
-    int32_t flag = 1;
-    uint32_t id;
-    int32_t r;
-    if ((int32_t)CALL(Field_CountActiveBoth, 0x47f) <= 0) {
-        flag = param_3;
+/* picks where to summon a monster: 0 face up in attack position, 1 set, or the caller's fallback */
+GAME_FN(0x5ae270, CDECLCALL, int32_t, Cpu_PickSummonPosition, (uint32_t player, uint32_t card, int32_t may_set, int32_t fallback)) {
+    int32_t face_down_possible = 1;
+    if ((int32_t)CALL(Field_CountActiveBoth, KIND_LIGHT_OF_INTERVENTION) <= 0) {
+        face_down_possible = may_set;
     }
-    id = CALL(Card_Kind, param_2) & 0xffff;
-    switch (id) {
-    case 0x4de: case 0x2da: case 0x1f3: case 0xf: case 0x77: case 0x1ff:
-    case 0x455: case 0x462: case 0x4d8: case 0x534: case 0x4e6:
-    case 0x536: case 0x59a: case 0x5f5:
-        if (flag == 0) {
+    uint16_t kind = CALL(Card_Kind, card) & 0xffff;
+    switch (kind) {
+    case KIND_COPYCAT: case KIND_RELINQUISHED: case KIND_DARK_MAGICIAN_KNIGHT: case KIND_TIME_WIZARD:
+    case KIND_DREAM_CLOWN: case KIND_CANNON_SOLDIER: case KIND_SENJU_OF_THE_THOUSAND_HANDS:
+    case KIND_SONIC_BIRD: case KIND_BERFOMET: case KIND_BLIZZARD_DRAGON: case KIND_SLATE_WARRIOR:
+    case KIND_THOUSAND_EYES_RESTRICT: case KIND_RAPID_FIRE_MAGICIAN: case KIND_BREAKER_THE_MAGICAL_WARRIOR:
+        if (face_down_possible == 0) {
             return 0;
         }
         break;
-    case 0x52e: case 0x531:
-        if (flag == 0) {
-            if (CALL(Terrain_Is, 0x14d) != 0) {
+    case KIND_THE_LEGENDARY_FISHERMAN: case KIND_DIVINE_DRAGON_AQUABIZARRE:
+        if (face_down_possible == 0) {
+            if (CALL(Terrain_Is, KIND_UMI) != 0) {
                 return 0;
             }
-            if (CALL(Cpu_LikesFaceDown, param_2) != 0) {
+            if (CALL(Cpu_LikesFaceDown, card) != 0) {
                 return 1;
             }
         }
         break;
     default:
-        if (flag == 0) {
-            if (CALL(Cpu_LikesFaceDown, param_2) != 0) {
-                return 1;
-            }
+        if (face_down_possible == 0 && CALL(Cpu_LikesFaceDown, card) != 0) {
+            return 1;
         }
         break;
     }
-    {
-        uint32_t a = CALL(Card_Defense, param_2) & 0xffff;
-        uint32_t b = CALL(Card_Attack, param_2) & 0xffff;
-        r = (int32_t)CALL(Cpu_JudgePosition, param_1, b, a);
+    uint32_t defense = CALL(Card_Defense, card) & 0xffff;
+    uint32_t attack = CALL(Card_Attack, card) & 0xffff;
+    int32_t position = (int32_t)CALL(Cpu_JudgePosition, player, attack, defense);
+    if (position == -1) {
+        position = fallback;
     }
-    if (r == -1) {
-        r = param_4;
-    }
-    return r;
+    return position;
 }

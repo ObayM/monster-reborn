@@ -1,16 +1,16 @@
-#include "../decomp.h"
+#include "../types/dialogs.h"
 
-/* Destructor-like cleanup of a composite game object and its subobjects. */
-GAME_FN(0x441960, THISCALL, uint32_t, RitualDialog_Destruct, (void *self)) {
+/* Lets go of the ritual dialog's icons, pictures, text style and text. */
+GAME_FN(0x441960, THISCALL, uint32_t, RitualDialog_Destruct, (RitualDialog *self)) {
     uint8_t *base = (uint8_t *)self;
-    uint32_t p = FIELD(uint32_t, base, 0x168);
-    if (p != 0) {
-        uint8_t *ref = (uint8_t *)(uint32_t)(p - 1);
-        uint8_t c = *ref;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, (uint32_t)(p - 1));
+    uint32_t text = FIELD(uint32_t, base, 0x168);   /* icons.name.text */
+    if (text != 0) {
+        uint8_t *users = (uint8_t *)(uint32_t)(text - 1);
+        uint8_t count = *users;
+        if (count == 0 || count == 0xff) {
+            CALL(Mem_Free, (uint32_t)(text - 1));
         } else {
-            *ref = (uint8_t)(c - 1);
+            *users = (uint8_t)(count - 1);
         }
     }
     FIELD(uint32_t, base, 0x168) = 0;

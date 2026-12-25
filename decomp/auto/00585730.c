@@ -1,98 +1,83 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
+#include "../types/events.h"
 
-/* Handles one command/state-machine step and returns the next state code. */
+/* Thunder Dragon: one step of the state machine that plays out its effect, returns the next step */
 typedef struct Cmd_585730 {
-    uint16_t id;      /* 0x00 */
-    uint16_t flags;   /* 0x02 */
-    uint8_t  attr;    /* 0x04 */
+    uint16_t id;                    /* 0x00 */
+    union {
+        uint16_t flags;             /* 0x02  bit 0: the player, the rest goes into the number of the event posted */
+        struct {
+            uint8_t player;
+            uint8_t unknown3;
+        };
+    };
+    uint8_t attr;                   /* 0x04  bit 2: the effect does nothing */
 } Cmd_585730;
 _Static_assert(offsetof(Cmd_585730, id) == 0 &&
                offsetof(Cmd_585730, flags) == 2 &&
                offsetof(Cmd_585730, attr) == 4, "Cmd_585730");
 
 GAME_FN(0x585730, CDECLCALL, uint16_t, Run_ThunderDragon, (Cmd_585730 *cmd)) {
-    uint32_t state;
-    uint32_t idx;
-
     if ((cmd->attr & 4) != 0)
         return 0;
 
-    state = Ask_RunStep;
-    idx = state - 100u;
-    if (idx > 0x1cu)
+    uint32_t state = Ask_RunStep;
+    if (state - 0x64 > 0x1c)
         return 0;
 
     switch (state) {
-    case 100: {
-        uint16_t w = cmd->flags;
-        uint32_t arg = (uint32_t)(uint16_t)((w << 15) | 0x60u);
-        CALL(Event_Post, arg, 0, 0, 0);
-        return 10;
+    case 0x64: {
+        uint16_t from = cmd->flags;
+        uint32_t number = (uint32_t)(uint16_t)((from << 15) | EVENT_SHUFFLE_DECK);
+        CALL(Event_Post, number, 0, 0, 0);
+        return 0xa;
     }
 
-    case 0x6f: {
-        uint32_t bit = (uint32_t)(((uint8_t *)cmd)[2] & 1u);
-        CALL(Question_ViewOpponentsDeck, 1u - bit);
-        return 100;
-    }
+    case 0x6f:
+        CALL(Question_ViewOpponentsDeck, 1 - (cmd->player & 1));
+        return 0x64;
 
-    case 0x7d: {
-        uint16_t flag = Dialog_Answer;
-        return (flag != 0) ? 0x7fu : 100u;
-    }
+    case 0x7d:
+        return Dialog_Answer != 0 ? 0x7f : 0x64;
 
     case 0x7e: {
-        uint32_t value;
-        uint32_t bit;
-        int32_t cmp;
-        uint32_t field;
+        uint32_t kind = CALL(Card_Kind, (uint32_t)cmd->id);
+        int32_t count = (int32_t)CALL(Selection_Build, cmd->player & 1, kind, 0);
+        if (count < 1)
+            return 0x64;
 
-        value = CALL(Card_Kind, (uint32_t)cmd->id);
-
-        bit = (uint32_t)(((uint8_t *)cmd)[2] & 1u);
-        cmp = (int32_t)CALL(Selection_Build, bit, value, 0);
-        if (cmp < 1)
-            return 100;
-
-        field = GAME_VAR(uint32_t, ADDR(Duel_Seats));
-        bit = (uint32_t)(((uint8_t *)cmd)[2] & 1u);
-        if (((((field >> 1) & 3u) >> bit) & 1u) != 0) {
+        /* bits 1 and 2 of Duel_Seats say which players the computer plays */
+        uint32_t seats = GAME_VAR(uint32_t, ADDR(Duel_Seats));
+        uint32_t player = cmd->player & 1;
+        if (((((seats >> 1) & 3) >> player) & 1) != 0) {
             Dialog_Answer = 1;
             return 0x7d;
         }
 
-        value = CALL(Card_FromKind, 0x1a8);
-        value = CALL(Card_Name, value);
-
-        uint8_t buf[0x100];
-        CALL(Format_ExpandString, (uint32_t)buf, 0x1c, value);
-        CALL(Dialog_SetText, (uint32_t)buf);
-        CALL(Dialog_SetKind, 1, 0);
+        uint32_t card = CALL(Card_FromKind, KIND_THUNDER_DRAGON);
+        uint32_t name = CALL(Card_Name, card);
+        uint8_t text[0x100];
+        CALL(Format_ExpandString, text, 0x1c, name);
+        CALL(Dialog_SetText, text);
+        CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
         return 0x7d;
     }
 
     case 0x7f: {
-        uint32_t bit = (uint32_t)(((uint8_t *)cmd)[2] & 1u);
-        uint32_t present = CALL(CardBank_FindAndPost, bit, 0x1a8);
+        uint32_t player = cmd->player & 1;
+        uint32_t found = CALL(CardBank_FindAndPost, player, KIND_THUNDER_DRAGON);
 
-        if (present != 0) {
-            uint16_t w = cmd->flags;
-            uint32_t table_index = (uint32_t)(w & 1u);
-            uint32_t table_value = GAME_VAR(uint8_t, ADDR(Player_HandCount) + table_index * 0xd44u);
-            uint32_t arg = ((uint32_t)w << 15) | 0x1fu;
-            uint8_t low;
-            uint16_t old_word;
-            uint16_t new_word;
+        if (found != 0) {
+            uint16_t from = cmd->flags;
+            uint32_t hand_count = GAME_VAR(uint8_t, ADDR(Player_HandCount) + (from & 1) * 0xd44u);
+            CALL(Event_Post, ((uint32_t)from << 15) | EVENT_SHOW_HAND_CARD, KIND_THUNDER_DRAGON, hand_count, 0);
 
-            CALL(Event_Post, arg, 0x1a8, table_value, 0);
-
-            low = Ask_RunStep;
-            old_word = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
-            new_word = (uint16_t)((uint16_t)(uint8_t)(~low) ^
-                                  (uint16_t)((old_word & 0xff00u) - 1u));
-            GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = new_word;
-
-            return ((new_word & 0xff00u) != 0) ? 0x7eu : 100u;
+            /* the state word: the high byte counts the cards left to show, the low byte flips over */
+            uint8_t low = Ask_RunStep;
+            uint16_t word = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
+            word = (uint16_t)((uint16_t)(uint8_t)(~low) ^ (uint16_t)((word & 0xff00u) - 1u));
+            GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = word;
+            return (word & 0xff00u) != 0 ? 0x7e : 0x64;
         }
         return 0x6f;
     }

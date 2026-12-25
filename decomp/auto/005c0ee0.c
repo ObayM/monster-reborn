@@ -1,13 +1,13 @@
-#include "../decomp.h"
+#include "../types/audio.h"
 
-/* Clears fields at 0x0c, 0x10, and 0x14 of the object referenced by ptr */
+/* Resets an effect's cooldown and fade counters */
 GAME_FN(0x5c0ee0, CDECLCALL, uint8_t, Sfx_ClearTimers, (void **ptr)) {
-    void *obj = *ptr;
-    if (!obj) {
+    SfxEntry *entry = (SfxEntry *)*ptr;
+    if (!entry) {
         return 0;
     }
-    FIELD(uint32_t, obj, 0x0c) = 0;
-    FIELD(uint32_t, obj, 0x10) = 0;
-    FIELD(uint32_t, obj, 0x14) = 0;
+    entry->cooldown = 0;
+    entry->fade_frames = 0;
+    entry->fade_step = 0;
     return 1;
 }

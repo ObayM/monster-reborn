@@ -1,17 +1,15 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
+/* end-of-turn steps, one per call: first the flags are cleared, then the next turn begins */
 GAME_FN(0x5a8a50, CDECLCALL, uint32_t, TurnEnd_Run, (void)) {
-    uint32_t bit = Duel_Phase & 1u;
-    uint32_t hi = (uint32_t)(Duel_TurnStep >> 8) & 0xffu;
+    uint32_t player = Duel_Phase & 1;
+    uint32_t step = (Duel_TurnStep >> 8) & 0xff;
 
-    if (hi <= 1u) {
-        uint32_t event_code = (bit ? 0x8000u : 0u) | (hi == 0u ? 2u : 3u);
-        CALL(Event_Post, event_code, 0u, 0u, 0u);
+    if (step <= 1) {
+        CALL(Event_Post, EVENT_OF(player, step == 0 ? EVENT_CLEAR_TURN_FLAGS : EVENT_NEXT_TURN), 0, 0, 0);
 
-        uint32_t w = Duel_TurnStep;
-        uint16_t nw = (uint16_t)((((w & 0xff00u) + 0x100u) ^ (w & 0xffu)) & 0xffffu);
-        Duel_TurnStep = nw;
+        uint16_t word = Duel_TurnStep;
+        Duel_TurnStep = (word & 0xff) | ((word + 0x100) & 0xff00);
     }
-
     return 0;
 }

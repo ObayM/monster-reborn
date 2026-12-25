@@ -1,88 +1,81 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* std::vector<char>::_Insert_n(pos, n, &value): this+4 = first, this+8 = last, this+0xc = end of storage */
-GAME_FN(0x45bc20, THISCALL, void, Vector_InsertBytes, (uint8_t *self, uint8_t *pos, uint32_t n, uint8_t *val)) {
-    uint8_t *last = FIELD(uint8_t *, self, 8);
-    uint8_t *p, *q;
-    if (n <= (uint32_t)(FIELD(uint8_t *, self, 0xc) - last)) {
+/* std::vector<char>::_Insert_n: make room at pos and fill it with n copies of *val */
+GAME_FN(0x45bc20, THISCALL, void, Vector_InsertBytes, (Vector *self, uint8_t *pos, uint32_t n, uint8_t *val)) {
+    uint8_t *last = self->last;
+    if (n <= (uint32_t)(self->end - last)) {
         if ((uint32_t)(last - pos) < n) {
-            uint8_t *d = pos + n;
+            /* the elements after pos land past the old end, so they can be copied forwards */
+            uint8_t *tail = pos + n;
             if (pos != last) {
-                q = d - n;
+                uint8_t *src = tail - n;
                 do {
-                    if (d) *d = *q;
-                    d++; q++;
-                } while (q != last);
+                    if (tail) *tail = *src;
+                    tail++; src++;
+                } while (src != last);
             }
-            p = FIELD(uint8_t *, self, 8);
-            {
-                uint32_t c = (uint32_t)(pos - p) + n;
-                while (c) {
-                    if (p) *p = *val;
-                    p++; c--;
-                }
+            uint8_t *fill = self->last;
+            uint32_t count = (uint32_t)(pos - fill) + n;
+            while (count != 0) {
+                if (fill) *fill = *val;
+                fill++; count--;
             }
-            p = FIELD(uint8_t *, self, 8);
-            for (; pos != p; pos++) *pos = *val;
+            fill = self->last;
+            for (; pos != fill; pos++) *pos = *val;
         } else {
             if (n == 0) return;
-            uint8_t *d = last;
-            for (q = last - n; q != last; q++) {
-                if (d) *d = *q;
-                d++;
+            /* move the last n elements out of the way, then shift the rest back */
+            uint8_t *tail = last;
+            for (uint8_t *src = last - n; src != last; src++) {
+                if (tail) *tail = *src;
+                tail++;
             }
-            p = FIELD(uint8_t *, self, 8);
-            q = p - n;
-            while (pos != q) {
-                p--;
-                *p = q[-1];
-                q--;
+            uint8_t *fill = self->last;
+            uint8_t *src = fill - n;
+            while (pos != src) {
+                fill--;
+                *fill = src[-1];
+                src--;
             }
-            p = pos + n;
-            for (; pos != p; pos++) *pos = *val;
+            uint8_t *stop = pos + n;
+            for (; pos != stop; pos++) *pos = *val;
         }
-        FIELD(uint32_t, self, 8) += n;
+        self->last += n;
         return;
     }
-    {
-        uint8_t *oldfirst = FIELD(uint8_t *, self, 4);
-        int32_t len, total, alloc;
-        uint8_t *nb, *d, *s;
-        uint32_t c;
-        if (oldfirst == 0 || (uint32_t)(last - oldfirst) <= n) len = (int32_t)n;
-        else len = (int32_t)(last - oldfirst);
-        total = (oldfirst == 0 ? 0 : (int32_t)(last - oldfirst)) + len;
-        alloc = total < 0 ? 0 : total;
-        nb = (uint8_t *)CALL(Mem_Alloc, alloc);
-        d = nb;
-        for (s = FIELD(uint8_t *, self, 4); s != pos; s++) {
-            if (d) *d = *s;
-            d++;
-        }
-        for (c = n; c != 0; c--) {
-            if (d) *d = *val;
-            d++;
-        }
-        {
-            uint8_t *lst = FIELD(uint8_t *, self, 8);
-            uint8_t *e = d;
-            if (pos != lst) {
-                s = pos;
-                do {
-                    if (e) *e = *s;
-                    e++; s++;
-                } while (s != lst);
-            }
-        }
-        CALL(Mem_Free, FIELD(uint8_t *, self, 4));
-        FIELD(uint8_t *, self, 0xc) = nb + total;
-        oldfirst = FIELD(uint8_t *, self, 4);
-        if (oldfirst != 0) {
-            FIELD(uint8_t *, self, 4) = nb;
-            FIELD(uint8_t *, self, 8) = nb + (FIELD(uint8_t *, self, 8) - oldfirst) + n;
-            return;
-        }
-        FIELD(uint8_t *, self, 4) = nb;
-        FIELD(uint8_t *, self, 8) = nb + n;
+
+    /* not enough room left: get a bigger buffer and move everything over */
+    uint8_t *first = self->first;
+    int32_t grow, total, alloc;
+    if (first == 0 || (uint32_t)(last - first) <= n) grow = (int32_t)n;
+    else grow = (int32_t)(last - first);
+    total = (first == 0 ? 0 : (int32_t)(last - first)) + grow;
+    alloc = total < 0 ? 0 : total;
+    uint8_t *fresh = (uint8_t *)CALL(Mem_Alloc, alloc);
+    uint8_t *out = fresh;
+    for (uint8_t *src = self->first; src != pos; src++) {
+        if (out) *out = *src;
+        out++;
     }
+    for (uint32_t count = n; count != 0; count--) {
+        if (out) *out = *val;
+        out++;
+    }
+    uint8_t *oldlast = self->last;
+    if (pos != oldlast) {
+        uint8_t *src = pos;
+        do {
+            if (out) *out = *src;
+            out++; src++;
+        } while (src != oldlast);
+    }
+    CALL(Mem_Free, self->first);
+    self->end = fresh + total;
+    first = self->first;
+    self->first = fresh;
+    if (first != 0) {
+        self->last = fresh + (self->last - first) + n;
+        return;
+    }
+    self->last = fresh + n;
 }

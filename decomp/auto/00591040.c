@@ -1,64 +1,44 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
+#include "../types/events.h"
 
-typedef struct {
-    uint16_t f0; /* 0x00 */
-    uint16_t f1; /* 0x02 */
-    uint16_t f2; /* 0x04 */
-    uint16_t f3; /* 0x06 */
-} Ctx_591040;
-_Static_assert(offsetof(Ctx_591040, f0) == 0, "f0");
-_Static_assert(offsetof(Ctx_591040, f1) == 2, "f1");
-_Static_assert(offsetof(Ctx_591040, f2) == 4, "f2");
-_Static_assert(offsetof(Ctx_591040, f3) == 6, "f3");
+GAME_FN(0x591040, CDECLCALL, uint16_t, Run_SkullLair, (Effect *effect)) {
+    if (effect->negated) return 0;
+    if (PLACE_OF(effect->player, effect->place)->card.id != effect->id) return 0;
+    if (effect->targets[0] == 0) return 0;
 
-GAME_FN(0x591040, CDECLCALL, uint16_t, Run_SkullLair, (Ctx_591040 *ctx)) {
-    uint32_t b, idx;
-
-    if (ctx->f2 & 4) return 0;
-
-    b = (uint32_t)ctx->f1;
-    idx = ((b >> 1) & 0x1f) * 0x24 + (b & 1) * 0x351;
-    if ((*(uint32_t *)(ADDR(Place_Card) + idx * 4) & 0xfff) != (uint32_t)ctx->f0) return 0;
-    if (ctx->f3 == 0) return 0;
-
-    b = (uint32_t)Ask_RunStep;
-    if (b == 0x80) {
-        uint32_t t, sh, ebp, ebx, edi;
-        if (CALL(Effect_CountTargets, (uint32_t)ctx) == 0) return 0;
-        t = ((uint32_t)Duel_Seats >> 1) & 3;
-        sh = (uint32_t)ctx->f1 & 1;
-        if (((t >> sh) & 1) == 0) {
-            CALL(Dialog_SetText, 0x6d);
+    uint32_t step = Ask_RunStep;
+    if (step == 0x80) {
+        if (CALL(Effect_CountTargets, effect) == 0) return 0;
+        if (!IS_COMPUTER(effect->player)) {
+            CALL(Dialog_SetText, STR(0x6d, "Designate a monster that you wish to destroy."));
             return 0x7f;
         }
-        for (ebp = 0; ebp < 2; ebp++) {
-            edi = ((uint32_t)ctx->f1 & 1) ^ (ebp == 0 ? 1u : 0u);
-            for (ebx = 0; ebx <= 4; ebx++) {
-                if (CALL(Effect_IsTarget, (uint32_t)ctx, edi, ebx) != 0) {
-                    uint32_t arg1 = (((uint32_t)ctx->f1 & 1) << 15) | 8;
-                    CALL(Event_Post, arg1, edi, ebx << 8, 0);
-                    CALL(Place_DestroyBy, (uint32_t)ctx, edi, ebx);
-                    return 0;
-                }
+        for (uint32_t i = 0; i < 2; i++) {
+            uint32_t target_player = effect->player ^ (i == 0 ? 1 : 0);
+            for (uint32_t place = 0; place <= 4; place++) {
+                if (CALL(Effect_IsTarget, effect, target_player, place) == 0) continue;
+                CALL(Event_Post, EVENT_OF(effect->player, EVENT_LOOK_AT_CARD), target_player, place << 8, 0);
+                CALL(Place_DestroyBy, effect, target_player, place);
+                return 0;
             }
         }
         return 0;
     }
-    if (b == 0x7f) {
-        uint32_t ebx, ecx, sum, arg1, arg2, arg3;
-        if ((Input_Pressed & 0x102) != 0) return 0x80;
+    if (step == 0x7f) {
+        if (Input_Pressed & INPUT_CANCEL) return 0x80;
         CALL(Hint_WrongTarget);
         if (CALL(Pick_ClickedOn, 0xe000e0) == 0) return 0x7f;
-        sum = Cursor_Index + Cursor_Place;
-        ebx = Cursor_Player;
-        ecx = ((sum & 0xff) << 8) | (ebx & 0xff);
-        if (CALL(Target_SkullLair, (uint32_t)ctx, ecx) == 0) return 0x7f;
+
+        uint32_t place = Cursor_Index + Cursor_Place;
+        uint32_t player = Cursor_Player;
+        if (CALL(Target_SkullLair, effect, ((place & 0xff) << 8) | (player & 0xff)) == 0) return 0x7f;
         if (CALL(Pick_IsConfirmed) == 0) return 0x7f;
-        arg3 = ((uint32_t)GAME_VAR(uint8_t, ADDR(Cursor_Index)) << 8) | (uint32_t)GAME_VAR(uint8_t, ADDR(Cursor_Place));
-        arg2 = (uint32_t)GAME_VAR(uint16_t, ADDR(Cursor_Player));
-        arg1 = (((uint32_t)ctx->f1 & 1) << 15) | 8;
-        CALL(Event_Post, arg1, arg2, arg3, 0);
-        CALL(Place_DestroyBy, (uint32_t)ctx, ebx, sum);
+
+        uint32_t arg_player = GAME_VAR(uint16_t, ADDR(Cursor_Player));
+        uint32_t arg_index = GAME_VAR(uint8_t, ADDR(Cursor_Index));
+        uint32_t arg_place = GAME_VAR(uint8_t, ADDR(Cursor_Place));
+        CALL(Event_Post, EVENT_OF(effect->player, EVENT_LOOK_AT_CARD), arg_player, (arg_index << 8) | arg_place, 0);
+        CALL(Place_DestroyBy, effect, player, place);
         return 0;
     }
     return 0;

@@ -1,37 +1,37 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5A6760, CDECLCALL, uint32_t, Standby_BurningLand, (uint32_t param_1)) {
-    uint32_t g = Duel_ListState;
-    if ((g & 0x7F00u) >= 0xA00u) {
+/* the standby list moves on one place: the step counter in bits 8 to 14 of Duel_ListState counts up */
+static void Standby_NextStep(void) {
+    uint32_t state = Duel_ListState;
+    uint32_t changed = (((state & 0xff00) + 0x100) ^ state) & 0x7f00;
+    uint16_t word = GAME_VAR(uint16_t, ADDR(Duel_ListState));
+    GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)(word ^ changed);
+}
+
+/* Burning Land: the player who owns the card loses 500 life points in each standby phase */
+GAME_FN(0x5A6760, CDECLCALL, uint32_t, Standby_BurningLand, (uint32_t player)) {
+    uint32_t state = Duel_ListState;
+    if ((state & 0x7f00) >= 0x0a00) {
         return 1;
     }
 
     do {
-        uint32_t uVar3 = (g >> 8) & 0x7Fu;
-        uint32_t uVar5 = (uVar3 / 5u) ^ param_1;
-        uint32_t iVar4 = (uVar3 % 5u) + 5u;
+        /* the spell and trap zones of the two players one after the other */
+        uint32_t step = (state >> 8) & 0x7f;
+        uint32_t place = step % 5 + 5;
+        uint32_t owner = (step / 5) ^ player;
+        uint32_t card = PLACE_OF(owner, place)->card.id;
 
-        uint32_t uVar3val =
-            ((const uint32_t *)0xA55D74)[
-                iVar4 * 0x24u + (uVar5 & 1u) * 0x351u
-            ] & 0xFFFu;
-
-        uint32_t result = CALL(Place_HasActive, uVar5, iVar4, 0x51Fu);
-        if (result != 0) {
-            (void)CALL(Event_ShowEffect, uVar5, uVar3val, iVar4);
-            (void)CALL(Player_TakeDamage, param_1, 500);
-
-            g = Duel_ListState;
-            uint32_t mask = (((g & 0xFF00u) + 0x100u) ^ g) & 0x7F00u;
-            GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= (uint16_t)mask;
+        if (CALL(Place_HasActive, owner, place, 0x51f)) {
+            CALL(Event_ShowEffect, owner, card, place);
+            CALL(Player_TakeDamage, player, 500);
+            Standby_NextStep();
             return 0;
         }
 
-        g = Duel_ListState;
-        uint32_t mask = (((g & 0xFF00u) + 0x100u) ^ g) & 0x7F00u;
-        GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= (uint16_t)mask;
-        g = Duel_ListState;
-    } while ((g & 0x7F00u) < 0xA00u);
+        Standby_NextStep();
+        state = Duel_ListState;
+    } while ((state & 0x7f00) < 0x0a00);
 
     return 1;
 }

@@ -1,67 +1,69 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
+/* Turns the card in a place over, queueing its flip effect if it has one and may run now */
 GAME_FN(0x574f70, CDECLCALL, void, Place_TurnOver,
-        (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4))
+        (uint32_t player, uint32_t place, uint32_t activate_effect, uint32_t kind))
 {
-    uint32_t off = (param_1 & 1u) * 0xd44u + param_2 * 0x90u;
-    uint8_t *rec = (uint8_t *)ADDR(Place_Card) + off;
-    uint32_t card = *(uint16_t *)(rec) & 0x0fffu;
-    uint32_t arg4Zero = (param_4 == 0u) ? 1u : 0u;
-    uint32_t found = 0u;
-    uint32_t esi;
-    uint32_t w7a;
-    uint32_t t;
-    uint32_t x;
-    uint16_t v;
+    uint32_t offset = (player & 1u) * 0xd44u + place * 0x90u;
+    uint8_t *card_at = (uint8_t *)ADDR(Place_Card) + offset;
+    uint32_t card = *(uint16_t *)(card_at) & 0x0fffu;
+    uint32_t kind_is_none = (kind == 0u) ? 1u : 0u;
+    uint32_t may_flip = 0u;
+    uint32_t effect;
+    uint32_t flags;
+    uint32_t lying;
+    uint32_t serial;
+    uint16_t target;
 
-    if ((CALL(Card_Type, param_4) & 0xffffu) == 0x16u) {
-        if (CALL(Monster_IgnoresSpells, param_1, param_2) != 0u)
+    if ((CALL(Card_Type, kind) & 0xffffu) == TYPE_SPELL) {
+        if (CALL(Monster_IgnoresSpells, player, place) != 0u)
             return;
     }
     if (card == 0u)
         return;
 
-    w7a = *(uint16_t *)(rec + 6);
-    esi = (((param_2 & 0x1fu) | (param_1 << 15) | 0x1620u) << 16) | card;
+    flags = *(uint16_t *)(card_at + 6);
+    effect = (((place & 0x1fu) | (player << 15) | 0x1620u) << 16) | card;
 
-    t = ((~(uint32_t)(uint8_t)w7a) & 2u) | (w7a & 1u);
-    t = ((t << 4) | (param_2 & 0x0fu)) & 0xffu;
-    t = ((t << 1) | (param_1 & 1u)) & 0xffu;
+    /* how the card lies for the queued effect: player, place, face down, defense */
+    lying = ((~(uint32_t)(uint8_t)flags) & 2u) | (flags & 1u);
+    lying = ((lying << 4) | (place & 0x0fu)) & 0xffu;
+    lying = ((lying << 1) | (player & 1u)) & 0xffu;
 
-    v = (uint16_t)((t << 8) | (param_1 & 0x80ffu));
+    target = (uint16_t)((lying << 8) | (player & 0x80ffu));
 
     {
-        uint32_t d74 = *(uint32_t *)(rec);
-        x = (((d74 >> 12) & 1u) + 2u * ((d74 >> 24) & 0x7fu)) & 0xffu;
+        uint32_t word = *(uint32_t *)(card_at);
+        serial = (((word >> 12) & 1u) + 2u * ((word >> 24) & 0x7fu)) & 0xffu;
     }
-    v = (uint16_t)(v ^ (uint16_t)(x ^ (v & 0xffu)));
+    target = (uint16_t)(target ^ (uint16_t)(serial ^ (target & 0xffu)));
 
-    if ((int32_t)param_2 < 5) {
+    if ((int32_t)place < 5) {
         if (CALL(Card_HasFlipEffect, card, 0) != 0u) {
-            if (CALL(Effect_CanQueue, esi, (uint32_t)(v & 0xffu), 0) != 0u)
-                found = 1u;
+            if (CALL(Effect_CanQueue, effect, (uint32_t)(target & 0xffu), 0) != 0u)
+                may_flip = 1u;
         }
     }
 
     {
-        uint8_t b = *(uint8_t *)(rec + 6);
-        uint32_t p3 = ((uint32_t)(uint8_t)~b >> 1) & 1u;
-        uint32_t p4 = (arg4Zero && found) ? 1u : 0u;
-        uint32_t p1 = (param_1 != 0u) ? 0x8080u : 0x80u;
-        CALL(Event_Post, p1, param_2, p3, p4);
+        uint8_t flags_byte = *(uint8_t *)(card_at + 6);
+        uint32_t face_down = ((uint32_t)(uint8_t)~flags_byte >> 1) & 1u;
+        uint32_t shows_flip = (kind_is_none && may_flip) ? 1u : 0u;
+        uint32_t event_number = (player != 0u) ? 0x8080u : 0x80u;   /* EVENT_OF(player, EVENT_TURN_OVER) */
+        CALL(Event_Post, event_number, place, face_down, shows_flip);
     }
 
-    if ((int32_t)param_2 >= 5)
+    if ((int32_t)place >= 5)
         return;
 
-    if ((*(uint8_t *)(rec + 6) & 2u) == 0u) {
-        if (param_3 == 0u)
+    if ((*(uint8_t *)(card_at + 6) & 2u) == 0u) {
+        if (activate_effect == 0u)
             return;
-        if (found == 0u)
+        if (may_flip == 0u)
             return;
-        CALL(Effect_Queue, esi, (uint32_t)(v & 0xffu), (uint32_t)v);
+        CALL(Effect_Queue, effect, (uint32_t)(target & 0xffu), (uint32_t)target);
     } else {
-        uint32_t b = (uint32_t)Duel_Phase & 1u;
-        CALL(Trigger_Post, b, 8u, (uint32_t)v);
+        uint32_t turn_player = (uint32_t)Duel_Phase & 1u;
+        CALL(Trigger_Post, turn_player, 8u, (uint32_t)target);
     }
 }

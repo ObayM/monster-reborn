@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* CRT lock helper: locks entry by index; low indices use the static lock table, others enter the critical section in the given block */
+/* locks entry by index; low indices use the static lock table, others enter the critical section in the given block */
 GAME_FN(0x5caeca, CDECLCALL, uint32_t, Crt_LockEntry, (int32_t index, uint32_t block)) {
     if (index < 0x14) {
         CALL(Crt_Lock, index + 0x1c);

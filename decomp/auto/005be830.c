@@ -1,23 +1,14 @@
 #include "../decomp.h"
 
-GAME_FN(0x5be830, CDECLCALL, uint32_t, Trunk_AddCard, (uint32_t param)) {
-    uint16_t *table = &Trunk_Cards;
-    uint32_t idx;
-    uint16_t w;
+GAME_FN(0x5be830, CDECLCALL, uint32_t, Trunk_AddCard, (uint32_t card)) {
+    CALL(Trunk_BeforeAdd, card);
 
-    (void)CALL(Trunk_BeforeAdd, param);
+    uint16_t *slot = (uint16_t *)ADDR(Trunk_Cards) + (card & 0xffff);
+    uint16_t entry = *slot;
 
-    idx = param & 0xffff;
-    w = table[idx];
-
-    if ((w & 0xff) != 0xff) {
-        uint32_t delta = (uint32_t)w + 1;
-        delta ^= (w & 0xff);
-        delta &= 0xff;
-        delta ^= (uint32_t)w;
-        table[idx] = (uint16_t)delta;
-        Trunk_AddedCount = (uint16_t)(Trunk_AddedCount + 1);
+    if ((entry & 0xff) != 0xff) {
+        *slot = (entry & 0xff00) | ((entry + 1) & 0xff);
+        Trunk_AddedCount++;
     }
-
-    return (uint32_t)w;
+    return entry;
 }

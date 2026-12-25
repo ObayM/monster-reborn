@@ -1,20 +1,17 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
 
 /* destructor: restores vtable, releases globals when the last instance goes away, then destroys base */
-GAME_FN(0x4566a0, THISCALL, uint32_t, LinkEffect_Destruct, (uint32_t *self)) {
-    self[0x1c / 4] = ADDR(CardArt_Vtable);
-    int32_t v = GAME_VAR(int32_t, ADDR(CardArt_Users)) - 1;
-    GAME_VAR(int32_t, ADDR(CardArt_Users)) = v;
-    if (v == 0) {
-        uint32_t obj = (uint32_t)CardArt_FullList;
-        if (obj != 0) {
-            CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 0x34), (void *)obj, 1);
-            CardArt_FullList = (Layout *)(0);
+GAME_FN(0x4566a0, THISCALL, uint32_t, LinkEffect_Destruct, (uint8_t *self)) {
+    FIELD(uint32_t, self, 0x1c) = ADDR(CardArt_Vtable);
+    CardArt_Users--;
+    if (CardArt_Users == 0) {
+        if (CardArt_FullList) {
+            VCALL(CardArt_FullList, IMAGELIST_DELETE, 1);
+            CardArt_FullList = NULL;
         }
-        obj = (uint32_t)CardArt_MiniList;
-        if (obj != 0) {
-            CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 0x34), (void *)obj, 1);
-            CardArt_MiniList = (Layout *)(0);
+        if (CardArt_MiniList) {
+            VCALL(CardArt_MiniList, IMAGELIST_DELETE, 1);
+            CardArt_MiniList = NULL;
         }
     }
     return CALL(ScreenObject_Destruct, self);

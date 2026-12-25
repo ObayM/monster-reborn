@@ -1,107 +1,96 @@
-#include "../decomp.h"
+#include "../types/dialogs.h"
+#include "../types/keys.h"
+#include "../types/text_layout.h"
 
-/* shared-reference helper placed on the caller's stack; unlinks itself or frees its object */
-typedef struct SharedRef {
-    uint32_t vtbl; /* 0x00 */
-    uint32_t obj;  /* 0x04 */
-    uint32_t next; /* 0x08 */
-    uint32_t prev; /* 0x0c */
-} SharedRef;
-_Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0xc, "SharedRef");
+/* the style object behind a shared reference; read again after every call that may have replaced it */
+static inline TextStyle *Shared_Style(SharedRef *ref) {
+    return (TextStyle *)(uintptr_t)*(volatile uint32_t *)&ref->obj;
+}
 
-GAME_FN(0x442220, THISCALL, void, TypeDialog_Update, (uint8_t *self)) {
-    uint32_t this_ = (uint32_t)(uintptr_t)self;
+/* Moves the highlighted monster type with the left and right keys, and shows the name of the type it is on */
+GAME_FN(0x442220, THISCALL, void, TypeDialog_Update, (TypeDialog *self)) {
+    uint32_t dialog = (uint32_t)(uintptr_t)self;
 
-    CALL(Dialog_Update, this_);
+    CALL(Dialog_Update, dialog);
 
-    if (self[0x19] != 0) {
-        uint32_t v = *(uint32_t *)(self + 0x190) + 1;
-        *(uint32_t *)(self + 0x190) = v;
+    if (self->dialog.popup.done) {
+        self->chosen_time = self->chosen_time + 1;
         return;
     }
 
-    if (*(uint32_t *)(self + 0x14) == 0) {
-        int do_it = 0;
-        if ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 3)) {
-            do_it = 1;
-        } else if ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 4)) {
-            do_it = 1;
+    if (self->dialog.popup.fade == 0) {
+        int pressed = 0;
+        if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_LEFT)) {
+            pressed = 1;
+        } else if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_RIGHT)) {
+            pressed = 1;
         }
-        if (do_it) {
-            uint32_t idx, out[2];
-            if ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 3)) {
-                int32_t v = *(int32_t *)(self + 0x188);
-                if (v < 1) idx = 0x13;
-                else idx = (uint32_t)(v - 1);
-            } else if ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 4)) {
-                int32_t v = *(int32_t *)(self + 0x188);
-                if (v < 0x13) idx = (uint32_t)(v + 1);
-                else idx = 0;
+        if (pressed) {
+            uint32_t index, cell[2];
+            if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_LEFT)) {
+                int32_t selected = self->selected;
+                if (selected < 1) index = 0x13;
+                else index = selected - 1;
+            } else if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_RIGHT)) {
+                int32_t selected = self->selected;
+                if (selected < 0x13) index = selected + 1;
+                else index = 0;
             } else {
-                idx = out[0];   /* never set */
+                index = cell[0];   /* one of the two keys was down a moment ago, so this is not reached */
             }
-            uint32_t pair = CALL(TypeDialog_GetCellPos, this_, out, idx);
-            uint32_t a = *(uint32_t *)(uintptr_t)pair + 0x10;
-            uint32_t b = *(uint32_t *)((uintptr_t)pair + 4) + 0x10;
-            CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, 0, a, b);
+            uint32_t *pos = (uint32_t *)(uintptr_t)CALL(TypeDialog_GetCellPos, dialog, cell, index);
+            uint32_t x = *pos + 0x10;
+            uint32_t y = pos[1] + 0x10;
+            CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, 0, x, y);
             CALL(Sound_PlayMenu, 0);
         }
     }
 
-    {
-        int32_t v188 = *(int32_t *)(self + 0x188);
-        if (v188 >= 0 && v188 != *(int32_t *)(self + 0x18c)) {
-            SharedRef ref, *sr = &ref;
+    int32_t selected = self->selected;
+    if (selected >= 0 && selected != self->shown) {
+        SharedRef ref;
+        CALL(TextLayout_CreateStyle, &ref);
 
-            CALL(TextLayout_CreateStyle, (uint32_t)(uintptr_t)sr);
+        uint32_t type_index = self->selected + 1;
+        TextStyle *style = Shared_Style(&ref);
+        uint32_t type_text = CALL(Card_TypeText, type_index);
+        CALL(TextStyle_SetText, style, type_text);
 
-            uint32_t arg = *(uint32_t *)(self + 0x188) + 1;
-            uint32_t data_ptr = *(volatile uint32_t *)&ref.obj;
-            uint32_t r = CALL(Card_TypeText, arg);
-            CALL(TextStyle_SetText, data_ptr, r);
+        style = Shared_Style(&ref);
+        style->font = CALL(Language_AdjustId, 1);
 
-            uint32_t dp1 = *(volatile uint32_t *)&ref.obj;
-            uint32_t r2 = CALL(Language_AdjustId, 1);
-            *(uint32_t *)((uint8_t *)(uintptr_t)dp1 + 0x1c) = r2;
+        style = Shared_Style(&ref);
+        style->bold = 1;
 
-            uint32_t dp2 = *(volatile uint32_t *)&ref.obj;
-            *(uint8_t *)((uint8_t *)(uintptr_t)dp2 + 0x58) = 1;
+        style = Shared_Style(&ref);
+        CALL(TextStyle_SetSize, style, 0x12);
 
-            uint32_t dp3 = *(volatile uint32_t *)&ref.obj;
-            CALL(TextStyle_SetSize, dp3, 0x12);
+        style = Shared_Style(&ref);
+        style->color = 0x80ff80;
 
-            uint32_t dp4 = *(volatile uint32_t *)&ref.obj;
-            *(uint32_t *)((uint8_t *)(uintptr_t)dp4 + 0x24) = 0x80ff80;
+        style = Shared_Style(&ref);
+        style->width = self->dialog.popup.width;
 
-            uint32_t dp5 = *(volatile uint32_t *)&ref.obj;
-            *(uint32_t *)((uint8_t *)(uintptr_t)dp5 + 0x4) = *(uint32_t *)(self + 0x2c);
+        uint8_t *name_style = self->name_style;
+        style = Shared_Style(&ref);
+        VCALL(name_style, TEXTLAYOUT_SET_STYLE, style);
+        VCALL(name_style, TEXTLAYOUT_ARRANGE_ROWS);
+        VCALL(name_style, TEXTLAYOUT_ADD_TEXT, -1);
 
-            uint32_t sub = (uint32_t)(uintptr_t)(self + 0x174);
-            uint32_t dpC = *(volatile uint32_t *)&ref.obj;
-            uint32_t vtbl1 = *(uint32_t *)(uintptr_t)sub;
-            CALL_THIS(((uint32_t *)(uintptr_t)vtbl1)[1], sub, dpC);
-
-            uint32_t vtbl2 = *(uint32_t *)(uintptr_t)sub;
-            CALL_THIS(((uint32_t *)(uintptr_t)vtbl2)[3], sub);
-
-            uint32_t vtbl3 = *(uint32_t *)(uintptr_t)sub;
-            CALL_THIS(((uint32_t *)(uintptr_t)vtbl3)[4], sub, 0xffffffff);
-
-            sr->vtbl = 0x5da904;
-            uint32_t next = sr->next;
-            if (next != 0) {
-                if (next == (uint32_t)(uintptr_t)sr) {
-                    uint32_t obj = sr->obj;
-                    if (obj != 0) {
-                        uint32_t ovtbl = *(uint32_t *)(uintptr_t)obj;
-                        CALL_THIS(((uint32_t *)(uintptr_t)ovtbl)[0], obj, 1);
-                        return;
-                    }
-                } else {
-                    uint32_t prev = sr->prev;
-                    *(uint32_t *)((uint8_t *)(uintptr_t)next + 0xc) = prev;
-                    *(uint32_t *)((uint8_t *)(uintptr_t)prev + 0x8) = next;
+        /* let go of the style; when this was the last share, the object deletes itself and we are done */
+        ref.vtbl = 0x5da904;
+        SharedRef *next = ref.next;
+        if (next != NULL) {
+            if (next == &ref) {
+                void *obj = ref.obj;
+                if (obj != NULL) {
+                    VCALL(obj, 0, 1);
+                    return;
                 }
+            } else {
+                SharedRef *prev = ref.prev;
+                next->prev = prev;
+                prev->next = next;
             }
         }
     }

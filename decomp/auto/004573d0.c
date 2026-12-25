@@ -1,20 +1,18 @@
 #include "../decomp.h"
 
-/* destructor: releases refcounted buffer at +0xa8, tears down the subobject at +0x28
-   (vtable reset, vector destroy, virtual/member calls) and calls the base destructor */
+/* destructor: releases the shared picture text at +0xa8, empties the image vector at +0x88,
+   resets the subobject at +0x28 and tears down the base objects */
 GAME_FN(0x4573d0, THISCALL, uint32_t, CoinEffect_Destruct, (uint8_t *self)) {
-    uint32_t begin, end, e, p;
-
     CALL(Surface_Destruct, self + 0xb4);
 
-    p = FIELD(uint32_t, self, 0xa8);
-    if (p != 0) {
-        uint8_t *rc = (uint8_t *)(p - 1);
-        uint8_t c = *rc;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, rc);
+    uint32_t text = FIELD(uint32_t, self, 0xa8);
+    if (text != 0) {
+        uint8_t *users = (uint8_t *)(text - 1);
+        uint8_t uses = *users;
+        if (uses == 0 || uses == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *rc = (uint8_t)(c - 1);
+            *users = (uint8_t)(uses - 1);
         }
     }
     FIELD(uint32_t, self, 0xa8) = 0;
@@ -24,20 +22,20 @@ GAME_FN(0x4573d0, THISCALL, uint32_t, CoinEffect_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x28) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x28, 0x7fffffff);
 
-    begin = FIELD(uint32_t, self, 0x88);
-    end = FIELD(uint32_t, self, 0x8c);
-    for (e = begin; e != end; e += 8) {
-        CALL(OwnedPtr_Delete, (void *)e, 0);
+    uint32_t begin = FIELD(uint32_t, self, 0x88);
+    uint32_t end = FIELD(uint32_t, self, 0x8c);
+    for (uint32_t entry = begin; entry != end; entry += 8) {
+        CALL(OwnedPtr_Delete, (void *)entry, 0);
     }
     FIELD(uint32_t, self, 0x8c) = begin;
 
     end = FIELD(uint32_t, self, 0x88);
-    for (e = end; e != begin; e += 8) {
-        CALL(OwnedPtr_Delete, (void *)e, 0);
+    for (uint32_t entry = end; entry != begin; entry += 8) {
+        CALL(OwnedPtr_Delete, (void *)entry, 0);
     }
 
-    p = FIELD(uint32_t, self, 0x88);
-    CALL(Mem_Free, p);
+    uint32_t first = FIELD(uint32_t, self, 0x88);
+    CALL(Mem_Free, first);
     FIELD(uint32_t, self, 0x88) = 0;
     FIELD(uint32_t, self, 0x8c) = 0;
     FIELD(uint32_t, self, 0x90) = 0;

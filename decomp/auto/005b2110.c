@@ -1,19 +1,9 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5b2110, CDECLCALL, uint32_t, Cpu_WantsGiftOfMysticalElf, (uint8_t *param)) {
-    uint32_t a;
-    uint32_t b;
-    uint32_t bit;
-
-    bit = param[2] & 1;
-    a = CALL(Field_CountMonstersIf, 1 - bit, 0, 0);
-
-    bit = param[2] & 1;
-    b = CALL(Field_CountMonstersIf, bit, 0, 0);
-
-    if ((int32_t)(a + b) > 2) {
-        bit = param[2] & 1;
-        return CALL(Cpu_CheckRapidFireMagician, bit);
-    }
+/* Gift of Mystical Elf, with three or more monsters on the table and a Rapid-Fire Magician of ours */
+GAME_FN(0x5b2110, CDECLCALL, uint32_t, Cpu_WantsGiftOfMysticalElf, (Effect *effect)) {
+    uint32_t theirs = CALL(Field_CountMonstersIf, effect->player ^ 1, 0, 0);
+    uint32_t ours = CALL(Field_CountMonstersIf, effect->player, 0, 0);
+    if ((int32_t)(theirs + ours) > 2) return CALL(Cpu_CheckRapidFireMagician, effect->player);
     return 0;
 }

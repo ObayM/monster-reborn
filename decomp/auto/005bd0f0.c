@@ -1,41 +1,25 @@
-#include "../decomp.h"
+#include "../types/net.h"
 
-GAME_FN(0x5bd0f0, CDECLCALL, uint32_t, Net_CountUnanswered, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t idx = param_1 - 0xf002u;
-    if (idx > 0xa0u) {
-        return idx;
+/* One message more or fewer is still waiting for the other player's answer. */
+GAME_FN(0x5bd0f0, CDECLCALL, uint32_t, Net_CountUnanswered, (uint32_t message, uint32_t add)) {
+    uint32_t offset = message - NET_RESULT;
+    if (offset > 0xa0) {
+        return offset;
     }
-
-    switch (param_1) {
-    case 0xf002:
-    case 0xf003:
-    case 0xf041:
-    case 0xf042:
-    case 0xf051:
-    case 0xf052:
-    case 0xf053:
-    case 0xf054:
-    case 0xf055:
-    case 0xf056:
-    case 0xf05a:
-    case 0xf05b:
-    case 0xf071:
-    case 0xf073:
-    case 0xf081:
-    case 0xf082:
-    case 0xf091:
-    case 0xf092:
-    case 0xf0a1:
-    case 0xf0a2: {
-        uint32_t g = Pending_Questions;
-        uint32_t shl = (g & 0xffe00000u) << 7;
-        uint32_t sar = (shl >> 7) | ((shl & 0x80000000u) ? 0xfe000000u : 0u);
-        uint32_t delta = (param_2 != 0) ? (sar + 0x200000u) : (sar - 0x200000u);
-        uint32_t result = g ^ ((delta ^ g) & 0x1e00000u);
-        Pending_Questions = result;
-        return result;
-    }
+    switch (message) {
+    case NET_RESULT: case NET_RESULT_SEEN: case NET_EVENT: case NET_EVENT_DONE:
+    case NET_ASK_TRIGGERED: case NET_NO_TRIGGERED: case NET_TRIGGERED:
+    case NET_ASK_CHAIN: case NET_NO_CHAIN: case NET_CHAINED:
+    case NET_SUMMON: case NET_SUMMON_DONE: case NET_RUN_EFFECT: case NET_EFFECT_DONE:
+    case NET_ASK_TARGET: case NET_TARGET: case NET_ASK_COST: case NET_COST:
+    case NET_QUESTION: case NET_ANSWER:
+        if (add) {
+            NET.unanswered++;
+        } else {
+            NET.unanswered--;
+        }
+        return NET.pending;
     default:
-        return idx;
+        return offset;
     }
 }

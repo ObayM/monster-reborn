@@ -1,6 +1,6 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5bd030, CDECLCALL, uint32_t, Question_FinishFight, (uint32_t a))
+GAME_FN(0x5bd030, CDECLCALL, uint32_t, Question_FinishFight, (uint32_t value))
 {
-    return CALL(Question_Ask, Duel_Phase & 1, 0xe, a, 0);
+    return CALL(Question_Ask, DUEL.phase.player, QUESTION_FINISH_FIGHT, value, 0);
 }

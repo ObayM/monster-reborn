@@ -11,7 +11,7 @@ GAME_FN(0x4a54b0, THISCALL, void, FileFinder_Close, (FileFinder *self)) {
         self->archive = 0xffffffff;
     }
     if (self->child != NULL) {
-        DELETE_OBJECT(self->child);
+        VCALL(self->child, 0, 1);
         self->child = NULL;
     }
 }

@@ -1,82 +1,72 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x589eb0, CDECLCALL, uint16_t, Run_PainfulChoice, (uint16_t *param_1, uint32_t param_2)) {
-    uint16_t arr[6];
-    uint8_t buf[256];
-    uint16_t w1;
-    uint32_t bit;
-    uint32_t t;
-    uint32_t v;
-    uint32_t base;
-    int i;
-
-    if (FIELD(uint8_t, param_1, 4) & 4)
+/* Painful Choice: four cards from the top of the deck are shown and the other player picks one to go back on top */
+GAME_FN(0x589eb0, CDECLCALL, uint16_t, Run_PainfulChoice, (Effect *effect, uint32_t cause)) {
+    if (FIELD(uint8_t, effect, 4) & 4)      /* the effect is negated */
         return 0;
 
     switch (Ask_RunStep) {
     case 100:
-        w1 = FIELD(uint16_t, param_1, 2);
-        CALL(Event_Post, 0x60u | (((uint32_t)w1 << 15) & 0xffffu), 1u, 0u, 0u);
+        CALL(Event_Post, EVENT_SHUFFLE_DECK | (((uint32_t)effect->from << 15) & 0xffff), 1, 0, 0);
         return 99;
 
-    case 122:
-        bit = FIELD(uint8_t, param_1, 2) & 1u;
-        CALL(Deck_DiscardTop, bit, 4u, 0u);
+    case 122: {
+        uint32_t player = FIELD(uint8_t, effect, 2) & 1;
+        CALL(Deck_DiscardTop, player, 4, 0);
         return 100;
+    }
 
-    case 123:
-        bit = FIELD(uint8_t, param_1, 2) & 1u;
-        v = CALL(Card_Kind, (uint32_t)Question_Result);
-        CALL(CardBank_FindAndPost, bit, v);
-        v = CALL(Card_Kind, (uint32_t)Question_Result);
-        w1 = FIELD(uint16_t, param_1, 2);
-        CALL(Event_Post,
-                   (v & 0xffff0000u) | (((uint32_t)w1 << 15) & 0xffffu) | 0x1fu,
-                   v, (uint32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + bit * 0xd44u), 0u);
+    case 123: {
+        uint32_t player = FIELD(uint8_t, effect, 2) & 1;
+        uint32_t kind = CALL(Card_Kind, Question_Result);
+        CALL(CardBank_FindAndPost, player, kind);
+        kind = CALL(Card_Kind, Question_Result);
+        CALL(Event_Post, (kind & 0xffff0000) | (((uint32_t)effect->from << 15) & 0xffff) | EVENT_SHOW_HAND_CARD,
+             kind, GAME_VAR(uint8_t, ADDR(Player_HandCount) + player * 0xd44), 0);
         return 122;
+    }
 
-    case 124:
-        bit = FIELD(uint8_t, param_1, 2) & 1u;
-        t = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3u;
-        if (((t >> bit) & 1u) == 0u) {
-            v = CALL(Card_Name, (uint32_t)Question_Result);
-            CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0x108u, v);
-            CALL(Dialog_SetText, (uint32_t)(uintptr_t)buf);
+    case 124: {
+        uint32_t player = FIELD(uint8_t, effect, 2) & 1;
+        uint32_t computer = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3;
+        if (((computer >> player) & 1) == 0) {
+            uint32_t name = CALL(Card_Name, Question_Result);
+            char text[256];
+            CALL(Format_ExpandString, text, 0x108, name);
+            CALL(Dialog_SetText, text);
         }
         return 123;
+    }
 
-    case 125:
-        bit = FIELD(uint8_t, param_1, 2) & 1u;
-        base = ADDR(Player_Deck) + bit * 0xd44u;
-        for (i = 0; i < 6; ++i) {
-            arr[i] = (uint16_t)(GAME_VAR(uint16_t, base + (uint32_t)i * 4u) & 0x0fffu);
-        }
-        CALL(Question_PickFromList,
-                   1u - bit,
-                   (uint32_t)FIELD(uint16_t, param_1, 0),
-                   (uint32_t)(uintptr_t)arr,
-                   5u);
+    case 125: {
+        uint32_t player = FIELD(uint8_t, effect, 2) & 1;
+        uint32_t deck = ADDR(Player_Deck) + player * 0xd44;
+        uint16_t picked[6];
+        for (int i = 0; i < 6; ++i)
+            picked[i] = (uint16_t)(GAME_VAR(uint16_t, deck + i * 4) & 0xfff);
+        CALL(Question_PickFromList, 1 - player, effect->id, picked, 5);
         return 124;
+    }
 
-    case 126:
-        bit = FIELD(uint8_t, param_1, 2) & 1u;
-        CALL(Deck_PutPickedOnTop, bit);
+    case 126: {
+        uint32_t player = FIELD(uint8_t, effect, 2) & 1;
+        CALL(Deck_PutPickedOnTop, player);
         return 125;
+    }
 
-    case 127:
-        bit = FIELD(uint8_t, param_1, 2) & 1u;
-        v = (uint16_t)CALL(Card_Kind, (uint32_t)FIELD(uint16_t, param_1, 0));
-        CALL(Selection_Open, bit, 0xbu, v, 0u);
+    case 127: {
+        uint32_t player = FIELD(uint8_t, effect, 2) & 1;
+        uint32_t kind = (uint16_t)CALL(Card_Kind, effect->id);
+        CALL(Selection_Open, player, 0xb, kind, 0);
         return 126;
+    }
 
     case 128:
-        v = CALL(CanUse_PainfulChoice, (uint32_t)(uintptr_t)param_1, param_2, 0u);
-        if (v != 0u) {
-            bit = FIELD(uint8_t, param_1, 2) & 1u;
-            t = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3u;
-            if (((t >> bit) & 1u) == 0u) {
-                CALL(Dialog_SetText, 0x2bu);
-            }
+        if (CALL(CanUse_PainfulChoice, effect, cause, 0) != 0) {
+            uint32_t player = FIELD(uint8_t, effect, 2) & 1;
+            uint32_t computer = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3;
+            if (((computer >> player) & 1) == 0)
+                CALL(Dialog_SetText, 0x2b);
             return 127;
         }
         return 0;

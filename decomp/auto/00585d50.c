@@ -1,5 +1,6 @@
 #include "../types/duel.h"
 
+/* Puts the effect's first target back into its owner's hand. */
 GAME_FN(0x585d50, CDECLCALL, uint16_t, Run_ReturnTargetToHand, (Effect *effect)) {
     uint32_t target = (uint32_t)effect;
     if (effect->negated || !CALL(Effect_TargetIsThere, effect, 0, &target))

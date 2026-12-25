@@ -1,18 +1,20 @@
 #include "../decomp.h"
 
-/* Assigns a string to a reference-counted string member and checks the adjusted object. */
+/* Stops whatever is playing, stores the new path in the Music's string and hands it to the reader thread. */
 GAME_FN(0x490a20, THISCALL, uint32_t, Music_OpenFile,
         (uint8_t *self, const char *str, uint32_t flag)) {
-    uint32_t base = (uint32_t)self - *(uint32_t *)(self - 4);
+    /* the incoming this is the Music interface; the Music object itself begins 0x6c below it */
+    uint32_t music = (uint32_t)self - *(uint32_t *)(self - 4);
 
-    uint32_t p1 = *(uint32_t *)((uint8_t *)base - 0x5c);
-    uint32_t p2 = *(uint32_t *)((uint8_t *)p1 + 4);
-    uint32_t obj = p2 + base - 0x5c;
-    uint32_t vtbl = *(uint32_t *)((uint8_t *)obj);
-    uint32_t fn = *(uint32_t *)((uint8_t *)vtbl + 0x30);
-    CALL_THIS(fn, (uint8_t *)obj);
+    /* Music::Close through the interface's vbtable */
+    uint32_t vbtable = *(uint32_t *)((uint8_t *)music - 0x5c);
+    uint32_t iface_offset = *(uint32_t *)((uint8_t *)vbtable + 4);
+    uint8_t *iface = (uint8_t *)(iface_offset + music - 0x5c);
+    uint32_t vtable = *(uint32_t *)iface;
+    uint32_t close_fn = *(uint32_t *)((uint8_t *)vtable + 0x30);
+    CALL_THIS(close_fn, iface);
 
-    *(uint8_t *)((uint8_t *)base - 0x57) = (uint8_t)flag;
+    *(uint8_t *)((uint8_t *)music - 0x57) = (uint8_t)flag;   /* Music.looping */
 
     uint32_t len = 0;
     volatile const uint8_t *scan = (volatile const uint8_t *)str;
@@ -23,16 +25,17 @@ GAME_FN(0x490a20, THISCALL, uint32_t, Music_OpenFile,
         CALL(String_ThrowLengthError);
     }
 
-    uint8_t *strObj = (uint8_t *)(base - 0x38U);
-    uint32_t buf = *(uint32_t *)((uint8_t *)base - 0x34U);
-    if (buf != 0) {
-        uint8_t ref = *(uint8_t *)(buf - 1U);
-        if (ref != 0 && ref != 0xff) {
+    uint8_t *path = (uint8_t *)(music - 0x38U);              /* Music.path, a std::string */
+    uint32_t old_text = *(uint32_t *)((uint8_t *)music - 0x34U);
+    if (old_text != 0) {
+        uint8_t users = *(uint8_t *)(old_text - 1U);
+        if (users != 0 && users != 0xff) {
             if (len == 0) {
-                *(uint8_t *)(buf - 1U) = (uint8_t)(ref - 1);
-                *(uint32_t *)((uint8_t *)base - 0x34U) = 0;
-                *(uint32_t *)((uint8_t *)base - 0x30U) = 0;
-                *(uint32_t *)((uint8_t *)base - 0x2cU) = 0;
+                /* the old text is shared elsewhere: only this user lets go */
+                *(uint8_t *)(old_text - 1U) = (uint8_t)(users - 1);
+                *(uint32_t *)((uint8_t *)music - 0x34U) = 0;
+                *(uint32_t *)((uint8_t *)music - 0x30U) = 0;
+                *(uint32_t *)((uint8_t *)music - 0x2cU) = 0;
                 goto done;
             }
             goto string_copy;
@@ -40,59 +43,58 @@ GAME_FN(0x490a20, THISCALL, uint32_t, Music_OpenFile,
     }
 
     if (len == 0) {
-        CALL(String_Tidy, strObj, 1);
+        CALL(String_Tidy, path, 1);
         goto done;
     }
 
     {
-        uint32_t cap = *(uint32_t *)((uint8_t *)base - 0x2cU);
-        if (cap > 0x1fU || cap < len) {
-            CALL(String_Tidy, strObj, 1);
+        uint32_t room = *(uint32_t *)((uint8_t *)music - 0x2cU);
+        if (room > 0x1fU || room < len) {
+            CALL(String_Tidy, path, 1);
             goto string_copy;
         }
         goto manual_copy;
     }
 
 string_copy:
-    CALL(String_Grow, strObj, len);
+    CALL(String_Grow, path, len);
 
 manual_copy:
     {
-        uint32_t dst = *(uint32_t *)((uint8_t *)base - 0x34U);
+        /* read the buffer again, String_Grow may have moved it */
+        uint32_t text = *(uint32_t *)((uint8_t *)music - 0x34U);
         const uint8_t *src = (const uint8_t *)str;
-        uint32_t dwords = len >> 2;
-        uint32_t bytes = len & 3U;
+        uint32_t words = len >> 2;
+        uint32_t rest = len & 3U;
 
-        volatile uint32_t *d32 = (volatile uint32_t *)dst;
-        volatile const uint32_t *s32 = (volatile const uint32_t *)src;
-        while (dwords != 0) {
-            *d32 = *s32;
-            d32++;
-            s32++;
-            dwords--;
+        volatile uint32_t *out_words = (volatile uint32_t *)text;
+        volatile const uint32_t *in_words = (volatile const uint32_t *)src;
+        while (words != 0) {
+            *out_words = *in_words;
+            out_words++;
+            in_words++;
+            words--;
         }
 
-        volatile uint8_t *d8 = (volatile uint8_t *)d32;
-        volatile const uint8_t *s8 = (volatile const uint8_t *)s32;
-        while (bytes != 0) {
-            *d8 = *s8;
-            d8++;
-            s8++;
-            bytes--;
+        volatile uint8_t *out_bytes = (volatile uint8_t *)out_words;
+        volatile const uint8_t *in_bytes = (volatile const uint8_t *)in_words;
+        while (rest != 0) {
+            *out_bytes = *in_bytes;
+            out_bytes++;
+            in_bytes++;
+            rest--;
         }
 
-        uint32_t dest_after = *(uint32_t *)((uint8_t *)base - 0x34U);
-        *(uint32_t *)((uint8_t *)base - 0x30U) = len;
-        *(uint8_t *)(dest_after + len) = 0;
+        uint32_t text_after = *(uint32_t *)((uint8_t *)music - 0x34U);
+        *(uint32_t *)((uint8_t *)music - 0x30U) = len;
+        *(uint8_t *)(text_after + len) = 0;
     }
 
 done:
-    {
-        uint32_t result = CALL(Music_OpenReader, (uint8_t *)(base - 0x6cU));
-        if (result != 0) {
-            *(uint8_t *)((uint8_t *)base - 0x56U) = 0;
-            return result & 0xffffff00U;
-        }
-        return 1;
+    uint32_t result = CALL(Music_OpenReader, (uint8_t *)(music - 0x6cU));
+    if (result != 0) {
+        *(uint8_t *)((uint8_t *)music - 0x56U) = 0;          /* Music.opened */
+        return result & 0xffffff00U;
     }
+    return 1;
 }

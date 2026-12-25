@@ -1,32 +1,29 @@
-#include "../decomp.h"
+#include "../types/game_file.h"
 
-/* destructor: resets a vtable slot, frees a buffer, and releases a ref-counted string/pointer */
-GAME_FN(0x543f00, THISCALL, void, Archive_Destruct, (uint8_t *self)) {
-    FIELD(uint32_t, self, 0x14) = ADDR(OwnedArray_ArchiveEntryVtable);
-    {
-        uint32_t p = FIELD(uint32_t, self, 0x18);
-        if (p != 0 && self[0x1c] != 0) {
-            CALL(Mem_Free, p);
-            self[0x1c] = 0;
-        }
+/* Frees the archive's entry array and releases its path string */
+GAME_FN(0x543f00, THISCALL, void, Archive_Destruct, (Archive *self)) {
+    self->entries.vtbl = ADDR(OwnedArray_ArchiveEntryVtable);
+    uint8_t *data = self->entries.data;
+    if (data != NULL && self->entries.owns != 0) {
+        CALL(Mem_Free, data);
+        self->entries.owns = 0;
     }
-    FIELD(uint32_t, self, 0x18) = 0;
-    {
-        uint32_t q = FIELD(uint32_t, self, 0x4);
-        if (q != 0) {
-            uint8_t *ref = (uint8_t *)(q - 1);
-            uint8_t c = *ref;
-            if (c != 0 && c != 0xff) {
-                *ref = (uint8_t)(c - 1);
-                FIELD(uint32_t, self, 0x4) = 0;
-                FIELD(uint32_t, self, 0x8) = 0;
-                FIELD(uint32_t, self, 0xc) = 0;
-                return;
-            }
-            CALL(Mem_Free, ref);
+    self->entries.data = NULL;
+
+    char *text = self->path.text;
+    if (text != NULL) {
+        uint8_t *users = (uint8_t *)text - 1;
+        uint8_t count = *users;
+        if (count != 0 && count != 0xff) {
+            *users = count - 1;
+            self->path.text = NULL;
+            self->path.length = 0;
+            self->path.room = 0;
+            return;
         }
+        CALL(Mem_Free, users);
     }
-    FIELD(uint32_t, self, 0x4) = 0;
-    FIELD(uint32_t, self, 0x8) = 0;
-    FIELD(uint32_t, self, 0xc) = 0;
+    self->path.text = NULL;
+    self->path.length = 0;
+    self->path.room = 0;
 }

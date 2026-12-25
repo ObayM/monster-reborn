@@ -1,14 +1,14 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
-/* Invokes virtual method at vtable+0x1c with reordered arguments and inverted color bytes */
+/* Draws through virtual slot 0x1c with a 0-255 level expanded to an RGB shade and its inverse. */
 GAME_FN(0x45add0, THISCALL, uint32_t, Surface_DrawLevel1C,
-        (uint32_t *self, uint32_t s1, uint32_t s2, uint32_t s3,
-         uint32_t s4, uint32_t s5, uint32_t s6, uint32_t s7)) {
-    uint32_t a = s4 & 0xffu;
-    uint32_t b = 0xffu - a;
-    uint32_t colorA = a | (a << 8) | (a << 16);
-    uint32_t colorB = b | (b << 8) | (b << 16);
-    uint32_t fn = *(uint32_t *)(*(uint32_t *)self + 0x1c);
+        (Surface *self, uint32_t a, uint32_t b, uint32_t c, uint32_t level,
+         uint32_t d, uint32_t e, uint32_t f)) {
+    uint32_t shade = level & 0xff;
+    uint32_t shade_rgb = (shade << 16) | (shade << 8) | shade;
+    uint32_t inverse = 0xff - shade;
+    uint32_t inverse_rgb = (inverse << 16) | (inverse << 8) | inverse;
 
-    return CALL_THIS(fn, self, s1, s2, s3, colorB, colorA, s5, s6, s7);
+    return CALL_THIS(*(uint32_t *)(self->vtbl + 0x1c), self,
+                     a, b, c, inverse_rgb, shade_rgb, d, e, f);
 }

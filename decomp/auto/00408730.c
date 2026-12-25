@@ -1,172 +1,171 @@
-#include "../decomp.h"
+#include "../cards.h"
+#include "../types/std.h"
 
-/* polls active object list, updates tile state and queues a shared ref object */
-static uint32_t sub_408730_inc7(void) {
-    uint32_t v = Command_State;
-    v ^= (((v + 1u) ^ v) & 0x7fu);
-    Command_State = v;
-    return v;
+/* Turns a card's "negated" flag on or off, and hangs the animation object for it on the duel screen. */
+
+/* steps the command on: the low 7 bits of its state count the steps */
+static uint32_t next_step(void) {
+    uint32_t state = Command_State;
+    state ^= ((state + 1u) ^ state) & 0x7fu;
+    Command_State = state;
+    return state;
 }
 
-static uint32_t sub_408730_clr14(void) {
-    uint32_t v = Command_State;
-    v &= 0xffffbfffu;
-    Command_State = v;
-    return v;
+/* ends the command: clears the bit that keeps it running */
+static uint32_t end_command(void) {
+    uint32_t state = Command_State;
+    state &= 0xffffbfffu;
+    Command_State = state;
+    return state;
 }
 
 GAME_FN(0x408730, CDECLCALL, uint32_t, Command_DisableCard, (void)) {
-    uint32_t a0, side, slot, hi, P, p, obj, vt, r;
-    uint32_t idx, setv, group, rem, tablebyte;
-    uint32_t c, x, ax, d, e, mem, objref, P2, pos, next, selfRef;
-    uint8_t bl, dl;
-    uint16_t l0;
-    uint8_t *base;
+    uint8_t *frame = (uint8_t *)guest_frame();
 
-    base = (uint8_t *)guest_frame();
+    uint32_t current = Event_Current;
+    uint32_t player = (current & 0xffff) >> 15;
+    uint32_t place = (uint32_t)Event_Arg1;
+    uint32_t arg3 = (uint32_t)Event_Arg3;
+    FIELD(uint32_t, frame, 0x14) = arg3;
 
-    a0 = Event_Current;
-    side = (a0 & 0xffffu) >> 15;
-    slot = (uint32_t)Event_Arg1;
-    hi = (uint32_t)Event_Arg3;
-    FIELD(uint32_t, base, 0x14) = hi;
-
-    P = (uint32_t)DuelField_Instance;
-    p = FIELD(uint32_t, P, 0x132c);
-    if (p != FIELD(uint32_t, P, 0x1330)) {
+    /* wait until every effect shown on the duel screen says it is done */
+    uint32_t screen = (uint32_t)DuelField_Instance;
+    uint32_t link = FIELD(uint32_t, screen, 0x132c);
+    if (link != FIELD(uint32_t, screen, 0x1330)) {
         do {
-            obj = FIELD(uint32_t, p, 4);
-            vt = FIELD(uint32_t, obj, 0);
-            r = CALL_THIS(FIELD(uint32_t, vt, 4), obj);
-            if ((uint8_t)r != 0) {
-                return r;
+            uint32_t shown = FIELD(uint32_t, link, 4);
+            uint32_t vtable = FIELD(uint32_t, shown, 0);
+            uint32_t busy = CALL_THIS(FIELD(uint32_t, vtable, 4), shown);
+            if ((uint8_t)busy != 0) {
+                return busy;
             }
-            p += 0x10;
-        } while (p != FIELD(uint32_t, P, 0x1330));
+            link += 0x10;
+        } while (link != FIELD(uint32_t, screen, 0x1330));
     }
 
-    if ((Command_State & 0x7fu) != 0 ||
-        (int32_t)slot > 10) {
-        return sub_408730_clr14();
+    if (STEP != 0 || (int32_t)place > 10) {
+        return end_command();
     }
 
-    idx = slot * 0x90u + side * 0xd44u;
-    if ((FIELD(uint32_t, ADDR(Place_Card), idx) & 0xfffu) == 0) {
-        return sub_408730_clr14();
+    uint32_t offset = place * 0x90u + player * 0xd44u;
+    if ((FIELD(uint32_t, ADDR(Place_Card), offset) & 0xfffu) == 0) {
+        return end_command();
     }
 
-    setv = Event_Arg2 & 0xffffu;
-    CALL(Place_SetFlag, side, slot, 5, setv);
+    uint32_t set_to = Event_Arg2 & 0xffffu;
+    CALL(Place_SetFlag, player, place, PLACE_FLAG_NEGATED, set_to);
 
     if ((uint16_t)Event_Arg2 == 0) {
-        return sub_408730_inc7();
+        return next_step();
     }
-    if (FIELD(uint32_t, base, 0x14) != 0) {
-        return sub_408730_inc7();
+    if (FIELD(uint32_t, frame, 0x14) != 0) {
+        return next_step();
     }
 
-    l0 = ORIG_STACK(uint16_t, 0x10);
-    bl = (uint8_t)(side ^ (uint32_t)(l0 & 0xffu));
-    bl &= 1;
-    l0 = (uint16_t)(l0 ^ (uint16_t)(uint32_t)bl);
-    FIELD(uint16_t, base, 0x10) = l0;
+    /* build the spot the animation is shown at: player, zone, place in the zone, and how the card lies */
+    uint16_t at = ORIG_STACK(uint16_t, 0x10);   /* whatever earlier calls left there */
+    uint8_t owner = (uint8_t)(player ^ (uint32_t)(at & 0xffu));
+    owner &= 1;
+    at = (uint16_t)(at ^ (uint16_t)(uint32_t)owner);
+    FIELD(uint16_t, frame, 0x10) = at;
 
-    if ((int32_t)slot >= 10) {
-        group = 10;
+    uint32_t zone;
+    if ((int32_t)place >= 10) {
+        zone = 10;
     } else {
-        group = (slot / 5u) * 5u;
+        zone = (place / 5u) * 5u;
     }
 
-    c = FIELD(uint32_t, base, 0x10);
-    c = (c & 0xffc1u) | ((group & 0x1fu) << 1);
-    FIELD(uint16_t, base, 0x10) = (uint16_t)c;
+    uint32_t merged = FIELD(uint32_t, frame, 0x10);
+    merged = (merged & 0xffc1u) | ((zone & 0x1fu) << 1);
+    FIELD(uint16_t, frame, 0x10) = (uint16_t)merged;
 
-    if ((int32_t)slot >= 10) {
-        rem = 0;
+    uint32_t in_zone;
+    if ((int32_t)place >= 10) {
+        in_zone = 0;
     } else {
-        rem = slot % 5u;
+        in_zone = place % 5u;
     }
 
-    tablebyte = (uint32_t)FIELD(uint8_t, ADDR(Place_Flags), idx);
-    x = (((tablebyte << 8) | (rem & 0xffu)) << 6) |
-        ((uint32_t)FIELD(uint8_t, base, 0x10) & 0x3fu);
-    FIELD(uint16_t, base, 0x10) = (uint16_t)x;
+    uint32_t lying = (uint32_t)FIELD(uint8_t, ADDR(Place_Flags), offset);   /* defense position and face up */
+    merged = (((lying << 8) | (in_zone & 0xffu)) << 6) | ((uint32_t)FIELD(uint8_t, frame, 0x10) & 0x3fu);
+    FIELD(uint16_t, frame, 0x10) = (uint16_t)merged;
 
-    x = FIELD(uint32_t, base, 0x14);
-    c = FIELD(uint32_t, base, 0x10);
-    bl = (uint8_t)(c & 0xffu);
-    x ^= c;
-    x &= 0x7ffeu;
-    x ^= c;
-    ax = (uint16_t)x;
-    FIELD(uint16_t, base, 0x14) = ax;
+    /* fold the spot into the word from Event_Arg3, field by field */
+    uint32_t word = FIELD(uint32_t, frame, 0x14);
+    uint32_t at_word = FIELD(uint32_t, frame, 0x10);
+    uint8_t at_low = (uint8_t)(at_word & 0xffu);
+    word ^= at_word;
+    word &= 0x7ffeu;
+    word ^= at_word;
+    uint16_t effect = (uint16_t)word;
+    FIELD(uint16_t, frame, 0x14) = effect;
 
-    d = FIELD(uint32_t, base, 0x14);
-    d ^= c;
-    d &= 0x4000u;
-    ax ^= (uint16_t)d;
-    FIELD(uint16_t, base, 0x14) = ax;
+    word = FIELD(uint32_t, frame, 0x14);
+    word ^= at_word;
+    word &= 0x4000u;
+    effect ^= (uint16_t)word;
+    FIELD(uint16_t, frame, 0x14) = effect;
 
-    dl = (uint8_t)FIELD(uint16_t, base, 0x14);
-    dl ^= bl;
-    d = (uint32_t)dl & 0x3eu;
-    ax ^= (uint16_t)d;
-    FIELD(uint16_t, base, 0x14) = ax;
+    uint8_t low = (uint8_t)FIELD(uint16_t, frame, 0x14);
+    low ^= at_low;
+    word = (uint32_t)low & 0x3eu;
+    effect ^= (uint16_t)word;
+    FIELD(uint16_t, frame, 0x14) = effect;
 
-    e = FIELD(uint32_t, base, 0x14);
-    e ^= c;
-    e &= 0x3fc0u;
-    ax ^= (uint16_t)e;
-    FIELD(uint16_t, base, 0x14) = ax;
+    word = FIELD(uint32_t, frame, 0x14);
+    word ^= at_word;
+    word &= 0x3fc0u;
+    effect ^= (uint16_t)word;
+    FIELD(uint16_t, frame, 0x14) = effect;
 
-    mem = CALL(Mem_Alloc, 0xa4);
-    if (mem == 0) {
-        objref = 0;
-    } else {
-        objref = CALL(DisableEffect_Construct, mem, (uint32_t)(base + 0x14));
+    /* the effect object to show, and a shared reference to it for the screen's list */
+    uint32_t created = 0;
+    uint32_t allocated = CALL(Mem_Alloc, 0xa4);
+    if (allocated != 0) {
+        created = CALL(DisableEffect_Construct, allocated, frame + 0x14);
     }
 
-    P2 = (uint32_t)DuelField_Instance;
-    FIELD(uint32_t, base, 0x1c) = 0;
-    FIELD(uint32_t, base, 0x18) = ADDR(EffectRef_Vtable);
-    FIELD(uint32_t, base, 0x24) = 0;
-    FIELD(uint32_t, base, 0x20) = 0;
+    screen = (uint32_t)DuelField_Instance;
+    SharedRef *ref = (SharedRef *)(frame + 0x18);
+    ref->obj = NULL;
+    ref->vtbl = ADDR(EffectRef_Vtable);
+    ref->prev = NULL;
+    ref->next = NULL;
 
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), (uint32_t)(base + 0x18));
+    CALL_THIS(EffectRef_Vtable[1], ref);
 
-    if (objref != 0) {
-        selfRef = (uint32_t)(base + 0x18);
-        FIELD(uint32_t, base, 0x1c) = objref;
-        FIELD(uint32_t, base, 0x24) = selfRef;
-        FIELD(uint32_t, base, 0x20) = selfRef;
+    if (created != 0) {
+        ref->obj = (void *)created;
+        ref->prev = ref;
+        ref->next = ref;
     }
 
-    pos = FIELD(uint32_t, P2, 0x1330);
-    CALL(Vector_InsertEffectRefs, P2 + 0x1328, pos, 1, (uint32_t)(base + 0x18));
+    uint32_t pos = FIELD(uint32_t, screen, 0x1330);
+    CALL(Vector_InsertEffectRefs, screen + 0x1328, pos, 1, ref);
 
-    next = FIELD(uint32_t, base, 0x20);
-    FIELD(uint32_t, base, 0x18) = ADDR(EffectRef_Vtable);
+    SharedRef *entered = ref->next;
+    ref->vtbl = ADDR(EffectRef_Vtable);
 
-    if (next == 0) {
-        return sub_408730_inc7();
+    if (entered == NULL) {
+        return next_step();
     }
 
-    selfRef = (uint32_t)(base + 0x18);
-    if (next == selfRef) {
-        obj = FIELD(uint32_t, base, 0x1c);
-        if (obj == 0) {
-            return sub_408730_inc7();
+    if (entered == ref) {
+        uint32_t held = FIELD(uint32_t, frame, 0x1c);
+        if (held == 0) {
+            return next_step();
         }
-        vt = FIELD(uint32_t, obj, 0);
-        CALL_THIS(FIELD(uint32_t, vt, 0), obj, 1);
-        return sub_408730_inc7();
+        uint32_t held_vtable = FIELD(uint32_t, held, 0);
+        CALL_THIS(FIELD(uint32_t, held_vtable, 0), held, 1);
+        return next_step();
     }
 
-    d = FIELD(uint32_t, base, 0x24);
-    FIELD(uint32_t, next, 0xc) = d;
-    e = FIELD(uint32_t, base, 0x24);
-    next = FIELD(uint32_t, base, 0x20);
-    FIELD(uint32_t, e, 0x8) = next;
+    SharedRef *prev = ref->prev;
+    entered->prev = prev;
+    prev = ref->prev;
+    entered = ref->next;
+    prev->next = entered;
 
-    return sub_408730_inc7();
+    return next_step();
 }

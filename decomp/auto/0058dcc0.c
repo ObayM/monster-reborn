@@ -1,59 +1,52 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x58dcc0, CDECLCALL, uint32_t, Run_DarkSpiritOfTheSilent, (uint8_t *param)) {
-    uint32_t mode = Ask_RunStep;
-    uint32_t v, esi, edi, off, r;
-    uint16_t w;
-    uint8_t b1;
+/* Dark Spirit of the Silent: the attack is run again, possibly with the target's position switched */
+GAME_FN(0x58dcc0, CDECLCALL, uint32_t, Run_DarkSpiritOfTheSilent, (Effect *effect)) {
+    uint32_t step = Ask_RunStep;
 
-    if (mode == 0x7f) {
-        r = CALL(Question_FinishFight, 0);
-        return r & 0xffff0000u;
-    }
-    if (mode != 0x80)
-        return (mode - 0x80u) & 0xffff0000u;
+    if (step == 0x7f)
+        return CALL(Question_FinishFight, 0) & 0xffff0000;
+    if (step != 0x80)
+        return (step - 0x80) & 0xffff0000;
 
-    if ((FIELD(uint8_t, param, 4) & 4) != 0)
+    if (effect->negated)
         return 0;
 
-    r = GAME_VAR(uint8_t, ADDR(Duel_Flags));
-    if ((r & 1) != 0 || (r & 2) == 0)
+    uint32_t duel_flags = DUEL.flags;
+    if ((duel_flags >> DUEL_FLAG_IN_DAMAGE & 1) != 0 || (duel_flags >> DUEL_FLAG_ATTACK_DECLARED & 1) == 0)
         return 0;
 
-    if (CALL(Effect_TargetIsThere, param, 0, 0) == 0)
+    if (CALL(Effect_TargetIsThere, effect, 0, 0) == 0)
         return 0;
 
-    v = CALL(Effect_GetTarget, param, 0);
-    esi = v & 0xff;
-    edi = (v >> 8) & 0xff;
-    off = edi * 0x90u + (v & 1u) * 0xd44u;
+    uint32_t target = CALL(Effect_GetTarget, effect, 0);
+    uint32_t target_player = target & 0xff;
+    uint32_t target_place = (target >> 8) & 0xff;
+    Place *target_at = PLACE_OF(target_player, target_place);
 
-    if ((FIELD(uint8_t, (uint8_t *)ADDR(Place_Flags), off) & 2) == 0)
+    if (!target_at->face_up)
         return 0;
-    if ((FIELD(uint32_t, (uint8_t *)ADDR(Place_Card), off) & 0xfff) == 0)
+    if (target_at->card.id == 0)
         return 0;
 
     CALL(Event_Post,
-               (uint32_t)((FIELD(uint8_t, param, 0x10) != 0 ? 0x8000u : 0u) | 0x35u),
-               (uint32_t)FIELD(uint8_t, param, 0x11),
-               1u, 0u);
-    CALL(Duel_ChangeFlag, 1u, 0u);
+         EVENT_OF(FIELD(uint8_t, effect, 0x10) != 0, EVENT_MARK_ATTACKED),
+         FIELD(uint8_t, effect, 0x11), 1, 0);
+    CALL(Duel_ChangeFlag, DUEL_FLAG_ATTACK_DECLARED, 0);
 
-    if ((FIELD(uint8_t, (uint8_t *)ADDR(Place_Flags), off) & 1) != 0)
-        CALL(Effect_SwitchPosition, param, esi, edi, 0u, 0u);
+    if (target_at->defense)
+        CALL(Effect_SwitchPosition, effect, target_player, target_place, 0, 0);
 
-    w = FIELD(uint16_t, param, 0x12);
-    b1 = (uint8_t)(w >> 8);
-    if (b1 >= 5) {
-        r = CALL(Event_Post,
-                       (uint32_t)((esi != 0 ? 0x8000u : 0u) | 0x34u),
-                       edi, 1u, 0u);
+    uint16_t attack_target = FIELD(uint16_t, effect, 0x12);
+    uint32_t posted;
+    if (attack_target >> 8 >= 5) {
+        posted = CALL(Event_Post,
+                      EVENT_OF(target_player != 0, EVENT_ATTACK_DIRECTLY),
+                      target_place, 1, 0);
     } else {
-        r = CALL(Event_Post,
-                       (uint32_t)((esi != 0 ? 0x8000u : 0u) | 0x33u),
-                       edi,
-                       (uint32_t)b1,
-                       (uint32_t)FIELD(uint8_t, param, 0x12) + 1u);
+        posted = CALL(Event_Post,
+                      EVENT_OF(target_player != 0, EVENT_ATTACK),
+                      target_place, attack_target >> 8, (attack_target & 0xff) + 1);
     }
-    return (r & 0xffff0000u) | 0x7fu;
+    return (posted & 0xffff0000) | 0x7f;
 }

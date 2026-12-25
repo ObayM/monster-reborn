@@ -1,9 +1,6 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* forwards two arguments to virtual method +0xd0 of this->field_8 */
-GAME_FN(0x45b0a0, THISCALL, uint32_t, Holder_CallSlotD0, (uint8_t *self, uint32_t param_2, uint32_t param_3)) {
-    uint32_t inner = *(uint32_t *)(self + 8);
-    uint32_t vtbl = *(uint32_t *)inner;
-    uint32_t fn = *(uint32_t *)(vtbl + 0xd0);
-    return CALL_THIS(fn, inner, param_2, param_3);
+/* forwards two arguments to the virtual method at vtable offset 0xd0 of the object at holder+8 */
+GAME_FN(0x45b0a0, THISCALL, uint32_t, Holder_CallSlotD0, (uint8_t *holder, uint32_t a1, uint32_t a2)) {
+    return VCALL(FIELD(void *, holder, 8), 0xd0, a1, a2);
 }

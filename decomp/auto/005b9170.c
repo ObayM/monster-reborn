@@ -1,55 +1,62 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x5b9170, CDECLCALL, void, Event_Post, (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4)) {
+/* posts an event: card words among the arguments get their kind worked out, then it goes on the list and into the replay */
+GAME_FN(0x5b9170, CDECLCALL, void, Event_Post, (uint32_t number, uint32_t arg1, uint32_t arg2, uint32_t arg3)) {
     uint16_t rec[4];
-    uint16_t a, b, c, d;
-    uint32_t t, r;
+    uint16_t event_number, event_arg1, event_arg2, event_arg3;
+    uint32_t card, kind, seed;
 
+    /* a running replay doesn't record new events */
     if ((GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 0x180) == 0x80)
         return;
 
-    a = (uint16_t)p1;
-    b = (uint16_t)p2;
-    c = (uint16_t)p3;
-    d = (uint16_t)p4;
+    event_number = (uint16_t)number;
+    event_arg1 = (uint16_t)arg1;
+    event_arg2 = (uint16_t)arg2;
+    event_arg3 = (uint16_t)arg3;
 
-    switch (p1 & 0xfff) {
-    case 0x60:
-        r = CALL(Rand_Next);
-        b = (uint16_t)r;
-        c = (uint16_t)(r >> 16);
+    switch (number & 0xfff) {
+    case EVENT_SHUFFLE_DECK:
+        seed = CALL(Rand_Next);
+        event_arg1 = (uint16_t)seed;
+        event_arg2 = (uint16_t)(seed >> 16);
         break;
-    case 100: case 0x65: case 0x66: case 0x67: case 0x68: case 0x6a: case 0x6b:
-    case 0x7d: case 0x7e: case 0xc2: case 0xcb: case 0xd2: case 0xd3: case 0xd4:
-    case 0xd7: case 0xdc: case 0xdd: case 0xde:
-        t = ((p3 & 0xffff) << 16) | (p2 & 0xffff);
-        r = CALL(Card_Kind, t & 0xfff);
-        t = (r & 0xfff) | (t & 0xfffff000);
-        b = (uint16_t)t;
-        c = (uint16_t)(t >> 16);
+    /* the first argument is a card word: replace its id with the kind of card */
+    case EVENT_DECK_TO_HAND: case EVENT_REMOVE_FROM_DECK: case EVENT_DECK_TO_PLACE: case EVENT_DECK_TO_GRAVE:
+    case EVENT_DECK_TO_BANISHED: case EVENT_ADD_ON_DECK: case EVENT_ADD_UNDER_DECK:
+    case EVENT_ADD_TO_GRAVE: case EVENT_ADD_TO_BANISHED:
+    case EVENT_REMOVE_FROM_HAND: case EVENT_ADD_TO_HAND:
+    case EVENT_GRAVE_TO_HAND: case EVENT_REMOVE_FROM_GRAVE: case EVENT_GRAVE_TO_BANISHED:
+    case EVENT_PUT_IN_GRAVE: case EVENT_REMOVE_FROM_FUSION: case EVENT_FUSION_TO_GRAVE:
+    case EVENT_BANISHED_TO_GRAVE:
+        card = ((arg2 & 0xffff) << 16) | (arg1 & 0xffff);
+        kind = CALL(Card_Kind, card & 0xfff);
+        card = (kind & 0xfff) | (card & 0xfffff000);
+        event_arg1 = (uint16_t)card;
+        event_arg2 = (uint16_t)(card >> 16);
         break;
-    case 0x71: case 0x77: case 0xa5: case 0xa6: case 0xaa:
-        t = ((p4 & 0xffff) << 16) | (p3 & 0xffff);
-        r = CALL(Card_Kind, t & 0xfff);
-        t = (r & 0xfff) | (t & 0xfffff000);
-        c = (uint16_t)t;
-        d = (uint16_t)(t >> 16);
-        break;
-    default:
+    /* the same, with the card word in the second argument */
+    case EVENT_SPECIAL_SUMMON_CARD: case EVENT_PUT_MONSTER: case EVENT_PUT_SPECIAL_SUMMON: case EVENT_SET_CARD:
+    case 0xaa:
+        card = ((arg3 & 0xffff) << 16) | (arg2 & 0xffff);
+        kind = CALL(Card_Kind, card & 0xfff);
+        card = (kind & 0xfff) | (card & 0xfffff000);
+        event_arg2 = (uint16_t)card;
+        event_arg3 = (uint16_t)(card >> 16);
         break;
     }
 
     if (Event_Count < 0x100) {
-        GAME_VAR(uint16_t, ADDR(Event_List) + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = a;
-        GAME_VAR(uint16_t, ADDR(Event_ListArg1) + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = b;
-        GAME_VAR(uint16_t, ADDR(Event_ListArg2) + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = c;
-        GAME_VAR(uint16_t, ADDR(Event_ListArg3) + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = d;
+        GAME_VAR(uint16_t, ADDR(Event_List) + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = event_number;
+        GAME_VAR(uint16_t, ADDR(Event_ListArg1) + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = event_arg1;
+        GAME_VAR(uint16_t, ADDR(Event_ListArg2) + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = event_arg2;
+        GAME_VAR(uint16_t, ADDR(Event_ListArg3) + (GAME_VAR(uint32_t, ADDR(Event_Count)) & 0xffff) * 8) = event_arg3;
         Event_Count = Event_Count + 1;
     }
 
-    rec[3] = d;
-    rec[2] = c;
-    rec[0] = a;
-    rec[1] = b;
+    rec[3] = event_arg3;
+    rec[2] = event_arg2;
+    rec[0] = event_number;
+    rec[1] = event_arg1;
     CALL(Replay_AddEvent, rec);
 }

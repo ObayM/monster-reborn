@@ -1,120 +1,92 @@
 #include "../decomp.h"
 
-static int32_t sar16_32(uint32_t v) {
-    uint32_t r = v >> 16;
-    if (v & 0x80000000u) r |= 0xffff0000u;
-    return (int32_t)r;
+/* shifts a 16.16 fixed point product down to an integer (one is 0x10000 in the cosine table) */
+static int32_t Fixed_Down(int32_t factor, int32_t value) {
+    uint32_t product = (uint32_t)factor * (uint32_t)value;
+    uint32_t whole = product >> 16;
+    if (product & 0x80000000u) whole |= 0xffff0000u;
+    return (int32_t)whole;
 }
 
 /* draws a clipped, rotated and tiled rectangle using the target object's vtable */
-GAME_FN(0x55a7d0, CDECLCALL, uint32_t, Wipe_RotateSquares, (uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, int32_t count, uint32_t arg6, uint32_t arg7, uint32_t arg8)) {
-    int32_t dimA = 0;
-    int32_t dimB = 0;
-    uint32_t phase;
-    int32_t outerIndex;
+GAME_FN(0x55a7d0, CDECLCALL, uint32_t, Wipe_RotateSquares, (uint32_t target, uint32_t source, uint32_t destX, uint32_t destY, int32_t count, uint32_t mode, uint32_t arg7, uint32_t arg8)) {
+    int32_t sourceWidth = 0;
+    int32_t sourceHeight = 0;
 
     if (count <= 0) {
         return 0;
     }
 
-    if (count >= 0x100 && arg6 <= 3u) {
-        switch (arg6) {
+    /* with a full turn drawn the unrotated draw modes are enough */
+    if (count >= 0x100 && mode <= 3u) {
+        switch (mode) {
         case 0:
-            return CALL_THIS(((uint32_t *)*(uint32_t *)arg1)[3], arg1,
-                             arg2, arg3, arg4, 0u, 0u, arg8);
+            return CALL_THIS(((uint32_t *)*(uint32_t *)target)[3], target, source, destX, destY, 0, 0, arg8);
         case 1:
-            return CALL_THIS(((uint32_t *)*(uint32_t *)arg1)[2], arg1,
-                             arg2, arg3, arg4, 0u, 0u, arg8);
+            return CALL_THIS(((uint32_t *)*(uint32_t *)target)[2], target, source, destX, destY, 0, 0, arg8);
         case 2:
-            return CALL_THIS(((uint32_t *)*(uint32_t *)arg1)[8], arg1,
-                             arg2, arg3, arg4, arg7, 0u, 0u, arg8);
+            return CALL_THIS(((uint32_t *)*(uint32_t *)target)[8], target, source, destX, destY, arg7, 0, 0, arg8);
         case 3:
-            return CALL_THIS(((uint32_t *)*(uint32_t *)arg1)[19], arg1,
-                             arg2, arg3, arg4, 0u, 0u, arg8);
+            return CALL_THIS(((uint32_t *)*(uint32_t *)target)[19], target, source, destX, destY, 0, 0, arg8);
         }
     }
 
-    CALL_THIS(((uint32_t *)*(uint32_t *)arg2)[14], arg2, &dimA, &dimB);
+    CALL_THIS(((uint32_t *)*(uint32_t *)source)[14], source, &sourceWidth, &sourceHeight);
     CALL(Wipe_EnsureTables);
 
-    phase = ((uint32_t)0x100u - (uint32_t)count) << 1;
+    /* the turn left to draw, as an index into the 0x200 entry cosine table */
+    uint32_t angle = (0x100u - (uint32_t)count) << 1;
 
-    if (dimB <= 0) {
+    if (sourceHeight <= 0) {
         return 0;
     }
 
-    outerIndex = 0;
-    while (outerIndex < dimB) {
-        int32_t innerIndex = 0;
+    for (int32_t tileY = 0; tileY < sourceHeight; tileY += 4) {
+        if (sourceWidth > 0) {
+            uint32_t angleA = (angle - 0x80) & 0x1ff;
+            uint32_t angleB = angle & 0x1ff;
 
-        if (dimA > 0) {
-            uint32_t indexA = (phase - 0x80u) & 0x1ffu;
-            uint32_t indexB = phase & 0x1ffu;
+            for (int32_t tileX = 0; tileX < sourceWidth; tileX += 4) {
+                int32_t deltaX = tileX - sourceWidth / 2;
+                int32_t deltaY = tileY - sourceHeight / 2;
+                int32_t cosA = Math_Cosines[angleA];
+                int32_t cosB = Math_Cosines[angleB];
+                int32_t rotatedY = Fixed_Down(cosB, deltaY) + Fixed_Down(cosA, deltaX);
+                int32_t rotatedX = Fixed_Down(cosB, deltaX) - Fixed_Down(cosA, deltaY);
 
-            while (innerIndex < dimA) {
-                int32_t innerDelta = innerIndex - dimA / 2;
-                int32_t outerDelta = outerIndex - dimB / 2;
-                const int32_t *table = (const int32_t *)ADDR(Math_Cosines);
-                int32_t a = table[indexA];
-                int32_t b = table[indexB];
-                int32_t v1;
-                int32_t v2;
-                int32_t xLeft;
-                int32_t yTop;
-                int32_t width;
-                int32_t height;
-                uint32_t x;
-                uint32_t y;
+                int32_t left = tileX < 0 ? 0 : tileX;
+                int32_t top = tileY < 0 ? 0 : tileY;
+                int32_t tileW = 4;
+                if (left + 4 > sourceWidth) {
+                    tileW = sourceWidth - left;
+                }
+                int32_t tileH = 4;
+                if (top + 4 > sourceHeight) {
+                    tileH = sourceHeight - top;
+                }
+
                 int32_t rect[4];
+                WIN32(SetRect, rect, left, top, left + tileW, top + tileH);
 
-                v1 = (int32_t)((uint32_t)sar16_32((uint32_t)b * (uint32_t)outerDelta) +
-                               (uint32_t)sar16_32((uint32_t)a * (uint32_t)innerDelta));
-                v2 = (int32_t)((uint32_t)sar16_32((uint32_t)b * (uint32_t)innerDelta) -
-                               (uint32_t)sar16_32((uint32_t)a * (uint32_t)outerDelta));
+                uint32_t x = (uint32_t)left - (uint32_t)deltaX + (uint32_t)rotatedX + destX;
+                uint32_t y = (uint32_t)top - (uint32_t)deltaY + (uint32_t)rotatedY + destY;
 
-                xLeft = innerIndex < 0 ? 0 : innerIndex;
-                yTop = outerIndex < 0 ? 0 : outerIndex;
-
-                width = 4;
-                if (xLeft + 4 > dimA) {
-                    width = dimA - xLeft;
-                }
-
-                height = 4;
-                if (yTop + 4 > dimB) {
-                    height = dimB - yTop;
-                }
-
-                WIN32(SetRect,
-                         rect, xLeft, yTop, xLeft + width, yTop + height);
-
-                x = (uint32_t)xLeft - (uint32_t)innerDelta + (uint32_t)v2 + arg3;
-                y = (uint32_t)yTop - (uint32_t)outerDelta + (uint32_t)v1 + arg4;
-
-                switch (arg6) {
+                switch (mode) {
                 case 0:
-                    CALL_THIS(((uint32_t *)*(uint32_t *)arg1)[3], arg1,
-                              arg2, x, y, rect, 0u, arg8);
+                    CALL_THIS(((uint32_t *)*(uint32_t *)target)[3], target, source, x, y, rect, 0, arg8);
                     break;
                 case 1:
-                    CALL_THIS(((uint32_t *)*(uint32_t *)arg1)[2], arg1,
-                              arg2, x, y, rect, 0u, arg8);
+                    CALL_THIS(((uint32_t *)*(uint32_t *)target)[2], target, source, x, y, rect, 0, arg8);
                     break;
                 case 2:
-                    CALL_THIS(((uint32_t *)*(uint32_t *)arg1)[8], arg1,
-                              arg2, x, y, arg7, rect, 0u, arg8);
+                    CALL_THIS(((uint32_t *)*(uint32_t *)target)[8], target, source, x, y, arg7, rect, 0, arg8);
                     break;
                 case 3:
-                    CALL_THIS(((uint32_t *)*(uint32_t *)arg1)[19], arg1,
-                              arg2, x, y, rect, 0u, arg8);
+                    CALL_THIS(((uint32_t *)*(uint32_t *)target)[19], target, source, x, y, rect, 0, arg8);
                     break;
                 }
-
-                innerIndex += 4;
             }
         }
-
-        outerIndex += 4;
     }
 
     return 0;

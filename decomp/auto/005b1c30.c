@@ -1,46 +1,23 @@
-#include "../decomp.h"
+#include "../types/chain.h"
 
-GAME_FN(0x5b1c30, CDECLCALL, uint32_t, Cpu_WantsTimeMachine, (uint32_t param_1)) {
-    int32_t i = 0;
+/* 1 when a monster destroyed in battle this turn is worth bringing back with Time Machine */
+GAME_FN(0x5b1c30, CDECLCALL, uint32_t, Cpu_WantsTimeMachine, (uint8_t *p))
+{
+    for (uint32_t i = 0; i < CHAIN_STATE.trigger_count; i++) {
+        if (CHAIN_STATE.trigger_kinds[i] != TRIGGER_DESTROYED_IN_BATTLE) continue;
 
-    if ((Trigger_State & 0x7f00u) != 0) {
-        do {
-            if ((&Trigger_Kinds)[i] == 0x15) {
-                uint32_t loc = CALL(Card_FindLocation,
-                    (&Trigger_Places)[i] & 0xffu);
+        uint32_t loc = CALL(Card_FindLocation, CHAIN_STATE.trigger_places[i] & 0xff);
+        if (loc == 0x1000) continue;
 
-                if (loc != 0x1000u) {
-                    uint32_t obj = CALL(Card_At,
-                        loc & 0xffu,
-                        (loc >> 8) & 0xffu,
-                        loc >> 16);
+        Place *card = (Place *)CALL(Card_At, loc & 0xff, (loc >> 8) & 0xff, loc >> 16);
 
-                    if (((((&Trigger_Places)[i] >> 8) & 1u) ^
-                         (((uint32_t)*(uint8_t *)(param_1 + 2)) & 1u)) == 0) {
-                        uint32_t attr = (uint32_t)*(uint16_t *)obj & 0xfffu;
-                        if ((uint16_t)CALL(Card_Level, attr) > 4u)
-                            return 1;
-                    }
+        if (((CHAIN_STATE.trigger_places[i] >> 8) & 1) == (p[2] & 1)) {
+            if ((uint16_t)CALL(Card_Level, card->card.id) > 4) return 1;
+        }
 
-                    {
-                        uint32_t id = CALL(Card_Kind,
-                            (uint32_t)*(uint16_t *)obj & 0xfffu) & 0xffffu;
-
-                        if (id == 0x2fu || id == 0x23du) {
-                            uint32_t bit = (*(uint32_t *)obj >> 12) & 1u;
-                            uint32_t pbit =
-                                (uint32_t)*(uint8_t *)(param_1 + 2) & 1u;
-
-                            if ((bit ^ pbit) == 0)
-                                return 1;
-                        }
-                    }
-                }
-            }
-
-            i = i + 1;
-        } while (i < (int32_t)((Trigger_State >> 8) & 0x7fu));
+        uint16_t kind = (uint16_t)CALL(Card_Kind, card->card.id);
+        if ((kind == KIND_SANGAN || kind == KIND_WITCH_OF_THE_BLACK_FOREST) && card->card.owner == (p[2] & 1))
+            return 1;
     }
-
     return 0;
 }

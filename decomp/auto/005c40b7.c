@@ -1,42 +1,52 @@
 #include "../decomp.h"
 
-/* time()-like: gets local/system time, caches DST flag keyed on system time, returns FUN_005c7823(local fields, dst) via *out */
+/* time()-like: gets the local time as a time_t, caching the daylight-saving flag while the system time is unchanged */
+typedef struct {
+    uint16_t year, month, day_of_week, day, hour, minute, second, millis;
+} SystemTime;
+
+typedef struct {
+    uint32_t bias;
+    uint16_t standard_name[32];
+    SystemTime standard_date;
+    int32_t standard_bias;
+    uint16_t daylight_name[32];
+    SystemTime daylight_date;
+    int32_t daylight_bias;
+} TimeZoneInformation;
+
 GAME_FN(0x5c40b7, CDECLCALL, uint32_t, Time_GetLocal, (uint32_t *out)) {
-    uint16_t loc[8];
-    uint16_t sys[8];
-    uint8_t tz[172];
+    SystemTime local, system;
+    SystemTime *cached = &GAME_VAR(SystemTime, 0xa53900);
     uint32_t dst;
-    uint32_t r;
+    uint32_t result;
 
-    WIN32(GetLocalTime, loc);
-    WIN32(GetSystemTime, sys);
+    WIN32(GetLocalTime, &local);
+    WIN32(GetSystemTime, &system);
 
-    if (sys[5] == GAME_VAR(uint16_t, 0xa5390a) &&
-        sys[4] == GAME_VAR(uint16_t, 0xa53908) &&
-        sys[3] == GAME_VAR(uint16_t, 0xa53906) &&
-        sys[1] == GAME_VAR(uint16_t, 0xa53902) &&
-        sys[0] == GAME_VAR(uint16_t, 0xa53900)) {
+    if (system.minute == cached->minute && system.hour == cached->hour &&
+        system.day == cached->day && system.month == cached->month && system.year == cached->year) {
         dst = GAME_VAR(uint32_t, 0xa538f8);
     } else {
-        uint32_t t = WIN32(GetTimeZoneInformation, tz);
-        if (t == 0xffffffff) {
+        TimeZoneInformation zone;
+        uint32_t kind = WIN32(GetTimeZoneInformation, &zone);
+        if (kind == 0xffffffff) {
             dst = 0xffffffff;
-        } else if (t == 2 && FIELD(uint16_t, tz, 0x9a) != 0 && FIELD(uint32_t, tz, 0xa8) != 0) {
+        } else if (kind == 2 && zone.daylight_date.month != 0 && zone.daylight_bias != 0) {
             dst = 1;
         } else {
             dst = 0;
         }
-        GAME_VAR(uint32_t, 0xa53900) = ((uint32_t *)sys)[0];
-        GAME_VAR(uint32_t, 0xa53904) = ((uint32_t *)sys)[1];
-        GAME_VAR(uint32_t, 0xa53908) = ((uint32_t *)sys)[2];
-        GAME_VAR(uint32_t, 0xa5390c) = ((uint32_t *)sys)[3];
+        ((uint32_t *)cached)[0] = ((uint32_t *)&system)[0];
+        ((uint32_t *)cached)[1] = ((uint32_t *)&system)[1];
+        ((uint32_t *)cached)[2] = ((uint32_t *)&system)[2];
+        ((uint32_t *)cached)[3] = ((uint32_t *)&system)[3];
         GAME_VAR(uint32_t, 0xa538f8) = dst;
     }
 
-    r = CALL(Time_LocalToTimeT, (uint32_t)loc[0], (uint32_t)loc[1], (uint32_t)loc[3],
-                   (uint32_t)loc[4], (uint32_t)loc[5], (uint32_t)loc[6], dst);
+    result = CALL(Time_LocalToTimeT, local.year, local.month, local.day, local.hour, local.minute, local.second, dst);
     if (out) {
-        *out = r;
+        *out = result;
     }
-    return r;
+    return result;
 }

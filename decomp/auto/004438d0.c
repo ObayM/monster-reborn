@@ -1,36 +1,38 @@
-#include "../decomp.h"
+#include "../types/net_peer.h"
+#include "../pixels.h"
+#include "../types/win_app.h"
 
 /* tears down a manager: releases its sub-object and interface pointer, then drains a locked list of objects, destroying each one */
-GAME_FN(0x4438d0, THISCALL, uint32_t, NetPeer_Close, (uint8_t *self)) {
-    uint32_t *sub = (uint32_t *)(self + 8);
-    CALL_THIS(((uint32_t *)sub[0])[1], sub);
+GAME_FN(0x4438d0, THISCALL, uint32_t, NetPeer_Close, (NetPeer *self)) {
+    SharedRef *session = &self->session;
+    VCALL(session, 0x04);
 
-    uint32_t *obj = FIELD(uint32_t *, self, 4);
-    if (obj) {
-        CALL_STD(((uint32_t *)obj[0])[0x60 / 4], obj, 0);
-        obj = FIELD(uint32_t *, self, 4);
-        if (obj) {
-            CALL_STD(((uint32_t *)obj[0])[2], obj);
-            FIELD(uint32_t, self, 4) = 0;
+    uint32_t *peer = (uint32_t *)self->peer;
+    if (peer) {
+        CALL_STD(((uint32_t *)peer[0])[0x60 / 4], peer, 0);
+        peer = (uint32_t *)self->peer;
+        if (peer) {
+            CALL_STD(((uint32_t *)peer[0])[2], peer);
+            self->peer = 0;
         }
     }
 
-    uint8_t *cs = self + 0x24;
-    CALL(Lockable_Enter, cs);
+    Lockable *lock = (Lockable *)&self->lock;
+    CALL(Lockable_Enter, lock);
 
-    uint32_t *head = FIELD(uint32_t *, self, 0x1c);
-    uint32_t *cur = (uint32_t *)head[0];
-    while (cur != head) {
+    uint32_t *sentinel = (uint32_t *)self->packets_head;
+    uint32_t *cur = (uint32_t *)sentinel[0];
+    while (cur != sentinel) {
         uint32_t *node = cur;
         cur = (uint32_t *)node[0];
         *(uint32_t *)node[1] = node[0];
         ((uint32_t *)node[0])[1] = node[1];
-        uint32_t *inner = node + 2;
-        CALL_THIS(((uint32_t *)inner[0])[0], inner, 0);
+        Packet *packet = (Packet *)(node + 2);
+        VCALL(packet, 0x00, 0);
         CALL(Mem_Free, node);
-        FIELD(int32_t, self, 0x20) = FIELD(int32_t, self, 0x20) - 1;
+        self->packet_count--;
     }
 
-    CALL(Lockable_Leave, cs);
+    CALL(Lockable_Leave, lock);
     return 0;
 }

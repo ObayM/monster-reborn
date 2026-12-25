@@ -1,209 +1,210 @@
 #include "../decomp.h"
 
-/* everything it can answer an attack with */
-GAME_FN(0x5b2640, CDECLCALL, uint32_t, Cpu_WantsAttackTrap, (uint8_t *p)) {
-    uint16_t w1 = *(uint16_t *)(p + 2);
-    if ((w1 & 0xfc0) != 0x480) return 0;
+/* whether the computer turns up one of its face-down traps against the attack that was just declared */
+GAME_FN(0x5b2640, CDECLCALL, uint32_t, Cpu_WantsAttackTrap, (uint8_t *effect)) {
+    uint16_t from = *(uint16_t *)(effect + 2);
+    if ((from & 0xfc0) != 0x480) return 0;      /* only an effect answering an attack */
 
-    uint32_t uVar8 = w1 & 1;
-    uint32_t v = Battle_State & 0xffff;
-    uint32_t uVar9 = v & 1;
-    uint32_t uVar7 = (v >> 8) & 7;
-    uint32_t uVar3 = (v >> 1) & 1;
-    uint32_t uStack_4 = (v >> 11) & 7;
-    int bVar1 = (uStack_4 >= 5);
+    uint32_t owner = from & 1;                  /* the player whose trap it is */
+    uint32_t battle = Battle_State & 0xffff;
+    uint32_t attacker = battle & 1;             /* the player who attacked */
+    uint32_t attacker_place = (battle >> 8) & 7;
+    uint32_t defender = (battle >> 1) & 1;      /* the other side */
+    uint32_t target_place = (battle >> 11) & 7;
+    int direct = (target_place >= 5);           /* 5 and up: the attack goes at the player */
 
-    uint32_t puVar4 = CALL(Monster_Attack, uVar9, uVar7);
-    uint32_t iStack_8;
-    if (bVar1) {
-        iStack_8 = 0;
+    uint32_t attack = CALL(Monster_Attack, attacker, attacker_place);
+    uint32_t target_stat;
+    if (direct) {
+        target_stat = 0;
     } else {
-        uint32_t idx = uVar3 * 0xd44 + uStack_4 * 0x90;
-        if (*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + idx) & 1)
-            iStack_8 = CALL(Monster_Defense, uVar3, uStack_4);
+        uint32_t offset = defender * 0xd44 + target_place * 0x90;
+        if (*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + offset) & 1)
+            target_stat = CALL(Monster_Defense, defender, target_place);
         else
-            iStack_8 = CALL(Monster_Attack, uVar3, uStack_4);
+            target_stat = CALL(Monster_Attack, defender, target_place);
     }
 
-    uint32_t id = CALL(Card_Kind, *(uint16_t *)p) & 0xffff;
+    uint32_t kind = CALL(Card_Kind, *(uint16_t *)effect) & 0xffff;
 
-    if ((int32_t)id > 0x44a) goto L_gt44a;
-    if (id == 0x44a) {
-        if (CALL(Cpu_CheckRapidFireMagician, uVar8) == 0) return 0;
-        goto L_15c;
+    if ((int32_t)kind > 0x44a) goto kind_over_0x44a;
+    if (kind == 0x44a) {                        /* Enchanted Javelin */
+        if (CALL(Cpu_CheckRapidFireMagician, owner) == 0) return 0;
+        goto spellbinding_circle;
     }
-    if ((int32_t)id > 0x3c0) goto L_gt3c0;
-    if (id == 0x3c0) goto L_3c0;
-    if ((int32_t)id > 0x2ad) goto L_gt2ad;
-    if (id == 0x2ad) goto L_2ad;
-    if (id == 0x15c) goto L_15c;
-    if (id != 0x28a) return 0;
+    if ((int32_t)kind > 0x3c0) goto kind_over_0x3c0;
+    if (kind == 0x3c0) goto negate_attack;
+    if ((int32_t)kind > 0x2ad) goto kind_over_0x2ad;
+    if (kind == 0x2ad) goto widespread_ruin;
+    if (kind == 0x15c) goto spellbinding_circle;
+    if (kind != 0x28a) return 0;                /* Kunai with Chain */
 
-    if (uVar9 != 1 - uVar8) return 0;
-    if (bVar1) return 0;
-    if ((int32_t)puVar4 < (int32_t)iStack_8) return 0;
-    if (CALL(Field_CountMonstersIf, uVar8, 1, 0) == 0) return 0;
+    if (attacker != 1 - owner) return 0;
+    if (direct) return 0;
+    if ((int32_t)attack < (int32_t)target_stat) return 0;
+    if (CALL(Field_CountMonstersIf, owner, 1, 0) == 0) return 0;
     return 1;
 
-L_gt2ad:
-    if (id != 0x3b1) return 0;
+kind_over_0x2ad:
+    if (kind != 0x3b1) return 0;                /* Magical Hats */
     {
-        if (uVar9 != 1 - uVar8) return 0;
-        if (bVar1) return 0;
-        uint32_t idx = uVar3 * 0xd44 + uStack_4 * 0x90;
-        uint32_t card = *(uint32_t *)((uint8_t *)ADDR(Place_Card) + idx) & 0xfff;
+        if (attacker != 1 - owner) return 0;
+        if (direct) return 0;
+        uint32_t offset = defender * 0xd44 + target_place * 0x90;
+        uint32_t card = *(uint32_t *)((uint8_t *)ADDR(Place_Card) + offset) & 0xfff;
         uint32_t r = CALL(Card_HasFlipEffect, card, 0xffffffff);
         if (r != 0) {
-            return (uint32_t)((*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + idx) >> 1) & 1);
+            return (uint32_t)((*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + offset) >> 1) & 1);
         }
-        if ((int32_t)puVar4 < (int32_t)iStack_8) return 0;
-        if ((int32_t)iStack_8 < 0x708) return 0;
+        if ((int32_t)attack < (int32_t)target_stat) return 0;
+        if ((int32_t)target_stat < 0x708) return 0;
         return 1;
     }
 
-L_3c0:
-    if (uVar9 != 1 - uVar8) return 0;
-    if (bVar1) {
-        uint16_t th = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + uVar8 * 0xd44);
-        if ((int32_t)puVar4 < (int32_t)th) {
-            if ((int32_t)puVar4 < 0x5dc) return 0;
+negate_attack:
+    if (attacker != 1 - owner) return 0;
+    if (direct) {
+        uint16_t life = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + owner * 0xd44);
+        if ((int32_t)attack < (int32_t)life) {
+            if ((int32_t)attack < 0x5dc) return 0;
             return 1;
         }
         return 1;
     } else {
-        if ((int32_t)puVar4 < (int32_t)iStack_8) {
-            if ((int32_t)puVar4 < 0x5dc) return 0;
+        if ((int32_t)attack < (int32_t)target_stat) {
+            if ((int32_t)attack < 0x5dc) return 0;
             return 1;
         }
         return 1;
     }
 
-L_gt3c0:
-    if (id - 0x3de > 0x69) return 0;
-    if (id == 0x3de) goto L_2ad;
-    if (id == 0x41f || id == 0x420) goto L_41f;
-    if (id == 0x447) goto L_447;
+kind_over_0x3c0:
+    if (kind - 0x3de > 0x69) return 0;
+    if (kind == 0x3de) goto widespread_ruin;    /* Magic Arm Shield */
+    if (kind == 0x41f || kind == 0x420) goto waboku;    /* Waboku, Mirror Force */
+    if (kind == 0x447) goto call_of_the_haunted;
     return 0;
 
-L_gt44a:
-    if ((int32_t)id > 0x52b) {
-        if (id == 0x590) goto L_41f;
-        if (id == 0x5f9) goto L_5f9;
-        if (id == 0x76e) goto L_447;
+kind_over_0x44a:
+    if ((int32_t)kind > 0x52b) {
+        if (kind == 0x590) goto waboku;         /* Fairy Box */
+        if (kind == 0x5f9) goto dark_spirit;
+        if (kind == 0x76e) goto call_of_the_haunted;    /* Scapegoat */
         return 0;
     }
-    if (id == 0x52b) goto L_52b;
-    if (id - 0x44b > 0xda) return 0;
-    if (id == 0x44b) goto L_41f;
-    if (id == 0x4be) goto L_4be;
-    if (id == 0x4dd) goto L_447;
-    if (id == 0x525) goto L_525;
+    if (kind == 0x52b) goto gravity_bind;
+    if (kind - 0x44b > 0xda) return 0;
+    if (kind == 0x44b) goto waboku;             /* Mirror Wall */
+    if (kind == 0x4be) goto magic_cylinder;
+    if (kind == 0x4dd) goto call_of_the_haunted;
+    if (kind == 0x525) goto shift;
     return 0;
 
-L_2ad:
-    return (uVar9 == (1 - ((*(uint8_t *)(p + 2)) & 1))) ? 1 : 0;
+widespread_ruin:
+    return (attacker == (1 - ((*(uint8_t *)(effect + 2)) & 1))) ? 1 : 0;
 
-L_15c:
+spellbinding_circle:
     {
-        uint32_t opp = 1 - uVar8;
-        if (uVar9 != opp) return 0;
-        if (CALL(Field_CountActive, uVar8, 0x15c) != 0) return 1;
-        if (bVar1) {
-            uint16_t th = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + uVar8 * 0xd44);
-            if ((int32_t)puVar4 < (int32_t)th) return 0;
+        uint32_t opponent = 1 - owner;
+        if (attacker != opponent) return 0;
+        if (CALL(Field_CountActive, owner, 0x15c) != 0) return 1;
+        if (direct) {
+            uint16_t life = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + owner * 0xd44);
+            if ((int32_t)attack < (int32_t)life) return 0;
             return 1;
         } else {
-            uint32_t attack = (uint32_t)p, place = uStack_4;
-            CALL(Field_GetBestStats, opp, &attack, &place, 1);
-            if (puVar4 != attack) return 0;
+            uint32_t best_attack = (uint32_t)effect;
+            uint32_t best_place = target_place;
+            CALL(Field_GetBestStats, opponent, &best_attack, &best_place, 1);
+            if (attack != best_attack) return 0;
             return 1;
         }
     }
 
-L_41f:
-    if (uVar9 != 1 - uVar8) return 0;
-    if (bVar1) {
-        uint16_t th = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + uVar8 * 0xd44);
-        if ((int32_t)puVar4 >= (int32_t)th) return 1;
-        if ((int32_t)puVar4 >= 0x5dc) return 1;
-        CALL(Field_CountMonstersIf, 1 - uVar8, 1, 1);
+waboku:
+    if (attacker != 1 - owner) return 0;
+    if (direct) {
+        uint16_t life = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + owner * 0xd44);
+        if ((int32_t)attack >= (int32_t)life) return 1;
+        if ((int32_t)attack >= 0x5dc) return 1;
+        CALL(Field_CountMonstersIf, 1 - owner, 1, 1);
         return 1;
     } else {
-        if ((int32_t)puVar4 >= (int32_t)iStack_8) return 1;
-        if (CALL(Cpu_WouldLoseNextTurn, uVar8) != 0) return 1;
+        if ((int32_t)attack >= (int32_t)target_stat) return 1;
+        if (CALL(Cpu_WouldLoseNextTurn, owner) != 0) return 1;
         return 0;
     }
 
-L_447:
-    if (uVar9 != 1 - uVar8) return 0;
-    if (!bVar1) return 0;
-    if (CALL(Field_CountMonsters, (*(uint8_t *)(p + 2)) & 1) != 0) return 0;
+call_of_the_haunted:
+    if (attacker != 1 - owner) return 0;
+    if (!direct) return 0;
+    if (CALL(Field_CountMonsters, (*(uint8_t *)(effect + 2)) & 1) != 0) return 0;
     return 1;
 
-L_52b:
-    if (uVar9 != 1 - uVar8) return 0;
+gravity_bind:
+    if (attacker != 1 - owner) return 0;
     {
-        uint32_t idx = uVar7 * 0x90 + uVar9 * 0xd44;
-        uint16_t card = *(uint16_t *)((uint8_t *)ADDR(Place_Card) + idx);
+        uint32_t offset = attacker_place * 0x90 + attacker * 0xd44;
+        uint16_t card = *(uint16_t *)((uint8_t *)ADDR(Place_Card) + offset);
         card &= 0xfff;
         uint32_t r = CALL(Card_Level, card);
         return ((uint16_t)r >= 4) ? 1 : 0;
     }
 
-L_4be:
-    if (uVar9 == 1 - uVar8) {
-        uint16_t th = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + (1 - uVar8) * 0xd44);
-        if ((int32_t)puVar4 >= (int32_t)th) return 1;
-        if ((int32_t)puVar4 > 0x5db) return 1;
-        if (bVar1) {
-            uint16_t th2 = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + uVar8 * 0xd44);
-            if ((int32_t)puVar4 >= (int32_t)th2) return 1;
+magic_cylinder:
+    if (attacker == 1 - owner) {
+        uint16_t life = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + (1 - owner) * 0xd44);
+        if ((int32_t)attack >= (int32_t)life) return 1;
+        if ((int32_t)attack > 0x5db) return 1;
+        if (direct) {
+            uint16_t own_life = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + owner * 0xd44);
+            if ((int32_t)attack >= (int32_t)own_life) return 1;
         } else {
-            if ((int32_t)puVar4 >= (int32_t)iStack_8) return 1;
+            if ((int32_t)attack >= (int32_t)target_stat) return 1;
         }
     }
     return 0;
 
-L_525:
-    if (uVar9 == 1 - uVar8 && !bVar1 && (int32_t)puVar4 >= (int32_t)iStack_8) {
-        uint32_t off = 0;
-        uint32_t i = 0;
+shift:
+    if (attacker == 1 - owner && !direct && (int32_t)attack >= (int32_t)target_stat) {
+        uint32_t offset = 0;
+        uint32_t place = 0;
         do {
-            if (i != uStack_4) {
-                uint32_t idx = off + uVar8 * 0xd44;
-                if ((*(uint32_t *)((uint8_t *)ADDR(Place_Card) + idx) & 0xfff) != 0 &&
-                    (*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + idx) & 1) == 0) {
-                    uint32_t val = CALL(Monster_Attack, uVar8, i);
-                    if ((int32_t)puVar4 < (int32_t)val) return 1;
+            if (place != target_place) {
+                uint32_t spot = offset + owner * 0xd44;
+                if ((*(uint32_t *)((uint8_t *)ADDR(Place_Card) + spot) & 0xfff) != 0 &&
+                    (*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + spot) & 1) == 0) {
+                    uint32_t other_attack = CALL(Monster_Attack, owner, place);
+                    if ((int32_t)attack < (int32_t)other_attack) return 1;
                 }
             }
-            off += 0x90;
-            i++;
-        } while (off < 0x2d0);
+            offset += 0x90;
+            place++;
+        } while (offset < 0x2d0);
     }
     return 0;
 
-L_5f9:
+dark_spirit:
     {
-        uint32_t opp = 1 - uVar8;
-        *(uint32_t *)((uint8_t *)guest_frame() + 0x24) = opp;
-        if (uVar9 != opp) return 0;
-        if (bVar1) return 0;
-        if ((int32_t)puVar4 < (int32_t)iStack_8) return 0;
-        uint32_t off = 0;
-        uint32_t i = 0;
+        uint32_t opponent = 1 - owner;
+        *(uint32_t *)((uint8_t *)guest_frame() + 0x24) = opponent;
+        if (attacker != opponent) return 0;
+        if (direct) return 0;
+        if ((int32_t)attack < (int32_t)target_stat) return 0;
+        uint32_t offset = 0;
+        uint32_t place = 0;
         do {
-            if (i != uVar7) {
-                uint32_t idx = off + opp * 0xd44;
-                if ((*(uint32_t *)((uint8_t *)ADDR(Place_Card) + idx) & 0xfff) != 0 &&
-                    (*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + idx) & 2) != 0) {
-                    uint32_t val = CALL(Monster_Attack, opp, i);
-                    if ((int32_t)val < (int32_t)iStack_8) return 1;
+            if (place != attacker_place) {
+                uint32_t spot = offset + opponent * 0xd44;
+                if ((*(uint32_t *)((uint8_t *)ADDR(Place_Card) + spot) & 0xfff) != 0 &&
+                    (*(uint8_t *)((uint8_t *)ADDR(Place_Flags) + spot) & 2) != 0) {
+                    uint32_t other_attack = CALL(Monster_Attack, opponent, place);
+                    if ((int32_t)other_attack < (int32_t)target_stat) return 1;
                 }
             }
-            off += 0x90;
-            i++;
-        } while (off < 0x2d0);
+            offset += 0x90;
+            place++;
+        } while (offset < 0x2d0);
         return 0;
     }
 }

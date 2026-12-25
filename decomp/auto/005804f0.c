@@ -1,47 +1,33 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5804f0, CDECLCALL, uint32_t, CanUse_TrapHole, (uint8_t *p))
-{
-    uint32_t w10 = FIELD(uint16_t, p, 0x10);
-    uint32_t idx = (w10 >> 9) & 0xf;
-    uint32_t side = (w10 >> 8) & 1;
-    uint32_t flags = FIELD(uint16_t, p, 0x2) & 0xfc0;
-    uint32_t off;
-    uint8_t *base;
+/* The three trap holes: a face-up monster of the other player, kept down by its stats */
+GAME_FN(0x5804f0, CDECLCALL, uint32_t, CanUse_TrapHole, (Effect *effect)) {
+    /* the low word of value: the monster the trap falls on */
+    uint16_t target = FIELD(uint16_t, effect, 0x10);
 
-    if (flags != 0x140 && flags != 0x180)
+    if (effect->index != 5 && effect->index != 6)
         return 0;
 
-    off = idx * 0x90u + side * 0xd44u;
-    base = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
+    uint32_t place = target >> 9 & 0xf;
+    uint32_t player = target >> 8 & 1;
+    Place *spot = PLACE_OF(player, place);
 
-    if ((*(uint32_t *)(base + off) & 0xfffu) == 0)
+    if (spot->card.id == 0)
         return 0;
-    if ((base[off + 6] & 2u) == 0)
+    if (!spot->face_up)
         return 0;
-
-    if (CALL(Place_CanBeTargeted, side, idx) == 0)
+    if (CALL(Place_CanBeTargeted, player, place) == 0)
         return 0;
-
-    if (side == (FIELD(uint16_t, p, 0x2) & 1u))
+    if (player == effect->player)
         return 0;
 
-    {
-        uint32_t id = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, p, 0)) & 0xffffu;
-        uint32_t v;
-
-        if (id == 0x2a8u) {
-            v = CALL(Monster_Defense, side, idx);
-            return (int32_t)v <= 500;
-        }
-        if (id == 0x2a9u) {
-            v = CALL(Monster_Attack, side, idx);
-            return (int32_t)v <= 500;
-        }
-        if (id == 0x3eau) {
-            v = CALL(Monster_Attack, side, idx);
-            return (int32_t)v >= 1000;
-        }
-        return 0;
+    switch (CALL(Card_Kind, effect->id) & 0xffff) {
+    case KIND_HOUSE_OF_ADHESIVE_TAPE:
+        return (int32_t)CALL(Monster_Defense, player, place) <= 500;
+    case KIND_EATGABOON:
+        return (int32_t)CALL(Monster_Attack, player, place) <= 500;
+    case KIND_TRAP_HOLE:
+        return (int32_t)CALL(Monster_Attack, player, place) >= 1000;
     }
+    return 0;
 }

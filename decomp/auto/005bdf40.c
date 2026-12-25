@@ -1,15 +1,13 @@
 #include "../decomp.h"
 
-/* formats/copies a string, expanding a "%s" placeholder with the resolved string at arg */
+/* formats a string, expanding a "%s" placeholder with another string. Small numbers name a dialog's text */
 GAME_FN(0x5bdf40, CDECLCALL, void, Format_ExpandString, (char *dst, uint32_t fmt, uint32_t arg)) {
     uint32_t s = fmt;
-    uint32_t a;
-
     dst[0] = '\0';
     if ((s & 0xfffe0000u) == 0) {
         s = CALL(Dialog_Text, s);
     }
-    a = arg;
+    uint32_t a = arg;
     if ((a & 0xfffe0000u) == 0) {
         a = CALL(Dialog_Text, a);
     }

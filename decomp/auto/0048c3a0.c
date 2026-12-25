@@ -1,6 +1,7 @@
-#include "../decomp.h"
+#include "../pictures.h"
+#include "../types/tutorial.h"
 
-/* Initializes an object from parameters, sets up associated resources, and releases a temporary shared reference */
+/* Shows the balloon at x, y with the given text, laid out to fit the picture it picks. */
 typedef struct StackSharedRef_48c3a0 {
     uint32_t vtbl; /* 0x00 */
     uint32_t obj;  /* 0x04 */
@@ -14,112 +15,112 @@ _Static_assert(offsetof(StackSharedRef_48c3a0, vtbl) == 0x00 &&
                "StackSharedRef_48c3a0");
 
 GAME_FN(0x48c3a0, THISCALL, void, Balloon_Show,
-        (uint8_t *self, uint32_t param1, uint32_t param2, uint32_t param3,
-         uint32_t param4, uint32_t param5))
+        (Balloon *self, uint32_t x, uint32_t y, uint32_t text,
+         uint32_t unknown_c0, uint32_t option))
 {
     volatile StackSharedRef_48c3a0 ref;   /* a list node, read again after each store */
 
-    FIELD(uint8_t, self, 0x11) = (uint8_t)param5;
-    FIELD(uint8_t, self, 0x10) = 1;
-    FIELD(uint32_t, self, 0xb8) = param1;
-    FIELD(uint32_t, self, 0xbc) = param2;
-    FIELD(uint32_t, self, 0xc0) = param4;
+    self->option_11 = (uint8_t)option;
+    self->active = 1;
+    self->x = x;
+    self->y = y;
+    self->unknown_c0 = unknown_c0;
 
     {
-        uint32_t o68 = FIELD(uint32_t, self, 0x68);
-        uint32_t vt68;
-        uint32_t fn68;
+        void *list = self->pictures.list.ref.obj;
+        uint32_t vtbl;
+        uint32_t fn;
 
-        param5 = 0;   /* the argument slot is reused for the index */
-        vt68 = *(uint32_t *)o68;
-        fn68 = *(uint32_t *)vt68;
-        CALL_THIS(fn68, o68, (uint32_t)&param5);
+        option = 0;   /* the argument slot is reused for the picture index */
+        vtbl = *(uint32_t *)list;
+        fn = *(uint32_t *)vtbl;
+        CALL_THIS(fn, list, (uint32_t)&option);
     }
 
     {
-        uint32_t vt18 = FIELD(uint32_t, self, 0x18);
-        uint32_t fn18 = *(uint32_t *)(vt18 + 0x8);
+        uint32_t vtbl = self->pictures.list.vtbl;
+        uint32_t fn = *(uint32_t *)(vtbl + 0x8);
 
-        CALL_THIS(fn18, self + 0x18, param5, 0xffffffffu);
+        CALL_THIS(fn, &self->pictures, option, 0xffffffff);
     }
 
     {
-        uint32_t arr40 = FIELD(uint32_t, self, 0x40);
-        *(uint32_t *)(arr40 + param5 * 4u) = 0;
+        uint32_t states = FIELD(uint32_t, &self->pictures, 0x28);
+        *(uint32_t *)(states + option * 4) = 0;
     }
 
     {
-        uint32_t arr = FIELD(uint32_t, self, 0x78);
-        uint32_t obj2 = *(uint32_t *)(arr + param5 * 8u + 4u);
-        uint32_t vt2 = *(uint32_t *)obj2;
-        uint32_t fn2 = *(uint32_t *)(vt2 + 0x38);
+        uint8_t *images = self->pictures.list.images.first;
+        void *picture = *(void **)(images + option * 8 + 4);
+        uint32_t vtbl = *(uint32_t *)picture;
+        uint32_t fn = *(uint32_t *)(vtbl + 0x38);
 
-        CALL_THIS(fn2, obj2, (uint32_t)&param1, (uint32_t)&param2);
+        CALL_THIS(fn, picture, (uint32_t)&x, (uint32_t)&y);
     }
 
     CALL(TextLayout_CreateStyle, (uint32_t)&ref);
 
-    CALL(TextStyle_SetText, ref.obj, param3);
+    CALL(TextStyle_SetText, ref.obj, text);
 
     {
-        uint32_t obj = ref.obj;
-        uint32_t r = CALL(Language_AdjustId, 1);
-        *(uint32_t *)(obj + 0x1c) = r;
+        uint32_t style = ref.obj;
+        uint32_t font = CALL(Language_AdjustId, 1);
+
+        *(uint32_t *)(style + 0x1c) = font;
     }
 
     CALL(TextStyle_SetSize, ref.obj, 0x18);
 
     {
-        uint32_t objA = ref.obj;
-        uint32_t v;
-        uint32_t objB;
+        uint32_t style = ref.obj;
+        uint32_t width;
 
-        *(uint32_t *)(objA + 0x24) = 0x80808;
+        *(uint32_t *)(style + 0x24) = 0x80808;
 
-        v = param1;
-        objB = ref.obj;
-        v += 0xffffffc0u;
-        *(uint32_t *)(objB + 0x4) = v;
+        width = x;
+        style = ref.obj;
+        width += 0xffffffc0;
+        *(uint32_t *)(style + 0x4) = width;
     }
 
     {
-        uint32_t objC = ref.obj;
-        uint32_t vtA4 = FIELD(uint32_t, self, 0xa4);
-        uint32_t fnA4 = *(uint32_t *)(vtA4 + 0x4);
+        uint32_t style = ref.obj;
+        uint32_t vtbl = *(uint32_t *)self->text_layout;
+        uint32_t fn = *(uint32_t *)(vtbl + 0x4);
 
-        CALL_THIS(fnA4, self + 0xa4, objC);
+        CALL_THIS(fn, self->text_layout, style);
     }
 
     {
-        uint32_t vtA4 = FIELD(uint32_t, self, 0xa4);
-        uint32_t fnA4 = *(uint32_t *)(vtA4 + 0xc);
+        uint32_t vtbl = *(uint32_t *)self->text_layout;
+        uint32_t fn = *(uint32_t *)(vtbl + 0xc);
 
-        CALL_THIS(fnA4, self + 0xa4);
+        CALL_THIS(fn, self->text_layout);
     }
 
-    ref.vtbl = 0x5da904u;
+    ref.vtbl = 0x5da904;
 
     {
-        uint32_t nxt = ref.next;
+        uint32_t next = ref.next;
 
-        if (nxt != 0) {
-            if (nxt == (uint32_t)&ref) {
-                uint32_t o = ref.obj;
+        if (next != 0) {
+            if (next == (uint32_t)&ref) {
+                uint32_t obj = ref.obj;
 
-                if (o != 0) {
-                    uint32_t vto = *(uint32_t *)o;
-                    uint32_t fno = *(uint32_t *)vto;
+                if (obj != 0) {
+                    uint32_t vtbl = *(uint32_t *)obj;
+                    uint32_t fn = *(uint32_t *)vtbl;
 
-                    CALL_THIS(fno, o, 1);
+                    CALL_THIS(fn, obj, 1);
                     return;
                 }
             } else {
                 uint32_t prev = ref.prev;
-                *(uint32_t *)(nxt + 0xc) = prev;
+                *(uint32_t *)(next + 0xc) = prev;
 
                 prev = ref.prev;
-                nxt = ref.next;
-                *(uint32_t *)(prev + 0x8) = nxt;
+                next = ref.next;
+                *(uint32_t *)(prev + 0x8) = next;
             }
         }
     }

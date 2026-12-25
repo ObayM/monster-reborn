@@ -1,34 +1,30 @@
 #include "../decomp.h"
 
-/* atoi: skip whitespace, optional sign, parse decimal digits using the CRT ctype table */
-GAME_FN(0x5c4345, CDECLCALL, int32_t, Atoi_Parse, (const uint8_t *s)) {
-    uint32_t c, sign, r;
-    int32_t n;
-    for (;;) {
-        if (Locale_MaxCharBytes > 1) {
-            r = CALL(Char_GetTypeMask, (uint32_t)*s, 8);
-        } else {
-            r = (uint32_t)(GAME_VAR(uint8_t *, ADDR(Ctype_Table))[(uint32_t)*s * 2] & 8);
-        }
-        if (r == 0) break;
-        s++;
+/* one character type test: the fast table normally, the resolver for wide characters */
+static uint32_t ctype_flag(uint32_t ch, uint32_t mask) {
+    if (Locale_MaxCharBytes > 1) {
+        return CALL(Char_GetTypeMask, ch, mask);
     }
-    c = *s++;
-    sign = c;
-    if (c == 0x2d || c == 0x2b) {
-        c = *s++;
+    return GAME_VAR(uint8_t *, ADDR(Ctype_Table))[ch * 2] & mask;
+}
+
+/* atoi: skip whitespace, take an optional sign, then the decimal digits */
+GAME_FN(0x5c4345, CDECLCALL, int32_t, Atoi_Parse, (const uint8_t *text)) {
+    while (ctype_flag(*text, 8)) {
+        text++;
     }
-    n = 0;
-    for (;;) {
-        if (Locale_MaxCharBytes > 1) {
-            r = CALL(Char_GetTypeMask, c, 4);
-        } else {
-            r = (uint32_t)(GAME_VAR(uint8_t *, ADDR(Ctype_Table))[c * 2] & 4);
-        }
-        if (r == 0) break;
-        n = (int32_t)(c + (uint32_t)n * 10u - 0x30u);
-        c = *s++;
+    uint32_t c = *text++;
+    uint32_t negative = (c == '-');
+    if (c == '-' || c == '+') {
+        c = *text++;
     }
-    if (sign == 0x2d) n = (int32_t)(0u - (uint32_t)n);
-    return n;
+    int32_t value = 0;
+    while (ctype_flag(c, 4)) {
+        value = value * 10 + c - '0';
+        c = *text++;
+    }
+    if (negative) {
+        value = -value;
+    }
+    return value;
 }

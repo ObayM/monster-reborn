@@ -1,29 +1,19 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
-static void div_u64_u32(uint32_t nHi, uint32_t nLo, uint32_t d, uint32_t *qHi, uint32_t *qLo)
+/* 64 by 32 bit unsigned division, done bit by bit since the 32-bit build has no instruction for it */
+static void div_u64_u32(uint32_t n_hi, uint32_t n_lo, uint32_t divisor, uint32_t *q_hi, uint32_t *q_lo)
 {
     uint32_t rem = 0;
     uint32_t hi = 0;
     uint32_t lo = 0;
-    int i;
 
-    for (i = 63; i >= 0; --i) {
-        uint32_t bit;
-        uint32_t shifted;
-        uint32_t carry;
+    for (int i = 63; i >= 0; --i) {
+        uint32_t bit = i >= 32 ? (n_hi >> (i - 32)) & 1u : (n_lo >> i) & 1u;
+        uint32_t shifted = (rem << 1) | bit;
         uint32_t qbit = 0;
 
-        if (i >= 32) {
-            bit = (nHi >> (i - 32)) & 1u;
-        } else {
-            bit = (nLo >> i) & 1u;
-        }
-
-        carry = rem >> 31;
-        shifted = (rem << 1) | bit;
-
-        if (carry != 0u || shifted >= d) {
-            shifted -= d;
+        if ((rem >> 31) != 0 || shifted >= divisor) {
+            shifted -= divisor;
             qbit = 1u;
         }
 
@@ -32,32 +22,25 @@ static void div_u64_u32(uint32_t nHi, uint32_t nLo, uint32_t d, uint32_t *qHi, u
         lo = (lo << 1) | qbit;
     }
 
-    *qHi = hi;
-    *qLo = lo;
+    *q_hi = hi;
+    *q_lo = lo;
 }
 
-/* Computes (param * 1000) / divisor, where divisor comes from the adjusted this object. */
-GAME_FN(0x492470, THISCALL, uint64_t, PcmReader_BytesToMs, (uint32_t self, uint32_t param))
+/* Turns a byte position into milliseconds: bytes * 1000 / bytes per second. */
+GAME_FN(0x492470, THISCALL, uint64_t, PcmReader_BytesToMs, (uint32_t self, uint32_t bytes))
 {
-    uint32_t adjusted;
-    uint32_t obj;
-    uint32_t divisor;
-    uint32_t a;
-    uint32_t b;
-    uint32_t nHi;
-    uint32_t nLo;
-    uint32_t qHi;
-    uint32_t qLo;
+    /* this is the reader's virtual base at the end of the object; the vbtable just before it leads back */
+    uint32_t reader = self - *(const uint32_t *)(self - 4);
+    WaveFormat *format = *(WaveFormat **)((uint8_t *)reader - 0x10);
+    uint32_t bytes_per_second = format->bytes_per_second;
 
-    adjusted = self - *(const uint32_t *)(self - 4);
-    obj = *(const uint32_t *)(adjusted - 0x10);
-    divisor = *(const uint32_t *)(obj + 8);
+    uint32_t low = (bytes & 0xFFFFu) * 1000u;
+    uint32_t high = (bytes >> 16) * 1000u;
+    uint32_t n_lo = low + ((high & 0xFFFFu) << 16);
+    uint32_t n_hi = (high >> 16) + (n_lo < low);
 
-    a = (param & 0xFFFFu) * 1000u;
-    b = (param >> 16) * 1000u;
-    nLo = a + ((b & 0xFFFFu) << 16);
-    nHi = (b >> 16) + (nLo < a ? 1u : 0u);
-
-    div_u64_u32(nHi, nLo, divisor, &qHi, &qLo);
-    return ((uint64_t)qHi << 32) | (uint64_t)qLo;
+    uint32_t q_hi;
+    uint32_t q_lo;
+    div_u64_u32(n_hi, n_lo, bytes_per_second, &q_hi, &q_lo);
+    return ((uint64_t)q_hi << 32) | (uint64_t)q_lo;
 }

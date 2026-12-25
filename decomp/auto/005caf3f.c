@@ -1,15 +1,15 @@
-#include "../decomp.h"
+#include "../types/crt_file.h"
 
 /* CRT _close(fd): validates the handle, locks it, closes it, unlocks it */
 GAME_FN(0x5caf3f, CDECLCALL, uint32_t, CRT_Close, (uint32_t fd)) {
     if (fd < Lowio_HandleCount) {
-        uint32_t tbl = GAME_VAR(uint32_t, ADDR(Lowio_Blocks) + ((int32_t)fd >> 5) * 4);
-        if (FIELD(uint8_t, tbl, ((fd & 0x1f) * 9) * 4 + 4) & 1) {
-            uint32_t r;
+        CrtHandle *handle = &((CrtHandle **)(uintptr_t)&Lowio_Blocks)[(int32_t)fd >> 5][fd & 0x1f];
+        if (handle->flags & 1) {
+            uint32_t result;
             CALL(CRT_LockIndexed, fd);
-            r = CALL(Crt_CloseFd, fd);
+            result = CALL(Crt_CloseFd, fd);
             CALL(CRT_LeaveLock, fd);
-            return r;
+            return result;
         }
     }
     *(uint32_t *)CALL(Crt_GetErrnoPtr) = 9;

@@ -1,27 +1,7 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-typedef struct GameString GameString;
-struct GameString {
-    uint32_t unknown0; /* 0x00 */
-    uint8_t *data;     /* 0x04 */
-    uint32_t len;      /* 0x08 */
-    uint32_t cap;      /* 0x0c */
-};
-_Static_assert(offsetof(GameString, data) == 4 &&
-               offsetof(GameString, len) == 8 &&
-               offsetof(GameString, cap) == 0xc, "GameString");
-
-static uint32_t scan_len_fwd(const uint8_t *p) {
-    volatile const uint8_t *q = p;
-    uint32_t n = 0;
-    while (q[n] != 0) {
-        n++;
-    }
-    return n;
-}
-
-/* forwards copy matching rep movsd followed by rep movsb */
-static void copy_fwd_repmovs(uint8_t *dst, const uint8_t *src, uint32_t count) {
+/* forward copy matching rep movsd followed by rep movsb */
+static void copy_forward(uint8_t *dst, const uint8_t *src, uint32_t count) {
     volatile const uint8_t *s = src;
     volatile uint8_t *d = dst;
     uint32_t words = count >> 2;
@@ -49,93 +29,88 @@ static void copy_fwd_repmovs(uint8_t *dst, const uint8_t *src, uint32_t count) {
     }
 }
 
-/* string replace: removes n chars at pos and inserts count bytes from src */
-GAME_FN(0x5bfcf0, THISCALL, uint32_t, String_Replace, (GameString *self, uint32_t pos, uint32_t n, const uint8_t *src, uint32_t count)) {
-    if (self->len < pos) {
+static uint32_t text_length(const uint8_t *text) {
+    volatile const uint8_t *p = text;
+    uint32_t n = 0;
+    while (p[n] != 0)
+        n++;
+    return n;
+}
+
+/* std::string::replace: erases erase_count characters at pos and inserts insert_count bytes from src */
+GAME_FN(0x5bfcf0, THISCALL, uint32_t, String_Replace,
+        (String *self, uint32_t pos, uint32_t erase_count, const uint8_t *src, uint32_t insert_count)) {
+    if (self->length < pos)
         CALL(String_ThrowOutOfRange);
+
+    uint32_t cur_length = self->length;
+    uint32_t removable = cur_length - pos;
+    if (removable < erase_count) {
+        erase_count = removable;
+        *(uint32_t *)((uint8_t *)guest_frame() + 0x1c) = erase_count;
     }
 
-    uint32_t cur_len = self->len;
-    uint32_t rem = cur_len - pos;
-    uint32_t n_clamped = n;
-    if (rem < n_clamped) {
-        n_clamped = rem;
-        *(uint32_t *)((uint8_t *)guest_frame() + 0x1c) = n_clamped;
-    }
-
-    uint32_t maxsize = String_NoPosition;
-    if (maxsize - count <= cur_len - n_clamped) {
+    if (String_NoPosition - insert_count <= cur_length - erase_count)
         CALL(String_ThrowLengthError);
-    }
 
-    uint8_t *saved_old = self->data;
-    if (saved_old != NULL) {
-        uint8_t h = saved_old[-1];
-        if (h != 0 && h != 0xFF) {
-            CALL(String_Tidy, self, 1);
-            uint32_t old_len = scan_len_fwd(saved_old);
-            if ((CALL(String_Reserve, self, old_len, 1) & 0xFF) != 0) {
-                if (old_len != 0) {
-                    copy_fwd_repmovs(self->data, saved_old, old_len);
-                }
-                uint8_t *nd = self->data;
-                self->len = old_len;
-                nd[old_len] = 0;
-            }
+    /* the buffer is shared with other strings: make a private copy of the old text first */
+    uint8_t *old_text = (uint8_t *)self->text;
+    if (old_text != NULL && old_text[-1] != 0 && old_text[-1] != 0xFF) {
+        CALL(String_Tidy, self, 1);
+        uint32_t old_length = text_length(old_text);
+        if ((CALL(String_Reserve, self, old_length, 1) & 0xFF) != 0) {
+            if (old_length != 0)
+                copy_forward((uint8_t *)self->text, old_text, old_length);
+            uint8_t *new_text = (uint8_t *)self->text;
+            self->length = old_length;
+            new_text[old_length] = 0;
         }
     }
 
-    uint32_t tail = self->len - pos - n_clamped;
-    if (count < n_clamped) {
-        uint32_t base = (uint32_t)self->data + pos;
-        CALL(Mem_MoveBytes, base + count, base + n_clamped, tail);
+    uint32_t tail_length = self->length - pos - erase_count;
+    if (insert_count < erase_count) {
+        uint8_t *base = (uint8_t *)self->text + pos;
+        CALL(Mem_MoveBytes, base + insert_count, base + erase_count, tail_length);
     }
 
-    if (count == 0 && n_clamped == 0) {
+    if (insert_count == 0 && erase_count == 0)
         return (uint32_t)self;
-    }
 
-    uint32_t new_len = (count - n_clamped) + self->len;
-    if (new_len > 0xFFFFFFFDu) {
+    uint32_t new_length = (insert_count - erase_count) + self->length;
+    if (new_length > 0xFFFFFFFD)
         CALL(String_ThrowLengthError);
-    }
 
-    uint8_t *d = self->data;
-    if (d != NULL && d[-1] != 0 && d[-1] != 0xFF) {
-        if (new_len == 0) {
-            uint8_t old_h = d[-1];
-            d[-1] = (uint8_t)(old_h - 1);
+    uint8_t *text = (uint8_t *)self->text;
+    if (text != NULL && text[-1] != 0 && text[-1] != 0xFF) {
+        if (new_length == 0) {
+            text[-1]--;
             CALL(String_Tidy, self, 0);
             return (uint32_t)self;
         }
-        CALL(String_Grow, self, new_len);
+        CALL(String_Grow, self, new_length);
     } else {
-        if (new_len == 0) {
-            if (d == NULL) {
+        if (new_length == 0) {
+            if (text == NULL)
                 return (uint32_t)self;
-            }
-            self->len = 0;
-            *d = 0;
+            self->length = 0;
+            *text = 0;
             return (uint32_t)self;
         }
-        if (self->cap < new_len) {
-            CALL(String_Grow, self, new_len);
-        }
+        if (self->room < new_length)
+            CALL(String_Grow, self, new_length);
     }
 
-    if (n_clamped < count) {
-        uint32_t base = (uint32_t)self->data + pos;
-        CALL(Mem_MoveBytes, base + count, base + n_clamped, tail);
+    if (erase_count < insert_count) {
+        uint8_t *base = (uint8_t *)self->text + pos;
+        CALL(Mem_MoveBytes, base + insert_count, base + erase_count, tail_length);
     }
 
-    if (count != 0) {
-        uint8_t *dst = (uint8_t *)((uint32_t)self->data + pos);
-        copy_fwd_repmovs(dst, src, count);
-    }
+    if (insert_count != 0)
+        copy_forward((uint8_t *)self->text + pos, src, insert_count);
 
-    uint8_t *final_data = self->data;
-    self->len = new_len;
-    final_data[new_len] = 0;
+    uint8_t *final_text = (uint8_t *)self->text;
+    self->length = new_length;
+    final_text[new_length] = 0;
 
     return (uint32_t)self;
 }

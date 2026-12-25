@@ -1,21 +1,14 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5b5290, CDECLCALL, uint32_t, Cpu_WantsMrVolcano, (uint8_t *param))
-{
-    uint8_t *table = (uint8_t *)&Place_Card;
-    uint32_t sel = 1u - (uint32_t)(param[2] & 1u);
-    uint32_t base = sel * 0xd44u;
-    uint32_t i;
+/* The computer wants Mr. Volcano when the player opposite the one named in the record has a face up monster with 1800 or more attack. */
+GAME_FN(0x5b5290, CDECLCALL, uint32_t, Cpu_WantsMrVolcano, (uint8_t *param)) {
+    uint32_t player = 1u - (uint32_t)(param[2] & 1u);
 
-    for (i = 0; i < 5u; ++i) {
-        uint8_t *p = table + base + i * 0x90u;
+    for (uint32_t place = 0; place < 5; place++) {
+        uint8_t *spot = (uint8_t *)&Place_Card + player * sizeof(Player) + place * sizeof(Place);
 
-        if ((*(uint32_t *)p & 0xfffu) != 0) {
-            if ((p[6] & 2u) != 0) {
-                if ((int32_t)CALL(Monster_Attack, sel, i) >= 0x708) {
-                    return 1;
-                }
-            }
+        if ((*(uint32_t *)spot & 0xfff) != 0 && (spot[6] & 2) != 0) {
+            if ((int32_t)CALL(Monster_Attack, player, place) >= 0x708) return 1;
         }
     }
     return 0;

@@ -1,107 +1,83 @@
-#include "../decomp.h"
+#include "../types/button.h"
+#include "../types/deck_table.h"
+#include "../pictures.h"
+#include "../types/screen.h"
 
 /* constructs the global game state object and its many subobjects */
 GAME_FN(0x483da0, THISCALL, uint32_t, DeckEdit_Construct, (uint8_t *self)) {
     uint8_t alloc_storage[2];
-    uint32_t tmp[4];
+    Screen *screen = (Screen *)self;
+    Layout *pictures = (Layout *)(self + 0x10);
 
-    FIELD(uint8_t, self, 0x08) = 0;
-    FIELD(uint32_t, self, 0x0c) = 0;
-    FIELD(uint32_t, self, 0x00) = ADDR(Screen_Vtable);
-    CALL(ImageList_ConstructBase, self + 0x10);
-    CALL(Vector_Construct, self + 0x6c);
-    FIELD(uint32_t, self, 0x10) = ADDR(ImageList_Vtable);
-    FIELD(uint8_t, self, 0x7c) = 0;
-    FIELD(uint32_t, self, 0x88) = 0;
-    FIELD(uint32_t, self, 0x84) = 0;
-    FIELD(uint32_t, self, 0x80) = 0;
+    screen->unknown_08 = 0;
+    screen->game = 0;
+    screen->vtbl = ADDR(Screen_Vtable);
+    CALL(ImageList_ConstructBase, &pictures->list);
+    CALL(Vector_Construct, &pictures->list.images);
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    pictures->list.has_load_options = 0;
+    pictures->list.load_option_c = 0;
+    pictures->list.load_option_b = 0;
+    pictures->list.load_option_a = 0;
 
     alloc_storage[0] = ORIG_STACK(uint8_t, 0x12);
     alloc_storage[1] = ORIG_STACK(uint8_t, 0x13);
-    CALL(Vector_ConstructWithAlloc, self + 0x8c, &alloc_storage[0]);
-    FIELD(uint32_t, self, 0x10) = ADDR(Layout_Vtable);
+    CALL(Vector_ConstructWithAlloc, (Vector *)&pictures->name, &alloc_storage[0]);
+    pictures->list.vtbl = ADDR(Layout_Vtable);
     FIELD(uint32_t, self, 0x9c) = ADDR(CardArt_Vtable);
 
-    uint32_t old = CardArt_Users;
-    CardArt_Users = old + 1;
-    if (old == 0) {
-        uint32_t p = CALL(Mem_Alloc, 0x8c);
-        uint32_t o;
-        if (p == 0) {
-            o = 0;
-        } else {
-            o = CALL(Layout_Construct, p);
-        }
-        CardArt_FullList = (Layout *)(o);
+    if (CardArt_Users++ == 0) {
+        uint32_t raw = CALL(Mem_Alloc, sizeof(Layout));
+        CardArt_FullList = raw ? (Layout *)CALL(Layout_Construct, (Layout *)raw) : NULL;
+        raw = CALL(Mem_Alloc, sizeof(Layout));
+        CardArt_MiniList = raw ? (Layout *)CALL(Layout_Construct, (Layout *)raw) : NULL;
 
-        p = CALL(Mem_Alloc, 0x8c);
-        if (p == 0) {
-            o = 0;
-        } else {
-            o = CALL(Layout_Construct, p);
-        }
-        CardArt_MiniList = (Layout *)(o);
+        uint32_t text[4];   /* a std::string on the stack, passed by value to the load calls */
+        *(uint8_t *)text = alloc_storage[0];
+        CALL(String_Tidy, text, 0);
+        const char *path = (const char *)STR(0x5eb89c, "Mege/card/list_card.txt");
+        uint32_t length = 0;
+        while (path[length] != 0) length++;
+        CALL(String_AssignN, text, path, length);
+        VCALL(CardArt_FullList, 0, text[0], text[1], text[2], text[3]);
 
-        *(uint8_t *)tmp = alloc_storage[0];
-        CALL(String_Tidy, (uint8_t *)tmp, 0);
+        CALL(String_Construct, text, STR(0x5eb884, "Mege/mini/list_card.txt"), &alloc_storage[1]);
+        VCALL(CardArt_MiniList, 0, text[0], text[1], text[2], text[3]);
 
-        const uint8_t *path1 = (const uint8_t *)STR(0x5eb89c, "Mege/card/list_card.txt");
-        uint32_t len = 0;
-        while (path1[len] != 0) {
-            len++;
-        }
-        CALL(String_AssignN, (uint8_t *)tmp, path1, len);
-
-        uint32_t obj1 = (uint32_t)CardArt_FullList;
-        uint32_t vt1 = *(uint32_t *)obj1;
-        uint32_t fn1 = *(uint32_t *)vt1;
-        CALL_THIS(fn1, obj1, tmp[0], tmp[1], tmp[2], tmp[3]);
-
-        CALL(String_Construct, (uint8_t *)tmp, (const uint8_t *)STR(0x5eb884, "Mege/mini/list_card.txt"), &alloc_storage[1]);
-
-        uint32_t obj2 = (uint32_t)CardArt_MiniList;
-        uint32_t vt2 = *(uint32_t *)obj2;
-        uint32_t fn2 = *(uint32_t *)vt2;
-        CALL_THIS(fn2, obj2, tmp[0], tmp[1], tmp[2], tmp[3]);
-
-        uint32_t r1 = CALL(ImageList_Get, (uint32_t)CardArt_FullList, 0);
-        uint32_t rvt1 = *(uint32_t *)r1;
-        uint32_t rfn1 = *(uint32_t *)(rvt1 + 0x38);
-        CALL_THIS(rfn1, r1, (uint32_t)0x5f2ffc, (uint32_t)0x5f3000);
-
-        uint32_t r2 = CALL(ImageList_Get, (uint32_t)CardArt_MiniList, 0);
-        uint32_t rvt2 = *(uint32_t *)r2;
-        uint32_t rfn2 = *(uint32_t *)(rvt2 + 0x38);
-        CALL_THIS(rfn2, r2, (uint32_t)0x5f3004, (uint32_t)0x5f3008);
+        Surface *picture = (Surface *)CALL(ImageList_Get, CardArt_FullList, 0);
+        VCALL(picture, SURFACE_GET_SIZE, 0x5f2ffc, 0x5f3000);
+        picture = (Surface *)CALL(ImageList_Get, CardArt_MiniList, 0);
+        VCALL(picture, SURFACE_GET_SIZE, 0x5f3004, 0x5f3008);
     }
 
     CALL(DeckCardInfo_Construct, self + 0xa0);
     CALL(TrunkPanel_Construct, self + 0x48c);
-    CALL(Surface_Construct, self + 0x5254);
-    CALL(Surface_Construct, self + 0x52dc);
-    CALL(DeckTable_Construct, self + 0x536c);
+    CALL(Surface_Construct, (Surface *)(self + 0x5254));
+    CALL(Surface_Construct, (Surface *)(self + 0x52dc));
+    CALL(DeckTable_Construct, (DeckTable *)(self + 0x536c));
 
-    FIELD(uint32_t, self, 0x5f6c) = 0;
-    FIELD(uint32_t, self, 0x5f68) = ADDR(FileWindowRef_Vtable);
-    FIELD(uint32_t, self, 0x5f74) = 0;
-    FIELD(uint32_t, self, 0x5f70) = 0;
+    SharedRef *file_window = (SharedRef *)(self + 0x5f68);
+    file_window->obj = 0;
+    file_window->vtbl = ADDR(FileWindowRef_Vtable);
+    file_window->prev = 0;
+    file_window->next = 0;
 
-    CALL(ScreenObject_Construct, self + 0x5f78, 1);
-    CALL(Layout_Construct, self + 0x5f88);
-    CALL(SharedRef_ConstructInput, self + 0x6014, 0, 0);
-
-    FIELD(uint32_t, self, 0x6028) = 0;
-    FIELD(uint32_t, self, 0x6030) = 0;
-    FIELD(uint8_t, self, 0x603d) = 0;
-    FIELD(uint32_t, self, 0x5f78) = ADDR(Button_Vtable);
-    FIELD(uint8_t, self, 0x6038) = 1;
-    FIELD(uint8_t, self, 0x6039) = 0;
-    FIELD(uint8_t, self, 0x6034) = 0;
-    FIELD(uint8_t, self, 0x603a) = 0;
-    FIELD(uint8_t, self, 0x6037) = 0;
-    FIELD(uint8_t, self, 0x6035) = 0;
-    FIELD(uint8_t, self, 0x603b) = 1;
-    FIELD(uint8_t, self, 0x603c) = 0;
+    Button *button = (Button *)(self + 0x5f78);
+    CALL(ScreenObject_Construct, button, 1);
+    CALL(Layout_Construct, &button->pictures);
+    CALL(SharedRef_ConstructInput, &button->input, 0, 0);
+    button->offset_x = 0;
+    button->offset_y = 0;
+    button->draw_mode = 0;
+    button->vtbl = ADDR(Button_Vtable);
+    button->by_left = 1;
+    button->by_right = 0;
+    button->pointed_at = 0;
+    button->is_default = 0;
+    button->released = 0;
+    button->down = 0;
+    button->enabled = 1;
+    button->clicked = 0;
 
     CALL(Button_Construct, self + 0x6040);
     CALL(Button_Construct, self + 0x6108);
@@ -109,6 +85,6 @@ GAME_FN(0x483da0, THISCALL, uint32_t, DeckEdit_Construct, (uint8_t *self)) {
     CALL(Vector_Construct, self + 0x61e4);
 
     DialogList_Current = (uint32_t)(self + 0x61d4);
-    FIELD(uint32_t, self, 0x00) = ADDR(DeckEdit_Vtable);
+    screen->vtbl = ADDR(DeckEdit_Vtable);
     return (uint32_t)self;
 }

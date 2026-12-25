@@ -1,103 +1,80 @@
-#include "../decomp.h"
+#include "../types/screen.h"
 
-/* Constructs the main card/list game object and initializes its subobjects and shared game resources. */
+/* Builds the side deck screen and creates the shared full-size and miniature card lists on first use. */
 GAME_FN(0x484330, THISCALL, uint32_t *, SideDeckScreen_Construct, (uint8_t *self)) {
-    uint8_t slotD, slotE, slotF;
-    union { uint32_t w[4]; uint8_t b[16]; } tmp;
-    uint8_t *edi;
-    uint8_t *obj1;
-    uint8_t *obj2;
-    uint8_t *o1;
-    uint8_t *o2;
-    uint8_t *p1;
-    uint8_t *p2;
-    uint32_t *vt;
-    uint32_t old;
-    uint32_t res;
+    uint8_t alloc_layout = ORIG_STACK(uint8_t, 0x0d);
+    uint8_t alloc_full = ORIG_STACK(uint8_t, 0x0e);
+    uint8_t alloc_mini = ORIG_STACK(uint8_t, 0x0f);
 
-    slotD = ORIG_STACK(uint8_t, 0x0d);
-    slotE = ORIG_STACK(uint8_t, 0x0e);
-    slotF = ORIG_STACK(uint8_t, 0x0f);
+    Screen *screen = (Screen *)self;
+    screen->unknown_08 = 0;
+    screen->game = 0;
+    screen->vtbl = ADDR(Screen_Vtable);
 
-    FIELD(uint8_t, self, 0x08) = 0;
-    FIELD(uint32_t, self, 0x0c) = 0;
-    FIELD(uint32_t, self, 0x00) = ADDR(Screen_Vtable);
+    Layout *pictures = &FIELD(Layout, self, 0x10);
+    CALL(ImageList_ConstructBase, pictures);
+    CALL(Vector_Construct, &pictures->list.images);
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    pictures->list.has_load_options = 0;
+    pictures->list.load_option_c = 0;
+    pictures->list.load_option_b = 0;
+    pictures->list.load_option_a = 0;
+    pictures->name.alloc = alloc_layout;
+    CALL(String_Tidy, &pictures->name, 0);
+    pictures->list.vtbl = ADDR(Layout_Vtable);
 
-    edi = self + 0x10;
-    CALL(ImageList_ConstructBase, edi);
-    CALL(Vector_Construct, edi + 0x5c);
-
-    FIELD(uint32_t, edi, 0x00) = ADDR(ImageList_Vtable);
-    FIELD(uint8_t, edi, 0x6c) = 0;
-    FIELD(uint32_t, edi, 0x78) = 0;
-    FIELD(uint32_t, edi, 0x74) = 0;
-    FIELD(uint32_t, edi, 0x70) = 0;
-    FIELD(uint8_t, edi, 0x7c) = slotD;
-
-    CALL(String_Tidy, edi + 0x7c, 0);
-
-    FIELD(uint32_t, edi, 0x00) = ADDR(Layout_Vtable);
     FIELD(uint32_t, self, 0x9c) = ADDR(CardArt_Vtable);
 
-    old = CardArt_Users;
-    CardArt_Users = old + 1;
+    uint32_t old_users = CardArt_Users;
+    CardArt_Users = old_users + 1;
 
-    if (old == 0) {
-        obj1 = (uint8_t *)(uint32_t)CALL(Mem_Alloc, 0x8c);
-        if (obj1 != 0) {
-            CALL(ImageList_Construct, obj1);
-            CALL(Vector_ConstructWithAlloc, obj1 + 0x7c, &slotD);
-            FIELD(uint32_t, obj1, 0x00) = ADDR(Layout_Vtable);
+    if (old_users == 0) {
+        union { uint32_t word[4]; String string; } path;
+
+        uint8_t *full = (uint8_t *)(uint32_t)CALL(Mem_Alloc, sizeof(Layout));
+        if (full) {
+            CALL(ImageList_Construct, full);
+            CALL(Vector_ConstructWithAlloc, full + 0x7c, &alloc_layout);
+            FIELD(uint32_t, full, 0x00) = ADDR(Layout_Vtable);
         }
+        CardArt_FullList = (Layout *)full;
 
-        CardArt_FullList = (Layout *)((uint32_t)obj1);
+        uint32_t mini = CALL(Mem_Alloc, sizeof(Layout));
+        if (mini) mini = CALL(Layout_Construct, (Layout *)mini);
+        CardArt_MiniList = (Layout *)mini;
 
-        obj2 = (uint8_t *)(uint32_t)CALL(Mem_Alloc, 0x8c);
-        if (obj2 != 0) {
-            res = CALL(Layout_Construct, obj2);
-        } else {
-            res = 0;
-        }
-        CardArt_MiniList = (Layout *)(res);
+        CALL(String_Construct, (uint8_t *)&path.string, STR(0x5eb89c, "Mege/card/list_card.txt"), &alloc_full);
+        Layout *full_list = CardArt_FullList;
+        VCALL(full_list, 0x00, path.word[0], path.word[1], path.word[2], path.word[3]);
 
-        CALL(String_Construct, tmp.b, STR(0x5eb89c, "Mege/card/list_card.txt"), &slotE);
-        o1 = (uint8_t *)(uint32_t)CardArt_FullList;
-        vt = *(uint32_t **)o1;
-        CALL_THIS(vt[0], o1, tmp.w[0], tmp.w[1], tmp.w[2], tmp.w[3]);
+        CALL(String_Construct, (uint8_t *)&path.string, STR(0x5eb884, "Mege/mini/list_card.txt"), &alloc_mini);
+        Layout *mini_list = CardArt_MiniList;
+        VCALL(mini_list, 0x00, path.word[0], path.word[1], path.word[2], path.word[3]);
 
-        CALL(String_Construct, tmp.b, STR(0x5eb884, "Mege/mini/list_card.txt"), &slotF);
-        o2 = (uint8_t *)(uint32_t)CardArt_MiniList;
-        vt = *(uint32_t **)o2;
-        CALL_THIS(vt[0], o2, tmp.w[0], tmp.w[1], tmp.w[2], tmp.w[3]);
+        Surface *full_picture = (Surface *)(uint32_t)CALL(ImageList_Get, CardArt_FullList, 0);
+        VCALL(full_picture, SURFACE_GET_SIZE, 0x5f2ffc, 0x5f3000);
 
-        o1 = (uint8_t *)(uint32_t)CardArt_FullList;
-        p1 = (uint8_t *)(uint32_t)CALL(ImageList_Get, o1, 0);
-        vt = *(uint32_t **)p1;
-        CALL_THIS(vt[0x38 / 4], p1, 0x5f2ffc, 0x5f3000);
-
-        o2 = (uint8_t *)(uint32_t)CardArt_MiniList;
-        p2 = (uint8_t *)(uint32_t)CALL(ImageList_Get, o2, 0);
-        vt = *(uint32_t **)p2;
-        CALL_THIS(vt[0x38 / 4], p2, 0x5f3004, 0x5f3008);
+        Surface *mini_picture = (Surface *)(uint32_t)CALL(ImageList_Get, CardArt_MiniList, 0);
+        VCALL(mini_picture, SURFACE_GET_SIZE, 0x5f3004, 0x5f3008);
     }
 
     CALL(DeckCardInfo_Construct, self + 0xa0);
     CALL(Surface_Construct, self + 0x48c);
     CALL(DeckTable_Construct, self + 0x518);
 
-    FIELD(uint32_t, self, 0x1118) = 0;
-    FIELD(uint32_t, self, 0x1114) = ADDR(FileWindowRef_Vtable);
-    FIELD(uint32_t, self, 0x1120) = 0;
-    FIELD(uint32_t, self, 0x111c) = 0;
+    SharedRef *file_window = &FIELD(SharedRef, self, 0x1114);
+    file_window->obj = 0;
+    file_window->vtbl = ADDR(FileWindowRef_Vtable);
+    file_window->prev = 0;
+    file_window->next = 0;
 
-    edi = self + 0x1124;
-    CALL(SharedRef_ConstructPanel, edi, 0, 0);
-    CALL(Vector_ConstructWithAlloc, edi + 0x10, &slotF);
-
-    DialogList_Current = (uint32_t)edi;
+    CALL(SharedRef_ConstructPanel, self + 0x1124, 0, 0);
+    uint8_t *panel = self + 0x1124;
+    CALL(Vector_ConstructWithAlloc, panel + 0x10, &alloc_mini);
+    DialogList_Current = (uint32_t)panel;
 
     CALL(Button_Construct, self + 0x1148);
 
-    FIELD(uint32_t, self, 0x00) = ADDR(SideDeckScreen_Vtable);
+    screen->vtbl = ADDR(SideDeckScreen_Vtable);
     return (uint32_t *)self;
 }

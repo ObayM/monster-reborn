@@ -1,17 +1,16 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5bf1c0, STDCALL, int *, Cursor_GetHandOffset, (int *out, uint32_t flag)) {
-    int a = GAME_VAR(int, ADDR(CardArt_FullWidth));
-    int b = GAME_VAR(int, ADDR(CardArt_FullHeight));
-    int mul = 1;
-    int add = -1;
-    if (flag == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) {
-        mul = -1;
-        add = 0;
+/* half a card's size in each direction, mirrored for the player on this screen */
+GAME_FN(0x5bf1c0, STDCALL, int *, Cursor_GetHandOffset, (int *out, uint32_t player)) {
+    int width = CardArt_FullWidth;
+    int height = CardArt_FullHeight;
+    int direction = 1;
+    int inset = -1;
+    if (player == SEATS.viewer) {
+        direction = -1;
+        inset = 0;
     }
-    int x = (a / 2) / 2;
-    int y = (b / 2) / 2;
-    out[0] = (x + add) * mul;
-    out[1] = (y + add) * mul;
+    out[0] = (width / 2 / 2 + inset) * direction;
+    out[1] = (height / 2 / 2 + inset) * direction;
     return out;
 }

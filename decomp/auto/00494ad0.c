@@ -1,76 +1,77 @@
-#include "../decomp.h"
+#include "../types/music_player.h"
 
-/* updates the string at this+0x1c from the global string and notifies the object at this+0x08 */
-static uint32_t sub_494ad0_notify(uint32_t *self)
+/* tells the Music object that its file went away, through vtable slot 0x30 */
+static uint32_t MusicPlayer_Notify(MusicPlayer *player)
 {
-    uint32_t obj = *(uint32_t *)((uint8_t *)self + 8);
-    uint32_t vt = *(uint32_t *)obj;
-    return CALL_THIS(((uint32_t *)vt)[12], (uint32_t *)obj);
+    uint32_t *music = (uint32_t *)player->music.ptr;
+    uint32_t vtable = *(uint32_t *)music;
+    return CALL_THIS(((uint32_t *)vtable)[12], music);
 }
 
-GAME_FN(0x494ad0, THISCALL, uint32_t, MusicPlayer_Close, (uint32_t *self))
+/* stops the music and resets the name to the blank text */
+GAME_FN(0x494ad0, THISCALL, uint32_t, MusicPlayer_Close, (MusicPlayer *player))
 {
-    uint32_t len;
-    uint32_t *str;
-    uint32_t data;
-    uint32_t cap;
-    uint32_t i, j, n;
-    uint8_t pref;
-    const uint8_t *src;
+    uint32_t length;
+    String *name;
+    uint32_t text;
+    uint32_t room;
+    uint32_t i, j, words;
+    uint8_t refcount;
+    const uint8_t *blank;
     uint8_t *dst;
 
-    CALL_THIS(((uint32_t *)self[0])[5], self);
+    VCALL(player, MUSICPLAYER_STOP);
 
-    src = (const uint8_t *)ADDR(String_Blank);
-    len = 0;
-    while (src[len] != 0) {
-        len++;
+    blank = (const uint8_t *)ADDR(String_Blank);
+    length = 0;
+    while (blank[length] != 0) {
+        length++;
     }
 
-    if (len > 0xfffffffdU) {
+    if (length > 0xfffffffdU) {
         CALL(String_ThrowLengthError);
     }
 
-    str = (uint32_t *)((uint8_t *)self + 0x1c);
-    data = str[1];
+    name = &player->name;
+    text = (uint32_t)name->text;
 
-    if (data != 0) {
-        pref = *(uint8_t *)(data - 1);
-        if (pref != 0 && pref != 0xff) {
-            if (len == 0) {
-                *(uint8_t *)(data - 1) = (uint8_t)(pref - 1);
-                CALL(String_Tidy, str, 0);
-                return sub_494ad0_notify(self);
+    if (text != 0) {
+        refcount = *(uint8_t *)(text - 1);
+        if (refcount != 0 && refcount != 0xff) {
+            if (length == 0) {
+                *(uint8_t *)(text - 1) = (uint8_t)(refcount - 1);
+                CALL(String_Tidy, name, 0);
+                return MusicPlayer_Notify(player);
             }
-            CALL(String_Grow, str, len);
-            goto do_copy;
+            CALL(String_Grow, name, length);
+            goto copy;
         }
     }
 
-    if (len == 0) {
-        CALL(String_Tidy, str, 1);
-        return sub_494ad0_notify(self);
+    if (length == 0) {
+        CALL(String_Tidy, name, 1);
+        return MusicPlayer_Notify(player);
     }
 
-    cap = str[3];
-    if (cap > 0x1fU || cap < len) {
-        CALL(String_Tidy, str, 1);
-        CALL(String_Grow, str, len);
+    room = name->room;
+    if (room > 0x1fU || room < length) {
+        CALL(String_Tidy, name, 1);
+        CALL(String_Grow, name, length);
     }
 
-do_copy:
-    dst = (uint8_t *)str[1];
-    n = len >> 2;
-    for (i = 0; i < n; i++) {
-        *(uint32_t *)(dst + (i << 2)) = *(const uint32_t *)(src + (i << 2));
+copy:
+    dst = (uint8_t *)name->text;
+    words = length >> 2;
+    for (i = 0; i < words; i++) {
+        *(uint32_t *)(dst + (i << 2)) = *(const uint32_t *)(blank + (i << 2));
     }
-    j = len & 3U;
+    j = length & 3U;
     for (i = 0; i < j; i++) {
-        dst[(n << 2) + i] = src[(n << 2) + i];
+        dst[(words << 2) + i] = blank[(words << 2) + i];
     }
 
-    data = str[1];
-    str[2] = len;
-    *(uint8_t *)(data + len) = 0;
-    return sub_494ad0_notify(self);
+    text = (uint32_t)name->text;
+    name->length = length;
+    *(uint8_t *)(text + length) = 0;
+    return MusicPlayer_Notify(player);
 }

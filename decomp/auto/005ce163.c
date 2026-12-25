@@ -2,117 +2,121 @@
 
 /* CRT _sopen helper: opens a file with CreateFileA and registers the fd in the ioinfo table */
 GAME_FN(0x5ce163, CDECLCALL, uint32_t, CRT_OpenFile, (const char *path, uint32_t oflag, uint32_t shflag, uint32_t pmode)) {
-    struct { uint32_t nLength; uint32_t lpSD; uint32_t bInherit; } sa;
-    uint32_t access, share, disp, attrs, fd, result, m;
+    struct { uint32_t size; uint32_t descriptor; uint32_t inheritable; } security;
+    uint32_t desired_access, share_mode, disposition, attributes, fd, result, mode;
     uint8_t flags = 0;
-    uint8_t tmp;
-    uint32_t handle, ftype;
-    uint8_t *entry;
+    uint8_t special_flags;
+    uint32_t handle, file_type;
+    uint8_t *osfile;
     uint32_t pos;
     uint8_t ch;
 
-    sa.nLength = 0xc;
-    sa.lpSD = 0;
-    if (oflag & 0x80) {
-        sa.bInherit = 0;
+    security.size = 0xc;
+    security.descriptor = 0;
+    if (oflag & 0x80) {  /* _O_NOINHERIT */
+        security.inheritable = 0;
         flags = 0x10;
     } else {
         flags = 0;
-        sa.bInherit = 1;
+        security.inheritable = 1;
     }
+    /* text mode unless _O_BINARY is asked for, or the default file mode already says binary */
     if (!(oflag & 0x8000)) {
         if ((oflag & 0x4000) || GAME_VAR(uint32_t, 0xa53ca8) != 0x8000)
             flags |= 0x80;
     }
-    m = oflag & 3;
-    if (m == 0) access = 0x80000000;
-    else if (m == 1) access = 0x40000000;
-    else if (m == 2) access = 0xc0000000;
+    mode = oflag & 3;
+    if (mode == 0) desired_access = 0x80000000;  /* GENERIC_READ */
+    else if (mode == 1) desired_access = 0x40000000;  /* GENERIC_WRITE */
+    else if (mode == 2) desired_access = 0xc0000000;  /* both */
     else goto bad;
 
-    if (shflag == 0x10) share = 0;
-    else if (shflag == 0x20) share = 1;
-    else if (shflag == 0x30) share = 2;
-    else if (shflag == 0x40) share = 3;
+    if (shflag == 0x10) share_mode = 0;
+    else if (shflag == 0x20) share_mode = 1;  /* FILE_SHARE_READ */
+    else if (shflag == 0x30) share_mode = 2;  /* FILE_SHARE_WRITE */
+    else if (shflag == 0x40) share_mode = 3;  /* read and write */
     else goto bad;
 
-    m = oflag & 0x700;
-    if ((int32_t)m > 0x400) {
-        if (m == 0x500) disp = 1;
-        else if (m == 0x600) disp = 5;
-        else if (m == 0x700) disp = 1;
+    mode = oflag & 0x700;
+    if ((int32_t)mode > 0x400) {
+        if (mode == 0x500) disposition = 1;  /* CREATE_NEW */
+        else if (mode == 0x600) disposition = 5;  /* TRUNCATE_EXISTING */
+        else if (mode == 0x700) disposition = 1;
         else goto bad;
     } else {
-        if (m == 0x400 || m == 0) disp = 3;
-        else if (m == 0x100) disp = 4;
-        else if (m == 0x200) disp = 5;
-        else if (m == 0x300) disp = 2;
+        if (mode == 0x400 || mode == 0) disposition = 3;  /* OPEN_EXISTING */
+        else if (mode == 0x100) disposition = 4;  /* OPEN_ALWAYS */
+        else if (mode == 0x200) disposition = 5;
+        else if (mode == 0x300) disposition = 2;  /* CREATE_ALWAYS */
         else goto bad;
     }
 
-    attrs = 0x80;
-    if (oflag & 0x100) {
+    attributes = 0x80;  /* FILE_ATTRIBUTE_NORMAL */
+    if (oflag & 0x100) {  /* _O_CREAT */
+        /* the write bit masked off by the umask: create the file read-only */
         if (((~GAME_VAR(uint32_t, 0xa53990)) & pmode & 0x80) == 0)
-            attrs = 1;
+            attributes = 1;
     }
-    if (oflag & 0x40) {
-        attrs |= 0x4000000;
-        access |= 0x10000;
+    if (oflag & 0x40) {  /* _O_TEMPORARY */
+        attributes |= 0x4000000;
+        desired_access |= 0x10000;
     }
-    if (oflag & 0x1000)
-        attrs |= 0x100;
-    if (oflag & 0x20)
-        attrs |= 0x8000000;
-    else if (oflag & 0x10)
-        attrs |= 0x10000000;
+    if (oflag & 0x1000)  /* _O_SHORT_LIVED */
+        attributes |= 0x100;
+    if (oflag & 0x20)  /* _O_SEQUENTIAL */
+        attributes |= 0x8000000;
+    else if (oflag & 0x10)  /* _O_RANDOM */
+        attributes |= 0x10000000;
 
     fd = CALL(CRT_AllocIoSlot);
     if (fd == 0xffffffff) {
-        *(uint32_t *)CALL(Crt_GetErrnoPtr) = 0x18;
+        *(uint32_t *)CALL(Crt_GetErrnoPtr) = 0x18;  /* EMFILE */
         *(uint32_t *)CALL(Crt_GetDosErrnoPtr) = 0;
         return 0xffffffff;
     }
 
-    handle = WIN32(CreateFileA, path, access, share, &sa, disp, attrs, 0);
+    handle = WIN32(CreateFileA, path, desired_access, share_mode, &security, disposition, attributes, 0);
     if (handle == 0xffffffff) {
-        uint32_t err = WIN32(GetLastError);
-        CALL(Errno_MapOsError, err);
+        uint32_t os_error = WIN32(GetLastError);
+        CALL(Errno_MapOsError, os_error);
         result = 0xffffffff;
         goto done;
     }
-    ftype = WIN32(GetFileType, handle);
-    if (ftype == 0) {
-        uint32_t err;
+    file_type = WIN32(GetFileType, handle);
+    if (file_type == 0) {
+        uint32_t os_error;
         WIN32(CloseHandle, handle);
-        err = WIN32(GetLastError);
-        CALL(Errno_MapOsError, err);
+        os_error = WIN32(GetLastError);
+        CALL(Errno_MapOsError, os_error);
         result = 0xffffffff;
         goto done;
     }
-    if (ftype == 2) flags |= 0x40;
-    else if (ftype == 3) flags |= 8;
+    if (file_type == 2) flags |= 0x40;  /* character device */
+    else if (file_type == 3) flags |= 8;  /* pipe */
 
     CALL(CRT_SetOsHandle, fd, handle);
-    flags |= 1;
-    tmp = flags & 0x48;
-    entry = (uint8_t *)(GAME_VAR(uint32_t *, ADDR(Lowio_Blocks))[(int32_t)fd >> 5] + (fd & 0x1f) * 0x24 + 4);
-    /* table is an array of pointers indexed by fd>>5 */
-    entry = (uint8_t *)(((uint32_t *)0xa585c0)[(int32_t)fd >> 5] + (fd & 0x1f) * 0x24 + 4);
-    *entry = flags;
+    flags |= 1;  /* open */
+    special_flags = flags & 0x48;  /* device or pipe, remembered before the open bit is stored */
+    osfile = (uint8_t *)(GAME_VAR(uint32_t *, ADDR(Lowio_Blocks))[(int32_t)fd >> 5] + (fd & 0x1f) * 0x24 + 4);
+    /* the ioinfo table is an array of pointers to blocks of 32 entries; this second value is the one used */
+    osfile = (uint8_t *)(((uint32_t *)&Lowio_Blocks)[(int32_t)fd >> 5] + (fd & 0x1f) * 0x24 + 4);
+    *osfile = flags;
 
-    if (tmp == 0 && (flags & 0x80) && (oflag & 2)) {
+    if (special_flags == 0 && (flags & 0x80) && (oflag & 2)) {  /* _O_RDWR in text mode */
         pos = CALL(Crt_SeekFileUnlocked, fd, 0xffffffff, 2);
         if (pos == 0xffffffff) {
+            /* the seek may fail on a character device; only that error is forgiven */
             if (*(uint32_t *)CALL(Crt_GetDosErrnoPtr) != 0x83) {
                 CALL(CRT_Close, fd);
                 result = 0xffffffff;
                 goto done;
             }
         } else {
-            uint32_t r;
+            uint32_t bytes_read;
             ch = 0;
-            r = CALL(CRT_Read, fd, &ch, 1);
-            if (r == 0 && ch == 0x1a) {
+            bytes_read = CALL(CRT_Read, fd, &ch, 1);
+            if (bytes_read == 0 && ch == 0x1a) {
+                /* a text file ending in ^Z: cut the file there */
                 if (CALL(File_SetLength, fd, pos) == 0xffffffff) {
                     CALL(CRT_Close, fd);
                     result = 0xffffffff;
@@ -126,8 +130,8 @@ GAME_FN(0x5ce163, CDECLCALL, uint32_t, CRT_OpenFile, (const char *path, uint32_t
             }
         }
     }
-    if (tmp == 0 && (oflag & 8)) {
-        uint32_t base = ((uint32_t *)0xa585c0)[(int32_t)fd >> 5];
+    if (special_flags == 0 && (oflag & 8)) {  /* _O_APPEND */
+        uint32_t base = ((uint32_t *)&Lowio_Blocks)[(int32_t)fd >> 5];
         *(uint8_t *)(base + (fd & 0x1f) * 0x24 + 4) |= 0x20;
     }
     result = fd;
@@ -136,7 +140,7 @@ done:
     return result;
 
 bad:
-    *(uint32_t *)CALL(Crt_GetErrnoPtr) = 0x16;
+    *(uint32_t *)CALL(Crt_GetErrnoPtr) = 0x16;  /* EINVAL */
     *(uint32_t *)CALL(Crt_GetDosErrnoPtr) = 0;
     return 0xffffffff;
 }

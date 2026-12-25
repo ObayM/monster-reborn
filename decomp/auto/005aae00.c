@@ -1,99 +1,88 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-static void Notify_5aae00(uint32_t p, uint32_t code) {
-    if (p == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) {
-        CALL(Hint_Set, code);
-    }
+/* shows why the summon is not allowed, but only to the player on this screen */
+static void Notify_5aae00(uint32_t player, uint32_t hint) {
+    if (player == SEATS.viewer) CALL(Hint_Set, hint);
 }
 
 /* 0xc00 when the card can special summon itself from the hand */
-GAME_FN(0x5aae00, CDECLCALL, uint32_t, Summon_CheckSpecial, (uint32_t p1, uint32_t p2)) {
-    uint32_t id;
-    uint32_t v;
+GAME_FN(0x5aae00, CDECLCALL, uint32_t, Summon_CheckSpecial, (uint32_t player, uint32_t card)) {
+    if ((uint16_t)card == 0) return 0;
+    if (CALL(Card_IsMonster, card) == 0) return 0;
+    if ((uint16_t)CALL(Card_Kind, card) != KIND_LA_JINN_THE_MYSTICAL_GENIE_OF_THE_LAMP &&
+        CALL(Card_IsProhibited, card & 0xffff, 0xffffffff) != 0) {
+        Notify_5aae00(player, 0x10);
+        return 0;
+    }
+    if (CALL(Player_CanPayChainEnergy, player, card & 0xffff) == 0) {
+        Notify_5aae00(player, 0x17);
+        return 0;
+    }
+    if (CALL(Player_CanSpecialSummon, player) == 0) {
+        Notify_5aae00(player, 0x11);
+        return 0;
+    }
 
-    if ((uint16_t)p2 == 0) return 0;
-    if (CALL(Card_IsMonster, p2) == 0) return 0;
-    if ((uint16_t)CALL(Card_Kind, p2) != 0x17a &&
-        CALL(Card_IsProhibited, p2 & 0xffff, 0xffffffff) != 0) {
-        Notify_5aae00(p1, 0x10);
-        return 0;
-    }
-    if (CALL(Player_CanPayChainEnergy, p1, p2 & 0xffff) == 0) {
-        Notify_5aae00(p1, 0x17);
-        return 0;
-    }
-    if (CALL(Player_CanSpecialSummon, p1) == 0) {
-        Notify_5aae00(p1, 0x11);
-        return 0;
-    }
-    id = CALL(Card_Kind, p2) & 0xffff;
+    uint32_t kind = CALL(Card_Kind, card) & 0xffff;
+    switch (kind) {
+    case KIND_SCARY_MOTH:
+    case KIND_GREAT_MOTH:
+    case KIND_PERFECTLY_ULTIMATE_GREAT_MOTH:
+        if (CALL(Summon_CheckGreatMoth, player, card & 0xffff) == 0) return 0;
+        return 0xc00;
 
-    if (id > 0x2fe) {
-        if (id > 0x546) {
-            if (id < 0x5ea) return 0;
-            if (id > 0x5ef) {
-                if (id != 0x5f0) return 0;
-                if (CALL(Field_CountFreeZones, p1) == 0) return 0;
-                return 0xc00;
+    case KIND_KNIGHT_OF_DESTINY:
+        if (CALL(Summon_CheckKnightOfDestiny, player) == 0) return 0;
+        return 0xc00;
+
+    case KIND_LA_JINN_THE_MYSTICAL_GENIE_OF_THE_LAMP:
+        if (CALL(Field_CountFreeZones, player) == 0) return 0;
+        if (CALL(Field_CountActiveBoth, KIND_ANCIENT_LAMP) == 0) return 0;
+        return 0xc00;
+
+    case KIND_TOON_DARK_MAGICIAN_GIRL ... KIND_TOON_SUMMONED_SKULL:
+    case KIND_BLUE_EYES_TOON_DRAGON: {
+        if (CALL(Player_HasToonWorld, player) == 0) return 0;
+        uint32_t level = CALL(Card_Level, card) & 0xffff;
+        if (level <= 4) {
+            if (CALL(Field_CountFreeZones, player) != 0) return 0xc00;
+        } else {
+            int32_t tributes = level <= 6 ? 1 : 2;
+            if ((int32_t)CALL(Field_CountTributes, player, 0xffffffff) < tributes) {
+                Notify_5aae00(player, 0);
+                return 0;
             }
-            if (CALL(Summon_CheckBanishing, p1, p2) == 0) return 0;
-            return 0xc00;
+            if (CALL(Summon_HasRoom, player, 1) != 0) return 0xc00;
         }
-        if (id == 0x546) {
-            int32_t a, b;
-            if (CALL(Field_CountFreeZones, p1) == 0) return 0;
-            a = (int32_t)CALL(Field_CountMonsters, 1 - p1);
-            b = (int32_t)CALL(Field_CountMonsters, p1);
-            if (b + 1 >= a) return 0;
-            return 0xc00;
-        }
-        if (id == 0x34d) {
-            if (CALL(Summon_CheckValkyrion, p1) == 0) return 0;
-            return 0xc00;
-        }
-        if (id != 0x4e9) return 0;
-        if (CALL(Summon_CheckDesGardius, p1) == 0) return 0;
+        Notify_5aae00(player, 0xb);
+        return 0;
+    }
+
+    case KIND_VALKYRION_THE_MAGNA_WARRIOR:
+        if (CALL(Summon_CheckValkyrion, player) == 0) return 0;
+        return 0xc00;
+
+    case KIND_MASKED_BEAST_DES_GARDIUS:
+        if (CALL(Summon_CheckDesGardius, player) == 0) return 0;
+        return 0xc00;
+
+    case KIND_THE_FIEND_MEGACYBER: {
+        if (CALL(Field_CountFreeZones, player) == 0) return 0;
+        int32_t opponent_monsters = (int32_t)CALL(Field_CountMonsters, 1 - player);
+        int32_t own_monsters = (int32_t)CALL(Field_CountMonsters, player);
+        if (own_monsters + 1 >= opponent_monsters) return 0;
         return 0xc00;
     }
 
-    if (id != 0x2fe) {
-        if (id == 0x175) {
-            if (CALL(Summon_CheckKnightOfDestiny, p1) == 0) return 0;
-            return 0xc00;
-        }
-        if (id < 0x175) {
-            if (id < 0x37) return 0;
-            if (id > 0x38 && id != 0x42) return 0;
-            if (CALL(Summon_CheckGreatMoth, p1, p2 & 0xffff) == 0) return 0;
-            return 0xc00;
-        }
-        if (id == 0x17a) {
-            if (CALL(Field_CountFreeZones, p1) == 0) return 0;
-            if (CALL(Field_CountActiveBoth, 0x4db) == 0) return 0;
-            return 0xc00;
-        }
-        if (id < 0x2d6) return 0;
-        if (id > 0x2d8) return 0;
-    }
+    case KIND_DARK_NECROFEAR ... 0x5ef:
+        if (CALL(Summon_CheckBanishing, player, card) == 0) return 0;
+        return 0xc00;
 
-    if (CALL(Player_HasToonWorld, p1) == 0) return 0;
-    v = CALL(Card_Level, p2) & 0xffff;
+    case KIND_GILASAURUS:
+        if (CALL(Field_CountFreeZones, player) == 0) return 0;
+        return 0xc00;
 
-    if (v <= 4) {
-        if (CALL(Field_CountFreeZones, p1) != 0) return 0xc00;
-    } else if (v <= 6) {
-        if ((int32_t)CALL(Field_CountTributes, p1, 0xffffffff) < 1) {
-            Notify_5aae00(p1, 0);
-            return 0;
-        }
-        if (CALL(Summon_HasRoom, p1, 1) != 0) return 0xc00;
-    } else {
-        if ((int32_t)CALL(Field_CountTributes, p1, 0xffffffff) < 2) {
-            Notify_5aae00(p1, 0);
-            return 0;
-        }
-        if (CALL(Summon_HasRoom, p1, 1) != 0) return 0xc00;
+    default:
+        return 0;
     }
-    Notify_5aae00(p1, 0xb);
-    return 0;
 }

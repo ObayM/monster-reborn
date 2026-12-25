@@ -1,125 +1,108 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
+/* Averages two pixels per channel, folding the carry bytes back in so nothing saturates */
 static uint32_t BlendPixel_49ac40(uint32_t src, uint32_t dst)
 {
-    uint32_t a = ((src & dst) << 1) + ((src ^ dst) & 0x00fefefeu);
-    uint32_t b = (a & 0x01010100u) >> 8;
-    uint32_t c = (b + 0x007f7f7fu) ^ 0x007f7f7fu;
-    return ((src + dst) - c) | c;
+    uint32_t sum = ((src & dst) << 1) + ((src ^ dst) & 0x00fefefeu);
+    uint32_t carry = (sum & 0x01010100u) >> 8;
+    uint32_t fixup = (carry + 0x007f7f7fu) ^ 0x007f7f7fu;
+    return ((src + dst) - fixup) | fixup;
 }
 
 /* Blits a rectangular region with colour-keyed per-pixel blending and two selectable scan modes */
-GAME_FN(0x49ac40, THISCALL, uint32_t, Canvas_FlipAddKeyed, (uint8_t *self, uint8_t *arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6))
+GAME_FN(0x49ac40, THISCALL, uint32_t, Canvas_FlipAddKeyed, (Canvas *self, CanvasRef *src_ref, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6))
 {
-    uint32_t surf_addr;
-    uint8_t *surface;
-    uint32_t width, height, row_delta, stride;
-    uint32_t src_init, dst_addr;
-
-    surf_addr = FIELD(uint32_t, arg1, 8);
-    surface = (uint8_t *)(uintptr_t)surf_addr;
-
-    if (CALL(Canvas_ClipFlipBlit, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0)
+    Canvas *surface = src_ref->canvas;
+    if (CALL(Canvas_ClipFlipBlit, self, src_ref, arg2, arg3, arg4, arg5, arg6) != 0)
         return 0;
 
-    width = FIELD(uint32_t, self, 0x80) - FIELD(uint32_t, self, 0x78);
-    height = FIELD(uint32_t, self, 0x84) - FIELD(uint32_t, self, 0x7c);
-    row_delta = FIELD(uint32_t, self, 0x28) - (width << 2);
-    stride = FIELD(uint32_t, surface, 0x28);
+    uint32_t width = self->dst_right - self->dst_left;
+    uint32_t height = self->dst_bottom - self->dst_top;
+    uint32_t pitch = self->pitch;
+    uint32_t row_delta = pitch - (width << 2);
+    uint32_t stride = surface->pitch;
+    uint32_t src_addr = self->src_top * stride + (self->src_right << 2) + (uint32_t)surface->pixels;
+    uint32_t dst_addr = pitch * self->dst_top + (self->dst_left << 2) + (uint32_t)self->pixels;
 
-    src_init = FIELD(uint32_t, self, 0x6c) * stride
-             + (FIELD(uint32_t, self, 0x70) << 2)
-             + FIELD(uint32_t, surface, 8);
-    dst_addr = FIELD(uint32_t, self, 0x28) * FIELD(uint32_t, self, 0x7c)
-             + (FIELD(uint32_t, self, 0x78) << 2)
-             + FIELD(uint32_t, self, 8);
-
-    if (FIELD(uint8_t, self, 0x89) == 1) {
-        uint32_t key = FIELD(uint32_t, surface, 0x50);
-        uint32_t s68 = FIELD(uint32_t, self, 0x68);
-        uint32_t t = (s68 << 30) - s68;
-        uint32_t row_step;
-        uint32_t src_addr = src_init;
-        uint32_t inner = width;
-        uint32_t outer = height;
-
-        t += FIELD(uint32_t, self, 0x70);
-        row_step = stride + (t << 2);
+    if (self->unscaled == 1) {
+        uint32_t key = surface->key_color;
+        uint32_t src_left = self->src_left;
+        uint32_t x_return = (src_left << 30) - src_left + self->src_right;
+        uint32_t row_step = stride + (x_return << 2);
+        uint32_t column = width;
+        uint32_t row = height;
 
         do {
             do {
-                uint32_t src = *(uint32_t *)(uintptr_t)(src_addr - 4u);
-                src_addr -= 4u;
-                if (src != key) {
+                uint32_t pixel = *(uint32_t *)(uintptr_t)(src_addr - 4);
+                src_addr -= 4;
+                if (pixel != key) {
                     uint32_t dst = *(uint32_t *)(uintptr_t)dst_addr;
-                    *(uint32_t *)(uintptr_t)dst_addr = BlendPixel_49ac40(src, dst);
+                    *(uint32_t *)(uintptr_t)dst_addr = BlendPixel_49ac40(pixel, dst);
                 }
-                dst_addr += 4u;
-                inner--;
-            } while (inner != 0);
+                dst_addr += 4;
+                column--;
+            } while (column != 0);
 
             dst_addr += row_delta;
             src_addr += row_step;
-            inner = width;
-            outer--;
-        } while (outer != 0);
+            column = width;
+            row--;
+        } while (row != 0);
     } else {
-        uint32_t key = FIELD(uint32_t, surface, 0x50);
-        uint32_t p98 = FIELD(uint32_t, self, 0x98);
-        uint32_t inner_delta = (0u - p98) << 2;
-        uint32_t outer_add = FIELD(uint32_t, self, 0xa8) * stride;
-        uint32_t inner_init = FIELD(uint32_t, self, 0x8c);
-        uint32_t outer_acc = FIELD(uint32_t, self, 0x9c);
-        uint32_t inner_inc = FIELD(uint32_t, self, 0x90);
-        uint32_t outer_inc = FIELD(uint32_t, self, 0xa0);
-        uint32_t inner_corr = FIELD(uint32_t, self, 0x94);
-        uint32_t outer_corr = FIELD(uint32_t, self, 0xa4);
-        uint32_t src_addr = src_init;
-        uint32_t inner = width;
-        uint32_t outer = height;
-        uint32_t inner_acc;
+        uint32_t key = surface->key_color;
+        uint32_t inner_delta = (0u - (uint32_t)self->x_step) << 2;
+        uint32_t outer_add = self->y_step * stride;
+        uint32_t x_error = self->x_error;
+        uint32_t y_acc = self->y_error;
+        uint32_t x_add = self->x_add;
+        uint32_t y_add = self->y_add;
+        uint32_t x_wrap = self->x_wrap;
+        uint32_t y_wrap = self->y_wrap;
+        uint32_t column = width;
+        uint32_t row = height;
 
         do {
             uint32_t row_base = src_addr;
-            inner_acc = inner_init;
+            uint32_t x_acc = x_error;
 
             do {
-                uint32_t src = *(uint32_t *)(uintptr_t)(src_addr - 4u);
-                if (src != key) {
+                uint32_t pixel = *(uint32_t *)(uintptr_t)(src_addr - 4);
+                if (pixel != key) {
                     uint32_t dst = *(uint32_t *)(uintptr_t)dst_addr;
-                    *(uint32_t *)(uintptr_t)dst_addr = BlendPixel_49ac40(src, dst);
+                    *(uint32_t *)(uintptr_t)dst_addr = BlendPixel_49ac40(pixel, dst);
                 }
 
                 src_addr += inner_delta;
-                dst_addr += 4u;
+                dst_addr += 4;
 
                 {
-                    uint32_t old = inner_acc;
-                    inner_acc += inner_inc;
-                    if (inner_acc < old) {
-                        src_addr -= 4u;
-                        inner_acc -= inner_corr;
+                    uint32_t prev = x_acc;
+                    x_acc += x_add;
+                    if (x_acc < prev) {
+                        src_addr -= 4;
+                        x_acc -= x_wrap;
                     }
                 }
-                inner--;
-            } while (inner != 0);
+                column--;
+            } while (column != 0);
 
             src_addr = row_base;
             dst_addr += row_delta;
             src_addr += outer_add;
 
             {
-                uint32_t old = outer_acc;
-                outer_acc += outer_inc;
-                if (outer_acc < old) {
+                uint32_t prev = y_acc;
+                y_acc += y_add;
+                if (y_acc < prev) {
                     src_addr += stride;
-                    outer_acc -= outer_corr;
+                    y_acc -= y_wrap;
                 }
             }
 
-            inner = width;
-            outer--;
-        } while (outer != 0);
+            column = width;
+            row--;
+        } while (row != 0);
     }
 
     return 0;

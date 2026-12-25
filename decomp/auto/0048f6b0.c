@@ -22,210 +22,212 @@ struct Tree {
 };
 _Static_assert(offsetof(Tree, header) == 0x04 && offsetof(Tree, count) == 0x0c, "Tree");
 
-static Node *Tree_GetNil_48f6b0(void) {
+enum { NODE_RED = 0, NODE_BLACK = 1 };
+
+static Node *Tree_NilNode(void) {
     return (Node *)(uintptr_t)PluginSet_Nil;
 }
 
-/* Inserts a new node into a red-black tree and rebalances it. */
+/* Inserts a module reference into the path-sorted red-black tree and rebalances it. */
 GAME_FN(0x48f6b0, THISCALL, void *, PluginSet_InsertNode,
-        (Tree *self, Node **out, Node *arg2, Node *arg3, void *arg4)) {
-    uint32_t lock0;
-    uint32_t lock30;
-    uint32_t lock34;
-    uint32_t lock2c;
-    uint32_t lock10;
+        (Tree *self, Node **out, Node *hint, Node *parent, void *value)) {
+    uint32_t insert_lock;
+    uint32_t left_parent_lock;
+    uint32_t left_grandparent_lock;
+    uint32_t right_parent_lock;
+    uint32_t right_grandparent_lock;
 
-    CALL(CritSec_Enter, &lock0);
+    CALL(CritSec_Enter, &insert_lock);
 
-    Node *node = (Node *)(uintptr_t)CALL(Mem_Alloc, 0x20);
-    node->parent = arg3;
-    node->color = 0;
-    node->left = Tree_GetNil_48f6b0();
-    node->right = Tree_GetNil_48f6b0();
-    CALL(SharedRef_CopyModule, (void *)&node->value, arg4);
+    Node *node = (Node *)(uintptr_t)CALL(Mem_Alloc, sizeof(Node));
+    node->parent = parent;
+    node->color = NODE_RED;
+    node->left = Tree_NilNode();
+    node->right = Tree_NilNode();
+    CALL(SharedRef_CopyModule, (void *)&node->value, value);
 
     self->count = self->count + 1;
 
     Node *header = self->header;
-    if (arg3 != header && arg2 == Tree_GetNil_48f6b0()) {
-        if ((uint8_t)CALL(Module_IsPathBefore, arg4, (void *)&arg3->value) == 0) {
-            arg3->right = node;
+    if (parent != header && hint == Tree_NilNode()) {
+        if ((uint8_t)CALL(Module_IsPathBefore, value, (void *)&parent->value) == 0) {
+            parent->right = node;
             header = self->header;
-            if (arg3 == header->right) {
+            if (parent == header->right) {
                 header->right = node;
             }
             goto inserted;
         }
     }
 
-    arg3->left = node;
+    parent->left = node;
     header = self->header;
-    if (arg3 == header) {
+    if (parent == header) {
         header->parent = node;
         header->right = node;
-    } else if (arg3 == header->left) {
+    } else if (parent == header->left) {
         header->left = node;
     }
 
 inserted: ;
-    Node *x = node;
-    while (x != self->header->parent) {
-        Node *p = x->parent;
-        if (p->color != 0) {
+    Node *current = node;
+    while (current != self->header->parent) {
+        Node *parent = current->parent;
+        if (parent->color != NODE_RED) {
             break;
         }
 
-        Node *g = p->parent;
-        if (p == g->left) {
-            Node *u = g->right;
-            if (u->color == 0) {
-                p->color = 1;
-                u->color = 1;
-                g->color = 0;
-                x = g;
+        Node *grandparent = parent->parent;
+        if (parent == grandparent->left) {
+            Node *uncle = grandparent->right;
+            if (uncle->color == NODE_RED) {
+                parent->color = NODE_BLACK;
+                uncle->color = NODE_BLACK;
+                grandparent->color = NODE_RED;
+                current = grandparent;
             } else {
-                if (x == p->right) {
-                    x = p;
-                    CALL(CritSec_Enter, &lock30);
+                if (current == parent->right) {
+                    current = parent;
+                    CALL(CritSec_Enter, &left_parent_lock);
 
-                    Node *pc = x;
-                    Node *r = pc->right;
-                    pc->right = r->left;
-                    if (r->left != Tree_GetNil_48f6b0()) {
-                        r->left->parent = pc;
+                    Node *pivot = current;
+                    Node *child = pivot->right;
+                    pivot->right = child->left;
+                    if (child->left != Tree_NilNode()) {
+                        child->left->parent = pivot;
                     }
-                    r->parent = pc->parent;
+                    child->parent = pivot->parent;
 
-                    Node *h2 = self->header;
-                    if (pc == h2->parent) {
-                        h2->parent = r;
+                    Node *rotation_header = self->header;
+                    if (pivot == rotation_header->parent) {
+                        rotation_header->parent = child;
                     } else {
-                        Node *gp = pc->parent;
-                        if (pc == gp->left) {
-                            gp->left = r;
+                        Node *above = pivot->parent;
+                        if (pivot == above->left) {
+                            above->left = child;
                         } else {
-                            gp->right = r;
+                            above->right = child;
                         }
                     }
 
-                    r->left = pc;
-                    pc->parent = r;
+                    child->left = pivot;
+                    pivot->parent = child;
 
-                    CALL_THIS(AT_CritSec_Leave, &lock30);
+                    CALL_THIS(AT_CritSec_Leave, &left_parent_lock);
                 }
 
-                Node *px = x->parent;
-                px->color = 1;
-                Node *pp = x->parent;
-                Node *gg = pp->parent;
-                gg->color = 0;
+                Node *parent_to_black = current->parent;
+                parent_to_black->color = NODE_BLACK;
+                Node *parent_again = current->parent;
+                Node *grandparent_to_red = parent_again->parent;
+                grandparent_to_red->color = NODE_RED;
 
-                Node *gcur = x->parent->parent;
-                CALL(CritSec_Enter, &lock34);
+                Node *pivot = current->parent->parent;
+                CALL(CritSec_Enter, &left_grandparent_lock);
 
-                Node *l = gcur->left;
-                gcur->left = l->right;
-                if (l->right != Tree_GetNil_48f6b0()) {
-                    l->right->parent = gcur;
+                Node *child = pivot->left;
+                pivot->left = child->right;
+                if (child->right != Tree_NilNode()) {
+                    child->right->parent = pivot;
                 }
-                l->parent = gcur->parent;
+                child->parent = pivot->parent;
 
-                Node *h3 = self->header;
-                if (gcur == h3->parent) {
-                    h3->parent = l;
+                Node *rotation_header = self->header;
+                if (pivot == rotation_header->parent) {
+                    rotation_header->parent = child;
                 } else {
-                    Node *gp2 = gcur->parent;
-                    if (gcur == gp2->right) {
-                        gp2->right = l;
+                    Node *above = pivot->parent;
+                    if (pivot == above->right) {
+                        above->right = child;
                     } else {
-                        gp2->left = l;
+                        above->left = child;
                     }
                 }
 
-                l->right = gcur;
-                gcur->parent = l;
+                child->right = pivot;
+                pivot->parent = child;
 
-                CALL_THIS(AT_CritSec_Leave, &lock34);
+                CALL_THIS(AT_CritSec_Leave, &left_grandparent_lock);
             }
         } else {
-            Node *u = g->left;
-            if (u->color == 0) {
-                p->color = 1;
-                u->color = 1;
-                g->color = 0;
-                x = g;
+            Node *uncle = grandparent->left;
+            if (uncle->color == NODE_RED) {
+                parent->color = NODE_BLACK;
+                uncle->color = NODE_BLACK;
+                grandparent->color = NODE_RED;
+                current = grandparent;
             } else {
-                if (x == p->left) {
-                    x = p;
-                    CALL(CritSec_Enter, &lock2c);
+                if (current == parent->left) {
+                    current = parent;
+                    CALL(CritSec_Enter, &right_parent_lock);
 
-                    Node *pc = x;
-                    Node *l = pc->left;
-                    pc->left = l->right;
-                    if (l->right != Tree_GetNil_48f6b0()) {
-                        l->right->parent = pc;
+                    Node *pivot = current;
+                    Node *child = pivot->left;
+                    pivot->left = child->right;
+                    if (child->right != Tree_NilNode()) {
+                        child->right->parent = pivot;
                     }
-                    l->parent = pc->parent;
+                    child->parent = pivot->parent;
 
-                    Node *h3 = self->header;
-                    if (pc == h3->parent) {
-                        h3->parent = l;
+                    Node *rotation_header = self->header;
+                    if (pivot == rotation_header->parent) {
+                        rotation_header->parent = child;
                     } else {
-                        Node *gp = pc->parent;
-                        if (pc == gp->right) {
-                            gp->right = l;
+                        Node *above = pivot->parent;
+                        if (pivot == above->right) {
+                            above->right = child;
                         } else {
-                            gp->left = l;
+                            above->left = child;
                         }
                     }
 
-                    l->right = pc;
-                    pc->parent = l;
+                    child->right = pivot;
+                    pivot->parent = child;
 
-                    CALL_THIS(AT_CritSec_Leave, &lock2c);
+                    CALL_THIS(AT_CritSec_Leave, &right_parent_lock);
                 }
 
-                Node *px = x->parent;
-                px->color = 1;
-                Node *pp = x->parent;
-                Node *gg = pp->parent;
-                gg->color = 0;
+                Node *parent_to_black = current->parent;
+                parent_to_black->color = NODE_BLACK;
+                Node *parent_again = current->parent;
+                Node *grandparent_to_red = parent_again->parent;
+                grandparent_to_red->color = NODE_RED;
 
-                Node *gcur = x->parent->parent;
-                CALL(CritSec_Enter, &lock10);
+                Node *pivot = current->parent->parent;
+                CALL(CritSec_Enter, &right_grandparent_lock);
 
-                Node *r = gcur->right;
-                gcur->right = r->left;
-                if (r->left != Tree_GetNil_48f6b0()) {
-                    r->left->parent = gcur;
+                Node *child = pivot->right;
+                pivot->right = child->left;
+                if (child->left != Tree_NilNode()) {
+                    child->left->parent = pivot;
                 }
-                r->parent = gcur->parent;
+                child->parent = pivot->parent;
 
-                Node *h4 = self->header;
-                if (gcur == h4->parent) {
-                    h4->parent = r;
+                Node *rotation_header = self->header;
+                if (pivot == rotation_header->parent) {
+                    rotation_header->parent = child;
                 } else {
-                    Node *gp2 = gcur->parent;
-                    if (gcur == gp2->left) {
-                        gp2->left = r;
+                    Node *above = pivot->parent;
+                    if (pivot == above->left) {
+                        above->left = child;
                     } else {
-                        gp2->right = r;
+                        above->right = child;
                     }
                 }
 
-                r->left = gcur;
-                gcur->parent = r;
+                child->left = pivot;
+                pivot->parent = child;
 
-                CALL_THIS(AT_CritSec_Leave, &lock10);
+                CALL_THIS(AT_CritSec_Leave, &right_grandparent_lock);
             }
         }
     }
 
     header = self->header;
     Node *root = header->parent;
-    root->color = 1;
+    root->color = NODE_BLACK;
     *out = node;
 
-    CALL_THIS(AT_CritSec_Leave, &lock0);
+    CALL_THIS(AT_CritSec_Leave, &insert_lock);
     return out;
 }

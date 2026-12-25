@@ -1,60 +1,45 @@
 #include "../decomp.h"
 
-/* polls and advances a status state machine stored in globals Cpu_MainStep/Cpu_SubStep */
-static void sub_5b76c0_toggleState(uint32_t state_cl) {
-    uint32_t dx = ((state_cl + 1u) ^ state_cl) & 0xffu;
-    uint16_t old = GAME_VAR(uint16_t, ADDR(Cpu_SubStep));
-    GAME_VAR(uint16_t, ADDR(Cpu_SubStep)) = (uint16_t)(old ^ (uint16_t)dx);
+/* counts Cpu_SubStep up by one; the word read and written also covers the byte above it, which comes back unchanged */
+static void Advance_SubStep(uint32_t state) {
+    uint32_t step = ((state + 1) ^ state) & 0xff;
+    uint16_t word = GAME_VAR(uint16_t, ADDR(Cpu_SubStep));
+    GAME_VAR(uint16_t, ADDR(Cpu_SubStep)) = (uint16_t)(word ^ (uint16_t)step);
 }
 
+/* the computer's step before the battle phase: use monster effects, then turn the monsters it wants to turn */
 GAME_FN(0x5b76c0, CDECLCALL, uint32_t, Cpu_StepPrepareBattle, (void)) {
     uint8_t state = Cpu_SubStep;
 
-    if (state == 0) {
-        uint32_t arg = Duel_Phase & 1u;
-        if (CALL(Cpu_UseMonsters, arg) == 0) {
-            uint32_t cur_state = Cpu_SubStep;
-            Cpu_MainStep =
-                (uint16_t)(Cpu_MainStep & 0x00ffu);
-            sub_5b76c0_toggleState(cur_state);
+    switch (state) {
+    case 0:
+        if (CALL(Cpu_UseMonsters, Duel_Phase & 1) == 0) {
+            uint32_t current = Cpu_SubStep;
+            Cpu_MainStep = (uint16_t)(Cpu_MainStep & 0x00ffu);  /* scan the positions from the start again */
+            Advance_SubStep(current);
         }
         return 0;
-    }
-
-    if (state == 1) {
+    case 1:
         if ((Cpu_MainStep & 0xff00u) <= 0x400u) {
             for (;;) {
-                uint32_t cur_x = Cpu_MainStep;
-                uint32_t high = (cur_x >> 8) & 0xffu;
-                uint32_t arg = Duel_Phase & 1u;
-
-                if (CALL(Cpu_SetPosition, arg, high, 0) != 0)
+                uint32_t word = Cpu_MainStep;
+                uint32_t place = (word >> 8) & 0xff;
+                if (CALL(Cpu_SetPosition, Duel_Phase & 1, place, 0) != 0)
                     return 0;
-
-                cur_x = Cpu_MainStep;
-                uint32_t new_high = (cur_x & 0xff00u) + 0x100u;
-                uint32_t low = cur_x & 0xffu;
-                uint16_t new_x = (uint16_t)((new_high ^ low) & 0xffffu);
-                Cpu_MainStep = new_x;
-
+                word = Cpu_MainStep;
+                Cpu_MainStep = (uint16_t)(((word & 0xff00u) + 0x100u) ^ (word & 0xffu));
                 if ((Cpu_MainStep & 0xff00u) > 0x400u)
                     break;
             }
-            sub_5b76c0_toggleState((uint32_t)Cpu_SubStep);
+            Advance_SubStep(Cpu_SubStep);
         } else {
-            sub_5b76c0_toggleState((uint32_t)state);
+            Advance_SubStep(state);
         }
         return 0;
-    }
-
-    if (state == 2) {
-        uint32_t arg = Duel_Phase & 1u;
-        if (CALL(Cpu_UseMonsters, arg) == 0) {
-            uint32_t cur_state = Cpu_SubStep;
-            sub_5b76c0_toggleState(cur_state);
-        }
+    case 2:
+        if (CALL(Cpu_UseMonsters, Duel_Phase & 1) == 0)
+            Advance_SubStep(Cpu_SubStep);
         return 0;
     }
-
     return 1;
 }

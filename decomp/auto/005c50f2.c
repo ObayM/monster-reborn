@@ -4,14 +4,13 @@
 GAME_FN(0x5c50f2, CDECLCALL, void *, Crt_Calloc, (int count, int size)) {
     uint32_t total = (uint32_t)(count * size);
     uint32_t rounded = total;
-    uint32_t p;
 
     if (rounded < 0xffffffe1u) {
         if (rounded == 0) rounded = 1;
         rounded = (rounded + 0xf) & 0xfffffff0u;
     }
     for (;;) {
-        p = 0;
+        uint32_t p = 0;
         if (rounded < 0xffffffe1u) {
             if (total <= Sbh_Threshold) {
                 CALL(Crt_Lock, 9);
@@ -25,7 +24,6 @@ GAME_FN(0x5c50f2, CDECLCALL, void *, Crt_Calloc, (int count, int size)) {
             p = WIN32(HeapAlloc, Heap_Handle, 8, rounded);
             if (p != 0) return (void *)p;
         }
-        if (Heap_NewMode == 0) return (void *)p;
-        if (CALL(Heap_CallNewHandler, rounded) == 0) return (void *)0;
+        if (Heap_NewMode == 0 || CALL(Heap_CallNewHandler, rounded) == 0) return (void *)p;
     }
 }

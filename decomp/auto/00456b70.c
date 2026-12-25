@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* advances a counter by 8 and records whether it is still below 0x300 */
+/* the counter climbs by 8 each step; the flag says whether it is still below 0x300 */
 typedef struct Counter Counter;
 struct Counter {
     uint8_t pad0[4];   /* 0x00 */
@@ -11,7 +11,6 @@ struct Counter {
 _Static_assert(offsetof(Counter, flag) == 4 && offsetof(Counter, count) == 0x10, "Counter");
 
 GAME_FN(0x456b70, THISCALL, void, DiceEffect_Update, (Counter *self)) {
-    int32_t v = self->count + 8;
-    self->count = v;
-    self->flag = (v < 0x300) ? 1 : 0;
+    self->count += 8;
+    self->flag = self->count < 0x300;
 }

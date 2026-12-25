@@ -1,20 +1,16 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
-/* write/read helper: calls the underlying stream's vtable[3](buf,count); on a short result with the flag set, calls vtable[4]() and retries for the remainder */
+/* reads from the WavFile: vtable slot 0xc(buf,count); on a short result with looping set, calls slot 0x10 and retries for the remainder */
 GAME_FN(0x492290, THISCALL, int32_t, PcmReader_Read, (uint8_t *self, uint32_t buf, uint32_t count)) {
-    uint32_t *obj;
-    uint32_t done, more;
     if (count == 0 || buf == 0) {
         return 0;
     }
-    obj = FIELD(uint32_t *, self, -0xc);
-    done = CALL_THIS(((uint32_t *)*obj)[3], obj, buf, count);
-    if (done != count && FIELD(uint8_t, self, -8) != 0) {
-        obj = FIELD(uint32_t *, self, -0xc);
-        CALL_THIS(((uint32_t *)*obj)[4], obj);
-        obj = FIELD(uint32_t *, self, -0xc);
-        more = CALL_THIS(((uint32_t *)*obj)[3], obj, done + buf, count - done);
-        done += more;
+    PcmReader *reader = (PcmReader *)(self - 0x18);
+    uint32_t done = VCALL(reader->source, 0xc, buf, count);
+    if (done == count || reader->looping == 0) {
+        return (int32_t)done;
     }
+    VCALL(reader->source, 0x10);
+    done += VCALL(reader->source, 0xc, done + buf, count - done);
     return (int32_t)done;
 }

@@ -1,10 +1,14 @@
 #include "../cards.h"
 
-GAME_FN(0x58f3d0, CDECLCALL, uint16_t, Run_GroundCollapse, (uint8_t *card))
+/* Ground Collapse: while its card is still where it was played, mark the empty zones it named */
+GAME_FN(0x58f3d0, CDECLCALL, uint16_t, Run_GroundCollapse, (Effect *effect))
 {
-    uint32_t i = EFFECT_AT(card) >> 1 & 0x1f;
-    if (card[4] & 4 || ID(PLACE(OWNER(card), i)) != EFFECT_ID(card) || (FIELD(uint16_t, card, 4) & 0xe000) != 0x4000) return 0;
-    for (uint8_t *p = card + 6; p < card + 10; p += 2)
-        if (!ID(PLACE(p[0], p[1]))) CALL(Player_AddMark, p[0], (EFFECT_AT(card) >> 1 & 0x1f) << 8 | OWNER(card), p[1] << 8 | 2);
+    uint32_t place = EFFECT_AT(effect) >> 1 & 0x1f;
+    if (FIELD(uint8_t, effect, 4) & 4 || ID(PLACE(OWNER(effect), place)) != EFFECT_ID(effect) ||
+        (FIELD(uint16_t, effect, 4) & 0xe000) != 0x4000) return 0;
+
+    for (uint8_t *target = (uint8_t *)effect->targets; target < (uint8_t *)effect->targets + 4; target += 2)
+        if (!ID(PLACE(target[0], target[1])))
+            CALL(Player_AddMark, target[0], (EFFECT_AT(effect) >> 1 & 0x1f) << 8 | OWNER(effect), target[1] << 8 | 2);
     return 0;
 }

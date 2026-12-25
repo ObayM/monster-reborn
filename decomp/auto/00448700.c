@@ -1,57 +1,58 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
+#include "../pictures.h"
+#include "../types/screen_object.h"
 
-/* Destructor-like cleanup: frees two internal containers, releases a refcounted string, resets vtable */
+/* Frees the child screens, the title text and the picture list, then the base classes. */
 GAME_FN(0x448700, THISCALL, uint32_t, UiObject_Destruct, (uint8_t *self)) {
-    uint32_t p = FIELD(uint32_t, self, 0xe0);
-    uint32_t end = FIELD(uint32_t, self, 0xe4);
-    if (p != end) {
+    uint8_t *child = FIELD(uint8_t *, self, 0xe0);
+    uint8_t *child_end = FIELD(uint8_t *, self, 0xe4);
+    if (child != child_end) {
         do {
-            uint32_t vtbl = *(uint32_t *)p;
-            CALL_THIS(*(uint32_t *)vtbl, (void *)p, 0);
-            p += 0x10;
-        } while (p != end);
+            VCALL(child, SCREEN_OBJECT_DELETE, 0);
+            child += 0x10;
+        } while (child != child_end);
     }
     CALL(Mem_Free, FIELD(uint32_t, self, 0xe0));
     FIELD(uint32_t, self, 0xe0) = 0;
     FIELD(uint32_t, self, 0xe4) = 0;
     FIELD(uint32_t, self, 0xe8) = 0;
 
-    uint32_t str = FIELD(uint32_t, self, 0x90);
-    if (str != 0) {
-        uint8_t *hdr = (uint8_t *)(str - 1);
-        uint8_t c = *hdr;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, hdr);
+    /* the title, a shared std::string */
+    uint32_t text = FIELD(uint32_t, self, 0x90);
+    if (text != 0) {
+        uint8_t *users = (uint8_t *)(text - 1);
+        uint8_t uses = *users;
+        if (uses == 0 || uses == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *hdr = (uint8_t)(c - 1);
+            *users = (uint8_t)(uses - 1);
         }
     }
     FIELD(uint32_t, self, 0x90) = 0;
     FIELD(uint32_t, self, 0x94) = 0;
     FIELD(uint32_t, self, 0x98) = 0;
 
-    uint8_t *sub = self + 0x10;
-    FIELD(uint32_t, sub, 0x00) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), sub, 0x7fffffff);
+    /* the picture list object at self + 0x10 */
+    ImageList *list = (ImageList *)(self + 0x10);
+    list->vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), list, 0x7fffffff);
 
-    uint32_t ebx = FIELD(uint32_t, sub, 0x60);
-    uint8_t *vec = sub + 0x5c;
+    uint8_t *kept = list->images.first;
+    CALL(OwnVec_DestroyRange, kept, list->images.last);
+    list->images.last = kept;
 
-    CALL(OwnVec_DestroyRange, ebx, FIELD(uint32_t, vec, 0x08));
-    FIELD(uint32_t, vec, 0x08) = ebx;
-
-    uint32_t elem = FIELD(uint32_t, vec, 0x04);
-    if (elem != ebx) {
+    OwnedPtr *picture = (OwnedPtr *)list->images.first;
+    if (picture != (OwnedPtr *)kept) {
         do {
-            CALL(OwnedPtr_Delete, (void *)elem, 0);
-            elem += 8;
-        } while (elem != ebx);
+            CALL(OwnedPtr_Delete, picture, 0);
+            ++picture;
+        } while (picture != (OwnedPtr *)kept);
     }
-    CALL(Mem_Free, FIELD(uint32_t, vec, 0x04));
-    FIELD(uint32_t, vec, 0x04) = 0;
-    FIELD(uint32_t, vec, 0x08) = 0;
-    FIELD(uint32_t, vec, 0x0c) = 0;
+    CALL(Mem_Free, list->images.first);
+    list->images.first = NULL;
+    list->images.last = NULL;
+    list->images.end = NULL;
 
-    CALL(AssetList_Destruct, sub);
+    CALL(AssetList_Destruct, list);
     return CALL(ScreenObject_Destruct, self);
 }

@@ -1,73 +1,73 @@
-#include "../decomp.h"
+#include "../types/duel_list.h"
+#include "../types/keys.h"
 
-/* per-frame update: counts frames, handles up/down input to change an index, and refreshes five linked objects */
-GAME_FN(0x43b0f0, THISCALL, void, DuelList_Update, (void *self)) {
+/* per-frame update: counts frames, handles the four direction keys to move the selection or
+ * scroll the list, and refreshes the five shown card objects with their position */
+GAME_FN(0x43b0f0, THISCALL, void, DuelList_Update, (DuelList *self)) {
     CALL(Popup_UpdateFade, self);
-    if (FIELD(uint32_t, self, 0x14) != 0) return;
+    if (self->popup.fade != 0) return;
 
-    uint32_t c = FIELD(uint32_t, self, 0x3c);
-    uint8_t flag = FIELD(uint8_t, self, 0x19);
-    FIELD(uint32_t, self, 0x3c) = c + 1;
-    if (flag != 0) return;
+    uint32_t frames = self->frames;
+    uint8_t done = self->popup.done;
+    self->frames = frames + 1;
+    if (done != 0) return;
 
-    uint8_t any = 0;
-    if (CALL(Keys_IsPressed, (void *)(uint32_t)Keys_Object, 1) & 0xff) any = 1;
-    else if (CALL(Keys_IsPressed, (void *)(uint32_t)Keys_Object, 3) & 0xff) any = 1;
-    else if (CALL(Keys_IsPressed, (void *)(uint32_t)Keys_Object, 2) & 0xff) any = 1;
-    else if (CALL(Keys_IsPressed, (void *)(uint32_t)Keys_Object, 4) & 0xff) any = 1;
+    uint8_t any_key = 0;
+    if (CALL(Keys_IsPressed, Keys_Object, KEY_UP) & 0xff) any_key = 1;
+    else if (CALL(Keys_IsPressed, Keys_Object, KEY_LEFT) & 0xff) any_key = 1;
+    else if (CALL(Keys_IsPressed, Keys_Object, KEY_DOWN) & 0xff) any_key = 1;
+    else if (CALL(Keys_IsPressed, Keys_Object, KEY_RIGHT) & 0xff) any_key = 1;
 
-    if (CALL(Keys_IsPressed, (void *)(uint32_t)Keys_Object, 4) & 0xff) {
-        if (FIELD(uint32_t, self, 0x1b8) == 4) {
-            if (FIELD(uint8_t, self, 0x1fc) != 0) {
-                int32_t a = (int32_t)FIELD(uint32_t, self, 0x214);
-                int32_t b = (int32_t)FIELD(uint32_t, self, 0x21c);
-                FIELD(uint32_t, self, 0x214) = (uint32_t)(a + (a < b ? 1 : 0));
+    if (CALL(Keys_IsPressed, Keys_Object, KEY_RIGHT) & 0xff) {
+        if (self->selected_slot == 4) {
+            if (self->scroll.shown != 0) {
+                int32_t value = self->scroll.value;
+                int32_t maximum = self->scroll.maximum;
+                self->scroll.value = value + (value < maximum ? 1 : 0);
             }
             CALL(DuelField_ResetHover);
         } else {
-            int32_t idx = (int32_t)FIELD(uint32_t, self, 0x1b8);
-            int32_t lim = (int32_t)CALL(DuelList_GetCount, self) - 1;
-            if (idx < lim) {
-                FIELD(uint32_t, self, 0x1b8) = (uint32_t)(idx + 1);
+            int32_t index = self->selected_slot;
+            int32_t last = (int32_t)CALL(DuelList_GetCount, self) - 1;
+            if (index < last) {
+                self->selected_slot = index + 1;
             }
         }
     }
 
-    if (CALL(Keys_IsPressed, (void *)(uint32_t)Keys_Object, 3) & 0xff) {
-        if (FIELD(uint32_t, self, 0x1b8) == 0) {
-            if (FIELD(uint8_t, self, 0x1fc) != 0) {
-                int32_t a = (int32_t)FIELD(uint32_t, self, 0x214);
-                int32_t b = (int32_t)FIELD(uint32_t, self, 0x218);
-                FIELD(uint32_t, self, 0x214) = (uint32_t)(a - (a > b ? 1 : 0));
+    if (CALL(Keys_IsPressed, Keys_Object, KEY_LEFT) & 0xff) {
+        if (self->selected_slot == 0) {
+            if (self->scroll.shown != 0) {
+                int32_t value = self->scroll.value;
+                int32_t minimum = self->scroll.minimum;
+                self->scroll.value = value - (value > minimum ? 1 : 0);
             }
             CALL(DuelField_ResetHover);
         } else {
-            uint32_t a = FIELD(uint32_t, self, 0x1b8) - 1;
-            FIELD(uint32_t, self, 0x1b8) = a;
+            self->selected_slot--;
         }
     }
 
-    if (any) {
-        CALL(DuelList_PointAtSlot, self, FIELD(uint32_t, self, 0x1b8));
+    if (any_key) {
+        CALL(DuelList_PointAtSlot, self, self->selected_slot);
     }
 
     /* the original passes a pointer to its own 8-byte stack local at [esp_after_prologue+4] */
     uint8_t *out_slot = (uint8_t *)guest_frame() + 4;
 
-    uint32_t i;
-    for (i = 0; i < 5; i++) {
-        uint32_t tgt = FIELD(uint32_t, self, 0x15c + i * 0x10);
-        if (tgt != 0) {
-            uint32_t p = CALL(DuelList_GetSlotPos, self, out_slot, i);
-            uint32_t v0 = *(uint32_t *)p;
-            uint32_t v1 = *(uint32_t *)(p + 4);
-            FIELD(uint32_t, (void *)tgt, 0x3c) = v1;
-            FIELD(uint32_t, (void *)tgt, 0x38) = v0;
-            FIELD(uint32_t, (void *)tgt, 0x28) = v0;
-            FIELD(uint32_t, (void *)tgt, 0x30) = v0;
-            FIELD(uint8_t, (void *)tgt, 0x22) = 1;
-            FIELD(uint32_t, (void *)tgt, 0x2c) = v1;
-            FIELD(uint32_t, (void *)tgt, 0x34) = v1;
-        }
+    for (uint32_t i = 0; i < 5; i++) {
+        void *card = self->slots[i].obj;
+        if (card == NULL) continue;
+
+        uint32_t *pos = (uint32_t *)CALL(DuelList_GetSlotPos, self, out_slot, i);
+        uint32_t x = pos[0];
+        uint32_t y = pos[1];
+        FIELD(uint32_t, card, 0x3c) = y;
+        FIELD(uint32_t, card, 0x38) = x;
+        FIELD(uint32_t, card, 0x28) = x;
+        FIELD(uint32_t, card, 0x30) = x;
+        FIELD(uint8_t, card, 0x22) = 1;
+        FIELD(uint32_t, card, 0x2c) = y;
+        FIELD(uint32_t, card, 0x34) = y;
     }
 }

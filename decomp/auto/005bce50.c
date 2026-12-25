@@ -1,13 +1,12 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5bce50, CDECLCALL, uint32_t, Question_DiscardRandom, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    if ((GAME_VAR(uint8_t, ADDR(Question_State)) & 2) != 0) {
-        uint32_t state = GAME_VAR(uint32_t, ADDR(Question_State));
-        if ((((state >> 2) & 1) == param_1) && ((state & 0x1f8) == 0x18)) {
-            Question_Arg2 =
-                (uint16_t)(Question_Arg2 + (uint16_t)param_3);
-            return param_3 & 0xffff;
-        }
+/* adds to a discard-random question that is already running instead of asking again */
+GAME_FN(0x5bce50, CDECLCALL, uint32_t, Question_DiscardRandom, (uint32_t player, uint32_t count, uint32_t amount))
+{
+    Question *question = &DUEL.question;
+    if (question->is_open && question->player == player && question->what == QUESTION_DISCARD_RANDOM) {
+        question->args[1] += (uint16_t)amount;
+        return amount & 0xffff;
     }
-    return CALL(Question_Ask, param_1, 3, param_2, param_3);
+    return CALL(Question_Ask, player, QUESTION_DISCARD_RANDOM, count, amount);
 }

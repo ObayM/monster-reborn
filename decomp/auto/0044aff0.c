@@ -1,33 +1,27 @@
-#include "../decomp.h"
+#include "../types/deck_store.h"
 
-static void Str_Release_44aff0(uint32_t text) {
-    if (text == 0) return;
-    uint8_t *shared = (uint8_t *)text - 1;
-    if (*shared == 0 || *shared == 0xff) CALL(Mem_Free, shared);
-    else --*shared;
-}
-
-/* empties the buffer, writes everything into it and saves it to the file named by the by-value string p0..p3 */
+/* Empties the buffer, writes everything into it and saves it to the file named by the
+ * by-value string name0..name3. */
 GAME_FN(0x44aff0, THISCALL, uint32_t, DeckStore_SaveReplay,
-        (uint8_t *self, uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3)) {
-    uint32_t *path = STACK_ARGS(uint32_t, 0);
-    uint8_t *buffer = self + 0x14;
-    uint32_t copy[4] = { 0 };
+        (DeckStore *self, uint32_t name0, uint32_t name1, uint32_t name2, uint32_t name3)) {
+    String *path = STACK_ARGS(String, 0);
+    Buffer *buffer = &self->buffer;
+    uint32_t name[4] = { 0 };       /* room for the file name as a by-value string */
 
     CALL(ByteBuffer_BeginWrite, buffer);
-    FIELD(uint8_t, buffer, 0x14) = 1;
-    FIELD(uint32_t, buffer, 0x18) = 0;
-    FIELD(uint32_t, buffer, 0xc) = FIELD(uint32_t, buffer, 8);
+    self->unknown_28[0] = 1;                        /* write through the decoding vector */
+    FIELD(uint32_t, self, 0x2c) = 0;                /* the stream position back to the start */
+    FIELD(uint32_t, buffer, 0xc) = FIELD(uint32_t, buffer, 8);  /* the byte vector starts empty */
 
     if (CALL(DeckStore_XferReplay, self, 0) != 0) {
-        Str_Release_44aff0(path[1]);
+        Text_Release(path->text);
         return 1;
     }
 
-    *(uint8_t *)copy = (uint8_t)path[0];
-    CALL(String_AssignSub, copy, path, 0, String_NoPosition);
-    uint32_t failed = CALL(ByteBuffer_SaveFile, buffer, copy[0], copy[1], copy[2], copy[3]);
+    *(uint8_t *)name = path->alloc;
+    CALL(String_AssignSub, name, path, 0, String_NoPosition);
+    uint32_t failed = CALL(ByteBuffer_SaveFile, buffer, name[0], name[1], name[2], name[3]);
     CALL(ByteBuffer_BeginWrite, buffer);
-    Str_Release_44aff0(path[1]);
+    Text_Release(path->text);
     return failed;
 }

@@ -1,11 +1,7 @@
 #include "../decomp.h"
 
-/* CRT realloc */
+/* CRT realloc: grows a small-block-heap block in place if it can, otherwise moves it */
 GAME_FN(0x5c7124, CDECLCALL, void *, Crt_Realloc, (void *ptr, uint32_t size)) {
-    uint32_t edi;
-    uint32_t hdr;
-    uint32_t n;
-
     if (ptr == NULL) {
         return (void *)CALL(Crt_Malloc, size);
     }
@@ -14,45 +10,46 @@ GAME_FN(0x5c7124, CDECLCALL, void *, Crt_Realloc, (void *ptr, uint32_t size)) {
         return NULL;
     }
     for (;;) {
-        edi = 0;
+        uint32_t result = 0;
         if (size <= 0xffffffe0) {
+            uint32_t moved;
             CALL(Crt_Lock, 9);
-            hdr = CALL(Sbh_FindRegion, ptr);
-            if (hdr == 0) {
+            uint32_t region = CALL(Sbh_FindRegion, (uint32_t)ptr);
+            if (region == 0) {
                 CALL(Crt_Unlock, 9);
                 if (size == 0) size = 1;
                 size = (size + 0xf) & 0xfffffff0;
-                edi = WIN32(HeapReAlloc, Heap_Handle, 0, (uint32_t)ptr, size);
+                result = WIN32(HeapReAlloc, Heap_Handle, 0, (uint32_t)ptr, size);
             } else {
                 if (size <= Sbh_Threshold) {
-                    if (CALL(Sbh_ResizeBlock, hdr, (uint32_t)ptr, size) != 0) {
-                        edi = (uint32_t)ptr;
+                    if (CALL(Sbh_ResizeBlock, region, (uint32_t)ptr, size) != 0) {
+                        result = (uint32_t)ptr;
                     } else {
-                        edi = CALL(Sbh_AllocBlock, size);
-                        if (edi != 0) {
-                            n = FIELD(uint32_t, ptr, -4) - 1;
-                            if (n >= size) n = size;
-                            CALL(Memory_MoveBlock, edi, (uint32_t)ptr, n);
-                            CALL(Sbh_FreeBlock, hdr, (uint32_t)ptr);
+                        result = CALL(Sbh_AllocBlock, size);
+                        if (result != 0) {
+                            moved = FIELD(uint32_t, ptr, -4) - 1;
+                            if (moved >= size) moved = size;
+                            CALL(Memory_MoveBlock, result, (uint32_t)ptr, moved);
+                            CALL(Sbh_FreeBlock, region, (uint32_t)ptr);
                         }
                     }
                 }
-                if (edi == 0) {
+                if (result == 0) {
                     if (size == 0) size = 1;
                     size = (size + 0xf) & 0xfffffff0;
-                    edi = WIN32(HeapAlloc, Heap_Handle, 0, size);
-                    if (edi != 0) {
-                        n = FIELD(uint32_t, ptr, -4) - 1;
-                        if (n >= size) n = size;
-                        CALL(Memory_MoveBlock, edi, (uint32_t)ptr, n);
-                        CALL(Sbh_FreeBlock, hdr, (uint32_t)ptr);
+                    result = WIN32(HeapAlloc, Heap_Handle, 0, size);
+                    if (result != 0) {
+                        moved = FIELD(uint32_t, ptr, -4) - 1;
+                        if (moved >= size) moved = size;
+                        CALL(Memory_MoveBlock, result, (uint32_t)ptr, moved);
+                        CALL(Sbh_FreeBlock, region, (uint32_t)ptr);
                     }
                 }
                 CALL(Crt_Unlock, 9);
             }
-            if (edi != 0) return (void *)edi;
+            if (result != 0) return (void *)result;
         }
-        if (Heap_NewMode == 0) return (void *)edi;
+        if (Heap_NewMode == 0) return (void *)result;
         if (CALL(Heap_CallNewHandler, size) == 0) return NULL;
     }
 }

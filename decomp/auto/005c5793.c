@@ -1,28 +1,24 @@
-#include "../decomp.h"
+#include "../types/crt_file.h"
 
 /* C runtime fseek(FILE *stream, long offset, int whence) */
-GAME_FN(0x5c5793, CDECLCALL, int32_t, Crt_FSeekLocked, (uint8_t *stream, int32_t offset, int32_t whence)) {
-    uint32_t flags = FIELD(uint32_t, stream, 0xc);
+GAME_FN(0x5c5793, CDECLCALL, int32_t, Crt_FSeekLocked, (CrtFile *stream, int32_t offset, int32_t whence)) {
+    uint32_t flags = stream->flags;
     if ((flags & 0x83) == 0 || (whence != 0 && whence != 1 && whence != 2)) {
-        uint32_t *perr = (uint32_t *)CALL(Crt_GetErrnoPtr);
-        *perr = 0x16;
+        *(uint32_t *)CALL(Crt_GetErrnoPtr) = 0x16;
         return -1;
     }
-    flags = (flags & ~0xffu) | ((flags & 0xff) & 0xef);
-    FIELD(uint32_t, stream, 0xc) = flags;
+    stream->flags = flags & ~0x10;          /* forget end-of-file */
     if (whence == 1) {
-        uint32_t pos = CALL(Crt_FTellLocked, stream);
-        offset = (int32_t)((uint32_t)offset + pos);
+        offset += (int32_t)CALL(Crt_FTellLocked, stream);
         whence = 0;
     }
     CALL(Crt_Flush, stream);
-    flags = FIELD(uint32_t, stream, 0xc);
+    flags = stream->flags;
     if (flags & 0x80) {
-        flags = (flags & ~0xffu) | ((flags & 0xff) & 0xfc);
-        FIELD(uint32_t, stream, 0xc) = flags;
-    } else if ((flags & 1) && (flags & 8) && !(flags & 0x400)) {
-        FIELD(uint32_t, stream, 0x18) = 0x200;
+        stream->flags = flags & ~0x03;
+    } else if ((flags & 0x01) && (flags & 0x08) && !(flags & 0x400)) {
+        stream->buffer_size = 0x200;
     }
-    uint32_t r = CALL(Crt_SeekFile, FIELD(uint32_t, stream, 0x10), offset, whence);
-    return (int32_t)((r != 0xffffffffu) ? 0 : -1);
+    uint32_t result = CALL(Crt_SeekFile, stream->fd, offset, whence);
+    return result != 0xffffffff ? 0 : -1;
 }

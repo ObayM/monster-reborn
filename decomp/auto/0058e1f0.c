@@ -1,44 +1,32 @@
-#include "../decomp.h"
+#include "../types/chain.h"
 
-GAME_FN(0x58e1f0, CDECLCALL, uint16_t, Run_CardDestruction, (uint8_t *param_1)) {
-    if ((param_1[4] & 4) != 0) {
+/* Card Destruction: each player discards their hand and draws just as many cards */
+GAME_FN(0x58e1f0, CDECLCALL, uint16_t, Run_CardDestruction, (Effect *effect)) {
+    if (effect->negated) {
         return 0;
     }
 
-    uint8_t mode = Ask_RunStep;
-
-    if (mode == 0x7e) {
-        uint32_t bit = Duel_Phase & 1u;
-        uint32_t word = *(uint16_t *)(param_1 + (4u - bit) * 2u);
-        CALL(Player_Draw, 1u - bit, word);
+    switch (CHAIN_STATE.run_step) {
+    case 0x7e: {
+        uint32_t turn = Duel_Phase & 1;
+        CALL(Player_Draw, 1 - turn, effect->targets[1 - turn]);
         CALL(Trigger_Release);
         return 0x7d;
     }
-
-    if (mode == 0x7f) {
+    case 0x7f: {
         CALL(Trigger_Hold);
-        uint32_t bit = Duel_Phase & 1u;
-        uint32_t word = *(uint16_t *)(param_1 + 6u + bit * 2u);
-        CALL(Player_Draw, bit, word);
+        uint32_t turn = Duel_Phase & 1;
+        CALL(Player_Draw, turn, effect->targets[turn]);
         return 0x7e;
     }
-
-    if (mode == 0x80) {
-        for (uint32_t ebp = 0; ebp < 2; ebp++) {
-            uint32_t bit = Duel_Phase & 1u;
-            uint32_t esi = bit ^ ebp;
-            volatile uint8_t *table = (volatile uint8_t *)(ADDR(Player_HandCount) + esi * 0xD44u);
-
-            uint8_t first = *table;
-            *(uint16_t *)(param_1 + 6u + esi * 2u) = (uint16_t)first;
-
-            uint32_t count = *table;
-            int32_t i = (int32_t)count - 1;
-            while (i >= 0) {
-                uint32_t arg3 = ((param_1[2] & 1u) != esi) ? 1u : 0u;
-                CALL(Hand_Discard, esi, (uint32_t)i, arg3);
-                i--;
-            }
+    case 0x80:
+        for (uint32_t pass = 0; pass < 2; pass++) {
+            uint32_t player = (Duel_Phase & 1) ^ pass;
+            volatile uint8_t *hand_count = &PLAYERS[player].hand_count;
+            effect->targets[player] = *hand_count;
+            uint32_t count = *hand_count;
+            for (int32_t card = count - 1; card >= 0; card--)
+                CALL(Hand_Discard, player, card, (FIELD(uint8_t, effect, 2) & 1) != player);
         }
         return 0x7f;
     }

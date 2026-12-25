@@ -1,63 +1,50 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5b0150, CDECLCALL, int32_t, Cpu_PickEquipTarget, (uint16_t *param_1, uint32_t param_2, int32_t param_3, int32_t param_4)) {
-    uint8_t *base = (uint8_t *)ADDR(Place_Card);
+/* the strongest face-up monster the equip card may be put on */
+GAME_FN(0x5b0150, CDECLCALL, int32_t, Cpu_PickEquipTarget, (Effect *effect, uint32_t player, int32_t skip_place, int32_t fallback)) {
+    uint8_t *cards = (uint8_t *)ADDR(Place_Card);
     int32_t best_score = -1;
-    int32_t best_idx = -1;
-    int32_t i;
-    uint32_t off;
+    int32_t best_place = -1;
+    int32_t place;
+    uint32_t offset;
 
-    for (i = 0, off = 0; off < 0x2d0; off += 0x90, i++) {
-        uint32_t idx;
+    for (place = 0, offset = 0; offset < 5 * sizeof(Place); offset += sizeof(Place), place++) {
+        Place *spot;
         int32_t score;
-        uint32_t id;
+        uint32_t kind;
 
-        if (i == param_3)
-            continue;
-        idx = off + (param_2 & 1) * 0xd44;
-        if ((FIELD(uint32_t, base, idx) & 0xfff) == 0)
-            continue;
-        if ((FIELD(uint8_t, base, idx + 6) & 2) == 0)
-            continue;
-        if (CALL(Target_Equip, (uint32_t)(uintptr_t)param_1,
-                       (((uint32_t)i & 0xff) << 8) | (param_2 & 0xff)) == 0)
-            continue;
-        score = (int32_t)CALL(Monster_Attack, param_2, (uint32_t)i);
-        if (CALL(Place_HasMark, param_2, (uint32_t)i, 0x403) != 0)
-            continue;
-        if (CALL(Monster_MayAttack, param_2, (uint32_t)i, 1) == 0)
-            continue;
-        id = CALL(Card_Kind, (uint32_t)(FIELD(uint16_t, base, idx) & 0xfff)) & 0xffff;
-        if ((int32_t)id > 0x1ec) {
-            if (id == 0x547)
-                score = -1;
-        } else if (id == 0x1ec) {
-            score += 0x1f4;
-        } else if (id == 0x51 || id == 0x186) {
-            if ((CALL(Card_Kind, (uint32_t)*param_1) & 0xffff) == 0x291)
-                return i;
+        if (place == skip_place) continue;
+        spot = (Place *)(cards + offset + (player & 1) * sizeof(Player));
+        if (spot->card.id == 0) continue;
+        if (!spot->face_up) continue;
+        if (CALL(Target_Equip, effect, ((place & 0xff) << 8) | (player & 0xff)) == 0) continue;
+        score = (int32_t)CALL(Monster_Attack, player, place);
+        if (CALL(Place_HasMark, player, place, KIND_CHANGE_OF_HEART) != 0) continue;
+        if (CALL(Monster_MayAttack, player, place, 1) == 0) continue;
+        kind = CALL(Card_Kind, spot->card.id) & 0xffff;
+        if ((int32_t)kind > KIND_MAHA_VAILO) {
+            if (kind == KIND_GEARFRIED_THE_IRON_KNIGHT) score = -1;    /* it destroys the card given to it */
+        } else if (kind == KIND_MAHA_VAILO) {
+            score += 500;
+        } else if (kind == KIND_RED_EYES_B_DRAGON || kind == KIND_ZOA) {
+            /* Metalmorph on one of them is worth taking at once */
+            if ((CALL(Card_Kind, effect->id) & 0xffff) == KIND_METALMORPH) return place;
         }
         if (best_score < score) {
             best_score = score;
-            best_idx = i;
+            best_place = place;
         }
     }
 
-    if (param_4 != 0 && best_idx == -1) {
-        for (i = 0, off = 0; off < 0x2d0; off += 0x90, i++) {
-            uint32_t idx;
+    if (fallback != 0 && best_place == -1) {
+        for (place = 0, offset = 0; offset < 5 * sizeof(Place); offset += sizeof(Place), place++) {
+            Place *spot;
 
-            if (i == param_3)
-                continue;
-            idx = off + (param_2 & 1) * 0xd44;
-            if ((FIELD(uint32_t, base, idx) & 0xfff) == 0)
-                continue;
-            if ((FIELD(uint8_t, base, idx + 6) & 2) == 0)
-                continue;
-            if (CALL(Target_Equip, (uint32_t)(uintptr_t)param_1,
-                           (((uint32_t)i & 0xff) << 8) | (param_2 & 0xff)) != 0)
-                return i;
+            if (place == skip_place) continue;
+            spot = (Place *)(cards + offset + (player & 1) * sizeof(Player));
+            if (spot->card.id == 0 || !spot->face_up) continue;
+            if (CALL(Target_Equip, effect, ((place & 0xff) << 8) | (player & 0xff)) != 0) return place;
         }
     }
-    return best_idx;
+    return best_place;
 }

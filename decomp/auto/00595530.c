@@ -1,60 +1,45 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-GAME_FN(0x595530, CDECLCALL, uint32_t, Ask_Shift, (uint32_t param_1, uint32_t param_2)) {
-    uint8_t mode = Ask_TargetStep;
-    uint16_t state;
+/* the question for Shift, in steps: it ends in Ask_FairysHandMirror or Ask_NewAttackTarget */
+GAME_FN(0x595530, CDECLCALL, uint32_t, Ask_Shift, (Effect *effect, Effect *cause)) {
+    uint8_t step = Ask_TargetStep;
 
-    if (mode != 0) {
-        if (mode == 0x0a) {
-            uint32_t bits = ((uint32_t)Duel_Seats >> 1) & 3;
-            uint32_t shift = *(uint8_t *)((uint8_t *)param_1 + 2) & 1;
-            if (((bits >> shift) & 1) != 0) {
-                Dialog_Answer = 2;
-            } else {
-                CALL(Dialog_SetText, 0x109);
-                CALL(Dialog_SetKind, 1, 0);
-                mode = Ask_TargetStep;
-            }
-            uint8_t al = (uint8_t)(mode + 1);
-            al ^= mode;
-            GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint16_t)al;
-            return 0;
-        }
-        if (mode == 0x0b) {
-            uint16_t w = Dialog_Answer;
-            w = (uint16_t)(w + 1);
-            *(uint16_t *)((uint8_t *)param_1 + 8) = w;
-            GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) &= 0xff00;
-        }
-    } else {
-        uint32_t r = CALL(CanUse_Shift, param_1, param_2, 0);
-        uint32_t r_is2 = (r == 2) ? 1 : 0;
-        uint16_t w2 = *(uint16_t *)((uint8_t *)param_1 + 2);
-        uint32_t flag = 0;
-        if ((w2 & 0xfc0) == 0x480) {
-            uint32_t bit = w2 & 1;
-            if ((uint32_t)*(uint8_t *)((uint8_t *)param_1 + 0x10) != bit &&
-                (uint32_t)*(uint8_t *)((uint8_t *)param_1 + 0x12) == bit) {
-                if (CALL(Effect_CountTargets, param_1) != 0)
-                    flag = 1;
-            }
-        }
-        if (r_is2) {
-            if (flag) {
-                uint16_t cur = GAME_VAR(uint16_t, ADDR(Ask_TargetStep));
-                GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) = (uint16_t)((cur & 0xff0a) | 0x0a);
-                return 0;
-            }
-            *(uint16_t *)((uint8_t *)param_1 + 8) = 1;
+    if (step == 0x0a) {
+        if (IS_COMPUTER(effect->player)) {
+            Dialog_Answer = 2;
         } else {
-            *(uint16_t *)((uint8_t *)param_1 + 8) = 2;
+            CALL(Dialog_SetText, 0x109);
+            CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
+            step = Ask_TargetStep;
         }
+        GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) ^= (uint8_t)((step + 1) ^ step);
+        return 0;
     }
 
-    state = *(uint16_t *)((uint8_t *)param_1 + 8);
-    if (state == 1)
-        return CALL(Ask_FairysHandMirror, param_1, param_2);
-    if (state == 2)
-        return CALL(Ask_NewAttackTarget, param_1, param_2);
+    if (step == 0) {
+        uint32_t result = CALL(CanUse_Shift, effect, cause, 0);
+        uint32_t can_switch = 0;
+        if (effect->index == 0x12) {
+            uint32_t player = effect->player;
+            if (FIELD(uint8_t, effect, 0x10) != player && FIELD(uint8_t, effect, 0x12) == player &&
+                CALL(Effect_CountTargets, effect) != 0)
+                can_switch = 1;
+        }
+        if (result == 2 && can_switch) {
+            uint16_t word = GAME_VAR(uint16_t, ADDR(Ask_TargetStep));
+            GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) = (uint16_t)((word & 0xff0a) | 0x0a);
+            return 0;
+        }
+        FIELD(uint16_t, effect, 8) = (result == 2) ? 1 : 2;
+    } else if (step == 0x0b) {
+        FIELD(uint16_t, effect, 8) = (uint16_t)(Dialog_Answer + 1);
+        GAME_VAR(uint16_t, ADDR(Ask_TargetStep)) &= 0xff00;
+    }
+
+    uint16_t next_ask = FIELD(uint16_t, effect, 8);
+    if (next_ask == 1)
+        return CALL(Ask_FairysHandMirror, effect, cause);
+    if (next_ask == 2)
+        return CALL(Ask_NewAttackTarget, effect, cause);
     return 1;
 }

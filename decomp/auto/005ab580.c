@@ -1,24 +1,22 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5ab580, CDECLCALL, uint32_t, Summon_CheckDesGardius, (uint32_t param_1)) {
-    if ((int32_t)CALL(Field_CountActiveBoth, 0x58a) > 0)
+/* Des Gardius is summoned with Grand Tiki Elder or Melchid as one of its two tributes. */
+GAME_FN(0x5ab580, CDECLCALL, uint32_t, Summon_CheckDesGardius, (uint32_t player)) {
+    if ((int32_t)CALL(Field_CountActiveBoth, KIND_MASK_OF_RESTRICT) > 0)
         return 0;
 
-    if ((int32_t)CALL(Field_CountTributes, param_1, 0xffffffff) < 2)
+    if ((int32_t)CALL(Field_CountTributes, player, 0xffffffff) < 2)
         return 0;
 
-    for (uint32_t outer = 0; outer < 2; outer++) {
-        uint32_t key = outer ^ param_1;
+    for (uint32_t side = 0; side < 2; side++) {
+        uint32_t owner = side ^ player;
 
-        for (uint32_t inner = 0, off = 0; off <= 0x240; off += 0x90, inner++) {
-            if (CALL(Place_CanTribute, param_1, key, (int32_t)inner) != 0) {
-                uint32_t index =
-                    *(uint16_t *)(ADDR(Place_Card) + off + (key & 1) * 0xd44) & 0xfff;
-                uint32_t id = CALL(Card_Kind, index) & 0xffff;
-
-                if (id == 0x582 || id == 0x584)
-                    return 1;
-            }
+        for (uint32_t place = 0; place < 5; place++) {
+            if (!CALL(Place_CanTribute, player, owner, place))
+                continue;
+            uint32_t kind = CALL(Card_Kind, PLACE_OF(owner, place)->card.id) & 0xffff;
+            if (kind == KIND_GRAND_TIKI_ELDER || kind == KIND_MELCHID_THE_FOUR_FACE_BEAST)
+                return 1;
         }
     }
 

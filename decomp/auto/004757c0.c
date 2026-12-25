@@ -1,255 +1,257 @@
-#include "../decomp.h"
+#include "../types/deck_windows.h"
 
-static uint32_t CStrLen_4757c0(const uint8_t *s)
+/* Length of a plain C string, for the texts the window is opened with. */
+static uint32_t CStrLen_4757c0(const uint8_t *text)
 {
-    uint32_t n = 0;
-    while (s[n] != 0) {
-        ++n;
+    uint32_t length = 0;
+
+    while (text[length] != 0) {
+        ++length;
     }
-    return n;
+    return length;
 }
 
 /* Makes the window of the given kind and puts it on top. */
 GAME_FN(0x4757c0, THISCALL, uint32_t, WindowStack_Open,
-        (uint8_t *self, int32_t selector, uint32_t arg2, uint32_t arg3))
+        (WindowStack *stack, int32_t selector, uint32_t x, uint32_t y))
 {
     uint8_t *fr = (uint8_t *)guest_frame();
 
     switch (selector) {
-    case 1:
-    case 2:
-    case 7:
-    case 8: {
-        uint32_t mapped = 0;
-        uint32_t alloc;
-        uint32_t g;
-        uint8_t *obj;
-        uint8_t b0;
-        uint8_t b1;
-        uint32_t len;
-        uint32_t chosen;
-        uint32_t r;
-        uint32_t edx2;
-        uint32_t eax2;
-        uint32_t p;
-        uint32_t tmpA[4] = {0, 0, 0, 0};
-        uint32_t tmpB[4] = {0, 0, 0, 0};
+    case WINDOW_IMPORT:
+    case WINDOW_EXPORT:
+    case WINDOW_REPLAY_LOAD:
+    case WINDOW_REPLAY_SAVE: {
+        uint32_t list_kind = 0;
+        uint32_t allocation;
+        uint32_t mouse;
+        uint8_t *screen;
+        uint8_t file_alloc;
+        uint8_t store_alloc;
+        uint32_t length;
+        uint32_t store_path;
+        uint32_t read_only;
+        uint32_t deck_store;
+        uint32_t store_text;
+        uint32_t unused;
+        uint32_t store_copy[4] = {0, 0, 0, 0};
+        uint32_t file_copy[4] = {0, 0, 0, 0};
 
-        if (selector == 1) {
-            mapped = 0;
-        } else if (selector == 2) {
-            mapped = 1;
-        } else if (selector == 7) {
-            mapped = 3;
+        if (selector == WINDOW_IMPORT) {
+            list_kind = 0;
+        } else if (selector == WINDOW_EXPORT) {
+            list_kind = 1;
+        } else if (selector == WINDOW_REPLAY_LOAD) {
+            list_kind = 3;
         } else {
-            mapped = 4;
+            list_kind = 4;
         }
-        FIELD(uint32_t, fr, 0x68) = mapped;
+        FIELD(uint32_t, fr, 0x68) = list_kind;
 
-        alloc = CALL(Mem_Alloc, 0xfec);
-        obj = (uint8_t *)alloc;
-        FIELD(uint32_t, fr, 0x14) = alloc;
+        allocation = CALL(Mem_Alloc, 0xfec);
+        screen = (uint8_t *)allocation;
+        FIELD(uint32_t, fr, 0x14) = allocation;
 
-        if (alloc != 0) {
-            g = (uint32_t)Mouse_Object;
+        if (allocation != 0) {
+            mouse = (uint32_t)Mouse_Object;
 
-            CALL(Panel_Construct, obj);
-            CALL(ScrollBar_Construct, obj + 0xf0);
-            CALL(Surface_Construct, obj + 0x1e0);
+            CALL(Panel_Construct, screen);
+            CALL(ScrollBar_Construct, screen + 0xf0);
+            CALL(Surface_Construct, screen + 0x1e0);
 
-            FIELD(uint32_t, obj, 0x264) = 0;
-            FIELD(uint32_t, obj, 0x268) = 0xffffffffu;
-            CALL(Vector_ConstructWithAlloc, obj + 0x274, fr + 0x70);
-            CALL(Vector_ConstructWithAlloc, obj + 0x288, fr + 0x6c);
-            CALL(Vector_ConstructWithAlloc, obj + 0x298, fr + 0x13);
+            FIELD(uint32_t, screen, 0x264) = 0;
+            FIELD(uint32_t, screen, 0x268) = 0xffffffff;
+            CALL(Vector_ConstructWithAlloc, screen + 0x274, fr + 0x70);
+            CALL(Vector_ConstructWithAlloc, screen + 0x288, fr + 0x6c);
+            CALL(Vector_ConstructWithAlloc, screen + 0x298, fr + 0x13);
 
-            CALL(TextInput_Construct, obj + 0x2a8);
-            CALL(Vector_Construct, obj + 0xdc4);
+            CALL(TextInput_Construct, screen + 0x2a8);
+            CALL(Vector_Construct, screen + 0xdc4);
 
-            CALL(SharedRef_ConstructTextStyle, obj + 0xdd4, 0, 0);
-            CALL(SharedRef_ConstructTextStyle, obj + 0xde4, 0, 0);
+            CALL(SharedRef_ConstructTextStyle, screen + 0xdd4, 0, 0);
+            CALL(SharedRef_ConstructTextStyle, screen + 0xde4, 0, 0);
 
-            CALL(Button_Construct, obj + 0xdf4);
-            CALL(Button_Construct, obj + 0xebc);
+            CALL(Button_Construct, screen + 0xdf4);
+            CALL(Button_Construct, screen + 0xebc);
 
-            CALL(TextStyle_ConstructHolder, obj + 0xf84);
-            CALL(TextStyle_ConstructHolder, obj + 0xf98);
+            CALL(TextStyle_ConstructHolder, screen + 0xf84);
+            CALL(TextStyle_ConstructHolder, screen + 0xf98);
 
-            CALL(SharedRef_ConstructQuestionWindow, obj + 0xfb4, 0, 0);
-            CALL(SharedRef_ConstructNoticeWindow, obj + 0xfc4, 0, 0);
-            CALL(SharedRef_ConstructPanel, obj + 0xfd4, 0, 0);
+            CALL(SharedRef_ConstructQuestionWindow, screen + 0xfb4, 0, 0);
+            CALL(SharedRef_ConstructNoticeWindow, screen + 0xfc4, 0, 0);
+            CALL(SharedRef_ConstructPanel, screen + 0xfd4, 0, 0);
 
-            FIELD(uint32_t, obj, 0x000) = ADDR(ListScreen_Vtable);
-            FIELD(uint32_t, obj, 0xfe8) = 0;
-            FIELD(uint32_t, obj, 0x09c) = g;
-            FIELD(uint32_t, obj, 0x284) = 0;
-            FIELD(uint32_t, obj, 0xfe4) = 1;
+            FIELD(uint32_t, screen, 0x000) = ADDR(ListScreen_Vtable);
+            FIELD(uint32_t, screen, 0xfe8) = 0;
+            FIELD(uint32_t, screen, 0x09c) = mouse;
+            FIELD(uint32_t, screen, 0x284) = 0;
+            FIELD(uint32_t, screen, 0xfe4) = 1;
         }
 
-        b0 = FIELD(uint8_t, fr, 0x70);
-        FIELD(uint8_t, fr, 0x18) = b0;
+        file_alloc = FIELD(uint8_t, fr, 0x70);
+        FIELD(uint8_t, fr, 0x18) = file_alloc;
         CALL(String_Tidy, fr + 0x18, 0);
 
-        len = CStrLen_4757c0((const uint8_t *)0x5ec678);
-        CALL(String_AssignN, fr + 0x18, (const uint8_t *)0x5ec678, len);
+        length = CStrLen_4757c0((const uint8_t *)0x5ec678);
+        CALL(String_AssignN, fr + 0x18, (const uint8_t *)0x5ec678, length);
 
-        len = CStrLen_4757c0((const uint8_t *)STR(0x5ebc84, ".ydc"));
-        CALL(String_AppendN, fr + 0x18, (const uint8_t *)STR(0x5ebc84, ".ydc"), len);
+        length = CStrLen_4757c0((const uint8_t *)STR(0x5ebc84, ".ydc"));
+        CALL(String_AppendN, fr + 0x18, (const uint8_t *)STR(0x5ebc84, ".ydc"), length);
 
-        r = CALL(Save_IsReadOnly);
-        if (r == 0) {
-            chosen = 0x5ebb00;
+        read_only = CALL(Save_IsReadOnly);
+        if (read_only == 0) {
+            store_path = 0x5ebb00;
         } else {
-            edx2 = (uint32_t)DeckStore_Instance;
-            eax2 = FIELD(uint32_t, (uint8_t *)edx2, 0x7c);
-            if (eax2 != 0) {
-                chosen = eax2;
+            deck_store = (uint32_t)DeckStore_Instance;
+            store_text = FIELD(uint32_t, (uint8_t *)deck_store, 0x7c);
+            if (store_text != 0) {
+                store_path = store_text;
             } else {
-                chosen = ADDR(String_Empty);
+                store_path = ADDR(String_Empty);
             }
         }
-        FIELD(uint32_t, fr, 0x70) = chosen;
+        FIELD(uint32_t, fr, 0x70) = store_path;
 
-        b1 = FIELD(uint8_t, fr, 0x70);
-        FIELD(uint8_t, fr, 0x38) = b1;
+        store_alloc = FIELD(uint8_t, fr, 0x70);
+        FIELD(uint8_t, fr, 0x38) = store_alloc;
         CALL(String_Tidy, fr + 0x38, 0);
 
-        len = CStrLen_4757c0((const uint8_t *)chosen);
-        CALL(String_AssignN, fr + 0x38, (const uint8_t *)chosen, len);
+        length = CStrLen_4757c0((const uint8_t *)store_path);
+        CALL(String_AssignN, fr + 0x38, (const uint8_t *)store_path, length);
 
-        CALL(String_CopyConstruct, tmpA, fr + 0x38);
-        CALL(String_CopyConstruct, tmpB, fr + 0x18);
-        CALL(ListScreen_Open, obj, FIELD(uint32_t, fr, 0x68),
-                   tmpB[0], tmpB[1], tmpB[2], tmpB[3],
-                   tmpA[0], tmpA[1], tmpA[2], tmpA[3],
-                   0x190, 0x12c);
+        CALL(String_CopyConstruct, store_copy, fr + 0x38);
+        CALL(String_CopyConstruct, file_copy, fr + 0x18);
+        CALL(ListScreen_Open, screen, FIELD(uint32_t, fr, 0x68),
+             file_copy[0], file_copy[1], file_copy[2], file_copy[3],
+             store_copy[0], store_copy[1], store_copy[2], store_copy[3],
+             0x190, 0x12c);
 
-        FIELD(uint32_t, obj, 0x0c) = 0xbba;
-        FIELD(uint32_t, obj, 0xc0) = 0;
-        FIELD(uint32_t, obj, 0xc4) = 1;
+        FIELD(uint32_t, screen, 0x0c) = 0xbba;
+        FIELD(uint32_t, screen, 0xc0) = 0;
+        FIELD(uint32_t, screen, 0xc4) = 1;
 
         CALL(SharedRef_ConstructPanel, fr + 0x48, 0, 0);
-        CALL(SharedRef_Set, fr + 0x48, obj);
-        CALL(Vector_InsertPanelRef, self + 0x10, FIELD(uint32_t, self, 0x18), fr + 0x48);
+        CALL(SharedRef_Set, fr + 0x48, screen);
+        CALL(Vector_InsertPanelRef, &stack->windows, stack->windows.last, fr + 0x48);
         CALL(SharedRef_DestructPanel, fr + 0x48);
 
         CALL(String_Tidy, fr + 0x38, 1);
         CALL(String_Tidy, fr + 0x18, 1);
 
-        (void)p;
-        return (uint32_t)obj;
+        (void)unused;
+        return (uint32_t)screen;
     }
 
-    case 3:
-    case 4:
-    case 6: {
-        uint32_t n = 0;
-        uint32_t alloc;
-        uint32_t edi = 0;
-        uint32_t p;
+    case WINDOW_NOTICE_DECK_ERROR:
+    case WINDOW_NOTICE_SWAP_ERROR:
+    case WINDOW_NOTICE_15_ERROR: {
+        uint32_t notice_kind = 0;
+        uint32_t allocation;
+        uint32_t window = 0;
+        uint32_t last;
 
-        if (selector == 3) {
-            n = 1;
-        } else if (selector == 4) {
-            n = 2;
+        if (selector == WINDOW_NOTICE_DECK_ERROR) {
+            notice_kind = NOTICE_DECK_ERROR;
+        } else if (selector == WINDOW_NOTICE_SWAP_ERROR) {
+            notice_kind = NOTICE_SWAP_ERROR;
         } else {
-            n = 3;
+            notice_kind = NOTICE_15_ERROR;
         }
 
-        alloc = CALL(Mem_Alloc, 0x1c0);
-        FIELD(uint32_t, fr, 0x68) = alloc;
+        allocation = CALL(Mem_Alloc, 0x1c0);
+        FIELD(uint32_t, fr, 0x68) = allocation;
 
-        if (alloc != 0) {
-            edi = CALL(NoticeWindow_Construct, (uint8_t *)alloc,
-                            (uint32_t)Mouse_Object, n, arg2, arg3);
+        if (allocation != 0) {
+            window = CALL(NoticeWindow_Construct, (uint8_t *)allocation,
+                          (uint32_t)Mouse_Object, notice_kind, x, y);
         }
 
         CALL(SharedRef_ConstructPanel, fr + 0x48, 0, 0);
-        CALL(SharedRef_Set, fr + 0x48, edi);
-        CALL(Vector_InsertPanelRef, self + 0x10, FIELD(uint32_t, self, 0x18), fr + 0x48);
+        CALL(SharedRef_Set, fr + 0x48, window);
+        CALL(Vector_InsertPanelRef, &stack->windows, stack->windows.last, fr + 0x48);
         CALL(SharedRef_DestructPanel, fr + 0x48);
 
-        p = FIELD(uint32_t, self, 0x18);
-        return FIELD(uint32_t, (uint8_t *)(p - 0xc), 0);
+        last = FIELD(uint32_t, stack, 0x18);
+        return FIELD(uint32_t, (uint8_t *)(last - 0xc), 0);
     }
 
-    case 5: {
-        uint32_t alloc;
-        uint32_t edi = 0;
-        uint32_t p;
+    case WINDOW_SORT: {
+        uint32_t allocation;
+        uint32_t window = 0;
+        uint32_t last;
 
-        alloc = CALL(Mem_Alloc, 0x670);
-        FIELD(uint32_t, fr, 0x68) = alloc;
+        allocation = CALL(Mem_Alloc, 0x670);
+        FIELD(uint32_t, fr, 0x68) = allocation;
 
-        if (alloc != 0) {
-            edi = CALL(SortPanel_Construct, (uint8_t *)alloc,
-                            (uint32_t)Mouse_Object, arg2, arg3);
+        if (allocation != 0) {
+            window = CALL(SortPanel_Construct, (uint8_t *)allocation,
+                          (uint32_t)Mouse_Object, x, y);
         }
 
         CALL(SharedRef_ConstructPanel, fr + 0x38, 0, 0);
-        CALL(SharedRef_Set, fr + 0x38, edi);
-        CALL(Vector_InsertPanelRef, self + 0x10, FIELD(uint32_t, self, 0x18), fr + 0x38);
+        CALL(SharedRef_Set, fr + 0x38, window);
+        CALL(Vector_InsertPanelRef, &stack->windows, stack->windows.last, fr + 0x38);
         FIELD(uint32_t, fr, 0x38) = ADDR(PanelRef_Vtable);
         CALL(SharedRef_Release, fr + 0x38);
 
-        p = FIELD(uint32_t, self, 0x18);
-        return FIELD(uint32_t, (uint8_t *)(p - 0xc), 0);
+        last = FIELD(uint32_t, stack, 0x18);
+        return FIELD(uint32_t, (uint8_t *)(last - 0xc), 0);
     }
 
-    case 9:
-    case 10: {
-        uint32_t alloc;
-        uint32_t edi = 0;
-        uint32_t vt;
+    case WINDOW_REPLAY_QUESTION:
+    case WINDOW_NOTICE_BANNED_1: {
+        uint32_t allocation;
+        uint32_t window = 0;
+        uint32_t vtbl;
         uint32_t fn;
-        uint32_t p;
+        uint32_t last;
 
-        if (selector == 9) {
-            alloc = CALL(Mem_Alloc, 0x288);
-            FIELD(uint32_t, fr, 0x68) = alloc;
-            if (alloc != 0) {
-                edi = CALL(QuestionWindow_Construct, (uint8_t *)alloc,
-                                1, (uint32_t)Mouse_Object, arg2, arg3);
+        if (selector == WINDOW_REPLAY_QUESTION) {
+            allocation = CALL(Mem_Alloc, 0x288);
+            FIELD(uint32_t, fr, 0x68) = allocation;
+            if (allocation != 0) {
+                window = CALL(QuestionWindow_Construct, (uint8_t *)allocation,
+                              1, (uint32_t)Mouse_Object, x, y);
             }
         } else {
-            alloc = CALL(Mem_Alloc, 0x1c0);
-            FIELD(uint32_t, fr, 0x68) = alloc;
-            if (alloc != 0) {
-                edi = CALL(NoticeWindow_Construct, (uint8_t *)alloc,
-                                (uint32_t)Mouse_Object, 4, arg2, arg3);
+            allocation = CALL(Mem_Alloc, 0x1c0);
+            FIELD(uint32_t, fr, 0x68) = allocation;
+            if (allocation != 0) {
+                window = CALL(NoticeWindow_Construct, (uint8_t *)allocation,
+                              (uint32_t)Mouse_Object, NOTICE_BANNED_1, x, y);
             }
         }
 
         CALL(SharedRef_ConstructPanel, fr + 0x18, 0, 0);
 
-        vt = FIELD(uint32_t, fr, 0x18);
-        fn = FIELD(uint32_t, (uint8_t *)vt, 4);
+        vtbl = FIELD(uint32_t, fr, 0x18);
+        fn = FIELD(uint32_t, (uint8_t *)vtbl, 4);
         CALL_THIS(fn, fr + 0x18);
 
-        if (edi != 0) {
-            FIELD(uint32_t, fr, 0x1c) = edi;
+        if (window != 0) {
+            FIELD(uint32_t, fr, 0x1c) = window;
             FIELD(uint32_t, fr, 0x24) = (uint32_t)(fr + 0x18);
             FIELD(uint32_t, fr, 0x20) = (uint32_t)(fr + 0x18);
         }
 
-        CALL(Vector_InsertPanelRef, self + 0x10, FIELD(uint32_t, self, 0x18), fr + 0x18);
+        CALL(Vector_InsertPanelRef, &stack->windows, stack->windows.last, fr + 0x18);
         CALL(SharedRef_DestructPanel, fr + 0x18);
 
-        p = FIELD(uint32_t, self, 0x18);
-        return FIELD(uint32_t, (uint8_t *)(p - 0xc), 0);
+        last = FIELD(uint32_t, stack, 0x18);
+        return FIELD(uint32_t, (uint8_t *)(last - 0xc), 0);
     }
 
-    case 11: {
-        uint32_t alloc;
-        uint32_t ctor = 0;
-        uint32_t p;
+    case WINDOW_NOTICE_BANNED_2: {
+        uint32_t allocation;
+        uint32_t window = 0;
+        uint32_t last;
 
-        alloc = CALL(Mem_Alloc, 0x1c0);
-        FIELD(uint32_t, fr, 0x68) = alloc;
+        allocation = CALL(Mem_Alloc, 0x1c0);
+        FIELD(uint32_t, fr, 0x68) = allocation;
 
-        if (alloc != 0) {
-            ctor = CALL(NoticeWindow_Construct, (uint8_t *)alloc,
-                             (uint32_t)Mouse_Object, 5, arg2, arg3);
+        if (allocation != 0) {
+            window = CALL(NoticeWindow_Construct, (uint8_t *)allocation,
+                          (uint32_t)Mouse_Object, NOTICE_BANNED_2, x, y);
         }
 
         FIELD(uint32_t, fr, 0x2c) = 0;
@@ -257,12 +259,12 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, WindowStack_Open,
         FIELD(uint32_t, fr, 0x34) = 0;
         FIELD(uint32_t, fr, 0x30) = 0;
 
-        CALL(SharedRef_Set, fr + 0x28, ctor);
-        CALL(Vector_InsertPanelRef, self + 0x10, FIELD(uint32_t, self, 0x18), fr + 0x28);
+        CALL(SharedRef_Set, fr + 0x28, window);
+        CALL(Vector_InsertPanelRef, &stack->windows, stack->windows.last, fr + 0x28);
         CALL(SharedRef_DestructPanel, fr + 0x28);
 
-        p = FIELD(uint32_t, self, 0x18);
-        return FIELD(uint32_t, (uint8_t *)(p - 0xc), 0);
+        last = FIELD(uint32_t, stack, 0x18);
+        return FIELD(uint32_t, (uint8_t *)(last - 0xc), 0);
     }
 
     default:

@@ -1,27 +1,13 @@
 #include "../decomp.h"
 
-GAME_FN(0x5be950, CDECLCALL, void, SideDeck_AddCard, (uint32_t param)) {
-    uint32_t idx, cur, val;
-    uint16_t count;
-    uint16_t *state;
-    uint16_t *list;
-
-    CALL(Trunk_BeforeAdd, param);
-    if (CALL(Deck_HasRoomForCopy, param) == 0)
+GAME_FN(0x5be950, CDECLCALL, void, SideDeck_AddCard, (uint32_t card)) {
+    CALL(Trunk_BeforeAdd, card);
+    if (!CALL(Deck_HasRoomForCopy, card) || Deck_SideCount >= 0xf)
         return;
 
-    count = Deck_SideCount;
-    if (count >= 0xf)
-        return;
-
-    idx = param & 0xffff;
-    state = (uint16_t *)&Trunk_Cards;
-    cur = state[idx];
-    val = (((cur & 0xfc00) + 0x400) ^ cur) & 0xc00;
-    val ^= cur;
-    state[idx] = (uint16_t)val;
-
-    list = (uint16_t *)&Deck_Side;
-    list[count] = (uint16_t)param;
-    Deck_SideCount = (uint16_t)(count + 1);
+    uint16_t *slot = (uint16_t *)ADDR(Trunk_Cards) + (card & 0xffff);
+    uint16_t count = Deck_SideCount;
+    *slot = (*slot & 0xf3ff) | ((*slot + 0x400) & 0xc00);   /* one more in the side deck count */
+    ((uint16_t *)&Deck_Side)[count] = (uint16_t)card;
+    Deck_SideCount = count + 1;
 }

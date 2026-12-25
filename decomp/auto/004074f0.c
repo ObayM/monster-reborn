@@ -1,121 +1,102 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* state-machine step: dispatch on mode, scan pending objects or resolve a card zone record */
+/* Carries out a card leaving the table: it waits for the tribute marks, shows them, then moves the card
+ * to its owner's graveyard or off the table, and lets the animation show the move. */
 GAME_FN(0x4074f0, CDECLCALL, void, Command_MoveAcrossField, (void)) {
     uint32_t state = Command_State;
-    uint32_t local8 = (Event_Current & 0xffffu) >> 15;
-    uint32_t u7 = (uint32_t)Event_Arg1;
-    uint32_t u11 = Event_Arg2 & 0xffffu;
-    uint32_t mode = state & 0x7fu;
+    uint32_t player = (Event_Current & 0xffffu) >> 15;
+    uint32_t place = (uint32_t)Event_Arg1;
+    uint32_t to_banished = Event_Arg2 & 0xffffu;
+    uint32_t step = state & 0x7fu;
 
-    if (mode > 3u) {
+    if (step > 3u) {
         Command_State = state & 0xffffbfffu;
         return;
     }
 
-    if (mode == 0u || mode == 2u) {
-        uint32_t base = (uint32_t)PlaceMarks_Instance;
-        uint32_t cur = *(uint32_t *)(uintptr_t)(base + 8);
-        uint32_t end = *(uint32_t *)(uintptr_t)(base + 0x0c);
-        uint32_t st = state;
+    if (step == 0 || step == 2) {
+        /* wait until every mark on the table has finished showing */
+        uint32_t marks = (uint32_t)PlaceMarks_Instance;
+        uint32_t current = *(uint32_t *)(uintptr_t)(marks + 8);
+        uint32_t last = *(uint32_t *)(uintptr_t)(marks + 0xc);
+        uint32_t resume = state;
 
-        if (cur != end) {
+        if (current != last) {
             do {
-                uint32_t obj = *(uint32_t *)(uintptr_t)(cur + 4);
-                uint32_t vtbl = *(uint32_t *)(uintptr_t)obj;
-                uint32_t fn = *(uint32_t *)(uintptr_t)(vtbl + 4);
-                if ((CALL_THIS(fn, obj) & 0xffu) != 0)
+                uint32_t object = *(uint32_t *)(uintptr_t)(current + 4);
+                uint32_t show = *(uint32_t *)(uintptr_t)(*(uint32_t *)(uintptr_t)object + 4);
+                if ((CALL_THIS(show, object) & 0xffu) != 0)
                     return;
-                end = *(uint32_t *)(uintptr_t)(base + 0x0c);
-                cur += 0x10;
-            } while (cur != end);
-            st = Command_State;
+                last = *(uint32_t *)(uintptr_t)(marks + 0xc);
+                current += 0x10;
+            } while (current != last);
+            resume = Command_State;
         }
 
-        st = st ^ (((st + 1) ^ st) & 0x7fu);
-        Command_State = st;
+        resume = resume ^ (((resume + 1) ^ resume) & 0x7fu);
+        Command_State = resume;
         return;
     }
 
-    if (mode == 1u) {
-        uint32_t byte;
-        uint32_t w;
-        uint32_t st;
+    if (step == 1) {
+        uint32_t flags_byte = *(uint8_t *)(uintptr_t)(ADDR(Place_Flags) + place * 0x90u + (player & 1u) * 0xd44u);
+        uint32_t tribute_spot = (((flags_byte << 8) | (place & 0xffu)) << 6) | (player & 1u);
+        (void)tribute_spot;
 
-        byte = *(uint8_t *)(uintptr_t)(ADDR(Place_Flags) + u7 * 0x90u + (local8 & 1u) * 0xd44u);
-        w = (((byte << 8) | (u7 & 0xffu)) << 6) | (local8 & 1u);
-        (void)w;
-        (void)CALL(PlaceMarks_ShowTribute, local8, u7);
-        st = Command_State;
-        st = (st ^ (((st + 1) ^ st) & 0x7fu)) & 0xffffc07fu;
-        Command_State = st;
+        CALL(PlaceMarks_ShowTribute, player, place);
+
+        uint32_t resume = Command_State;
+        resume = (resume ^ (((resume + 1) ^ resume) & 0x7fu)) & 0xffffc07fu;
+        Command_State = resume;
         return;
     }
 
-    {
-        uint32_t *p;
-        uint32_t v, v2;
-        uint32_t id1, id2, do_or;
-        uint32_t rec, l8;
-        uint16_t tableword;
-        uint32_t local4_w, lc_orig, t, flag, lc, l4, lc16, p3, r1, r2;
-        uint32_t orig4, local4_slot, st;
+    Card *table_card = (Card *)(uintptr_t)CALL(Card_At, player, place, 0);
+    uint32_t stripped = table_card->word & 0xff1fffffu;
+    table_card->word = stripped;
 
-        p = (uint32_t *)(uintptr_t)CALL(Card_At, local8, u7, 0);
-        v = *p;
-        v2 = v & 0xff1fffffu;
-        *p = v2;
-
-        if (local8 == ((v2 >> 12) & 1u) && (int32_t)u7 < 5 && u11 == 0) {
-            id1 = CALL(Card_Kind, v2 & 0xfffu) & 0xffffu;
-            do_or = 0;
-            if (id1 < 0x780u) {
-                do_or = 1;
-            } else {
-                id2 = CALL(Card_Kind, (*p) & 0xfffu) & 0xffffu;
-                if (id2 > 0x783u)
-                    do_or = 1;
-            }
-            if (do_or) {
-                *(uint32_t *)(uintptr_t)(ADDR(Player_State) + (local8 & 1u) * 0xd44u) |= 0x1000000u;
-            }
-        }
-
-        (void)CALL(Card_Copy, (uint32_t *)0xa558b0, p);
-
-        l8 = local8 & 1u;
-        tableword = *(uint16_t *)(uintptr_t)(ADDR(Place_Flags) + u7 * 0x90u + l8 * 0xd44u);
-        local4_w = (((((uint32_t)tableword << 13) & 0xffffu) | (u7 & 0x1fu)) << 1) | l8;
-        rec = Moving_Card;
-        lc_orig = ORIG_STACK(uint32_t, 0x0c);
-        t = (((rec >> 12) ^ (lc_orig & 0xffu)) & 1u) ^ lc_orig;
-        t &= 0xc041u;
-        flag = (u11 != 0) ? 0x5eu : 0x5cu;
-        t |= flag;
-        lc = (lc_orig & 0xffff0000u) | (t & 0xffffu);
-
-        l4 = local4_w & 0xffffu;
-        (void)CALL(Card_TakeAway, l4 & 1u, (l4 >> 1) & 0x1fu, (l4 >> 6) & 0xffu);
-
-        lc16 = lc & 0xffffu;
-        p3 = (u11 != 0) ? 0u : ((lc >> 6) & 0xffu);
-        (void)CALL(Card_PutAt, lc16 & 1u, (lc16 >> 1) & 0x1fu, p3, (uint32_t *)0xa558b0);
-
-        r1 = CALL(Card_IsInDefense, lc16 & 1u, (lc16 >> 1) & 0x1fu, (lc16 >> 6) & 0xffu);
-        lc = (lc & 0xffff0000u) | ((lc & 0xbfffu) | ((r1 & 1u) << 14));
-
-        lc16 = lc & 0xffffu;
-        r2 = CALL(Card_IsFaceUp, lc16 & 1u, (lc16 >> 1) & 0x1fu, (lc16 >> 6) & 0xffu);
-        lc = (lc & 0xffff0000u) | ((lc & 0x7fffu) | ((r2 & 1u) << 15));
-
-        orig4 = ORIG_STACK(uint32_t, 0x14);
-        local4_slot = (orig4 & 0xffff0000u) | l4;
-
-        (void)CALL(CardAnim_MoveToPlace, Moving_Card & 0xfffu,
-                         &local4_slot, &lc);
-
-        st = Command_State;
-        st = st ^ (((st + 1) ^ st) & 0x7fu);
-        Command_State = st;
+    /* a monster that leaves to the graveyard wakes Last Will, unless it is one of the tokens */
+    if (player == (stripped >> 12 & 1u) && (int32_t)place < 5 && to_banished == 0) {
+        uint32_t kind = CALL(Card_Kind, stripped & 0xfffu) & 0xffffu;
+        if (kind < 0x780u || (CALL(Card_Kind, table_card->word & 0xfffu) & 0xffffu) > 0x783u)
+            PLACE_OF(player, PLACE_ITSELF)->state |= 1u << PLAYER_FLAG_LOST_MONSTER;
     }
+
+    CALL(Card_Copy, &Moving_Card, table_card);
+
+    uint32_t owner = player & 1u;
+    uint16_t place_flags = *(uint16_t *)(uintptr_t)(ADDR(Place_Flags) + place * 0x90u + owner * 0xd44u);
+    uint32_t from_spot = (((((uint32_t)place_flags << 13) & 0xffffu) | (place & 0x1fu)) << 1) | owner;
+
+    /* the card goes to its owner's graveyard, or is banished; the high half of the destination spot
+     * comes from the caller's frame and is handed on untouched */
+    uint32_t moving = Moving_Card;
+    uint32_t to_stack = ORIG_STACK(uint32_t, 0x0c);
+    uint32_t to_spot = (((moving >> 12) ^ (to_stack & 0xffu)) & 1u) ^ to_stack;
+    to_spot &= 0xc041u;
+    to_spot |= (to_banished != 0) ? 0x5eu : 0x5cu;
+    to_spot = (to_stack & 0xffff0000u) | (to_spot & 0xffffu);
+
+    uint32_t from_low = from_spot & 0xffffu;
+    CALL(Card_TakeAway, from_low & 1u, (from_low >> 1) & 0x1fu, (from_low >> 6) & 0xffu);
+
+    uint32_t to_low = to_spot & 0xffffu;
+    uint32_t to_index = (to_banished != 0) ? 0u : ((to_spot >> 6) & 0xffu);
+    CALL(Card_PutAt, to_low & 1u, (to_low >> 1) & 0x1fu, to_index, &Moving_Card);
+
+    uint32_t in_defense = CALL(Card_IsInDefense, to_low & 1u, (to_low >> 1) & 0x1fu, (to_low >> 6) & 0xffu);
+    to_spot = (to_spot & 0xffff0000u) | ((to_spot & 0xbfffu) | ((in_defense & 1u) << 14));
+
+    to_low = to_spot & 0xffffu;
+    uint32_t face_up = CALL(Card_IsFaceUp, to_low & 1u, (to_low >> 1) & 0x1fu, (to_low >> 6) & 0xffu);
+    to_spot = (to_spot & 0xffff0000u) | ((to_spot & 0x7fffu) | ((face_up & 1u) << 15));
+
+    uint32_t from_stack = ORIG_STACK(uint32_t, 0x14);
+    uint32_t from_slot = (from_stack & 0xffff0000u) | from_low;
+
+    CALL(CardAnim_MoveToPlace, Moving_Card & 0xfffu, &from_slot, &to_spot);
+
+    uint32_t resume = Command_State;
+    resume = resume ^ (((resume + 1) ^ resume) & 0x7fu);
+    Command_State = resume;
 }

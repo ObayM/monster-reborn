@@ -1,41 +1,35 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* out-parameter struct filled by the slot query helpers */
+/* out-parameter struct filled by Monster_CalcStatsTurnedUp / Cpu_GuessStats */
 typedef struct SlotInfo SlotInfo;
 struct SlotInfo {
-    uint32_t f0; /* 0x00 */
-    int32_t f1;  /* 0x04 */
-    int32_t f2;  /* 0x08 */
+    uint32_t f0;      /* 0x00 */
+    int32_t attack;   /* 0x04 */
+    int32_t defense;  /* 0x08 */
 };
 _Static_assert(sizeof(SlotInfo) == 12, "SlotInfo");
 
-GAME_FN(0x5b0090, CDECLCALL, int32_t, Cpu_PickBestMonster, (uint32_t param_1, uint32_t param_2, int32_t param_3, int32_t param_4, int32_t param_5)) {
-    int32_t bestIdx = -1;
-    int32_t bestScore = -1;
-    uint32_t tableBase = ADDR(Place_Card) + (param_2 & 1u) * 0xd44u;
-    int32_t i;
-    for (i = 0; i < 5; i++) {
-        uint32_t slot = *(uint32_t *)(uintptr_t)(tableBase + (uint32_t)i * 0x90u);
-        SlotInfo info;
+/* the monster with the best stats, skipping one place; the real stats are only
+ * known when the asking player is the owner, otherwise they are guessed */
+GAME_FN(0x5b0090, CDECLCALL, int32_t, Cpu_PickBestMonster, (uint32_t viewer, uint32_t player, int32_t skip_place, int32_t want_attack, int32_t want_defense)) {
+    int32_t best_place = -1;
+    int32_t best_score = -1;
+    for (int32_t i = 0; i < 5; i++) {
+        SlotInfo stats;
         int32_t score;
-        if (i == param_3) continue;
-        if ((slot & 0xfffu) == 0) continue;
-        if (param_1 == param_2) {
-            CALL(Monster_CalcStatsTurnedUp, param_2, (uint32_t)i, (uint32_t)(uintptr_t)&info);
-        } else {
-            CALL(Cpu_GuessStats, param_2, (uint32_t)i, (uint32_t)(uintptr_t)&info);
-        }
+        if (i == skip_place) continue;
+        if (PLACE_OF(player, i)->card.id == 0) continue;
+        if (viewer == player)
+            CALL(Monster_CalcStatsTurnedUp, player, i, &stats);
+        else
+            CALL(Cpu_GuessStats, player, i, &stats);
         score = 0;
-        if (param_4 != 0 && info.f1 >= 0) {
-            score = info.f1;
-        }
-        if (param_5 != 0 && score <= info.f2) {
-            score = info.f2;
-        }
-        if (score > bestScore) {
-            bestScore = score;
-            bestIdx = i;
+        if (want_attack != 0 && stats.attack >= 0) score = stats.attack;
+        if (want_defense != 0 && score <= stats.defense) score = stats.defense;
+        if (score > best_score) {
+            best_score = score;
+            best_place = i;
         }
     }
-    return bestIdx;
+    return best_place;
 }

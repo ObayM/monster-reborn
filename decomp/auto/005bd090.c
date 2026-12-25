@@ -1,11 +1,12 @@
 #include "../decomp.h"
 
-GAME_FN(0x5bd090, CDECLCALL, uint32_t, Net_Send, (uint32_t param_1, uint32_t param_2, int32_t param_3)) {
+GAME_FN(0x5bd090, CDECLCALL, uint32_t, Net_Send, (uint32_t message, uint32_t data, int32_t length)) {
+    /* the message and its data go out from a buffer in the original's own stack frame */
     uint8_t *buf = (uint8_t *)guest_frame() + 8;
-    *(uint16_t *)(void *)buf = (uint16_t)param_1;
-    if (param_3 > 0) {
-        CALL(MemCopy, (uint32_t)(uintptr_t)(buf + 2), param_2, (uint32_t)param_3);
+    *(uint16_t *)buf = (uint16_t)message;
+    if (length > 0) {
+        CALL(MemCopy, buf + 2, data, length);
     }
-    CALL(Net_CountUnanswered, param_1 & 0xffffu, 1u);
-    return CALL(Net_SendPacket, (uint32_t)(uintptr_t)buf, (uint32_t)param_3 + 2u);
+    CALL(Net_CountUnanswered, message & 0xffff, 1);
+    return CALL(Net_SendPacket, buf, (uint32_t)length + 2);
 }

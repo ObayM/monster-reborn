@@ -1,13 +1,8 @@
-#include "../decomp.h"
+#include "../types/crt_file.h"
 
-/* CRT-style check: flush/validate stream, then close underlying handle if flag 0x40 set */
-GAME_FN(0x5cb04a, CDECLCALL, int32_t, Crt_FlushCommit, (int32_t p)) {
-    if (CALL(Crt_Flush, p) != 0) {
-        return -1;
-    }
-    if ((FIELD(uint8_t, p, 0xd) & 0x40) != 0) {
-        uint32_t r = CALL(CRT_Commit, FIELD(uint32_t, p, 0x10));
-        return r != 0 ? -1 : 0;
-    }
+/* flushes a stream, then commits it to disk if the stream was opened with the commit flag */
+GAME_FN(0x5cb04a, CDECLCALL, int32_t, Crt_FlushCommit, (CrtFile *file)) {
+    if (CALL(Crt_Flush, file) != 0) return -1;
+    if (file->flags & 0x4000) return CALL(CRT_Commit, file->fd) != 0 ? -1 : 0;
     return 0;
 }

@@ -1,30 +1,29 @@
-#include "../decomp.h"
+#include "../types/match.h"
+#include "../pictures.h"
 
-/* updates an effect phase, samples two values, scales them, and dispatches a positioned command */
-GAME_FN(0x445170, THISCALL, uint32_t, Spark_Draw, (uint8_t *self, uint8_t *target)) {
-    int32_t counter = (int32_t)(FIELD(uint32_t, self, 0x18) + 0x10u);
-    FIELD(int32_t, self, 0x18) = counter;
-    FIELD(uint8_t, self, 0x04) = counter < 0x100;
+/* advances the spark's clock and draws it, its size following how far the clock is from its middle */
+GAME_FN(0x445170, THISCALL, uint32_t, Spark_Draw, (Spark *spark, uint8_t *screen)) {
+    int32_t time = spark->time + 0x10;
+    spark->time = time;
+    spark->active = time < 0x100;
 
-    int32_t diff = (int32_t)((uint32_t)counter - 0x80u);
-    uint32_t absdiff = diff < 0 ? 0u - (uint32_t)diff : (uint32_t)diff;
-    int32_t factor = (int32_t)((0x80u - absdiff) << 1);
+    int32_t offset = time - 0x80;
+    uint32_t distance = offset < 0 ? -offset : offset;
+    int32_t alpha = (int32_t)((0x80u - distance) << 1);
 
-    uint32_t obj1 = FIELD(uint32_t, self, 0x1c);
-    uint32_t w, h;
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj1, 0), 0x38), obj1, &w, &h);
+    Surface *picture = (Surface *)spark->picture;
+    uint32_t width, height;
+    VCALL(picture, SURFACE_GET_SIZE, &width, &height);
 
     int32_t size[2];
-    size[0] = (int32_t)(w * (uint32_t)factor) / 256;
-    size[1] = (int32_t)(h * (uint32_t)factor) / 256;
-    if (factor > 0xff) {
-        factor = 0xff;
+    size[0] = (int32_t)(width * (uint32_t)alpha) / 256;
+    size[1] = (int32_t)(height * (uint32_t)alpha) / 256;
+    if (alpha > 0xff) {
+        alpha = 0xff;
     }
 
-    uint32_t y = FIELD(uint32_t, self, 0x14) - (uint32_t)(size[1] / 2);
-    uint32_t vt2 = FIELD(uint32_t, target, 0);
-    uint32_t x = FIELD(uint32_t, self, 0x10) - (uint32_t)(size[0] / 2);
+    uint32_t y = spark->y - (uint32_t)(size[1] / 2);
+    uint32_t x = spark->x - (uint32_t)(size[0] / 2);
 
-    return CALL_THIS(FIELD(uint32_t, vt2, 0x10), target,
-                     FIELD(uint32_t, self, 0x1c), x, y, factor, 0u, size, 0u);
+    return VCALL(screen, 0x10, spark->picture, x, y, alpha, 0u, size, 0u);
 }

@@ -1,11 +1,14 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
 /* computes the converted output size of an audio block through the ACM stream */
-GAME_FN(0x4918b0, THISCALL, uint32_t, AcmReader_SecondsToBytes, (uint8_t *self, uint32_t size)) {
+GAME_FN(0x4918b0, THISCALL, uint32_t, AcmReader_SecondsToBytes, (uint8_t *self, uint32_t seconds)) {
+    /* the methods get the virtual base at the end of the reader as this, so the fields sit below it */
+    AcmReader *reader = (AcmReader *)(self - *(uint32_t *)(self - 4) - offsetof(AcmReader, base_vtbl));
     uint32_t out;
-    self -= FIELD(uint32_t, self, -4);
-    uint32_t stream = FIELD(uint32_t, self, -0x24);
-    if (CALL_STD(0x5cff00, stream, FIELD(uint16_t, self, -0x2c) * FIELD(uint32_t, self, -0x34) * size, &size, 1) != 0) return 0;
-    if (CALL_STD(0x5cff00, FIELD(uint32_t, self, -0x24), size, &out, 0) != 0) return 0;
+
+    if (CALL_STD(0x5cff00, reader->acm_stream, reader->format.block_align * reader->format.samples_per_second * seconds, &seconds, 1) != 0)
+        return 0;
+    if (CALL_STD(0x5cff00, reader->acm_stream, seconds, &out, 0) != 0)
+        return 0;
     return out;
 }

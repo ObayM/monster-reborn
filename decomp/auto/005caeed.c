@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
-/* CRT _unlock: leave the per-FILE critical section (or the lock table entry for stdio streams) */
-GAME_FN(0x5caeed, CDECLCALL, void, CRT_UnlockFile, (uint32_t p)) {
-    if (p >= 0x5f1c18 && p <= 0x5f1e78) {
-        CALL(Crt_Unlock, ((int32_t)(p - 0x5f1c18) >> 5) + 0x1c);
+/* unlocks a FILE: the counterpart of CRT_LockFile */
+GAME_FN(0x5caeed, CDECLCALL, void, CRT_UnlockFile, (uint32_t file)) {
+    if (file >= 0x5f1c18 && file <= 0x5f1e78) {
+        CALL(Crt_Unlock, ((int32_t)(file - 0x5f1c18) >> 5) + 0x1c);
         return;
     }
-    WIN32(LeaveCriticalSection, p + 0x20);
+    WIN32(LeaveCriticalSection, file + 0x20);
 }

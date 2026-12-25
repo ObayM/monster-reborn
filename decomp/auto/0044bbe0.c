@@ -1,19 +1,13 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* builds a "Mege/y/file/..." filename string (CPU_ or FUL_ variant) into the output object */
 GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, Deck_GetCpuFileName, (uint8_t *out)) {
-    uint8_t *local;
-    uint8_t *tmp;
-
     if (GAME_VAR(uint8_t, 0xa54db4) != 0) {
         int32_t idx = (int32_t)GAME_VAR(uint8_t, 0xa54db3) +
                       (int32_t)GAME_VAR(uint8_t, 0xa54db4) * 2;
-        uint32_t cnt, r, edx;
-        const char *p;
-        const char *s;
-        uint32_t len;
-
-        local = (uint8_t *)guest_frame() + 0x20;
+        String *name = (String *)((uint8_t *)guest_frame() + 0x20);
+        const char *prefix, *file, *ext;
+        uint32_t count, pick, len;
 
         if (idx < 3) {
             idx = 3;
@@ -21,115 +15,109 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, Deck_GetCpuFileName, (uint8_t *out)) {
             idx = 9;
         }
 
-        FIELD(uint8_t, local, 0) = (uint8_t)(uintptr_t)out;
-        CALL(String_Tidy, local, 0);
+        name->alloc = (uint8_t)(uintptr_t)out;
+        CALL(String_Tidy, name, 0);
 
-        p = (const char *)STR(0x5ebc8c, "Mege/y/file/FUL_");
-        for (len = 0; p[len] != 0; len++) {
+        prefix = (const char *)STR(0x5ebc8c, "Mege/y/file/FUL_");
+        for (len = 0; prefix[len] != 0; len++) {
         }
-        CALL(String_AssignN, local, STR(0x5ebc8c, "Mege/y/file/FUL_"), len);
+        CALL(String_AssignN, name, prefix, len);
 
-        cnt = ((uint32_t *)STR(0x5db080, "YGR"))[idx];
-        if (cnt == 0) {
-            edx = 0;
+        count = ((uint32_t *)STR(0x5db080, "YGR"))[idx];
+        if (count == 0) {
+            pick = 0;
         } else {
-            r = CALL(Random_Next, 0x5f25e8);
-            edx = r % cnt;
+            pick = CALL(Random_Next, 0x5f25e8) % count;
         }
 
-        s = (const char *)((uint32_t *)0x5db0a8)[(idx - 3) * 7 + (int32_t)edx];
-        for (len = 0; s[len] != 0; len++) {
+        file = (const char *)((uint32_t *)0x5db0a8)[(idx - 3) * 7 + (int32_t)pick];
+        for (len = 0; file[len] != 0; len++) {
         }
-        CALL(String_AppendN, local, s, len);
+        CALL(String_AppendN, name, file, len);
 
-        p = (const char *)STR(0x5ebc84, ".ydc");
-        for (len = 0; p[len] != 0; len++) {
+        ext = (const char *)STR(0x5ebc84, ".ydc");
+        for (len = 0; ext[len] != 0; len++) {
         }
-        CALL(String_AppendN, local, STR(0x5ebc84, ".ydc"), len);
+        CALL(String_AppendN, name, ext, len);
 
-        out[0] = FIELD(uint8_t, local, 0);
-        CALL(String_Tidy, out, 0);
-        CALL(String_AssignSub, out, local, 0, String_NoPosition);
-        CALL(String_Tidy, local, 1);
+        String *result = (String *)out;
+        result->alloc = name->alloc;
+        CALL(String_Tidy, result, 0);
+        CALL(String_AssignSub, result, name, 0, String_NoPosition);
+        CALL(String_Tidy, name, 1);
         return out;
     } else {
-        int32_t k = (int32_t)GAME_VAR(uint8_t, 0xa54db3);
-        const char *p;
-        uint32_t len, r, rem, add, room, total;
-        int32_t val;
-        uint32_t t;
-        uint8_t *base;
-        uint8_t *ptr;
+        int32_t idx = (int32_t)GAME_VAR(uint8_t, 0xa54db3);
+        String *name = (String *)((uint8_t *)guest_frame() + 0x10);
+        String *number = (String *)((uint8_t *)guest_frame() + 0x30);
+        const char *prefix, *ext;
+        uint32_t len, pick, add, room, total, digits;
+        int32_t value;
 
-        local = (uint8_t *)guest_frame() + 0x10;
-        tmp = (uint8_t *)guest_frame() + 0x30;
-
-        if (k < 1) {
-            k = 1;
-        } else if (k > 7) {
-            k = 7;
+        if (idx < 1) {
+            idx = 1;
+        } else if (idx > 7) {
+            idx = 7;
         }
 
-        FIELD(uint8_t, local, 0) = (uint8_t)(uintptr_t)out;
-        CALL(String_Tidy, local, 0);
+        name->alloc = (uint8_t)(uintptr_t)out;
+        CALL(String_Tidy, name, 0);
 
-        p = (const char *)STR(0x5ebc70, "Mege/y/file/CPU_");
-        for (len = 0; p[len] != 0; len++) {
+        prefix = (const char *)STR(0x5ebc70, "Mege/y/file/CPU_");
+        for (len = 0; prefix[len] != 0; len++) {
         }
-        if ((uint8_t)CALL(String_Reserve, local, len, 1)) {
-            uint8_t *d = FIELD(uint8_t *, local, 4);
+        if ((uint8_t)CALL(String_Reserve, name, len, 1)) {
+            uint8_t *dest = name->text;
             uint32_t i;
             for (i = 0; i < len; i++) {
-                d[i] = (uint8_t)p[i];
+                dest[i] = (uint8_t)prefix[i];
             }
-            CALL(String_SetLength, local, len);
+            CALL(String_SetLength, name, len);
         }
 
-        r = CALL(Random_Next, 0x5f25e8);
-        rem = r % 5u;
-        val = ((int32_t *)0x5db158)[k * 5 + (int32_t)rem];
-        t = CALL(String_FromInt64, tmp, (uint32_t)val,
-                       (val < 0) ? 0xffffffffu : 0u, 3);
-        CALL(String_AppendSub, local, t, 0, String_NoPosition);
-        CALL(String_Tidy, tmp, 1);
+        pick = CALL(Random_Next, 0x5f25e8) % 5u;
+        value = ((int32_t *)0x5db158)[idx * 5 + (int32_t)pick];
+        digits = CALL(String_FromInt64, number, (uint32_t)value,
+                      (value < 0) ? 0xffffffffu : 0u, 3);
+        CALL(String_AppendSub, name, digits, 0, String_NoPosition);
+        CALL(String_Tidy, number, 1);
 
-        p = (const char *)STR(0x5ebc84, ".ydc");
-        for (add = 0; p[add] != 0; add++) {
+        ext = (const char *)STR(0x5ebc84, ".ydc");
+        for (add = 0; ext[add] != 0; add++) {
         }
 
-        room = String_NoPosition - FIELD(uint32_t, local, 8);
+        room = String_NoPosition - name->length;
         if (!(room > add)) {
             CALL(String_ThrowLengthError);
         }
 
         if (add > 0) {
-            total = FIELD(uint32_t, local, 8) + add;
-            if ((uint8_t)CALL(String_Reserve, local, total, 0)) {
-                uint32_t oldlen = FIELD(uint32_t, local, 8);
+            total = name->length + add;
+            if ((uint8_t)CALL(String_Reserve, name, total, 0)) {
+                uint32_t oldLen = name->length;
+                uint8_t *base = name->text;
                 uint32_t i;
-                base = FIELD(uint8_t *, local, 4);
                 for (i = 0; i < add; i++) {
-                    base[oldlen + i] = (uint8_t)p[i];
+                    base[oldLen + i] = (uint8_t)ext[i];
                 }
-                FIELD(uint32_t, local, 8) = total;
+                name->length = total;
                 base[total] = 0;
             }
         }
 
-        out[0] = FIELD(uint8_t, local, 0);
-        FIELD(uint32_t, out, 4) = 0;
-        FIELD(uint32_t, out, 8) = 0;
-        FIELD(uint32_t, out, 0xc) = 0;
-        CALL(String_AssignSub, out, local, 0, String_NoPosition);
+        String *result = (String *)out;
+        result->alloc = name->alloc;
+        String_Reset(result);
+        CALL(String_AssignSub, result, name, 0, String_NoPosition);
 
-        ptr = FIELD(uint8_t *, local, 4);
-        if (ptr != 0) {
-            uint8_t c = ptr[-1];
-            if (c != 0 && c != 0xff) {
-                ptr[-1] = (uint8_t)(c - 1);
+        uint8_t *text = name->text;
+        if (text != 0) {
+            uint8_t users = text[-1];
+            if (users != 0 && users != 0xff) {
+                text[-1] = (uint8_t)(users - 1);
                 return out;
             }
-            CALL(Mem_Free, ptr - 1);
+            CALL(Mem_Free, text - 1);
         }
         return out;
     }

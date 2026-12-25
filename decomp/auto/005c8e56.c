@@ -6,6 +6,7 @@ GAME_FN(0x5c8e56, CDECLCALL, void, Locale_FixGrouping, (char *s)) {
     while (c != '\0') {
         if (c < '0' || c > '9') {
             if (c == ';') {
+                /* drop it and stay on the same character, the rest moves one up */
                 char *p = s;
                 do {
                     *p = p[1];

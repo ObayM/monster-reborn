@@ -1,71 +1,73 @@
-#include "../decomp.h"
+#include "../types/keys.h"
+#include "../types/screen.h"
 
-/* handles input keys to adjust the selection value at +0x20 and applies it via TitleScreen_MoveCursorToItem */
-static int Key_Check_488f50(uint32_t self, uint32_t k) {
-    return (uint8_t)CALL(Keys_IsPressed, FIELD(uint32_t, self, 0xc) + 0x410, k);
+/* moves the title menu's cursor with the arrow keys, and acts on the confirm key */
+static int key_pressed(TitleScreen *self, uint32_t key)
+{
+    return (uint8_t)CALL(Keys_IsPressed, self->screen.game + 0x410, key);
 }
 
-GAME_FN(0x488f50, THISCALL, void, TitleScreen_HandleArrowKeys, (uint32_t self)) {
-    int32_t v;
-    uint32_t type;
+GAME_FN(0x488f50, THISCALL, void, TitleScreen_HandleArrowKeys, (TitleScreen *self)) {
+    int32_t choice;
+    uint32_t state;
 
-    if (!Key_Check_488f50(self, 1) && !Key_Check_488f50(self, 2) &&
-        !Key_Check_488f50(self, 4) && !Key_Check_488f50(self, 3)) {
-        if (FIELD(int32_t, self, 0x20) >= 0) return;
-        if (!Key_Check_488f50(self, 6)) return;
+    if (!key_pressed(self, KEY_UP) && !key_pressed(self, KEY_DOWN) &&
+        !key_pressed(self, KEY_RIGHT) && !key_pressed(self, KEY_LEFT)) {
+        if (self->choice >= 0) return;
+        if (!key_pressed(self, KEY_CONFIRM)) return;
     }
-    type = FIELD(uint32_t, self, 0x10);
-    if (type == 2 || type == 3) {
-        v = FIELD(int32_t, self, 0x20);
-        if (type != 2) v -= 5;
-        if (Key_Check_488f50(self, 1)) {
-            v--;
-        } else if (Key_Check_488f50(self, 2)) {
-            v += (v < 4);
+    state = self->state;
+    if (state == 2 || state == 3) {
+        choice = self->choice;
+        if (state != 2) choice -= 5;
+        if (key_pressed(self, KEY_UP)) {
+            choice--;
+        } else if (key_pressed(self, KEY_DOWN)) {
+            choice += (choice < 4);
         }
-        if (v < 0) v = 0;
-        CALL(TitleScreen_MoveCursorToItem, self, FIELD(uint32_t, self, 0x10), v);
+        if (choice < 0) choice = 0;
+        CALL(TitleScreen_MoveCursorToItem, self, self->state, choice);
         return;
     }
-    if (type == 8) {
-        v = FIELD(int32_t, self, 0x20);
-        if (Key_Check_488f50(self, 1) || Key_Check_488f50(self, 3)) {
-            v -= (v > 0);
-            if (v == 7) {
+
+    if (state == 8) {
+        choice = self->choice;
+        if (key_pressed(self, KEY_UP) || key_pressed(self, KEY_LEFT)) {
+            choice -= (choice > 0);
+            if (choice == 7) {
                 if ((int32_t)CALL(Trunk_HasOlderCards) == 0) {
-                    CALL(TitleScreen_MoveCursorToItem, self, FIELD(uint32_t, self, 0x10), 6);
+                    CALL(TitleScreen_MoveCursorToItem, self, self->state, 6);
                     return;
                 }
-                CALL(TitleScreen_MoveCursorToItem, self, FIELD(uint32_t, self, 0x10), v);
+                CALL(TitleScreen_MoveCursorToItem, self, self->state, choice);
                 return;
             }
-        } else {
-            if (Key_Check_488f50(self, 2) || Key_Check_488f50(self, 4)) {
-                v += (v < 9);
-                if (v == 7) {
-                    if ((int32_t)CALL(Trunk_HasOlderCards) == 0) v++;
-                }
+        } else if (key_pressed(self, KEY_DOWN) || key_pressed(self, KEY_RIGHT)) {
+            choice += (choice < 9);
+            if (choice == 7) {
+                if ((int32_t)CALL(Trunk_HasOlderCards) == 0) choice++;
             }
         }
-        if (v < 0) {
-            CALL(TitleScreen_MoveCursorToItem, self, FIELD(uint32_t, self, 0x10), 9);
+        if (choice < 0) {
+            CALL(TitleScreen_MoveCursorToItem, self, self->state, 9);
             return;
         }
-        CALL(TitleScreen_MoveCursorToItem, self, FIELD(uint32_t, self, 0x10), v);
+        CALL(TitleScreen_MoveCursorToItem, self, self->state, choice);
         return;
     }
-    if (type == 4) {
-        v = FIELD(int32_t, self, 0x20);
-        if (Key_Check_488f50(self, 3)) {
-            CALL(TitleScreen_MoveCursorToItem, self, FIELD(uint32_t, self, 0x10), 0);
+
+    if (state == 4) {
+        choice = self->choice;
+        if (key_pressed(self, KEY_LEFT)) {
+            CALL(TitleScreen_MoveCursorToItem, self, self->state, 0);
             return;
         }
-        if (Key_Check_488f50(self, 4)) {
-            CALL(TitleScreen_MoveCursorToItem, self, FIELD(uint32_t, self, 0x10), 1);
+        if (key_pressed(self, KEY_RIGHT)) {
+            CALL(TitleScreen_MoveCursorToItem, self, self->state, 1);
             return;
         }
-        if (v < 0) v = 10;
-        CALL(TitleScreen_MoveCursorToItem, self, FIELD(uint32_t, self, 0x10), v);
+        if (choice < 0) choice = 10;
+        CALL(TitleScreen_MoveCursorToItem, self, self->state, choice);
         return;
     }
 }

@@ -2,11 +2,8 @@
 
 /* returns 1 if the three dwords at p are all zero, else 0 */
 GAME_FN(0x5cd0cb, CDECLCALL, uint32_t, Mantissa_IsZero, (const uint32_t *p)) {
-    int i = 0;
-    do {
-        if (p[i] != 0)
-            return 0;
-        i = i + 1;
-    } while (i < 3);
+    for (int32_t i = 0; i < 3; ++i) {
+        if (p[i] != 0) return 0;
+    }
     return 1;
 }

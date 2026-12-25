@@ -1,40 +1,22 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5ba230, CDECLCALL, uint32_t, Chain_ShowLinks, (uint32_t param_1, uint32_t param_2)) {
-    uint8_t *base = (uint8_t *)param_1;
-
-    if (param_2 != 0) {
-        uint16_t count = *(uint16_t *)(base + 0x140);
-        uint32_t n = (uint32_t)count;
-        uint32_t scaled = n * 5u;
-        uint16_t w = *(uint16_t *)(base + (int32_t)(scaled * 4u) - 0x12);
-        uint32_t packed = (scaled & 0xFFFF0000u) | (uint32_t)w;
-        uint32_t p1 = (packed << 15) | 0xbu;
-        uint32_t p2 = ((((uint32_t)w & 0xffu) >> 1) & 0x1fu);
-        return CALL(Event_Post, p1, p2, n, 0u);
-    } else {
-        uint32_t i = 0;
-        uint32_t prev_eax = 0;
-        uint32_t off = 2u;
-
-        if (*(uint16_t *)(base + 0x140) != 0) {
-            do {
-                uint16_t w = *(uint16_t *)(base + off);
-                uint32_t packed = (prev_eax & 0xFFFF0000u) | (uint32_t)w;
-                uint32_t p1 = (packed << 15) | 0xau;
-                uint32_t p2 = ((((uint32_t)w & 0xffu) >> 1) & 0x1fu);
-
-                prev_eax = CALL(Event_Post, p1, p2, i + 1u, 0u);
-
-                {
-                    uint32_t count = *(uint16_t *)(base + 0x140);
-                    i++;
-                    off += 0x14u;
-                    if ((int32_t)i >= (int32_t)count)
-                        break;
-                }
-            } while (1);
-        }
-        return prev_eax;
+/* posts an event for every link on the chain, or with only_last for its last link alone */
+GAME_FN(0x5ba230, CDECLCALL, uint32_t, Chain_ShowLinks, (Effect *links, uint32_t only_last)) {
+    if (only_last) {
+        uint32_t count = FIELD(uint16_t, links, 0x140);
+        uint32_t scaled = count * 5;
+        uint16_t from = *(uint16_t *)((uint8_t *)links + (int32_t)(scaled * 4) - 0x12);
+        return CALL(Event_Post, ((scaled & 0xffff0000u) | from) << 15 | KIND_AMAZONESS_PALADIN,
+                    (from >> 1) & 0x1f, count, 0);
     }
+
+    uint32_t previous = 0;
+    int32_t index = 0;
+    while (index < FIELD(uint16_t, links, 0x140)) {
+        uint16_t from = links[index].from;
+        previous = CALL(Event_Post, ((previous & 0xffff0000u) | from) << 15 | KIND_SWORD_ARM_OF_DRAGON,
+                        (from >> 1) & 0x1f, index + 1, 0);
+        index++;
+    }
+    return previous;
 }

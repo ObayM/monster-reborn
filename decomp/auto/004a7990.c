@@ -17,13 +17,11 @@ _Static_assert(offsetof(RefBuf, data) == 0x04 &&
                offsetof(RefBuf, prev) == 0x14, "RefBuf");
 
 GAME_FN(0x4a7990, THISCALL, void, RectArray_Resize, (RefBuf *self, uint32_t count)) {
-    uint32_t data;
-
     self->prev = NULL;
     self->next = NULL;
+    uint32_t data = CALL(Mem_Alloc, count * 0x10);
 
-    data = CALL(Mem_Alloc, count << 4);
-
+    /* self->next was just cleared, but the original still reads it back here after the call */
     if (self->next != NULL) {
         if (self->next == self) {
             CALL(Mem_Free, self->data);

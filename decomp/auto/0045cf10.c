@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Resets state at ScreenObject_SortList..ScreenObject_SortEnd, storing the high byte of this */
+/* stashes the high byte of this as the sort list's tag and empties it */
 GAME_FN(0x45cf10, THISCALL, void, ScreenObject_ConstructSortList, (void *self)) {
     ScreenObject_SortList = (uint8_t)((uintptr_t)self >> 24);
     ScreenObject_SortFirst = 0;

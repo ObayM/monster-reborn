@@ -1,53 +1,46 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 /* 1 when a card was discarded or none fits. Flags: 1 monsters, 4 no spells, 8 spells only, 0x10 as a cost */
 GAME_FN(0x5a8e10, CDECLCALL, uint32_t, Discard_PickCard, (uint32_t flags)) {
-    uint32_t side = GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1;
-    uint32_t f2 = flags & 2;
-    uint32_t f4 = flags & 4;
-    uint32_t f10 = flags & 0x10;
-    uint32_t f8 = flags & 8;
-    uint32_t f1 = flags & 1;
-    uint32_t base = side * 0x351;
+    uint32_t monsters = flags & 1;
+    uint32_t to_grave = flags & 2;
+    uint32_t no_spells = flags & 4;
+    uint32_t spells_only = flags & 8;
+    uint32_t as_cost = flags & 0x10;
+    uint32_t player = SEATS.viewer;
 
-    if (GAME_VAR(uint8_t, ADDR(Player_HandCount) + base * 4) == 0)
+    if (PLAYER_OF(player)->hand_count == 0)
         return 1;
 
-    int32_t i = 0;
-    uint32_t p = ADDR(Player_Hand) + base * 4;
-    if ((uint16_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + base * 4) == 0)
-        return 1;
-    do {
-        uint32_t v = GAME_VAR(uint16_t, p) & 0xfff;
-        if (v != 0
-            && (f1 == 0 || CALL(Card_IsMonster, v) != 0)
-            && (f8 == 0 || (uint16_t)CALL(Card_Type, v) == 0x16)
-            && (f4 == 0 || (uint16_t)CALL(Card_Type, v) != 0x16)
-            && CALL(Hand_IsParasite, side, p) == 0) {
+    for (uint32_t i = 0; i < PLAYER_OF(player)->hand_count; i++) {
+        Card *card = &PLAYER_OF(player)->hand[i];
+        uint32_t kind = card->id;
+        if (kind != 0
+            && (monsters == 0 || CALL(Card_IsMonster, kind) != 0)
+            && (spells_only == 0 || (uint16_t)CALL(Card_Type, kind) == TYPE_SPELL)
+            && (no_spells == 0 || (uint16_t)CALL(Card_Type, kind) != TYPE_SPELL)
+            && CALL(Hand_IsParasite, player, card) == 0) {
             if (CALL(Pick_ClickedOn, 1) == 0)
                 return 0;
-            int ok = 1;
-            uint32_t idx = Cursor_Index;
-            uint32_t addr = ADDR(Player_Hand) + (idx + base) * 4;
-            uint32_t w = GAME_VAR(uint16_t, addr) & 0xfff;
-            if (f1 != 0 && CALL(Card_IsMonster, w) == 0)
-                ok = 0;
-            if (f8 != 0 && (uint16_t)CALL(Card_Type, w) != 0x16)
-                ok = 0;
-            if (f4 != 0 && (uint16_t)CALL(Card_Type, w) == 0x16)
-                ok = 0;
-            if (CALL(Hand_IsParasite, side, addr) == 0 && ok && CALL(Pick_IsConfirmed) != 0) {
-                if (f10 != 0) {
-                    CALL(Hand_Use, side, Cursor_Index);
+            Card *picked = &PLAYER_OF(player)->hand[Cursor_Index];
+            uint32_t picked_kind = picked->id;
+            uint32_t fits = 1;
+            if (monsters != 0 && CALL(Card_IsMonster, picked_kind) == 0)
+                fits = 0;
+            if (spells_only != 0 && (uint16_t)CALL(Card_Type, picked_kind) != TYPE_SPELL)
+                fits = 0;
+            if (no_spells != 0 && (uint16_t)CALL(Card_Type, picked_kind) == TYPE_SPELL)
+                fits = 0;
+            if (CALL(Hand_IsParasite, player, picked) == 0 && fits && CALL(Pick_IsConfirmed) != 0) {
+                if (as_cost != 0) {
+                    CALL(Hand_Use, player, Cursor_Index);
                     return 1;
                 }
-                CALL(Hand_Discard, side, Cursor_Index, f2);
+                CALL(Hand_Discard, player, Cursor_Index, to_grave);
                 return 1;
             }
             return 0;
         }
-        p += 4;
-        i++;
-    } while (i < (int32_t)(uint32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + base * 4));
+    }
     return 1;
 }

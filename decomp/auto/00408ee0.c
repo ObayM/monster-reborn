@@ -1,100 +1,101 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-/* per-frame state step: builds packed words from globals, updates a table entry and calls the writer */
+/* Carries out EVENT_MOVE_CARD: step 0 takes the card the arguments name out of its pile, puts it down where
+ * asked and shows the move; step 1 waits until the animation is over. If the source no longer holds the card,
+ * the command just ends */
 GAME_FN(0x408ee0, CDECLCALL, void, Command_MoveCard, (void)) {
-    uint32_t w = Event_Arg1;
-    uint32_t l18 = (w >> 1) & 0x7f;
-    uint32_t ebx = w & 1;
-    uint32_t l1c = CALL(Card_FindLocation, w >> 8);
-    uint32_t l10 = l1c >> 16;
-    uint32_t d = Event_Arg2 & 0xffff;
-    uint32_t l8 = d & 1;
-    uint32_t lc = d >> 8;
-    uint32_t l4 = Event_Arg3;
-    uint32_t l14 = (d >> 1) & 0x7f;
-    uint32_t state = Command_State & 0x7f;
+    uint32_t source = Event_Arg1;               /* player | place << 1 | serial << 8 of the card to move */
+    uint32_t from = (source >> 1) & 0x7f;       /* its place, later the packed from-spot for the animation */
+    uint32_t from_player = source & 1;
+    /* where Card_FindLocation found it: player | place << 8 | index << 16; its low word is reused below
+     * for the packed to-spot */
+    uint32_t where = CALL(Card_FindLocation, source >> 8);
+    uint32_t from_index = where >> 16;
+    uint32_t dest = Event_Arg2 & 0xffff;        /* player | place << 1 | index << 8 */
+    uint32_t to_player = dest & 1;
+    uint32_t to_index = dest >> 8;
+    uint32_t how = Event_Arg3;                  /* how the card is put down */
+    uint32_t to_place = (dest >> 1) & 0x7f;
+    uint32_t step = Command_State & 0x7f;
 
-    if (state == 0) {
+    if (step == 0) {
         if ((uint8_t)CALL(CardViews_AnyMoving, Duel_CardViews) != 0)
             return;
-        if ((l1c & 0xff) == ebx && ((l1c >> 8) & 0xff) == l18) {
-            uint32_t *p = (uint32_t *)CALL(Card_At, ebx, l18, l10);
-            uint32_t v = *p;
-            uint32_t ecx = ((l4 & 1) << 22) | (v & 0xff1fffff);
-            uint32_t r;
-            *p = ecx;
-            if (l18 == 0xb) {
-                *p = ((l4 & 0x30) << 15) | (ecx & 0xffe7ffff);
-            }
-            if ((int32_t)l14 >= 0xb && (int32_t)l14 <= 0xd) {
-                *p &= 0xffe7bfff;
-            }
-            CALL(Card_Copy, 0xa558b0, p);
-            if (l14 == 0xb) {
-                lc = GAME_VAR(uint8_t, ADDR(Player_HandCount) + (l8 & 1) * 3396);
+        if ((where & 0xff) == from_player && ((where >> 8) & 0xff) == from) {
+            uint32_t *card = (uint32_t *)CALL(Card_At, from_player, from, from_index);
+            uint32_t word = *card;
+            uint32_t updated = ((how & 1) << 22) | (word & 0xff1fffff);  /* how it lies, in spare bits */
+            *card = updated;
+            if (from == PLACE_HAND)
+                *card = ((how & 0x30) << 15) | (updated & 0xffe7ffff);
+            if ((int32_t)to_place >= PLACE_HAND && (int32_t)to_place <= PLACE_DECK)
+                *card &= 0xffe7bfff;    /* back into a pile, so it was not summoned */
+            CALL(Card_Copy, &Moving_Card, card);
+            if (to_place == PLACE_HAND)
+                to_index = PLAYER_OF(to_player)->hand_count;
+
+            {
+                uint32_t spot = ((((from_index & 0xff) << 5) | (from & 0x1f)) << 1)
+                              | ((((from_player ^ from) & 1) ^ from) & 0xc001);
+                from = (from & 0xffff0000) | (spot & 0xffff);
             }
             {
-                uint32_t t = ((((l10 & 0xff) << 5) | (l18 & 0x1f)) << 1) |
-                             ((((ebx ^ l18) & 1) ^ l18) & 0xc001);
-                l18 = (l18 & 0xffff0000) | (t & 0xffff);
+                uint32_t packed = from & 0xffff;
+                uint32_t defense = CALL(Card_IsInDefense, packed & 1, (packed >> 1) & 0x1f, (packed >> 6) & 0xff);
+                uint32_t spot = ((defense & 1) << 14) | (from & 0xbfff);
+                from = (from & 0xffff0000) | (spot & 0xffff);
             }
             {
-                uint32_t a = l18 & 0xffff;
-                r = CALL(Card_IsInDefense, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
-                uint32_t t = ((r & 1) << 14) | (l18 & 0xbfff);
-                l18 = (l18 & 0xffff0000) | (t & 0xffff);
+                uint32_t packed = from & 0xffff;
+                uint32_t face_up = CALL(Card_IsFaceUp, packed & 1, (packed >> 1) & 0x1f, (packed >> 6) & 0xff);
+                uint32_t spot = (face_up << 15) | (from & 0x7fff);
+                from = (from & 0xffff0000) | (spot & 0xffff);
             }
             {
-                uint32_t a = l18 & 0xffff;
-                r = CALL(Card_IsFaceUp, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
-                uint32_t t = (r << 15) | (l18 & 0x7fff);
-                l18 = (l18 & 0xffff0000) | (t & 0xffff);
+                uint32_t spot = ((((to_index & 0xff) << 5) | (to_place & 0x1f)) << 1)
+                              | ((((to_player ^ where) & 1) ^ where) & 0xc001);
+                where = (where & 0xffff0000) | (spot & 0xffff);
             }
             {
-                uint32_t t = ((((lc & 0xff) << 5) | (l14 & 0x1f)) << 1) |
-                             ((((l8 ^ l1c) & 1) ^ l1c) & 0xc001);
-                l1c = (l1c & 0xffff0000) | (t & 0xffff);
+                uint32_t packed = from & 0xffff;
+                CALL(Card_TakeAway, packed & 1, (packed >> 1) & 0x1f, from_index);
             }
             {
-                uint32_t a = l18 & 0xffff;
-                CALL(Card_TakeAway, a & 1, (a >> 1) & 0x1f, l10);
-            }
-            {
-                uint32_t u;
-                uint32_t a;
-                if (l14 == 0xf)
-                    u = 0;
+                uint32_t index;
+                uint32_t packed;
+                if (to_place == PLACE_BANISHED)
+                    index = 0;
                 else
-                    u = (l1c >> 6) & 0xff;
-                if (l4 & 0x80)
-                    u = 0x80;
-                a = l1c & 0xffff;
-                CALL(Card_PutAt, a & 1, (a >> 1) & 0x1f, u, 0xa558b0);
+                    index = (where >> 6) & 0xff;
+                if (how & 0x80)
+                    index = 0x80;       /* a random spot in the pile */
+                packed = where & 0xffff;
+                CALL(Card_PutAt, packed & 1, (packed >> 1) & 0x1f, index, &Moving_Card);
             }
             {
-                uint32_t a = l1c & 0xffff;
-                r = CALL(Card_IsInDefense, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
-                uint32_t t = ((r & 1) << 14) | (l1c & 0xbfff);
-                l1c = (l1c & 0xffff0000) | (t & 0xffff);
+                uint32_t packed = where & 0xffff;
+                uint32_t defense = CALL(Card_IsInDefense, packed & 1, (packed >> 1) & 0x1f, (packed >> 6) & 0xff);
+                uint32_t spot = ((defense & 1) << 14) | (where & 0xbfff);
+                where = (where & 0xffff0000) | (spot & 0xffff);
             }
             {
-                uint32_t a = l1c & 0xffff;
-                r = CALL(Card_IsFaceUp, a & 1, (a >> 1) & 0x1f, (a >> 6) & 0xff);
-                uint32_t t = (r << 15) | (l1c & 0x7fff);
-                l1c = (l1c & 0xffff0000) | (t & 0xffff);
+                uint32_t packed = where & 0xffff;
+                uint32_t face_up = CALL(Card_IsFaceUp, packed & 1, (packed >> 1) & 0x1f, (packed >> 6) & 0xff);
+                uint32_t spot = (face_up << 15) | (where & 0x7fff);
+                where = (where & 0xffff0000) | (spot & 0xffff);
             }
-            CALL(Command_ShowCardMove, Moving_Card & 0xfff, &l18, &l1c);
+            CALL(Command_ShowCardMove, Moving_Card & 0xfff, &from, &where);
             {
-                uint32_t s = Command_State;
-                Command_State = s ^ (((s + 1) ^ s) & 0x7f);
+                uint32_t state = Command_State;
+                Command_State = state ^ (((state + 1) ^ state) & 0x7f);
             }
             return;
         }
     } else {
-        if (state != 1)
+        if (step != 1)
             return;
         if ((uint8_t)CALL(CardViews_AnyMoving, Duel_CardViews) != 0)
             return;
     }
-    Command_State &= 0xffffbfff;
+    END_COMMAND();
 }

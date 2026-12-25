@@ -1,18 +1,8 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* returns the number of 16-byte entries between the begin and end pointers, or 0 when begin is null */
-typedef struct ByteRange ByteRange;
-struct ByteRange {
-    uint32_t unused0; /* 0x00 */
-    uint32_t begin;   /* 0x04 */
-    uint32_t unused8; /* 0x08 */
-    uint32_t end;     /* 0x0c */
-};
-_Static_assert(offsetof(ByteRange, begin) == 4 && offsetof(ByteRange, end) == 0xc, "ByteRange");
-
-GAME_FN(0x4a7ba0, THISCALL, int32_t, Vector_CountRectRefs, (ByteRange *self)) {
-    if (self->begin == 0) {
+/* the number of 16-byte entries between the first and end pointers, or 0 when the vector is empty */
+GAME_FN(0x4a7ba0, THISCALL, int32_t, Vector_CountRectRefs, (Vector *self)) {
+    if (self->first == NULL)
         return 0;
-    }
-    return (int32_t)(self->end - self->begin) >> 4;
+    return (int32_t)(self->end - self->first) >> 4;
 }

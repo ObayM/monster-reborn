@@ -1,41 +1,32 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* releases a reference to a shared object; last owner of a self-referencing wrapper deletes it */
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    void *vtbl;         /* 0x00 */
-    uint32_t obj;       /* 0x04  pointer to shared object */
-    SharedRef *next;    /* 0x08 */
-    SharedRef *prev;    /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0xc, "SharedRef");
-
 GAME_FN(0x477c30, THISCALL, void, SharedRef_ReleaseString, (SharedRef *self)) {
     SharedRef *next = self->next;
     if (next == NULL) {
-        self->obj = 0;
+        self->obj = NULL;
         return;
     }
     if (next == self) {
-        uint32_t obj = self->obj;
-        if (obj != 0) {
-            uint32_t ref = *(uint32_t *)(obj + 4);
-            if (ref != 0) {
-                uint8_t *rc = (uint8_t *)(ref - 1);
-                uint8_t c = *rc;
-                if (c == 0 || c == 0xff) {
-                    CALL(Mem_Free, rc);
+        uint8_t *obj = self->obj;
+        if (obj != NULL) {
+            uint32_t text = FIELD(uint32_t, obj, 4);
+            if (text != 0) {
+                uint8_t *users = (uint8_t *)(text - 1);
+                uint8_t uses = *users;
+                if (uses == 0 || uses == 0xff) {
+                    CALL(Mem_Free, users);
                 } else {
-                    *rc = (uint8_t)(c - 1);
+                    *users = (uint8_t)(uses - 1);
                 }
             }
-            *(uint32_t *)(obj + 4) = 0;
-            *(uint32_t *)(obj + 8) = 0;
-            *(uint32_t *)(obj + 0xc) = 0;
+            FIELD(uint32_t, obj, 4) = 0;
+            FIELD(uint32_t, obj, 8) = 0;
+            FIELD(uint32_t, obj, 0xc) = 0;
             CALL(Mem_Free, obj);
             self->prev = NULL;
             self->next = NULL;
-            self->obj = 0;
+            self->obj = NULL;
             return;
         }
     } else {
@@ -44,5 +35,5 @@ GAME_FN(0x477c30, THISCALL, void, SharedRef_ReleaseString, (SharedRef *self)) {
     }
     self->prev = NULL;
     self->next = NULL;
-    self->obj = 0;
+    self->obj = NULL;
 }

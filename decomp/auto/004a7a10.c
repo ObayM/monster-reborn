@@ -17,20 +17,16 @@ _Static_assert(offsetof(ArrayObj, data) == 0x04 &&
                offsetof(ArrayObj, prev) == 0x14, "ArrayObj");
 
 GAME_FN(0x4a7a10, THISCALL, void, ScoreArray_Resize, (ArrayObj *self, uint32_t count)) {
-    uint32_t raw;
-    ArrayObj *oldNext;
-    ArrayObj *oldPrev;
-
     self->prev = 0;
     self->next = 0;
-    raw = CALL(Mem_Alloc, count * 4);
+    uint32_t data = CALL(Mem_Alloc, count * 4);
 
-    oldNext = self->next;
+    ArrayObj *oldNext = self->next;
     if (oldNext != 0) {
         if (oldNext == self) {
             CALL(Mem_Free, self->data);
         } else {
-            oldPrev = self->prev;
+            ArrayObj *oldPrev = self->prev;
             oldNext->prev = oldPrev;
             self->prev->next = self->next;
         }
@@ -40,8 +36,9 @@ GAME_FN(0x4a7a10, THISCALL, void, ScoreArray_Resize, (ArrayObj *self, uint32_t c
 
     self->data = 0;
     self->count = 0;
-    if (raw != 0) {
-        self->data = raw;
+
+    if (data != 0) {
+        self->data = data;
         self->elemSize = 4;
         self->prev = self;
         self->next = self;

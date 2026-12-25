@@ -1,26 +1,30 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* builds the 20-byte message sent via Effect_CanUseFaceUp */
-static void BuildMsg_5a08f0(uint8_t *buf, uint32_t p1, uint32_t side, int32_t p3, uint32_t v, int first) {
+/* builds the 20-byte message sent via Effect_CanUseFaceUp: an Effect for the lasting part of the card
+ * lying in this place, by_other: the other player is the one turning it up */
+static void BuildFaceUpMessage(uint8_t *message, uint32_t card, uint32_t side, int32_t row,
+    uint32_t card_word, int by_other) {
     uint32_t i;
-    uint16_t f12;
-    for (i = 0; i < 20; i++) buf[i] = 0;
-    f12 = (uint16_t)((((uint32_t)(p3 + 5) << 1) & 0x3e) ^ ((side & 1) | (first ? 0x4000 : 0)));
-    f12 |= 0x1000;
-    FIELD(uint16_t, buf, 0) = (uint16_t)p1;
-    FIELD(uint16_t, buf, 2) = f12;
-    FIELD(uint16_t, buf, 4) = (uint16_t)((((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2) << 5);
+    uint16_t word2;
+    for (i = 0; i < 20; i++) message[i] = 0;
+    word2 = (uint16_t)((((uint32_t)(row + 5) << 1) & 0x3e) ^ ((side & 1) | (by_other ? 0x4000 : 0)));
+    word2 |= 0x1000;                                /* part 1: the card's lasting effect */
+    FIELD(uint16_t, message, 0) = (uint16_t)card;   /* Effect.id */
+    FIELD(uint16_t, message, 2) = word2;            /* player, place, by_other */
+    FIELD(uint16_t, message, 4) = (uint16_t)((((card_word >> 12) & 1) + ((card_word >> 24) & 0x7f) * 2) << 5);
 }
 
-GAME_FN(0x5a08f0, CDECLCALL, uint16_t, Spell_GetActions, (uint32_t p1, uint32_t side, int32_t p3)) {
+/* which actions the menu offers for the spell or trap card in this spell row, bit 3 (8) is activating it */
+GAME_FN(0x5a08f0, CDECLCALL, uint16_t, Spell_GetActions, (uint32_t card, uint32_t side, int32_t row)) {
     uint32_t result = 0;
-    uint8_t *ent = (uint8_t *)(ADDR(SpellPlace_Card) + (uint32_t)p3 * 0x90 + (side & 1) * 0xd44);
-    uint32_t v = *(uint32_t *)ent;
-    uint8_t buf[20];
+    /* the card's place, reached as PLACE_OF(side, row + 5) */
+    uint8_t *place = (uint8_t *)(ADDR(SpellPlace_Card) + (uint32_t)row * 0x90 + (side & 1) * 0xd44);
+    uint32_t card_word = *(uint32_t *)place;
+    uint8_t message[20];
     uint32_t r;
 
     if (GAME_VAR(int32_t, ADDR(Cursor_Place)) <= 10) {
-        r = CALL(Card_IsProhibited, p1 & 0xffff, ((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2);
+        r = CALL(Card_IsProhibited, card & 0xffff, ((card_word >> 12) & 1) + ((card_word >> 24) & 0x7f) * 2);
         if (r != 0) {
             if (side == (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) {
                 CALL(Hint_Set, 0x10);
@@ -30,76 +34,76 @@ GAME_FN(0x5a08f0, CDECLCALL, uint16_t, Spell_GetActions, (uint32_t p1, uint32_t 
     }
 
     if (side == ((uint32_t)(uint8_t)~Duel_Seats & 1)) {
-        if (CALL(Card_IsMonster, p1) == 0 && (ent[6] & 2) != 0 &&
-            CALL(Card_IsInSet, p1 & 0xffff) != 0) {
-            BuildMsg_5a08f0(buf, p1, side, p3, *(uint32_t *)ent, 1);
+        if (CALL(Card_IsMonster, card) == 0 && (place[6] & 2) != 0 &&      /* face up */
+            CALL(Card_IsInSet, card & 0xffff) != 0) {
+            BuildFaceUpMessage(message, card, side, row, *(uint32_t *)place, 1);
             CALL(Hint_Set, 4);
-            if (CALL(Effect_CanUseFaceUp, buf, 0) != 0) return 8;
+            if (CALL(Effect_CanUseFaceUp, message, 0) != 0) return 8;
             return 0;
         }
         return 0;
     }
 
-    r = CALL(Card_Type, p1) & 0xffff;
-    if (r == 0x15) {
-        if ((ent[6] & 2) == 0) {
+    r = CALL(Card_Type, card) & 0xffff;
+    if (r == TYPE_TRAP) {
+        if ((place[6] & 2) == 0) {                                         /* still face down */
             CALL(Hint_Set, 4);
-            if ((ent[7] & 4) == 0) {
+            if ((place[7] & 4) == 0) {                                     /* may_use */
                 CALL(Hint_Set, 1);
-                goto end;
+                goto done;
             }
-            goto send_ed20;
+            goto try_use_set;
         }
-        if (CALL(Card_IsMonster, p1) != 0) goto end;
-        if (CALL(Card_HasFieldEffect, p1 & 0xffff) == 0) goto end;
-        BuildMsg_5a08f0(buf, p1, side, p3, *(uint32_t *)ent, 0);
+        if (CALL(Card_IsMonster, card) != 0) goto done;
+        if (CALL(Card_HasFieldEffect, card & 0xffff) == 0) goto done;
+        BuildFaceUpMessage(message, card, side, row, *(uint32_t *)place, 0);
         CALL(Hint_Set, 4);
-        if (CALL(Effect_CanUseFaceUp, buf, 0) != 0) result = 8;
-    } else if (r == 0x16) {
-        uint32_t esi;
-        uint16_t cx, ax;
-        if ((ent[6] & 2) != 0) {
-            if (CALL(Card_IsMonster, p1) != 0) goto end;
-            if (CALL(Card_HasFieldEffect, p1 & 0xffff) == 0) goto end;
+        if (CALL(Effect_CanUseFaceUp, message, 0) != 0) result = 8;
+    } else if (r == TYPE_SPELL) {
+        uint32_t quick_play;
+        uint16_t phase, phase_bits;
+        if ((place[6] & 2) != 0) {                                         /* face up */
+            if (CALL(Card_IsMonster, card) != 0) goto done;
+            if (CALL(Card_HasFieldEffect, card & 0xffff) == 0) goto done;
             CALL(Hint_Set, 4);
-            if (CALL(Place_CanUseFaceUp, side, (uint32_t)(p3 + 5), p1 & 0xffff) != 0) result = 8;
-            goto end;
+            if (CALL(Place_CanUseFaceUp, side, (uint32_t)(row + 5), card & 0xffff) != 0) result = 8;
+            goto done;
         }
         CALL(Hint_Set, 4);
-        if ((ent[7] & 4) == 0) goto end;
-        esi = ((CALL(Card_SpellIcon, p1) & 0xffff) == 5) ? 1 : 0;
-        cx = GAME_VAR(uint16_t, ADDR(Duel_Phase));
-        ax = cx & 0xe;
-        if ((ax == 4 || ax == 8) && (((uint8_t)cx ^ Duel_Seats) & 1) == 0) {
-            esi = 1;
+        if ((place[7] & 4) == 0) goto done;                                /* may_use */
+        quick_play = ((CALL(Card_SpellIcon, card) & 0xffff) == 5) ? 1 : 0; /* quick-play spell */
+        phase = GAME_VAR(uint16_t, ADDR(Duel_Phase));
+        phase_bits = phase & 0xe;
+        if ((phase_bits == 4 || phase_bits == 8) && (((uint8_t)phase ^ Duel_Seats) & 1) == 0) {
+            quick_play = 1;                                                /* own main phase */
         }
-        if (ax == 2) {
-            if ((CALL(Card_Kind, p1) & 0xffff) != 0x428) {
-                cx = GAME_VAR(uint16_t, ADDR(Duel_Phase));
-                goto check_esi;
+        if (phase_bits == 2) {                                             /* standby phase */
+            if ((CALL(Card_Kind, card) & 0xffff) != KIND_CURSE_OF_FIEND) {
+                phase = GAME_VAR(uint16_t, ADDR(Duel_Phase));
+                goto check_quick_play;
             }
-            goto do_send;
+            goto activate;
         }
-    check_esi:
-        if (esi == 0) {
-            if ((cx & 0xe) == 6) {
+    check_quick_play:
+        if (quick_play == 0) {
+            if ((phase & 0xe) == 6) {                                      /* battle phase */
                 CALL(Hint_Set, 5);
             }
-            goto end;
+            goto done;
         }
-    do_send:
-        if ((CALL(Card_SpellIcon, p1) & 0xffff) == 3) {
+    activate:
+        if ((CALL(Card_SpellIcon, card) & 0xffff) == 3) {                  /* equip spell */
             CALL(Hint_Set, 10);
         }
-    send_ed20:
-        if (CALL(Place_CanUseSet, side, (uint32_t)(p3 + 5), p1 & 0xffff) != 0) result = 8;
+    try_use_set:
+        if (CALL(Place_CanUseSet, side, (uint32_t)(row + 5), card & 0xffff) != 0) result = 8;
     } else {
-        goto end;
+        goto done;
     }
 
-end:
-    if (CALL(Card_IsMonster, p1) == 0 && CALL(Place_HasMark, side, 0xb, 0x520) != 0) {
-        result &= 0xfff7;
+done:
+    if (CALL(Card_IsMonster, card) == 0 && CALL(Place_HasMark, side, LINK_LASTING_MARK, KIND_COLD_WAVE) != 0) {
+        result &= 0xfff7;                          /* Cold Wave: it may not be activated this turn */
     }
     return result & 0xffff;
 }

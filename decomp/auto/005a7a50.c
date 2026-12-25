@@ -1,67 +1,60 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
+#include "../types/events.h"
 
-GAME_FN(0x5a7a50, CDECLCALL, uint32_t, Standby_AskCurseOfFiend, (uint32_t param_1)) {
-    uint32_t g;
-    uint32_t nr;
-    uint32_t ea;
-    uint32_t idx;
-    uint32_t val;
-    uint32_t id;
-    uint32_t r;
-    uint32_t e;
-    uint16_t w;
+/* Asks about every set Curse of Fiend in the spell and trap row, one dialog per card */
+GAME_FN(0x5a7a50, CDECLCALL, uint32_t, Standby_AskCurseOfFiend, (uint32_t player)) {
     uint8_t buf[256] = {0};
 
-    g = Duel_ListState;
-    nr = (g >> 8) & 0x7f;
-    if (nr != 0) {
+    uint32_t state = Duel_ListState;
+    uint32_t place_no = (state >> 8) & 0x7f;
+    if (place_no != 0) {
+        /* the question was asked before, place_no is the place of the card it was asked about */
         if (Dialog_Answer == 0)
             return 1;
-        ea = param_1 & 1;
-        idx = nr * 0x24 + ea * 0x351;
-        id = ((uint32_t *)0xa55d74)[idx] & 0xfff;
-        CALL(Event_Post, (param_1 != 0 ? 0x8000u : 0u) | 0x91u, nr, 0, 0);
-        val = ((uint32_t *)0xa55d74)[idx];
-        CALL(Effect_QueueAlways,
-                   ((((nr & 0x1f) | (param_1 << 15)) << 16) | id),
-                   ((val >> 12) & 1) + (((val >> 24) & 0x7f) << 1));
-        g = Duel_ListState;
-        Duel_ListState = (g & 0xffff0000u) | (g & 0x80ffu);
+        uint32_t side = player & 1;
+        /* PLAYERS[side].places[place_no].card, counted in dwords */
+        uint32_t card_offset = place_no * 0x24 + side * 0x351;
+        uint32_t id = ((uint32_t *)ADDR(Place_Card))[card_offset] & 0xfff;
+        CALL(Event_Post, (player != 0 ? 0x8000u : 0u) | EVENT_USE_SET_CARD, place_no, 0, 0);
+        uint32_t card = ((uint32_t *)ADDR(Place_Card))[card_offset];
+        CALL(Effect_QueueAlways, (((place_no & 0x1f) | (player << 15)) << 16) | id,
+             ((card >> 12) & 1) + (((card >> 24) & 0x7f) << 1));
+        state = Duel_ListState;
+        Duel_ListState = (state & 0xffff0000u) | (state & 0x80ffu);  /* the step is done, on to the next entry */
         return 0;
     }
-    g = Duel_ListState;
-    Duel_ListState = (g & 0xffff0000u) | (((g & 0x85ffu) | 0x500u) & 0xffffu);
+
+    state = Duel_ListState;
+    Duel_ListState = (state & 0xffff0000u) | (((state & 0x85ffu) | 0x500u) & 0xffffu);  /* start at place 5 */
     for (;;) {
-        g = Duel_ListState;
-        if ((g & 0x7f00u) >= 0xa00u)
+        state = Duel_ListState;
+        if ((state & 0x7f00u) >= 0xa00u)
             return 1;
-        ea = param_1 & 1;
-        nr = (g >> 8) & 0x7f;
-        idx = nr * 0x24 + ea * 0x351;
-        id = ((uint32_t *)0xa55d74)[idx] & 0xfff;
-        r = CALL(Card_Kind, id);
-        if ((uint16_t)r == 0x428) {
-            r = CALL(Place_CanUseSet, param_1, nr, id);
-            if (r != 0) {
-                uint8_t b = Duel_Seats;
-                e = (uint32_t)(b >> 1) & 3u;
-                if ((e >> (param_1 & 31)) & 1u) {
+        place_no = (state >> 8) & 0x7f;
+        uint32_t side = player & 1;
+        uint32_t card_offset = place_no * 0x24 + side * 0x351;
+        uint32_t id = ((uint32_t *)ADDR(Place_Card))[card_offset] & 0xfff;
+        uint32_t result = CALL(Card_Kind, id);
+        if ((uint16_t)result == KIND_CURSE_OF_FIEND) {
+            result = CALL(Place_CanUseSet, player, place_no, id);
+            if (result != 0) {
+                uint32_t computer_sides = (uint32_t)(Duel_Seats >> 1) & 3u;
+                if ((computer_sides >> (player & 31)) & 1u) {
                     Dialog_Answer = 1;
                     return 0;
                 }
-                w = *(uint16_t *)((uint32_t *)ADDR(Place_Card) + idx);
-                id = w & 0xfff;
-                r = CALL(Card_Name, id);
-                CALL(Format_ExpandString, buf, 0xfa, r);
+                uint16_t card = *(uint16_t *)((uint32_t *)ADDR(Place_Card) + card_offset);
+                id = card & 0xfff;
+                result = CALL(Card_Name, id);
+                CALL(Format_ExpandString, buf, STR(0xfa, "Activate the effect of @2%s@0?"), result);
                 CALL(Dialog_SetText, buf);
-                CALL(Dialog_SetKind, 1, 0);
+                CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
                 return 0;
             }
         }
-        g = Duel_ListState;
-        {
-            uint32_t t = (((g & 0xff00u) + 0x100u) ^ g) & 0x7f00u;
-            Duel_ListState = (g & 0xffff0000u) | ((g ^ t) & 0xffffu);
-        }
+        /* on to the next place, the step field wraps back to 0 past the end of the row */
+        state = Duel_ListState;
+        uint32_t advanced = (((state & 0xff00u) + 0x100u) ^ state) & 0x7f00u;
+        Duel_ListState = (state & 0xffff0000u) | ((state ^ advanced) & 0xffffu);
     }
 }

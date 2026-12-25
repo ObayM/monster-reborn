@@ -20,7 +20,7 @@ GAME_FN(0x5c78e5, CDECLCALL, int, Crt_MapLocaleString, (uint32_t locale, uint32_
     int mapped_length = WIN32(LCMapStringW, locale, flags, wide, wide_length, 0, 0);
     if (!mapped_length) return 0;
 
-    if (flags & 0x400) {   /* a sort key comes out as bytes */
+    if (flags & 0x400) {   /* a sort key comes out as bytes, so it is written straight to the caller's buffer */
         if (!out_length) return mapped_length;
         if (mapped_length > out_length) return 0;
         return WIN32(LCMapStringW, locale, flags, wide, wide_length, out, out_length) ? mapped_length : 0;

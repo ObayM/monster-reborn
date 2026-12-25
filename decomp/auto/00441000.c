@@ -1,77 +1,77 @@
-#include "../decomp.h"
+#include "../types/dialogs.h"
 
-/* Picks two UI entry indices, computes their geometry, and issues draw callbacks through arg's vtable */
-GAME_FN(0x441000, THISCALL, void, CoinDialog_Draw, (uint8_t *self, uint8_t *arg)) {
-    int32_t idx = 0;    /* esp0+0x10 */
-    int32_t q = 0;      /* esp0+0x0c */
-    int32_t h = 0;      /* esp0+0x14 */
-    int32_t j = 0;      /* esp0+0x18 */
-    int32_t rect[4];    /* esp0+0x20 .. esp0+0x2c */
-    int32_t i = 0;
-    int32_t k;
-    int special;
+/* Draws the two faces of the coin side by side over the window, showing the picture the animation is on */
+GAME_FN(0x441000, THISCALL, void, CoinDialog_Draw, (CoinDialog *self, uint8_t *arg)) {
+    int32_t frame = 0;
+    int32_t picture_width = 0;
+    int32_t picture_height = 0;
+    int32_t row = 0;
+    int32_t rect[4];
+    int32_t offset = 0;
+    int32_t face;
+    int32_t highlighted;
     int32_t x;
     int32_t y;
-    uint32_t obj;
-    uint32_t *vt;
-    uint32_t *vtarg;
+    void *surface;
+    uint32_t *vtable;
+    uint32_t *arg_vtable;
 
     CALL(Dialog_Draw, self, arg);
 
-    if (*(uint32_t *)(self + 0x14) != 0)
+    if (self->dialog.popup.fade != 0)
         return;
 
-    idx = 0;
+    frame = 0;
     {
-        uint32_t p = *(uint32_t *)(self + 0x138);
-        vt = (uint32_t *)*(uint32_t *)p;
-        CALL_THIS(vt[0], p, &idx);
+        void *frame_source = self->coins.list.ref.obj;
+        vtable = (uint32_t *)*(uint32_t *)frame_source;
+        CALL_THIS(vtable[0], frame_source, &frame);
     }
-    vt = (uint32_t *)*(uint32_t *)(self + 0xe8);
-    CALL_THIS(vt[2], self + 0xe8, idx, 0xffffffffu);
-    *(uint32_t *)(*(uint32_t *)(self + 0x110) + (uint32_t)idx * 4u) = 0;
+    vtable = (uint32_t *)*(uint32_t *)&self->coins;
+    CALL_THIS(vtable[2], &self->coins, frame, 0xffffffffu);
+    *(uint32_t *)(FIELD(uint32_t, self, 0x110) + (uint32_t)frame * 4u) = 0;
 
-    obj = *(uint32_t *)(*(uint32_t *)(self + 0x148) + (uint32_t)idx * 8u + 4u);
-    vt = (uint32_t *)*(uint32_t *)obj;
-    CALL_THIS(vt[0x38 / 4], obj, &q, &h);
+    surface = ((OwnedPtr *)self->coins.list.images.first)[frame].ptr;
+    vtable = (uint32_t *)*(uint32_t *)surface;
+    CALL_THIS(vtable[0x38 / 4], surface, &picture_width, &picture_height);
 
-    q = q / *(int32_t *)(*(uint32_t *)(self + 0xf0) + 4);
+    picture_width = picture_width / *(int32_t *)(self->coins.list.names + 4);
 
-    j = 0;
-    i = 0;
+    row = 0;
+    offset = 0;
     do {
-        k = (j != 0) ? 13 : 6;
-        rect[0] = (int32_t)((uint32_t)k * (uint32_t)q);
+        face = (row != 0) ? 13 : 6;
+        rect[0] = (int32_t)((uint32_t)face * (uint32_t)picture_width);
         rect[1] = 0;
-        rect[2] = (int32_t)((uint32_t)(k + 1) * (uint32_t)q);
-        rect[3] = h;
+        rect[2] = (int32_t)((uint32_t)(face + 1) * (uint32_t)picture_width);
+        rect[3] = picture_height;
 
-        special = (j == *(int32_t *)(self + 0x174)) && ((*(uint8_t *)(self + 0x178) & 2) == 0);
+        highlighted = (row == self->highlighted) && ((*(uint8_t *)&self->chosen_time & 2) == 0);
 
-        idx = 0;
+        frame = 0;
         {
-            uint32_t p = *(uint32_t *)(self + 0x138);
-            vt = (uint32_t *)*(uint32_t *)p;
-            CALL_THIS(vt[0], p, &idx);
+            void *frame_source = self->coins.list.ref.obj;
+            vtable = (uint32_t *)*(uint32_t *)frame_source;
+            CALL_THIS(vtable[0], frame_source, &frame);
         }
-        vt = (uint32_t *)*(uint32_t *)(self + 0xe8);
-        CALL_THIS(vt[2], self + 0xe8, idx, 0xffffffffu);
-        *(uint32_t *)(*(uint32_t *)(self + 0x110) + (uint32_t)idx * 4u) = 0;
+        vtable = (uint32_t *)*(uint32_t *)&self->coins;
+        CALL_THIS(vtable[2], &self->coins, frame, 0xffffffffu);
+        *(uint32_t *)(FIELD(uint32_t, self, 0x110) + (uint32_t)frame * 4u) = 0;
 
-        y = (int32_t)((uint32_t)(*(int32_t *)(self + 0x30) / 2) - (uint32_t)(h / 2)
-                      + (uint32_t)*(int32_t *)(self + 0x20) - 0x19u);
-        x = (int32_t)((uint32_t)*(int32_t *)(self + 0x1c) - (uint32_t)(q / 2)
-                      + (uint32_t)i - 0x32u);
+        y = (int32_t)((uint32_t)(self->dialog.popup.height / 2) - (uint32_t)(picture_height / 2)
+                      + (uint32_t)self->dialog.popup.y - 0x19u);
+        x = (int32_t)((uint32_t)self->dialog.popup.x - (uint32_t)(picture_width / 2)
+                      + (uint32_t)offset - 0x32u);
 
-        obj = *(uint32_t *)(*(uint32_t *)(self + 0x148) + (uint32_t)idx * 8u + 4u);
-        vtarg = (uint32_t *)*(uint32_t *)arg;
+        surface = ((OwnedPtr *)self->coins.list.images.first)[frame].ptr;
+        arg_vtable = (uint32_t *)*(uint32_t *)arg;
 
-        if (special)
-            CALL_THIS(vtarg[0x4c / 4], arg, obj, x, y, rect, 0, 0);
+        if (highlighted)
+            CALL_THIS(arg_vtable[0x4c / 4], arg, surface, x, y, rect, 0, 0);
         else
-            CALL_THIS(vtarg[0x48 / 4], arg, obj, x, y, 0x80u, rect, 0, 0);
+            CALL_THIS(arg_vtable[0x48 / 4], arg, surface, x, y, 0x80u, rect, 0, 0);
 
-        i += 100;
-        j += 1;
-    } while (i < 200);
+        offset += 100;
+        row += 1;
+    } while (offset < 200);
 }

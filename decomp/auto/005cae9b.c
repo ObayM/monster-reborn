@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
-/* CRT lock acquire: locks one of the static _iob-style entries via _lock(index), otherwise EnterCriticalSection on the object's embedded lock at +0x20 */
-GAME_FN(0x5cae9b, CDECLCALL, void, CRT_LockFile, (uint32_t p)) {
-    if (p >= 0x5f1c18 && p <= 0x5f1e78) {
-        CALL(Crt_Lock, ((int32_t)(p - 0x5f1c18) >> 5) + 0x1c);
+/* locks a FILE: the 20 built in streams go through the lock table, anything else has its own critical section at +0x20 */
+GAME_FN(0x5cae9b, CDECLCALL, void, CRT_LockFile, (uint32_t file)) {
+    if (file >= 0x5f1c18 && file <= 0x5f1e78) {
+        CALL(Crt_Lock, ((int32_t)(file - 0x5f1c18) >> 5) + 0x1c);
         return;
     }
-    WIN32(EnterCriticalSection, p + 0x20);
+    WIN32(EnterCriticalSection, file + 0x20);
 }

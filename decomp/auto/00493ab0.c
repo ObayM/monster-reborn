@@ -1,18 +1,19 @@
-#include "../decomp.h"
+#include "../types/win_app.h"
 
-/* Creates the window, runs the program and tears the window down. */
+/* Creates the window, runs the program and tears the window down. Runs as the thread body,
+ * with the Thread base of the program as this. */
 GAME_FN(0x493ab0, THISCALL, void, WinApp_ThreadMain, (uint8_t *self))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *ctx = self - 4;
-    uint32_t *vt;
-    uint32_t p;
-    uint32_t p14;
-    uint8_t v;
-    uint8_t *q;
+    WinApp *app = (WinApp *)(self - 4);
+    uint32_t *vtable;
+    uint32_t text;
+    uint32_t title_text;
+    uint8_t users;
+    uint8_t *block;
 
-    vt = *(uint32_t **)ctx;
-    if (CALL_THIS(vt[4], ctx) != 0)
+    vtable = *(uint32_t **)app;
+    if (CALL_THIS(vtable[4], app) != 0)
         return;
 
     *(volatile uint8_t *)(frame + 0x10) = ORIG_STACK(uint8_t, 0xf);
@@ -21,19 +22,20 @@ GAME_FN(0x493ab0, THISCALL, void, WinApp_ThreadMain, (uint8_t *self))
     *(volatile uint8_t *)(frame + 0x20) = ORIG_STACK(uint8_t, 0xf);
     CALL(String_Tidy, (uint32_t *)(frame + 0x20), 0);
 
-    *(volatile uint32_t *)(frame + 0x38) = 0x10ca0000u;
+    *(volatile uint32_t *)(frame + 0x38) = 0x10ca0000;
 
-    vt = *(uint32_t **)ctx;
-    if (CALL_THIS(vt[5], ctx, (uint8_t *)(frame + 0x10)) != 0) {
+    vtable = *(uint32_t **)app;
+    if (CALL_THIS(vtable[WINAPP_GET_SETTINGS / 4], app, (uint8_t *)(frame + 0x10)) != 0) {
         CALL(String_Tidy, (uint32_t *)(frame + 0x20), 1);
-        p = *(volatile uint32_t *)(frame + 0x14);
-        if (p != 0) {
-            q = (uint8_t *)(p - 1);
-            v = *q;
-            if (v == 0 || v == 0xff)
-                CALL(Mem_Free, q);
+        /* Text_Release, kept written out: the string's text is read from the frame again */
+        text = *(volatile uint32_t *)(frame + 0x14);
+        if (text != 0) {
+            block = (uint8_t *)(text - 1);
+            users = *block;
+            if (users == 0 || users == 0xff)
+                CALL(Mem_Free, block);
             else
-                *q = (uint8_t)(v - 1);
+                *block = (uint8_t)(users - 1);
         }
         return;
     }
@@ -44,59 +46,59 @@ GAME_FN(0x493ab0, THISCALL, void, WinApp_ThreadMain, (uint8_t *self))
         return;
     }
 
-    vt = *(uint32_t **)ctx;
-    if (CALL_THIS(vt[6], ctx) != 0) {
+    vtable = *(uint32_t **)app;
+    if (CALL_THIS(vtable[6], app) != 0) {
         CALL(String_Tidy, (uint32_t *)(frame + 0x20), 1);
-        p = *(volatile uint32_t *)(frame + 0x14);
-        if (p != 0) {
-            q = (uint8_t *)(p - 1);
-            v = *q;
-            if (v == 0 || v == 0xff)
-                CALL(Mem_Free, q);
+        text = *(volatile uint32_t *)(frame + 0x14);
+        if (text != 0) {
+            block = (uint8_t *)(text - 1);
+            users = *block;
+            if (users == 0 || users == 0xff)
+                CALL(Mem_Free, block);
             else
-                *q = (uint8_t)(v - 1);
+                *block = (uint8_t)(users - 1);
         }
         return;
     }
 
-    CALL(ThreadTable_AddApp, ctx);
-    CALL(WindowHandlers_AddForCurrentThread, ctx);
+    CALL(ThreadTable_AddApp, app);
+    CALL(WindowHandlers_AddForCurrentThread, app);
 
-    *(volatile uint8_t *)(self + 0x80) = 1;
-    vt = *(uint32_t **)ctx;
-    CALL_THIS(vt[3], ctx);
+    *(volatile uint8_t *)(self + 0x80) = 1;   /* app->in_main_loop */
+    vtable = *(uint32_t **)app;
+    CALL_THIS(vtable[WINAPP_MAIN_LOOP / 4], app);
     *(volatile uint8_t *)(self + 0x80) = 0;
 
-    vt = *(uint32_t **)ctx;
-    CALL_THIS(vt[7], ctx);
+    vtable = *(uint32_t **)app;
+    CALL_THIS(vtable[7], app);
 
-    WIN32(SendMessageA, *(uint32_t *)(self + 0x18), 2, 0, 0);
+    WIN32(SendMessageA, *(uint32_t *)(self + 0x18), 2, 0, 0);   /* app->hwnd, WM_DESTROY */
 
-    CALL(WindowHandlers_RemoveForCurrentThread, ctx);
-    CALL(ThreadTable_RemoveApp, ctx);
-    CALL(WinApp_Finish, ctx);
+    CALL(WindowHandlers_RemoveForCurrentThread, app);
+    CALL(ThreadTable_RemoveApp, app);
+    CALL(WinApp_Finish, app);
 
-    p = *(volatile uint32_t *)(frame + 0x24);
-    if (p != 0) {
-        q = (uint8_t *)(p - 1);
-        v = *q;
-        if (v == 0 || v == 0xff)
-            CALL(Mem_Free, q);
+    text = *(volatile uint32_t *)(frame + 0x24);   /* the class name's text */
+    if (text != 0) {
+        block = (uint8_t *)(text - 1);
+        users = *block;
+        if (users == 0 || users == 0xff)
+            CALL(Mem_Free, block);
         else
-            *q = (uint8_t)(v - 1);
+            *block = (uint8_t)(users - 1);
     }
 
-    p14 = *(volatile uint32_t *)(frame + 0x14);
+    title_text = *(volatile uint32_t *)(frame + 0x14);
     *(volatile uint32_t *)(frame + 0x24) = 0;
     *(volatile uint32_t *)(frame + 0x28) = 0;
     *(volatile uint32_t *)(frame + 0x2c) = 0;
 
-    if (p14 != 0) {
-        q = (uint8_t *)(p14 - 1);
-        v = *q;
-        if (v == 0 || v == 0xff)
-            CALL(Mem_Free, q);
+    if (title_text != 0) {
+        block = (uint8_t *)(title_text - 1);
+        users = *block;
+        if (users == 0 || users == 0xff)
+            CALL(Mem_Free, block);
         else
-            *q = (uint8_t)(v - 1);
+            *block = (uint8_t)(users - 1);
     }
 }

@@ -1,17 +1,18 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x589c00, CDECLCALL, uint16_t, Run_FairysHandMirror, (uint8_t *param_1, uint8_t *param_2))
-{
-    uint8_t *esi = param_1;
-    if ((*(uint8_t *)(esi + 4) & 4) == 0) {
-        if (CALL(Effect_TargetIsThere, esi, 0, &param_1) != 0) {
-            uint32_t v = (uint32_t)param_1;
-            uint32_t idx = (v & 1u) * 0x351u + ((v >> 8) & 0xffu) * 0x24u;
-            uint32_t *table = &Place_Card;
-            if ((table[idx] & 0xfffu) != 0) {
-                *(uint16_t *)(param_2 + 6) = *(uint16_t *)(esi + 6);
-            }
-        }
-    }
+/* Fairy's Hand Mirror: give the spell it answers the monster that was picked as the new target */
+GAME_FN(0x589c00, CDECLCALL, uint16_t, Run_FairysHandMirror, (Effect *effect, Effect *cause)) {
+    Effect *mirror = effect;
+    uint32_t spot;
+
+    if (mirror->negated)
+        return 0;
+    /* Effect_TargetIsThere puts the place of target 0 over the first argument on the stack */
+    if (CALL(Effect_TargetIsThere, mirror, 0, &effect) == 0)
+        return 0;
+    spot = (uint32_t)effect;
+    if (PLACE_OF(spot & 1, (spot >> 8) & 0xff)->card.id == 0)
+        return 0;
+    cause->targets[0] = mirror->targets[0];
     return 0;
 }

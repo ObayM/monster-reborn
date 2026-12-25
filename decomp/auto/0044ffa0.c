@@ -1,43 +1,42 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
+#include "../types/screen_effect.h"
 
-/* tears down the members of an object: releases the string at +0xfc, destroys the 8-byte-element array at +0xdc,
-   resets the sub-object at +0x7c, then destroys the sub-object at +0x24 and the base at +0x00 */
-GAME_FN(0x44ffa0, THISCALL, uint32_t, SpSummonEffect_Destruct, (uint8_t *self)) {
-    uint32_t p, begin, end;
+/* destructor: frees the canvas, releases the layout's name and its picture list, then the card art and the base */
+GAME_FN(0x44ffa0, THISCALL, uint32_t, SpSummonEffect_Destruct, (SpSummonEffect *self)) {
+    OwnedPtr *item;
 
-    CALL(Surface_Destruct, self + 0x108);
+    CALL(Surface_Destruct, &self->canvas);
 
-    p = FIELD(uint32_t, self, 0xfc);
-    if (p != 0) {
-        uint8_t c = *(uint8_t *)(p - 1);
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, (uint8_t *)(p - 1));
+    char *text = self->pictures.name.text;
+    if (text != 0) {
+        uint8_t users = *(uint8_t *)(text - 1);
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, (uint8_t *)(text - 1));
         } else {
-            *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
+            *(uint8_t *)(text - 1) = (uint8_t)(users - 1);
         }
     }
-    FIELD(uint32_t, self, 0xfc) = 0;
-    FIELD(uint32_t, self, 0x100) = 0;
-    FIELD(uint32_t, self, 0x104) = 0;
+    String_Reset(&self->pictures.name);
 
-    FIELD(uint32_t, self, 0x7c) = ADDR(ImageList_Vtable);
+    self->pictures.list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), &self->pictures.list, 0x7fffffff);
 
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x7c, 0x7fffffff);
-
-    /* the original's first loop (call OwnedPtr_MoveAssign) is unreachable: cmp edi,edi always sets ZF */
-    begin = FIELD(uint32_t, self, 0xdc);
-    end = FIELD(uint32_t, self, 0xe0);
-    for (p = begin; p != end; p += 8) {
-        CALL(OwnedPtr_Delete, (uint8_t *)p, 0);
+    /* the original also has a first loop of OwnedPtr_MoveAssign calls before this one: cmp edi,edi
+       always sets ZF, so it never runs */
+    OwnedPtr *first = (OwnedPtr *)self->pictures.list.images.first;
+    OwnedPtr *end = (OwnedPtr *)self->pictures.list.images.last;
+    for (item = first; item != end; item++) {
+        CALL(OwnedPtr_Delete, item, 0);
     }
-    FIELD(uint32_t, self, 0xe0) = begin;
-    for (p = FIELD(uint32_t, self, 0xdc); p != begin; p += 8) CALL(OwnedPtr_Delete, (uint8_t *)p, 0);
-    CALL(Mem_Free, FIELD(uint32_t, self, 0xdc));
-    FIELD(uint32_t, self, 0xdc) = 0;
-    FIELD(uint32_t, self, 0xe0) = 0;
-    FIELD(uint32_t, self, 0xe4) = 0;
+    self->pictures.list.images.last = (uint8_t *)first;
+    for (item = (OwnedPtr *)self->pictures.list.images.first; item != first; item++)
+        CALL(OwnedPtr_Delete, item, 0);
+    CALL(Mem_Free, self->pictures.list.images.first);
+    self->pictures.list.images.first = NULL;
+    self->pictures.list.images.last = NULL;
+    self->pictures.list.images.end = NULL;
 
-    CALL(AssetList_Destruct, self + 0x7c);
-    CALL(CardArt_Destruct, self + 0x24);
+    CALL(AssetList_Destruct, (AssetList *)&self->pictures.list);
+    CALL(CardArt_Destruct, &self->art);
     return CALL(ScreenObject_Destruct, self);
 }

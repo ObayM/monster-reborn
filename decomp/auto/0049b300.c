@@ -1,63 +1,62 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
+/* per pixel: dst - src, with the per channel borrows worked out in parallel */
 static uint32_t BlendPixel_49b300(uint32_t src, uint32_t dst)
 {
-    uint32_t inv = ~dst;
-    uint32_t a = src & inv;
-    uint32_t b = src ^ inv;
+    uint32_t flip = ~dst;
+    uint32_t generate = src & flip;
+    uint32_t propagate = src ^ flip;
 
-    a <<= 1;
-    b &= 0x00fefefeu;
-    a += b;
-    a &= 0x01010100u;
-    a >>= 8;
-    a += 0x007f7f7fu;
-    a ^= 0x007f7f7fu;
+    generate <<= 1;
+    propagate &= 0x00fefefe;
+    generate += propagate;
+    generate &= 0x01010100;
+    generate >>= 8;
+    generate += 0x007f7f7f;
+    generate ^= 0x007f7f7f;
 
-    return (dst | a) - (src | a);
+    return (dst | generate) - (src | generate);
 }
 
 /* blends a clipped source surface into the destination with stepped sampling */
 GAME_FN(0x49b300, THISCALL, uint32_t, Canvas_FlipSub,
-        (uint8_t *self, uint8_t *arg1, uint32_t arg2, uint32_t arg3,
-         uint32_t arg4, uint32_t arg5, uint32_t arg6))
+        (Canvas *self, CanvasRef *src_ref, uint32_t arg2, uint32_t arg3,
+         int32_t *arg4, int32_t *arg5, int32_t *arg6))
 {
-    uint32_t src_desc_bits = FIELD(uint32_t, arg1, 8);
-    uint8_t *src_desc = (uint8_t *)(uintptr_t)src_desc_bits;
+    Canvas *src = (Canvas *)(uintptr_t)src_ref->canvas;
 
-    if (CALL(Canvas_ClipFlipBlit, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+    if (CALL(Canvas_ClipFlipBlit, self, src_ref, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 
-    uint32_t right = FIELD(uint32_t, self, 0x84);
-    uint32_t left = FIELD(uint32_t, self, 0x78);
-    uint32_t bottom = FIELD(uint32_t, self, 0x80);
-    uint32_t top = FIELD(uint32_t, self, 0x7c);
-    uint32_t dest_pitch = FIELD(uint32_t, self, 0x28);
+    uint32_t dst_bottom = self->dst_bottom;
+    uint32_t dst_left = self->dst_left;
+    uint32_t dst_right = self->dst_right;
+    uint32_t dst_top = self->dst_top;
+    uint32_t dst_pitch = self->pitch;
 
-    uint32_t outer_count = right - top;
-    uint32_t inner_count = bottom - left;
-    uint32_t dest_row_adjust = dest_pitch - (inner_count << 2);
+    uint32_t row_count = dst_bottom - dst_top;
+    uint32_t col_count = dst_right - dst_left;
+    uint32_t dst_row_advance = dst_pitch - (col_count << 2);
 
-    uint32_t src_pitch = FIELD(uint32_t, src_desc, 0x28);
-    uint32_t b = FIELD(uint32_t, self, 0x70);
+    uint32_t src_pitch = src->pitch;
+    uint32_t src_right = self->src_right;
 
-    uint32_t src_addr = FIELD(uint32_t, src_desc, 8)
-                      + FIELD(uint32_t, self, 0x6c) * src_pitch
-                      + (b << 2);
-    uint32_t dst_addr = FIELD(uint32_t, self, 8)
-                      + dest_pitch * top
-                      + (left << 2);
+    uint32_t src_addr = (uint32_t)(uintptr_t)src->pixels
+                      + self->src_top * src_pitch
+                      + (src_right << 2);
+    uint32_t dst_addr = (uint32_t)(uintptr_t)self->pixels
+                      + dst_pitch * dst_top
+                      + (dst_left << 2);
 
-    uint8_t mode = FIELD(uint8_t, self, 0x89);
-
-    if (mode == 1) {
-        uint32_t a = FIELD(uint32_t, self, 0x68);
-        uint32_t src_row_step = src_pitch + (((a << 30) - a + b) << 2);
-        uint32_t rows = outer_count;
+    if (self->unscaled == 1) {
+        uint32_t src_left = self->src_left;
+        /* shifted by 30 here and by 2 below, so the src_left term wraps back to minus itself */
+        uint32_t src_row_step = src_pitch + (((src_left << 30) - src_left + src_right) << 2);
+        uint32_t rows = row_count;
 
         do {
-            uint32_t cols = inner_count;
+            uint32_t cols = col_count;
             do {
                 uint32_t src_word = *(uint32_t *)(uintptr_t)(src_addr - 4);
                 src_addr -= 4;
@@ -67,54 +66,54 @@ GAME_FN(0x49b300, THISCALL, uint32_t, Canvas_FlipSub,
                 dst_addr += 4;
             } while (--cols != 0);
 
-            dst_addr += dest_row_adjust;
+            dst_addr += dst_row_advance;
             src_addr += src_row_step;
         } while (--rows != 0);
 
         return 0;
     }
 
-    uint32_t neg_step = (0u - FIELD(uint32_t, self, 0x98)) << 2;
-    uint32_t row_src_step = FIELD(uint32_t, self, 0xa8) * src_pitch;
+    uint32_t src_back_step = (0u - (uint32_t)self->x_step) << 2;
+    uint32_t row_src_step = (uint32_t)self->y_step * src_pitch;
 
-    uint32_t acc_x_reset = FIELD(uint32_t, self, 0x8c);
-    uint32_t acc_y = FIELD(uint32_t, self, 0x9c);
-    uint32_t add_x = FIELD(uint32_t, self, 0x90);
-    uint32_t sub_x = FIELD(uint32_t, self, 0x94);
-    uint32_t add_y = FIELD(uint32_t, self, 0xa0);
-    uint32_t sub_y = FIELD(uint32_t, self, 0xa4);
+    uint32_t x_error_start = self->x_error;
+    uint32_t y_error = self->y_error;
+    uint32_t x_add = self->x_add;
+    uint32_t x_wrap = self->x_wrap;
+    uint32_t y_add = self->y_add;
+    uint32_t y_wrap = self->y_wrap;
 
-    uint32_t rows = outer_count;
+    uint32_t rows = row_count;
 
     do {
-        uint32_t acc_x = acc_x_reset;
+        uint32_t x_error = x_error_start;
         uint32_t row_src_addr = src_addr;
-        uint32_t cols = inner_count;
+        uint32_t cols = col_count;
 
         do {
             uint32_t src_word = *(uint32_t *)(uintptr_t)(src_addr - 4);
             uint32_t dst_word = *(uint32_t *)(uintptr_t)dst_addr;
             *(uint32_t *)(uintptr_t)dst_addr = BlendPixel_49b300(src_word, dst_word);
 
-            src_addr += neg_step;
+            src_addr += src_back_step;
             dst_addr += 4;
 
-            uint32_t old_acc_x = acc_x;
-            acc_x += add_x;
-            if (acc_x < old_acc_x) {
+            uint32_t old_x_error = x_error;
+            x_error += x_add;
+            if (x_error < old_x_error) {
                 src_addr -= 4;
-                acc_x -= sub_x;
+                x_error -= x_wrap;
             }
         } while (--cols != 0);
 
         src_addr = row_src_addr + row_src_step;
-        dst_addr += dest_row_adjust;
+        dst_addr += dst_row_advance;
 
-        uint32_t old_acc_y = acc_y;
-        acc_y += add_y;
-        if (acc_y < old_acc_y) {
+        uint32_t old_y_error = y_error;
+        y_error += y_add;
+        if (y_error < old_y_error) {
             src_addr += src_pitch;
-            acc_y -= sub_y;
+            y_error -= y_wrap;
         }
     } while (--rows != 0);
 

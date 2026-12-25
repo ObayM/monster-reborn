@@ -20,27 +20,23 @@ GAME_FN(0x5c6732, CDECLCALL, uint32_t, Exception_FindCatchForOsError, (uint32_t 
                                                    uint32_t p7, uint32_t p8)) {
     uint8_t *ptd = (uint8_t *)CALL(Crt_GetPtd);
     uint32_t start, end;
-    RangeRecord *rec;
 
-    if (*(uint32_t *)(ptd + 0x68) != 0) {
-        uint32_t r = CALL(Exception_CallTranslator, p1, p2, p3, p4, p5, p7, p8);
-        if (r != 0) {
-            return r;
-        }
+    if (FIELD(uint32_t, ptd, 0x68) != 0) {
+        uint32_t result = CALL(Exception_CallTranslator, p1, p2, p3, p4, p5, p7, p8);
+        if (result != 0)
+            return result;
     }
 
-    rec = (RangeRecord *)CALL(Exception_GetTryRange, p5, p7, (uint32_t)p6, &start, &end);
-    while (start < end) {
-        if (rec->lo <= p6 && p6 <= rec->hi) {
-            uint32_t computed = (rec->index << 4) + rec->base;
-            uint32_t checked = *(uint32_t *)(computed - 0xc);
-            if (checked == 0 || *(uint8_t *)(checked + 8) == 0) {
-                CALL(Exception_CatchException, 
-                    p1, p2, p3, p4, p5, computed - 0x10, 0, (uint32_t)rec, p7, p8, 1);
+    RangeRecord *record = (RangeRecord *)CALL(Exception_GetTryRange, p5, p7, (uint32_t)p6, &start, &end);
+    for (; start < end; start++, record++) {
+        if (record->lo <= p6 && p6 <= record->hi) {
+            uint32_t handler = (record->index << 4) + record->base;
+            uint32_t catch_type = *(uint32_t *)(handler - 0xc);
+            if (catch_type == 0 || *(uint8_t *)(catch_type + 8) == 0) {
+                CALL(Exception_CatchException,
+                     p1, p2, p3, p4, p5, handler - 0x10, 0, (uint32_t)record, p7, p8, 1);
             }
         }
-        start++;
-        rec++;
     }
     return start;
 }

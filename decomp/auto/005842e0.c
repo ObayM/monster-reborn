@@ -1,23 +1,15 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5842e0, CDECLCALL, uint32_t, Run_DiscardRandom, (uint16_t *param_1)) {
-    uint32_t id = param_1[0];
-    uint32_t r = CALL(Card_Kind, id);
-    if ((uint16_t)r == 0x415) {
-        uint32_t flags = param_1[1];
-        uint32_t bit = flags & 1;
-        uint32_t idx = (flags >> 1) & 0x1f;
-        uint32_t v = ((uint32_t *)0x00a55d74)[idx * 0x24 + bit * 0x351];
-        if ((uint16_t)(v & 0xfff) != param_1[0]) {
+/* Robbin Goblin: the other player discards a card at random */
+GAME_FN(0x5842e0, CDECLCALL, uint32_t, Run_DiscardRandom, (Effect *effect)) {
+    if ((uint16_t)CALL(Card_Kind, effect->id) == KIND_ROBBIN_GOBLIN) {
+        Place *place = PLACE_OF(effect->player, effect->place);
+        if (place->card.id != effect->id)
             return 0;
-        }
     }
-    {
-        uint32_t flags = param_1[1];
-        if ((flags & 0x3000) == 0x1000) {
-            uint32_t r2 = CALL(Question_DiscardRandom, 1 - (flags & 1), 1, 1);
-            return r2 & 0xffff0000u;
-        }
-    }
+
+    if (effect->part == 1)      /* only the lasting effect asks for the discard */
+        return CALL(Question_DiscardRandom, 1 - effect->player, 1, 1) & 0xffff0000u;
+
     return 0;
 }

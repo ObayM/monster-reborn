@@ -1,55 +1,29 @@
-#include "../decomp.h"
+#include "../types/sound.h"
 
 /* Makes room for as many sounds as there are names. */
-GAME_FN(0x560000, THISCALL, void, SoundList_Resize, (uint32_t *self)) {
+GAME_FN(0x560000, THISCALL, void, SoundList_Resize, (SoundList *self)) {
     uint8_t *tmp = (uint8_t *)guest_frame() + 0x08;
-    uint32_t begin;
-    uint32_t n;
-    uint32_t size;
-    uint32_t end;
-    uint32_t newend;
-    uint32_t p;
-    uint32_t obj;
-    uint32_t vtbl;
-
     tmp[0] = 0;
     FIELD(uint32_t, tmp, 4) = 0;
+    SoundSlot *empty = (SoundSlot *)tmp;
 
-    begin = FIELD(uint32_t, self, 0x60);
-    n = FIELD(uint32_t, self, 0x04);
+    uint32_t count = self->list.count;
+    SoundSlot *first = (SoundSlot *)self->sounds.first;
+    uint32_t have = 0;
+    if (first != NULL) have = (uint32_t)((SoundSlot *)self->sounds.last - first);
 
-    if (begin == 0) {
-        size = 0;
-    } else {
-        end = FIELD(uint32_t, self, 0x64);
-        size = (uint32_t)(((int32_t)(end - begin)) >> 3);
-    }
-
-    if (size < n) {
-        CALL(Vector_InsertOwnedPtr, (uint32_t)self + 0x5c, FIELD(uint32_t, self, 0x64), n - size, tmp);
-    } else if (begin != 0) {
-        end = FIELD(uint32_t, self, 0x64);
-        size = (uint32_t)(((int32_t)(end - begin)) >> 3);
-        if (n < size) {
-            newend = begin + n * 8;
-            for (p = newend; p != end; p += 8) {
-                if (FIELD(uint8_t, (void *)p, 0) != 0) {
-                    obj = FIELD(uint32_t, (void *)p, 4);
-                    if (obj != 0) {
-                        vtbl = FIELD(uint32_t, (void *)obj, 0);
-                        CALL_THIS(FIELD(uint32_t, (void *)vtbl, 0), (void *)obj, 1);
-                    }
-                }
+    if (have < count) {
+        CALL(Vector_InsertOwnedPtr, &self->sounds, self->sounds.last, count - have, empty);
+    } else if (first != NULL) {
+        SoundSlot *last = (SoundSlot *)self->sounds.last;
+        if (count < (uint32_t)(last - first)) {
+            SoundSlot *new_last = first + count;
+            for (SoundSlot *slot = new_last; slot != last; slot++) {
+                if (slot->owns != 0 && slot->sound != NULL) VCALL(slot->sound, SOUND_DELETE, 1);
             }
-            FIELD(uint32_t, self, 0x64) = newend;
+            self->sounds.last = (uint8_t *)new_last;
         }
     }
 
-    if (tmp[0] != 0) {
-        obj = FIELD(uint32_t, tmp, 4);
-        if (obj != 0) {
-            vtbl = FIELD(uint32_t, (void *)obj, 0);
-            CALL_THIS(FIELD(uint32_t, (void *)vtbl, 0), (void *)obj, 1);
-        }
-    }
+    if (empty->owns != 0 && empty->sound != NULL) VCALL(empty->sound, SOUND_DELETE, 1);
 }

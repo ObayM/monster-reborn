@@ -1,34 +1,27 @@
-#include "../decomp.h"
+#include "../types/list_screen.h"
 
-/* builds a concatenated string into dst from this->0x288, a constant, and this->0x2c4 */
-GAME_FN(0x448220, THISCALL, uint32_t, ListScreen_GetFilePath, (uint8_t *self, uint32_t dst)) {
+/* builds dst from the folder, a fixed text and the text pointer at 0x2c4 */
+GAME_FN(0x448220, THISCALL, uint32_t, ListScreen_GetFilePath, (ListScreen *self, String *dst)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t third;
+    const char *suffix = FIELD(char *, self, 0x2c4);
 
-    third = FIELD(uint32_t, self, 0x2c4);
     FIELD(uint32_t, frame, 4) = 0;
-    if (third == 0) {
-        third = ADDR(String_Empty);
-    }
+    if (!suffix) suffix = (const char *)ADDR(String_Empty);
 
-    uint32_t tmp = CALL(String_ConcatCStr,
-        (uint32_t)(frame + 8),
-        (uint32_t)(self + 0x288),
-        (uint32_t)(const char *)0x5eb634
-    );
+    uint32_t temp = CALL(String_ConcatCStr, frame + 8, &self->folder, (const char *)0x5eb634);
+    CALL(String_ConcatCStr, dst, temp, suffix);
 
-    CALL(String_ConcatCStr, dst, tmp, third);
-
-    uint8_t *data = *(uint8_t **)(frame + 0xc);
-    if (data != 0) {
-        uint8_t *ref = data - 1;
-        uint8_t count = *ref;
+    /* let go of the temporary string's text, written out so it compiles like the original */
+    uint8_t *text = FIELD(char *, frame, 0xc);
+    if (text) {
+        uint8_t *users = text - 1;
+        uint8_t count = *users;
         if (count != 0 && count != 0xff) {
-            *ref = (uint8_t)(count - 1);
-            return dst;
+            *users = count - 1;
+            return (uint32_t)dst;
         }
-        CALL(Mem_Free, (uint32_t)ref);
+        CALL(Mem_Free, users);
     }
 
-    return dst;
+    return (uint32_t)dst;
 }

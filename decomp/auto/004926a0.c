@@ -1,15 +1,15 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
+#include "../types/game_file.h"
 
-/* calls vtable[3] on the sub-object at this-0x34, frees the buffer at this-0x3c, returns true */
+/* closes the embedded file and frees the wave format; the low byte of the result is always 1 */
 GAME_FN(0x4926a0, THISCALL, uint32_t, WavFile_Close, (uint8_t *self)) {
-    uint32_t eax;
-    uint8_t *sub = self - 0x34;
-    uint32_t vt = FIELD(uint32_t, sub, 0);
-    CALL_THIS(FIELD(uint32_t, (uint8_t *)vt, 0xc), sub);
-    eax = FIELD(uint32_t, self, -0x3c);
-    if (eax != 0) {
-        eax = CALL(Crt_Free, eax);
-        FIELD(uint32_t, self, -0x3c) = 0;
+    WavFile *wav = (WavFile *)(self - 0x54);
+    VCALL(wav->file, GAMEFILE_CLOSE);
+    uint32_t freed = 0;
+    if (wav->format != NULL) {
+        freed = CALL(Crt_Free, wav->format);
+        wav->format = NULL;
     }
-    return (eax & 0xffffff00u) | 1;
+    /* the upper bytes are whatever Crt_Free left in eax */
+    return (freed & 0xffffff00u) | 1;
 }

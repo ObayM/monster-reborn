@@ -2,35 +2,35 @@
 
 /* strcat: appends src to dest, returns dest */
 GAME_FN(0x5c91c0, CDECLCALL, uint32_t, Crt_StrAppend, (uint8_t *dest, uint8_t *src)) {
-    uint8_t *p = dest;
-    uint8_t *d;
-    uint32_t w, t;
+    uint8_t *scan = dest;
+    uint8_t *out;
+    uint32_t word, check;
     int found = 0;
 
-    if (((uint32_t)p & 3) != 0) {
+    if (((uint32_t)scan & 3) != 0) {
         do {
-            uint8_t c = *p;
-            p++;
+            uint8_t c = *scan;
+            scan++;
             if (c == 0) {
-                d = p - 1;
+                out = scan - 1;
                 found = 1;
                 break;
             }
-        } while (((uint32_t)p & 3) != 0);
+        } while (((uint32_t)scan & 3) != 0);
     }
     if (!found) {
         for (;;) {
-            w = *(uint32_t *)p;
-            t = 0x7efefeffu + w;
-            t = (w ^ 0xffffffffu) ^ t;
-            p += 4;
-            if ((t & 0x81010100u) == 0)
+            word = *(uint32_t *)scan;
+            check = 0x7efefeffu + word;
+            check = (word ^ 0xffffffffu) ^ check;
+            scan += 4;
+            if ((check & 0x81010100u) == 0)
                 continue;
-            w = *(uint32_t *)(p - 4);
-            if ((w & 0xff) == 0) { d = p - 4; break; }
-            if ((w & 0xff00) == 0) { d = p - 3; break; }
-            if ((w & 0xff0000) == 0) { d = p - 2; break; }
-            if ((w & 0xff000000u) == 0) { d = p - 1; break; }
+            word = *(uint32_t *)(scan - 4);
+            if ((word & 0xff) == 0) { out = scan - 4; break; }
+            if ((word & 0xff00) == 0) { out = scan - 3; break; }
+            if ((word & 0xff0000) == 0) { out = scan - 2; break; }
+            if ((word & 0xff000000u) == 0) { out = scan - 1; break; }
         }
     }
 
@@ -39,43 +39,43 @@ GAME_FN(0x5c91c0, CDECLCALL, uint32_t, Crt_StrAppend, (uint8_t *dest, uint8_t *s
             uint8_t c = *src;
             src++;
             if (c == 0) {
-                *d = c;
+                *out = c;
                 return (uint32_t)dest;
             }
-            *d = c;
-            d++;
+            *out = c;
+            out++;
             if (((uint32_t)src & 3) == 0)
                 break;
         }
     }
 
     for (;;) {
-        uint32_t a = *(uint32_t *)src;
-        uint32_t s;
-        t = 0x7efefeffu + a;
-        t = (a ^ 0xffffffffu) ^ t;
-        s = *(uint32_t *)src;
+        uint32_t next = *(uint32_t *)src;
+        uint32_t again;
+        check = 0x7efefeffu + next;
+        check = (next ^ 0xffffffffu) ^ check;
+        again = *(uint32_t *)src;
         src += 4;
-        if ((t & 0x81010100u) != 0) {
-            if ((s & 0xff) == 0) {
-                *d = (uint8_t)s;
+        if ((check & 0x81010100u) != 0) {
+            if ((next & 0xff) == 0) {
+                *out = (uint8_t)next;
                 return (uint32_t)dest;
             }
-            if ((s & 0xff00) == 0) {
-                *(uint16_t *)d = (uint16_t)s;
+            if ((next & 0xff00) == 0) {
+                *(uint16_t *)out = (uint16_t)next;
                 return (uint32_t)dest;
             }
-            if ((s & 0xff0000) == 0) {
-                *(uint16_t *)d = (uint16_t)s;
-                d[2] = 0;
+            if ((next & 0xff0000) == 0) {
+                *(uint16_t *)out = (uint16_t)next;
+                out[2] = 0;
                 return (uint32_t)dest;
             }
-            if ((s & 0xff000000u) == 0) {
-                *(uint32_t *)d = s;
+            if ((next & 0xff000000u) == 0) {
+                *(uint32_t *)out = next;
                 return (uint32_t)dest;
             }
         }
-        *(uint32_t *)d = s;
-        d += 4;
+        *(uint32_t *)out = next;
+        out += 4;
     }
 }

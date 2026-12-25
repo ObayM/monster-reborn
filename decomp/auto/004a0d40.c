@@ -1,98 +1,78 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
 /* Copies a rectangle of pixels from a source surface to the destination surface, applying a 24-bit mask. */
-GAME_FN(0x4a0d40, THISCALL, uint32_t, Canvas_DrawRgb, (uint8_t *self, uint8_t *arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)) {
-    uint32_t field8 = FIELD(uint32_t, arg1, 8);
-    uint32_t iVar6;
-    uint32_t width;
-    uint32_t height;
-    uint32_t srcAdj;
-    uint32_t dstAdj;
-    uint32_t src;
-    uint32_t dst;
-    uint32_t mask;
-
-    if (CALL(Canvas_ClipBlit, self, arg1, arg2, arg3, arg4, arg5, arg6) != 0) {
+GAME_FN(0x4a0d40, THISCALL, uint32_t, Canvas_DrawRgb, (Canvas *self, CanvasRef *srcRef, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)) {
+    Canvas *source = srcRef->canvas;
+    if (CALL(Canvas_ClipBlit, self, srcRef, arg2, arg3, arg4, arg5, arg6) != 0) {
         return 0;
     }
 
-    iVar6 = FIELD(uint32_t, (uint8_t *)field8, 0x28);
-    width = FIELD(uint32_t, self, 0x80) - FIELD(uint32_t, self, 0x78);
-    height = FIELD(uint32_t, self, 0x84) - FIELD(uint32_t, self, 0x7c);
+    uint32_t sourcePitch = source->pitch;
+    uint32_t width = self->dst_right - self->dst_left;
+    uint32_t height = self->dst_bottom - self->dst_top;
 
-    dstAdj = FIELD(uint32_t, self, 0x28) - (width << 2);
-    srcAdj = iVar6 - (FIELD(uint32_t, self, 0x70) << 2) + (FIELD(uint32_t, self, 0x68) << 2);
+    uint32_t dstStride = self->pitch - (width << 2);
+    uint32_t srcStride = sourcePitch - (self->src_right << 2) + (self->src_left << 2);
 
-    src = FIELD(uint32_t, self, 0x6c) * iVar6
-        + FIELD(uint32_t, (uint8_t *)field8, 8)
-        + (FIELD(uint32_t, self, 0x68) << 2);
+    uint32_t src = self->src_top * sourcePitch + (uint32_t)source->pixels + (self->src_left << 2);
+    uint32_t dst = self->pitch * self->dst_top + (self->dst_left << 2) + (uint32_t)self->pixels;
 
-    dst = FIELD(uint32_t, self, 0x28) * FIELD(uint32_t, self, 0x7c)
-        + (FIELD(uint32_t, self, 0x78) << 2)
-        + FIELD(uint32_t, self, 8);
+    uint32_t mask = 0xffffff;
 
-    mask = 0xffffff;
-
-    if (FIELD(uint8_t, self, 0x89) == 1) {
+    if (self->unscaled == 1) {
         uint32_t rows = height;
-        uint32_t cols;
         do {
-            cols = width;
+            uint32_t cols = width;
             do {
-                uint32_t v = *(uint32_t *)src;
+                uint32_t pixel = *(uint32_t *)src;
                 dst += 4;
-                v &= mask;
+                pixel &= mask;
                 src += 4;
-                *(uint32_t *)(dst - 4) = v;
+                *(uint32_t *)(dst - 4) = pixel;
             } while (--cols != 0);
-            dst += dstAdj;
-            src += srcAdj;
+            dst += dstStride;
+            src += srcStride;
         } while (--rows != 0);
     } else {
-        uint32_t colAccBase = FIELD(uint32_t, self, 0x8c);
-        uint32_t colAccAdd = FIELD(uint32_t, self, 0x90);
-        uint32_t colAccSub = FIELD(uint32_t, self, 0x94);
-        uint32_t srcColStep = FIELD(uint32_t, self, 0x98) << 2;
-        uint32_t rowAcc = FIELD(uint32_t, self, 0x9c);
-        uint32_t rowAccAdd = FIELD(uint32_t, self, 0xa0);
-        uint32_t rowAccSub = FIELD(uint32_t, self, 0xa4);
-        uint32_t srcRowStep = FIELD(uint32_t, self, 0xa8) * iVar6;
+        uint32_t xError = self->x_error;
+        uint32_t xAdd = self->x_add;
+        uint32_t xWrap = self->x_wrap;
+        uint32_t srcXStep = self->x_step << 2;
+        uint32_t yError = self->y_error;
+        uint32_t yAdd = self->y_add;
+        uint32_t yWrap = self->y_wrap;
+        uint32_t srcYStep = self->y_step * sourcePitch;
         uint32_t rows = height;
-        uint32_t cols;
 
         do {
             uint32_t rowStart = src;
-            uint32_t colAcc = colAccBase;
-            cols = width;
+            uint32_t xErrorRow = xError;
+            uint32_t cols = width;
             do {
-                uint32_t v = *(uint32_t *)src;
-                src += srcColStep;
-                v &= mask;
-                *(uint32_t *)dst = v;
+                uint32_t pixel = *(uint32_t *)src;
+                src += srcXStep;
+                pixel &= mask;
+                *(uint32_t *)dst = pixel;
                 dst += 4;
 
-                {
-                    uint32_t sum = colAcc + colAccAdd;
-                    if (sum < colAcc) {
-                        src += 4;
-                        colAcc = sum - colAccSub;
-                    } else {
-                        colAcc = sum;
-                    }
+                uint32_t sum = xErrorRow + xAdd;
+                if (sum < xErrorRow) {
+                    src += 4;
+                    xErrorRow = sum - xWrap;
+                } else {
+                    xErrorRow = sum;
                 }
             } while (--cols != 0);
 
-            src = rowStart + srcRowStep;
-            dst += dstAdj;
+            src = rowStart + srcYStep;
+            dst += dstStride;
 
-            {
-                uint32_t sum = rowAcc + rowAccAdd;
-                if (sum < rowAcc) {
-                    src += iVar6;
-                    rowAcc = sum - rowAccSub;
-                } else {
-                    rowAcc = sum;
-                }
+            uint32_t sum = yError + yAdd;
+            if (sum < yError) {
+                src += sourcePitch;
+                yError = sum - yWrap;
+            } else {
+                yError = sum;
             }
         } while (--rows != 0);
     }

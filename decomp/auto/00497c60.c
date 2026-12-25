@@ -1,268 +1,230 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
-static int32_t add32_497c60(int32_t a, int32_t b) {
+/* 32-bit arithmetic that wraps around the way the x86 does it */
+static int32_t wrap_add(int32_t a, int32_t b) {
     return (int32_t)((uint32_t)a + (uint32_t)b);
 }
 
-static int32_t sub32_497c60(int32_t a, int32_t b) {
+static int32_t wrap_sub(int32_t a, int32_t b) {
     return (int32_t)((uint32_t)a - (uint32_t)b);
 }
 
-static int32_t mul32_497c60(int32_t a, int32_t b) {
+static int32_t wrap_mul(int32_t a, int32_t b) {
     return (int32_t)((uint32_t)a * (uint32_t)b);
 }
 
-static int32_t neg32_497c60(int32_t a) {
+static int32_t wrap_neg(int32_t a) {
     return (int32_t)(0u - (uint32_t)a);
 }
 
-static int32_t shl1_497c60(int32_t a) {
+static int32_t wrap_shl1(int32_t a) {
     return (int32_t)((uint32_t)a << 1);
 }
 
 /* Same for the left to right mirrored blitters. */
 GAME_FN(0x497c60, THISCALL, uint32_t, Canvas_ClipFlipBlit,
-        (uint8_t *self, uint8_t *param2, int32_t param3, int32_t param4,
-         int32_t *param5, int32_t *param6, int32_t *param7))
+        (Canvas *self, CanvasRef *src_ref, int32_t dst_x, int32_t dst_y,
+         int32_t *src_rect, int32_t *dst_size, int32_t *clip))
 {
-    int32_t tmp;
-    int same;
+    int unscaled;
 
-    if (param5 == 0) {
-        uint8_t *src = (uint8_t *)(FIELD(uint32_t, param2, 8) + 0xcu);
-        tmp = FIELD(int32_t, src, 0x0);
-        FIELD(int32_t, self, 0x68) = tmp;
-        tmp = FIELD(int32_t, src, 0x4);
-        FIELD(int32_t, self, 0x6c) = tmp;
-        tmp = FIELD(int32_t, src, 0x8);
-        FIELD(int32_t, self, 0x70) = tmp;
-        tmp = FIELD(int32_t, src, 0xc);
-        FIELD(int32_t, self, 0x74) = tmp;
+    if (src_rect == NULL) {
+        Canvas *src = src_ref->canvas;
+        self->src_left = src->clip_left;
+        self->src_top = src->clip_top;
+        self->src_right = src->clip_right;
+        self->src_bottom = src->clip_bottom;
     }
     else {
-        tmp = param5[0];
-        FIELD(int32_t, self, 0x68) = tmp;
-        tmp = param5[1];
-        FIELD(int32_t, self, 0x6c) = tmp;
-        tmp = param5[2];
-        FIELD(int32_t, self, 0x70) = tmp;
-        tmp = param5[3];
-        FIELD(int32_t, self, 0x74) = tmp;
-        if (FIELD(int32_t, self, 0x68) > FIELD(int32_t, self, 0x70)) {
+        self->src_left = src_rect[0];
+        self->src_top = src_rect[1];
+        self->src_right = src_rect[2];
+        self->src_bottom = src_rect[3];
+        if (self->src_left > self->src_right)
             return 1;
-        }
     }
 
-    int32_t *clip = param7;
-    if (clip == 0) {
-        clip = (int32_t *)(self + 0xc);
-    }
+    int32_t *bounds = clip;
+    if (bounds == NULL)
+        bounds = &self->clip_left;
 
-    tmp = FIELD(int32_t, self, 0xc);
-    if (sub32_497c60(clip[0], tmp) < 0) {
-        clip[0] = tmp;
-    }
-    tmp = FIELD(int32_t, self, 0x10);
-    if (sub32_497c60(clip[1], tmp) < 0) {
-        clip[1] = tmp;
-    }
-    tmp = FIELD(int32_t, self, 0x14);
-    if (sub32_497c60(clip[2], tmp) > 0) {
-        clip[2] = tmp;
-    }
-    tmp = FIELD(int32_t, self, 0x18);
-    if (sub32_497c60(clip[3], tmp) > 0) {
-        clip[3] = tmp;
-    }
+    int32_t bound;
+    bound = self->clip_left;
+    if (wrap_sub(bounds[0], bound) < 0)
+        bounds[0] = bound;
+    bound = self->clip_top;
+    if (wrap_sub(bounds[1], bound) < 0)
+        bounds[1] = bound;
+    bound = self->clip_right;
+    if (wrap_sub(bounds[2], bound) > 0)
+        bounds[2] = bound;
+    bound = self->clip_bottom;
+    if (wrap_sub(bounds[3], bound) > 0)
+        bounds[3] = bound;
 
-    if (param6 == 0) {
-        same = 1;
+    if (dst_size == NULL) {
+        unscaled = 1;
     }
     else {
-        int32_t dw = sub32_497c60(FIELD(int32_t, self, 0x70),
-                                  FIELD(int32_t, self, 0x68));
-        if (param6[0] != dw) {
-            same = 0;
+        int32_t dst_width = wrap_sub(self->src_right, self->src_left);
+        if (dst_size[0] != dst_width) {
+            unscaled = 0;
         }
         else {
-            int32_t dh = sub32_497c60(FIELD(int32_t, self, 0x74),
-                                      FIELD(int32_t, self, 0x6c));
-            same = (param6[1] == dh);
+            int32_t dst_height = wrap_sub(self->src_bottom, self->src_top);
+            unscaled = (dst_size[1] == dst_height);
         }
     }
 
-    if (same) {
-        int32_t srcRight = FIELD(int32_t, self, 0x70);
-        int32_t srcLeft = FIELD(int32_t, self, 0x68);
-        int32_t srcBottom = FIELD(int32_t, self, 0x74);
-        int32_t srcTop = FIELD(int32_t, self, 0x6c);
-        int32_t srcW = sub32_497c60(srcRight, srcLeft);
-        int32_t srcH = sub32_497c60(srcBottom, srcTop);
+    if (unscaled) {
+        int32_t src_right = self->src_right;
+        int32_t src_left = self->src_left;
+        int32_t src_bottom = self->src_bottom;
+        int32_t src_top = self->src_top;
+        int32_t src_width = wrap_sub(src_right, src_left);
+        int32_t src_height = wrap_sub(src_bottom, src_top);
 
-        FIELD(uint8_t, self, 0x89) = 1;
-        int32_t bottomArg = add32_497c60(srcH, param4);
-        int32_t rightArg = add32_497c60(param3, srcW);
-        WIN32(SetRect,
-                 (uint32_t)(self + 0x78), param3, param4, rightArg, bottomArg);
+        self->unscaled = 1;
+        int32_t bottom_arg = wrap_add(src_height, dst_y);
+        int32_t right_arg = wrap_add(dst_x, src_width);
+        WIN32(SetRect, &self->dst_left, dst_x, dst_y, right_arg, bottom_arg);
 
-        int32_t deltaL = sub32_497c60(clip[0], param3);
-        if (deltaL > 0) {
-            FIELD(int32_t, self, 0x70) =
-                sub32_497c60(FIELD(int32_t, self, 0x70), deltaL);
-            int32_t c0 = clip[0];
-            FIELD(int32_t, self, 0x78) = c0;
+        int32_t cut = wrap_sub(bounds[0], dst_x);
+        if (cut > 0) {
+            self->src_right = wrap_sub(self->src_right, cut);
+            self->dst_left = bounds[0];
         }
 
-        int32_t deltaT = sub32_497c60(clip[1], param4);
-        if (deltaT > 0) {
-            FIELD(int32_t, self, 0x6c) =
-                add32_497c60(FIELD(int32_t, self, 0x6c), deltaT);
-            int32_t c1 = clip[1];
-            FIELD(int32_t, self, 0x7c) = c1;
+        cut = wrap_sub(bounds[1], dst_y);
+        if (cut > 0) {
+            self->src_top = wrap_add(self->src_top, cut);
+            self->dst_top = bounds[1];
         }
 
-        int32_t rimW = add32_497c60(sub32_497c60(srcW, clip[2]), param3);
-        if (rimW > 0) {
-            FIELD(int32_t, self, 0x68) =
-                add32_497c60(FIELD(int32_t, self, 0x68), rimW);
-            int32_t c2 = clip[2];
-            FIELD(int32_t, self, 0x80) = c2;
+        int32_t slack = wrap_add(wrap_sub(src_width, bounds[2]), dst_x);
+        if (slack > 0) {
+            self->src_left = wrap_add(self->src_left, slack);
+            self->dst_right = bounds[2];
         }
 
-        int32_t rimH = add32_497c60(sub32_497c60(srcH, clip[3]), param4);
-        if (rimH > 0) {
-            FIELD(int32_t, self, 0x74) =
-                sub32_497c60(FIELD(int32_t, self, 0x74), rimH);
-            int32_t c3 = clip[3];
-            FIELD(int32_t, self, 0x84) = c3;
+        slack = wrap_add(wrap_sub(src_height, bounds[3]), dst_y);
+        if (slack > 0) {
+            self->src_bottom = wrap_sub(self->src_bottom, slack);
+            self->dst_bottom = bounds[3];
         }
 
-        if (FIELD(int32_t, self, 0x68) >= FIELD(int32_t, self, 0x70)) {
+        if (self->src_left >= self->src_right)
             return 1;
-        }
-        if (FIELD(int32_t, self, 0x6c) >= FIELD(int32_t, self, 0x74)) {
+        if (self->src_top >= self->src_bottom)
             return 1;
-        }
         return 0;
     }
     else {
-        FIELD(uint8_t, self, 0x89) = 0;
-        int32_t bottomArg = add32_497c60(param6[1], param4);
-        int32_t rightArg = add32_497c60(param6[0], param3);
-        WIN32(SetRect,
-                 (uint32_t)(self + 0x78), param3, param4, rightArg, bottomArg);
+        self->unscaled = 0;
+        int32_t bottom_arg = wrap_add(dst_size[1], dst_y);
+        int32_t right_arg = wrap_add(dst_size[0], dst_x);
+        WIN32(SetRect, &self->dst_left, dst_x, dst_y, right_arg, bottom_arg);
 
-        int32_t rectLeft = FIELD(int32_t, self, 0x78);
-        int32_t rectRight = FIELD(int32_t, self, 0x80);
-        int32_t rectTop = FIELD(int32_t, self, 0x7c);
-        int32_t srcLeft = FIELD(int32_t, self, 0x68);
-        int32_t A = sub32_497c60(rectLeft, rectRight);
-        int32_t rectBottom = FIELD(int32_t, self, 0x84);
-        int32_t srcTop = FIELD(int32_t, self, 0x6c);
-        int32_t B = sub32_497c60(rectTop, rectBottom);
-        int32_t srcRight = FIELD(int32_t, self, 0x70);
-        int32_t srcW = sub32_497c60(srcRight, srcLeft);
-        int32_t srcBottom = FIELD(int32_t, self, 0x74);
-        int32_t srcH = sub32_497c60(srcBottom, srcTop);
+        int32_t rect_left = self->dst_left;
+        int32_t rect_right = self->dst_right;
+        int32_t rect_top = self->dst_top;
+        int32_t src_left = self->src_left;
+        int32_t neg_dst_width = wrap_sub(rect_left, rect_right);
+        int32_t rect_bottom = self->dst_bottom;
+        int32_t src_top = self->src_top;
+        int32_t neg_dst_height = wrap_sub(rect_top, rect_bottom);
+        int32_t src_right = self->src_right;
+        int32_t src_width = wrap_sub(src_right, src_left);
+        int32_t src_bottom = self->src_bottom;
+        int32_t src_height = wrap_sub(src_bottom, src_top);
 
-        FIELD(int32_t, self, 0x9c) = B;
-        int32_t A2 = add32_497c60(A, A);
-        int32_t B2 = add32_497c60(B, B);
-        FIELD(int32_t, self, 0x8c) = A;
-        int32_t negA2 = neg32_497c60(A2);
-        int32_t srcW2 = shl1_497c60(srcW);
-        int32_t srcH2 = shl1_497c60(srcH);
-        int32_t negB2 = neg32_497c60(B2);
-        FIELD(int32_t, self, 0x90) = srcW2;
-        FIELD(int32_t, self, 0xa0) = srcH2;
-        FIELD(int32_t, self, 0x94) = negA2;
-        FIELD(int32_t, self, 0xa4) = negB2;
-        if (negA2 == 0) {
+        self->y_error = neg_dst_height;
+        int32_t double_x = wrap_add(neg_dst_width, neg_dst_width);
+        int32_t double_y = wrap_add(neg_dst_height, neg_dst_height);
+        self->x_error = neg_dst_width;
+        int32_t neg_wrap_x = wrap_neg(double_x);
+        int32_t double_width = wrap_shl1(src_width);
+        int32_t double_height = wrap_shl1(src_height);
+        int32_t neg_wrap_y = wrap_neg(double_y);
+        self->x_add = double_width;
+        self->y_add = double_height;
+        self->x_wrap = neg_wrap_x;
+        self->y_wrap = neg_wrap_y;
+        if (neg_wrap_x == 0)
             return 1;
-        }
-        if (negB2 == 0) {
+        if (neg_wrap_y == 0)
             return 1;
-        }
 
-        int32_t deltaL = sub32_497c60(clip[0], rectLeft);
-        if (deltaL > 0) {
-            int32_t acc = add32_497c60(mul32_497c60(srcW2, deltaL), A);
-            FIELD(int32_t, self, 0x8c) = acc;
-            if (acc > 0) {
-                int32_t q = acc / negA2;
-                q = add32_497c60(q, 1);
-                int32_t prod = mul32_497c60(negA2, q);
-                int32_t newRight = sub32_497c60(srcRight, q);
-                int32_t newAcc = sub32_497c60(FIELD(int32_t, self, 0x8c), prod);
-                FIELD(int32_t, self, 0x70) = newRight;
-                FIELD(int32_t, self, 0x8c) = newAcc;
+        int32_t cut_x = wrap_sub(bounds[0], rect_left);
+        if (cut_x > 0) {
+            int32_t error = wrap_add(wrap_mul(double_width, cut_x), neg_dst_width);
+            self->x_error = error;
+            if (error > 0) {
+                int32_t steps = wrap_add(error / neg_wrap_x, 1);
+                int32_t adjust = wrap_mul(neg_wrap_x, steps);
+                int32_t new_right = wrap_sub(src_right, steps);
+                int32_t new_error = wrap_sub(self->x_error, adjust);
+                self->src_right = new_right;
+                self->x_error = new_error;
             }
-            int32_t c0 = clip[0];
-            FIELD(int32_t, self, 0x78) = c0;
+            self->dst_left = bounds[0];
         }
 
-        int32_t deltaT = sub32_497c60(clip[1], FIELD(int32_t, self, 0x7c));
-        if (deltaT > 0) {
-            int32_t acc = add32_497c60(mul32_497c60(srcH2, deltaT), B);
-            FIELD(int32_t, self, 0x9c) = acc;
-            if (acc > 0) {
-                int32_t q = acc / negB2;
-                q = add32_497c60(q, 1);
-                int32_t prod = mul32_497c60(negB2, q);
-                int32_t newTop = add32_497c60(FIELD(int32_t, self, 0x6c), q);
-                int32_t newAcc = sub32_497c60(FIELD(int32_t, self, 0x9c), prod);
-                FIELD(int32_t, self, 0x6c) = newTop;
-                FIELD(int32_t, self, 0x9c) = newAcc;
+        int32_t cut_y = wrap_sub(bounds[1], self->dst_top);
+        if (cut_y > 0) {
+            int32_t error = wrap_add(wrap_mul(double_height, cut_y), neg_dst_height);
+            self->y_error = error;
+            if (error > 0) {
+                int32_t steps = wrap_add(error / neg_wrap_y, 1);
+                int32_t adjust = wrap_mul(neg_wrap_y, steps);
+                int32_t new_top = wrap_add(self->src_top, steps);
+                int32_t new_error = wrap_sub(self->y_error, adjust);
+                self->src_top = new_top;
+                self->y_error = new_error;
             }
-            int32_t c1 = clip[1];
-            FIELD(int32_t, self, 0x7c) = c1;
+            self->dst_top = bounds[1];
         }
 
-        int32_t c2 = clip[2];
-        if (sub32_497c60(rectRight, c2) > 0) {
-            FIELD(int32_t, self, 0x80) = c2;
+        int32_t clip_right = bounds[2];
+        if (wrap_sub(rect_right, clip_right) > 0) {
+            self->dst_right = clip_right;
         }
 
-        int32_t c3 = clip[3];
-        if (sub32_497c60(rectBottom, c3) > 0) {
-            FIELD(int32_t, self, 0x84) = c3;
+        int32_t clip_bottom = bounds[3];
+        if (wrap_sub(rect_bottom, clip_bottom) > 0) {
+            self->dst_bottom = clip_bottom;
         }
 
-        if (srcLeft >= FIELD(int32_t, self, 0x70)) {
+        if (src_left >= self->src_right)
             return 1;
-        }
-        if (FIELD(int32_t, self, 0x6c) >= FIELD(int32_t, self, 0x74)) {
+        if (self->src_top >= self->src_bottom)
             return 1;
-        }
-        if (FIELD(int32_t, self, 0x78) >= FIELD(int32_t, self, 0x80)) {
+        if (self->dst_left >= self->dst_right)
             return 1;
-        }
-        if (FIELD(int32_t, self, 0x7c) >= FIELD(int32_t, self, 0x84)) {
+        if (self->dst_top >= self->dst_bottom)
             return 1;
-        }
 
-        int32_t numW = FIELD(int32_t, self, 0x90);
-        int32_t denW = FIELD(int32_t, self, 0x94);
-        int32_t qW = numW / denW;
-        FIELD(int32_t, self, 0x98) = qW;
-        int32_t remW = sub32_497c60(numW, mul32_497c60(qW, denW));
+        int32_t numerator_x = self->x_add;
+        int32_t wrap_x = self->x_wrap;
+        int32_t step_x = numerator_x / wrap_x;
+        self->x_step = step_x;
+        int32_t rem_x = wrap_sub(numerator_x, wrap_mul(step_x, wrap_x));
 
-        int32_t denH = FIELD(int32_t, self, 0xa4);
-        FIELD(int32_t, self, 0x90) = remW;
+        int32_t wrap_y = self->y_wrap;
+        self->x_add = rem_x;
 
-        int32_t numH = FIELD(int32_t, self, 0xa0);
-        int32_t qH = numH / denH;
-        FIELD(int32_t, self, 0xa8) = qH;
-        int32_t remH = sub32_497c60(numH, mul32_497c60(qH, denH));
+        int32_t numerator_y = self->y_add;
+        int32_t step_y = numerator_y / wrap_y;
+        self->y_step = step_y;
+        int32_t rem_y = wrap_sub(numerator_y, wrap_mul(step_y, wrap_y));
 
-        int32_t v9c = FIELD(int32_t, self, 0x9c);
-        FIELD(int32_t, self, 0xa0) = remH;
+        int32_t error_y = self->y_error;
+        self->y_add = rem_y;
 
-        int32_t v8c = FIELD(int32_t, self, 0x8c);
-        v8c = sub32_497c60(v8c, 1);
-        v9c = sub32_497c60(v9c, 1);
-        FIELD(int32_t, self, 0x8c) = v8c;
-        FIELD(int32_t, self, 0x9c) = v9c;
+        int32_t error_x = wrap_sub(self->x_error, 1);
+        error_y = wrap_sub(error_y, 1);
+        self->x_error = error_x;
+        self->y_error = error_y;
         return 0;
     }
 }

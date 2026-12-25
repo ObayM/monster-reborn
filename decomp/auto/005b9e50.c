@@ -1,7 +1,8 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
+/* wipes every duel variable and deals fresh decks for both players */
 GAME_FN(0x5b9e50, CDECLCALL, uint32_t, Duel_Reset, (void)) {
-    CALL(MemZero, 0xa55d60, 0x1ad4);
+    CALL(MemZero, ADDR(DUEL), sizeof(DUEL));
     CALL(MemZero, 0xa55040, 0x34);
     CALL(MemZero, 0xa582a0, 0x308);
     CALL(MemZero, 0xa558b4, 2);

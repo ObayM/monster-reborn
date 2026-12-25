@@ -1,10 +1,10 @@
-#include "../decomp.h"
+#include "../types/tutorial.h"
 
-/* clears a flag on a global object and on this object */
-GAME_FN(0x48d230, THISCALL, void, Spotlight_Hide, (uint8_t *self)) {
-    uint8_t *g = GAME_VAR(uint8_t *, ADDR(DuelTransition_Instance));
-    if (g != NULL) {
-        *(uint8_t *)(g + 5) = 0;
+/* stops the transition from keeping a hole bright and clears this spotlight's flag */
+GAME_FN(0x48d230, THISCALL, void, Spotlight_Hide, (Spotlight *self)) {
+    uint8_t *transition = (uint8_t *)(uintptr_t)DuelTransition_Instance;
+    if (transition != NULL) {
+        FIELD(uint8_t, transition, 5) = 0;
     }
-    *(uint8_t *)(self + 0x11) = 0;
+    self->wanted = 0;
 }

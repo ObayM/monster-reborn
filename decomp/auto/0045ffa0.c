@@ -1,98 +1,100 @@
-#include "../decomp.h"
+#include "../types/janken.h"
 
-/* draws the two body sprites for a slot, then a conditional overlay via the 0x10 sub-object's vtable */
-GAME_FN(0x45ffa0, THISCALL, void, Janken_DrawTurnFrame, (uint8_t *self, uint32_t *dev, uint32_t flag, int32_t x, int32_t t, int32_t alpha)) {
+/* draws the two body sprites for a seat, then a conditional overlay via the layout's shared object */
+GAME_FN(0x45ffa0, THISCALL, void, Janken_DrawTurnFrame,
+    (Janken *self, uint32_t *dev, uint32_t seat, int32_t x, int32_t y, int32_t alpha)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t *app = (uint32_t *)(self + 0x10);
-    uint32_t *obj60;
-    uint32_t key;
-    uint32_t rem;
-    uint32_t sel;
-    uint32_t tmp;
-    uint32_t y;
-    uint32_t arr;
+    uint32_t *list = (uint32_t *)&self->pictures;
+    void *resolver;
+    uint32_t overlay_key;
+    uint32_t reel;
+    uint32_t top;
+    uint32_t index;
+    uint32_t surface;
 
-    if (FIELD(int32_t, self, 0xd8) < 0) {
-        key = 0xffffffffu;
+    /* 0xffffffff while no hand was chosen */
+    if (self->turn_choice < 0) {
+        overlay_key = 0xffffffff;
     } else {
-        key = FIELD(uint32_t, self, 0xd8) ^ Duel_SetupSeat;
+        overlay_key = (uint32_t)self->turn_choice ^ Duel_SetupSeat;
     }
-    FIELD(uint32_t, frame, 0x10) = key;
+    FIELD(uint32_t, frame, 0x10) = overlay_key;
 
-    if (!(FIELD(int32_t, self, 0xa0) == 5 && FIELD(int32_t, self, 0xa8) < 0x80)) {
-        rem = (uint32_t)(((t + 600) / 2) % 6);
-        FIELD(uint32_t, frame, 0x14) = rem;
+    if (!(self->state == 5 && self->timer < 0x80)) {
+        reel = (uint32_t)(((y + 600) / 2) % 6);
+        FIELD(uint32_t, frame, 0x14) = reel;
 
-        if (flag != 0) sel = FIELD(uint32_t, self, 0xfc);
-        else sel = FIELD(uint32_t, self, 0xf4);
-        FIELD(uint32_t, frame, 0x1c) = sel;
+        if (seat != 0) top = self->lower_top;
+        else top = self->upper_top;
+        FIELD(uint32_t, frame, 0x1c) = top;
 
-        tmp = rem + 0x21u;
-        FIELD(uint32_t, frame, 0x20) = tmp;
-        obj60 = FIELD(uint32_t *, self, 0x60);
-        CALL_THIS(*(uint32_t *)*(uint32_t *)obj60, obj60, (uint32_t)(frame + 0x20));
+        index = reel + 0x21;
+        FIELD(uint32_t, frame, 0x20) = index;
+        resolver = FIELD(void *, self, 0x60);
+        CALL_THIS(*(uint32_t *)*(uint32_t *)resolver, resolver, (uint32_t)(frame + 0x20));
 
-        tmp = FIELD(uint32_t, frame, 0x20);
-        CALL_THIS(((uint32_t *)*app)[2], app, tmp, 0xffffffff);
+        index = FIELD(uint32_t, frame, 0x20);
+        CALL_THIS(((uint32_t *)*list)[2], list, index, 0xffffffff);
 
-        tmp = FIELD(uint32_t, frame, 0x20);
-        FIELD(uint32_t, FIELD(uint8_t *, self, 0x38), tmp * 4) = 0;
-        y = FIELD(uint32_t, frame, 0x1c);
-        arr = FIELD(uint32_t, FIELD(uint8_t *, self, 0x70), tmp * 8 + 4);
-        CALL(Sprite_DrawRotated, (uint32_t)dev, arr, (uint32_t)x, y, 0x5a, 0x10000);
+        index = FIELD(uint32_t, frame, 0x20);
+        FIELD(uint32_t, FIELD(uint8_t *, self, 0x38), index * 4) = 0;
+        top = FIELD(uint32_t, frame, 0x1c);
+        surface = FIELD(uint32_t, FIELD(uint8_t *, self, 0x70), index * 8 + 4);
+        CALL(Sprite_DrawRotated, (uint32_t)dev, surface, (uint32_t)x, top, 0x5a, 0x10000);
 
-        if (flag != 0) sel = FIELD(uint32_t, self, 0xfc);
-        else sel = FIELD(uint32_t, self, 0xf4);
-        FIELD(uint32_t, frame, 0x1c) = sel;
+        if (seat != 0) top = self->lower_top;
+        else top = self->upper_top;
+        FIELD(uint32_t, frame, 0x1c) = top;
 
-        rem = FIELD(uint32_t, frame, 0x14);
-        tmp = 0x26u - rem;
-        FIELD(uint32_t, frame, 0x20) = tmp;
-        obj60 = FIELD(uint32_t *, self, 0x60);
-        CALL_THIS(*(uint32_t *)*(uint32_t *)obj60, obj60, (uint32_t)(frame + 0x20));
+        reel = FIELD(uint32_t, frame, 0x14);
+        index = 0x26 - reel;
+        FIELD(uint32_t, frame, 0x20) = index;
+        resolver = FIELD(void *, self, 0x60);
+        CALL_THIS(*(uint32_t *)*(uint32_t *)resolver, resolver, (uint32_t)(frame + 0x20));
 
-        tmp = FIELD(uint32_t, frame, 0x20);
-        CALL_THIS(((uint32_t *)*app)[2], app, tmp, 0xffffffff);
+        index = FIELD(uint32_t, frame, 0x20);
+        CALL_THIS(((uint32_t *)*list)[2], list, index, 0xffffffff);
 
-        tmp = FIELD(uint32_t, frame, 0x20);
-        FIELD(uint32_t, FIELD(uint8_t *, self, 0x38), tmp * 4) = 0;
-        y = FIELD(uint32_t, frame, 0x1c);
-        arr = FIELD(uint32_t, FIELD(uint8_t *, self, 0x70), tmp * 8 + 4);
-        CALL(Sprite_DrawRotated, (uint32_t)dev, arr, (uint32_t)(x + 0x15e), y, 0x5a, 0x10000);
+        index = FIELD(uint32_t, frame, 0x20);
+        FIELD(uint32_t, FIELD(uint8_t *, self, 0x38), index * 4) = 0;
+        top = FIELD(uint32_t, frame, 0x1c);
+        surface = FIELD(uint32_t, FIELD(uint8_t *, self, 0x70), index * 8 + 4);
+        CALL(Sprite_DrawRotated, (uint32_t)dev, surface, (uint32_t)(x + 0x15e), top, 0x5a, 0x10000);
     }
 
+    /* one of four overlays, lit when this seat holds the chosen hand */
     if (alpha >= 0x100) {
-        uint32_t keyv = FIELD(uint32_t, frame, 0x10);
-        tmp = (uint32_t)(keyv == flag) + (flag != 0 ? 2u : 0u) + 0x1du;
-        FIELD(uint32_t, frame, 0x2c) = tmp;
+        uint32_t chosen = FIELD(uint32_t, frame, 0x10);
+        index = (uint32_t)(chosen == seat) + (seat != 0 ? 2u : 0u) + 0x1d;
+        FIELD(uint32_t, frame, 0x2c) = index;
 
-        obj60 = FIELD(uint32_t *, self, 0x60);
-        CALL_THIS(*(uint32_t *)*(uint32_t *)obj60, obj60, (uint32_t)(frame + 0x2c));
+        resolver = FIELD(void *, self, 0x60);
+        CALL_THIS(*(uint32_t *)*(uint32_t *)resolver, resolver, (uint32_t)(frame + 0x2c));
 
-        tmp = FIELD(uint32_t, frame, 0x2c);
-        CALL_THIS(((uint32_t *)*app)[2], app, tmp, 0xffffffff);
+        index = FIELD(uint32_t, frame, 0x2c);
+        CALL_THIS(((uint32_t *)*list)[2], list, index, 0xffffffff);
 
-        tmp = FIELD(uint32_t, frame, 0x2c);
-        FIELD(uint32_t, FIELD(uint8_t *, self, 0x38), tmp * 4) = 0;
-        arr = FIELD(uint32_t, FIELD(uint8_t *, self, 0x70), tmp * 8 + 4);
-        CALL_THIS(((uint32_t *)*dev)[3], dev, arr, (uint32_t)(x + 0x32), (uint32_t)t, 0, 0, 0);
+        index = FIELD(uint32_t, frame, 0x2c);
+        FIELD(uint32_t, FIELD(uint8_t *, self, 0x38), index * 4) = 0;
+        surface = FIELD(uint32_t, FIELD(uint8_t *, self, 0x70), index * 8 + 4);
+        CALL_THIS(((uint32_t *)*dev)[3], dev, surface, (uint32_t)(x + 0x32), (uint32_t)y, 0, 0, 0);
         return;
     }
 
     if (alpha >= 0) {
-        uint32_t keyv = FIELD(uint32_t, frame, 0x10);
-        tmp = (uint32_t)(keyv == flag) + (flag != 0 ? 2u : 0u) + 0x1du;
-        FIELD(uint32_t, frame, 0x20) = tmp;
+        uint32_t chosen = FIELD(uint32_t, frame, 0x10);
+        index = (uint32_t)(chosen == seat) + (seat != 0 ? 2u : 0u) + 0x1d;
+        FIELD(uint32_t, frame, 0x20) = index;
 
-        obj60 = FIELD(uint32_t *, self, 0x60);
-        CALL_THIS(*(uint32_t *)*(uint32_t *)obj60, obj60, (uint32_t)(frame + 0x20));
+        resolver = FIELD(void *, self, 0x60);
+        CALL_THIS(*(uint32_t *)*(uint32_t *)resolver, resolver, (uint32_t)(frame + 0x20));
 
-        tmp = FIELD(uint32_t, frame, 0x20);
-        CALL_THIS(((uint32_t *)*app)[2], app, tmp, 0xffffffff);
+        index = FIELD(uint32_t, frame, 0x20);
+        CALL_THIS(((uint32_t *)*list)[2], list, index, 0xffffffff);
 
-        tmp = FIELD(uint32_t, frame, 0x20);
-        FIELD(uint32_t, FIELD(uint8_t *, self, 0x38), tmp * 4) = 0;
-        arr = FIELD(uint32_t, FIELD(uint8_t *, self, 0x70), tmp * 8 + 4);
-        CALL_THIS(((uint32_t *)*dev)[6], dev, arr, (uint32_t)(x + 0x32), (uint32_t)t, (uint32_t)alpha, 0, 0, 0);
+        index = FIELD(uint32_t, frame, 0x20);
+        FIELD(uint32_t, FIELD(uint8_t *, self, 0x38), index * 4) = 0;
+        surface = FIELD(uint32_t, FIELD(uint8_t *, self, 0x70), index * 8 + 4);
+        CALL_THIS(((uint32_t *)*dev)[6], dev, surface, (uint32_t)(x + 0x32), (uint32_t)y, (uint32_t)alpha, 0, 0, 0);
     }
 }

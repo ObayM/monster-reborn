@@ -1,86 +1,68 @@
-#include "../decomp.h"
+#include "../pictures.h"
+#include "../types/screen_object.h"
 
-/* advances a frame counter and updates the associated placement/entry data for this object */
-GAME_FN(0x453a50, THISCALL, uint32_t, ExodiaSpark_Draw, (uint8_t *self, uint8_t *param)) {
-    uint8_t *stk = (uint8_t *)guest_frame() + 0x10; /* local 7-dword struct at original esp+0x10 */
-    uint8_t *edi;
-    uint8_t *obj;
-    uint8_t *vt;
-    uint8_t *tbl;
-    uint8_t *elem;
-    uint32_t p8, divisor, v, idx;
-    int32_t fc, qv;
+/* the spark animation around an Exodia piece: where it sits, how far it has got, and the duel object it belongs to */
+struct ExodiaSpark {
+    ScreenObject base;      /* 0x00 */
+    uint32_t tick;          /* 0x10  the frame of the animation being shown */
+    uint32_t x;             /* 0x14 */
+    uint32_t y;             /* 0x18 */
+    void *state;            /* 0x1c */
+};
 
-    edi = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x1c);
-    FIELD(uint32_t, stk, 0) = 1;
-    p8 = FIELD(uint32_t, edi, 8);
-    obj = (uint8_t *)(uintptr_t)FIELD(uint32_t, edi, 0x50);
-    divisor = FIELD(uint32_t, (uint8_t *)(uintptr_t)p8, 0xc);
+/* what the animation calls pass back and forth on the stack: a slot index, the picture's size,
+ * then the piece of the picture strip to show */
+struct SparkJob {
+    uint32_t index;         /* 0x00 */
+    uint32_t width;         /* 0x04 */
+    uint32_t height;        /* 0x08 */
+    uint32_t left;          /* 0x0c */
+    uint32_t top;           /* 0x10 */
+    uint32_t right;         /* 0x14 */
+    uint32_t bottom;        /* 0x18 */
+};
 
-    vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, obj, 0);
-    CALL_THIS(FIELD(uint32_t, vt, 0), obj, (uint32_t)(uintptr_t)stk);
+/* hands the job to the state's queue, then clears the table entry for the slot it got back */
+static uint32_t Spark_Submit(void *state, struct SparkJob *job) {
+    VCALL(FIELD(void *, state, 0x50), 0, job);
+    uint32_t slot = job->index;
+    VCALL(state, 8, slot, 0xffffffffu);
+    slot = job->index;
+    ((uint32_t *)FIELD(void *, state, 0x28))[slot] = 0;
+    return job->index;
+}
 
-    v = FIELD(uint32_t, stk, 0);
-    vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, edi, 0);
-    CALL_THIS(FIELD(uint32_t, vt, 8), edi, v, 0xffffffffu);
+/* shows the current frame of the spark's picture strip at its position, then steps the counter;
+ * the spark switches itself off once the last frame has been shown */
+GAME_FN(0x453a50, THISCALL, uint32_t, ExodiaSpark_Draw, (struct ExodiaSpark *self, void *param)) {
+    struct SparkJob *job = (struct SparkJob *)((uint8_t *)guest_frame() + 0x10); /* local 7-dword struct at original esp+0x10 */
+    void *state = self->state;
+    job->index = 1;
+    uint32_t frames = FIELD(uint32_t, FIELD(void *, state, 8), 0xc);
+    uint32_t slot = Spark_Submit(state, job);
 
-    tbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, edi, 0x28);
-    v = FIELD(uint32_t, stk, 0);
-    FIELD(uint32_t, tbl, v * 4) = 0;
+    void *picture = ((void **)FIELD(void *, state, 0x60))[slot * 2 + 1];
+    VCALL(picture, 0x38, &job->width, &job->height);
 
-    tbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, edi, 0x60);
-    v = FIELD(uint32_t, stk, 0);
-    elem = (uint8_t *)(uintptr_t)FIELD(uint32_t, tbl, v * 8 + 4);
-    vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, elem, 0);
-    CALL_THIS(FIELD(uint32_t, vt, 0x38), elem,
-              (uint32_t)(uintptr_t)(stk + 4),
-              (uint32_t)(uintptr_t)(stk + 8));
+    uint32_t tick = self->tick;
+    int32_t frame_width = (int32_t)job->width / (int32_t)frames;
 
-    fc = (int32_t)FIELD(uint32_t, self, 0x10);
-    qv = (int32_t)FIELD(uint32_t, stk, 4) / (int32_t)divisor;
+    state = self->state;
+    job->top = 0;
+    job->index = 1;
+    job->width = (uint32_t)frame_width;
+    job->bottom = job->height;
+    job->left = tick * (uint32_t)frame_width;
+    job->right = (tick + 1) * (uint32_t)frame_width;
+    Spark_Submit(state, job);
 
-    edi = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x1c);
-    FIELD(uint32_t, stk, 0x10) = 0;
-    FIELD(uint32_t, stk, 0) = 1;
-    {
-        uint32_t prod1 = (uint32_t)fc * (uint32_t)qv;
-        uint32_t prod2 = ((uint32_t)fc + 1u) * (uint32_t)qv;
-        uint32_t e8;
-        FIELD(uint32_t, stk, 4) = (uint32_t)qv;
-        e8 = FIELD(uint32_t, stk, 8);
-        FIELD(uint32_t, stk, 0xc) = prod1;
-        FIELD(uint32_t, stk, 0x14) = prod2;
-        FIELD(uint32_t, stk, 0x18) = e8;
-    }
+    uint32_t y = self->y - job->height;
+    uint32_t x = self->x - (uint32_t)((int32_t)job->width / 2);
+    picture = ((void **)FIELD(void *, state, 0x60))[job->index * 2 + 1];
+    VCALL(param, 8, picture, x, y, &job->left, 0, 0);
 
-    obj = (uint8_t *)(uintptr_t)FIELD(uint32_t, edi, 0x50);
-    vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, obj, 0);
-    CALL_THIS(FIELD(uint32_t, vt, 0), obj, (uint32_t)(uintptr_t)stk);
-
-    v = FIELD(uint32_t, stk, 0);
-    vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, edi, 0);
-    CALL_THIS(FIELD(uint32_t, vt, 8), edi, v, 0xffffffffu);
-
-    tbl = (uint8_t *)(uintptr_t)FIELD(uint32_t, edi, 0x28);
-    v = FIELD(uint32_t, stk, 0);
-    FIELD(uint32_t, tbl, v * 4) = 0;
-
-    {
-        uint32_t arg3 = FIELD(uint32_t, self, 0x18) - FIELD(uint32_t, stk, 8);
-        int32_t half = (int32_t)FIELD(uint32_t, stk, 4) / 2;
-        uint32_t arg2 = FIELD(uint32_t, self, 0x14) - (uint32_t)half;
-        uint8_t *elems = (uint8_t *)(uintptr_t)FIELD(uint32_t, edi, 0x60);
-        uint32_t arg1;
-        uint8_t *pvt;
-        idx = FIELD(uint32_t, stk, 0);
-        arg1 = FIELD(uint32_t, elems, idx * 8 + 4);
-        pvt = (uint8_t *)(uintptr_t)FIELD(uint32_t, param, 0);
-        CALL_THIS(FIELD(uint32_t, pvt, 8), param, arg1, arg2, arg3,
-                  (uint32_t)(uintptr_t)(stk + 0xc), 0, 0);
-    }
-
-    v = FIELD(uint32_t, self, 0x10) + 1u;
-    FIELD(uint32_t, self, 0x10) = v;
-    FIELD(uint8_t, self, 4) = ((int32_t)v < (int32_t)divisor) ? 1 : 0;
-    return v;
+    uint32_t next = self->tick + 1;
+    self->tick = next;
+    self->base.active = (int32_t)next < (int32_t)frames;
+    return next;
 }

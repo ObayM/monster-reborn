@@ -1,15 +1,17 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
-/* masks a run of 24-bit entries (low 24 bits kept) for count = [a+0xc] * [b+8] */
-GAME_FN(0x497310, THISCALL, uint32_t, Canvas_ClearAlpha, (uint32_t self)) {
-    uint32_t *p = (uint32_t *)CALL(Canvas_GetPixels, self);
-    uint32_t a = CALL(Canvas_GetBounds, self);
-    uint32_t b = CALL(Canvas_GetBounds, self);
-    uint32_t count = FIELD(uint32_t, (void *)a, 0xc) * FIELD(uint32_t, (void *)b, 0x8);
+/* Masks every pixel of the canvas down to 24 bits, clearing the alpha byte. */
+GAME_FN(0x497310, THISCALL, uint32_t, Canvas_ClearAlpha, (Canvas *self)) {
+    uint32_t *pixels = (uint32_t *)CALL(Canvas_GetPixels, self);
+
+    /* the bounds are fetched twice; the pixel count is the bottom field of the first times the right field of the second */
+    uint32_t height_bounds = CALL(Canvas_GetBounds, self);
+    uint32_t width_bounds = CALL(Canvas_GetBounds, self);
+    uint32_t count = *(uint32_t *)(height_bounds + 0xc) * *(uint32_t *)(width_bounds + 0x8);
 
     while (count != 0) {
-        *p = *p & 0x00ffffffu;
-        p++;
+        *pixels &= 0x00ffffff;
+        pixels++;
         count--;
     }
     return 0;

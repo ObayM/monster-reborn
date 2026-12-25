@@ -1,25 +1,25 @@
 #include "../decomp.h"
 
-/* Tears down the object's owned subobjects, lists, and virtual state. */
+/* Tears down the break effect: the card art, the effect's name, every loaded picture, then the base objects */
 GAME_FN(0x450e80, THISCALL, uint32_t, BreakEffect_Destruct, (uint8_t *self)) {
-    uint32_t begin;
-    uint32_t finish;
-    uint32_t cur;
-    uint32_t ref;
-    uint8_t *refp;
-    uint8_t refcount;
-    uint32_t block;
+    uint32_t first;
+    uint32_t last;
+    uint32_t slot;
+    uint32_t name;
+    uint8_t *users;
+    uint8_t uses;
+    uint32_t pictures;
 
     CALL(CardArt_Destruct, self + 0xac);
 
-    ref = FIELD(uint32_t, self, 0xa0);
-    if (ref != 0) {
-        refp = (uint8_t *)(ref - 1);
-        refcount = *refp;
-        if (refcount == 0 || refcount == 0xff) {
-            CALL(Mem_Free, refp);
+    name = FIELD(uint32_t, self, 0xa0);
+    if (name != 0) {
+        users = (uint8_t *)(name - 1);
+        uses = *users;
+        if (uses == 0 || uses == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *refp = (uint8_t)(refcount - 1);
+            *users = (uint8_t)(uses - 1);
         }
     }
 
@@ -30,25 +30,25 @@ GAME_FN(0x450e80, THISCALL, uint32_t, BreakEffect_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x20) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x20, 0x7fffffff);
 
-    begin = FIELD(uint32_t, self, 0x80);
-    finish = FIELD(uint32_t, self, 0x84);
+    first = FIELD(uint32_t, self, 0x80);
+    last = FIELD(uint32_t, self, 0x84);
 
-    cur = begin;
-    while (cur != finish) {
-        CALL(OwnedPtr_Delete, (uint8_t *)cur, 0);
-        cur += 8;
+    slot = first;
+    while (slot != last) {
+        CALL(OwnedPtr_Delete, (uint8_t *)slot, 0);
+        slot += 8;
     }
 
-    FIELD(uint32_t, self, 0x84) = begin;
+    FIELD(uint32_t, self, 0x84) = first;
 
-    cur = FIELD(uint32_t, self, 0x80);
-    while (cur != begin) {
-        CALL(OwnedPtr_Delete, (uint8_t *)cur, 0);
-        cur += 8;
+    slot = FIELD(uint32_t, self, 0x80);
+    while (slot != first) {
+        CALL(OwnedPtr_Delete, (uint8_t *)slot, 0);
+        slot += 8;
     }
 
-    block = FIELD(uint32_t, self, 0x80);
-    CALL(Mem_Free, (uint8_t *)block);
+    pictures = FIELD(uint32_t, self, 0x80);
+    CALL(Mem_Free, (uint8_t *)pictures);
 
     FIELD(uint32_t, self, 0x80) = 0;
     FIELD(uint32_t, self, 0x84) = 0;

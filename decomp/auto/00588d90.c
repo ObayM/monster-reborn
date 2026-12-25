@@ -1,97 +1,101 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x588d90, CDECLCALL, uint32_t, Run_NegateAndDestroy, (uint16_t *param_1, uint16_t *param_2))
+/* The counter traps: each kind negates the effect it answers in its own way. */
+GAME_FN(0x588d90, CDECLCALL, uint32_t, Run_NegateAndDestroy, (Effect *effect, Effect *cause))
 {
-    uint32_t r;
-    uint32_t id;
+    uint32_t result;
+    uint32_t kind;
     uint32_t mask;
-    uint32_t sub;
-    uint32_t w;
-    uint32_t bit;
-    uint32_t slot;
-    uint32_t tv;
-    uint32_t eax;
+    uint32_t cause_kind;
+    uint32_t from;
+    uint32_t player;
+    uint32_t place;
+    uint32_t card_word;
+    uint32_t scratch;
 
-    if ((param_1[2] & 4) != 0) return 0;
-    if (param_2 == 0) return 0;
+    if (effect->negated) return 0;
+    if (cause == 0) return 0;
     if (Ask_RunStep != 0x80) return 0;
 
-    r = CALL(Card_Kind, (uint32_t)param_1[0]);
-    id = r & 0xffffu;
+    result = CALL(Card_Kind, effect->id);
+    kind = result & 0xffffu;
 
-    if (id > 0x426u) {
-        if (id == 0x5f5u || id == 0x5fbu) {
-            goto case_405;
+    if (kind > KIND_GRYPHON_WING) {
+        if (kind == KIND_BREAKER_THE_MAGICAL_WARRIOR || kind == KIND_RIRYOKU_FIELD) {
+            goto negate_place;
         }
-        if (id != 0x5fau) {
-            return (id - 0x5fbu) & 0xffff0000u;
+        if (kind != KIND_HARPIE_LADY_2) {
+            return (kind - KIND_RIRYOKU_FIELD) & 0xffff0000u;
         }
-        /* id == 0x5fa */
-        w = param_1[1];
-        bit = w & 1u;
-        slot = (w >> 1) & 0x1fu;
-        tv = *(const uint32_t *)(uintptr_t)(ADDR(Place_Card) + slot * 0x90u + bit * 0xd44u);
-        if ((tv & 0xfffu) != (uint32_t)param_1[0]) return 0;
-        r = CALL(Card_HasFlipEffect, (uint32_t)param_2[0], 0xffffffffu);
-        if (r == 0) return 0;
-        *(uint8_t *)((uint8_t *)param_2 + 4) |= 0x0eu;
-        return r & 0xffff0000u;
+        /* Harpie Lady 2 only answers a flip effect if her own card is still in that place */
+        from = effect->from;
+        player = from & 1u;
+        place = (from >> 1) & 0x1fu;
+        card_word = *(const uint32_t *)(uintptr_t)(ADDR(Place_Card) + place * 0x90u + player * 0xd44u);
+        if ((card_word & 0xfffu) != (uint32_t)effect->id) return 0;
+        result = CALL(Card_HasFlipEffect, cause->id, -1);
+        if (result == 0) return 0;
+        *(uint8_t *)&cause->flags |= 0x0eu;
+        return result & 0xffff0000u;
     }
 
-    if (id == 0x426u) {
-        r = CALL(Card_Kind, (uint32_t)param_2[0]);
-        if ((r & 0xffffu) != 0x29fu) return r & 0xffff0000u;
-        if (((param_2[1] ^ param_1[1]) & 1u) == 0) return r & 0xffff0000u;
-        param_2[2] |= 4;
-        mask = 0x7e0u << ((0x10u - (((uint32_t)param_1[1] & 1u) << 4)) & 31u);
-        r = CALL(Field_DestroyBy, (uint32_t)(uintptr_t)param_1, mask);
-        return r & 0xffff0000u;
+    if (kind == KIND_GRYPHON_WING) {
+        result = CALL(Card_Kind, cause->id);
+        if ((result & 0xffffu) != KIND_HARPIES_FEATHER_DUSTER) return result & 0xffff0000u;
+        if (((cause->from ^ effect->from) & 1u) == 0) return result & 0xffff0000u;
+        cause->flags |= 4;
+        mask = 0x7e0u << ((0x10u - (((uint32_t)effect->from & 1u) << 4)) & 31u);
+        result = CALL(Field_DestroyBy, effect, mask);
+        return result & 0xffff0000u;
     }
 
-    eax = id - 0x3fbu;
-    if (eax > 0xbu) return eax & 0xffff0000u;
+    scratch = kind - KIND_WHITE_HOLE;
+    if (scratch > 0xbu) return scratch & 0xffff0000u;
 
-    if (id == 0x3fbu) {
-        sub = CALL(Card_Kind, (uint32_t)param_2[0]);
-        if ((sub & 0xffffu) != 0x14fu) return sub & 0xffff0000u;
-        if (((param_2[1] ^ param_1[1]) & 1u) == 0) return sub & 0xffff0000u;
-        param_2[2] |= 4;
-        mask = 0x1fu << ((0x10u - (((uint32_t)param_1[1] & 1u) << 4)) & 31u);
-        r = CALL(Field_DestroyBy, (uint32_t)(uintptr_t)param_1, mask);
-        return r & 0xffff0000u;
+    if (kind == KIND_WHITE_HOLE) {
+        cause_kind = CALL(Card_Kind, cause->id);
+        if ((cause_kind & 0xffffu) != KIND_DARK_HOLE) return cause_kind & 0xffff0000u;
+        if (((cause->from ^ effect->from) & 1u) == 0) return cause_kind & 0xffff0000u;
+        cause->flags |= 4;
+        mask = 0x1fu << ((0x10u - (((uint32_t)effect->from & 1u) << 4)) & 31u);
+        result = CALL(Field_DestroyBy, effect, mask);
+        return result & 0xffff0000u;
     }
-    if (id == 0x3fdu) {
-        sub = CALL(Card_Kind, (uint32_t)param_2[0]);
-        if ((sub & 0xffffu) != 0x3f0u) return sub & 0xffff0000u;
-        w = param_2[1];
-        if (((w ^ param_1[1]) & 1u) == 0) return sub & 0xffff0000u;
-        param_2[2] |= 4;
-        eax = (sub & 0xffff0000u) | w;
-        eax = (eax << 15) | 0xb1u;
-        r = CALL(Event_Post, eax, (w >> 1) & 0x1fu, 1u, 0u);
-        return r & 0xffff0000u;
+
+    if (kind == KIND_CALL_OF_THE_GRAVE) {
+        cause_kind = CALL(Card_Kind, cause->id);
+        if ((cause_kind & 0xffffu) != KIND_MONSTER_REBORN) return cause_kind & 0xffff0000u;
+        from = cause->from;
+        if (((from ^ effect->from) & 1u) == 0) return cause_kind & 0xffff0000u;
+        cause->flags |= 4;
+        scratch = (cause_kind & 0xffff0000u) | from;
+        scratch = (scratch << 15) | EVENT_NEGATE_PLACE;
+        result = CALL(Event_Post, scratch, (from >> 1) & 0x1fu, 1u, 0u);
+        return result & 0xffff0000u;
     }
-    if (id == 0x3feu) {
-        sub = CALL(Card_Kind, (uint32_t)param_2[0]);
-        if ((sub & 0xffffu) != 0x150u) return sub & 0xffff0000u;
-        if (((param_2[1] ^ param_1[1]) & 1u) == 0) return sub & 0xffff0000u;
-        param_2[2] |= 4;
-        w = param_1[1];
-        bit = w & 1u;
-        mask = (1u << ((((w >> 1) & 0x1fu) + (bit << 4)) & 31u))
-             | (0x1fu << ((0x10u - (bit << 4)) & 31u));
-        r = CALL(Field_DestroyBy, (uint32_t)(uintptr_t)param_1, mask);
-        return r & 0xffff0000u;
+
+    if (kind == KIND_ANTI_RAIGEKI) {
+        cause_kind = CALL(Card_Kind, cause->id);
+        if ((cause_kind & 0xffffu) != KIND_RAIGEKI) return cause_kind & 0xffff0000u;
+        if (((cause->from ^ effect->from) & 1u) == 0) return cause_kind & 0xffff0000u;
+        cause->flags |= 4;
+        from = effect->from;
+        player = from & 1u;
+        mask = (1u << ((((from >> 1) & 0x1fu) + (player << 4)) & 31u))
+             | (0x1fu << ((0x10u - (player << 4)) & 31u));
+        result = CALL(Field_DestroyBy, effect, mask);
+        return result & 0xffff0000u;
     }
-    if (id == 0x405u || id == 0x406u) {
-        goto case_405;
+
+    if (kind == KIND_MAGIC_JAMMER || kind == KIND_SEVEN_TOOLS_OF_THE_BANDIT) {
+        goto negate_place;
     }
     return 0;
 
-case_405:
-    w = param_2[1];
-    CALL(Event_Post, (w << 15) | 0xb1u, (w >> 1) & 0x1fu, 1u, 0u);
-    *(uint8_t *)((uint8_t *)param_2 + 4) |= 0x0eu;
-    r = CALL(Place_DestroyNegated, (uint32_t)(uintptr_t)param_1, w & 1u, (w >> 1) & 0x1fu);
-    return r & 0xffff0000u;
+negate_place:
+    from = cause->from;
+    CALL(Event_Post, (from << 15) | EVENT_NEGATE_PLACE, (from >> 1) & 0x1fu, 1u, 0u);
+    *(uint8_t *)&cause->flags |= 0x0eu;
+    result = CALL(Place_DestroyNegated, effect, from & 1u, (from >> 1) & 0x1fu);
+    return result & 0xffff0000u;
 }

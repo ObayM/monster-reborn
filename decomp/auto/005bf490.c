@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
-GAME_FN(0x5bf490, CDECLCALL, void, Pointer_ShowAction, (int param_1))
-{
-    uint32_t obj = Pointer_Object;
-    *(uint32_t *)(obj + 0x108) = param_1 + 1;
-    *(uint8_t *)(obj + 0x10c) = 1;
+/* shows the number of the menu action the pointer stands for */
+GAME_FN(0x5bf490, CDECLCALL, void, Pointer_ShowAction, (int32_t action)) {
+    void *self = (void *)(uintptr_t)Pointer_Object;
+    FIELD(uint32_t, self, 0x108) = action + 1;
+    FIELD(uint8_t, self, 0x10c) = 1;
 }

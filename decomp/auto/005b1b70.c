@@ -1,13 +1,12 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5b1b70, CDECLCALL, uint32_t, Cpu_WantsLegendaryKnight, (uint8_t *p)) {
-    uint32_t flag = p[2] & 1u;
-    uint32_t idx = (0xffffffffu - flag) & 1u;
-    uint16_t si = *(uint16_t *)(p + 0x12);
-    uint16_t threshold = *(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + idx * 0xd44u);
+/* 1 when the effect's amount reaches the other player's life, or beats the effect's own low word */
+GAME_FN(0x5b1b70, CDECLCALL, uint32_t, Cpu_WantsLegendaryKnight, (uint8_t *p))
+{
+    uint32_t player = p[2] & 1;
+    uint16_t amount = *(uint16_t *)(p + 0x12);
+    uint16_t life = PLAYER_OF(1 - player)->life;
 
-    if (si >= threshold) {
-        return 1u;
-    }
-    return (uint32_t)(*(uint16_t *)(p + 0x10) >= si);
+    if (amount >= life) return 1;
+    return *(uint16_t *)(p + 0x10) >= amount;
 }

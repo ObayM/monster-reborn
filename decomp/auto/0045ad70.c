@@ -1,15 +1,14 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
-/* Draws with a 0 to 255 level through virtual slot 0x14. */
+/* Draws through virtual slot 0x14 with a 0-255 level expanded to an RGB shade and its inverse. */
 GAME_FN(0x45ad70, THISCALL, uint32_t, Surface_DrawLevel14,
-        (uint32_t *self, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4,
-         uint32_t p5, uint32_t p6, uint32_t p7)) {
-    uint32_t c = p4 & 0xff;
-    uint32_t inv = 0xff - c;
-    uint32_t cRep = (c << 16) | (c << 8) | c;
-    uint32_t invRep = (inv << 16) | (inv << 8) | inv;
-    uint32_t vtbl = self[0];
-    uint32_t fn = *(uint32_t *)(vtbl + 0x14);
+        (Surface *self, uint32_t a, uint32_t b, uint32_t c, uint32_t level,
+         uint32_t d, uint32_t e, uint32_t f)) {
+    uint32_t shade = level & 0xff;
+    uint32_t shade_rgb = (shade << 16) | (shade << 8) | shade;
+    uint32_t inverse = 0xff - shade;
+    uint32_t inverse_rgb = (inverse << 16) | (inverse << 8) | inverse;
 
-    return CALL_THIS(fn, self, p1, p2, p3, invRep, cRep, p5, p6, p7);
+    return CALL_THIS(*(uint32_t *)(self->vtbl + 0x14), self,
+                     a, b, c, inverse_rgb, shade_rgb, d, e, f);
 }

@@ -13,25 +13,21 @@ GAME_FN(0x5cf28f, CDECLCALL, int32_t, Locale_GetInfoA, (uint32_t lcid, uint32_t 
         }
         GAME_VAR(int32_t, 0xa53ca4) = mode;
     }
-    if (mode == 2) {
+    if (mode == 2)
         return (int32_t)WIN32(GetLocaleInfoA, lcid, lctype, buf, cch);
-    }
-    if (mode == 1) {
-        int32_t n;
-        void *wbuf;
-        if (codepage == 0)
-            codepage = Locale_CodePage;
-        n = (int32_t)WIN32(GetLocaleInfoW, lcid, lctype, 0, 0);
-        if (n == 0)
-            return 0;
-        wbuf = __builtin_alloca((size_t)(((uint32_t)n * 2 + 3) & ~3u));
-        if (wbuf == NULL)
-            return 0;
-        if (WIN32(GetLocaleInfoW, lcid, lctype, wbuf, n) == 0)
-            return 0;
-        if (cch == 0)
-            buf = NULL;
-        return (int32_t)WIN32(WideCharToMultiByte, codepage, 0x220, wbuf, -1, buf, cch, 0, 0);
-    }
-    return 0;
+    if (mode != 1)
+        return 0;
+    if (codepage == 0)
+        codepage = Locale_CodePage;
+    int32_t count = (int32_t)WIN32(GetLocaleInfoW, lcid, lctype, 0, 0);
+    if (count == 0)
+        return 0;
+    uint16_t *wbuf = (uint16_t *)__builtin_alloca((size_t)((count * 2 + 3) & ~3u));
+    if (wbuf == NULL)
+        return 0;
+    if (WIN32(GetLocaleInfoW, lcid, lctype, wbuf, count) == 0)
+        return 0;
+    if (cch == 0)
+        buf = NULL;
+    return (int32_t)WIN32(WideCharToMultiByte, codepage, 0x220, wbuf, -1, buf, cch, 0, 0);
 }

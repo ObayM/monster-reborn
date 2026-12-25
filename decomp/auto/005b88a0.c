@@ -1,10 +1,8 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
+/* keeps where the cursor is now, to come back to later */
 GAME_FN(0x5b88a0, CDECLCALL, void, Cursor_Remember, (void)) {
-    uint32_t a = Cursor_Index;
-    uint32_t b = Cursor_Player;
-    uint32_t c = Cursor_Place;
-    Cursor_OldIndex = a;
-    Cursor_OldPlayer = b;
-    Cursor_OldPlace = c;
+    CURSOR.old.player = CURSOR.now.player;
+    CURSOR.old.place = CURSOR.now.place;
+    CURSOR.old.index = CURSOR.now.index;
 }

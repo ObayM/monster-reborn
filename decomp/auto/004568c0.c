@@ -1,4 +1,5 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
+#include "../types/screen_object.h"
 
 /* constructs the dice-effect object, its subobjects, path strings, and state fields */
 static void Call64Store_45c140(volatile uint32_t *dst, uint32_t a, uint32_t b, uint32_t c) {
@@ -10,55 +11,54 @@ static void Call64Store_45c140(volatile uint32_t *dst, uint32_t a, uint32_t b, u
 GAME_FN(0x4568c0, THISCALL, uint32_t, DiceEffect_Construct, (uint8_t *self, uint16_t *arg1, uint32_t arg2)) {
     uint8_t alloc1 = ORIG_STACK(uint8_t, 0x12);
     uint8_t alloc2 = ORIG_STACK(uint8_t, 0x13);
-    uint32_t strA[4];
-    uint32_t strB[4];
-    uint32_t buf[4];
-    uint8_t *sub = self + 0x20;
-    uint32_t retA, retB, vtable, fn, p, w;
-    uint8_t ref;
+    Layout *layout = (Layout *)(self + 0x20);
+    String path;
+    String prefix;
+    uint32_t joined[4];   /* the combined path, handed on as the 16 bytes of a string */
 
     CALL(ScreenObject_Construct, self, 1u);
 
-    CALL(AssetList_Construct, sub);
-    FIELD(uint32_t, sub, 0x00) = ADDR(ImageList_BaseVtable);
-    CALL(Vector_Construct, sub + 0x5c);
-    FIELD(uint32_t, sub, 0x00) = ADDR(ImageList_Vtable);
-    FIELD(uint8_t, sub, 0x6c) = 0;
-    FIELD(uint32_t, sub, 0x78) = 0;
-    FIELD(uint32_t, sub, 0x74) = 0;
-    FIELD(uint32_t, sub, 0x70) = 0;
-    FIELD(uint8_t, sub, 0x7c) = (uint8_t)(uint32_t)arg1;
-    CALL(String_Tidy, sub + 0x7c, 0u);
-    FIELD(uint32_t, sub, 0x00) = ADDR(Layout_Vtable);
+    CALL(AssetList_Construct, &layout->list);
+    layout->list.vtbl = ADDR(ImageList_BaseVtable);
+    CALL(Vector_Construct, &layout->list.images);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    layout->list.has_load_options = 0;
+    layout->list.load_option_c = 0;
+    layout->list.load_option_b = 0;
+    layout->list.load_option_a = 0;
+    layout->name.alloc = (uint8_t)(uint32_t)arg1;
+    CALL(String_Tidy, &layout->name, 0u);
+    layout->list.vtbl = ADDR(Layout_Vtable);
 
-    FIELD(uint32_t, self, 0x00) = ADDR(DiceEffect_Vtable);
+    ((ScreenObject *)self)->vtbl = ADDR(DiceEffect_Vtable);
 
-    retA = CALL(String_Construct, (uint8_t *)strA, (const char *)STR(0x5ebe14, "duel/effect/dice.txt"), &alloc1);
-    retB = CALL(String_Construct, (uint8_t *)strB, (const char *)STR(0x5eb5e0, "Mege/y/"), &alloc2);
+    uint32_t pathRef = CALL(String_Construct, &path, (const char *)STR(0x5ebe14, "duel/effect/dice.txt"), &alloc1);
+    uint32_t prefixRef = CALL(String_Construct, &prefix, (const char *)STR(0x5eb5e0, "Mege/y/"), &alloc2);
 
-    CALL(String_Concat, (uint8_t *)buf, retB, retA);
+    CALL(String_Concat, joined, prefixRef, pathRef);
 
-    vtable = FIELD(uint32_t, sub, 0x00);
-    fn = *(uint32_t *)vtable;
-    CALL_THIS(fn, sub, buf[0], buf[1], buf[2], buf[3]);
+    CALL_THIS(*(uint32_t *)layout->list.vtbl, layout, joined[0], joined[1], joined[2], joined[3]);
 
-    CALL(String_Tidy, (uint8_t *)strB, 1u);
+    CALL(String_Tidy, &prefix, 1u);
 
-    p = strA[1];
-    if (p != 0) {
-        ref = *(uint8_t *)(p - 1);
-        if (ref == 0 || ref == 0xff) {
-            CALL(Mem_Free, (uint8_t *)(p - 1));
+    uint8_t *text = path.text;
+    if (text != 0) {
+        uint8_t users = *(uint8_t *)(text - 1);
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, text - 1);
         } else {
-            *(uint8_t *)(p - 1) = (uint8_t)(ref - 1);
+            *(uint8_t *)(text - 1) = (uint8_t)(users - 1);
         }
     }
 
     FIELD(uint32_t, self, 0x0c) = 0x110u;
     FIELD(uint32_t, self, 0x10) = 0xffffff00u;
 
-    w = (uint32_t)*arg1;
-    Call64Store_45c140((volatile uint32_t *)(self + 0x18), w & 1u, (w >> 1) & 0x1fu, (w >> 6) & 0xffu);
+    uint16_t select = *arg1;
+    uint32_t player = select & 1u;
+    uint32_t place = (select >> 1) & 0x1fu;
+    uint32_t card = (select >> 6) & 0xffu;
+    Call64Store_45c140((volatile uint32_t *)(self + 0x18), player, place, card);
     FIELD(uint32_t, self, 0x14) = arg2;
 
     return (uint32_t)self;

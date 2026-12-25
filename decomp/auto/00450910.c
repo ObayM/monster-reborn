@@ -1,61 +1,54 @@
-#include "../decomp.h"
+#include "../types/screen_effect.h"
 
-/* Destructor: resets vtables, releases refcounted string at 0xa0, clears/frees the container at 0x80, calls base cleanups */
-GAME_FN(0x450910, THISCALL, uint32_t, ShowCardEffect_Destruct, (uint8_t *self)) {
-    uint32_t count;
-    uint32_t obj;
-    uint32_t begin;
-    uint32_t it;
+/* Destructor: gives back the card art, the canvas and the loaded effect pictures */
+GAME_FN(0x450910, THISCALL, uint32_t, ShowCardEffect_Destruct, (ShowCardEffect *self)) {
+    self->art.vtbl = ADDR(CardArt_Vtable);
 
-    *(uint32_t *)(self + 0x130) = ADDR(CardArt_Vtable);
-
-    count = CardArt_Users - 1;
+    uint32_t count = CardArt_Users - 1;
     CardArt_Users = count;
     if (count == 0) {
-        obj = (uint32_t)CardArt_FullList;
-        if (obj != 0) {
-            CALL_THIS(((uint32_t *)*(uint32_t *)obj)[0x34 / 4], (uint32_t *)obj, 1);
-            CardArt_FullList = (Layout *)(0);
+        Layout *list = CardArt_FullList;
+        if (list != NULL) {
+            VCALL(list, IMAGELIST_DELETE, 1);
+            CardArt_FullList = NULL;
         }
-        obj = (uint32_t)CardArt_MiniList;
-        if (obj != 0) {
-            CALL_THIS(((uint32_t *)*(uint32_t *)obj)[0x34 / 4], (uint32_t *)obj, 1);
-            CardArt_MiniList = (Layout *)(0);
+        list = CardArt_MiniList;
+        if (list != NULL) {
+            VCALL(list, IMAGELIST_DELETE, 1);
+            CardArt_MiniList = NULL;
         }
     }
 
-    CALL(Surface_Destruct, (uint32_t *)(self + 0xac));
+    CALL(Surface_Destruct, &self->activate.canvas);
 
-    obj = *(uint32_t *)(self + 0xa0);
-    if (obj != 0) {
-        uint8_t c = *(uint8_t *)(obj - 1);
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, obj - 1);
+    char *text = self->activate.pictures.name.text;
+    if (text != NULL) {
+        uint8_t shares = *(uint8_t *)(text - 1);
+        if (shares == 0 || shares == 0xff) {
+            CALL(Mem_Free, text - 1);
         } else {
-            *(uint8_t *)(obj - 1) = (uint8_t)(c - 1);
+            *(uint8_t *)(text - 1) = shares - 1;
         }
     }
-    *(uint32_t *)(self + 0xa0) = 0;
-    *(uint32_t *)(self + 0xa4) = 0;
-    *(uint32_t *)(self + 0xa8) = 0;
+    self->activate.pictures.name.text = NULL;
+    self->activate.pictures.name.length = 0;
+    self->activate.pictures.name.room = 0;
 
-    *(uint32_t *)(self + 0x20) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (uint32_t *)(self + 0x20), 0x7fffffff);
+    self->activate.pictures.list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), &self->activate.pictures.list, 0x7fffffff);
 
-    begin = *(uint32_t *)(self + 0x80);
-    CALL_THIS(AT_OwnVec_DestroyRange, (uint32_t *)(self + 0x7c), begin, *(uint32_t *)(self + 0x84));
-    *(uint32_t *)(self + 0x84) = begin;
-    it = *(uint32_t *)(self + 0x80);
-    while (it != begin) {
-        CALL(OwnedPtr_Delete, (uint8_t *)it, 0);
-        it += 8;
+    Vector *images = &self->activate.pictures.list.images;
+    uint8_t *first = images->first;
+    CALL_THIS(AT_OwnVec_DestroyRange, images, first, images->last);
+    images->last = first;
+    for (uint8_t *it = images->first; it != first; it += 8) {
+        CALL(OwnedPtr_Delete, (OwnedPtr *)it, 0);
     }
+    CALL(Mem_Free, images->first);
+    images->first = NULL;
+    images->last = NULL;
+    images->end = NULL;
 
-    CALL(Mem_Free, *(uint32_t *)(self + 0x80));
-    *(uint32_t *)(self + 0x80) = 0;
-    *(uint32_t *)(self + 0x84) = 0;
-    *(uint32_t *)(self + 0x88) = 0;
-
-    CALL(AssetList_Destruct, (uint32_t *)(self + 0x20));
-    return CALL(ScreenObject_Destruct, (uint32_t *)self);
+    CALL(AssetList_Destruct, &self->activate.pictures.list);
+    return CALL(ScreenObject_Destruct, self);
 }

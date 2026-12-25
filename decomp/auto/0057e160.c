@@ -1,25 +1,15 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57e160, CDECLCALL, uint32_t, Effect_CanUseAt, (uint16_t *p1, uint32_t p2, uint32_t p3, uint32_t p4)) {
-    uint32_t u = p3 & 1;
-    uint32_t ent = ADDR(Place_Card) + u * 0xd44 + p4 * 0x90;
-    uint16_t old1 = p1[1];
-    uint16_t old2;
-    uint32_t d;
-    uint32_t v;
+/* fills the effect with the card lying in a place, then asks if it can be used from there.
+ * The index, part and cost flag naming its place on the chain are kept, by_other is set anew */
+GAME_FN(0x57e160, CDECLCALL, uint32_t, Effect_CanUseAt, (Effect *effect, uint32_t user, uint32_t player, uint32_t place)) {
+    Place *spot = PLACE_OF(player, place);
+    uint16_t chain = effect->from;      /* bits 6 to 13 and the cost flag stay */
 
-    p1[0] = (uint16_t)(GAME_VAR(uint16_t, ent) & 0xfff);
-
-    v = (((uint32_t)(p2 != p3) << 13) | (p4 & 0x1f)) << 1;
-    p1[1] = (uint16_t)(v | (((uint32_t)old1 & 0xbfc0) ^ u));
-
-    old2 = p1[2];
-    d = GAME_VAR(uint32_t, ent);
-    v = (((d >> 12) & 1) + ((d >> 24) & 0x7f) * 2) << 5;
-    p1[2] = (uint16_t)((((v ^ old2) & 0x1fe0) ^ old2));
-
-    if (GAME_VAR(uint8_t, ent + 6) & 2) {
-        return CALL(Effect_CanUseFaceUp, p1, 0);
-    }
-    return CALL(Effect_CanUseSet, p1, 0);
+    effect->id = spot->card.id;
+    effect->from = (uint16_t)((chain & 0xbfc0) | (player & 1) | (place & 0x1f) << 1 | (user != player) << 14);
+    effect->serial = Card_Serial(spot->card.word);
+    if (spot->face_up)
+        return CALL(Effect_CanUseFaceUp, effect, 0);
+    return CALL(Effect_CanUseSet, effect, 0);
 }

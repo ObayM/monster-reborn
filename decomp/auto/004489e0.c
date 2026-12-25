@@ -3,14 +3,14 @@
 /* releases the refcounted string at this+0x9c and tears down the sub-object at this+0x1c */
 GAME_FN(0x4489e0, THISCALL, uint32_t, Match_DestructBanner, (uint32_t *self)) {
     uint32_t *sub = (uint32_t *)((uint8_t *)self + 0x1c); /* esi */
-    uint32_t p = FIELD(uint32_t, self, 0x9c);
+    uint32_t text = FIELD(uint32_t, self, 0x9c);
 
-    if (p != 0) {
-        uint8_t r = *(uint8_t *)(p - 1);
-        if (r == 0 || r == 0xff) {
-            CALL(Mem_Free, p - 1);
+    if (text != 0) {
+        uint8_t uses = *(uint8_t *)(text - 1);
+        if (uses == 0 || uses == 0xff) {
+            CALL(Mem_Free, text - 1);
         } else {
-            *(uint8_t *)(p - 1) = (uint8_t)(r - 1);
+            *(uint8_t *)(text - 1) = (uint8_t)(uses - 1);
         }
     }
     FIELD(uint32_t, self, 0x9c) = 0;

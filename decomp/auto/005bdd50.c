@@ -1,32 +1,22 @@
 #include "../decomp.h"
 
+/* How many copies of one card a deck set holds, counting its main and fusion decks. */
 GAME_FN(0x5bdd50, CDECLCALL, int32_t, Deck_CountCard, (uint32_t index, uint32_t value)) {
-    uint32_t off = index * 0xe2u;
-    uint32_t count;
-    int32_t result = 0;
-    uint16_t v = (uint16_t)value;
+    uint32_t set = index * 0xe2u;       /* one deck set takes 0xe2 bytes */
+    uint16_t card = (uint16_t)value;
+    int32_t count = 0;
 
-    count = *(uint16_t *)(ADDR(Deck_MainCount) + off);
-    if (count != 0) {
-        uint16_t *p = (uint16_t *)(ADDR(Deck_Main) + off);
-        do {
-            if (*p == v)
-                result++;
-            p++;
-            count--;
-        } while (count != 0);
+    uint32_t in_deck = *(uint16_t *)(ADDR(Deck_MainCount) + set);
+    uint16_t *slot = (uint16_t *)(ADDR(Deck_Main) + set);
+    for (uint32_t i = 0; i < in_deck; i++) {
+        if (*slot++ == card) count++;
     }
 
-    count = *(uint16_t *)(ADDR(Deck_FusionCount) + off);
-    if (count != 0) {
-        uint16_t *p = (uint16_t *)(ADDR(Deck_Fusion) + off);
-        do {
-            if (*p == v)
-                result++;
-            p++;
-            count--;
-        } while (count != 0);
+    in_deck = *(uint16_t *)(ADDR(Deck_FusionCount) + set);
+    slot = (uint16_t *)(ADDR(Deck_Fusion) + set);
+    for (uint32_t i = 0; i < in_deck; i++) {
+        if (*slot++ == card) count++;
     }
 
-    return result;
+    return count;
 }

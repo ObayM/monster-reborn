@@ -1,94 +1,91 @@
 #include "../decomp.h"
 
-/* checks a record's timestamp against the configured range and runs two setup calls with level/config data */
+/* recomputes the daylight-saving start and end dates for the record's year, then checks whether its day and time fall in between */
 
-static void Call5ca02a(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
-                       uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9,
-                       uint32_t a10) {
-    CALL(Calendar_SetTime, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10);
+/* hands a transition rule to Calendar_SetTime, which fills in the Time_Dst* globals */
+static void Call5ca02a(uint32_t isdst, uint32_t mode, uint32_t year, uint32_t month, uint32_t week, uint32_t weekday,
+                       uint32_t day, uint32_t hour, uint32_t minute, uint32_t second, uint32_t millisecond) {
+    CALL(Calendar_SetTime, isdst, mode, year, month, week, weekday, day, hour, minute, second, millisecond);
 }
 
-GAME_FN(0x5c9e7e, CDECLCALL, uint32_t, Time_CheckDstRange, (uint8_t *param_1)) {
-    uint32_t p5;
-    int32_t lo, hi, cur;
-
-    if (GAME_VAR(uint32_t, ADDR(Time_UsesDaylight)) == 0)
+GAME_FN(0x5c9e7e, CDECLCALL, uint32_t, Time_CheckDstRange, (uint8_t *time_fields)) {
+    if (Time_UsesDaylight == 0)
         return 0;
 
-    p5 = FIELD(uint32_t, param_1, 0x14);
-    if (p5 != GAME_VAR(uint32_t, ADDR(Time_DstStartYear)) || p5 != GAME_VAR(uint32_t, ADDR(Time_DstEndYear))) {
-        if (GAME_VAR(uint32_t, ADDR(Time_UsesSystemZone)) == 0) {
-            Call5ca02a(1u, 1u, p5, 4u, 1u, 0u, 0u, 2u, 0u, 0u, 0u);
-            Call5ca02a(0u, 1u, FIELD(uint32_t, param_1, 0x14), 10u, 5u, 0u, 0u, 2u, 0u, 0u, 0u);
+    uint32_t year = FIELD(uint32_t, time_fields, 0x14);
+    if (year != Time_DstStartYear || year != Time_DstEndYear) {
+        if (Time_UsesSystemZone == 0) {
+            Call5ca02a(1, 1, year, 4, 1, 0, 0, 2, 0, 0, 0);
+            Call5ca02a(0, 1, FIELD(uint32_t, time_fields, 0x14), 10, 5, 0, 0, 2, 0, 0, 0);
         } else {
+            /* the two transition dates, laid out like SYSTEMTIME (year, month, weekday, day, hour, minute, second, ms) */
             if (GAME_VAR(uint16_t, 0xa53b00) == 0) {
-                Call5ca02a(1u, 1u, p5,
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53b02),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53b06),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53b04),
-                           0u,
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53b08),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53b0a),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53b0c),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53b0e));
+                Call5ca02a(1, 1, year,
+                           GAME_VAR(uint16_t, 0xa53b02),
+                           GAME_VAR(uint16_t, 0xa53b06),
+                           GAME_VAR(uint16_t, 0xa53b04),
+                           0,
+                           GAME_VAR(uint16_t, 0xa53b08),
+                           GAME_VAR(uint16_t, 0xa53b0a),
+                           GAME_VAR(uint16_t, 0xa53b0c),
+                           GAME_VAR(uint16_t, 0xa53b0e));
             } else {
-                Call5ca02a(1u, 0u, p5,
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53b02),
-                           0u, 0u,
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53b06),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53b08),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53b0a),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53b0c),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53b0e));
+                Call5ca02a(1, 0, year,
+                           GAME_VAR(uint16_t, 0xa53b02),
+                           0, 0,
+                           GAME_VAR(uint16_t, 0xa53b06),
+                           GAME_VAR(uint16_t, 0xa53b08),
+                           GAME_VAR(uint16_t, 0xa53b0a),
+                           GAME_VAR(uint16_t, 0xa53b0c),
+                           GAME_VAR(uint16_t, 0xa53b0e));
             }
             if (GAME_VAR(uint16_t, 0xa53aac) == 0) {
-                Call5ca02a(0u, 1u, FIELD(uint32_t, param_1, 0x14),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53aae),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53ab2),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53ab0),
-                           0u,
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53ab4),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53ab6),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53ab8),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53aba));
+                Call5ca02a(0, 1, FIELD(uint32_t, time_fields, 0x14),
+                           GAME_VAR(uint16_t, 0xa53aae),
+                           GAME_VAR(uint16_t, 0xa53ab2),
+                           GAME_VAR(uint16_t, 0xa53ab0),
+                           0,
+                           GAME_VAR(uint16_t, 0xa53ab4),
+                           GAME_VAR(uint16_t, 0xa53ab6),
+                           GAME_VAR(uint16_t, 0xa53ab8),
+                           GAME_VAR(uint16_t, 0xa53aba));
             } else {
-                Call5ca02a(0u, 0u, FIELD(uint32_t, param_1, 0x14),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53aae),
-                           0u, 0u,
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53ab2),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53ab4),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53ab6),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53ab8),
-                           (uint32_t)GAME_VAR(uint16_t, 0xa53aba));
+                Call5ca02a(0, 0, FIELD(uint32_t, time_fields, 0x14),
+                           GAME_VAR(uint16_t, 0xa53aae),
+                           0, 0,
+                           GAME_VAR(uint16_t, 0xa53ab2),
+                           GAME_VAR(uint16_t, 0xa53ab4),
+                           GAME_VAR(uint16_t, 0xa53ab6),
+                           GAME_VAR(uint16_t, 0xa53ab8),
+                           GAME_VAR(uint16_t, 0xa53aba));
             }
         }
     }
 
-    lo = Time_DstStartDay;
-    hi = Time_DstEndDay;
-    cur = FIELD(int32_t, param_1, 0x1c);
+    int32_t start_day = Time_DstStartDay;
+    int32_t end_day = Time_DstEndDay;
+    int32_t day = FIELD(int32_t, time_fields, 0x1c);
 
-    if (lo < hi) {
-        if (cur < lo || cur > hi)
+    if (start_day < end_day) {
+        if (day < start_day || day > end_day)
             return 0;
-        if (cur > lo && cur < hi)
+        if (day > start_day && day < end_day)
             return 1;
     } else {
-        if (cur < hi || cur > lo)
+        if (day < end_day || day > start_day)
             return 1;
-        if (cur > hi && cur < lo)
+        if (day > end_day && day < start_day)
             return 0;
     }
 
-    {
-        uint32_t t = FIELD(uint32_t, param_1, 0x08);
-        t = t * 60u;
-        t += FIELD(uint32_t, param_1, 0x04);
-        t = t * 60u;
-        t += FIELD(uint32_t, param_1, 0x00);
-        t = t * 1000u;
-        if (cur == lo)
-            return ((int32_t)t >= Time_DstStartMs) ? 1u : 0u;
-        return ((int32_t)t < GAME_VAR(int32_t, ADDR(Time_DstEndMs))) ? 1u : 0u;
-    }
+    uint32_t total_ms = FIELD(uint32_t, time_fields, 0x08);
+    total_ms = total_ms * 60;
+    total_ms += FIELD(uint32_t, time_fields, 0x04);
+    total_ms = total_ms * 60;
+    total_ms += FIELD(uint32_t, time_fields, 0x00);
+    total_ms = total_ms * 1000;
+
+    if (day == start_day)
+        return (int32_t)total_ms >= Time_DstStartMs;
+    return (int32_t)total_ms < (int32_t)Time_DstEndMs;
 }

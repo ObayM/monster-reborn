@@ -2,35 +2,34 @@
 
 /* _stricmp: case-insensitive string compare, locale-aware path takes the CRT lock */
 GAME_FN(0x5cdb20, CDECLCALL, int32_t, Crt_StrCompareNoCase, (const uint8_t *s1, const uint8_t *s2)) {
-    uint8_t c = 0xff;
-    uint8_t a, b;
+    uint8_t c1, c2 = 0xff;
     uint32_t locked;
     int32_t res;
 
-    if (GAME_VAR(int32_t, ADDR(Locale_CtypeId)) == 0) {
+    if (Locale_CtypeId == 0) {
         for (;;) {
             for (;;) {
-                if (c == 0) {
+                if (c2 == 0) {
                     return 0;
                 }
-                c = *s2++;
-                a = *s1++;
-                if (a == c) {
+                c2 = *s2++;
+                c1 = *s1++;
+                if (c1 == c2) {
                     continue;
                 }
                 break;
             }
             {
-                uint8_t t = (uint8_t)(c - 0x41);
+                uint8_t t = (uint8_t)(c2 - 0x41);
                 t = (uint8_t)(t + ((t < 0x1a) ? 0x20 : 0));
-                uint8_t l2 = (uint8_t)(t + 0x41);
-                t = (uint8_t)(a - 0x41);
+                uint8_t low2 = (uint8_t)(t + 0x41);
+                t = (uint8_t)(c1 - 0x41);
                 t = (uint8_t)(t + ((t < 0x1a) ? 0x20 : 0));
-                uint8_t l1 = (uint8_t)(t + 0x41);
-                if (l1 == l2) {
+                uint8_t low1 = (uint8_t)(t + 0x41);
+                if (low1 == low2) {
                     continue;
                 }
-                return (l1 < l2) ? -1 : 1;
+                return (low1 < low2) ? -1 : 1;
             }
         }
     }

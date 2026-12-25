@@ -1,205 +1,190 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
 /* Sets up the clipped source and target rectangles and the stretch steps. */
 GAME_FN(0x4978d0, THISCALL, uint32_t, Canvas_ClipBlit,
-        (uint8_t *self, uint8_t *arg1, uint32_t arg2, uint32_t arg3,
-         uint8_t *arg4, uint32_t *arg5, uint32_t *arg6))
+        (Canvas *self, CanvasRef *source, uint32_t dst_x, uint32_t dst_y,
+         uint32_t *src_rect, uint32_t *dst_size, uint32_t *clip_rect))
 {
-    if (arg4 == 0) {
-        uint32_t p = FIELD(uint32_t, arg1, 0x8) + 0xc;
-        uint8_t *src = (uint8_t *)p;
-        FIELD(uint32_t, self, 0x68) = FIELD(uint32_t, src, 0x0);
-        FIELD(uint32_t, self, 0x6c) = FIELD(uint32_t, src, 0x4);
-        FIELD(uint32_t, self, 0x70) = FIELD(uint32_t, src, 0x8);
-        FIELD(uint32_t, self, 0x74) = FIELD(uint32_t, src, 0xc);
+    if (src_rect == NULL) {
+        uint32_t *src = (uint32_t *)((uint8_t *)source->canvas + 0xc);
+        self->src_left = src[0];
+        self->src_top = src[1];
+        self->src_right = src[2];
+        self->src_bottom = src[3];
     } else {
-        FIELD(uint32_t, self, 0x68) = FIELD(uint32_t, arg4, 0x0);
-        FIELD(uint32_t, self, 0x6c) = FIELD(uint32_t, arg4, 0x4);
-        FIELD(uint32_t, self, 0x70) = FIELD(uint32_t, arg4, 0x8);
-        FIELD(uint32_t, self, 0x74) = FIELD(uint32_t, arg4, 0xc);
+        self->src_left = src_rect[0];
+        self->src_top = src_rect[1];
+        self->src_right = src_rect[2];
+        self->src_bottom = src_rect[3];
     }
 
-    uint32_t *rect = (arg6 != 0) ? arg6 : (uint32_t *)(self + 0xc);
-    uint32_t v;
+    uint32_t *clip = (clip_rect != NULL) ? clip_rect : (uint32_t *)&self->clip_left;
+    uint32_t delta;
 
     {
-        uint32_t s = FIELD(uint32_t, self, 0xc);
-        v = FIELD(uint32_t, rect, 0x0) - s;
-        if ((int32_t)v < 0) FIELD(uint32_t, rect, 0x0) = s;
+        uint32_t bound = self->clip_left;
+        delta = clip[0] - bound;
+        if ((int32_t)delta < 0) clip[0] = bound;
     }
     {
-        uint32_t s = FIELD(uint32_t, self, 0x10);
-        v = FIELD(uint32_t, rect, 0x4) - s;
-        if ((int32_t)v < 0) FIELD(uint32_t, rect, 0x4) = s;
+        uint32_t bound = self->clip_top;
+        delta = clip[1] - bound;
+        if ((int32_t)delta < 0) clip[1] = bound;
     }
     {
-        uint32_t s = FIELD(uint32_t, self, 0x14);
-        v = FIELD(uint32_t, rect, 0x8) - s;
-        if ((int32_t)v > 0) FIELD(uint32_t, rect, 0x8) = s;
+        uint32_t bound = self->clip_right;
+        delta = clip[2] - bound;
+        if ((int32_t)delta > 0) clip[2] = bound;
     }
     {
-        uint32_t s = FIELD(uint32_t, self, 0x18);
-        v = FIELD(uint32_t, rect, 0xc) - s;
-        if ((int32_t)v > 0) FIELD(uint32_t, rect, 0xc) = s;
+        uint32_t bound = self->clip_bottom;
+        delta = clip[3] - bound;
+        if ((int32_t)delta > 0) clip[3] = bound;
     }
 
-    if (arg5 == 0 ||
-        (FIELD(uint32_t, arg5, 0x0) == FIELD(uint32_t, self, 0x70) - FIELD(uint32_t, self, 0x68) &&
-         FIELD(uint32_t, arg5, 0x4) == FIELD(uint32_t, self, 0x74) - FIELD(uint32_t, self, 0x6c))) {
-        uint32_t width = FIELD(uint32_t, self, 0x70) - FIELD(uint32_t, self, 0x68);
-        uint32_t height = FIELD(uint32_t, self, 0x74) - FIELD(uint32_t, self, 0x6c);
+    if (dst_size == NULL ||
+        (dst_size[0] == (uint32_t)(self->src_right - self->src_left) &&
+         dst_size[1] == (uint32_t)(self->src_bottom - self->src_top))) {
+        uint32_t width = self->src_right - self->src_left;
+        uint32_t height = self->src_bottom - self->src_top;
 
-        FIELD(uint8_t, self, 0x89) = 1;
-        WIN32(SetRect,
-                 (uint32_t)(self + 0x78), arg2, arg3,
-                 arg2 + width, arg3 + height);
+        self->unscaled = 1;
+        WIN32(SetRect, &self->dst_left, dst_x, dst_y, dst_x + width, dst_y + height);
 
-        v = FIELD(uint32_t, rect, 0x0) - arg2;
-        if ((int32_t)v > 0) {
-            FIELD(uint32_t, self, 0x68) = FIELD(uint32_t, self, 0x68) + v;
-            FIELD(uint32_t, self, 0x78) = FIELD(uint32_t, rect, 0x0);
+        delta = clip[0] - dst_x;
+        if ((int32_t)delta > 0) {
+            self->src_left += delta;
+            self->dst_left = clip[0];
         }
 
-        v = FIELD(uint32_t, rect, 0x4) - arg3;
-        if ((int32_t)v > 0) {
-            FIELD(uint32_t, self, 0x6c) = FIELD(uint32_t, self, 0x6c) + v;
-            FIELD(uint32_t, self, 0x7c) = FIELD(uint32_t, rect, 0x4);
+        delta = clip[1] - dst_y;
+        if ((int32_t)delta > 0) {
+            self->src_top += delta;
+            self->dst_top = clip[1];
         }
 
-        v = (width - FIELD(uint32_t, rect, 0x8)) + arg2;
-        if ((int32_t)v > 0) {
-            FIELD(uint32_t, self, 0x70) = FIELD(uint32_t, self, 0x70) - v;
-            FIELD(uint32_t, self, 0x80) = FIELD(uint32_t, rect, 0x8);
+        delta = (width - clip[2]) + dst_x;
+        if ((int32_t)delta > 0) {
+            self->src_right -= delta;
+            self->dst_right = clip[2];
         }
 
-        v = (height - FIELD(uint32_t, rect, 0xc)) + arg3;
-        if ((int32_t)v > 0) {
-            FIELD(uint32_t, self, 0x74) = FIELD(uint32_t, self, 0x74) - v;
-            FIELD(uint32_t, self, 0x84) = FIELD(uint32_t, rect, 0xc);
+        delta = (height - clip[3]) + dst_y;
+        if ((int32_t)delta > 0) {
+            self->src_bottom -= delta;
+            self->dst_bottom = clip[3];
         }
 
-        if ((int32_t)FIELD(uint32_t, self, 0x68) >= (int32_t)FIELD(uint32_t, self, 0x70))
-            return 1;
-        if ((int32_t)FIELD(uint32_t, self, 0x6c) >= (int32_t)FIELD(uint32_t, self, 0x74))
-            return 1;
+        if (self->src_left >= self->src_right) return 1;
+        if (self->src_top >= self->src_bottom) return 1;
         return 0;
     } else {
-        uint32_t bottom = arg3 + FIELD(uint32_t, arg5, 0x4);
-        uint32_t right = arg2 + FIELD(uint32_t, arg5, 0x0);
+        uint32_t bottom = dst_y + dst_size[1];
+        uint32_t right = dst_x + dst_size[0];
 
-        FIELD(uint8_t, self, 0x89) = 0;
-        WIN32(SetRect,
-                 (uint32_t)(self + 0x78), arg2, arg3, right, bottom);
+        self->unscaled = 0;
+        WIN32(SetRect, &self->dst_left, dst_x, dst_y, right, bottom);
 
-        uint32_t rectLeft0 = FIELD(uint32_t, self, 0x78);
-        uint32_t rectRight0 = FIELD(uint32_t, self, 0x80);
-        uint32_t rectTop = FIELD(uint32_t, self, 0x7c);
-        uint32_t sourceWidth = FIELD(uint32_t, self, 0x70);
-        uint32_t savedRectLeft = rectLeft0;
-        uint32_t sourceTop = FIELD(uint32_t, self, 0x6c);
-        uint32_t savedRectRight = rectRight0;
-        uint32_t negRectWidth = rectLeft0 - rectRight0;
-        uint32_t rectBottom0 = FIELD(uint32_t, self, 0x84);
+        uint32_t dst_left = self->dst_left;
+        uint32_t dst_right = self->dst_right;
+        uint32_t dst_top = self->dst_top;
+        uint32_t src_right = self->src_right;
+        uint32_t src_top = self->src_top;
+        uint32_t neg_width = dst_left - dst_right;
+        uint32_t dst_bottom = self->dst_bottom;
 
-        FIELD(uint32_t, self, 0x8c) = negRectWidth;
-        uint32_t savedRectBottom = rectBottom0;
-        uint32_t negRectHeight = rectTop - rectBottom0;
-        uint32_t sourceLeft = FIELD(uint32_t, self, 0x68);
+        self->x_error = neg_width;
+        uint32_t neg_height = dst_top - dst_bottom;
+        uint32_t src_left = self->src_left;
 
-        FIELD(uint32_t, self, 0x9c) = negRectHeight;
-        uint32_t savedSourceLeft = sourceLeft;
-        sourceWidth = sourceWidth - sourceLeft;
-        uint32_t sourceBottom = FIELD(uint32_t, self, 0x74);
+        self->y_error = neg_height;
+        src_right -= src_left;
+        uint32_t src_bottom = self->src_bottom;
 
-        FIELD(uint32_t, self, 0x90) = sourceWidth;
-        uint32_t sourceHeight = sourceBottom - sourceTop;
-        uint32_t savedSourceHeight = sourceHeight;
+        self->x_add = src_right;
+        uint32_t src_height = src_bottom - src_top;
 
-        FIELD(uint32_t, self, 0xa0) = sourceHeight;
-        uint32_t posRectWidth = 0u - negRectWidth;
-        uint32_t posRectHeight = 0u - negRectHeight;
+        self->y_add = src_height;
+        uint32_t x_wrap = 0 - neg_width;
+        uint32_t y_wrap = 0 - neg_height;
 
-        FIELD(uint32_t, self, 0x94) = posRectWidth;
-        FIELD(uint32_t, self, 0xa4) = posRectHeight;
+        self->x_wrap = x_wrap;
+        self->y_wrap = y_wrap;
 
-        if (posRectWidth == 0) return 1;
-        if (posRectHeight == 0) return 1;
+        if (x_wrap == 0) return 1;
+        if (y_wrap == 0) return 1;
 
-        v = FIELD(uint32_t, rect, 0x0) - savedRectLeft;
-        if ((int32_t)v > 0) {
-            uint32_t val = negRectWidth + sourceWidth * v;
-            FIELD(uint32_t, self, 0x8c) = val;
-            if ((int32_t)val > 0) {
-                int32_t q = (int32_t)val / (int32_t)posRectWidth;
-                uint32_t q1 = (uint32_t)q + 1u;
-                uint32_t prod = posRectWidth * q1;
-                uint32_t newLeft = savedSourceLeft + q1;
-                uint32_t rem = FIELD(uint32_t, self, 0x8c) - prod;
-                FIELD(uint32_t, self, 0x68) = newLeft;
-                FIELD(uint32_t, self, 0x8c) = rem;
+        delta = clip[0] - dst_left;
+        if ((int32_t)delta > 0) {
+            uint32_t error = neg_width + src_right * delta;
+            self->x_error = error;
+            if ((int32_t)error > 0) {
+                int32_t whole = (int32_t)error / (int32_t)x_wrap;
+                uint32_t step = (uint32_t)whole + 1;
+                uint32_t scaled = x_wrap * step;
+                uint32_t new_left = src_left + step;
+                uint32_t rest = self->x_error - scaled;
+                self->src_left = new_left;
+                self->x_error = rest;
             }
-            FIELD(uint32_t, self, 0x78) = FIELD(uint32_t, rect, 0x0);
+            self->dst_left = clip[0];
         }
 
-        v = FIELD(uint32_t, rect, 0x4) - FIELD(uint32_t, self, 0x7c);
-        if ((int32_t)v > 0) {
-            uint32_t val = savedSourceHeight * v + negRectHeight;
-            FIELD(uint32_t, self, 0x9c) = val;
-            if ((int32_t)val > 0) {
-                int32_t q = (int32_t)val / (int32_t)posRectHeight;
-                uint32_t q1 = (uint32_t)q + 1u;
-                uint32_t prod = posRectHeight * q1;
-                uint32_t newTop = FIELD(uint32_t, self, 0x6c) + q1;
-                uint32_t rem = FIELD(uint32_t, self, 0x9c) - prod;
-                FIELD(uint32_t, self, 0x6c) = newTop;
-                FIELD(uint32_t, self, 0x9c) = rem;
+        delta = clip[1] - self->dst_top;
+        if ((int32_t)delta > 0) {
+            uint32_t error = src_height * delta + neg_height;
+            self->y_error = error;
+            if ((int32_t)error > 0) {
+                int32_t whole = (int32_t)error / (int32_t)y_wrap;
+                uint32_t step = (uint32_t)whole + 1;
+                uint32_t scaled = y_wrap * step;
+                uint32_t new_top = self->src_top + step;
+                uint32_t rest = self->y_error - scaled;
+                self->src_top = new_top;
+                self->y_error = rest;
             }
-            FIELD(uint32_t, self, 0x7c) = FIELD(uint32_t, rect, 0x4);
+            self->dst_top = clip[1];
         }
 
         {
-            uint32_t rr = FIELD(uint32_t, rect, 0x8);
-            if ((int32_t)(savedRectRight - rr) > 0)
-                FIELD(uint32_t, self, 0x80) = rr;
+            uint32_t edge = clip[2];
+            if ((int32_t)(dst_right - edge) > 0)
+                self->dst_right = edge;
         }
         {
-            uint32_t rb = FIELD(uint32_t, rect, 0xc);
-            if ((int32_t)(savedRectBottom - rb) > 0)
-                FIELD(uint32_t, self, 0x84) = rb;
+            uint32_t edge = clip[3];
+            if ((int32_t)(dst_bottom - edge) > 0)
+                self->dst_bottom = edge;
         }
 
-        if ((int32_t)FIELD(uint32_t, self, 0x68) >= (int32_t)FIELD(uint32_t, self, 0x70))
-            return 1;
-        if ((int32_t)FIELD(uint32_t, self, 0x6c) >= (int32_t)FIELD(uint32_t, self, 0x74))
-            return 1;
-        if ((int32_t)FIELD(uint32_t, self, 0x78) >= (int32_t)FIELD(uint32_t, self, 0x80))
-            return 1;
-        if ((int32_t)FIELD(uint32_t, self, 0x7c) >= (int32_t)FIELD(uint32_t, self, 0x84))
-            return 1;
+        if (self->src_left >= self->src_right) return 1;
+        if (self->src_top >= self->src_bottom) return 1;
+        if (self->dst_left >= self->dst_right) return 1;
+        if (self->dst_top >= self->dst_bottom) return 1;
 
         {
-            uint32_t num = FIELD(uint32_t, self, 0x90);
-            uint32_t den = FIELD(uint32_t, self, 0x94);
-            int32_t q = (int32_t)num / (int32_t)den;
-            FIELD(uint32_t, self, 0x98) = (uint32_t)q;
-            uint32_t rem = num - den * (uint32_t)q;
+            uint32_t x_total = self->x_add;
+            uint32_t wrap = self->x_wrap;
+            int32_t whole = (int32_t)x_total / (int32_t)wrap;
+            self->x_step = whole;
+            uint32_t rest = x_total - wrap * (uint32_t)whole;
 
-            uint32_t den2 = FIELD(uint32_t, self, 0xa4);
-            FIELD(uint32_t, self, 0x90) = rem;
+            uint32_t y_wrap = self->y_wrap;
+            self->x_add = rest;
 
-            uint32_t num2 = FIELD(uint32_t, self, 0xa0);
-            int32_t q2 = (int32_t)num2 / (int32_t)den2;
-            FIELD(uint32_t, self, 0xa8) = (uint32_t)q2;
-            rem = num2 - den2 * (uint32_t)q2;
+            uint32_t y_total = self->y_add;
+            int32_t y_whole = (int32_t)y_total / (int32_t)y_wrap;
+            self->y_step = y_whole;
+            rest = y_total - y_wrap * (uint32_t)y_whole;
 
-            uint32_t a = FIELD(uint32_t, self, 0x9c);
-            FIELD(uint32_t, self, 0xa0) = rem;
+            uint32_t y_error = self->y_error;
+            self->y_add = rest;
 
-            uint32_t c = FIELD(uint32_t, self, 0x8c);
-            c -= 1u;
-            a -= 1u;
-            FIELD(uint32_t, self, 0x8c) = c;
-            FIELD(uint32_t, self, 0x9c) = a;
+            uint32_t x_error = self->x_error;
+            x_error -= 1;
+            y_error -= 1;
+            self->x_error = x_error;
+            self->y_error = y_error;
         }
 
         return 0;

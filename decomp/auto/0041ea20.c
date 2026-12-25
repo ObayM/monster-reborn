@@ -1,128 +1,129 @@
 #include "../decomp.h"
 
 /* vector<16-byte element>::insert(pos, n, const &value): fill-insert of n copies */
-GAME_FN(0x41ea20, THISCALL, void, Vector_InsertCardViews, (uint32_t this_, uint32_t pos, uint32_t n, uint32_t val)) {
-    uint32_t end = FIELD(uint32_t, this_, 8);
-    if (n <= (uint32_t)(((int32_t)(FIELD(uint32_t, this_, 0xc) - end)) >> 4)) {
-        if (n <= (uint32_t)(((int32_t)(end - pos)) >> 4)) {
-            if (n != 0) {
-                uint32_t dst = end;
-                uint32_t src = end - n * 16;
-                uint32_t e, s, p, q;
-                while (src != end) {
+GAME_FN(0x41ea20, THISCALL, void, Vector_InsertCardViews, (uint32_t self, uint32_t pos, uint32_t count, uint32_t value)) {
+    uint32_t last = FIELD(uint32_t, self, 8);
+    if (count <= (uint32_t)(((int32_t)(FIELD(uint32_t, self, 0xc) - last)) >> 4)) {
+        if (count <= (uint32_t)(((int32_t)(last - pos)) >> 4)) {
+            if (count != 0) {
+                /* move the last count elements past the end first, they are rewritten below */
+                uint32_t dst = last;
+                uint32_t src = last - count * 16;
+                while (src != last) {
                     CALL(SharedRef_CopyCardView, dst, src);
                     dst += 16;
                     src += 16;
                 }
-                e = FIELD(uint32_t, this_, 8);
-                s = e - n * 16;
-                while (pos != s) {
-                    s -= 16;
-                    e -= 16;
-                    if (e != s) {
-                        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, e, 0), 4), e);
-                        if (FIELD(uint32_t, s, 8) != 0) {
-                            FIELD(uint32_t, e, 8) = s;
-                            FIELD(uint32_t, e, 0xc) = FIELD(uint32_t, s, 0xc);
-                            FIELD(uint32_t, FIELD(uint32_t, s, 0xc), 8) = e;
-                            FIELD(uint32_t, s, 0xc) = e;
+                uint32_t back = FIELD(uint32_t, self, 8);
+                uint32_t from = back - count * 16;
+                while (pos != from) {
+                    from -= 16;
+                    back -= 16;
+                    if (back != from) {
+                        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, back, 0), 4), back);
+                        if (FIELD(uint32_t, from, 8) != 0) {
+                            FIELD(uint32_t, back, 8) = from;
+                            FIELD(uint32_t, back, 0xc) = FIELD(uint32_t, from, 0xc);
+                            FIELD(uint32_t, FIELD(uint32_t, from, 0xc), 8) = back;
+                            FIELD(uint32_t, from, 0xc) = back;
                         }
-                        FIELD(uint32_t, e, 4) = FIELD(uint32_t, s, 4);
+                        FIELD(uint32_t, back, 4) = FIELD(uint32_t, from, 4);
                     }
                 }
-                p = pos;
-                q = pos + n * 16;
-                while (p != q) {
-                    if (p != val) {
+                uint32_t p = pos;
+                uint32_t stop = pos + count * 16;
+                while (p != stop) {
+                    if (p != value) {
                         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, p, 0), 4), p);
-                        if (FIELD(uint32_t, val, 8) != 0) {
-                            FIELD(uint32_t, p, 8) = val;
-                            FIELD(uint32_t, p, 0xc) = FIELD(uint32_t, val, 0xc);
-                            FIELD(uint32_t, FIELD(uint32_t, val, 0xc), 8) = p;
-                            FIELD(uint32_t, val, 0xc) = p;
+                        if (FIELD(uint32_t, value, 8) != 0) {
+                            FIELD(uint32_t, p, 8) = value;
+                            FIELD(uint32_t, p, 0xc) = FIELD(uint32_t, value, 0xc);
+                            FIELD(uint32_t, FIELD(uint32_t, value, 0xc), 8) = p;
+                            FIELD(uint32_t, value, 0xc) = p;
                         }
-                        FIELD(uint32_t, p, 4) = FIELD(uint32_t, val, 4);
+                        FIELD(uint32_t, p, 4) = FIELD(uint32_t, value, 4);
                     }
                     p += 16;
                 }
-                FIELD(uint32_t, this_, 8) = FIELD(uint32_t, this_, 8) + n * 16;
+                FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + count * 16;
             }
             return;
         } else {
-            uint32_t dst = pos + n * 16;
+            /* the tail after pos is shorter than count: move it to the end, fill the rest from value */
+            uint32_t dst = pos + count * 16;
             uint32_t p = pos;
-            uint32_t e, cnt, stop;
-            while (p != end) {
+            while (p != last) {
                 CALL(SharedRef_CopyCardView, dst, p);
                 dst += 16;
                 p += 16;
             }
-            e = FIELD(uint32_t, this_, 8);
-            cnt = n - (uint32_t)(((int32_t)(e - pos)) >> 4);
-            while (cnt != 0) {
-                CALL(SharedRef_CopyCardView, e, val);
-                e += 16;
-                cnt--;
+            uint32_t fill = FIELD(uint32_t, self, 8);
+            uint32_t remaining = count - (uint32_t)(((int32_t)(fill - pos)) >> 4);
+            while (remaining != 0) {
+                CALL(SharedRef_CopyCardView, fill, value);
+                fill += 16;
+                remaining--;
             }
-            stop = FIELD(uint32_t, this_, 8);
+            uint32_t stop = FIELD(uint32_t, self, 8);
             p = pos;
             while (p != stop) {
-                CALL(SharedRef_Assign, p, val);
+                CALL(SharedRef_Assign, p, value);
                 p += 16;
             }
-            FIELD(uint32_t, this_, 8) = FIELD(uint32_t, this_, 8) + n * 16;
+            FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + count * 16;
             return;
         }
     } else {
-        uint32_t begin = FIELD(uint32_t, this_, 4);
-        uint32_t m, sz, total, alloc, nb, p, d, e;
-        int32_t t;
-        m = n;
-        if (begin != 0) {
-            uint32_t cur = (uint32_t)(((int32_t)(end - begin)) >> 4);
-            if (!(n < cur)) m = n; else m = cur;
+        /* not enough spare room: build the new contents in a fresh buffer */
+        uint32_t first = FIELD(uint32_t, self, 4);
+        uint32_t grown, size, total, alloc, fresh, p, dst, fill;
+        int32_t clamped;
+        grown = count;
+        if (first != 0) {
+            uint32_t current = (uint32_t)(((int32_t)(last - first)) >> 4);
+            if (!(count < current)) grown = count; else grown = current;
         }
-        if (begin == 0) sz = 0;
-        else sz = (uint32_t)(((int32_t)(end - begin)) >> 4);
-        total = m + sz;
-        t = (int32_t)total;
-        if (t < 0) t = 0;
-        alloc = CALL(Mem_Alloc, (uint32_t)t << 4);
-        nb = alloc;
-        d = alloc;
-        for (p = FIELD(uint32_t, this_, 4); p != pos; p += 16) {
-            CALL(SharedRef_CopyCardView, d, p);
-            d += 16;
+        if (first == 0) size = 0;
+        else size = (uint32_t)(((int32_t)(last - first)) >> 4);
+        total = grown + size;
+        clamped = (int32_t)total;
+        if (clamped < 0) clamped = 0;
+        alloc = CALL(Mem_Alloc, (uint32_t)clamped << 4);
+        fresh = alloc;
+        dst = alloc;
+        for (p = FIELD(uint32_t, self, 4); p != pos; p += 16) {
+            CALL(SharedRef_CopyCardView, dst, p);
+            dst += 16;
         }
         {
-            uint32_t f = d;
-            uint32_t c = n;
-            while (c != 0) {
-                CALL(SharedRef_CopyCardView, f, val);
-                f += 16;
-                c--;
+            uint32_t tail = dst;
+            uint32_t left = count;
+            while (left != 0) {
+                CALL(SharedRef_CopyCardView, tail, value);
+                tail += 16;
+                left--;
             }
         }
-        d = n * 16 + d;
-        e = FIELD(uint32_t, this_, 8);
-        for (p = pos; p != e; p += 16) {
-            CALL(SharedRef_CopyCardView, d, p);
-            d += 16;
+        dst = count * 16 + dst;
+        fill = FIELD(uint32_t, self, 8);
+        for (p = pos; p != fill; p += 16) {
+            CALL(SharedRef_CopyCardView, dst, p);
+            dst += 16;
         }
-        e = FIELD(uint32_t, this_, 8);
-        for (p = FIELD(uint32_t, this_, 4); p != e; p += 16) {
+        fill = FIELD(uint32_t, self, 8);
+        for (p = FIELD(uint32_t, self, 4); p != fill; p += 16) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, p, 0), 0), p, 0);
         }
-        CALL(Mem_Free, FIELD(uint32_t, this_, 4));
-        begin = FIELD(uint32_t, this_, 4);
-        FIELD(uint32_t, this_, 0xc) = total * 16 + nb;
-        if (begin != 0) {
-            FIELD(uint32_t, this_, 4) = nb;
-            FIELD(uint32_t, this_, 8) = ((uint32_t)(((int32_t)(FIELD(uint32_t, this_, 8) - begin)) >> 4) + n) * 16 + nb;
+        CALL(Mem_Free, FIELD(uint32_t, self, 4));
+        first = FIELD(uint32_t, self, 4);
+        FIELD(uint32_t, self, 0xc) = total * 16 + fresh;
+        if (first != 0) {
+            FIELD(uint32_t, self, 4) = fresh;
+            FIELD(uint32_t, self, 8) = ((uint32_t)(((int32_t)(FIELD(uint32_t, self, 8) - first)) >> 4) + count) * 16 + fresh;
             return;
         }
-        FIELD(uint32_t, this_, 4) = nb;
-        FIELD(uint32_t, this_, 8) = n * 16 + nb;
+        FIELD(uint32_t, self, 4) = fresh;
+        FIELD(uint32_t, self, 8) = count * 16 + fresh;
         return;
     }
 }

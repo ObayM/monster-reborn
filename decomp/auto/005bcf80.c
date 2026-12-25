@@ -1,6 +1,7 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5bcf80, CDECLCALL, uint32_t, Question_Attribute, (uint32_t p1, uint32_t p2, uint32_t p3)) {
-    uint32_t v = (p2 & 0xff) | ((p3 & 0xff) << 8);
-    return CALL(Question_Ask, p1, 10u, v, 0u);
+/* asks which of two attributes a card should get, both packed into one word */
+GAME_FN(0x5bcf80, CDECLCALL, uint32_t, Question_Attribute, (uint32_t player, uint32_t first, uint32_t second)) {
+    uint32_t both = (first & 0xff) | (second & 0xff) << 8;
+    return CALL(Question_Ask, player, QUESTION_ATTRIBUTE, both, 0);
 }

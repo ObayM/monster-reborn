@@ -1,7 +1,6 @@
-#include "../decomp.h"
+#include "../types/screen_effect.h"
 
-/* moves a position on by 4 */
-GAME_FN(0x4524e0, THISCALL, void, FusionEffect_Update, (uint8_t *self))
-{
-    FIELD(uint32_t, self, 0x14) += 4;
+/* advances the fusion animation by four ticks */
+GAME_FN(0x4524e0, THISCALL, void, FusionEffect_Update, (FusionEffect *self)) {
+    self->frame += 4;
 }

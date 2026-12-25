@@ -27,9 +27,9 @@ GAME_FN(0x5cc7e8, CDECLCALL, void, Environ_Setup, (void)) {
     while (*p != '\0') {
         uint32_t len = CALL(Crt_StrLen, p) + 1;
         if (*p != '=') {
-            uint32_t m = CALL(Crt_Malloc, len);
-            *out = m;
-            if (m == 0) {
+            uint32_t block = CALL(Crt_Malloc, len);
+            *out = block;
+            if (block == 0) {
                 CALL(Crt_FatalExit, 9);
             }
             CALL(Crt_StrCopy, *out, (uint32_t)p);

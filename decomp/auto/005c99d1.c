@@ -4,7 +4,8 @@
 GAME_FN(0x5c99d1, CDECLCALL, uint32_t, System_IsWinNT, (void)) {
     uint32_t info[0x94 / 4];
     info[0] = 0x94;
-    if (WIN32(GetVersionExA, (uint32_t)info) != 0 && info[4] == 2) {
+
+    if (WIN32(GetVersionExA, info) != 0 && info[4] == 2) {
         return 1;
     }
     return 0;

@@ -1,14 +1,13 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
+/* whether the computer would rather set this card face down than summon it face up */
 GAME_FN(0x5ae220, CDECLCALL, uint32_t, Cpu_LikesFaceDown, (uint32_t card)) {
     if (CALL(Card_HasFlipEffect, card, 0xffffffff) != 0) {
         return 1;
     }
-    uint32_t id = CALL(Card_Kind, card) & 0xffff;
-    if ((int32_t)id > 0x4db) {
-        if (id == 0x585) return 1;
-        return 0;
+    uint16_t kind = CALL(Card_Kind, card) & 0xffff;
+    if (kind > KIND_ANCIENT_LAMP) {
+        return kind == KIND_RARE_METAL_DRAGON;
     }
-    if (id == 0x4db || id == 0x2df || id == 0x492) return 1;
-    return 0;
+    return kind == KIND_ANCIENT_LAMP || kind == KIND_BLAST_SPHERE || kind == KIND_KISEITAI;
 }

@@ -1,4 +1,4 @@
-#include "../cards.h"
+#include "../types/duel.h"
 
 /* Tailor of the Fickle: the chosen equip card may jump from its monster to the other chosen one */
 GAME_FN(0x589c70, CDECLCALL, uint16_t, Run_TailorOfTheFickle, (Effect *effect, Effect *equip_card)) {
@@ -26,7 +26,7 @@ GAME_FN(0x589c70, CDECLCALL, uint16_t, Run_TailorOfTheFickle, (Effect *effect, E
     if (ok == 0)
         return 0;
 
-    /* both targets must still be there; the call left their spots in the frame */
+    /* both targets must still be there; the calls left their spots in the frame */
     equip_spot = *(volatile uint32_t *)(frame + 0x10);
     monster_spot = *(volatile uint32_t *)(frame + 0x14);
 
@@ -48,7 +48,7 @@ GAME_FN(0x589c70, CDECLCALL, uint16_t, Run_TailorOfTheFickle, (Effect *effect, E
         return 0;
 
     state_flags = *(volatile uint8_t *)(ADDR(Place_State) + equip_place * 0x90u + (equip_player & 1u) * 0xd44u);
-    if ((state_flags & 2u) == 0)
+    if ((state_flags & (1 << PLACE_FLAG_IN_USE)) == 0)
         goto move_link;
 
     ok = CALL(Place_AttachedTo, equip_player, equip_place);

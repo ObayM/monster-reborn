@@ -1,13 +1,8 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 /* what happens by itself after cards moved, 1 while there was something */
 GAME_FN(0x5ba060, CDECLCALL, uint32_t, Field_Settle, (void)) {
-    uint32_t s, i, p, slot;
-    uint8_t a = Duel_Phase;
-
-    if ((a & 0x10) && (((Duel_Seats ^ a) & 1) != 0)) {
-        return 0;
-    }
+    if (DUEL.phase.over_net && SEATS.viewer != DUEL.phase.player) return 0;
     if (CALL(Field_UpdateNegation)) return 1;
     CALL(Field_RunCastleOfDarkIllusions, 0xffffffff);
     if (CALL(Field_RunDragonCaptureJar)) return 1;
@@ -17,35 +12,28 @@ GAME_FN(0x5ba060, CDECLCALL, uint32_t, Field_Settle, (void)) {
     if (CALL(Field_RunRapidFireMagician)) return 1;
     if (CALL(Field_RunCardOfSafeReturn)) return 1;
     if (CALL(Field_RunCallOfTheDark)) return 1;
-    if ((GAME_VAR(uint8_t, ADDR(Duel_Flags)) & 1) == 0) {
-        if (CALL(Field_RunOrichalcosShunoros)) return 1;
-    }
+    if (!(DUEL.flags & (1 << DUEL_FLAG_IN_DAMAGE)) && CALL(Field_RunOrichalcosShunoros)) return 1;
 
-    for (i = 0; (int32_t)i < 2; i++) {
-        s = (Duel_Phase & 1) ^ i;
-        if (CALL(Player_HandIsShown, s)) {
-            CALL(Player_ChangeFlag, s, 3, 1);
-            CALL(Player_ChangeFlag, s, 4, 1);
+    for (uint32_t i = 0; i < 2; i++) {
+        uint32_t player = DUEL.phase.player ^ i;
+        if (CALL(Player_HandIsShown, player)) {
+            CALL(Player_ChangeFlag, player, PLAYER_FLAG_HAND_OPEN, 1);
+            CALL(Player_ChangeFlag, player, PLAYER_FLAG_SHUFFLE_HAND, 1);
         } else {
-            CALL(Player_ChangeFlag, s, 3, 0);
-            if (GAME_VAR(uint8_t, ADDR(Player_State) + (s & 1) * 0xd44) & 0x10) {
-                CALL(Hand_PostShuffle, s);
-            }
+            CALL(Player_ChangeFlag, player, PLAYER_FLAG_HAND_OPEN, 0);
+            if (PLACE_OF(player, PLACE_ITSELF)->state & (1 << PLAYER_FLAG_SHUFFLE_HAND)) CALL(Hand_PostShuffle, player);
         }
     }
 
-    for (p = 0; (int32_t)p < 2; p++) {
-        uint32_t pl = (Duel_Phase & 1) ^ p;
-        uint32_t addr = ADDR(Place_Flags) + (pl & 1) * 0xd44;
-        for (slot = 0; (int32_t)slot < 5; slot++) {
-            if ((GAME_VAR(uint32_t, addr - 6) & 0xfff) != 0) {
-                if ((GAME_VAR(uint8_t, addr) & 2) == 0) {
-                    CALL(Monster_KeepController, pl, slot);
-                }
-                CALL(Monster_SettleEquips, pl, slot);
-                if (CALL(Monster_SettleController, pl, slot)) return 1;
+    for (uint32_t i = 0; i < 2; i++) {
+        uint32_t player = DUEL.phase.player ^ i;
+        for (uint32_t slot = 0; slot < 5; slot++) {
+            Place *place = PLACE_OF(player, slot);
+            if (place->card.id) {
+                if (!place->face_up) CALL(Monster_KeepController, player, slot);
+                CALL(Monster_SettleEquips, player, slot);
+                if (CALL(Monster_SettleController, player, slot)) return 1;
             }
-            addr += 0x90;
         }
     }
     return 0;

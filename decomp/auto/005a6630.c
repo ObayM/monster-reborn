@@ -1,54 +1,49 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5A6630, CDECLCALL, uint32_t, Standby_GraverobbersRetribution, (uint32_t param_1)) {
-    uint32_t g, ebx, ebp, esi, edi, r, scaled, gg, cx;
-    uint16_t oldw;
-    uint32_t *argslot;
+/* the standby list moves on one place: the step counter in bits 8 to 14 of Duel_ListState counts up */
+static void Standby_NextStep(void) {
+    uint32_t state = Duel_ListState;
+    uint32_t changed = (((state & 0xff00) + 0x100) ^ state) & 0x7f00;
+    uint16_t word = GAME_VAR(uint16_t, ADDR(Duel_ListState));
+    GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)(word ^ changed);
+}
 
-    g = Duel_ListState;
-    if ((g & 0x7f00u) == 0u) {
-        GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)((g & 0x85ffu) | 0x0500u);
-        g = Duel_ListState;
+/* Graverobber's Retribution: in the standby phase, each of the player's spells and traps deals the other
+ * player 100 damage for every one of their own monsters that is banished */
+GAME_FN(0x5A6630, CDECLCALL, uint32_t, Standby_GraverobbersRetribution, (uint32_t player)) {
+    uint32_t state = Duel_ListState;
+    if ((state & 0x7f00) == 0) {
+        /* the card sits among the spells and traps, so the first run starts at step 5 = place 5 */
+        GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)((state & 0x85ff) | 0x0500);
+        state = Duel_ListState;
     }
-    if ((g & 0x7f00u) >= 0x0a00u) {
-        return 1u;
+    if ((state & 0x7f00) >= 0x0a00) {
+        return 1;
     }
 
-    ebx = param_1;
-    ebp = (ebx & 1u) * 0x0d44u;
-    argslot = (uint32_t *)((uint8_t *)guest_frame() + 4);
-    *argslot = ebp;
+    /* the player's table offset has to survive the calls, so it is kept in a slot of the original frame */
+    uint32_t player_offset = (player & 1) * 0xd44;
+    uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 4);
+    *slot = player_offset;
 
-    for (;;) {
-        esi = (g >> 8) & 0x7fu;
-        edi = (*(const uint32_t *)(0x00A55D74u + ebp + esi * 0x90u)) & 0x0fffu;
+    do {
+        uint32_t place = (state >> 8) & 0x7f;
+        uint32_t card = GAME_VAR(uint32_t, ADDR(Place_Card) + player_offset + place * 0x90) & 0xfff;
 
-        r = CALL(Place_HasActive, ebx, esi, 0x5fdu);
-        if (r != 0u) {
-            ebp = CALL(Banished_CountMonsters, 1u - ebx, 1u);
-            if (ebp != 0u) {
-                CALL(Event_ShowEffect, ebx, edi, esi);
-                scaled = ebp * 100u;
-                CALL(Player_TakeDamage, 1u - ebx, scaled);
-
-                gg = Duel_ListState;
-                cx = ((((gg & 0xff00u) + 0x100u) ^ gg) & 0x7f00u);
-                oldw = GAME_VAR(uint16_t, ADDR(Duel_ListState));
-                GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)(oldw ^ (uint16_t)cx);
-                return 0u;
+        if (CALL(Place_HasActive, player, place, KIND_GRAVEROBBERS_RETRIBUTION)) {
+            uint32_t count = CALL(Banished_CountMonsters, 1 - player, 1);
+            if (count != 0) {
+                CALL(Event_ShowEffect, player, card, place);
+                CALL(Player_TakeDamage, 1 - player, count * 100);
+                Standby_NextStep();
+                return 0;
             }
-            ebp = *argslot;
+            player_offset = *slot;
         }
 
-        gg = Duel_ListState;
-        cx = ((((gg & 0xff00u) + 0x100u) ^ gg) & 0x7f00u);
-        oldw = GAME_VAR(uint16_t, ADDR(Duel_ListState));
-        GAME_VAR(uint16_t, ADDR(Duel_ListState)) = (uint16_t)(oldw ^ (uint16_t)cx);
+        Standby_NextStep();
+        state = Duel_ListState;
+    } while ((state & 0x7f00) < 0x0a00);
 
-        g = Duel_ListState;
-        if ((g & 0x7f00u) < 0x0a00u) {
-            continue;
-        }
-        return 1u;
-    }
+    return 1;
 }

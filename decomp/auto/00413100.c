@@ -1,205 +1,206 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
 typedef uint32_t U_413100;
 #define NIL_413100 (GAME_VAR(U_413100 *, ADDR(DwordMap_Nil)))
 
-static void RotL_413100(U_413100 *tree, U_413100 *s, U_413100 *g) {
-    U_413100 *t, *h, *p;
-    CALL(CritSec_Enter, g);
-    t = (U_413100 *)s[2];
-    s[2] = t[0];
-    if ((U_413100 *)t[0] != NIL_413100) ((U_413100 *)t[0])[1] = (U_413100)s;
-    t[1] = s[1];
-    h = (U_413100 *)tree[1];
-    if (s == (U_413100 *)h[1]) {
-        h[1] = (U_413100)t;
+/* A node is five dwords: left, parent, right, value and colour; tree[1] is the head sentinel. */
+static void RotL_413100(U_413100 *tree, U_413100 *node, U_413100 *lock) {
+    U_413100 *pivot, *head, *parent;
+    CALL(CritSec_Enter, lock);
+    pivot = (U_413100 *)node[2];
+    node[2] = pivot[0];
+    if ((U_413100 *)pivot[0] != NIL_413100) ((U_413100 *)pivot[0])[1] = (U_413100)node;
+    pivot[1] = node[1];
+    head = (U_413100 *)tree[1];
+    if (node == (U_413100 *)head[1]) {
+        head[1] = (U_413100)pivot;
     } else {
-        p = (U_413100 *)s[1];
-        if (s == (U_413100 *)p[0]) p[0] = (U_413100)t;
-        else p[2] = (U_413100)t;
+        parent = (U_413100 *)node[1];
+        if (node == (U_413100 *)parent[0]) parent[0] = (U_413100)pivot;
+        else parent[2] = (U_413100)pivot;
     }
-    t[0] = (U_413100)s;
-    s[1] = (U_413100)t;
-    CALL_THIS(AT_CritSec_Leave, g);
+    pivot[0] = (U_413100)node;
+    node[1] = (U_413100)pivot;
+    CALL_THIS(AT_CritSec_Leave, lock);
 }
 
-static void RotR_413100(U_413100 *tree, U_413100 *s, U_413100 *g) {
-    U_413100 *t, *h, *p;
-    CALL(CritSec_Enter, g);
-    t = (U_413100 *)s[0];
-    s[0] = t[2];
-    if ((U_413100 *)t[2] != NIL_413100) ((U_413100 *)t[2])[1] = (U_413100)s;
-    t[1] = s[1];
-    h = (U_413100 *)tree[1];
-    if (s == (U_413100 *)h[1]) {
-        h[1] = (U_413100)t;
+static void RotR_413100(U_413100 *tree, U_413100 *node, U_413100 *lock) {
+    U_413100 *pivot, *head, *parent;
+    CALL(CritSec_Enter, lock);
+    pivot = (U_413100 *)node[0];
+    node[0] = pivot[2];
+    if ((U_413100 *)pivot[2] != NIL_413100) ((U_413100 *)pivot[2])[1] = (U_413100)node;
+    pivot[1] = node[1];
+    head = (U_413100 *)tree[1];
+    if (node == (U_413100 *)head[1]) {
+        head[1] = (U_413100)pivot;
     } else {
-        p = (U_413100 *)s[1];
-        if (s == (U_413100 *)p[2]) p[2] = (U_413100)t;
-        else p[0] = (U_413100)t;
+        parent = (U_413100 *)node[1];
+        if (node == (U_413100 *)parent[2]) parent[2] = (U_413100)pivot;
+        else parent[0] = (U_413100)pivot;
     }
-    t[2] = (U_413100)s;
-    s[1] = (U_413100)t;
-    CALL_THIS(AT_CritSec_Leave, g);
+    pivot[2] = (U_413100)node;
+    node[1] = (U_413100)pivot;
+    CALL_THIS(AT_CritSec_Leave, lock);
 }
 
 /* red-black tree (std::map/set) erase(iterator): unlinks node, rebalances, frees it, returns iterator in *out */
-GAME_FN(0x413100, THISCALL, U_413100 *, DwordMap_EraseNode, (U_413100 *self, U_413100 *out, U_413100 *param_3)) {
-    U_413100 l18 = 0, l1c = 0, l20 = 0;
-    U_413100 *z = param_3;
-    U_413100 *lc = z;
-    U_413100 *x, *y, *h, *p, *t;
+GAME_FN(0x413100, THISCALL, U_413100 *, DwordMap_EraseNode, (U_413100 *self, U_413100 *out, U_413100 *pos)) {
+    U_413100 searchLock = 0, treeLock = 0, lock = 0;
+    U_413100 *node = pos;
+    U_413100 *freed = node;
+    U_413100 *child, *other, *head, *parent, *temp;
 
-    CALL(DwordMap_Next, &param_3);
-    CALL(CritSec_Enter, &l20);
+    CALL(DwordMap_Next, &pos);
+    CALL(CritSec_Enter, &lock);
 
-    x = (U_413100 *)z[0];
-    if (x == NIL_413100) {
-        x = (U_413100 *)z[2];
+    child = (U_413100 *)node[0];
+    if (child == NIL_413100) {
+        child = (U_413100 *)node[2];
         goto simple;
     }
-    y = (U_413100 *)z[2];
-    if (y == NIL_413100) goto simple;
+    other = (U_413100 *)node[2];
+    if (other == NIL_413100) goto simple;
 
-    CALL(CritSec_Enter, &l18);
+    CALL(CritSec_Enter, &searchLock);
     {
-        U_413100 *e = (U_413100 *)y[0];
-        while (e != NIL_413100) { y = e; e = (U_413100 *)y[0]; }
+        U_413100 *e = (U_413100 *)other[0];
+        while (e != NIL_413100) { other = e; e = (U_413100 *)other[0]; }
     }
-    CALL_THIS(AT_CritSec_Leave, &l18);
-    x = (U_413100 *)y[2];
-    lc = y;
-    if (y == z) goto simple;
+    CALL_THIS(AT_CritSec_Leave, &searchLock);
+    child = (U_413100 *)other[2];
+    freed = other;
+    if (other == node) goto simple;
 
-    ((U_413100 *)z[0])[1] = (U_413100)y;
-    y[0] = z[0];
-    if (y == (U_413100 *)z[2]) {
-        x[1] = (U_413100)y;
+    ((U_413100 *)node[0])[1] = (U_413100)other;
+    other[0] = node[0];
+    if (other == (U_413100 *)node[2]) {
+        child[1] = (U_413100)other;
     } else {
-        x[1] = y[1];
-        ((U_413100 *)y[1])[0] = (U_413100)x;
-        y[2] = z[2];
-        ((U_413100 *)z[2])[1] = (U_413100)y;
+        child[1] = other[1];
+        ((U_413100 *)other[1])[0] = (U_413100)child;
+        other[2] = node[2];
+        ((U_413100 *)node[2])[1] = (U_413100)other;
     }
-    h = (U_413100 *)self[1];
-    if ((U_413100 *)h[1] == z) {
-        h[1] = (U_413100)y;
+    head = (U_413100 *)self[1];
+    if ((U_413100 *)head[1] == node) {
+        head[1] = (U_413100)other;
     } else {
-        p = (U_413100 *)z[1];
-        if ((U_413100 *)p[0] == z) p[0] = (U_413100)y;
-        else p[2] = (U_413100)y;
+        parent = (U_413100 *)node[1];
+        if ((U_413100 *)parent[0] == node) parent[0] = (U_413100)other;
+        else parent[2] = (U_413100)other;
     }
-    lc = z;
-    y[1] = z[1];
+    freed = node;
+    other[1] = node[1];
     {
-        U_413100 c = y[4];
-        y[4] = z[4];
-        z[4] = c;
+        U_413100 c = other[4];
+        other[4] = node[4];
+        node[4] = c;
     }
     goto fixup;
 
 simple:
-    x[1] = lc[1];
-    h = (U_413100 *)self[1];
-    if ((U_413100 *)h[1] == z) {
-        h[1] = (U_413100)x;
+    child[1] = freed[1];
+    head = (U_413100 *)self[1];
+    if ((U_413100 *)head[1] == node) {
+        head[1] = (U_413100)child;
     } else {
-        p = (U_413100 *)z[1];
-        if ((U_413100 *)p[0] == z) p[0] = (U_413100)x;
-        else p[2] = (U_413100)x;
+        parent = (U_413100 *)node[1];
+        if ((U_413100 *)parent[0] == node) parent[0] = (U_413100)child;
+        else parent[2] = (U_413100)child;
     }
-    h = (U_413100 *)self[1];
-    if ((U_413100 *)h[0] == z) {
-        if ((U_413100 *)z[2] == NIL_413100) {
-            h[0] = z[1];
+    head = (U_413100 *)self[1];
+    if ((U_413100 *)head[0] == node) {
+        if ((U_413100 *)node[2] == NIL_413100) {
+            head[0] = node[1];
         } else {
-            CALL(CritSec_Enter, &l1c);
-            y = x;
+            CALL(CritSec_Enter, &treeLock);
+            other = child;
             {
-                U_413100 *e = (U_413100 *)x[0];
-                while (e != NIL_413100) { y = e; e = (U_413100 *)y[0]; }
+                U_413100 *e = (U_413100 *)child[0];
+                while (e != NIL_413100) { other = e; e = (U_413100 *)other[0]; }
             }
-            CALL_THIS(AT_CritSec_Leave, &l1c);
-            h = (U_413100 *)self[1];
-            h[0] = (U_413100)y;
+            CALL_THIS(AT_CritSec_Leave, &treeLock);
+            head = (U_413100 *)self[1];
+            head[0] = (U_413100)other;
         }
     }
-    h = (U_413100 *)self[1];
-    if ((U_413100 *)h[2] == z) {
-        if ((U_413100 *)z[0] == NIL_413100) {
-            h[2] = z[1];
+    head = (U_413100 *)self[1];
+    if ((U_413100 *)head[2] == node) {
+        if ((U_413100 *)node[0] == NIL_413100) {
+            head[2] = node[1];
         } else {
-            CALL(CritSec_Enter, &l1c);
-            y = x;
+            CALL(CritSec_Enter, &treeLock);
+            other = child;
             {
-                U_413100 *e = (U_413100 *)x[2];
-                while (e != NIL_413100) { y = e; e = (U_413100 *)y[2]; }
+                U_413100 *e = (U_413100 *)child[2];
+                while (e != NIL_413100) { other = e; e = (U_413100 *)other[2]; }
             }
-            CALL_THIS(AT_CritSec_Leave, &l1c);
-            h = (U_413100 *)self[1];
-            h[2] = (U_413100)y;
+            CALL_THIS(AT_CritSec_Leave, &treeLock);
+            head = (U_413100 *)self[1];
+            head[2] = (U_413100)other;
         }
     }
 
 fixup:
-    if (lc[4] == 1) {
-        while (x != (U_413100 *)((U_413100 *)self[1])[1] && x[4] == 1) {
-            p = (U_413100 *)x[1];
-            if (x == (U_413100 *)p[0]) {
-                y = (U_413100 *)p[2];
-                if (y[4] == 0) {
-                    y[4] = 1;
-                    ((U_413100 *)x[1])[4] = 0;
-                    RotL_413100(self, (U_413100 *)x[1], &l1c);
-                    y = (U_413100 *)((U_413100 *)x[1])[2];
+    if (freed[4] == 1) {
+        while (child != (U_413100 *)((U_413100 *)self[1])[1] && child[4] == 1) {
+            parent = (U_413100 *)child[1];
+            if (child == (U_413100 *)parent[0]) {
+                other = (U_413100 *)parent[2];
+                if (other[4] == 0) {
+                    other[4] = 1;
+                    ((U_413100 *)child[1])[4] = 0;
+                    RotL_413100(self, (U_413100 *)child[1], &treeLock);
+                    other = (U_413100 *)((U_413100 *)child[1])[2];
                 }
-                if (((U_413100 *)y[0])[4] == 1 && ((U_413100 *)y[2])[4] == 1) {
-                    y[4] = 0;
-                    x = (U_413100 *)x[1];
+                if (((U_413100 *)other[0])[4] == 1 && ((U_413100 *)other[2])[4] == 1) {
+                    other[4] = 0;
+                    child = (U_413100 *)child[1];
                     continue;
                 }
-                if (((U_413100 *)y[2])[4] == 1) {
-                    ((U_413100 *)y[0])[4] = 1;
-                    y[4] = 0;
-                    RotR_413100(self, y, &l1c);
-                    y = (U_413100 *)((U_413100 *)x[1])[2];
+                if (((U_413100 *)other[2])[4] == 1) {
+                    ((U_413100 *)other[0])[4] = 1;
+                    other[4] = 0;
+                    RotR_413100(self, other, &treeLock);
+                    other = (U_413100 *)((U_413100 *)child[1])[2];
                 }
-                y[4] = ((U_413100 *)x[1])[4];
-                ((U_413100 *)x[1])[4] = 1;
-                ((U_413100 *)y[2])[4] = 1;
-                RotL_413100(self, (U_413100 *)x[1], &l1c);
+                other[4] = ((U_413100 *)child[1])[4];
+                ((U_413100 *)child[1])[4] = 1;
+                ((U_413100 *)other[2])[4] = 1;
+                RotL_413100(self, (U_413100 *)child[1], &treeLock);
                 break;
             } else {
-                y = (U_413100 *)p[0];
-                if (y[4] == 0) {
-                    y[4] = 1;
-                    ((U_413100 *)x[1])[4] = 0;
-                    RotR_413100(self, (U_413100 *)x[1], &l1c);
-                    y = (U_413100 *)((U_413100 *)x[1])[0];
+                other = (U_413100 *)parent[0];
+                if (other[4] == 0) {
+                    other[4] = 1;
+                    ((U_413100 *)child[1])[4] = 0;
+                    RotR_413100(self, (U_413100 *)child[1], &treeLock);
+                    other = (U_413100 *)((U_413100 *)child[1])[0];
                 }
-                if (((U_413100 *)y[2])[4] == 1 && ((U_413100 *)y[0])[4] == 1) {
-                    y[4] = 0;
-                    x = (U_413100 *)x[1];
+                if (((U_413100 *)other[2])[4] == 1 && ((U_413100 *)other[0])[4] == 1) {
+                    other[4] = 0;
+                    child = (U_413100 *)child[1];
                     continue;
                 }
-                if (((U_413100 *)y[0])[4] == 1) {
-                    ((U_413100 *)y[2])[4] = 1;
-                    y[4] = 0;
-                    RotL_413100(self, y, &l1c);
-                    y = (U_413100 *)((U_413100 *)x[1])[0];
+                if (((U_413100 *)other[0])[4] == 1) {
+                    ((U_413100 *)other[2])[4] = 1;
+                    other[4] = 0;
+                    RotL_413100(self, other, &treeLock);
+                    other = (U_413100 *)((U_413100 *)child[1])[0];
                 }
-                y[4] = ((U_413100 *)x[1])[4];
-                ((U_413100 *)x[1])[4] = 1;
-                ((U_413100 *)y[0])[4] = 1;
-                RotR_413100(self, (U_413100 *)x[1], &l1c);
+                other[4] = ((U_413100 *)child[1])[4];
+                ((U_413100 *)child[1])[4] = 1;
+                ((U_413100 *)other[0])[4] = 1;
+                RotR_413100(self, (U_413100 *)child[1], &treeLock);
                 break;
             }
         }
-        x[4] = 1;
+        child[4] = 1;
     }
-    CALL(Mem_Free, lc);
+    CALL(Mem_Free, freed);
     self[3] = self[3] - 1;
-    *out = (U_413100)param_3;
-    CALL_THIS(AT_CritSec_Leave, &l20);
+    *out = (U_413100)pos;
+    CALL_THIS(AT_CritSec_Leave, &lock);
     return out;
 }

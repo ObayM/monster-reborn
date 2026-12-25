@@ -1,47 +1,36 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-/* Painful Choice and Chosen One */
-GAME_FN(0x5aa020, CDECLCALL, uint32_t, Ask_PickFromList, (uint32_t param1, uint32_t param2)) {
-    uint32_t sel = ((uint32_t)Duel_Seats >> 1) & 3;
-    if ((sel >> (param1 & 31)) & 1) {
-        uint32_t id = CALL(Card_Kind, param2) & 0xffff;
-        if (id == 0x439) {
-            int32_t r = CALL(Rand_Range, 5);
-            Question_Result = *(uint16_t *)(ADDR(Question_Arg2) + (uint32_t)r * 2);
-            return 1;
-        }
-        if (id == 0x586) {
-            int32_t r = CALL(Rand_Range, 3);
-            Question_Result = *(uint16_t *)(ADDR(Question_Arg2) + (uint32_t)r * 2);
-            return 1;
+/* Painful Choice and Chosen One. The computer answers at random, a player is asked step by step */
+GAME_FN(0x5aa020, CDECLCALL, uint32_t, Ask_PickFromList, (uint32_t player, uint32_t card)) {
+    if (IS_COMPUTER(player)) {
+        uint32_t kind = (uint16_t)CALL(Card_Kind, card);
+        if (kind == KIND_PAINFUL_CHOICE) {
+            int32_t pick = CALL(Rand_Range, 5);
+            DUEL.question.results[0] = DUEL.question.args[1 + pick];
+        } else if (kind == KIND_CHOSEN_ONE) {
+            int32_t pick = CALL(Rand_Range, 3);
+            DUEL.question.results[0] = DUEL.question.args[1 + pick];
         }
         return 1;
     }
-    {
-        uint32_t step = (uint32_t)Question_State >> 9;
-        if (step == 0) {
-            CALL(Dialog_SetText, 0xf6);
-            uint32_t x = (uint32_t)Question_State;
-            Question_State = (uint16_t)(((x & 0xfe00u) + 0x200u) ^ (x & 0x1ffu));
-            return 0;
+
+    uint32_t step = DUEL.question.step;
+    if (step == 0) {
+        CALL(Dialog_SetText, STR(0xf6, "Select one card from the list."));
+    } else if (step == 1) {
+        uint32_t kind = (uint16_t)CALL(Card_Kind, card);
+        if (kind == KIND_PAINFUL_CHOICE) {
+            kind = (uint16_t)CALL(Card_Kind, card);
+            CALL(Selection_Open, player, PICK_SET_SPELL | PICK_SPELL, kind, 1);
+        } else if (kind == KIND_CHOSEN_ONE) {
+            kind = (uint16_t)CALL(Card_Kind, card);
+            CALL(Selection_Open, player, PICK_HAND | PICK_TRAP | PICK_MONSTER, kind, 0);
         }
-        if (step != 1) {
-            uint32_t p = CALL(Table_GetEntry, 0);
-            Question_Result = (uint16_t)(*(uint16_t *)p & 0xfff);
-            return 1;
-        }
-        uint32_t id = CALL(Card_Kind, param2) & 0xffff;
-        if (id == 0x439) {
-            uint32_t id2 = CALL(Card_Kind, param2) & 0xffff;
-            CALL(Selection_Open, param1, 6, id2, 1);
-        } else if (id == 0x586) {
-            uint32_t id2 = CALL(Card_Kind, param2) & 0xffff;
-            CALL(Selection_Open, param1, 0x29, id2, 0);
-        }
-        {
-            uint32_t x = (uint32_t)Question_State;
-            Question_State = (uint16_t)(((x & 0xfe00u) + 0x200u) ^ (x & 0x1ffu));
-        }
-        return 0;
+    } else {
+        uint32_t entry = CALL(Table_GetEntry, 0);
+        DUEL.question.results[0] = *(uint16_t *)entry & 0xfff;
+        return 1;
     }
+    DUEL.question.step++;
+    return 0;
 }

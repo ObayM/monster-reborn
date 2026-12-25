@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* Binary-searches the built-in locale table (keyed by LCID) for a string for the given LCTYPE;
-   if none (or bad size), falls back to GetLocaleInfoA. STDCALL, 4 args. */
+   if none (or bad size), falls back to GetLocaleInfoA. */
 GAME_FN(0x5c9a07, STDCALL, int, Locale_GetTableString,
         (uint32_t lcid, uint32_t lctype, char *buf, int cch))
 {
@@ -24,10 +24,10 @@ GAME_FN(0x5c9a07, STDCALL, int, Locale_GetTableString,
             case 0x1001: src = *(const char *const *)(entry + 0x0c); break;
             case 0x1002: src = *(const char *const *)(entry + 0x14); break;
             case 0x1004: src = (const char *)(entry + 0x24); break;
-            default:     src = (const char *)0; break;
+            default:     src = NULL; break;
             }
 
-            if (src != (const char *)0 && cch >= 1) {
+            if (src && cch >= 1) {
                 CALL(Crt_StrNCopy, buf, src, (uint32_t)(cch - 1));
                 buf[cch - 1] = '\0';
                 return 1;

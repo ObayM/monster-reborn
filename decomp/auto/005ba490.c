@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
-GAME_FN(0x5ba490, CDECLCALL, uint32_t, Effect_Queue, (uint32_t p1, uint32_t p2, uint32_t p3)) {
-    uint32_t r = CALL(Effect_CanQueue, p1, p2, p3);
-    if (r != 0) {
-        CALL(Chain_Add, 0, p1, p2, p3);
+/* queues an effect among the waiting ones when it may go off */
+GAME_FN(0x5ba490, CDECLCALL, uint32_t, Effect_Queue, (uint32_t desc, uint32_t serial, uint32_t value)) {
+    if (CALL(Effect_CanQueue, desc, serial, value)) {
+        CALL(Chain_Add, 0, desc, serial, value);
         return 1;
     }
     return 0;

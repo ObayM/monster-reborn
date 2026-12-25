@@ -37,10 +37,10 @@ GAME_FN(0x46e540, THISCALL, void, DeckEdit_Frame, (uint8_t *self, uint32_t dst))
     CALL(ScreenObject_UpdateAll, 1);
     CALL(DeckTable_PlaceNewBadges, self + 0x536c);
     if (self[0x594]) {
-        uint32_t *p = (uint32_t *)(self + 0x552c);
-        p[0] = p[1] = p[3] = 0;
-        p[2] = FIELD(uint32_t, self, 0x58c) == 1 ? -100 : 0;
-        for (int i = 0; i < 8; i++) p[4 + i] = p[i];
+        uint32_t *params = (uint32_t *)(self + 0x552c);
+        params[0] = params[1] = params[3] = 0;
+        params[2] = FIELD(uint32_t, self, 0x58c) == 1 ? -100 : 0;
+        for (int i = 0; i < 8; i++) params[4 + i] = params[i];
         CALL(DeckTable_LayoutDeckRows, self + 0x536c);
         self[0x594] = 0;
     }
@@ -70,9 +70,9 @@ GAME_FN(0x46e540, THISCALL, void, DeckEdit_Frame, (uint8_t *self, uint32_t dst))
                 name[1] = name[2] = name[3] = 0;
                 CALL(String_AssignN, name, text, n);
                 guest_shift(-4);
-                uint32_t log = CALL(DeckFile_GetCurrent);
+                uint32_t store = CALL(DeckFile_GetCurrent);
                 guest_shift(20);
-                CALL(DeckStore_SaveDeck, log, 0, name[0], name[1], name[2], name[3]);
+                CALL(DeckStore_SaveDeck, store, 0, name[0], name[1], name[2], name[3]);
             }
             uint8_t *owner = FIELD(uint8_t *, self, 0xc) + 0x38c, *held = owner + 0x14;
             if (!FIELD(uint32_t, held, 4)) {

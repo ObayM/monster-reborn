@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
-/* whether the text starts with one of the first halves in the code page's table of ranges */
-static int is_first_half_5cf81b(const uint8_t *ranges, const uint8_t *text)
+/* whether the byte falls into one of the first halves in the code page's table of lead byte ranges */
+static int is_lead_byte_first_half(const uint8_t *lead_bytes, const uint8_t *text)
 {
-    for (; ranges[0] && ranges[1]; ranges += 2)
-        if (*text >= ranges[0] && *text <= ranges[1]) return 1;
+    for (; lead_bytes[0] && lead_bytes[1]; lead_bytes += 2)
+        if (*text >= lead_bytes[0] && *text <= lead_bytes[1]) return 1;
     return 0;
 }
 
@@ -28,10 +28,10 @@ GAME_FN(0x5cf81b, CDECLCALL, int, String_CompareA, (uint32_t locale, uint32_t fl
         if (b_length > 1) return 1;
         if (a_length > 1) return 3;
         /* one single byte against nothing: half a character counts as nothing */
-        struct { uint32_t max_size; uint8_t unknown[2], ranges[12]; } info;
-        if (!WIN32(GetCPInfo, codepage, &info)) return 0;
-        if (a_length > 0) return info.max_size >= 2 && is_first_half_5cf81b(info.ranges, a) ? 2 : 3;
-        if (b_length > 0) return info.max_size >= 2 && is_first_half_5cf81b(info.ranges, b) ? 2 : 1;
+        struct { uint32_t max_char_size; uint8_t default_char[2], lead_bytes[12]; } cpinfo;
+        if (!WIN32(GetCPInfo, codepage, &cpinfo)) return 0;
+        if (a_length > 0) return cpinfo.max_char_size >= 2 && is_lead_byte_first_half(cpinfo.lead_bytes, a) ? 2 : 3;
+        if (b_length > 0) return cpinfo.max_char_size >= 2 && is_lead_byte_first_half(cpinfo.lead_bytes, b) ? 2 : 1;
     }
 
     uint32_t to_wide = 0x5da1f4;

@@ -10,7 +10,7 @@ GAME_FN(0x5c771a, CDECLCALL, uint32_t, Crt_FormatFloatGeneral, (uint32_t *value,
     CALL(Float_RoundDigits, p, digits, &num);
     int exponent = num.point - 1;
     if (exponent < -4 || exponent >= digits) return CALL(Float_FormatExponent, out, digits, caps, &num, 1);
-    if (before < exponent) {   /* rounding made it one digit longer */
+    if (before < exponent) {   /* rounding made it one digit longer, drop the last one */
         while (*p++) {}
         p[-2] = 0;
     }

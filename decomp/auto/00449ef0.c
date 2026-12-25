@@ -1,170 +1,174 @@
 #include "../decomp.h"
 
-static void RawRead2_449ef0(uint8_t *s, uint8_t *dst) {
+/* Reads two bytes straight out of the stream's buffer, advancing its read index. */
+static void RawRead2_449ef0(uint8_t *stream, uint8_t *dst) {
     uint32_t i;
     for (i = 0; i < 2; i++) {
-        uint32_t idx = FIELD(uint32_t, s, 0x18);
-        uint8_t *buf;
-        FIELD(uint32_t, s, 0x18) = idx + 1;
-        buf = FIELD(uint8_t *, s, 0x8);
-        dst[i] = buf[idx];
+        uint32_t index = FIELD(uint32_t, stream, 0x18);
+        uint8_t *buffer;
+        FIELD(uint32_t, stream, 0x18) = index + 1;
+        buffer = FIELD(uint8_t *, stream, 0x8);
+        dst[i] = buffer[index];
     }
 }
 
-static void Xfer2_449ef0(uint8_t *s, uint8_t *dst) {
+/* Moves two bytes either way: into the stream's byte vector, or out of its raw buffer. */
+static void Xfer2_449ef0(uint8_t *stream, uint8_t *dst) {
     uint32_t i;
-    if (FIELD(uint8_t, s, 0x14) != 0) {
+    if (FIELD(uint8_t, stream, 0x14) != 0) {
         for (i = 0; i < 2; i++) {
-            CALL(Vector_InsertByte, s + 4, FIELD(uint32_t, s, 0xc), dst + i);
+            CALL(Vector_InsertByte, stream + 4, FIELD(uint32_t, stream, 0xc), dst + i);
         }
     } else {
-        RawRead2_449ef0(s, dst);
+        RawRead2_449ef0(stream, dst);
     }
 }
 
+/* Fills the unused slots of a card list with zeroes. */
 static void ZeroTail_449ef0(uint8_t *base, uint32_t from, uint32_t total) {
     uint32_t words = total - from;
-    uint8_t *q = base + from * 2;
-    uint32_t dwords = words >> 1;
-    while (dwords != 0) {
-        FIELD(uint32_t, q, 0) = 0;
-        q += 4;
-        dwords--;
+    uint8_t *out = base + from * 2;
+    uint32_t dwords;
+    for (dwords = words >> 1; dwords != 0; dwords--) {
+        FIELD(uint32_t, out, 0) = 0;
+        out += 4;
     }
     if ((words & 1) != 0) {
-        FIELD(uint16_t, q, 0) = 0;
+        FIELD(uint16_t, out, 0) = 0;
     }
 }
 
-/* Reads or writes a deck record. */
-GAME_FN(0x449ef0, CDECLCALL, uint32_t, Stream_XferDeck, (uint8_t *s, uint8_t *p)) {
-    uint8_t *f = (uint8_t *)guest_frame();
-    uint32_t i, cnt, ret;
+/* Reads or writes a deck record: 80 main cards and two lists of 15, each with a 16-bit count. */
+GAME_FN(0x449ef0, CDECLCALL, uint32_t, Stream_XferDeck, (uint8_t *stream, uint8_t *deck)) {
+    /* the card kind travels through this scratch slot of the original frame, its address is handed to the stream */
+    uint8_t *frame = (uint8_t *)guest_frame();
+    uint32_t i, count, kind;
 
-    if (FIELD(uint8_t, s, 0x14) != 0) {
-        /* serialize branch */
-        CALL(Stream_XferU16, s, p + 0xdc);
-        cnt = FIELD(uint16_t, p, 0xdc);
-        if (cnt > 0x50u) cnt = 0x50u;
-        FIELD(uint16_t, p, 0xdc) = (uint16_t)cnt;
-        if (cnt != 0) {
-            uint8_t *src = p;
-            uint32_t k = 0;
+    if (FIELD(uint8_t, stream, 0x14) != 0) {
+        /* writing: each card goes out as the kind it stands for */
+        CALL(Stream_XferU16, stream, deck + 0xdc);
+        count = FIELD(uint16_t, deck, 0xdc);
+        if (count > 80) count = 80;
+        FIELD(uint16_t, deck, 0xdc) = (uint16_t)count;
+        if (count != 0) {
+            uint8_t *card = deck;
+            uint32_t n = 0;
             do {
-                ret = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, src, 0));
-                FIELD(uint32_t, f, 0x18) = ret;
-                CALL(Stream_XferU16, s, f + 0x18);
-                src += 2;
-                k++;
-                cnt = FIELD(uint16_t, p, 0xdc);
-            } while ((int32_t)k < (int32_t)cnt);
+                kind = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, card, 0));
+                FIELD(uint32_t, frame, 0x18) = kind;
+                CALL(Stream_XferU16, stream, frame + 0x18);
+                card += 2;
+                n++;
+                count = FIELD(uint16_t, deck, 0xdc);
+            } while ((int32_t)n < (int32_t)count);
         }
 
-        CALL(Stream_XferU16, s, p + 0xe0);
-        cnt = FIELD(uint16_t, p, 0xe0);
-        if (cnt > 0xfu) cnt = 0xfu;
-        FIELD(uint16_t, p, 0xe0) = (uint16_t)cnt;
-        if (cnt != 0) {
-            uint8_t *src = p + 0xbe;
-            uint32_t k = 0;
+        CALL(Stream_XferU16, stream, deck + 0xe0);
+        count = FIELD(uint16_t, deck, 0xe0);
+        if (count > 15) count = 15;
+        FIELD(uint16_t, deck, 0xe0) = (uint16_t)count;
+        if (count != 0) {
+            uint8_t *card = deck + 0xbe;
+            uint32_t n = 0;
             do {
-                ret = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, src, 0));
-                FIELD(uint32_t, f, 0x18) = ret;
-                CALL(Stream_XferU16, s, f + 0x18);
-                src += 2;
-                k++;
-                cnt = FIELD(uint16_t, p, 0xe0);
-            } while ((int32_t)k < (int32_t)cnt);
+                kind = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, card, 0));
+                FIELD(uint32_t, frame, 0x18) = kind;
+                CALL(Stream_XferU16, stream, frame + 0x18);
+                card += 2;
+                n++;
+                count = FIELD(uint16_t, deck, 0xe0);
+            } while ((int32_t)n < (int32_t)count);
         }
 
-        Xfer2_449ef0(s, p + 0xde);
-        cnt = FIELD(uint16_t, p, 0xde);
-        if (cnt > 0xfu) cnt = 0xfu;
-        FIELD(uint16_t, p, 0xde) = (uint16_t)cnt;
-        FIELD(uint32_t, f, 0x1c) = 0;
-        if (cnt != 0) {
-            uint8_t *q = p + 0xa0;
-            FIELD(uint32_t, f, 0x10) = (uint32_t)q;
+        Xfer2_449ef0(stream, deck + 0xde);
+        count = FIELD(uint16_t, deck, 0xde);
+        if (count > 15) count = 15;
+        FIELD(uint16_t, deck, 0xde) = (uint16_t)count;
+        FIELD(uint32_t, frame, 0x1c) = 0;
+        if (count != 0) {
+            uint8_t *card = deck + 0xa0;
+            FIELD(uint32_t, frame, 0x10) = (uint32_t)card;
             do {
-                ret = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, q, 0));
-                FIELD(uint32_t, f, 0x18) = ret;
-                Xfer2_449ef0(s, f + 0x18);
-                q += 2;
-                FIELD(uint32_t, f, 0x10) = (uint32_t)q;
-                i = FIELD(uint32_t, f, 0x1c) + 1;
-                FIELD(uint32_t, f, 0x1c) = i;
-                cnt = FIELD(uint16_t, p, 0xde);
-            } while ((int32_t)i < (int32_t)cnt);
+                kind = CALL(Card_Kind, (uint32_t)FIELD(uint16_t, card, 0));
+                FIELD(uint32_t, frame, 0x18) = kind;
+                Xfer2_449ef0(stream, frame + 0x18);
+                card += 2;
+                FIELD(uint32_t, frame, 0x10) = (uint32_t)card;
+                i = FIELD(uint32_t, frame, 0x1c) + 1;
+                FIELD(uint32_t, frame, 0x1c) = i;
+                count = FIELD(uint16_t, deck, 0xde);
+            } while ((int32_t)i < (int32_t)count);
         }
-        return (uint32_t)s;
+        return (uint32_t)stream;
     }
 
-    /* deserialize branch */
-    RawRead2_449ef0(s, p + 0xdc);
-    cnt = FIELD(uint16_t, p, 0xdc);
-    if (cnt > 0x50u) cnt = 0x50u;
-    FIELD(uint16_t, p, 0xdc) = (uint16_t)cnt;
-    FIELD(uint32_t, f, 0x1c) = 0;
+    /* reading: each kind comes in as two bytes and turns back into a card, then the unused slots are cleared */
+
+    RawRead2_449ef0(stream, deck + 0xdc);
+    count = FIELD(uint16_t, deck, 0xdc);
+    if (count > 80) count = 80;
+    FIELD(uint16_t, deck, 0xdc) = (uint16_t)count;
+    FIELD(uint32_t, frame, 0x1c) = 0;
     i = 0;
-    if (cnt != 0) {
-        uint8_t *q = p;
-        FIELD(uint32_t, f, 0x10) = (uint32_t)q;
+    if (count != 0) {
+        uint8_t *card = deck;
+        FIELD(uint32_t, frame, 0x10) = (uint32_t)card;
         do {
-            Xfer2_449ef0(s, f + 0x18);
-            ret = CALL(Card_FromKind, FIELD(uint32_t, f, 0x18));
-            FIELD(uint16_t, q, 0) = (uint16_t)ret;
-            q += 2;
-            FIELD(uint32_t, f, 0x10) = (uint32_t)q;
-            i = FIELD(uint32_t, f, 0x1c) + 1;
-            FIELD(uint32_t, f, 0x1c) = i;
-            cnt = FIELD(uint16_t, p, 0xdc);
-        } while ((int32_t)i < (int32_t)cnt);
+            Xfer2_449ef0(stream, frame + 0x18);
+            kind = CALL(Card_FromKind, FIELD(uint32_t, frame, 0x18));
+            FIELD(uint16_t, card, 0) = (uint16_t)kind;
+            card += 2;
+            FIELD(uint32_t, frame, 0x10) = (uint32_t)card;
+            i = FIELD(uint32_t, frame, 0x1c) + 1;
+            FIELD(uint32_t, frame, 0x1c) = i;
+            count = FIELD(uint16_t, deck, 0xdc);
+        } while ((int32_t)i < (int32_t)count);
     }
-    if ((int32_t)i < 0x50) ZeroTail_449ef0(p, i, 0x50u);
+    if ((int32_t)i < 80) ZeroTail_449ef0(deck, i, 80);
 
-    Xfer2_449ef0(s, p + 0xe0);
-    cnt = FIELD(uint16_t, p, 0xe0);
-    if (cnt > 0xfu) cnt = 0xfu;
-    FIELD(uint16_t, p, 0xe0) = (uint16_t)cnt;
-    FIELD(uint32_t, f, 0x1c) = 0;
+    Xfer2_449ef0(stream, deck + 0xe0);
+    count = FIELD(uint16_t, deck, 0xe0);
+    if (count > 15) count = 15;
+    FIELD(uint16_t, deck, 0xe0) = (uint16_t)count;
+    FIELD(uint32_t, frame, 0x1c) = 0;
     i = 0;
-    if (cnt != 0) {
-        uint8_t *q = p + 0xbe;
-        FIELD(uint32_t, f, 0x10) = (uint32_t)q;
+    if (count != 0) {
+        uint8_t *card = deck + 0xbe;
+        FIELD(uint32_t, frame, 0x10) = (uint32_t)card;
         do {
-            Xfer2_449ef0(s, f + 0x18);
-            ret = CALL(Card_FromKind, FIELD(uint32_t, f, 0x18));
-            FIELD(uint16_t, q, 0) = (uint16_t)ret;
-            q += 2;
-            FIELD(uint32_t, f, 0x10) = (uint32_t)q;
-            i = FIELD(uint32_t, f, 0x1c) + 1;
-            FIELD(uint32_t, f, 0x1c) = i;
-            cnt = FIELD(uint16_t, p, 0xe0);
-        } while ((int32_t)i < (int32_t)cnt);
+            Xfer2_449ef0(stream, frame + 0x18);
+            kind = CALL(Card_FromKind, FIELD(uint32_t, frame, 0x18));
+            FIELD(uint16_t, card, 0) = (uint16_t)kind;
+            card += 2;
+            FIELD(uint32_t, frame, 0x10) = (uint32_t)card;
+            i = FIELD(uint32_t, frame, 0x1c) + 1;
+            FIELD(uint32_t, frame, 0x1c) = i;
+            count = FIELD(uint16_t, deck, 0xe0);
+        } while ((int32_t)i < (int32_t)count);
     }
-    if ((int32_t)i < 0xf) ZeroTail_449ef0(p + 0xbe, i, 0xfu);
+    if ((int32_t)i < 15) ZeroTail_449ef0(deck + 0xbe, i, 15);
 
-    Xfer2_449ef0(s, p + 0xde);
-    cnt = FIELD(uint16_t, p, 0xde);
-    if (cnt > 0xfu) cnt = 0xfu;
-    FIELD(uint16_t, p, 0xde) = (uint16_t)cnt;
-    FIELD(uint32_t, f, 0x1c) = 0;
+    Xfer2_449ef0(stream, deck + 0xde);
+    count = FIELD(uint16_t, deck, 0xde);
+    if (count > 15) count = 15;
+    FIELD(uint16_t, deck, 0xde) = (uint16_t)count;
+    FIELD(uint32_t, frame, 0x1c) = 0;
     i = 0;
-    if (cnt != 0) {
-        uint8_t *q = p + 0xa0;
-        FIELD(uint32_t, f, 0x10) = (uint32_t)q;
+    if (count != 0) {
+        uint8_t *card = deck + 0xa0;
+        FIELD(uint32_t, frame, 0x10) = (uint32_t)card;
         do {
-            Xfer2_449ef0(s, f + 0x18);
-            ret = CALL(Card_FromKind, FIELD(uint32_t, f, 0x18));
-            FIELD(uint16_t, q, 0) = (uint16_t)ret;
-            q += 2;
-            FIELD(uint32_t, f, 0x10) = (uint32_t)q;
-            i = FIELD(uint32_t, f, 0x1c) + 1;
-            FIELD(uint32_t, f, 0x1c) = i;
-            cnt = FIELD(uint16_t, p, 0xde);
-        } while ((int32_t)i < (int32_t)cnt);
+            Xfer2_449ef0(stream, frame + 0x18);
+            kind = CALL(Card_FromKind, FIELD(uint32_t, frame, 0x18));
+            FIELD(uint16_t, card, 0) = (uint16_t)kind;
+            card += 2;
+            FIELD(uint32_t, frame, 0x10) = (uint32_t)card;
+            i = FIELD(uint32_t, frame, 0x1c) + 1;
+            FIELD(uint32_t, frame, 0x1c) = i;
+            count = FIELD(uint16_t, deck, 0xde);
+        } while ((int32_t)i < (int32_t)count);
     }
-    if ((int32_t)i < 0xf) ZeroTail_449ef0(p + 0xa0, i, 0xfu);
+    if ((int32_t)i < 15) ZeroTail_449ef0(deck + 0xa0, i, 15);
 
-    return (uint32_t)s;
+    return (uint32_t)stream;
 }

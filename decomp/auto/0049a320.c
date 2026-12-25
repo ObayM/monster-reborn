@@ -1,105 +1,96 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
-/* blends a source surface into the destination rect with fixed-point sub-pixel stepping */
-static uint32_t BlendPix_49a320(uint32_t s, uint32_t d)
+/* per-pixel average of two colors */
+static uint32_t BlendAverage(uint32_t a, uint32_t b)
 {
-    return (s & d) + (((s ^ d) >> 1) & 0x7f7f7f);
+    return (a & b) + (((a ^ b) >> 1) & 0x7f7f7f);
 }
 
+/* blends the mirrored source at half strength into the destination rect, with fixed-point sub-pixel stepping */
 GAME_FN(0x49a320, THISCALL, uint32_t, Canvas_FlipHalf,
-        (uint8_t *self, uint8_t *p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6))
+        (Canvas *self, CanvasRef *source, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6))
 {
-    uint8_t *blob = *(uint8_t **)(p1 + 8);
-    uint32_t width, height, pitch, blobStride;
-    uint8_t *src, *dst;
-    uint32_t dstRowStep;
+    Canvas *src_canvas = source->canvas;
 
-    if (CALL(Canvas_ClipFlipBlit, self, p1, p2, p3, p4, p5, p6) != 0)
+    if (CALL(Canvas_ClipFlipBlit, self, source, p2, p3, p4, p5, p6) != 0)
         return 0;
 
-    width  = *(uint32_t *)(self + 0x80) - *(uint32_t *)(self + 0x78);
-    height = *(uint32_t *)(self + 0x84) - *(uint32_t *)(self + 0x7c);
-    pitch  = *(uint32_t *)(self + 0x28);
-    blobStride = *(uint32_t *)(blob + 0x28);
+    uint32_t width = self->dst_right - self->dst_left;
+    uint32_t height = self->dst_bottom - self->dst_top;
+    uint32_t dst_pitch = self->pitch;
+    uint32_t src_pitch = src_canvas->pitch;
+    uint8_t *dst = (uint8_t *)(dst_pitch * self->dst_top + 4 * self->dst_left + (uint32_t)self->pixels);
+    uint8_t *src = (uint8_t *)(self->src_top * src_pitch + 4 * self->src_right + (uint32_t)src_canvas->pixels);
+    uint32_t dst_row_step = dst_pitch - (width << 2);
 
-    dst = (uint8_t *)(pitch * *(uint32_t *)(self + 0x7c)
-                      + 4 * *(uint32_t *)(self + 0x78)
-                      + *(uint32_t *)(self + 8));
-    src = (uint8_t *)(*(uint32_t *)(self + 0x6c) * blobStride
-                      + 4 * *(uint32_t *)(self + 0x70)
-                      + *(uint32_t *)(blob + 8));
-    dstRowStep = pitch - (width << 2);
-
-    if (*(uint8_t *)(self + 0x89) == 1) {
-        uint32_t v68 = *(uint32_t *)(self + 0x68);
-        uint32_t srcRowStep = blobStride + 4 * ((v68 << 30) - v68 + *(uint32_t *)(self + 0x70));
-        uint32_t w = width, h = height;
+    if (self->unscaled == 1) {
+        /* the row is walked backwards, starting at its right end */
+        uint32_t src_left = self->src_left;
+        uint32_t src_row_step = src_pitch + 4 * ((src_left << 30) - src_left + self->src_right);
+        uint32_t x = width;
+        uint32_t y = height;
 
         do {
             do {
-                uint32_t s = *(uint32_t *)(src - 4);
-                uint32_t d = *(uint32_t *)dst;
+                uint32_t from_pix = *(uint32_t *)(src - 4);
+                uint32_t to_pix = *(uint32_t *)dst;
                 src -= 4;
-                *(uint32_t *)dst = BlendPix_49a320(s, d);
+                *(uint32_t *)dst = BlendAverage(from_pix, to_pix);
                 dst += 4;
-                w--;
-            } while (w != 0);
-            dst += dstRowStep;
-            src += srcRowStep;
-            w = width;
-            h--;
-        } while (h != 0);
+                x--;
+            } while (x != 0);
+            dst += dst_row_step;
+            src += src_row_step;
+            x = width;
+            y--;
+        } while (y != 0);
         return 0;
     }
 
-    {
-        uint32_t a98 = *(uint32_t *)(self + 0x98);
-        uint32_t srcStepPix = (0u - a98) << 2;
-        uint32_t rowSrcAdd = *(uint32_t *)(self + 0xa8) * blobStride;
-        uint32_t accXInit = *(uint32_t *)(self + 0x8c);
-        uint32_t accXStep = *(uint32_t *)(self + 0x90);
-        uint32_t accXWrap = *(uint32_t *)(self + 0x94);
-        uint32_t accY = *(uint32_t *)(self + 0x9c);
-        uint32_t accYStep = *(uint32_t *)(self + 0xa0);
-        uint32_t accYWrap = *(uint32_t *)(self + 0xa4);
-        uint32_t w = width, h = height;
+    uint32_t x_step = self->x_step;
+    uint32_t src_step = (0u - x_step) << 2;
+    uint32_t src_row_step = self->y_step * src_pitch;
+    uint32_t x_error = self->x_error;
+    uint32_t x_add = self->x_add;
+    uint32_t x_wrap = self->x_wrap;
+    uint32_t y_acc = self->y_error;
+    uint32_t y_add = self->y_add;
+    uint32_t y_wrap = self->y_wrap;
+    uint32_t x = width;
+    uint32_t y = height;
+
+    do {
+        uint8_t *row_src = src;
+        uint32_t x_acc = x_error;
 
         do {
-            uint8_t *rowSrc = src;
-            uint32_t accX = accXInit;
+            uint32_t from_pix = *(uint32_t *)(src - 4);
+            uint32_t to_pix = *(uint32_t *)dst;
 
-            do {
-                uint32_t s = *(uint32_t *)(src - 4);
-                uint32_t d = *(uint32_t *)dst;
-                uint32_t t;
+            *(uint32_t *)dst = BlendAverage(from_pix, to_pix);
+            src += src_step;
+            dst += 4;
 
-                *(uint32_t *)dst = BlendPix_49a320(s, d);
-                src += srcStepPix;
-                dst += 4;
-
-                t = accX + accXStep;
-                if (t < accX) {
-                    src -= 4;
-                    t -= accXWrap;
-                }
-                accX = t;
-                w--;
-            } while (w != 0);
-
-            src = rowSrc + rowSrcAdd;
-            dst += dstRowStep;
-            w = width;
-
-            {
-                uint32_t t2 = accY + accYStep;
-                if (t2 < accY) {
-                    src += blobStride;
-                    t2 -= accYWrap;
-                }
-                accY = t2;
+            uint32_t next = x_acc + x_add;
+            if (next < x_acc) {
+                src -= 4;
+                next -= x_wrap;
             }
-            h--;
-        } while (h != 0);
-    }
+            x_acc = next;
+            x--;
+        } while (x != 0);
+
+        src = row_src + src_row_step;
+        dst += dst_row_step;
+        x = width;
+
+        uint32_t next_y = y_acc + y_add;
+        if (next_y < y_acc) {
+            src += src_pitch;
+            next_y -= y_wrap;
+        }
+        y_acc = next_y;
+        y--;
+    } while (y != 0);
     return 0;
 }

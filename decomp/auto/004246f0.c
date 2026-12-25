@@ -1,65 +1,68 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
-/* Draws a 3-part wipe/transition effect via the p1 surface vtable: with progress p6 >= 0x100 does one plain draw, otherwise a centred band plus a 32-step edge strip. */
-GAME_FN(0x4246f0, CDECLCALL, uint32_t, Transition_DrawWipe, (uint32_t *p1, uint32_t p2, uint32_t *p3, uint32_t p4, uint32_t p5, int32_t p6)) {
-    int32_t loc[9];
-    int32_t orig = p6;
-    int32_t H, half, prod, e, X, Y, i;
+/* Draws a 3-part wipe: one plain draw of the next screen once progress reaches 0x100, otherwise the
+ * current screen above and below a growing centre band of the next one, plus a 32-step edge strip. */
+GAME_FN(0x4246f0, CDECLCALL, uint32_t, Transition_DrawWipe,
+        (Surface *dst, Surface *next, Surface *current, int32_t x, int32_t y, int32_t progress)) {
+    /* one array holds both source rects: rect[1..4] for the band draws, rect[5..8] for the edge strip */
+    int32_t rect[9];
+    int32_t start = progress;
+    int32_t height, half, product, shift, top, bottom, i;
 
-    if (p6 < 0) {
+    if (progress < 0)
         return 0;
-    }
-    if (p6 >= 0x100) {
-        return CALL_THIS(((uint32_t *)*p1)[3], p1, p2, p4, p5, 0, 0, 0);
-    }
+    if (progress >= 0x100)
+        return VCALL(dst, SURFACE_DRAW, next, x, y, 0, 0, 0);
 
-    CALL_THIS(((uint32_t *)*p3)[14], p3, (uint32_t)(uintptr_t)&loc[0], (uint32_t)(uintptr_t)&p6);
-    H = p6;
-    half = H / 2;
-    loc[2] = 0;
-    loc[1] = 0;
-    prod = (int32_t)((uint32_t)half * (uint32_t)orig);
-    e = (int32_t)((uint32_t)prod + (uint32_t)((prod >> 31) & 0xff)) >> 8;
-    loc[3] = loc[0];
-    loc[4] = half - e;
+    /* SURFACE_GET_SIZE writes the surface width over rect[0] and the height over progress */
+    VCALL(current, SURFACE_GET_SIZE, &rect[0], &progress);
+    height = progress;
+    half = height / 2;
+    rect[2] = 0;
+    rect[1] = 0;
+    product = (int32_t)((uint32_t)half * (uint32_t)start);
+    shift = (int32_t)((uint32_t)product + (uint32_t)((product >> 31) & 0xff)) >> 8;
+    rect[3] = rect[0];
+    rect[4] = half - shift;
 
-    CALL_THIS(((uint32_t *)*p1)[3], p1, (uint32_t)(uintptr_t)p3, p4, p5, (uint32_t)(uintptr_t)&loc[1], 0, 0);
+    VCALL(dst, SURFACE_DRAW, current, x, y, &rect[1], 0, 0);
 
     {
-        int32_t old4 = loc[4];
-        int32_t h2 = H / 2;
-        loc[2] = old4;
-        loc[4] = h2 + e;
-        CALL_THIS(((uint32_t *)*p1)[3], p1, p2, p4, (uint32_t)(old4 + (int32_t)p5), (uint32_t)(uintptr_t)&loc[1], 0, 0);
+        int32_t band_top = rect[4];
+        rect[2] = band_top;
+        rect[4] = height / 2 + shift;
+        VCALL(dst, SURFACE_DRAW, next, x, band_top + y, &rect[1], 0, 0);
     }
 
     {
-        int32_t v = loc[4];
-        loc[2] = v;
-        loc[4] = H;
-        CALL_THIS(((uint32_t *)*p1)[3], p1, (uint32_t)(uintptr_t)p3, p4, (uint32_t)(v + (int32_t)p5), (uint32_t)(uintptr_t)&loc[1], 0, 0);
+        int32_t band_bottom = rect[4];
+        rect[2] = band_bottom;
+        rect[4] = height;
+        VCALL(dst, SURFACE_DRAW, current, x, band_bottom + y, &rect[1], 0, 0);
     }
 
-    loc[5] = loc[1];
-    loc[6] = loc[2];
-    loc[7] = loc[3];
-    loc[8] = loc[4];
+    rect[5] = rect[1];
+    rect[6] = rect[2];
+    rect[7] = rect[3];
+    rect[8] = rect[4];
 
-    half = H / 2;
-    X = half - e - 0x20;
-    Y = half + e + 0x20;
+    half = height / 2;
+    top = half - shift - 0x20;
+    bottom = half + shift + 0x20;
 
     for (i = 0; i < 0x20; i++) {
         if (i != 0) {
-            X = loc[4];
-            Y = loc[6];
+            top = rect[4];
+            bottom = rect[6];
         }
-        loc[8] = Y;
-        loc[6] = Y - 1;
-        loc[2] = X;
-        loc[4] = X + 1;
-        CALL_THIS(((uint32_t *)*p1)[6], p1, p2, p4, (uint32_t)(X + (int32_t)p5), (uint32_t)(i * 8), (uint32_t)(uintptr_t)&loc[1], 0, 0);
-        CALL_THIS(((uint32_t *)*p1)[6], p1, p2, p4, (uint32_t)(loc[6] + (int32_t)p5), (uint32_t)(i * 8), (uint32_t)(uintptr_t)&loc[5], 0, 0);
+        rect[8] = bottom;
+        rect[6] = bottom - 1;
+        rect[2] = top;
+        rect[4] = top + 1;
+        CALL_THIS(((uint32_t *)*(uint32_t *)dst)[6], dst, next, x, (uint32_t)(top + y),
+                  (uint32_t)(i * 8), (uint32_t)(uintptr_t)&rect[1], 0, 0);
+        CALL_THIS(((uint32_t *)*(uint32_t *)dst)[6], dst, next, x, (uint32_t)(rect[6] + y),
+                  (uint32_t)(i * 8), (uint32_t)(uintptr_t)&rect[5], 0, 0);
     }
     return 0;
 }

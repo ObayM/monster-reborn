@@ -1,6 +1,7 @@
 #include "../decomp.h"
 
-/* constructs a large subobject tree and initializes its vtables and reference-counted strings */
+/* Destroys the deck card details panel and everything it owns: the scroll bar's layout,
+ * the card picture surface and the base CardInfo object inside it. */
 GAME_FN(0x46efb0, THISCALL, uint32_t, DeckCardInfo_Destruct, (uint8_t *self)) {
     CALL(String_Tidy, self + 0x3dc, 1);
     *(uint32_t *)(self + 0x360) = ADDR(ImageList_Vtable);
@@ -15,15 +16,16 @@ GAME_FN(0x46efb0, THISCALL, uint32_t, DeckCardInfo_Destruct, (uint8_t *self)) {
     *(uint32_t *)(self + 0x300) = ADDR(BaseRef_Vtable);
     CALL(Surface_Destruct, self + 0x27c);
 
+    /* lets go of the layout name at self + 0x270, written out as the destructor does it */
     {
-        uint32_t ref = *(uint32_t *)(self + 0x270);
-        if (ref != 0) {
-            uint8_t *p = (uint8_t *)(ref - 1);
-            uint8_t v = *p;
-            if (v == 0 || v == 0xff) {
-                CALL(Mem_Free, p);
+        uint32_t text = *(uint32_t *)(self + 0x270);
+        if (text != 0) {
+            uint8_t *users = (uint8_t *)(text - 1);
+            uint8_t count = *users;
+            if (count == 0 || count == 0xff) {
+                CALL(Mem_Free, users);
             } else {
-                *p = (uint8_t)(v - 1);
+                *users = (uint8_t)(count - 1);
             }
         }
     }

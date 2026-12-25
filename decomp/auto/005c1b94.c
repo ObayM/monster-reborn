@@ -1,10 +1,10 @@
-#include "../decomp.h"
+#include "../types/exceptions.h"
 
-/* returns the object's data pointer at offset 0x10, falling back to a global default when NULL */
-GAME_FN(0x5c1b94, THISCALL, uint32_t, LogicError_What, (int this)) {
-    uint32_t p = *(uint32_t *)(this + 0x10);
-    if (p == 0) {
-        p = ADDR(String_Empty);
+/* returns the message text, falling back to a global empty string when there is none */
+GAME_FN(0x5c1b94, THISCALL, uint32_t, LogicError_What, (const LogicError *self)) {
+    const char *text = self->text.text;
+    if (!text) {
+        text = (const char *)&String_Empty;
     }
-    return p;
+    return (uint32_t)text;
 }

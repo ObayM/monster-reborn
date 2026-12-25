@@ -1,51 +1,47 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5ab280, CDECLCALL, uint32_t, Summon_CheckKnightOfDestiny, (uint32_t arg)) {
-    int32_t count = (int32_t)CALL(Field_CountFreeZones, arg);
-    uint32_t ids[3] = {0x172u, 0x173u, 0x174u};
-    int32_t n;
+/* The three Legendary Knights are summoned together: each one has to be on the table and tributeable. */
+GAME_FN(0x5ab280, CDECLCALL, uint32_t, Summon_CheckKnightOfDestiny, (uint32_t player)) {
+    uint32_t kinds[3] = { KIND_LEGENDARY_KNIGHT_TIMAEUS, KIND_LEGENDARY_KNIGHT_CRITIAS, KIND_LEGENDARY_KNIGHT_HERMOS };
+    int32_t count = (int32_t)CALL(Field_CountFreeZones, player);
 
-    if ((int32_t)CALL(Field_CountActiveBoth, 0x58au) > 0) {
+    if ((int32_t)CALL(Field_CountActiveBoth, KIND_MASK_OF_RESTRICT) > 0)
         return 0;
-    }
 
-    for (n = 0; n < 3; n++) {
-        uint16_t rawId = (uint16_t)ids[n];
-        uint32_t cardId = CALL(Card_FromKind, (uint32_t)rawId) & 0xffffu;
-        int flag = 0;
-        uint32_t baseA = ADDR(Place_Card) + (arg & 1u) * 0xd44u;
-        int32_t i;
+    for (int32_t n = 0; n < 3; n++) {
+        uint32_t cardId = CALL(Card_FromKind, (uint16_t)kinds[n]) & 0xffff;
+        int own_found = 0;
+        uint32_t own_card = ADDR(Place_Card) + (player & 1) * 0xd44;
+        int32_t place;
 
-        for (i = 0; i <= 4; i++) {
-            uint32_t v = *(uint32_t *)(baseA + (uint32_t)i * 0x90u) & 0xfffu;
-            if (v == cardId) {
-                if (CALL(Place_CanTribute, arg, arg, i) != 0) {
-                    flag = 1;
-                    if (CALL(Zone_IsUsable, arg, i) != 0) {
+        for (place = 0; place <= 4; place++) {
+            uint32_t id = *(uint32_t *)(own_card + (uint32_t)place * 0x90) & 0xfff;
+            if (id == cardId) {
+                if (CALL(Place_CanTribute, player, player, place) != 0) {
+                    own_found = 1;
+                    if (CALL(Zone_IsUsable, player, place) != 0)
                         count++;
-                    }
                 }
             }
         }
 
-        uint32_t baseB = ADDR(Place_Flags) + ((~arg) & 1u) * 0xd44u;
-        int matched = 0;
+        uint32_t foe_flags = ADDR(Place_Flags) + (~player & 1) * 0xd44;
+        int foe_found = 0;
 
-        for (i = 0; i <= 4; i++) {
-            uint32_t v = *(uint32_t *)((baseB - 6u) + (uint32_t)i * 0x90u) & 0xfffu;
-            if (v == cardId) {
-                if (CALL(Place_CanTribute, arg, 1u - arg, i) != 0) {
-                    if (*(uint8_t *)(baseB + (uint32_t)i * 0x90u) & 2u) {
-                        matched = 1;
+        for (place = 0; place <= 4; place++) {
+            uint32_t id = *(uint32_t *)((foe_flags - 6) + (uint32_t)place * 0x90) & 0xfff;
+            if (id == cardId) {
+                if (CALL(Place_CanTribute, player, 1 - player, place) != 0) {
+                    if (*(uint8_t *)(foe_flags + (uint32_t)place * 0x90) & 2) {
+                        foe_found = 1;
                         break;
                     }
                 }
             }
         }
 
-        if (!matched && !flag) {
+        if (!foe_found && !own_found)
             return 0;
-        }
     }
 
     return count != 0;

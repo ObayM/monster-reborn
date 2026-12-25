@@ -1,83 +1,76 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
+#include "../types/events.h"
 
-GAME_FN(0x58ac10, CDECLCALL, uint16_t, Run_SummonFromDeck, (uint8_t *p)) {
-    uint32_t idx, flag, r, obj, chk, uvar4, bit, arg;
-    uint16_t w0, w2;
-    int32_t sres;
+/* One step of special summoning a card from the deck; the steps are numbered like card kinds. */
+GAME_FN(0x58ac10, CDECLCALL, uint16_t, Run_SummonFromDeck, (uint8_t *plan)) {
+    uint32_t step, player, result, kind, picked, who, bit, event, card, word, pick;
 
     CALL(Table_GetEntry);
 
-    if (FIELD(uint8_t, p, 4) & 4u) return 0u;
+    if (FIELD(uint8_t, plan, 4) & 4) return 0;
 
-    idx = (uint32_t)Ask_RunStep - 0x7bu;
-    if (idx > 5u) return 0u;
+    step = (uint32_t)Ask_RunStep - KIND_ANCIENT_GEAR_GADJILTRON_CHIMERA;
+    if (step > 5) return 0;
 
-    switch (idx) {
-    case 0:
-        w2 = FIELD(uint16_t, p, 2);
-        arg = (((uint32_t)w2 << 15) & 0xffffu) | 0x60u;
-        CALL(Event_Post, arg, 0u, 0u, 0u);
-        return 100u;
+    switch (step) {
+    case 0:     /* Ancient Gear Gadjiltron Chimera: shuffle the deck */
+        word = FIELD(uint16_t, plan, 2);
+        event = (((uint32_t)word << 15) & 0xffff) | EVENT_SHUFFLE_DECK;
+        CALL(Event_Post, event, 0, 0, 0);
+        return 100;
 
-    case 1:
-        bit = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        r = CALL(Table_GetEntry);
-        flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        CALL(Summon_Special, flag, r, 1u, 0u, 0u, 0xdu, bit);
-        return 0x7bu;
+    case 1:     /* Faith Bird: summon it onto the free place */
+        bit = (uint32_t)(FIELD(uint8_t, plan, 2) & 1);
+        result = CALL(Table_GetEntry);
+        player = (uint32_t)(FIELD(uint8_t, plan, 2) & 1);
+        CALL(Summon_Special, player, result, 1, 0, 0, KIND_CYBER_DINOSAUR, bit);
+        return KIND_ANCIENT_GEAR_GADJILTRON_CHIMERA;
 
-    case 2:
-        return 0x7cu;
+    case 2:     /* Orion the Battle King: Faith Bird goes first */
+        return KIND_FAITH_BIRD;
 
-    case 3:
-        w0 = FIELD(uint16_t, p, 0);
-        r = CALL(Card_Kind, (uint32_t)w0);
-        flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        CALL(Selection_Open, flag, 6u, r & 0xffffu, 0u);
-        return 0x7du;
+    case 3:     /* Ansatsu: offer the deck to pick a card from */
+        card = FIELD(uint16_t, plan, 0);
+        result = CALL(Card_Kind, (uint32_t)card);
+        player = (uint32_t)(FIELD(uint8_t, plan, 2) & 1);
+        CALL(Selection_Open, player, 6, result & 0xffff, 0);
+        return KIND_ORION_THE_BATTLE_KING;
 
-    case 4:
-        return (Dialog_Answer != 0u) ? 0x7eu : 0u;
+    case 4:     /* King of the Beasts: wait for the pick */
+        return Dialog_Answer != 0 ? KIND_ANSATSU : 0;
 
-    case 5:
-        flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        r = CALL(Field_CountFreeZones, flag);
-        if (r == 0u) return 0u;
+    case 5:     /* King of the Beasts: choose which copy to summon */
+        player = (uint32_t)(FIELD(uint8_t, plan, 2) & 1);
+        if (CALL(Field_CountFreeZones, player) == 0) return 0;
+        player = (uint32_t)(FIELD(uint8_t, plan, 2) & 1);
+        if (CALL(Player_CanSpecialSummon, player) == 0) return 0;
+        card = FIELD(uint16_t, plan, 0);
+        kind = CALL(Card_Kind, (uint32_t)card);
+        player = (uint32_t)(FIELD(uint8_t, plan, 2) & 1);
+        picked = CALL(Selection_Build, player, kind, 0);
 
-        flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        r = CALL(Player_CanSpecialSummon, flag);
-        if (r == 0u) return 0u;
-
-        w0 = FIELD(uint16_t, p, 0);
-        obj = CALL(Card_Kind, (uint32_t)w0);
-        flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-        chk = CALL(Selection_Build, flag, obj, 0u);
-
-        if (chk != 0u) {
-            w2 = FIELD(uint16_t, p, 2);
-            uvar4 = (chk & 0xffff0000u) | (uint32_t)(w2 & 1u);
-            bit = (((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3u) >> (uvar4 & 31u)) & 1u;
-            if (bit == 0u) {
-                CALL(Dialog_SetText, 0x2fu);
-                CALL(Dialog_SetKind, 1u, 0u);
-                return 0x7fu;
+        if (picked != 0) {
+            word = FIELD(uint16_t, plan, 2);
+            who = (picked & 0xffff0000) | (uint32_t)(word & 1);
+            bit = ((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3) >> (who & 31) & 1;
+            if (bit == 0) {
+                CALL(Dialog_SetText, KIND_SANGAN);
+                CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
+                return KIND_KING_OF_THE_BEASTS;
             }
 
-            flag = (uint32_t)(FIELD(uint16_t, p, 2) & 1u);
-            w0 = FIELD(uint16_t, p, 0);
-            r = CALL(Cpu_PickCard, flag, (uint32_t)w0, 0u);
-            sres = (int32_t)r;
-            return (sres < 0) ? 0u : 0x7du;
-        } else {
-            flag = (uint32_t)(FIELD(uint8_t, p, 2) & 1u);
-            bit = (((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3u) >> flag) & 1u;
-            if (bit == 0u) {
-                CALL(Dialog_SetText, 0x15u);
-            }
-            return 1u;
+            player = (uint32_t)(FIELD(uint16_t, plan, 2) & 1);
+            card = FIELD(uint16_t, plan, 0);
+            pick = CALL(Cpu_PickCard, player, (uint32_t)card, 0);
+            return (int32_t)pick < 0 ? 0 : KIND_ORION_THE_BATTLE_KING;
         }
 
+        player = (uint32_t)(FIELD(uint8_t, plan, 2) & 1);
+        bit = ((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3) >> (player & 31) & 1;
+        if (bit == 0) CALL(Dialog_SetText, KIND_SUMMONED_SKULL);
+        return 1;
+
     default:
-        return 0u;
+        return 0;
     }
 }

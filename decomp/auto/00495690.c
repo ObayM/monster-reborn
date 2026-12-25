@@ -2,31 +2,31 @@
 
 /* drops the current thread's COM init refcount; on reaching zero calls CoUninitialize and erases the entry */
 GAME_FN(0x495690, CDECLCALL, void, Com_ReleaseThread, (void)) {
-    uint32_t tid;
-    uint32_t local_8;
-    uint32_t local_4;
+    uint32_t thread_id;
+    uint32_t found;
+    uint32_t head;
     uint32_t end;
-    uint32_t *p;
+    uint32_t *link;
     uint32_t node;
-    int32_t cnt;
+    int32_t count;
 
-    tid = WIN32(GetCurrentThreadId);
+    thread_id = WIN32(GetCurrentThreadId);
     CALL(Lockable_Enter, 0x5f34f8);
-    local_8 = CALL(ComMap_LowerBound, 0x5f34e0, &tid);
+    found = CALL(ComMap_LowerBound, 0x5f34e0, &thread_id);
     end = Com_CountsHead;
-    if (local_8 == end || tid < FIELD(uint32_t, local_8, 0xc)) {
-        local_4 = end;
-        p = &local_4;
+    if (found == end || thread_id < FIELD(uint32_t, found, 0xc)) {
+        head = end;
+        link = &head;
     } else {
-        p = &local_8;
+        link = &found;
     }
-    node = *p;
+    node = *link;
     if (node != end) {
-        cnt = FIELD(int32_t, node, 0x10) - 1;
-        FIELD(int32_t, node, 0x10) = cnt;
-        if (cnt == 0) {
+        count = FIELD(int32_t, node, 0x10) - 1;
+        FIELD(int32_t, node, 0x10) = count;
+        if (count == 0) {
             WIN32(CoUninitialize);
-            CALL(ComMap_Erase, 0x5f34e0, &local_4, node);
+            CALL(ComMap_Erase, 0x5f34e0, &head, node);
         }
         CALL(Lockable_Leave, 0x5f34f8);
     }

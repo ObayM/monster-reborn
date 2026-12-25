@@ -1,41 +1,37 @@
-#include "../decomp.h"
+#include "../types/summon.h"
 
-GAME_FN(0x5adbf0, CDECLCALL, void, Summon_Itself, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5)) {
-    if ((int32_t)param_3 < 0)
+/* Special summon of a monster that brings itself out of the hand by its own effect */
+GAME_FN(0x5adbf0, CDECLCALL, void, Summon_Itself,
+        (uint32_t player, uint32_t hand_index, uint32_t place, uint32_t tributes, uint32_t defense)) {
+    if ((int32_t)place < 0)
         return;
 
-    uint32_t u = ((uint32_t)(param_5 == 0) << 9) | (param_2 & 0xff) | 0x100;
-    u = (u << 5) | (param_3 & 0x1f);
-    u <<= 1;
-    uint32_t c = u | ((Summon_Target & 0xffff4000) ^ (param_1 & 1));
+    uint32_t target = (SUMMON.target & 0xffff4000) ^ (player & 1);
+    target |= (place & 0x1f) << 1 | (hand_index & 0xff) << 6 | 0x4000 | (defense == 0) << 15;
 
-    if (param_4 == 0) {
-        Summon_Target = c & 0xf1ffffff;
+    /* the tributes, one byte each: its place, bit 4 whose monster it is, bit 7 that it is given */
+    if (tributes == 0) {
+        SUMMON.target = target & 0xf1ffffff;
     } else {
-        uint32_t b4 = (param_4 >> 8) & 0xff;
-        uint32_t b1 = (param_4 >> 16) & 0xff;
-        uint32_t x = ((b1 & 0x10) << 1) | (b4 & 0x10);
-        x = (x << 1) | (param_4 & 0x10);
-        x = (x << 2) | (b1 & 7);
-        x = (x << 2) | (b1 & 0x80);
-        x = (x << 1) | (b4 & 0x87);
-        x = (x << 1) | (param_4 & 0x80);
-        x = (x << 2) | (param_4 & 7);
-        x <<= 16;
-        Summon_Target = x | (c & 0x8000ffff);
+        uint32_t second = (tributes >> 8) & 0xff;
+        uint32_t third = (tributes >> 16) & 0xff;
+        uint32_t packed = (third & 0x10) << 2 | (second & 0x10) << 1 | (tributes & 0x10);
+        packed = packed << 2 | (third & 7);
+        packed = packed << 2 | (third & 0x80);
+        packed = packed << 1 | (second & 0x87);
+        packed = packed << 1 | (tributes & 0x80);
+        packed = packed << 2 | (tributes & 7);
+        SUMMON.target = packed << 16 | (target & 0x8000ffff);
     }
 
-    uint32_t index = param_2 + 0x351 * (param_1 & 1);
-    uint32_t src = ADDR(Player_Hand) + index * 4;
+    Card *card = &PLAYER_OF(player)->hand[hand_index];
+    GAME_VAR(uint32_t, ADDR(Summon_Card)) = (GAME_VAR(uint32_t, ADDR(Summon_Card)) & 0xffff0000) | (card->word & 0xfff);
+    CALL(Card_Copy, &SUMMON.copy, card);
 
-    GAME_VAR(uint32_t, ADDR(Summon_Card)) = (GAME_VAR(uint32_t, ADDR(Summon_Card)) & 0xffff0000)
-                                 | (*(uint32_t *)src & 0xfff);
-    CALL(Card_Copy, (uint32_t)0xa55088, src);
+    uint16_t state = SUMMON.state;
+    SUMMON.how = HOW_PROPERLY | HOW_SPECIAL;
+    SUMMON.state = (state & 0xfffb) | SUMMON_ITSELF << 2;
 
-    uint16_t v = Summon_State;
-    Summon_How = 5;
-    Summon_State = (uint16_t)((v & 0xfffb) | 0x18);
-
-    CALL(Player_PayChainEnergy, param_1);
+    CALL(Player_PayChainEnergy, player);
     CALL(Summon_Start);
 }

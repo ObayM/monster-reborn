@@ -1,5 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x5ce5ed, CDECLCALL, uint32_t, Char_TestFlag4, (uint32_t param_1)) {
-    return CALL(Char_TestTables, param_1, 0, 4);
+/* the "flag 4" test of the codepage tables */
+GAME_FN(0x5ce5ed, CDECLCALL, uint32_t, Char_TestFlag4, (uint32_t ch)) {
+    return CALL(Char_TestTables, ch, 0, 4);
 }

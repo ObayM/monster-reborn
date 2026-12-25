@@ -1,7 +1,13 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5b1bb0, CDECLCALL, uint32_t, Cpu_WantsCollectedPower, (uint8_t *card))
+/* 1 when the opponent has a face-up continuous or equip card */
+GAME_FN(0x5b1bb0, CDECLCALL, uint32_t, Cpu_WantsCollectedPower, (uint8_t *p))
 {
-    for (uint32_t i = 5; i < 10; i++) { uint32_t opponent = 1 - (card[2] & 1); uint8_t *there = (uint8_t *)(ADDR(Place_Card) + opponent * 0xd44 + i * 0x90); uint32_t id = FIELD(uint32_t, there, 0) & 0xfff; if (id && there[6] & 2 && CALL(Card_IsLasting, opponent, i, id)) return 1; }
+    for (uint32_t place = PLACE_SPELL; place < PLACE_FIELD; place++) {
+        uint32_t opponent = 1 - (p[2] & 1);
+        Place *there = PLACE_OF(opponent, place);
+        uint32_t id = there->card.id;
+        if (id && there->face_up && CALL(Card_IsLasting, opponent, place, id)) return 1;
+    }
     return 0;
 }

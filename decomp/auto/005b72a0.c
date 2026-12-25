@@ -1,6 +1,7 @@
 #include "../cards.h"
+#include "../types/cpu.h"
 
-#define NEXT_IS(step) (Cpu_SubStep = (step))
+#define NEXT_IS(step) (CPU_PLAN.substep = (step))
 
 static int may_summon(void)
 {
@@ -8,18 +9,22 @@ static int may_summon(void)
 }
 #define HAS_SUMMONED (GAME_VAR(uint32_t, ADDR(Player_State) + TURN_OF * SIDE) & 0x20000)
 
+/* The computer's main phase: try to summon something useful, then use monsters and spells. */
 GAME_FN(0x5b72a0, CDECLCALL, uint32_t, Cpu_StepMain, (void))
 {
-    int32_t i;
-    switch (Cpu_SubStep) {
+    int32_t pick;
+    switch (CPU_PLAN.substep) {
     case 0:
         if (!Duel_Turn) return 1;
         if (HAS_SUMMONED || !CALL(Cpu_CanAffordChainEnergy, TURN_OF) || !may_summon()) break;
-        if ((int)CALL(Field_CountActiveExcept, 1 - TURN_OF, 0x15b, -1) > 0) break;
-        if ((int)CALL(Cpu_PickCheapTribute, TURN_OF, -1, 1) >= 0) i = CALL(Cpu_PickSummonToAttack, TURN_OF, 1);
-        else i = CALL(Cpu_ForecastBattles, TURN_OF) ? CALL(Cpu_PickSummonToAttack, TURN_OF, 0) : -1;
-        if (i == -1) i = CALL(Cpu_PickSummonToAttack, TURN_OF, -1);
-        if (i >= 0 && !CALL(Cpu_Summon, TURN_OF, i, 0)) return 0;
+        if ((int)CALL(Field_CountActiveExcept, 1 - TURN_OF, KIND_SWORDS_OF_REVEALING_LIGHT, -1) > 0) break;
+        if ((int)CALL(Cpu_PickCheapTribute, TURN_OF, -1, 1) >= 0)
+            pick = CALL(Cpu_PickSummonToAttack, TURN_OF, 1);
+        else
+            pick = CALL(Cpu_ForecastBattles, TURN_OF) ? CALL(Cpu_PickSummonToAttack, TURN_OF, 0) : -1;
+        if (pick == -1)
+            pick = CALL(Cpu_PickSummonToAttack, TURN_OF, -1);
+        if (pick >= 0 && !CALL(Cpu_Summon, TURN_OF, pick, 0)) return 0;
         break;
     case 1:
         if (CALL(Cpu_ForecastBattles, TURN_OF)) return 1;
@@ -35,12 +40,12 @@ GAME_FN(0x5b72a0, CDECLCALL, uint32_t, Cpu_StepMain, (void))
         return 0;
     case 4:
         if (!CALL(Cpu_CanAffordChainEnergy, TURN_OF) || HAS_SUMMONED || !may_summon()) break;
-        i = CALL(Cpu_PickSummon, TURN_OF);
-        if (i < 0 || CALL(Cpu_PickSummonPosition, TURN_OF, ID(ADDR(Player_Hand) + TURN_OF * SIDE + i * 4), 0, 0)) return 1;
-        if (CALL(Cpu_Summon, TURN_OF, i, 0)) NEXT_IS(1);
+        pick = CALL(Cpu_PickSummon, TURN_OF);
+        if (pick < 0 || CALL(Cpu_PickSummonPosition, TURN_OF, ID(ADDR(Player_Hand) + TURN_OF * SIDE + pick * 4), 0, 0)) return 1;
+        if (CALL(Cpu_Summon, TURN_OF, pick, 0)) NEXT_IS(1);
         return 0;
     default: return 1;
     }
-    Cpu_SubStep++;
+    CPU_PLAN.substep++;
     return 0;
 }

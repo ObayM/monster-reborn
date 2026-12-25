@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
-/* builds a temporary 12-byte object from a value and passes it to another routine */
-GAME_FN(0x5cd30b, CDECLCALL, uint32_t, ExtFloat_ValueToDouble, (uint32_t param_1, uint32_t param_2)) {
+/* Parses a decimal number into a temporary extended float, then converts it to a double. */
+GAME_FN(0x5cd30b, CDECLCALL, uint32_t, ExtFloat_ValueToDouble, (uint32_t out, uint32_t input)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    CALL(Float_ParseDecimal, (uint32_t)frame, (uint32_t)(frame + 0x18), param_2, 0, 0, 0, 0);
-    return CALL(ExtFloat_ToDouble, (uint32_t)frame, param_1);
+    CALL(Float_ParseDecimal, frame, (uint32_t *)(frame + 0x18), input, 0, 0, 0, 0);
+    return CALL(ExtFloat_ToDouble, frame, out);
 }

@@ -1,23 +1,24 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x58e4e0, CDECLCALL, uint16_t, Run_Chimera, (uint8_t *param_1, uint32_t param_2)) {
-    uint8_t *p = param_1;
-    if ((*(uint8_t *)(p + 4) & 0x4) != 0)
+/* Special summons the monster in its targets back from the graveyard */
+GAME_FN(0x58e4e0, CDECLCALL, uint16_t, Run_Chimera, (Effect *effect, uint32_t trigger)) {
+    if (effect->negated)
         return 0;
-    if (Ask_RunStep != 0x80)
+    if (Ask_RunStep != KIND_ASSAULT_MERCENARY)
         return 0;
-    uint32_t r = CALL(Effect_CanActivate, (uint32_t)p, param_2, 0);
-    if (r == 0)
+    uint32_t can = CALL(Effect_CanActivate, effect, trigger, 0);
+    if (can == 0)
         return 0;
-    if ((*(uint16_t *)(p + 4) & 0xe000) != 0x4000)
-        return r & 0xffff0000u;
-    uint32_t packed = ((uint32_t)*(uint16_t *)(p + 8) << 16) | (uint32_t)*(uint16_t *)(p + 6);
-    uint32_t bit = (packed >> 12) & 1u;
-    uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 8);
-    *slot = packed;
-    if (CALL(Grave_FindCard, bit, (uint32_t)slot) != 0) {
-        uint32_t rr = CALL(Summon_SpecialAsk, (uint32_t)(*(uint8_t *)(p + 2) & 1), (uint32_t)slot, 1, 0x20, 0xe, bit);
-        return (rr & 0xffff0000u) | 0x7f;
+    if (effect->target_count != 2)
+        return can & 0xffff0000u;
+
+    Card card;
+    card.word = effect->targets[0] | (uint32_t)effect->targets[1] << 16;
+    uint32_t *slot = (uint32_t *)(guest_frame() + 8); /* the card word goes where the original can pass its address */
+    *slot = card.word;
+    if (CALL(Grave_FindCard, card.owner, slot) != 0) {
+        uint32_t r = CALL(Summon_SpecialAsk, effect->player, slot, 1, KIND_JUDGE_MAN, KIND_FLAME_SWORDSMAN, card.owner);
+        return (r & 0xffff0000u) | KIND_KING_OF_THE_BEASTS;
     }
-    return 0x7f;
+    return KIND_KING_OF_THE_BEASTS;
 }

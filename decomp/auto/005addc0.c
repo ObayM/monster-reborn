@@ -1,19 +1,16 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 /* a face-down monster counts as 1000, or 1900 above level 4 */
 GAME_FN(0x5addc0, CDECLCALL, void, Cpu_GuessStats, (uint32_t player, int32_t idx, uint8_t *out)) {
-    uint32_t sel = player & 1u;
-    uint32_t off = (uint32_t)idx * 0x90u + sel * 0xd44u;
-
-    if ((*((uint8_t *)ADDR(Place_Flags) + off) & 2) == 0) {
-        uint16_t raw = *(uint16_t *)((uint8_t *)ADDR(Place_Card) + off);
-        uint16_t r = (uint16_t)CALL(Card_Level, (uint32_t)(raw & 0xfffu));
-        uint32_t v = (r <= 4u) ? 1000u : 0x76cu;
-        *(uint32_t *)(out + 4) = v;
-        *(uint32_t *)(out + 8) = v;
-        *(uint16_t *)(out + 2) = 0;
-        *(uint16_t *)(out + 0) = 0;
-    } else {
-        CALL(Monster_CalcStats, player, (uint32_t)idx, (uint32_t)(uintptr_t)out);
+    Place *place = PLACE_OF(player, idx);
+    if (place->face_up) {
+        CALL(Monster_CalcStats, player, idx, out);
+        return;
     }
+    uint16_t level = (uint16_t)CALL(Card_Level, place->card.id);
+    uint32_t guess = level <= 4 ? 1000 : 0x76c;
+    *(uint32_t *)(out + 4) = guess;
+    *(uint32_t *)(out + 8) = guess;
+    *(uint16_t *)(out + 2) = 0;
+    *(uint16_t *)(out + 0) = 0;
 }

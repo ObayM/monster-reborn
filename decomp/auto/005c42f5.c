@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
-/* query whether table entry for index has bit 3 set; wide mode delegates to helper */
-GAME_FN(0x5c42f5, CDECLCALL, uint32_t, Flags_HasBit8, (uint32_t index)) {
+/* tests bit 8 of the character's type entry */
+GAME_FN(0x5c42f5, CDECLCALL, uint32_t, Flags_HasBit8, (uint32_t ch)) {
     if (Locale_MaxCharBytes > 1) {
-        return CALL(Char_GetTypeMask, index, 8);
+        return CALL(Char_GetTypeMask, ch, 8);
     }
-    return (uint32_t)((uint8_t *)Ctype_Table)[index * 2] & 8;
+    return GAME_VAR(uint8_t *, ADDR(Ctype_Table))[ch * 2] & 8;
 }

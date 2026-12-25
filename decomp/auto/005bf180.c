@@ -1,6 +1,5 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
 GAME_FN(0x5bf180, CDECLCALL, uint32_t, Input_HasConfirm, (void)) {
-    uint32_t v = Input_Pressed & 0x201;
-    return v != 0;
+    return (Input_Pressed & INPUT_CONFIRM) != 0;
 }

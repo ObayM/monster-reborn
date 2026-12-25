@@ -1,25 +1,24 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x56c870, CDECLCALL, uint32_t, Grave_RemoveCard, (uint32_t param_1, const uint32_t *param_2)) {
-    uint32_t sel = param_1 & 1;
-    int32_t idx = (int32_t)*(const uint8_t *)(ADDR(Player_GraveCount) + sel * 0xd44) - 1;
-    uint32_t *p;
-    if (idx < 0)
+/* Removes the newest matching card from the graveyard, searching from the top down.
+   From a replay the whole card word must match, otherwise the picture may differ */
+GAME_FN(0x56c870, CDECLCALL, uint32_t, Grave_RemoveCard, (uint32_t selector, const uint32_t *card_word)) {
+    Player *player = PLAYER_OF(selector);
+    int32_t index = (int32_t)player->grave_count - 1;
+    if (index < 0)
         return 0;
-    p = (uint32_t *)(ADDR(Player_Grave) + sel * 0xd44 + (uint32_t)idx * 4);
+    const uint32_t *slot = &player->grave[index].word;
     for (;;) {
-        uint32_t r = CALL(Duel_GetVersion);
         int match;
-        if ((int32_t)r > 1000) {
-            match = (*param_2 == *p);
-        } else {
-            match = (((*p ^ *param_2) & 0xfff) == 0);
-        }
+        if ((int32_t)CALL(Duel_GetVersion) > 1000)
+            match = (*card_word == *slot);
+        else
+            match = ((*slot ^ *card_word) & 0xfff) == 0;
         if (match)
-            return CALL(Grave_RemoveAt, param_1, (uint32_t)idx);
-        idx--;
-        p--;
-        if (idx < 0)
+            return CALL(Grave_RemoveAt, selector, (uint32_t)index);
+        index--;
+        slot--;
+        if (index < 0)
             return 0;
     }
 }

@@ -2,7 +2,7 @@
 
 /* CRT _lock(n): lazily allocate and enter the critical section for lock number n */
 GAME_FN(0x5c646e, CDECLCALL, uint32_t, Crt_Lock, (int32_t n)) {
-    uint32_t *slot = (uint32_t *)(ADDR(Crt_Locks) + n * 4);
+    uint32_t *slot = &Crt_Locks[n];
     if (*slot == 0) {
         uint32_t cs = CALL(Crt_Malloc, 0x18);
         if (cs == 0) {

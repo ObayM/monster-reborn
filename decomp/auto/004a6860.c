@@ -1,43 +1,43 @@
-#include "../decomp.h"
+#include "../types/direct_input.h"
 
-/* polls a device-like object (vtbl 0x1c = acquire, 0x24 = get data) and fills a double-buffered 0x100-byte state block */
-GAME_FN(0x4a6860, THISCALL, uint32_t, DirectKeyboard_Poll, (uint8_t *self)) {
-    uint32_t *obj;
-    uint32_t r;
-    uint32_t *p;
-    int i;
+/* polls the keyboard device (vtbl 0x1c = Acquire, 0x24 = GetDeviceData) into the current half of the
+ * double key state; a lost read (0x8007001e) is answered by reacquiring, any other failure clears
+ * that half and reports failure, only a successful read returns 0 */
 
-    if (FIELD(uint32_t, self, 0x20c) == 0)
+/* zeroes the current half of the double key state */
+static void Clear_Current_Keys(DirectKeyboard *self)
+{
+    uint32_t *page = (uint32_t *)self->keys.down[self->keys.current];
+    for (uint32_t i = 0x40; i != 0; i--)
+        *page++ = 0;
+}
+
+GAME_FN(0x4a6860, THISCALL, uint32_t, DirectKeyboard_Poll, (DirectKeyboard *self)) {
+    if (self->device == 0)
         return 1;
-    FIELD(uint32_t, self, 4) = 1 - FIELD(uint32_t, self, 4);
+    self->keys.current = 1 - self->keys.current;
     for (;;) {
-        obj = (uint32_t *)FIELD(uint32_t, self, 0x20c);
-        if (FIELD(uint8_t, self, 0x210) == 0) {
-            r = CALL_STD(((uint32_t *)*obj)[0x1c / 4], obj);
-            if (r != 0)
+        uint32_t *device = (uint32_t *)self->device;
+        if (self->acquired == 0) {
+            if (CALL_STD(((uint32_t *)*device)[0x1c / 4], device) != 0)
                 break;
-            FIELD(uint8_t, self, 0x210) = 1;
+            self->acquired = 1;
             continue;
         }
-        r = CALL_STD(((uint32_t *)*obj)[0x24 / 4], obj, 0x100,
-                     self + (FIELD(uint32_t, self, 4) << 8) + 8);
-        if (r != 0x8007001e) {
-            if (r == 0)
+        uint8_t *state = self->keys.down[self->keys.current];
+        uint32_t result = CALL_STD(((uint32_t *)*device)[0x24 / 4], device, 0x100, state);
+        if (result != 0x8007001e) {
+            if (result == 0)
                 return 0;
-            p = (uint32_t *)(self + (FIELD(uint32_t, self, 4) << 8) + 8);
-            for (i = 0x40; i != 0; i--)
-                *p++ = 0;
-            FIELD(uint8_t, self, 0x210) = 0;
+            Clear_Current_Keys(self);
+            self->acquired = 0;
             return 1;
         }
-        obj = (uint32_t *)FIELD(uint32_t, self, 0x20c);
-        r = CALL_STD(((uint32_t *)*obj)[0x1c / 4], obj);
-        if (r != 0)
+        device = (uint32_t *)self->device;   /* the read may have let go of the device */
+        if (CALL_STD(((uint32_t *)*device)[0x1c / 4], device) != 0)
             break;
     }
-    FIELD(uint8_t, self, 0x210) = 0;
-    p = (uint32_t *)(self + (FIELD(uint32_t, self, 4) << 8) + 8);
-    for (i = 0x40; i != 0; i--)
-        *p++ = 0;
+    self->acquired = 0;
+    Clear_Current_Keys(self);
     return 1;
 }

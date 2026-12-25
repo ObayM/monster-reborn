@@ -1,39 +1,32 @@
-#include "../decomp.h"
+#include "../types/card_info.h"
 
-GAME_FN(0x43f3d0, THISCALL, uint32_t, Dialog_Destruct, (uint32_t self)) {
-    uint32_t esi = self + 0x5c;
-    uint32_t ebp;
+/* tears a dialog down: its pictures, text style, text and finally the popup base */
+GAME_FN(0x43f3d0, THISCALL, uint32_t, Dialog_Destruct, (Dialog *self)) {
+    CALL(String_Tidy, &self->pictures.name, 1);
+    self->pictures.list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), &self->pictures.list, 0x7fffffff);
+    CALL(OwnVec_DeleteAll, &self->pictures.list.images);
+    CALL(OwnVec_Clear, &self->pictures.list.images);
+    CALL(AssetList_Destruct, &self->pictures.list);
 
-    CALL(String_Tidy, esi + 0x7c, 1);
-    *(uint32_t *)esi = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), esi, 0x7fffffff);
-    ebp = esi + 0x5c;
-    CALL(OwnVec_DeleteAll, ebp);
-    CALL(OwnVec_Clear, ebp);
-    CALL(AssetList_Destruct, esi);
+    /* the text style sits at 0x48, right before its SharedRef at 0x4c */
+    TextLayoutRef *style = &FIELD(TextLayoutRef, self, 0x48);
+    style->layout.vtbl = ADDR(SharedRef_TextLayoutVtable);
+    CALL(SharedRef_Release, &style->layout);
+    style->layout.vtbl = ADDR(BaseRef_Vtable);
+    style->vtbl = ADDR(TextLayoutRef_BaseVtable);
 
-    ebp = self + 0x48;
-    esi = ebp + 4;
-    *(uint32_t *)esi = ADDR(SharedRef_TextLayoutVtable);
-    CALL(SharedRef_Release, esi);
-    *(uint32_t *)esi = ADDR(BaseRef_Vtable);
-    *(uint32_t *)ebp = ADDR(TextLayoutRef_BaseVtable);
-
-    {
-        uint32_t p = *(uint32_t *)(self + 0x38);
-        if (p != 0) {
-            uint8_t *base = (uint8_t *)(p - 1);
-            uint8_t c = *base;
-            if (c == 0 || c == 0xff) {
-                CALL(Mem_Free, (uint32_t)base);
-            } else {
-                *base = (uint8_t)(c - 1);
-            }
+    if (self->text.text) {
+        uint8_t *users = (uint8_t *)self->text.text - 1;
+        uint8_t count = *users;
+        if (count == 0 || count == 0xff) {
+            CALL(Mem_Free, users);
+        } else {
+            *users = (uint8_t)(count - 1);
         }
     }
-    *(uint32_t *)(self + 0x38) = 0;
-    *(uint32_t *)(self + 0x3c) = 0;
-    *(uint32_t *)(self + 0x40) = 0;
-    *(uint32_t *)self = ADDR(Popup_Vtable);
+    String_Reset(&self->text);
+
+    self->popup.vtbl = ADDR(Popup_Vtable);
     return CALL(ScreenObject_Destruct, self);
 }

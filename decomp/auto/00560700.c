@@ -1,65 +1,52 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* reads one whitespace-delimited token from *pp into a new string at out; a flagged lead byte (table bit 4) makes the next byte be taken unconditionally */
+/* reads one whitespace-delimited token from *pp into a new string at out; a flagged lead byte
+ * (table bit 4) makes the next byte be taken unconditionally */
 GAME_FN(0x560700, CDECLCALL, uint32_t, Token_Read, (uint8_t *out, uint8_t **pp)) {
-    struct {
-        uint8_t a;      /* 0x00 */
-        uint8_t *ptr;   /* 0x04 */
-        uint32_t len;   /* 0x08 */
-        uint32_t cap;   /* 0x0c */
-    } s;
-    uint32_t esc = 0;
-    uint32_t n;
+    String token;
+    String *result = (String *)out;
+    uint32_t escaped = 0;
+    uint32_t needed;
     uint8_t c;
 
-    s.a = (uint8_t)(uintptr_t)pp;
-    s.ptr = 0;
-    s.len = 0;
-    s.cap = 0;
+    token.alloc = (uint8_t)(uintptr_t)pp;
+    token.text = NULL;
+    token.length = 0;
+    token.room = 0;
 
     for (;;) {
         c = **pp;
-        if (esc) {
-            if ((uint32_t)(String_NoPosition - s.len) < 2)
+        if (escaped) {
+            if ((uint32_t)(String_NoPosition - token.length) < 2)
                 CALL(String_ThrowLengthError);
-            n = s.len + 1;
-            if ((uint8_t)CALL(String_Reserve, &s, n, 0)) {
-                s.ptr[s.len] = c;
-                s.len = n;
-                s.ptr[n] = 0;
+            needed = token.length + 1;
+            if ((uint8_t)CALL(String_Reserve, &token, needed, 0)) {
+                token.text[token.length] = c;
+                token.length = needed;
+                token.text[needed] = 0;
             }
-            esc = 0;
+            escaped = 0;
             (*pp)++;
             continue;
         }
-        if (c == 0x20 || c == 9 || c == 0 || c == 10 || c == 0xd)
+        if (c == ' ' || c == '\t' || c == '\0' || c == '\n' || c == '\r')
             break;
         if (GAME_VAR(uint8_t, ADDR(Codepage_LeadByteFlags) + c) & 4)
-            esc = 1;
-        if ((uint32_t)(String_NoPosition - s.len) < 2)
+            escaped = 1;
+        if ((uint32_t)(String_NoPosition - token.length) < 2)
             CALL(String_ThrowLengthError);
-        n = s.len + 1;
-        if ((uint8_t)CALL(String_Reserve, &s, n, 0)) {
-            s.ptr[s.len] = c;
-            s.len = n;
-            s.ptr[n] = 0;
+        needed = token.length + 1;
+        if ((uint8_t)CALL(String_Reserve, &token, needed, 0)) {
+            token.text[token.length] = c;
+            token.length = needed;
+            token.text[needed] = 0;
         }
         (*pp)++;
     }
 
-    out[0] = s.a;
-    FIELD(uint32_t, out, 4) = 0;
-    FIELD(uint32_t, out, 8) = 0;
-    FIELD(uint32_t, out, 0xc) = 0;
-    CALL(String_AssignSub, out, &s, 0, String_NoPosition);
-
-    if (s.ptr != 0) {
-        uint8_t r = s.ptr[-1];
-        if (r == 0 || r == 0xff) {
-            CALL(Mem_Free, s.ptr - 1);
-        } else {
-            s.ptr[-1] = (uint8_t)(r - 1);
-        }
-    }
+    result->alloc = token.alloc;
+    String_Reset(result);
+    CALL(String_AssignSub, result, &token, 0, String_NoPosition);
+    Text_Release(token.text);
     return (uint32_t)out;
 }

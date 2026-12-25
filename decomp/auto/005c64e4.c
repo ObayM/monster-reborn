@@ -2,29 +2,27 @@
 
 /* exception handling filter/cleanup helper (MSVC 6 style), dispatches to handler tables */
 GAME_FN(0x5c64e4, CDECLCALL, uint32_t, Exception_HandleFrame,
-        (uint32_t *param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4,
-         uint32_t *param_5, uint32_t param_6, uint32_t param_7, uint32_t param_8))
+        (uint32_t *record, uint32_t frame, uint32_t context, uint32_t dispatcher,
+         uint32_t *scope_table, uint32_t arg6, uint32_t arg7, uint32_t arg8))
 {
-    if (param_5[0] != 0x19930520u) {
+    if (scope_table[0] != 0x19930520u) {
         CALL(Crt_Inconsistency);
     }
-    if ((*(uint8_t *)((uint8_t *)param_1 + 4) & 0x66) != 0) {
-        if (param_5[1] != 0 && param_6 == 0) {
-            CALL(Exception_UnwindToState, param_2, param_4, (uint32_t)param_5, 0xffffffffu);
+    if (FIELD(uint8_t, record, 4) & 0x66) {
+        if (scope_table[1] != 0 && arg6 == 0) {
+            CALL(Exception_UnwindToState, frame, dispatcher, (uint32_t)scope_table, 0xffffffffu);
         }
     } else {
-        if (param_5[3] != 0) {
-            if (param_1[0] == 0xe06d7363u && param_1[5] > 0x19930520u) {
-                uint32_t fn = *(uint32_t *)(param_1[7] + 8);
-                if (fn != 0) {
-                    uint32_t r = CALL_CDECL(fn, (uint32_t)param_1, param_2, param_3,
-                                            param_4, (uint32_t)param_5, param_6, param_7,
-                                            param_8 & 0xff);
-                    return r;
+        if (scope_table[3] != 0) {
+            if (record[0] == 0xe06d7363u && record[5] > 0x19930520u) {
+                uint32_t handler = *(uint32_t *)(record[7] + 8);
+                if (handler != 0) {
+                    return CALL_CDECL(handler, (uint32_t)record, frame, context, dispatcher,
+                                      (uint32_t)scope_table, arg6, arg7, arg8 & 0xff);
                 }
             }
-            CALL(Exception_FindCatch, (uint32_t)param_1, param_2, param_3, param_4,
-                       (uint32_t)param_5, param_8, param_6, param_7);
+            CALL(Exception_FindCatch, (uint32_t)record, frame, context, dispatcher,
+                 (uint32_t)scope_table, arg8, arg6, arg7);
         }
     }
     return 1;

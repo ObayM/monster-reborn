@@ -24,7 +24,7 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
             result = *(const uint32_t *)(ADDR(Locale_Categories) + (uint32_t)idx * 12);
     } else if (spec == NULL) {
         result = CALL(Locale_BuildCompositeString);
-    } else if ((uint8_t)spec[0] == 0x4c && (uint8_t)spec[1] == 0x43 && (uint8_t)spec[2] == 0x5f) {
+    } else if ((uint8_t)spec[0] == 'L' && (uint8_t)spec[1] == 'C' && (uint8_t)spec[2] == '_') {
         const char *s = spec;
         uint32_t count = 0;
 
@@ -41,9 +41,10 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
             len = (uint32_t)(p - s);
             if (len == 0)
                 break;
-            if ((uint8_t)*p == 0x3b)
+            if ((uint8_t)*p == ';')
                 break;
 
+            /* the category names: entry id-1 of Locale_Categories, 12 bytes each, name pointer at +8 */
             id = 1;
             e = 0x5f0d7c;
             for (;;) {
@@ -58,7 +59,7 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
 
             t = p + 1;
             n = CALL(Crt_StrSpanNotIn, t, (const char *)0x5ddd34);
-            if (n == 0 && (uint8_t)*t != 0x3b)
+            if (n == 0 && (uint8_t)*t != ';')
                 break;
 
             if (id <= 5) {
@@ -69,13 +70,13 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
             }
 
             end = t + n;
-            if ((uint8_t)*end == 0) {
+            if ((uint8_t)*end == '\0') {
                 if (count != 0)
                     result = CALL(Locale_BuildCompositeString);
                 break;
             }
             end++;
-            if ((uint8_t)*end == 0) {
+            if ((uint8_t)*end == '\0') {
                 if (count != 0)
                     result = CALL(Locale_BuildCompositeString);
                 break;
@@ -94,7 +95,7 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
             eidx = 0;
             e = ADDR(Locale_Categories);
             do {
-                if (e != 0x5f0d74) {
+                if (e != 0x5f0d74) {   /* entry 0 is the composite string itself */
                     if (CALL(Crt_StrCmp, buf, *(const uint32_t *)e) == 0) {
                         count++;
                     } else if (CALL(Locale_InstallCategory, (uint32_t)eidx, buf) != 0) {

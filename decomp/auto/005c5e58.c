@@ -8,6 +8,7 @@ GAME_FN(0x5c5e58, CDECLCALL, uint32_t, Crt_WinMainStartup, (void)) {
     GAME_VAR(uint32_t, 0xa5399c) = major;
     GAME_VAR(uint32_t, 0xa53998) = major << 8 | minor;
     GAME_VAR(uint32_t, 0xa53994) = version >> 16;
+
     if (!CALL(Crt_HeapInit, 1)) CALL(Crt_FastErrorExit, 0x1c);
     if (!CALL(Crt_InitThreadData)) CALL(Crt_FastErrorExit, 0x10);
     CALL(Crt_IoInit);
@@ -17,10 +18,11 @@ GAME_FN(0x5c5e58, CDECLCALL, uint32_t, Crt_WinMainStartup, (void)) {
     CALL(Environ_Setup);
     CALL(Crt_RunInitializers);
 
-    struct { uint32_t size, unused[10], flags; uint16_t show, unused2; uint32_t unused3[4]; } startup;
+    struct { uint32_t size, reserved[10], flags; uint16_t show, reserved2; uint32_t reserved3[4]; } startup;
     startup.flags = 0;
     WIN32(GetStartupInfoA, &startup);
     uint32_t arguments = CALL(CmdLine_SkipProgramName);
-    int show = startup.flags & 1 ? startup.show : 10;
+    /* 10 is SW_SHOWDEFAULT, the flag bit means the caller gave a show command */
+    uint32_t show = startup.flags & 1 ? startup.show : 10;
     return CALL(Crt_Exit, CALL(App_Main, WIN32(GetModuleHandleA, 0), 0, arguments, show));
 }

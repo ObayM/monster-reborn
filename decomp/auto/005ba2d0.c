@@ -1,10 +1,8 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5ba2d0, CDECLCALL, uint32_t, Chain_IsTheirs, (uint32_t p)) {
-    if ((Duel_Phase & 0x10) == 0) {
+/* whether a chain link belongs to the player away from this screen, once the duel runs over the net */
+GAME_FN(0x5ba2d0, CDECLCALL, uint32_t, Chain_IsTheirs, (Effect *effect)) {
+    if (!DUEL.phase.over_net)
         return 0;
-    }
-    uint32_t w = *(uint16_t *)(p + 2);
-    uint32_t b = Duel_Seats;
-    return ((w >> 14) ^ w ^ b) & 1;
+    return (effect->by_other ^ effect->player ^ SEATS.viewer) & 1;
 }

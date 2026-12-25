@@ -1,77 +1,67 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-typedef struct Vec16_422170 Vec16_422170;
-struct Vec16_422170 {
-    uint32_t unknown;   /* 0x00 */
-    uint8_t *begin;     /* 0x04 */
-    uint8_t *end;       /* 0x08 */
-    uint8_t *capEnd;    /* 0x0c */
-};
-_Static_assert(offsetof(Vec16_422170, begin) == 0x04 &&
-               offsetof(Vec16_422170, end) == 0x08 &&
-               offsetof(Vec16_422170, capEnd) == 0x0c, "Vec16_422170");
-
-static uint32_t Sar4_u_422170(uint32_t v) {
-    uint32_t r = v >> 4;
-    if (v & 0x80000000u) r |= 0xF0000000u;
-    return r;
+/* a signed pointer difference in 16-byte elements */
+static uint32_t Diff16(uint32_t diff) {
+    uint32_t count = diff >> 4;
+    if (diff & 0x80000000u) count |= 0xF0000000u;
+    return count;
 }
 
 /* inserts a 16-byte element at pos into a vector, growing it if full, and returns the inserted slot */
-GAME_FN(0x422170, THISCALL, void *, Vector_InsertLanGame, (Vec16_422170 *self, uint8_t *pos, uint8_t *val)) {
-    uint32_t begin = (uint32_t)self->begin;
-    uint32_t end = (uint32_t)self->end;
-    uint32_t capEnd = (uint32_t)self->capEnd;
-    uint32_t index = Sar4_u_422170((uint32_t)pos - begin);
-    uint32_t capCount = Sar4_u_422170(capEnd - end);
+GAME_FN(0x422170, THISCALL, void *, Vector_InsertLanGame, (Vector *self, uint8_t *pos, uint8_t *val)) {
+    uint32_t first = (uint32_t)self->first;
+    uint32_t last = (uint32_t)self->last;
+    uint32_t capEnd = (uint32_t)self->end;
+    uint32_t index = Diff16((uint32_t)pos - first);
+    uint32_t freeSlots = Diff16(capEnd - last);
 
-    if (capCount >= 1u) {
-        uint32_t toEnd = Sar4_u_422170(end - (uint32_t)pos);
+    if (freeSlots >= 1u) {
+        uint32_t toEnd = Diff16(last - (uint32_t)pos);
         if (toEnd == 0u) {
-            CALL(Vector_CopyLanGames, pos, (uint8_t *)end, (uint8_t *)((uint32_t)pos + 0x10u));
-            uint32_t e = (uint32_t)self->end;
-            uint32_t cnt = Sar4_u_422170(e - (uint32_t)pos);
-            CALL(Vector_FillLanGames, (uint8_t *)e, 1u - cnt, val);
-            CALL(SharedRef_FillRange, pos, self->end, val);
+            CALL(Vector_CopyLanGames, pos, (uint8_t *)last, (uint8_t *)((uint32_t)pos + 0x10u));
+            uint32_t tailEnd = (uint32_t)self->last;
+            uint32_t tail = Diff16(tailEnd - (uint32_t)pos);
+            CALL(Vector_FillLanGames, (uint8_t *)tailEnd, 1u - tail, val);
+            CALL(SharedRef_FillRange, pos, self->last, val);
         } else {
-            CALL(Vector_CopyLanGames, (uint8_t *)(end - 0x10u), (uint8_t *)end, (uint8_t *)end);
-            uint32_t e = (uint32_t)self->end;
-            CALL(Vector_AssignRefsBackward, pos, (uint8_t *)(e - 0x10u), (uint8_t *)e);
+            CALL(Vector_CopyLanGames, (uint8_t *)(last - 0x10u), (uint8_t *)last, (uint8_t *)last);
+            uint32_t tailEnd = (uint32_t)self->last;
+            CALL(Vector_AssignRefsBackward, pos, (uint8_t *)(tailEnd - 0x10u), (uint8_t *)tailEnd);
             CALL(SharedRef_FillRange, pos, (uint8_t *)((uint32_t)pos + 0x10u), val);
         }
-        self->end = (uint8_t *)((uint32_t)self->end + 0x10u);
-        return (void *)((index << 4) + (uint32_t)self->begin);
+        self->last = (uint8_t *)((uint32_t)self->last + 0x10u);
+        return (void *)((index << 4) + (uint32_t)self->first);
     }
 
     uint32_t grow;
-    if (begin == 0u) {
+    if (first == 0u) {
         grow = 1u;
     } else {
-        uint32_t c = Sar4_u_422170(end - begin);
-        grow = (c > 1u) ? c : 1u;
+        uint32_t count = Diff16(last - first);
+        grow = (count > 1u) ? count : 1u;
     }
-    uint32_t oldCount = (begin == 0u) ? 0u : Sar4_u_422170(end - begin);
+    uint32_t oldCount = (first == 0u) ? 0u : Diff16(last - first);
     uint32_t total = oldCount + grow;
     uint32_t allocTotal = (total & 0x80000000u) ? 0u : total;
 
-    uint8_t *newBase = (uint8_t *)CALL(Mem_Alloc, allocTotal << 4);
-    uint8_t *cursor = newBase;
-    uint32_t p = (uint32_t)self->begin;
-    while (p != (uint32_t)pos) {
-        CALL(SharedRef_CopyLanGame, cursor, (uint8_t *)p);
-        p += 0x10u;
-        cursor += 0x10;
+    uint8_t *newFirst = (uint8_t *)CALL(Mem_Alloc, allocTotal << 4);
+    uint8_t *dst = newFirst;
+    uint32_t src = (uint32_t)self->first;
+    while (src != (uint32_t)pos) {
+        CALL(SharedRef_CopyLanGame, dst, (uint8_t *)src);
+        src += 0x10u;
+        dst += 0x10;
     }
-    CALL(SharedRef_CopyLanGame, cursor, val);
-    cursor += 0x10;
+    CALL(SharedRef_CopyLanGame, dst, val);
+    dst += 0x10;
 
-    CALL(Vector_CopyLanGames, pos, self->end, cursor);
-    CALL(Vector_DestroyRefs, self->begin, self->end);
-    CALL(Mem_Free, self->begin);
+    CALL(Vector_CopyLanGames, pos, self->last, dst);
+    CALL(Vector_DestroyRefs, self->first, self->last);
+    CALL(Mem_Free, self->first);
 
-    self->capEnd = (uint8_t *)((total << 4) + (uint32_t)newBase);
-    uint32_t r = CALL(Vector_CountRefs, self);
-    self->begin = newBase;
-    self->end = (uint8_t *)(((r + 1u) << 4) + (uint32_t)newBase);
-    return (void *)((index << 4) + (uint32_t)newBase);
+    self->end = (uint8_t *)((total << 4) + (uint32_t)newFirst);
+    uint32_t refCount = CALL(Vector_CountRefs, self);
+    self->first = newFirst;
+    self->last = (uint8_t *)(((refCount + 1u) << 4) + (uint32_t)newFirst);
+    return (void *)((index << 4) + (uint32_t)newFirst);
 }

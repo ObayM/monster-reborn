@@ -1,24 +1,14 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-/* appends a four-word record to a 256-entry table when it is not full */
-typedef struct Record5b9370 {
-    uint16_t w0; /* 0x00 */
-    uint16_t w1; /* 0x02 */
-    uint16_t w2; /* 0x04 */
-    uint16_t w3; /* 0x06 */
-} Record5b9370;
-_Static_assert(offsetof(Record5b9370, w0) == 0 && offsetof(Record5b9370, w1) == 2 &&
-               offsetof(Record5b9370, w2) == 4 && offsetof(Record5b9370, w3) == 6 &&
-               sizeof(Record5b9370) == 8, "Record5b9370");
-
-GAME_FN(0x5b9370, CDECLCALL, void, Event_Append, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
-    uint16_t count = Event_Count;
-    if (count < 0x100u) {
-        Record5b9370 *rec = &(GAME_VAR(Record5b9370, ADDR(Event_List))) + count;
-        rec->w0 = (uint16_t)(param_1 & 0xffffu);
-        rec->w1 = (uint16_t)(param_2 & 0xffffu);
-        rec->w2 = (uint16_t)(param_3 & 0xffffu);
-        rec->w3 = (uint16_t)(param_4 & 0xffffu);
-        Event_Count = (uint16_t)(count + 1u);
+/* puts an event on the list as it is, without working out card kinds */
+GAME_FN(0x5b9370, CDECLCALL, void, Event_Append, (uint32_t word, uint32_t arg1, uint32_t arg2, uint32_t arg3)) {
+    uint16_t count = EVENTS.count;
+    if (count < 0x100) {
+        uint16_t *slot = (uint16_t *)&EVENTS.waiting[count];
+        slot[0] = (uint16_t)word;
+        slot[1] = (uint16_t)arg1;
+        slot[2] = (uint16_t)arg2;
+        slot[3] = (uint16_t)arg3;
+        EVENTS.count = count + 1;
     }
 }

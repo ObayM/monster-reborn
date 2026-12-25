@@ -1,67 +1,67 @@
 #include "../decomp.h"
 
-/* builds a shared rep with an 8-byte header (this[1], this[2]) followed by p2's buffer bytes,
-   bumps *p3 by 8, and swaps the rep into p2 (freeing the temporary rep if it was not moved) */
-GAME_FN(0x45cbc0, THISCALL, uint32_t, CryptHeader_Prepend, (uint32_t *self, uint32_t *p2, uint32_t *p3)) {
+/* builds a shared rep with an 8-byte header (self[1], self[2]) followed by holder's bytes,
+   adds 8 to *length, and swaps the rep into holder (freeing the temporary rep if it was not moved) */
+GAME_FN(0x45cbc0, THISCALL, uint32_t, CryptHeader_Prepend, (uint32_t *self, uint32_t *holder, uint32_t *length)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t local_addr = (uint32_t)(frame + 0x10);
-    volatile uint32_t *loc = (volatile uint32_t *)(frame + 0x10);
-    volatile uint32_t *src = (volatile uint32_t *)p2;
-    volatile uint32_t *len = (volatile uint32_t *)p3;
+    uint32_t rep_addr = (uint32_t)(frame + 0x10);
+    volatile uint32_t *rep = (volatile uint32_t *)rep_addr;
+    volatile uint32_t *ref = (volatile uint32_t *)holder;
+    volatile uint32_t *size = (volatile uint32_t *)length;
     uint32_t *buf;
-    uint32_t cnt, i, ax, vt, prev;
-    uint32_t *s, *d;
-    uint8_t *sb, *db;
+    uint32_t count, i, next, vtbl, prev;
+    uint32_t *src, *dst;
+    uint8_t *byte_src, *byte_dst;
 
-    buf = (uint32_t *)CALL(Mem_Alloc, *len + 8);
-    loc[1] = (uint32_t)buf;
-    loc[0] = ADDR(SharedBytes_Vtable);
-    loc[3] = local_addr;
-    loc[2] = local_addr;
+    buf = (uint32_t *)CALL(Mem_Alloc, *size + 8);
+    rep[1] = (uint32_t)buf;
+    rep[0] = ADDR(SharedBytes_Vtable);
+    rep[3] = rep_addr;
+    rep[2] = rep_addr;
 
     buf[0] = self[1];
     buf[1] = self[2];
 
-    cnt = *len;
-    s = (uint32_t *)src[1];
-    d = buf + 2;
-    for (i = cnt >> 2; i != 0; i--) {
-        *d++ = *s++;
+    count = *size;
+    src = (uint32_t *)ref[1];
+    dst = buf + 2;
+    for (i = count >> 2; i != 0; i--) {
+        *dst++ = *src++;
     }
-    sb = (uint8_t *)s;
-    db = (uint8_t *)d;
-    for (i = cnt & 3; i != 0; i--) {
-        *db++ = *sb++;
+    byte_src = (uint8_t *)src;
+    byte_dst = (uint8_t *)dst;
+    for (i = count & 3; i != 0; i--) {
+        *byte_dst++ = *byte_src++;
     }
 
-    *len = *len + 8;
+    *size = *size + 8;
 
-    if ((uint32_t)p2 != local_addr) {
-        vt = src[0];
-        CALL_THIS(((uint32_t *)vt)[1], p2);
-        ax = loc[2];
-        if (ax != 0) {
-            src[2] = local_addr;
-            prev = loc[3];
-            src[3] = prev;
-            *(volatile uint32_t *)(prev + 8) = (uint32_t)p2;
-            ax = loc[2];
-            loc[3] = (uint32_t)p2;
+    if ((uint32_t)holder != rep_addr) {
+        vtbl = ref[0];
+        CALL_THIS(((uint32_t *)vtbl)[1], holder);
+        next = rep[2];
+        if (next != 0) {
+            ref[2] = rep_addr;
+            prev = rep[3];
+            ref[3] = prev;
+            *(volatile uint32_t *)(prev + 8) = (uint32_t)holder;
+            next = rep[2];
+            rep[3] = (uint32_t)holder;
         }
-        src[1] = loc[1];
+        ref[1] = rep[1];
     } else {
-        ax = loc[2];
+        next = rep[2];
     }
 
-    loc[0] = ADDR(SharedBytes_Vtable);
+    rep[0] = ADDR(SharedBytes_Vtable);
 
-    if (ax != 0) {
-        if (ax == local_addr) {
-            CALL(Mem_Free, loc[1]);
+    if (next != 0) {
+        if (next == rep_addr) {
+            CALL(Mem_Free, rep[1]);
             return 0;
         }
-        *(volatile uint32_t *)(ax + 0xc) = loc[3];
-        *(volatile uint32_t *)(loc[3] + 8) = loc[2];
+        *(volatile uint32_t *)(next + 0xc) = rep[3];
+        *(volatile uint32_t *)(rep[3] + 8) = rep[2];
     }
     return 0;
 }

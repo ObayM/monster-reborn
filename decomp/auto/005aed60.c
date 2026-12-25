@@ -1,34 +1,27 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5aed60, CDECLCALL, uint32_t, Cpu_PickTribute, (uint32_t param_1, uint32_t param_2, uint32_t param_3))
+/* picks a monster to offer as tribute: Cpu_PickCheapTribute first, otherwise the cheapest monster
+ * that can be tributed, never the one at skip_spot */
+GAME_FN(0x5aed60, CDECLCALL, uint32_t, Cpu_PickTribute, (uint32_t player, uint32_t skip_spot, uint32_t mode))
 {
     uint32_t best = 0xffffffffu;
-    uint32_t result = CALL(Cpu_PickCheapTribute, param_1, param_2, param_3);
-    if (result == 0xffffffffu) {
-        const uint16_t *cur = (const uint16_t *)(ADDR(Place_Card) + (param_1 & 1u) * 0xd44u);
-        for (uint32_t i = 0; i < 5; i++) {
-            uint32_t v = (uint32_t)cur[i * 0x48u] & 0xfffu;
-            if (v != 0) {
-                uint32_t code = ((i & 0xffu) << 8) | (param_1 & 0xffu);
-                if (code != param_2) {
-                    if (CALL(Cpu_CanTribute, param_1, param_1, i, param_3) != 0) {
-                        uint32_t out[3];
-                        CALL(Monster_CalcStats, param_1, i, out);
-                        uint32_t edx = out[1];
-                        uint32_t eax = out[2];
-                        uint32_t cost = eax + edx * 2u;
-                        uint32_t id = CALL(Card_Kind, v) & 0xffffu;
-                        if (id == 0x2dau || id == 0x536u) {
-                            cost = 0xfffffffeu;
-                        }
-                        if (cost < best) {
-                            best = cost;
-                            result = code;
-                        }
-                    }
+    uint32_t pick = CALL(Cpu_PickCheapTribute, player, skip_spot, mode);
+    if (pick == 0xffffffffu) {
+        for (uint32_t place = PLACE_MONSTER; place < 5; place++) {
+            uint32_t id = PLACE_OF(player, place)->card.id;
+            uint32_t spot = (place << 8) | (player & 0xff);
+            if (id != 0 && spot != skip_spot && CALL(Cpu_CanTribute, player, player, place, mode) != 0) {
+                uint32_t stats[3];
+                CALL(Monster_CalcStats, player, place, stats);
+                uint32_t cost = stats[2] + stats[1] * 2;
+                uint16_t kind = (uint16_t)CALL(Card_Kind, id);
+                if (kind == KIND_RELINQUISHED || kind == KIND_THOUSAND_EYES_RESTRICT) cost = 0xfffffffeu;
+                if (cost < best) {
+                    best = cost;
+                    pick = spot;
                 }
             }
         }
     }
-    return result;
+    return pick;
 }

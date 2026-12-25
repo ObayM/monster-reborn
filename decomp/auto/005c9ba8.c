@@ -6,7 +6,7 @@ GAME_FN(0x5c9ba8, CDECLCALL, void, Time_InitTimezoneOnce, (void)) {
         CALL(Crt_Lock, 0xb);
         if (Time_ZoneIsSet == 0) {
             CALL(Crt_Tzset);
-            Time_ZoneIsSet = Time_ZoneIsSet + 1;
+            Time_ZoneIsSet++;
         }
         CALL(Crt_Unlock, 0xb);
     }

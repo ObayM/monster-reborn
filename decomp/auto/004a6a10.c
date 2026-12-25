@@ -1,20 +1,15 @@
-#include "../decomp.h"
+#include "../types/direct_input.h"
 
-/* one-shot cleanup: marks initialized and invokes the global object's virtual release method when enabled */
+/* one-shot cleanup: releases the COM object through its vtable if the holder owns one */
 GAME_FN(0x4a6a10, CDECLCALL, uint32_t, DirectSound_DestructHolder, (void)) {
-    uint8_t flag = DirectSound_HolderExitGuard;
-
-    if ((flag & 1) == 0) {
-        DirectSound_HolderExitGuard = (uint8_t)(flag | 1);
-
+    if (!(DirectSound_HolderExitGuard & 1)) {
+        DirectSound_HolderExitGuard |= 1;
         if (DirectSound_Owned != 0) {
-            uint32_t obj = DirectSound_Object;
-            if (obj != 0) {
-                uint32_t vtbl = *(uint32_t *)obj;
-                return CALL_THIS(*(uint32_t *)(vtbl + 4), (void *)obj, 1);
+            DirectSound *sound = (DirectSound *)(uintptr_t)DirectSound_Object;
+            if (sound != 0) {
+                return CALL_THIS(*(uint32_t *)(sound->vtbl + 4), sound, 1);
             }
         }
     }
-
     return 1;
 }

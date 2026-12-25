@@ -1,132 +1,129 @@
-#include "../decomp.h"
+#include "../types/duel_list.h"
 
-/* per-frame state update for a stepped/scrolling UI control (vtable-driven) */
-GAME_FN(0x4869a0, THISCALL, uint32_t, ScrollBar_Update, (void *self)) {
-    int32_t *p = (int32_t *)self;
-    uint32_t tmp1[4];
-    uint32_t tmp2[4];
-    int32_t v10, v14;
-    uint32_t o, inner;
-    uint8_t ok;
+/* one frame of scroll bar state: dragging the knob, and repeating while an arrow is held */
+GAME_FN(0x4869a0, THISCALL, uint32_t, ScrollBar_Update, (ScrollBar *scroll)) {
+    uint32_t mouse_ref[4];
+    uint32_t press_ref[4];
+    int32_t mouse_y, mouse_x;
+    uint32_t owner, game;
+    uint8_t pointed;
 
-    if ((uint8_t)p[0xf] == 0) {
+    if (scroll->shown == 0) {
         return 0;
     }
 
-    o = CALL_THIS(((uint32_t *)*(uint32_t *)p)[0x24 / 4], p, tmp1);
-    inner = FIELD(uint32_t, o, 4);
-    CALL_THIS(((uint32_t *)*(uint32_t *)inner)[1], inner, &v14, &v10);
-    tmp1[0] = ADDR(MouseRef_Vtable);
-    CALL(SharedRef_Unlink, tmp1);
+    owner = CALL_THIS(((uint32_t *)scroll->control.vtbl)[0x24 / 4], scroll, mouse_ref);
+    game = FIELD(uint32_t, owner, 4);
+    CALL_THIS(((uint32_t *)*(uint32_t *)game)[0x04 / 4], game, &mouse_x, &mouse_y);
+    mouse_ref[0] = ADDR(MouseRef_Vtable);
+    CALL(SharedRef_Unlink, mouse_ref);
 
-    v14 = v14 - (p[6] + p[5]);
-    v10 = v10 - (p[8] + p[7]);
-    if ((uint8_t)p[0x14] != 0) {
-        int32_t t = v14;
-        v14 = v10;
-        v10 = t;
+    mouse_x = mouse_x - (scroll->control.x + scroll->control.origin_x);
+    mouse_y = mouse_y - (scroll->control.y + scroll->control.origin_y);
+    if ((uint8_t)scroll->unknown_50 != 0) {
+        int32_t across = mouse_x;
+        mouse_x = mouse_y;
+        mouse_y = across;
     }
 
-    CALL_THIS(((uint32_t *)*(uint32_t *)p)[0x30 / 4], p);
-    p[10] = 0;
-    o = CALL_THIS(((uint32_t *)*(uint32_t *)p)[0x24 / 4], p, tmp1);
-    inner = FIELD(uint32_t, o, 4);
-    ok = (uint8_t)CALL_THIS(((uint32_t *)*(uint32_t *)inner)[0xc / 4], inner);
-    tmp1[0] = ADDR(MouseRef_Vtable);
-    CALL(SharedRef_Unlink, tmp1);
+    VCALL(scroll, CONTROL_UPDATE);
+    scroll->reported_part = 0;
+    owner = CALL_THIS(((uint32_t *)scroll->control.vtbl)[0x24 / 4], scroll, mouse_ref);
+    game = FIELD(uint32_t, owner, 4);
+    pointed = (uint8_t)CALL_THIS(((uint32_t *)*(uint32_t *)game)[0x0c / 4], game);
+    mouse_ref[0] = ADDR(MouseRef_Vtable);
+    CALL(SharedRef_Unlink, mouse_ref);
 
-    if (ok == 0) {
-        p[0xb] = 0;
-        p[0xc] = 0;
-        p[0xd] = -1;
+    if (pointed == 0) {
+        scroll->drag_mode = 0;
+        scroll->drag_position = 0;
+        scroll->unknown_34 = -1;
         return 0;
     }
 
-    if (p[0xb] == 3) {
-        int32_t a, c;
-        p[9] = 3;
-        a = v10 - (p[0x11] + p[0xd]);
-        if (a <= 0) {
-            p[0xc] = 0;
-            p[0x15] = p[0x16];
+    if (scroll->drag_mode == 3) {
+        int32_t position, room;
+        scroll->pointed_part = 3;
+        position = mouse_y - (scroll->arrow_width + scroll->unknown_34);
+        if (position <= 0) {
+            scroll->drag_position = 0;
+            scroll->value = scroll->minimum;
             return 0;
         }
-        c = p[0x13] - p[0x12];
-        if (a >= c) {
-            p[0xc] = c;
-            p[0x15] = p[0x17];
+        room = scroll->track_width - scroll->knob_width;
+        if (position >= room) {
+            scroll->drag_position = room;
+            scroll->value = scroll->maximum;
             return 0;
         }
         {
-            int32_t lo = p[0x16];
-            int32_t span = p[0x17] - lo;
-            p[0xc] = a;
-            span = span * a;
-            p[0x15] = (c / 2 + span) / c + lo;
+            int32_t low = scroll->minimum;
+            int32_t span = scroll->maximum - low;
+            scroll->drag_position = position;
+            span = span * position;
+            scroll->value = (room / 2 + span) / room + low;
         }
         return 0;
     }
 
-    if (p[9] != 0) {
-        o = CALL_THIS(((uint32_t *)*(uint32_t *)p)[0x24 / 4], p, tmp1);
-        inner = FIELD(uint32_t, o, 4);
-        ok = (uint8_t)CALL_THIS(((uint32_t *)*(uint32_t *)inner)[0x2c / 4], inner);
-        tmp1[0] = ADDR(MouseRef_Vtable);
-        CALL(SharedRef_Unlink, tmp1);
-        if (ok != 0) {
-            o = CALL_THIS(((uint32_t *)*(uint32_t *)p)[0x24 / 4], p, tmp2);
-            inner = FIELD(uint32_t, o, 4);
-            CALL_THIS(((uint32_t *)*(uint32_t *)inner)[0x18 / 4], inner);
-            tmp2[0] = ADDR(MouseRef_Vtable);
-            CALL(SharedRef_Unlink, tmp2);
-            p[0xe] = 0;
-            p[0xb] = p[9];
-            if (p[9] == 3) {
-                p[0xd] = v10 - p[0x11] - p[0xc];
+    if (scroll->pointed_part != 0) {
+        owner = CALL_THIS(((uint32_t *)scroll->control.vtbl)[0x24 / 4], scroll, mouse_ref);
+        game = FIELD(uint32_t, owner, 4);
+        pointed = (uint8_t)CALL_THIS(((uint32_t *)*(uint32_t *)game)[0x2c / 4], game);
+        mouse_ref[0] = ADDR(MouseRef_Vtable);
+        CALL(SharedRef_Unlink, mouse_ref);
+        if (pointed != 0) {
+            owner = CALL_THIS(((uint32_t *)scroll->control.vtbl)[0x24 / 4], scroll, press_ref);
+            game = FIELD(uint32_t, owner, 4);
+            CALL_THIS(((uint32_t *)*(uint32_t *)game)[0x18 / 4], game);
+            press_ref[0] = ADDR(MouseRef_Vtable);
+            CALL(SharedRef_Unlink, press_ref);
+            scroll->unknown_38 = 0;
+            scroll->drag_mode = scroll->pointed_part;
+            if (scroll->pointed_part == 3) {
+                scroll->unknown_34 = mouse_y - scroll->arrow_width - scroll->drag_position;
             }
         }
     }
 
     {
-        int32_t mode = p[9];
-        int32_t cnt;
-        if (p[0xb] != mode) {
+        int32_t part = scroll->pointed_part;
+        int32_t count;
+        if (scroll->drag_mode != part) {
             return 0;
         }
-        cnt = p[0xe];
-        if ((cnt & 0xf) == 0) {
-            int32_t r;
-            switch (mode) {
+        count = scroll->unknown_38;
+        if ((count & 0xf) == 0) {
+            int32_t moved;
+            switch (part) {
             case 1:
-                if ((uint8_t)p[0xf] != 0) {
-                    p[0x15] = p[0x15] + (p[0x15] < p[0x17] ? 1 : 0);
+                if (scroll->shown) {
+                    scroll->value += (scroll->value < scroll->maximum) ? 1 : 0;
                 }
                 break;
             case -1:
-                if ((uint8_t)p[0xf] != 0) {
-                    p[0x15] = p[0x15] - (p[0x15] > p[0x16] ? 1 : 0);
+                if (scroll->shown) {
+                    scroll->value -= (scroll->value > scroll->minimum) ? 1 : 0;
                 }
                 break;
             case 2:
-                if ((uint8_t)p[0xf] != 0) {
-                    r = p[0x18] + p[0x15];
-                    if (!(r < p[0x17])) r = p[0x17];
-                    p[0x15] = r;
+                if (scroll->shown) {
+                    moved = scroll->unknown_60 + scroll->value;
+                    if (!(moved < scroll->maximum)) moved = scroll->maximum;
+                    scroll->value = moved;
                 }
                 break;
             case -2:
-                if ((uint8_t)p[0xf] != 0) {
-                    r = p[0x15] - p[0x18];
-                    if (!(r > p[0x16])) r = p[0x16];
-                    p[0x15] = r;
+                if (scroll->shown) {
+                    moved = scroll->value - scroll->unknown_60;
+                    if (!(moved > scroll->minimum)) moved = scroll->minimum;
+                    scroll->value = moved;
                 }
-                break;
-            default:
                 break;
             }
         }
-        p[10] = mode;
-        p[0xe] = cnt + (cnt < 0x10 ? 1 : 0);
+        scroll->reported_part = part;
+        scroll->unknown_38 = count + (count < 0x10 ? 1 : 0);
     }
     return 0;
 }

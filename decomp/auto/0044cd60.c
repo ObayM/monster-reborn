@@ -1,14 +1,14 @@
 #include "../decomp.h"
 
-/* Destructor: resets vtable, removes map entries keyed by this, destroys container elements and frees storage */
+/* Destructor: forgets this object's map entries, then destroys and frees the marks */
 GAME_FN(0x44cd60, THISCALL, void, PlaceMarks_Destruct, (uint32_t *self)) {
     uint32_t key;
-    uint32_t it;
-    uint32_t out;
+    uint32_t entry;
+    uint32_t erased;
     uint32_t upper;
     uint32_t lower;
-    uint32_t base;
-    uint32_t elem;
+    uint32_t marks;
+    uint32_t ref;
     uint32_t end;
 
     *self = ADDR(ObjectList_Vtable);
@@ -16,26 +16,26 @@ GAME_FN(0x44cd60, THISCALL, void, PlaceMarks_Destruct, (uint32_t *self)) {
     key = (uint32_t)self;
     upper = CALL(DwordMap_UpperBound, (void *)0x5f3328, &key);
     lower = CALL(DwordMap_LowerBound, (void *)0x5f3328, &key);
-    it = lower;
-    while (it != upper) {
-        CALL(DwordMap_Next, &it);
+    entry = lower;
+    while (entry != upper) {
+        CALL(DwordMap_Next, &entry);
     }
-    CALL(DwordMap_EraseRange, (void *)0x5f3328, &out, lower, upper);
+    CALL(DwordMap_EraseRange, (void *)0x5f3328, &erased, lower, upper);
 
+    /* marks is the vector 4 bytes into the object */
     if (self == 0) {
-        base = 0;
+        marks = 0;
     } else {
-        base = (uint32_t)self + 4;
+        marks = (uint32_t)self + 4;
     }
-    end = *(uint32_t *)(base + 8);
-    elem = *(uint32_t *)(base + 4);
-    while (elem != end) {
-        uint32_t fn = *(uint32_t *)(*(uint32_t *)elem);
-        CALL_THIS(fn, (void *)elem, 0);
-        elem += 0x10;
+    end = *(uint32_t *)(marks + 8);
+    ref = *(uint32_t *)(marks + 4);
+    while (ref != end) {
+        CALL_THIS(*(uint32_t *)(*(uint32_t *)ref), (void *)ref, 0);
+        ref += 0x10;
     }
-    CALL(Mem_Free, *(uint32_t *)(base + 4));
-    *(uint32_t *)(base + 4) = 0;
-    *(uint32_t *)(base + 8) = 0;
-    *(uint32_t *)(base + 0xc) = 0;
+    CALL(Mem_Free, *(uint32_t *)(marks + 4));
+    *(uint32_t *)(marks + 4) = 0;
+    *(uint32_t *)(marks + 8) = 0;
+    *(uint32_t *)(marks + 0xc) = 0;
 }

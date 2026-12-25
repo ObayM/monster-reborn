@@ -1,42 +1,40 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5b5120, CDECLCALL, uint32_t, Cpu_WantsChangeOfHeart, (uint8_t *param_1)) {
-    uint32_t bit = param_1[2] & 1;
-    if ((int32_t)CALL(Field_CountTributesForSummon, 1 - bit, 0xffffffffu) <= 0)
+/* whether the computer wants Change of Heart: it looks for a monster in its hand worth taking over */
+GAME_FN(0x5b5120, CDECLCALL, uint32_t, Cpu_WantsChangeOfHeart, (Effect *effect)) {
+    uint32_t player = FIELD(uint8_t, effect, 2) & 1;
+    if ((int32_t)CALL(Field_CountTributesForSummon, 1 - player, 0xffffffff) <= 0)
         return 0;
 
-    bit = param_1[2] & 1;
-    uint32_t off = bit * 0xd44;
-    if (GAME_VAR(uint32_t, ADDR(Player_State) + off) & 0x20000)
+    player = FIELD(uint8_t, effect, 2) & 1;
+    uint32_t offset = player * 0xd44;
+    if (GAME_VAR(uint32_t, ADDR(Player_State) + offset) & (1 << PLAYER_FLAG_NORMAL_SUMMONED))
         return 0;
-    uint32_t count = GAME_VAR(uint8_t, ADDR(Player_HandCount) + off);
-    if (count == 0)
+    uint32_t hand_count = GAME_VAR(uint8_t, ADDR(Player_HandCount) + offset);
+    if (hand_count == 0)
         return 0;
 
     uint32_t i = 0;
     for (;;) {
-        uint16_t w = GAME_VAR(uint16_t, ADDR(Player_Hand) + off + 4 * i);
-        uint32_t id = (uint32_t)w & 0xfff;
+        uint32_t id = GAME_VAR(uint16_t, ADDR(Player_Hand) + offset + 4 * i) & 0xfff;
 
         if (CALL(Card_IsMonster, id) != 0) {
             if (CALL(Card_IsSpecialSummonOnly, id) == 0) {
-                uint32_t v1 = CALL(Card_Level, id);
-                if ((uint16_t)v1 > 4) {
-                    uint32_t v2 = CALL(Card_Level, id);
-                    if ((uint16_t)v2 < 7)
+                uint32_t level = CALL(Card_Level, id);
+                if ((uint16_t)level > 4) {
+                    if ((uint16_t)CALL(Card_Level, id) < 7)
                         return 1;
-                    bit = param_1[2] & 1;
-                    if (CALL(Field_CountMonsters, bit) != 0)
+                    if (CALL(Field_CountMonsters, FIELD(uint8_t, effect, 2) & 1) != 0)
                         return 1;
                 }
             }
         }
 
-        bit = param_1[2] & 1;
+        player = FIELD(uint8_t, effect, 2) & 1;
         i++;
-        off = bit * 0xd44;
-        count = GAME_VAR(uint8_t, ADDR(Player_HandCount) + off);
-        if (!((int32_t)i < (int32_t)count))
+        offset = player * 0xd44;
+        hand_count = GAME_VAR(uint8_t, ADDR(Player_HandCount) + offset);
+        if (!((int32_t)i < (int32_t)hand_count))
             break;
     }
     return 0;

@@ -1,10 +1,8 @@
 #include "../decomp.h"
 
-/* terminates the process after optional cleanup on fatal error */
-GAME_FN(0x5c5f85, CDECLCALL, uint32_t, Crt_FastErrorExit, (uint32_t param)) {
-    if (Crt_ErrorMode == 1) {
-        CALL(Crt_ErrorBanner);
-    }
-    CALL(Runtime_ErrorReport, param);
-    return WIN32(ExitProcess, 0xffu);
+/* ends the process on a fatal error, after showing the error banner if asked to */
+GAME_FN(0x5c5f85, CDECLCALL, uint32_t, Crt_FastErrorExit, (uint32_t message)) {
+    if (Crt_ErrorMode == 1) CALL(Crt_ErrorBanner);
+    CALL(Runtime_ErrorReport, message);
+    return WIN32(ExitProcess, 0xff);
 }

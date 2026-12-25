@@ -1,23 +1,23 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x59d6e0, CDECLCALL, void, Field_CountCoffinSeller, (uint32_t shiftSel, uint32_t value)) {
-    uint32_t side;
-    for (side = 0; (int32_t)side < 2; side++) {
+/* Gives every face-up Coffin Seller on the table the given value, shifted into the byte the caller picked */
+GAME_FN(0x59d6e0, CDECLCALL, void, Field_CountCoffinSeller, (uint32_t shift_selector, uint32_t value)) {
+    for (uint32_t side = 0; side < 2; side++) {
         uint32_t slot = 5;
-        uint32_t edi = ADDR(SpellPlace_State) + (side & 1) * 0x351 * 4;
+        uint8_t *place = (uint8_t *)(ADDR(SpellPlace_State) + (side & 1) * 0xd44);
         do {
-            uint32_t id = CALL(Card_Kind, FIELD(uint32_t, edi, -0x8c) & 0xfff);
-            if ((uint16_t)id == 0x51a) {
-                uint32_t v = FIELD(uint32_t, edi, 0);
-                uint32_t b = FIELD(uint8_t, edi, -0x86);
-                if (((b >> 1) & ~(v >> 5) & ~(v >> 1) & 1) != 0) {
-                    uint32_t a0 = (side != 0 ? 0x8000u : 0u) | 0x88u;
-                    uint32_t a2 = value << ((shiftSel * 8) & 31);
-                    CALL(Event_Post, a0, slot, a2, 1);
+            uint32_t id = CALL(Card_Kind, FIELD(uint32_t, place, -0x8c) & 0xfff);
+            if ((uint16_t)id == KIND_COFFIN_SELLER) {
+                uint32_t state = FIELD(uint32_t, place, 0);
+                uint32_t flags = FIELD(uint8_t, place, -0x86);
+                /* face up, not negated and its effect is not on the chain */
+                if (((flags >> 1) & ~(state >> 5) & ~(state >> 1) & 1) != 0) {
+                    CALL(Event_Post, EVENT_OF(side, EVENT_SET_VALUE), slot,
+                        value << ((shift_selector * 8) & 31), 1);
                 }
             }
             slot++;
-            edi += 0x90;
+            place += 0x90;
         } while ((int32_t)slot < 10);
     }
 }

@@ -16,21 +16,21 @@ GAME_FN(0x5c558a, CDECLCALL, void, Crt_SetCtypeTables, (void)) {
     if (WIN32(GetCPInfo, Codepage_Current, (uint32_t)(uintptr_t)&cpinfo) == 1) {
         for (i = 0; i < 0x100; i++) buf[i] = (uint8_t)i;
         buf[0] = 0x20;
+        /* the lead byte ranges come as (low, high) pairs, ending at a zero low byte */
         {
-            uint8_t first = cpinfo.LeadByte[0];
-            if (first != 0) {
-                uint8_t *p = &cpinfo.LeadByte[1];
-                uint8_t al = first;
+            uint8_t low = cpinfo.LeadByte[0];
+            if (low != 0) {
+                uint8_t *pair = &cpinfo.LeadByte[1];
                 do {
-                    uint32_t lo_i = al;
-                    uint32_t hi_i = *p;
-                    if (lo_i <= hi_i) {
+                    uint32_t start = low;
+                    uint32_t end = *pair;
+                    if (start <= end) {
                         uint32_t j;
-                        for (j = lo_i; j <= hi_i; j++) buf[j] = 0x20;
+                        for (j = start; j <= end; j++) buf[j] = 0x20;
                     }
-                    p += 2;
-                    al = p[-1];
-                } while (al != 0);
+                    pair += 2;
+                    low = pair[-1];
+                } while (low != 0);
             }
         }
         CALL(Crt_GetStringTypeA, 1, (uint32_t)(uintptr_t)buf, 0x100, (uint32_t)(uintptr_t)ctype,

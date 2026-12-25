@@ -1,109 +1,74 @@
 #include "../decomp.h"
 
-/* shared string buffer helper: releases or reallocates the buffer based on requested size */
-typedef struct Str54 {
+/* shared wide string buffer: releases or detaches the old text, or makes room for size characters */
+typedef struct WideStr54d270 {
     uint32_t reserved; /* 0x00 */
-    uint32_t data;     /* 0x04  pointer to string data, refcount byte at data-1 */
+    uint32_t text;     /* 0x04  wide text, users byte at text-1 */
     uint32_t length;   /* 0x08 */
     uint32_t capacity; /* 0x0c */
-} Str54;
-_Static_assert(offsetof(Str54, data) == 4 && offsetof(Str54, length) == 8 &&
-               offsetof(Str54, capacity) == 0xc, "Str54");
+} WideStr54d270;
+
+/* the wide cousin of Text_Release and String_Free: counts the users byte in front of the text
+ * down, or frees the block, which starts one wide char before the text; empties the string and
+ * returns the address the caller passes on */
+static uint32_t WideText_Free(WideStr54d270 *self)
+{
+    uint32_t text = self->text;
+    uint32_t report = text;
+    if (text != 0) {
+        uint8_t users = *(uint8_t *)(text - 1);
+        if (users == 0 || users == 0xff)
+            report = CALL(Mem_Free, text - 2);
+        else
+            *(uint8_t *)(text - 1) = users - 1;
+    }
+    self->text = 0;
+    self->length = 0;
+    self->capacity = 0;
+    return report & 0xffffff00;
+}
 
 GAME_FN(0x54cf60, THISCALL, uint32_t, WideString_Reserve,
-        (Str54 *self, uint32_t n, uint32_t flag))
+        (WideStr54d270 *self, uint32_t size, uint32_t flag))
 {
-    uint32_t eax;
-    uint32_t ret;
-    uint32_t cap;
-    uint8_t cl;
+    uint8_t discard = (uint8_t)flag;
 
-    if (n > 0x7ffffffdu) {
+    if (size > 0x7ffffffd)
         CALL(String_ThrowLengthError);
+
+    uint32_t data = self->text;
+
+    /* the text is still shared with other strings: size 0 only lets go of it,
+     * otherwise Grow takes it over */
+    if (data != 0) {
+        uint8_t users = *(uint8_t *)(data - 1);
+        if (users != 0 && users != 0xff) {
+            if (size == 0)
+                return WideText_Free(self);
+            return (CALL(WideString_Grow, self, size) & 0xffffff00) | 1;
+        }
     }
 
-    eax = self->data;
-    if (eax != 0) {
-        cl = *(uint8_t *)(eax - 1);
-        if (cl != 0 && cl != 0xff) {
-            if (n == 0) {
-                *(uint8_t *)(eax - 1) = (uint8_t)(cl - 1);
-                self->data = 0;
+    if (size == 0) {
+        if (discard == 0) {
+            if (data != 0) {
                 self->length = 0;
-                self->capacity = 0;
-                return eax & 0xffffff00u;
+                *(uint16_t *)data = 0;
             }
-            ret = CALL(WideString_Grow, self, n);
-            return (ret & 0xffffff00u) | 1u;
+            return data & 0xffffff00;
         }
+        return WideText_Free(self);
     }
 
-    cl = (uint8_t)flag;
-    if (n == 0) {
-        if (cl == 0) {
-            if (eax != 0) {
-                self->length = 0;
-                *(uint16_t *)(void *)eax = 0;
-            }
-            return eax & 0xffffff00u;
-        }
-
-        if (eax == 0) {
-            goto zero_fields_n0;
-        }
-
-        cl = *(uint8_t *)(eax - 1);
-        if (cl == 0 || cl == 0xff) {
-            eax = CALL(Mem_Free, eax - 2);
-            goto zero_fields_n0;
-        }
-
-        *(uint8_t *)(eax - 1) = (uint8_t)(cl - 1);
-        self->data = 0;
-        self->length = 0;
-        self->capacity = 0;
-        return eax & 0xffffff00u;
-
-    zero_fields_n0:
-        self->data = 0;
-        self->length = 0;
-        self->capacity = 0;
-        return eax & 0xffffff00u;
+    if (discard != 0) {
+        uint32_t capacity = self->capacity;
+        if (capacity <= 0x1f && capacity >= size)
+            return (data & 0xffffff00) | 1;
+        WideText_Free(self);
+        return (CALL(WideString_Grow, self, size) & 0xffffff00) | 1;
     }
 
-    if (cl != 0) {
-        cap = self->capacity;
-        if (cap <= 0x1fu && cap >= n) {
-            goto return_one;
-        }
-
-        if (eax != 0) {
-            cl = *(uint8_t *)(eax - 1);
-            if (cl != 0 && cl != 0xff) {
-                *(uint8_t *)(eax - 1) = (uint8_t)(cl - 1);
-                self->data = 0;
-                self->length = 0;
-                self->capacity = 0;
-                ret = CALL(WideString_Grow, self, n);
-                return (ret & 0xffffff00u) | 1u;
-            }
-            eax = CALL(Mem_Free, eax - 2);
-        }
-
-        self->data = 0;
-        self->length = 0;
-        self->capacity = 0;
-        ret = CALL(WideString_Grow, self, n);
-        return (ret & 0xffffff00u) | 1u;
-    }
-
-    if (self->capacity >= n) {
-        goto return_one;
-    }
-
-    ret = CALL(WideString_Grow, self, n);
-    return (ret & 0xffffff00u) | 1u;
-
-return_one:
-    return (eax & 0xffffff00u) | 1u;
+    if (self->capacity >= size)
+        return (data & 0xffffff00) | 1;
+    return (CALL(WideString_Grow, self, size) & 0xffffff00) | 1;
 }

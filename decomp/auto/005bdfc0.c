@@ -2,18 +2,14 @@
 
 /* copies a string up to the first "%d", substituting the value and appending the remaining text */
 GAME_FN(0x5bdfc0, CDECLCALL, void, Format_PercentD, (uint8_t *dst, uint32_t src, uint32_t value)) {
-    uint8_t *s;
-    uint8_t c;
-
     *dst = 0;
 
     if ((src & 0xfffe0000u) == 0) {
         src = CALL(Dialog_Text, src);
     }
 
-    s = (uint8_t *)src;
-    c = *s;
-
+    uint8_t *s = (uint8_t *)src;
+    uint8_t c = *s;
     while (c != 0) {
         if (c == '%' && s[1] == 'd') {
             break;
@@ -23,7 +19,6 @@ GAME_FN(0x5bdfc0, CDECLCALL, void, Format_PercentD, (uint8_t *dst, uint32_t src,
         s++;
         c = *s;
     }
-
     *dst = 0;
 
     if (c == 0) {

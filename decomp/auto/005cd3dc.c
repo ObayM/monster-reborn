@@ -23,33 +23,27 @@ _Static_assert(offsetof(FormatResult, f0) == 0 && offsetof(FormatResult, f4) == 
                "FormatResult");
 
 GAME_FN(0x5cd3dc, CDECLCALL, uint32_t, Float_ToDigitsRecord,
-        (uint32_t param1, uint32_t param2, uint32_t param3, uint32_t param4)) {
+        (uint32_t valueLo, uint32_t valueHi, uint32_t resultOut, uint32_t textOut)) {
     uint8_t inbuf[10];
     FormatOut out;
-    FormatResult *retp;
-    uint32_t d0, d1, d2;
-    uint32_t result;
-    uint32_t dst;
 
     CALL(Float_DoubleToExtended, (uint32_t)inbuf, (uint32_t)STACK_ARGS(uint32_t, 0));
 
-    d0 = (uint32_t)inbuf[0] | ((uint32_t)inbuf[1] << 8) |
-         ((uint32_t)inbuf[2] << 16) | ((uint32_t)inbuf[3] << 24);
-    d1 = (uint32_t)inbuf[4] | ((uint32_t)inbuf[5] << 8) |
-         ((uint32_t)inbuf[6] << 16) | ((uint32_t)inbuf[7] << 24);
-    d2 = (uint32_t)inbuf[8] | ((uint32_t)inbuf[9] << 8);
+    uint32_t d0 = (uint32_t)inbuf[0] | ((uint32_t)inbuf[1] << 8) |
+                  ((uint32_t)inbuf[2] << 16) | ((uint32_t)inbuf[3] << 24);
+    uint32_t d1 = (uint32_t)inbuf[4] | ((uint32_t)inbuf[5] << 8) |
+                  ((uint32_t)inbuf[6] << 16) | ((uint32_t)inbuf[7] << 24);
+    uint32_t d2 = (uint32_t)inbuf[8] | ((uint32_t)inbuf[9] << 8);
 
-    result = CALL(Float_ExtendedToDigits, d0, d1, d2, 0x11, 0, (uint32_t)&out);
+    uint32_t result = CALL(Float_ExtendedToDigits, d0, d1, d2, 0x11, 0, (uint32_t)&out);
 
-    retp = (FormatResult *)param3;
-    dst = param4;
+    FormatResult *record = (FormatResult *)resultOut;
+    record->f8 = result;
+    record->f0 = (uint32_t)(int32_t)(int8_t)out.b;
+    record->f4 = (uint32_t)(int32_t)(int16_t)out.w;
 
-    retp->f8 = result;
-    retp->f0 = (uint32_t)(int32_t)(int8_t)out.b;
-    retp->f4 = (uint32_t)(int32_t)(int16_t)out.w;
+    CALL(Crt_StrCopy, textOut, (uint32_t)&out.text[0]);
+    record->fc = textOut;
 
-    CALL(Crt_StrCopy, dst, (uint32_t)&out.text[0]);
-    retp->fc = dst;
-
-    return param3;
+    return resultOut;
 }

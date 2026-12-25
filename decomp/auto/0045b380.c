@@ -1,8 +1,9 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
+#include "../types/font.h"
 
-/* destructor: sets the vtable, destroys the member at +0xc, then calls the base destructor */
-GAME_FN(0x45b380, THISCALL, uint32_t, TextImage_Destruct, (uint32_t *self)) {
-    self[0] = ADDR(TextImage_Vtable);
-    CALL(Font_Destruct, self + 3);
+/* Destructor: sets the vtable, destroys the font member, then calls the base destructor. */
+GAME_FN(0x45b380, THISCALL, uint32_t, TextImage_Destruct, (CanvasRef *self)) {
+    self->vtbl = ADDR(TextImage_Vtable);
+    CALL(Font_Destruct, &FIELD(Font, self, 0xc));
     return CALL(CanvasRef_Destruct, self);
 }

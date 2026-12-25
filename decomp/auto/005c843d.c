@@ -1,14 +1,11 @@
 #include "../decomp.h"
 
-/* loops over a char buffer, feeding each char to a per-char output routine until the error flag becomes -1 */
-GAME_FN(0x5c843d, CDECLCALL, void, Stream_PutChars, (const char *buf, int count, uint32_t arg, int32_t *state)) {
-    while (count > 0) {
-        count--;
-        int32_t c = (int8_t)*buf;
-        buf++;
-        CALL(Stream_PutCharCount, c, arg, state);
-        if (*state == -1) {
-            return;
-        }
+/* feeds each char of a buffer to the putc helper, stopping as soon as the count goes to -1 */
+GAME_FN(0x5c843d, CDECLCALL, void, Stream_PutChars, (const char *text, int32_t length, uint32_t stream, int32_t *count)) {
+    while (length > 0) {
+        length--;
+        int32_t ch = (int8_t)*text++;
+        CALL(Stream_PutCharCount, ch, stream, count);
+        if (*count == -1) return;
     }
 }

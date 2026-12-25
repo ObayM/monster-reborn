@@ -1,8 +1,9 @@
 #include "../decomp.h"
 
-static int Slot_IsUsable_5b5720(uint32_t side, uint32_t idx)
+/* is there a monster in this place, and is it standing in attack position */
+static int Slot_IsAttackPosition(uint32_t player, uint32_t place)
 {
-    uint32_t off = side * 0xd44u + idx * 0x90u;
+    uint32_t off = player * 0xd44u + place * 0x90u;
 
     if ((FIELD(uint32_t, (uint8_t *)ADDR(Place_Card), off) & 0xfffu) == 0)
         return 0;
@@ -11,38 +12,35 @@ static int Slot_IsUsable_5b5720(uint32_t side, uint32_t idx)
     return 1;
 }
 
-GAME_FN(0x5b5720, CDECLCALL, uint32_t, Cpu_WantsEnemyController, (uint8_t *param))
-{
-    uint32_t side = param[2] & 1u;
-    int32_t count = (int32_t)CALL(Field_CountMonsters, 1u - side);
+/* wants Enemy Controller to turn an enemy attacker into defense position when its defense is weaker than the best attack */
+GAME_FN(0x5b5720, CDECLCALL, uint32_t, Cpu_WantsEnemyController, (uint8_t *param)) {
+    uint32_t player = param[2] & 1u;
+    int32_t count = (int32_t)CALL(Field_CountMonsters, 1u - player);
 
     if (count > 0) {
         int32_t best = 0;
-        uint32_t i;
+        uint32_t place;
 
-        for (i = 0; i < 5; ++i) {
-            side = param[2] & 1u;
-            if (Slot_IsUsable_5b5720(side, i)) {
-                int32_t v = (int32_t)CALL(Monster_Attack, side, i);
-                if (best <= v) {
-                    uint32_t side_again = param[2] & 1u;
-                    best = (int32_t)CALL(Monster_Attack, side_again, i);
+        for (place = 0; place < 5; ++place) {
+            player = param[2] & 1u;
+            if (Slot_IsAttackPosition(player, place)) {
+                int32_t attack = (int32_t)CALL(Monster_Attack, player, place);
+                if (best <= attack) {
+                    uint32_t attacker = param[2] & 1u;
+                    best = (int32_t)CALL(Monster_Attack, attacker, place);
                 }
             }
         }
 
-        for (i = 0; i < 5; ++i) {
-            uint8_t *out = (uint8_t *)guest_frame() + 0x10;
-            uint32_t other;
+        for (place = 0; place < 5; ++place) {
+            uint8_t *stats = (uint8_t *)guest_frame() + 0x10;
+            uint32_t side = param[2] & 1u;
+            uint32_t other = 1u - side;
 
-            side = param[2] & 1u;
-            other = 1u - side;
-            if (Slot_IsUsable_5b5720(other, i)) {
-                (void)CALL(Monster_CalcStats, other, i, out);
-                if ((int32_t)FIELD(uint32_t, out, 4) >= best &&
-                    (int32_t)FIELD(uint32_t, out, 8) < best) {
+            if (Slot_IsAttackPosition(other, place)) {
+                CALL(Monster_CalcStats, other, place, stats);
+                if ((int32_t)FIELD(uint32_t, stats, 4) >= best && (int32_t)FIELD(uint32_t, stats, 8) < best)
                     return 1u;
-                }
             }
         }
     }

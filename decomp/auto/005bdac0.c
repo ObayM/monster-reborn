@@ -1,5 +1,5 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 GAME_FN(0x5bdac0, CDECLCALL, uint32_t, Net_IsLost, (void)) {
-    return (Duel_Phase >> 5) & 1;
+    return DUEL.phase.net_lost;
 }

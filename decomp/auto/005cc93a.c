@@ -3,9 +3,7 @@
 /* CRT command-line parser: splits a command line into argv pointers and a character buffer */
 GAME_FN(0x5cc93a, CDECLCALL, void, Crt_ParseCommandLine, (uint8_t *p, uint32_t *argv, uint8_t *args, uint32_t *numargs, uint32_t *numchars)) {
     uint32_t inquote;
-    uint32_t copychar;
-    uint32_t bs;
-    uint8_t dl;
+    uint8_t ch;
 
     *numchars = 0;
     *numargs = 1;
@@ -13,12 +11,12 @@ GAME_FN(0x5cc93a, CDECLCALL, void, Crt_ParseCommandLine, (uint8_t *p, uint32_t *
         *argv++ = (uint32_t)args;
     }
 
-    if (*p == 0x22) {
+    if (*p == '"') {
         for (;;) {
-            dl = p[1];
+            ch = p[1];
             p++;
-            if (dl == 0x22 || dl == 0) break;
-            if (*(uint8_t *)(ADDR(Codepage_LeadByteFlags) + dl) & 4) {
+            if (ch == '"' || ch == 0) break;
+            if (Codepage_LeadByteFlags[ch] & 4) {
                 (*numchars)++;
                 if (args) {
                     *args++ = *p;
@@ -34,27 +32,25 @@ GAME_FN(0x5cc93a, CDECLCALL, void, Crt_ParseCommandLine, (uint8_t *p, uint32_t *
         if (args) {
             *args++ = 0;
         }
-        if (*p == 0x22) p++;
+        if (*p == '"') p++;
     } else {
         for (;;) {
             (*numchars)++;
             if (args) {
                 *args++ = *p;
             }
-            dl = *p;
+            ch = *p;
             p++;
-            if (*(uint8_t *)(ADDR(Codepage_LeadByteFlags) + dl) & 4) {
+            if (Codepage_LeadByteFlags[ch] & 4) {
                 (*numchars)++;
                 if (args) {
                     *args++ = *p;
                 }
                 p++;
             }
-            if (dl == 0x20) break;
-            if (dl == 0) break;
-            if (dl == 9) break;
+            if (ch == ' ' || ch == 0 || ch == '\t') break;
         }
-        if (dl == 0) {
+        if (ch == 0) {
             p--;
         } else if (args) {
             args[-1] = 0;
@@ -63,7 +59,7 @@ GAME_FN(0x5cc93a, CDECLCALL, void, Crt_ParseCommandLine, (uint8_t *p, uint32_t *
 
     inquote = 0;
     while (*p != 0) {
-        while (*p == 0x20 || *p == 9) p++;
+        while (*p == ' ' || *p == '\t') p++;
         if (*p == 0) break;
         if (argv) {
             *argv++ = (uint32_t)args;
@@ -71,43 +67,43 @@ GAME_FN(0x5cc93a, CDECLCALL, void, Crt_ParseCommandLine, (uint8_t *p, uint32_t *
         (*numargs)++;
 
         for (;;) {
-            copychar = 1;
-            bs = 0;
-            while (*p == 0x5c) {
+            uint32_t copychar = 1;
+            uint32_t backslashes = 0;
+            while (*p == '\\') {
                 p++;
-                bs++;
+                backslashes++;
             }
-            if (*p == 0x22) {
-                if ((bs & 1) == 0) {
-                    if (inquote && p[1] == 0x22) {
+            if (*p == '"') {
+                if ((backslashes & 1) == 0) {
+                    if (inquote && p[1] == '"') {
                         p++;
                     } else {
                         copychar = 0;
                     }
                     inquote = (inquote == 0);
                 }
-                bs >>= 1;
+                backslashes >>= 1;
             }
-            while (bs != 0) {
+            while (backslashes != 0) {
                 if (args) {
-                    *args++ = 0x5c;
+                    *args++ = '\\';
                 }
                 (*numchars)++;
-                bs--;
+                backslashes--;
             }
-            dl = *p;
-            if (dl == 0) break;
-            if (!inquote && (dl == 0x20 || dl == 9)) break;
+            ch = *p;
+            if (ch == 0) break;
+            if (!inquote && (ch == ' ' || ch == '\t')) break;
             if (copychar) {
                 if (args) {
-                    if (*(uint8_t *)(ADDR(Codepage_LeadByteFlags) + dl) & 4) {
-                        *args++ = dl;
+                    if (Codepage_LeadByteFlags[ch] & 4) {
+                        *args++ = ch;
                         p++;
                         (*numchars)++;
                     }
                     *args++ = *p;
                 } else {
-                    if (*(uint8_t *)(ADDR(Codepage_LeadByteFlags) + dl) & 4) {
+                    if (Codepage_LeadByteFlags[ch] & 4) {
                         p++;
                         (*numchars)++;
                     }

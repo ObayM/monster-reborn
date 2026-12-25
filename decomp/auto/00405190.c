@@ -1,23 +1,27 @@
-#include "../decomp.h"
+#include "../types/duel.h"
+#include "../types/std.h"
 
-static uint16_t read16_405190(const void *p) {
+/* One stage of the battle command that takes a beaten fighter off the table: the explosion
+ * effect plays at the fighter's spot, then its card moves to the graveyard or out of the duel. */
+
+static uint16_t read_u16(const void *p) {
     const uint8_t *b = (const uint8_t *)p;
     return (uint16_t)((uint32_t)b[0] | ((uint32_t)b[1] << 8));
 }
 
-static uint32_t read32_405190(const void *p) {
+static uint32_t read_u32(const void *p) {
     const uint8_t *b = (const uint8_t *)p;
     return (uint32_t)b[0] | ((uint32_t)b[1] << 8) |
            ((uint32_t)b[2] << 16) | ((uint32_t)b[3] << 24);
 }
 
-static void write16_405190(void *p, uint16_t v) {
+static void write_u16(void *p, uint16_t v) {
     uint8_t *b = (uint8_t *)p;
     b[0] = (uint8_t)v;
     b[1] = (uint8_t)(v >> 8);
 }
 
-static void write32_405190(void *p, uint32_t v) {
+static void write_u32(void *p, uint32_t v) {
     uint8_t *b = (uint8_t *)p;
     b[0] = (uint8_t)v;
     b[1] = (uint8_t)(v >> 8);
@@ -25,281 +29,266 @@ static void write32_405190(void *p, uint32_t v) {
     b[3] = (uint8_t)(v >> 24);
 }
 
-/* one stage of the card/state update machine */
 GAME_FN(0x405190, CDECLCALL, void, Command_DestroyFighter, (void)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *slotA = frame + 0x10;
-    uint8_t *slotB = frame + 0x14;
-    uint8_t *ref = frame + 0x18;
+    uint8_t *to_spot = frame + 0x10;        /* where the card ends up, kept over the steps */
+    uint8_t *from_spot = frame + 0x14;      /* where the fighter stands now */
+    uint8_t *ref = frame + 0x18;            /* shared reference holding the explosion effect */
 
-    uint32_t d_a57840 = Battle_State;
-    uint32_t d_a550a0 = Event_Current;
-    uint32_t d_a550a4 = Event_Arg2;
-    uint32_t eax_bit = (uint32_t)(GAME_VAR(uint8_t, ADDR(Event_Arg3)) & 1);
-    uint32_t word_a2 = (uint32_t)Event_Arg1;
-    uint32_t ebx_u = (d_a550a0 & 0xffff) >> 15;
-    uint32_t edi_u = d_a550a4 & 1;
-    uint32_t edx_low = d_a57840 & 0xffff;
-    uint32_t esi_orig = edx_low & 1;
+    uint32_t battle = Battle_State;
+    uint32_t current = Event_Current;
+    uint32_t event_arg2 = Event_Arg2;
+    uint32_t is_target = (uint32_t)(GAME_VAR(uint8_t, ADDR(Event_Arg3)) & 1);
+    uint32_t event_arg1 = (uint32_t)Event_Arg1;
+    uint32_t event_player = (current & 0xffff) >> 15;
+    uint32_t to_banished = event_arg2 & 1;
+    uint32_t battle_word = battle & 0xffff;
+    uint32_t attacker_player = battle_word & 1;
 
-    write32_405190(slotB, word_a2);
+    write_u32(from_spot, event_arg1);
 
-    uint8_t *ptr;
-    if (ebx_u == esi_orig && word_a2 == ((edx_low >> 8) & 7)) {
-        ptr = (uint8_t *)ADDR(Battle_AttackerCard);
+    uint8_t *card_place;
+    if (event_player == attacker_player && event_arg1 == ((battle_word >> 8) & 7)) {
+        card_place = (uint8_t *)ADDR(Battle_AttackerCard);
     } else {
-        ptr = (uint8_t *)ADDR(Battle_TargetCard);
+        card_place = (uint8_t *)ADDR(Battle_TargetCard);
     }
 
     uint32_t state = Command_State;
-    uint32_t case_no = state & 0x7f;
-    if (case_no > 4) {
+    uint32_t step = state & 0x7f;
+    if (step > 4) {
         return;
     }
 
-    switch (case_no) {
+    switch (step) {
     case 0: {
-        uint32_t word6 = read16_405190(ptr + 6);
-        uint32_t val = ((word6 << 13) & 0xffffu) | (word_a2 & 0x1f) | 0x1fe0u;
-        val = (val << 1) | (ebx_u & 1);
-        write16_405190(slotB, (uint16_t)val);
+        /* the spot the fighter stands on, as the animations take it */
+        uint32_t flags = read_u16(card_place + 6);
+        uint32_t spot = ((flags << 13) & 0xffffu) | (event_arg1 & 0x1f) | 0x1fe0u;
+        spot = (spot << 1) | (event_player & 1);
+        write_u16(from_spot, (uint16_t)spot);
 
-        uint32_t ecx = read32_405190(slotB);
-        uint8_t bl = (uint8_t)ecx;
+        uint32_t from_word = read_u32(from_spot);
+        uint8_t from_low = (uint8_t)from_word;
 
-        uint32_t eax = read32_405190(slotA);
-        eax ^= ecx;
-        eax &= 0x7ffe;
-        eax ^= ecx;
-        write16_405190(slotA, (uint16_t)eax);
-        uint16_t ax = (uint16_t)eax;
+        uint32_t spot_word = read_u32(to_spot);
+        spot_word ^= from_word;
+        spot_word &= 0x7ffe;
+        spot_word ^= from_word;
+        write_u16(to_spot, (uint16_t)spot_word);
+        uint16_t spot16 = (uint16_t)spot_word;
 
-        uint32_t edx = read32_405190(slotA);
-        edx ^= ecx;
-        edx &= 0x4000;
-        ax ^= (uint16_t)edx;
-        write16_405190(slotA, ax);
+        uint32_t chunk = read_u32(to_spot);
+        chunk ^= from_word;
+        chunk &= 0x4000;
+        spot16 ^= (uint16_t)chunk;
+        write_u16(to_spot, spot16);
 
-        uint8_t dl = slotA[0] ^ bl;
-        uint32_t d = (uint32_t)dl & 0x3e;
-        ax ^= (uint16_t)d;
-        write16_405190(slotA, ax);
+        uint8_t place_low = to_spot[0] ^ from_low;
+        uint32_t place_bits = (uint32_t)place_low & 0x3e;
+        spot16 ^= (uint16_t)place_bits;
+        write_u16(to_spot, spot16);
 
-        edx = read32_405190(slotA);
-        edx ^= ecx;
-        edx &= 0x3fc0;
-        ax ^= (uint16_t)edx;
-        write16_405190(slotA, ax);
+        chunk = read_u32(to_spot);
+        chunk ^= from_word;
+        chunk &= 0x3fc0;
+        spot16 ^= (uint16_t)chunk;
+        write_u16(to_spot, spot16);
 
         uint32_t pool = CALL(Mem_Alloc, 0xac);
-        uint32_t edi_res = 0;
+        uint32_t effect = 0;
         if (pool != 0) {
-            uint32_t pval = read32_405190(ptr) & 0xfff;
-            edi_res = CALL(ExplosionEffect_Construct, pool, pval, slotA);
+            uint32_t card_id = read_u32(card_place) & 0xfff;
+            effect = CALL(ExplosionEffect_Construct, pool, card_id, to_spot);
         }
 
-        write32_405190(ref + 0x04, 0);
-        write32_405190(ref + 0x00, 0x5da438);
-        write32_405190(ref + 0x0c, 0);
-        write32_405190(ref + 0x08, 0);
+        /* a shared reference: vtable, object, then next and prev on the ring */
+        write_u32(ref + 0x04, 0);
+        write_u32(ref + 0x00, 0x5da438);
+        write_u32(ref + 0x0c, 0);
+        write_u32(ref + 0x08, 0);
         CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), ref);
 
-        if (edi_res != 0) {
-            write32_405190(ref + 0x04, edi_res);
-            write32_405190(ref + 0x0c, (uint32_t)ref);
-            write32_405190(ref + 0x08, (uint32_t)ref);
+        if (effect != 0) {
+            write_u32(ref + 0x04, effect);
+            write_u32(ref + 0x0c, (uint32_t)ref);
+            write_u32(ref + 0x08, (uint32_t)ref);
         }
 
-        uint32_t vec = (uint32_t)DuelField_Instance + 0x1328;
-        uint32_t pos = read32_405190((uint8_t *)(vec + 8));
-        CALL(Vector_InsertEffectRefs, vec, pos, 1, ref);
+        uint32_t effects = (uint32_t)DuelField_Instance + 0x1328;
+        uint32_t insert_at = read_u32((uint8_t *)(effects + 8));
+        CALL(Vector_InsertEffectRefs, effects, insert_at, 1, ref);
 
-        uint32_t next_val = read32_405190(ref + 0x08);
-        write32_405190(ref + 0x00, 0x5da438);
+        /* let go of our own reference again: the last one out deletes the effect */
+        uint32_t next_link = read_u32(ref + 0x08);
+        write_u32(ref + 0x00, 0x5da438);
 
-        if (next_val != 0) {
-            if (next_val == (uint32_t)ref) {
-                uint32_t obj = read32_405190(ref + 0x04);
-                if (obj != 0) {
-                    uint32_t vtable = read32_405190((uint8_t *)obj);
-                    uint32_t fn = read32_405190((uint8_t *)vtable);
-                    CALL_THIS(fn, obj, 1);
+        if (next_link != 0) {
+            if (next_link == (uint32_t)ref) {
+                uint32_t object = read_u32(ref + 0x04);
+                if (object != 0) {
+                    VCALL((void *)object, 0x00, 1);
                 }
             } else {
-                uint32_t p = read32_405190(ref + 0x0c);
-                write32_405190((uint8_t *)(next_val + 0x0c), p);
-                p = read32_405190(ref + 0x0c);
-                uint32_t n = read32_405190(ref + 0x08);
-                write32_405190((uint8_t *)(p + 0x08), n);
+                uint32_t prev = read_u32(ref + 0x0c);
+                write_u32((uint8_t *)(next_link + 0x0c), prev);
+                prev = read_u32(ref + 0x0c);
+                uint32_t next = read_u32(ref + 0x08);
+                write_u32((uint8_t *)(prev + 0x08), next);
             }
         }
 
-        uint32_t s = Command_State;
-        uint32_t t = (s + 1) ^ s;
-        t &= 0x7f;
-        t ^= s;
-        t &= 0xffffc07f;
-        Command_State = t;
+        uint32_t state_now = Command_State;
+        uint32_t advance = (state_now + 1) ^ state_now;
+        advance &= 0x7f;
+        advance ^= state_now;
+        advance &= 0xffffc07f;
+        Command_State = advance;
         return;
     }
 
     case 1: {
-        uint32_t edx = state;
-        uint32_t eax = edx & 0xffffff80u;
-        eax += 0x80;
-        eax ^= edx;
-        eax &= 0x3f80;
-        edx ^= eax;
-        Command_State = edx;
+        /* count up in bits 7 to 13 of the state while the explosion plays */
+        uint32_t counted = state & 0xffffff80u;
+        counted += 0x80;
+        counted ^= state;
+        counted &= 0x3f80;
+        uint32_t updated = state ^ counted;
+        Command_State = updated;
 
-        if ((edx & 0x3f80) > 0x700) {
-            uint32_t t = (edx + 1) ^ edx;
-            t &= 0x7f;
-            edx ^= t;
-            Command_State = edx;
+        if ((updated & 0x3f80) > 0x700) {
+            uint32_t advance = (updated + 1) ^ updated;
+            advance &= 0x7f;
+            updated ^= advance;
+            Command_State = updated;
         }
         return;
     }
 
     case 2: {
-        uint32_t old = read32_405190(ptr);
-        uint32_t newv = (old & 0xffbfffff) | ((eax_bit & 1) << 22) | 0xa00000;
-        write32_405190(ptr, newv);
+        /* mark the card as leaving: bit 22 says whether the attacker or the target goes */
+        uint32_t old_word = read_u32(card_place);
+        uint32_t new_word = (old_word & 0xffbfffff) | ((is_target & 1) << 22) | 0xa00000;
+        write_u32(card_place, new_word);
 
-        if (ebx_u == ((newv >> 12) & 1) &&
-            (int32_t)word_a2 < 5 &&
-            edi_u == 0) {
-            uint32_t r1 = CALL(Card_Kind, newv & 0xfff);
+        if (event_player == ((new_word >> 12) & 1) &&
+            (int32_t)event_arg1 < 5 &&
+            to_banished == 0) {
+            uint32_t kind = CALL(Card_Kind, new_word & 0xfff);
             int set_flag = 0;
 
-            if ((uint16_t)r1 < 0x780) {
+            if ((uint16_t)kind < KIND_INSECT_MONSTER_TOKEN) {
                 set_flag = 1;
             } else {
-                uint32_t id2 = read32_405190(ptr) & 0xfff;
-                uint32_t r2 = CALL(Card_Kind, id2);
-                if ((uint16_t)r2 > 0x783) {
+                uint32_t card_id = read_u32(card_place) & 0xfff;
+                uint32_t kind_again = CALL(Card_Kind, card_id);
+                if ((uint16_t)kind_again > KIND_SLIME_TOKEN) {
                     set_flag = 1;
                 }
             }
 
             if (set_flag) {
-                uint32_t off = (ebx_u & 1) * 0xd44;
-                uint8_t *fp = (uint8_t *)(ADDR(Player_State) + off);
-                uint32_t cur = read32_405190(fp);
-                write32_405190(fp, cur | 0x1000000);
+                uint32_t offset = (event_player & 1) * 0xd44;
+                uint8_t *player_state = (uint8_t *)(ADDR(Player_State) + offset);
+                uint32_t value = read_u32(player_state);
+                write_u32(player_state, value | 0x1000000);
             }
         }
 
-        CALL(Card_Copy, (uint32_t *)0xa558b0, ptr);
+        CALL(Card_Copy, &Moving_Card, card_place);
 
-        uint32_t word6 = read16_405190(ptr + 6);
-        uint32_t c = ((word6 << 13) & 0xffffu) |
-                     (read32_405190(slotB) & 0x1f) |
-                     0x1fe0u;
-        c = (c << 1) | (ebx_u & 1);
+        uint32_t flags = read_u16(card_place + 6);
+        uint32_t spot = ((flags << 13) & 0xffffu) | (read_u32(from_spot) & 0x1f) | 0x1fe0u;
+        spot = (spot << 1) | (event_player & 1);
 
-        uint8_t bl_a = slotA[0];
-        uint32_t dst = Moving_Card;
-        uint32_t edx = dst >> 12;
-        edx ^= (uint32_t)bl_a;
-        edx &= 1;
+        uint8_t old_to_byte = to_spot[0];
+        uint32_t moved = Moving_Card;
+        uint32_t to_word = moved >> 12;
+        to_word ^= (uint32_t)old_to_byte;
+        to_word &= 1;
 
-        write16_405190(slotB, (uint16_t)c);
+        write_u16(from_spot, (uint16_t)spot);
 
-        uint32_t a_full = read32_405190(slotA);
-        edx ^= a_full;
-        edx &= 0xc041;
+        uint32_t old_to_word = read_u32(to_spot);
+        to_word ^= old_to_word;
+        to_word &= 0xc041;
 
-        uint32_t add = ((uint32_t)((edi_u != 0) + 0xe)) & 0x1f;
-        add |= 0x20;
-        add <<= 1;
-        edx |= add;
+        /* the card goes to its owner's graveyard, or out of the duel */
+        uint32_t gone_place = ((uint32_t)(to_banished != 0) + PLACE_GRAVE) & 0x1f;
+        gone_place |= 0x20;
+        gone_place <<= 1;
+        to_word |= gone_place;
 
-        write16_405190(slotA, (uint16_t)edx);
+        write_u16(to_spot, (uint16_t)to_word);
 
-        uint32_t bcur = read32_405190(slotB) & 0xffff;
-        CALL(Card_TakeAway,
-                   bcur & 1,
-                   (bcur >> 1) & 0x1f,
-                   (bcur >> 6) & 0xff);
+        uint32_t from_value = read_u32(from_spot) & 0xffff;
+        CALL(Card_TakeAway, from_value & 1, (from_value >> 1) & 0x1f, (from_value >> 6) & 0xff);
 
-        uint32_t acur = read32_405190(slotA) & 0xffff;
-        CALL(Card_PutAt,
-                   acur & 1,
-                   (acur >> 1) & 0x1f,
-                   (acur >> 6) & 0xff,
-                   (uint32_t *)0xa558b0);
+        uint32_t to_value = read_u32(to_spot) & 0xffff;
+        CALL(Card_PutAt, to_value & 1, (to_value >> 1) & 0x1f, (to_value >> 6) & 0xff, &Moving_Card);
 
-        acur = read32_405190(slotA) & 0xffff;
-        uint32_t r3 = CALL(Card_IsInDefense,
-                                 acur & 1,
-                                 (acur >> 1) & 0x1f,
-                                 (acur >> 6) & 0xff);
+        to_value = read_u32(to_spot) & 0xffff;
+        uint32_t in_defense = CALL(Card_IsInDefense, to_value & 1, (to_value >> 1) & 0x1f, (to_value >> 6) & 0xff);
 
-        uint32_t a_before3 = read32_405190(slotA);
-        uint32_t v3 = ((r3 & 1) << 14) | (a_before3 & 0xbfff);
-        write16_405190(slotA, (uint16_t)v3);
+        uint32_t before = read_u32(to_spot);
+        uint32_t value = ((in_defense & 1) << 14) | (before & 0xbfff);
+        write_u16(to_spot, (uint16_t)value);
 
-        acur = read32_405190(slotA) & 0xffff;
-        uint32_t r4 = CALL(Card_IsFaceUp,
-                                 acur & 1,
-                                 (acur >> 1) & 0x1f,
-                                 (acur >> 6) & 0xff);
+        to_value = read_u32(to_spot) & 0xffff;
+        uint32_t face_up = CALL(Card_IsFaceUp, to_value & 1, (to_value >> 1) & 0x1f, (to_value >> 6) & 0xff);
 
-        uint32_t a_before4 = read32_405190(slotA);
-        uint32_t v4 = ((r4 & 1) << 15) | (a_before4 & 0x7fff);
-        write16_405190(slotA, (uint16_t)v4);
+        before = read_u32(to_spot);
+        value = ((face_up & 1) << 15) | (before & 0x7fff);
+        write_u16(to_spot, (uint16_t)value);
 
-        uint32_t cardid = Moving_Card & 0xfff;
-        CALL(CardAnim_MoveToPlace, cardid, slotB, slotA);
+        uint32_t moved_id = Moving_Card & 0xfff;
+        CALL(CardAnim_MoveToPlace, moved_id, from_spot, to_spot);
 
-        uint32_t s = Command_State;
-        uint32_t t = (s + 1) ^ s;
-        t &= 0x7f;
-        s ^= t;
-        Command_State = s;
+        uint32_t state_now = Command_State;
+        uint32_t advance = (state_now + 1) ^ state_now;
+        advance &= 0x7f;
+        state_now ^= advance;
+        Command_State = state_now;
         return;
     }
 
     case 3: {
-        uint32_t id = Moving_Card & 0xfff;
-        uint32_t cardid = CALL(Card_Kind, id) & 0xffff;
-        CALL(Reaction_OnSummon, ebx_u, cardid);
+        uint32_t moved_id = Moving_Card & 0xfff;
+        uint32_t kind = CALL(Card_Kind, moved_id) & 0xffff;
+        CALL(Reaction_OnSummon, event_player, kind);
 
-        uint32_t s = Command_State;
-        uint32_t t = (s + 1) ^ s;
-        t &= 0x7f;
-        s ^= t;
-        Command_State = s;
+        uint32_t state_now = Command_State;
+        uint32_t advance = (state_now + 1) ^ state_now;
+        advance &= 0x7f;
+        state_now ^= advance;
+        Command_State = state_now;
         return;
     }
 
     case 4: {
-        uint32_t base = (uint32_t)DuelField_Instance;
-        uint32_t esi = read32_405190((uint8_t *)(base + 0x132c));
-        uint32_t end = read32_405190((uint8_t *)(base + 0x1330));
+        /* wait until every watcher of the duel screen is done, then end the command */
+        uint32_t field = (uint32_t)DuelField_Instance;
+        uint32_t entry = read_u32((uint8_t *)(field + 0x132c));
+        uint32_t list_end = read_u32((uint8_t *)(field + 0x1330));
 
-        if (esi != end) {
+        if (entry != list_end) {
             for (;;) {
-                uint32_t obj = read32_405190((uint8_t *)(esi + 4));
-                uint32_t vtable = read32_405190((uint8_t *)obj);
-                uint32_t fn = read32_405190((uint8_t *)(vtable + 4));
-                uint8_t r = (uint8_t)CALL_THIS(fn, obj);
-                if (r != 0) {
+                uint32_t watcher = read_u32((uint8_t *)(entry + 4));
+                if ((uint8_t)VCALL((void *)watcher, 0x04) != 0) {
                     return;
                 }
 
-                uint32_t cur_end = read32_405190((uint8_t *)(base + 0x1330));
-                esi += 0x10;
-                if (esi == cur_end) {
+                list_end = read_u32((uint8_t *)(field + 0x1330));
+                entry += 0x10;
+                if (entry == list_end) {
                     break;
                 }
             }
         }
 
-        uint32_t s = Command_State;
-        s &= 0xffffbfff;
-        Command_State = s;
+        uint32_t state_now = Command_State;
+        state_now &= 0xffffbfff;
+        Command_State = state_now;
         return;
     }
     }

@@ -20,13 +20,13 @@ GAME_FN(0x5cf17c, CDECLCALL, int32_t, Locale_GetInfoW, (uint32_t lcid, uint32_t 
         return 0;
     if (cp == 0)
         cp = Locale_CodePage;
-    uint32_t n = WIN32(GetLocaleInfoA, lcid, lctype, 0, 0);
-    if (n == 0)
+    uint32_t count = WIN32(GetLocaleInfoA, lcid, lctype, 0, 0);
+    if (count == 0)
         return 0;
-    char *buf = (char *)__builtin_alloca((n + 3) & ~3u);
+    char *buf = (char *)__builtin_alloca((count + 3) & ~3u);
     if (buf == NULL)
         return 0;
-    if (WIN32(GetLocaleInfoA, lcid, lctype, buf, n) == 0)
+    if (WIN32(GetLocaleInfoA, lcid, lctype, buf, count) == 0)
         return 0;
     if (cch == 0) {
         return (int32_t)WIN32(MultiByteToWideChar, cp, 1, buf, 0xffffffff, 0, 0);

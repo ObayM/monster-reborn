@@ -1,97 +1,75 @@
 #include "../decomp.h"
 
 /* Parses "NAME=VALUE", records NAME in an internal string table, and mirrors it into the Win32 environment */
-GAME_FN(0x5cfac3, CDECLCALL, uint32_t, Env_Set, (uint32_t param_1, uint32_t param_2)) {
-    uint8_t *eqp;
-    uint32_t bVar6;
-    uint32_t eax;
-    uint32_t esi;
-    uint32_t *base;
-    uint32_t *saved_base;
-    int32_t idx;
+GAME_FN(0x5cfac3, CDECLCALL, uint32_t, Env_Set, (uint32_t nameval, uint32_t mirror)) {
+    if (nameval == 0) return 0xffffffff;
+    uint8_t *eq = (uint8_t *)CALL(String_FindCharMb, nameval, '=');
+    if (eq == 0) return 0xffffffff;
+    if (nameval == (uint32_t)eq) return 0xffffffff;
 
-    if (param_1 == 0) return 0xffffffff;
-    eqp = (uint8_t *)CALL(String_FindCharMb, param_1, 0x3d);
-    if (eqp == 0) return 0xffffffff;
-    if (param_1 == (uint32_t)eqp) return 0xffffffff;
+    int removing = (eq[1] == 0);
 
-    bVar6 = (eqp[1] == 0) ? 1u : 0u;
-
-    eax = Env_Table;
-    if (eax == GAME_VAR(uint32_t, 0xa539b4)) {
-        eax = CALL(Array_ConvertCopy, eax);
-        Env_Table = eax;
+    /* the table still points at the startup environment: detach it into our own memory first */
+    uint32_t table = Env_Table;
+    if (table == GAME_VAR(uint32_t, 0xa539b4)) {
+        table = CALL(Array_ConvertCopy, table);
+        Env_Table = table;
     }
 
-    if (eax == 0) {
-        if (param_2 == 0 || Env_WideTable == 0) {
-            uint32_t p;
-            if (bVar6 != 0) return 0;
-            p = CALL(Crt_Malloc, 4);
-            Env_Table = p;
-            if (p == 0) return 0xffffffff;
-            *(uint32_t *)p = 0;
+    if (table == 0) {
+        if (mirror == 0 || Env_WideTable == 0) {
+            if (removing) return 0;
+            table = CALL(Crt_Malloc, 4);
+            Env_Table = table;
+            if (table == 0) return 0xffffffff;
+            *(uint32_t *)table = 0;
             if (Env_WideTable == 0) {
-                uint32_t p2 = CALL(Crt_Malloc, 4);
-                Env_WideTable = p2;
-                if (p2 == 0) return 0xffffffff;
-                *(uint32_t *)p2 = 0;
+                uint32_t wide = CALL(Crt_Malloc, 4);
+                Env_WideTable = wide;
+                if (wide == 0) return 0xffffffff;
+                *(uint32_t *)wide = 0;
             }
         } else {
             if (CALL(Env_ConvertWideListToMb) != 0) return 0xffffffff;
         }
     }
 
-    esi = (uint32_t)eqp - param_1;
-    base = (uint32_t *)Env_Table;
-    saved_base = base;
-    idx = (int32_t)CALL(StrList_FindKey, param_1, esi);
+    uint32_t nameLen = (uint32_t)eq - nameval;
+    uint32_t *entries = (uint32_t *)Env_Table;
+    int32_t idx = (int32_t)CALL(StrList_FindKey, nameval, nameLen);
 
-    if (idx < 0 || *base == 0) {
-        uint32_t u;
-        uint32_t size;
-        uint32_t *nb;
-        if (bVar6 != 0) return 0;
-        u = (uint32_t)idx;
-        if (idx < 0) u = 0u - u;
-        size = u * 4 + 8;
-        nb = (uint32_t *)CALL(Crt_Realloc, (uint32_t)saved_base, size);
-        if (nb == 0) return 0xffffffff;
-        nb[u] = param_1;
-        nb[u + 1] = 0;
-        Env_Table = (uint32_t)nb;
-    } else if (bVar6 == 0) {
-        base[idx] = param_1;
+    if (idx < 0 || entries[0] == 0) {
+        if (removing) return 0;
+        uint32_t slot = (idx < 0) ? 0u - (uint32_t)idx : (uint32_t)idx;
+        uint32_t *grown = (uint32_t *)CALL(Crt_Realloc, (uint32_t)entries, slot * 4 + 8);
+        if (grown == 0) return 0xffffffff;
+        grown[slot] = nameval;
+        grown[slot + 1] = 0;
+        Env_Table = (uint32_t)grown;
+    } else if (!removing) {
+        entries[idx] = nameval;
     } else {
-        uint32_t *p;
-        uint32_t u;
-        uint32_t *nb;
-        CALL(Crt_Free, base[idx]);
-        p = base + idx;
-        u = (uint32_t)idx;
-        while (*p != 0) {
-            *p = p[1];
-            u++;
-            p++;
+        CALL(Crt_Free, entries[idx]);
+        uint32_t count = idx;
+        uint32_t *entry = entries + idx;
+        while (*entry != 0) {
+            *entry = entry[1];
+            count++;
+            entry++;
         }
-        nb = (uint32_t *)CALL(Crt_Realloc, (uint32_t)saved_base, u * 4);
-        if (nb != 0) {
-            Env_Table = (uint32_t)nb;
-        }
+        uint32_t *shrunk = (uint32_t *)CALL(Crt_Realloc, (uint32_t)entries, count * 4);
+        if (shrunk != 0) Env_Table = (uint32_t)shrunk;
     }
 
-    if (param_2 != 0) {
-        uint32_t len = CALL(Crt_StrLen, param_1);
-        uint32_t nameBuf = CALL(Crt_Malloc, len + 2);
-        if (nameBuf != 0) {
-            uint32_t atEq;
-            uint32_t val;
-            CALL(Crt_StrCopy, nameBuf, param_1);
-            atEq = nameBuf - param_1 + (uint32_t)eqp;
-            *(uint8_t *)atEq = 0;
-            val = (bVar6 != 0) ? 0u : (atEq + 1);
-            WIN32(SetEnvironmentVariableA, nameBuf, val);
-            CALL(Crt_Free, nameBuf);
+    if (mirror != 0) {
+        uint32_t len = CALL(Crt_StrLen, nameval);
+        uint32_t buf = CALL(Crt_Malloc, len + 2);
+        if (buf != 0) {
+            CALL(Crt_StrCopy, buf, nameval);
+            uint32_t eqInBuf = buf - nameval + (uint32_t)eq;
+            *(uint8_t *)eqInBuf = 0;
+            WIN32(SetEnvironmentVariableA, buf, removing ? 0 : eqInBuf + 1);
+            CALL(Crt_Free, buf);
         }
     }
     return 0;

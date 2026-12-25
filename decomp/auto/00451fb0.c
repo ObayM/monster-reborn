@@ -1,88 +1,71 @@
-#include "../decomp.h"
+#include "../pictures.h"
+#include "../types/std.h"
 
-static int32_t Sar32_451fb0(int32_t value, unsigned count) {
-    uint32_t u = (uint32_t)value;
-    if (u & 0x80000000u) {
-        return (int32_t)((u >> count) | (~0u << (32u - count)));
+static int32_t Sar32(int32_t value, unsigned count) {
+    uint32_t bits = (uint32_t)value;
+    if (bits & 0x80000000u) {
+        return (int32_t)((bits >> count) | (~0u << (32u - count)));
     }
-    return (int32_t)(u >> count);
+    return (int32_t)(bits >> count);
 }
 
 /* updates a transformed effect/position through the global manager */
 GAME_FN(0x451fb0, THISCALL, void, ClickEffect_Draw, (uint32_t self, uint32_t target)) {
-    uint32_t esi = ClickEffect_Pictures;
-    if (esi == 0) {
+    uint32_t pictures = ClickEffect_Pictures;
+    if (pictures == 0) {
         return;
     }
 
     uint8_t *frame = (uint8_t *)guest_frame();
 
-    int32_t raw = FIELD(int32_t, (void *)self, 0x10);
-    uint32_t idx = (uint32_t)(raw / 2) & 0x1ffu;
-    int32_t alpha = (&GAME_VAR(int32_t, ADDR(Math_Cosines)))[idx];
-    alpha = Sar32_451fb0(alpha, 8);
+    int32_t angle = FIELD(int32_t, (void *)self, 0x10);
+    uint32_t turn = (uint32_t)(angle / 2) & 0x1ff;
+    int32_t alpha = Sar32(Math_Cosines[turn], 8);
     if (alpha > 0xff) {
         alpha = 0xff;
     }
-    uint32_t scale = (uint32_t)raw << 8;
+    uint32_t scale = (uint32_t)angle << 8;
 
-    uint32_t obj50 = FIELD(uint32_t, (void *)esi, 0x50);
+    uint32_t pool = FIELD(uint32_t, (void *)pictures, 0x50);
     *(volatile uint32_t *)(frame + 0x08) = 0;
-    uint32_t obj50_vt = FIELD(uint32_t, (void *)obj50, 0);
-    CALL_THIS(FIELD(uint32_t, (void *)obj50_vt, 0), (void *)obj50,
-              (uint32_t)(frame + 0x08));
+    VCALL((void *)pool, 0, frame + 0x08);
+    uint32_t slot = *(volatile uint32_t *)(frame + 0x08);
+    VCALL((void *)pictures, 0x08, slot, 0xffffffffu);
 
-    uint32_t slot0 = *(volatile uint32_t *)(frame + 0x08);
-    uint32_t esi_vt = FIELD(uint32_t, (void *)esi, 0);
-    CALL_THIS(FIELD(uint32_t, (void *)esi_vt, 0x08), (void *)esi,
-              slot0, 0xffffffffu);
+    uint32_t slot_flags = FIELD(uint32_t, (void *)pictures, 0x28);
+    slot = *(volatile uint32_t *)(frame + 0x08);
+    FIELD(uint32_t, (void *)slot_flags, slot * 4) = 0;
 
-    uint32_t arr1 = FIELD(uint32_t, (void *)esi, 0x28);
-    slot0 = *(volatile uint32_t *)(frame + 0x08);
-    FIELD(uint32_t, (void *)arr1, slot0 * 4u) = 0;
+    uint32_t entries = FIELD(uint32_t, (void *)pictures, 0x60);
+    uint32_t picture = FIELD(uint32_t, (void *)entries, slot * 8 + 4);
+    VCALL((void *)picture, 0x38, frame + 0x0c, frame + 0x10);
+    int32_t width = *(volatile int32_t *)(frame + 0x0c);
+    int32_t height = *(volatile int32_t *)(frame + 0x10);
+    uint32_t scaled_width = (uint32_t)width * scale;
+    uint32_t scaled_height = (uint32_t)height * scale;
 
-    uint32_t entries1 = FIELD(uint32_t, (void *)esi, 0x60);
-    uint32_t obj = FIELD(uint32_t, (void *)entries1, slot0 * 8u + 4u);
-    uint32_t obj_vt = FIELD(uint32_t, (void *)obj, 0);
-    CALL_THIS(FIELD(uint32_t, (void *)obj_vt, 0x38), (void *)obj,
-              (uint32_t)(frame + 0x0c), (uint32_t)(frame + 0x10));
-
-    int32_t a4 = *(volatile int32_t *)(frame + 0x0c);
-    int32_t a8 = *(volatile int32_t *)(frame + 0x10);
-    uint32_t prod4 = (uint32_t)a4 * scale;
-    uint32_t prod8 = (uint32_t)a8 * scale;
-
-    esi = ClickEffect_Pictures;
+    pictures = ClickEffect_Pictures;
     *(volatile uint32_t *)(frame + 0x08) = 0;
-    int32_t c = Sar32_451fb0((int32_t)prod4, 16);
-    int32_t d = Sar32_451fb0((int32_t)prod8, 16);
-    *(volatile int32_t *)(frame + 0x14) = c;
-    *(volatile int32_t *)(frame + 0x18) = d;
+    int32_t draw_width = Sar32((int32_t)scaled_width, 16);
+    int32_t draw_height = Sar32((int32_t)scaled_height, 16);
+    *(volatile int32_t *)(frame + 0x14) = draw_width;
+    *(volatile int32_t *)(frame + 0x18) = draw_height;
 
-    uint32_t obj50b = FIELD(uint32_t, (void *)esi, 0x50);
-    uint32_t obj50b_vt = FIELD(uint32_t, (void *)obj50b, 0);
-    CALL_THIS(FIELD(uint32_t, (void *)obj50b_vt, 0), (void *)obj50b,
-              (uint32_t)(frame + 0x08));
+    pool = FIELD(uint32_t, (void *)pictures, 0x50);
+    VCALL((void *)pool, 0, frame + 0x08);
+    slot = *(volatile uint32_t *)(frame + 0x08);
+    VCALL((void *)pictures, 0x08, slot, 0xffffffffu);
 
-    slot0 = *(volatile uint32_t *)(frame + 0x08);
-    uint32_t esi_vt2 = FIELD(uint32_t, (void *)esi, 0);
-    CALL_THIS(FIELD(uint32_t, (void *)esi_vt2, 0x08), (void *)esi,
-              slot0, 0xffffffffu);
+    slot_flags = FIELD(uint32_t, (void *)pictures, 0x28);
+    slot = *(volatile uint32_t *)(frame + 0x08);
+    FIELD(uint32_t, (void *)slot_flags, slot * 4) = 0;
 
-    uint32_t arr2 = FIELD(uint32_t, (void *)esi, 0x28);
-    uint32_t idx2 = *(volatile uint32_t *)(frame + 0x08);
-    FIELD(uint32_t, (void *)arr2, idx2 * 4u) = 0;
+    int32_t pic_width = *(volatile int32_t *)(frame + 0x14);
+    int32_t pic_height = *(volatile int32_t *)(frame + 0x18);
+    uint32_t left = FIELD(uint32_t, (void *)self, 0x14) - (uint32_t)(pic_width / 2);
+    uint32_t top = FIELD(uint32_t, (void *)self, 0x18) - (uint32_t)(pic_height / 2);
 
-    int32_t local_c = *(volatile int32_t *)(frame + 0x14);
-    int32_t local_10 = *(volatile int32_t *)(frame + 0x18);
-    uint32_t arg3 = FIELD(uint32_t, (void *)self, 0x18) - (uint32_t)(local_10 / 2);
-    uint32_t arg2 = FIELD(uint32_t, (void *)self, 0x14) - (uint32_t)(local_c / 2);
-
-    uint32_t entries2 = FIELD(uint32_t, (void *)esi, 0x60);
-    uint32_t obj2 = FIELD(uint32_t, (void *)entries2, idx2 * 8u + 4u);
-    uint32_t target_vt = FIELD(uint32_t, (void *)target, 0);
-
-    CALL_THIS(FIELD(uint32_t, (void *)target_vt, 0x20), (void *)target,
-              obj2, arg2, arg3, (uint32_t)alpha, 0u,
-              (uint32_t)(frame + 0x14), 0u);
+    entries = FIELD(uint32_t, (void *)pictures, 0x60);
+    picture = FIELD(uint32_t, (void *)entries, slot * 8 + 4);
+    VCALL((void *)target, 0x20, picture, left, top, alpha, 0, frame + 0x14, 0);
 }

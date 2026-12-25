@@ -1,29 +1,25 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
 
-/* Assigns sequential indices (bits 6..13) to the entries of two vectors, stored 0x460 bytes apart */
-GAME_FN(0x41e360, THISCALL, void, CardViews_RenumberHands, (uint32_t *self)) {
-    uint32_t *p = self + 1;
-    int n = 2;
+/* Writes each card view in both hands its index within the hand, into the index bits (6 to 13) of its spot */
+GAME_FN(0x41e360, THISCALL, void, CardViews_RenumberHands, (CardViews *self)) {
+    Vector *hand = &self->side[0].hand;
+    int sides = 2;
     do {
-        int count;
-        uint32_t i;
-        if (p[0] == 0) {
-            count = 0;
-        } else {
-            count = ((int32_t)(p[1] - p[0])) >> 4;
-        }
-        i = 0;
+        int32_t count = 0;
+        if (hand->first)
+            count = (int32_t)(hand->last - hand->first) >> 4;
+        uint32_t i = 0;
         if (count > 0) {
-            uint32_t off = 0;
+            uint32_t offset = 0;
             do {
-                uint32_t idx = i & 0xff;
-                uint32_t obj = FIELD(uint32_t, (uint8_t *)p[0] + off, 4);
-                off += 0x10;
+                uint32_t index = i & 0xff;
+                CardView *view = (CardView *)*(uint32_t *)(hand->first + offset + 4);
+                offset += 0x10;
                 i++;
-                FIELD(uint16_t, obj, 0x24) = (uint16_t)((idx << 6) | (FIELD(uint16_t, obj, 0x24) & 0xc03f));
+                view->spot.word = (uint16_t)((index << 6) | (view->spot.word & 0xc03f));
             } while ((int32_t)i < count);
         }
-        p += 0x118;
-        n--;
-    } while (n != 0);
+        hand = (Vector *)((uint8_t *)hand + 0x460);
+        sides--;
+    } while (sides != 0);
 }

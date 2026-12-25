@@ -1,95 +1,99 @@
-#include "../decomp.h"
+#include "../types/card_info.h"
+#include "../pictures.h"
 
-#define U32(a) (*(uint32_t *)(uint32_t)(a))
-#define VTS(o, off) U32(U32(o) + (off))
+#define READ32(a) (*(uint32_t *)(uint32_t)(a))
+#define VTBL(o, off) READ32(READ32(o) + (off))
 
-/* draws the 3 pieces of a bordered panel/window frame onto surface p, then an extra strip if self+0x14 is set */
-GAME_FN(0x41bb40, THISCALL, uint32_t, CardInfo_Draw, (uint32_t self, uint32_t p)) {
-    uint32_t s[8];
-    uint32_t tmp;
-    uint32_t ret;
-    uint32_t sub, obj2, o3, o5, o4, obj_a, o;
-    uint32_t n, r, eax2, h, q;
-    uint32_t w;
+/* draws the scroll bar and the framed panel rows, and over them the attribute and type icons and the card text when a card is shown */
+GAME_FN(0x41bb40, THISCALL, uint32_t, CardInfo_Draw, (CardInfo *self, Surface *surface)) {
+    uint32_t scratch[8];
+    uint32_t index;
+    uint32_t result;
+    uint8_t *text_sprite;
+    ImageList *list;
+    Surface *icon;
+    void *source;
+    void *layout;
+    void *picture;
+    TextLayoutRef *text_layout;
+    uint32_t icon_index, value, icon_y, height, cell_width, kind;
 
-    CALL_THIS(VTS(U32(self + 0x1dc), 0x14), U32(self + 0x1dc), p);
-    w = *(uint16_t *)(self + 0x14);
-    if (CALL(Card_IsMonster, w) != 0) {
-        sub = self + 0xdc;
-        CALL_THIS(VTS(sub, 0x38), sub, (uint32_t)&s[1], (uint32_t)&s[3]);
-        CALL_THIS(VTS(self, 0x20), self, p, U32(self + 0x1c8) - U32(self + 0x1b8) - 1);
-        r = (uint16_t)CALL(Language_Get);
-        eax2 = (uint32_t)(r == 0) - U32(self + 0x1b8) + U32(self + 0x1c8);
-        CALL_THIS(VTS(p, 8), p, sub, U32(self + 0x1c4) - s[1], eax2, 0, 0, 0);
+    VCALL(self->scroll, CONTROL_DRAW, surface);
 
-        w = *(uint16_t *)(self + 0x14);
-        n = CALL(Card_Attribute, w) & 0xffff;
-        obj2 = self + 0x1c;
-        tmp = 0;
-        CALL_THIS(VTS(U32(self + 0x6c), 0), U32(self + 0x6c), (uint32_t)&tmp);
-        CALL_THIS(VTS(obj2, 8), obj2, tmp, 0xffffffff);
-        U32(U32(obj2 + 0x28) + tmp * 4) = 0;
-        o3 = U32(U32(obj2 + 0x60) + tmp * 8 + 4);
-        CALL_THIS(VTS(o3, 0x38), o3, (uint32_t)&s[0], (uint32_t)&s[2]);
-        q = (uint32_t)((int32_t)s[0] / *(int32_t *)(U32(self + 0x24) + 4));
-        s[5] = 0;
-        s[4] = (n - 1) * q;
-        s[0] = q;
-        s[6] = n * q;
-        s[7] = s[2];
-        tmp = 0;
-        o5 = U32(obj2 + 0x50);
-        CALL_THIS(VTS(o5, 0), o5, (uint32_t)&tmp);
-        CALL_THIS(VTS(obj2, 8), obj2, tmp, 0xffffffff);
-        U32(U32(obj2 + 0x28) + tmp * 4) = 0;
-        o3 = U32(U32(obj2 + 0x60) + tmp * 8 + 4);
-        CALL_THIS(VTS(p, 0x4c), p, o3, U32(self + 0x1bc) - 1,
-                  U32(self + 0x1c8) - U32(self + 0x1b8), (uint32_t)&s[4], 0, 0);
+    kind = (uint16_t)self->shown_card;
+    if (CALL(Card_IsMonster, kind) != 0) {
+        text_sprite = self->text_sprite;
+        VCALL(text_sprite, 0x38, (uint32_t)&scratch[1], (uint32_t)&scratch[3]);
+        VCALL(self, CARDINFO_DRAW_FRAME_ROW, surface, self->bottom - self->unknown_1b8 - 1);
+        value = (uint16_t)CALL(Language_Get);
+        icon_y = (uint32_t)(value == 0) - self->unknown_1b8 + self->bottom;
+        VCALL(surface, SURFACE_COPY_KEYED, text_sprite, self->right - scratch[1], icon_y, 0, 0, 0);
 
-        w = *(uint16_t *)(self + 0x14);
-        n = CALL(Card_Type, w) & 0xffff;
-        tmp = 1;
-        o5 = U32(obj2 + 0x50);
-        CALL_THIS(VTS(o5, 0), o5, (uint32_t)&tmp);
-        CALL_THIS(VTS(obj2, 8), obj2, tmp, 0xffffffff);
-        U32(U32(obj2 + 0x28) + tmp * 4) = 0;
-        o3 = U32(U32(obj2 + 0x60) + tmp * 8 + 4);
-        CALL_THIS(VTS(o3, 0x38), o3, (uint32_t)&s[0], (uint32_t)&s[2]);
-        q = (uint32_t)((int32_t)s[0] / *(int32_t *)(U32(self + 0x24) + 0xc));
-        s[5] = 0;
-        s[4] = (n - 1) * q;
-        s[0] = q;
-        s[6] = n * q;
-        s[7] = s[2];
-        tmp = 1;
-        o5 = U32(obj2 + 0x50);
-        CALL_THIS(VTS(o5, 0), o5, (uint32_t)&tmp);
-        CALL_THIS(VTS(obj2, 8), obj2, tmp, 0xffffffff);
-        U32(U32(obj2 + 0x28) + tmp * 4) = 0;
-        o3 = U32(U32(obj2 + 0x60) + tmp * 8 + 4);
-        CALL_THIS(VTS(p, 0x4c), p, o3, U32(self + 0x1bc) + 0xf,
-                  U32(self + 0x1c8) - U32(self + 0x1b8), (uint32_t)&s[4], 0, 0);
+        kind = (uint16_t)self->shown_card;
+        icon_index = CALL(Card_Attribute, kind) & 0xffff;
+        list = &self->pictures.list;
+        index = 0;
+        VCALL(self->pictures.list.ref.obj, 0, &index);
+        VCALL(list, 8, index, 0xffffffff);
+        FIELD(uint32_t *, list, 0x28)[index] = 0;
+        icon = (Surface *)((OwnedPtr *)list->images.first)[index].ptr;
+        VCALL(icon, 0x38, (uint32_t)&scratch[0], (uint32_t)&scratch[2]);
+        cell_width = (uint32_t)((int32_t)scratch[0] / *(int32_t *)(self->pictures.list.names + 4));
+        scratch[5] = 0;
+        scratch[4] = (icon_index - 1) * cell_width;
+        scratch[0] = cell_width;
+        scratch[6] = icon_index * cell_width;
+        scratch[7] = scratch[2];
+        index = 0;
+        source = list->ref.obj;
+        VCALL(source, 0, &index);
+        VCALL(list, 8, index, 0xffffffff);
+        FIELD(uint32_t *, list, 0x28)[index] = 0;
+        icon = (Surface *)((OwnedPtr *)list->images.first)[index].ptr;
+        VCALL(surface, 0x4c, icon, self->left - 1, self->bottom - self->unknown_1b8, (uint32_t)&scratch[4], 0, 0);
+
+        kind = (uint16_t)self->shown_card;
+        icon_index = CALL(Card_Type, kind) & 0xffff;
+        index = 1;
+        source = list->ref.obj;
+        VCALL(source, 0, &index);
+        VCALL(list, 8, index, 0xffffffff);
+        FIELD(uint32_t *, list, 0x28)[index] = 0;
+        icon = (Surface *)((OwnedPtr *)list->images.first)[index].ptr;
+        VCALL(icon, 0x38, (uint32_t)&scratch[0], (uint32_t)&scratch[2]);
+        cell_width = (uint32_t)((int32_t)scratch[0] / *(int32_t *)(self->pictures.list.names + 0xc));
+        scratch[5] = 0;
+        scratch[4] = (icon_index - 1) * cell_width;
+        scratch[0] = cell_width;
+        scratch[6] = icon_index * cell_width;
+        scratch[7] = scratch[2];
+        index = 1;
+        source = list->ref.obj;
+        VCALL(source, 0, &index);
+        VCALL(list, 8, index, 0xffffffff);
+        FIELD(uint32_t *, list, 0x28)[index] = 0;
+        icon = (Surface *)((OwnedPtr *)list->images.first)[index].ptr;
+        VCALL(surface, 0x4c, icon, self->left + 0xf, self->bottom - self->unknown_1b8, (uint32_t)&scratch[4], 0, 0);
     }
 
-    ret = U32(self + 0x14);
-    if (ret != 0) {
-        obj_a = self + 0xc8;
-        o4 = CALL_THIS(VTS(obj_a, 8), obj_a);
-        CALL_THIS(VTS(o4, 0x38), o4, (uint32_t)&s[3], (uint32_t)&tmp);
-        w = *(uint16_t *)(self + 0x14);
-        h = U32(self + 0x1c8) - U32(self + 0x1c0);
-        if (CALL(Card_IsMonster, w) != 0) {
-            h += 0xffffffffu - U32(self + 0x1b8);
+    result = self->shown_card;
+    if (result != 0) {
+        text_layout = &self->text_layout;
+        layout = (void *)VCALL(text_layout, 8);
+        VCALL(layout, 0x38, (uint32_t)&scratch[3], (uint32_t)&index);
+        kind = (uint16_t)self->shown_card;
+        height = self->bottom - self->top;
+        if (CALL(Card_IsMonster, kind) != 0) {
+            height += 0xffffffffu - self->unknown_1b8;
         }
-        s[5] = U32(self + 0x1c0);
-        s[4] = 0;
-        s[6] = 0x320;
-        s[7] = U32(self + 0x1c0) + h;
-        o5 = U32(self + 0x1dc);
-        r = CALL_THIS(VTS(o5, 0x2c), o5);
-        o = CALL_THIS(VTS(obj_a, 8), obj_a);
-        ret = CALL_THIS(VTS(p, 0x4c), p, o, U32(self + 0x1bc), U32(self + 0x1c0) - r,
-                        0, 0, (uint32_t)&s[4]);
+        scratch[5] = self->top;
+        scratch[4] = 0;
+        scratch[6] = 0x320;
+        scratch[7] = self->top + height;
+        source = self->scroll;
+        value = VCALL(source, 0x2c);
+        picture = (void *)VCALL(text_layout, 8);
+        result = VCALL(surface, 0x4c, picture, self->left, self->top - value, 0, 0, (uint32_t)&scratch[4]);
     }
-    return ret;
+    return result;
 }

@@ -1,51 +1,38 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
 
-GAME_FN(0x57dc40, CDECLCALL, uint32_t, Cost_RevivalJam, (uint16_t *p))
+/* Revival Jam's cost: pay 1000 life points to bring it back from the graveyard */
+GAME_FN(0x57dc40, CDECLCALL, uint32_t, Cost_RevivalJam, (Effect *effect))
 {
-    uint16_t v = *(uint16_t *)((uint8_t *)p + 2);
-    uint32_t st;
-
-    if ((v & 0xfc0) != 0x540)
+    if (effect->index != 0x15)
         return 1;
 
-    st = (uint32_t)(Ask_CostStep >> 8);
-    if (st == 0) {
-        uint32_t idx = v & 1;
-        uint16_t *tbl = &Player_LifePoints;
+    uint32_t step = Ask_CostStep >> 8;
 
-        if (tbl[idx * 1698u] <= 1000u)
-            return 0xffffffffu;
-
-        if ((((Duel_Seats >> 1) & 3) >> (v & 1)) & 1) {
+    if (step == 0) {
+        uint32_t player = effect->player;
+        if (PLAYER_OF(player)->life <= 1000)
+            return 0xffffffff;
+        if (IS_COMPUTER(player)) {
             Dialog_Answer = 1;
         } else {
-            uint8_t buf[256];
-            uint32_t arg = *(uint16_t *)p;
-            uint32_t r = CALL(Card_Name, arg);
-            CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0x48, r);
-            CALL(Dialog_SetText, (uint32_t)(uintptr_t)buf);
-            CALL(Dialog_SetKind, 1, 0);
+            char text[256];
+            uint32_t name = CALL(Card_Name, effect->id);
+            CALL(Format_ExpandString, text, 0x48, name);
+            CALL(Dialog_SetText, text);
+            CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
         }
-    } else if (st == 1) {
+    } else if (step == 1) {
         if (Dialog_Answer != 0) {
-            uint16_t v2;
-            uint8_t d, c;
-            uint32_t arg3;
-
-            CALL(Player_PayLife, v & 1, 1000);
-            v2 = *(uint16_t *)((uint8_t *)p + 2);
-            d = Duel_Phase;
-            c = (uint8_t)(((uint8_t)~((uint8_t)v2) ^ d) & 1);
-            c = (uint8_t)(c + 1);
-            c = (uint8_t)(c << 4);
-            c = (uint8_t)((c & 0xf3) | 3);
-            arg3 = (((uint32_t)(*(uint16_t *)((uint8_t *)p + 4) >> 5) & 0xff) << 8) | (uint32_t)c;
-            CALL(Player_AddMark, (uint32_t)(v2 & 1), (uint32_t)*(uint16_t *)p, arg3);
+            CALL(Player_PayLife, effect->player, 1000);
+            uint16_t from = FIELD(uint16_t, effect, 2);
+            uint32_t turns = ((~from ^ Duel_Phase) & 1) + 1;
+            uint32_t value = (FIELD(uint16_t, effect, 4) >> 5 & 0xff) << 8 | (turns << 4 | LINK_MARK);
+            CALL(Player_AddMark, from & 1, effect->id, value);
         }
     } else {
-        return 0xffffffffu;
+        return 0xffffffff;
     }
 
-    Ask_CostStep = (uint16_t)(Ask_CostStep + 0x100);
+    Ask_CostStep = Ask_CostStep + 0x100;
     return 0;
 }

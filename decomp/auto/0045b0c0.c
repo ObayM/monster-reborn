@@ -1,10 +1,7 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* forwards an argument to the virtual method at vtable+0xd4 of the object at self+8 */
-GAME_FN(0x45b0c0, THISCALL, uint32_t, Holder_CallSlotD4, (uint8_t *self, uint32_t arg))
+/* forwards one argument to the virtual method at vtable offset 0xd4 of the object at holder+8 */
+GAME_FN(0x45b0c0, THISCALL, uint32_t, Holder_CallSlotD4, (uint8_t *holder, uint32_t a1))
 {
-    uint8_t *obj = (uint8_t *)FIELD(uint32_t, self, 0x8);
-    uint32_t vtbl = FIELD(uint32_t, obj, 0x0);
-    uint32_t fn = FIELD(uint32_t, (void *)vtbl, 0xd4);
-    return CALL_THIS(fn, obj, arg);
+    return VCALL(FIELD(void *, holder, 8), 0xd4, a1);
 }

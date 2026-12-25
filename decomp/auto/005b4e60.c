@@ -1,12 +1,11 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5b4e60, CDECLCALL, uint32_t, Cpu_WantsBurningLand, (uint8_t *param)) {
-    uint32_t sel = param[2] & 1u;
-    uint32_t other = (0xffffffffu - sel) & 1u;
-    uint16_t *table = &Player_LifePoints;
+/* wants it when the other player is low on life points, or we have plenty to spare */
+GAME_FN(0x5b4e60, CDECLCALL, uint32_t, Cpu_WantsBurningLand, (Effect *effect)) {
+    uint32_t player = effect->player;
 
-    if (table[other * 0x6a2u] <= 0x1f4u) {
+    if (PLAYER_OF(1 - player)->life <= 500) {
         return 1;
     }
-    return table[sel * 0x6a2u] > 0x5dcu;
+    return PLAYER_OF(player)->life > 1500;
 }

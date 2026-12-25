@@ -1,10 +1,9 @@
-#include "../decomp.h"
+#include "../types/crt_file.h"
 
-/* CRT-style locked wrapper: lock(arg), call worker(arg, a, b), unlock(arg) */
-GAME_FN(0x5c5767, CDECLCALL, uint32_t, Crt_FSeek, (uint32_t p1, uint32_t p2, uint32_t p3)) {
-    uint32_t r;
-    CALL(CRT_LockFile, p1);
-    r = CALL(Crt_FSeekLocked, p1, p2, p3);
-    CALL(CRT_UnlockFile, p1);
-    return r;
+/* fseek with the stream lock held around the real work */
+GAME_FN(0x5c5767, CDECLCALL, uint32_t, Crt_FSeek, (CrtFile *stream, int32_t offset, int32_t whence)) {
+    CALL(CRT_LockFile, stream);
+    uint32_t result = CALL(Crt_FSeekLocked, stream, offset, whence);
+    CALL(CRT_UnlockFile, stream);
+    return result;
 }

@@ -1,6 +1,5 @@
 #include "../decomp.h"
 
 GAME_FN(0x5beed0, CDECLCALL, uint32_t, Cursor_IsOnCard, (void)) {
-    uint8_t *p = (uint8_t *)Duel_Pointer;
-    return p[4];
+    return FIELD(uint8_t, Duel_Pointer, 4);
 }

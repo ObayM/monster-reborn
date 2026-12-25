@@ -1,34 +1,16 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5b5950, CDECLCALL, uint32_t, Cpu_WantsMegamorph, (uint8_t *param_1)) {
-    uint16_t *tbl = (uint16_t *)ADDR(Player_LifePoints);
-    uint32_t bit = param_1[2] & 1;
-    uint32_t other = bit ^ 1;
-    uint16_t self_val = tbl[bit * 0x6a2];
-    uint16_t other_val = tbl[other * 0x6a2];
-
-    if (self_val >= other_val) {
+/* only while it's behind on life points, and only if a monster worth doubling is out */
+GAME_FN(0x5b5950, CDECLCALL, uint32_t, Cpu_WantsMegamorph, (Effect *effect)) {
+    uint32_t player = effect->player;
+    if (PLAYER_OF(player)->life >= PLAYER_OF(player ^ 1)->life)
         return 0;
-    }
 
-    uint32_t handle = CALL(Cpu_PickEquipTarget, param_1, bit, 0xffffffffu, 0u);
-    uint32_t bit2 = param_1[2] & 1;
-    uint32_t res = CALL(Place_CountLinkedKind, bit2, handle, 0x290u);
-
-    if (res != 0) {
-        uint32_t bit3 = param_1[2] & 1;
-        handle = CALL(Cpu_PickEquipTarget, param_1, bit3, handle, 0u);
-    }
-
-    if ((int32_t)handle < 0) {
+    uint32_t target = CALL(Cpu_PickEquipTarget, effect, effect->player, -1, 0);
+    if (CALL(Place_CountLinkedKind, effect->player, target, KIND_MEGAMORPH) != 0)
+        target = CALL(Cpu_PickEquipTarget, effect, effect->player, target, 0);
+    if ((int32_t)target < 0)
         return 0;
-    }
 
-    uint32_t bit4 = param_1[2] & 1;
-    uint32_t value = CALL(Monster_Attack, bit4, handle);
-
-    if ((int32_t)value >= 0x5dc) {
-        return 1;
-    }
-    return 0;
+    return (int32_t)CALL(Monster_Attack, effect->player, target) >= 1500;
 }

@@ -11,13 +11,10 @@ GAME_FN(0x5cfd6a, CDECLCALL, uint32_t, String_FindCharMb, (uint8_t *str, uint32_
 
     for (;;) {
         uint32_t c = *p;
-        if (c == 0) {
-            break;
-        }
-        if ((GAME_VAR(uint8_t, ADDR(Codepage_LeadByteFlags) + c) & 4) == 0) {
-            if (ch == c) {
-                break;
-            }
+        if (c == 0) break;
+        if ((Codepage_LeadByteFlags[c] & 4) == 0) {
+            if (ch == c) break;
+            p++;
         } else {
             uint8_t next = p[1];
             p++;
@@ -29,10 +26,10 @@ GAME_FN(0x5cfd6a, CDECLCALL, uint32_t, String_FindCharMb, (uint8_t *str, uint32_
                 CALL(Crt_Unlock, 0x19);
                 return (uint32_t)(p - 1);
             }
+            p++;
         }
-        p++;
     }
 
     CALL(Crt_Unlock, 0x19);
-    return (ch == (uint32_t)*p) ? (uint32_t)p : 0;
+    return (ch == *p) ? (uint32_t)p : 0;
 }

@@ -1,18 +1,12 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 /* Mystical Space Typhoon and Dust Tornado on cards set this turn, in the end phase */
-GAME_FN(0x5b1f10, CDECLCALL, uint32_t, Cpu_WantsToHitNewCards, (uint8_t *param_1)) {
-    if ((Duel_Phase & 0xe) == 0xa) {
-        uint32_t a = (0xffffffffu - (uint32_t)(param_1[2] & 1)) & 1u;
-        uint8_t *p = (uint8_t *)(ADDR(SpellPlace_Flags) + a * 0xd44);
-        int i;
-
-        for (i = 5; i <= 10; i++) {
-            if ((*(uint32_t *)(p - 6) & 0xfff) != 0 && (p[1] & 4) == 0) {
-                return 1;
-            }
-            p += 0x90;
-        }
+GAME_FN(0x5b1f10, CDECLCALL, uint32_t, Cpu_WantsToHitNewCards, (Effect *effect)) {
+    if (DUEL.phase.phase != PHASE_END) return 0;
+    uint32_t player = effect->player ^ 1;
+    for (uint32_t place = PLACE_SPELL; place <= PLACE_FIELD; place++) {
+        Place *spot = PLACE_OF(player, place);
+        if (spot->card.id != 0 && !spot->may_use) return 1;
     }
     return 0;
 }

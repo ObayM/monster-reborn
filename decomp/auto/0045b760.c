@@ -1,36 +1,21 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* shared-ref destructor: last holder of the circular list destroys a vector-like object (16-byte elements) */
-GAME_FN(0x45b760, THISCALL, void, SharedRef_DestructStringList, (uint32_t *self)) {
-    uint32_t *next;
-    self[0] = ADDR(StringListRef_Vtable);
-    next = (uint32_t *)self[2];
-    if (next == NULL) {
-        self[1] = 0;
-        self[0] = ADDR(BaseRef_Vtable);
-        return;
-    }
-    if (next == self) {
-        uint32_t obj = self[1];
-        if (obj != 0) {
-            uint32_t end = FIELD(uint32_t, obj, 8);
-            uint32_t p = FIELD(uint32_t, obj, 4);
-            while (p != end) {
-                CALL(String_Tidy, p, 1);
-                p += 0x10;
-            }
-            CALL(Mem_Free, FIELD(uint32_t, obj, 4));
-            FIELD(uint32_t, obj, 4) = 0;
-            FIELD(uint32_t, obj, 8) = 0;
-            FIELD(uint32_t, obj, 0xc) = 0;
-            CALL(Mem_Free, obj);
-        }
-    } else {
-        next[3] = self[3];
-        FIELD(uint32_t, self[3], 8) = self[2];
-    }
-    self[3] = 0;
-    self[2] = 0;
-    self[1] = 0;
-    self[0] = ADDR(BaseRef_Vtable);
+/* destroys the vector of strings: every element, then the array and its allocator block */
+static void DestroyStringVector(void *obj) {
+    Vector *vec = (Vector *)obj;
+    uint8_t *last = vec->last;
+    for (uint8_t *element = vec->first; element != last; element += sizeof(String))
+        CALL(String_Tidy, (String *)element, 1);
+    CALL(Mem_Free, vec->first);
+    vec->first = NULL;
+    vec->last = NULL;
+    vec->end = NULL;
+    CALL(Mem_Free, vec);
+}
+
+/* shared-ref destructor: the last holder destroys a vector of strings */
+GAME_FN(0x45b760, THISCALL, void, SharedRef_DestructStringList, (SharedRef *self)) {
+    self->vtbl = ADDR(StringListRef_Vtable);
+    SHARED_REF_LEAVE(self, DestroyStringVector)
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

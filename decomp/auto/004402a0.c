@@ -1,117 +1,81 @@
-#include "../decomp.h"
+#include "../types/dialogs.h"
+#include "../types/keys.h"
 
-/* updates the active item selection from input, notifies the scene, and handles item activation */
-GAME_FN(0x4402a0, THISCALL, void, ChoiceDialog_Update, (uint8_t *self)) {
+/* moves the choice cursor with up and down, and answers when a highlighted button is confirmed */
+GAME_FN(0x4402a0, THISCALL, void, ChoiceDialog_Update, (ChoiceDialog *self)) {
     int32_t i;
-    uint8_t *frame;
-    uint32_t vt;
 
     CALL(Popup_UpdateFade, self);
 
-    if (FIELD(uint8_t, self, 0x19) != 0) {
+    if (self->dialog.popup.done != 0) {
         return;
     }
-    if (FIELD(uint32_t, self, 0x14) != 0) {
+    if (self->dialog.popup.fade != 0) {
         return;
     }
 
-    vt = FIELD(uint32_t, self, 0x48);
-    CALL_THIS(*(uint32_t *)(vt + 0x10), self + 0x48, 0xffffffffu);
+    /* the text style object embedded at 0x48, its layout is not worked out */
+    uint32_t style_vtable = FIELD(uint32_t, self, 0x48);
+    CALL_THIS(*(uint32_t *)(style_vtable + 0x10), (uint8_t *)self + 0x48, 0xffffffff);
 
-    i = 0;
-    while (i < FIELD(int32_t, self, 0xe8)) {
-        uint32_t base = FIELD(uint32_t, self, 0xf8);
-        uint32_t arg2 = FIELD(uint32_t, self, 0x20);
-        uint32_t arg1 = FIELD(uint32_t, self, 0x1c);
-        uint32_t item = *(uint32_t *)(base + (((uint32_t)i) << 4) + 4);
-        uint32_t ivt = *(uint32_t *)item;
-
-        CALL_THIS(*(uint32_t *)(ivt + 4), (void *)item, arg1, arg2);
-        i++;
+    for (i = 0; i < self->count; i++) {
+        DialogButton *button = (DialogButton *)((SharedRef *)self->buttons.first)[i].obj;
+        VCALL(button, CONTROL_SET_ORIGIN, self->dialog.popup.x, self->dialog.popup.y);
     }
 
-    frame = (uint8_t *)guest_frame();
+    uint8_t *frame = (uint8_t *)guest_frame();
 
-    if ((uint8_t)CALL(Keys_IsPressed, (void *)(uint32_t)Keys_Object, 1) != 0) {
-        int32_t idx = FIELD(int32_t, self, 0xec);
-        uint32_t base;
-        uint32_t item;
-        uint32_t ivt;
-        uint32_t baseX, dx, dy, x, baseY, y;
+    if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_UP) != 0) {
+        int32_t selected = self->selected;
 
-        idx -= (idx > 0) ? 1 : 0;
-        FIELD(int32_t, self, 0xec) = idx;
+        if (selected > 0) {
+            selected--;
+        }
+        self->selected = selected;
 
-        base = FIELD(uint32_t, self, 0xf8);
-        item = *(uint32_t *)(base + (((uint32_t)idx) << 4) + 4);
-        ivt = *(uint32_t *)item;
+        DialogButton *button = (DialogButton *)((SharedRef *)self->buttons.first)[selected].obj;
+        VCALL(button, CONTROL_GET_POSITION, frame + 0x10, frame + 0x14);
 
-        CALL_THIS(*(uint32_t *)(ivt + 0x10), (void *)item, frame + 0x10, frame + 0x14);
-
-        baseX = FIELD(uint32_t, self, 0x1c);
-        dx = *(uint32_t *)(frame + 0x10);
-        dy = *(uint32_t *)(frame + 0x14);
-        x = baseX + dx;
-        baseY = FIELD(uint32_t, self, 0x20);
-        y = baseY + dy;
-
+        uint32_t x = self->dialog.popup.x + *(uint32_t *)(frame + 0x10);
+        uint32_t y = self->dialog.popup.y + *(uint32_t *)(frame + 0x14);
         CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, 0, x, y);
         CALL(Sound_PlayMenu, 0);
-    }
-    else if ((uint8_t)CALL(Keys_IsPressed, (void *)(uint32_t)Keys_Object, 2) != 0) {
-        int32_t limit = (int32_t)((uint32_t)FIELD(int32_t, self, 0xe8) - 1u);
-        int32_t idx = FIELD(int32_t, self, 0xec);
-        uint32_t base;
-        uint32_t item;
-        uint32_t ivt;
-        uint32_t baseX, dx, dy, x, baseY, y;
+    } else if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_DOWN) != 0) {
+        int32_t selected = self->selected;
 
-        idx += (idx < limit) ? 1 : 0;
-        FIELD(int32_t, self, 0xec) = idx;
+        if (selected < self->count - 1) {
+            selected++;
+        }
+        self->selected = selected;
 
-        base = FIELD(uint32_t, self, 0xf8);
-        item = *(uint32_t *)(base + (((uint32_t)idx) << 4) + 4);
-        ivt = *(uint32_t *)item;
+        DialogButton *button = (DialogButton *)((SharedRef *)self->buttons.first)[selected].obj;
+        VCALL(button, CONTROL_GET_POSITION, frame + 0x14, frame + 0x10);
 
-        CALL_THIS(*(uint32_t *)(ivt + 0x10), (void *)item, frame + 0x14, frame + 0x10);
-
-        baseX = FIELD(uint32_t, self, 0x1c);
-        dx = *(uint32_t *)(frame + 0x14);
-        dy = *(uint32_t *)(frame + 0x10);
-        x = baseX + dx;
-        baseY = FIELD(uint32_t, self, 0x20);
-        y = baseY + dy;
-
+        uint32_t x = self->dialog.popup.x + *(uint32_t *)(frame + 0x14);
+        uint32_t y = self->dialog.popup.y + *(uint32_t *)(frame + 0x10);
         CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, 0, x, y);
         CALL(Sound_PlayMenu, 0);
     }
 
-    i = 0;
-    while (i < FIELD(int32_t, self, 0xe8)) {
-        uint32_t base = FIELD(uint32_t, self, 0xf8);
-        uint32_t item = *(uint32_t *)(base + (((uint32_t)i) << 4) + 4);
+    for (i = 0; i < self->count; i++) {
+        DialogButton *button = (DialogButton *)((SharedRef *)self->buttons.first)[i].obj;
 
-        if (*(uint32_t *)(item + 0x28) != 0) {
-            if ((uint8_t)CALL(Keys_IsPressed, (void *)(uint32_t)Keys_Object, 6) != 0) {
-                base = FIELD(uint32_t, self, 0xf8);
-                item = *(uint32_t *)(base + (((uint32_t)i) << 4) + 4);
-                CALL(DialogButton_Press, (void *)item);
+        if (button->hover_time != 0) {
+            if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_CONFIRM) != 0) {
+                button = (DialogButton *)((SharedRef *)self->buttons.first)[i].obj;
+                CALL(DialogButton_Press, button);
                 break;
             }
         }
-        i++;
     }
 
-    i = 0;
-    while (i < FIELD(int32_t, self, 0xe8)) {
-        uint32_t base = FIELD(uint32_t, self, 0xf8);
-        uint32_t item = *(uint32_t *)(base + (((uint32_t)i) << 4) + 4);
+    for (i = 0; i < self->count; i++) {
+        DialogButton *button = (DialogButton *)((SharedRef *)self->buttons.first)[i].obj;
 
-        if (*(uint8_t *)(item + 0x26) != 0) {
-            FIELD(uint8_t, self, 0x19) = 1;
-            FIELD(uint32_t, self, 0x10) = (uint32_t)i;
+        if (button->pressed != 0) {
+            self->dialog.popup.done = 1;
+            self->dialog.popup.answer = i;
             CALL(Sound_PlayMenu, 1);
         }
-        i++;
     }
 }

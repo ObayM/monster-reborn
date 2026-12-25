@@ -1,17 +1,16 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 /* takes the spell Magician of Faith is after */
-GAME_FN(0x5b3250, CDECLCALL, uint32_t, Cpu_WantsGraverobberFirst, (uint8_t *param_1, uint8_t *param_2)) {
-    if (param_2 == NULL) {
+GAME_FN(0x5b3250, CDECLCALL, uint32_t, Cpu_WantsGraverobberFirst, (const Effect *effect, const Effect *target)) {
+    if (target == NULL) {
         return 0;
     }
-    if (((param_1[2] ^ param_2[2]) & 1) == 0) {
+    if (effect->player == target->player) {
         return 0;
     }
-    uint32_t id = CALL(Card_Kind, (uint32_t)*(uint16_t *)param_2);
-    if ((uint16_t)id != 0x1ab) {
+    if ((uint16_t)CALL(Card_Kind, target->id) != KIND_MAGICIAN_OF_FAITH) {
         return 0;
     }
-    Cpu_GraverobberPick = (uint16_t)(*(uint16_t *)(param_2 + 6) & 0xfff);
+    Cpu_GraverobberPick = target->targets[0] & 0xfff;
     return 1;
 }

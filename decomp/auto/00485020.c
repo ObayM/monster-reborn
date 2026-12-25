@@ -1,61 +1,49 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* destructor: drops three shared refs, tears down sub-objects, then resets the base vtable */
-static void SharedRef_Drop_485020(uint32_t *p, uint32_t vt) {
-    uint32_t n;
-    p[0] = vt;
-    n = p[2];
-    if (n != 0) {
-        if (n == (uint32_t)p) {
-            uint32_t obj = p[1];
-            if (obj != 0) {
+/* unhooks a shared ref from its ring, deleting the object when this ref is alone on it, and resets it to the base vtable */
+static void SharedRef_Drop(SharedRef *ref, uint32_t vtable) {
+    ref->vtbl = vtable;
+    if (ref->next) {
+        if (ref->next == ref) {
+            void *obj = ref->obj;
+            if (obj) {
                 CALL_THIS(*(uint32_t *)*(uint32_t *)obj, obj, 1);
             }
         } else {
-            ((uint32_t *)n)[3] = p[3];
-            ((uint32_t *)p[3])[2] = p[2];
+            ref->next->prev = ref->prev;
+            ref->prev->next = ref->next;
         }
-        p[3] = 0;
-        p[2] = 0;
+        ref->prev = NULL;
+        ref->next = NULL;
     }
-    p[1] = 0;
-    p[0] = ADDR(BaseRef_Vtable);
+    ref->obj = NULL;
+    ref->vtbl = ADDR(BaseRef_Vtable);
 }
 
+/* destructor: drops the shared refs, tears down the pictures and screen object, clears the screen list */
 GAME_FN(0x485020, THISCALL, void, ResultScreen_Destruct, (uint32_t *self)) {
-    uint32_t *esi;
-    uint32_t *edi;
-    uint32_t *local;
+    SharedRef_Drop((SharedRef *)(self + 0x3c), ADDR(FileWindowRef_Vtable));    /* the file window ref at 0xf0 */
+    SharedRef_Drop((SharedRef *)(self + 0x38), ADDR(MessageBoxRef_Vtable));    /* the message box ref at 0xe0 */
+    SharedRef_Drop((SharedRef *)(self + 0x34), 0x5db048);                      /* the third ref at 0xd0 */
 
-    SharedRef_Drop_485020(self + 0x3c, ADDR(FileWindowRef_Vtable));
-    SharedRef_Drop_485020(self + 0x38, ADDR(MessageBoxRef_Vtable));
-    SharedRef_Drop_485020(self + 0x34, 0x5db048);
+    uint32_t *screen = self + 0xb;      /* the screen object at 0x2c */
+    uint32_t *pictures = screen + 6;    /* the pictures list at 0x44 */
+    CALL(String_Tidy, (uint32_t)(pictures + 0x1f), 1);    /* its file name string */
+    pictures[0] = ADDR(ImageList_Vtable);
+    CALL(ImageList_FreeAll, (uint32_t)pictures);
+    CALL(OwnVec_Clear, (uint32_t)(pictures + 0x17));
+    CALL(AssetList_Destruct, (uint32_t)pictures);
+    CALL(ScreenObject_Destruct, (uint32_t)screen);
 
-    edi = self + 0xb;
-    esi = edi + 6;
-    CALL(String_Tidy, (uint32_t)(esi + 0x1f), 1);
-    esi[0] = ADDR(ImageList_Vtable);
-    CALL(ImageList_FreeAll, (uint32_t)esi);
-    CALL(OwnVec_Clear, (uint32_t)(esi + 0x17));
-    CALL(AssetList_Destruct, (uint32_t)esi);
-    CALL(ScreenObject_Destruct, (uint32_t)edi);
-
-    esi = self + 6;
-    esi[0] = ADDR(ObjectList_Vtable);
-    {
-        uint32_t *tmp = esi;
-        local = tmp;
-        CALL(DwordMap_EraseKey, 0x5f3328, (uint32_t)&local);
-    }
-    if (esi != 0) {
-        esi = esi + 1;
-    } else {
-        esi = 0;
-    }
-    CALL_THIS(AT_Vector_DestroyRefs, (uint32_t)esi, esi[1], esi[2]);
-    CALL(Mem_Free, esi[1]);
-    esi[1] = 0;
-    esi[2] = 0;
-    esi[3] = 0;
+    uint32_t *list = self + 6;          /* the screen list object at 0x18 */
+    list[0] = ADDR(ObjectList_Vtable);
+    uint32_t *key = list;
+    CALL(DwordMap_EraseKey, 0x5f3328, (uint32_t)&key);
+    uint32_t *first = list ? list + 1 : 0;
+    CALL_THIS(AT_Vector_DestroyRefs, (uint32_t)first, first[1], first[2]);
+    CALL(Mem_Free, first[1]);
+    first[1] = 0;
+    first[2] = 0;
+    first[3] = 0;
     self[0] = ADDR(Screen_BaseVtable);
 }

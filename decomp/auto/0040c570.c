@@ -9,6 +9,7 @@ struct VSRef {
 };
 _Static_assert(offsetof(VSRef, obj) == 4 && offsetof(VSRef, next) == 8 && offsetof(VSRef, prev) == 0xc, "VSRef");
 
+/* make d take over s's object: let go of what d holds, then join d into s's ring */
 static void VSRef_InlineAssign_40c570(VSRef *d, VSRef *s) {
     CALL_THIS(((uint32_t *)d->vtbl)[1], d);
     if (s->next) {

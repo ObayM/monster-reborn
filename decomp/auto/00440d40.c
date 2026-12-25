@@ -1,12 +1,11 @@
-#include "../decomp.h"
+#include "../types/dialogs.h"
 
-/* calls a two-argument method on the global object at Pointer_Object with values derived from this */
-GAME_FN(0x440d40, THISCALL, uint32_t, CoinDialog_ShowPointer, (uint8_t *self)) {
-    int32_t v = (int32_t)FIELD(uint32_t, self, 0x30);
-    int32_t a = (int32_t)FIELD(uint32_t, self, 0x1c);
-    int32_t b = (int32_t)FIELD(uint32_t, self, 0x20);
-    int32_t half = v / 2;
-    return CALL(PointerGlide_Start, Pointer_Object,
-              (uint32_t)(a - 0x32),
-              (uint32_t)(half + b - 0x19));
+/* moves the real mouse pointer to the middle of the coin window's left edge */
+GAME_FN(0x440d40, THISCALL, uint32_t, CoinDialog_ShowPointer, (CoinDialog *self)) {
+    Popup *popup = &self->dialog.popup;
+    int32_t height = popup->height;
+    int32_t x = popup->x;
+    int32_t y = popup->y;
+    int32_t half = height / 2;
+    return CALL(PointerGlide_Start, Pointer_Object, x - 0x32, half + y - 0x19);
 }

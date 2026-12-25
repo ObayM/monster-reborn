@@ -1,95 +1,95 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
 /* Converts a 12-byte extended-format value into packed 32- or 64-bit float bits using the supplied format descriptor. */
 GAME_FN(0x5cd173, CDECLCALL, uint32_t, ExtFloat_Convert, (uint8_t *src, uint32_t *out, uint8_t *cfg)) {
-    uint32_t signWord;
+    uint32_t expWord;
     uint32_t signMask;
-    int32_t ebx;
+    int32_t exponent;
     uint32_t *mant = (uint32_t *)((uint8_t *)guest_frame() + 0x18);
     uint32_t *saved = (uint32_t *)((uint8_t *)guest_frame() + 0x0c);
-    uint32_t esi;
-    uint32_t ret;
-    uint32_t f4;
-    uint32_t f8;
+    uint32_t expBits;
+    uint32_t result;
+    uint32_t maxExp;
+    uint32_t roundAt;
     uint32_t diff;
-    uint32_t f3;
+    uint32_t drop;
     uint32_t shift;
     uint32_t width;
     uint32_t packed;
     uint32_t signBit;
-    uint32_t highWord;
+    uint32_t topWord;
 
-    signWord = FIELD(uint16_t, src, 0x0a);
-    signMask = signWord & 0x8000u;
-    ebx = (int32_t)(signWord & 0x7fffu) - 0x3fff;
+    expWord = FIELD(uint16_t, src, 0x0a);
+    signMask = expWord & 0x8000u;
+    exponent = (int32_t)(expWord & 0x7fffu) - 0x3fff;
 
     mant[0] = FIELD(uint32_t, src, 0x06);
     mant[1] = FIELD(uint32_t, src, 0x02);
-    highWord = FIELD(uint16_t, src, 0x00);
-    mant[2] = highWord << 16;
+    topWord = FIELD(uint16_t, src, 0x00);
+    mant[2] = topWord << 16;
 
-    if (ebx == -0x3fff) {
-        esi = 0u;
+    if (exponent == -0x3fff) {
+        expBits = 0u;
         if (CALL(Mantissa_IsZero, mant) != 0u) {
-            ret = 0u;
+            result = 0u;
             goto pack;
         }
         CALL(Mantissa_Zero, mant);
-        ret = 2u;
+        result = 2u;
         goto pack;
     }
 
     CALL(Mantissa_Copy, saved, mant);
 
     if (CALL(Mantissa_RoundAt, mant, FIELD(uint32_t, cfg, 0x08)) != 0u) {
-        ebx = ebx + 1;
+        exponent = exponent + 1;
     }
 
-    f4 = FIELD(uint32_t, cfg, 0x04);
-    f8 = FIELD(uint32_t, cfg, 0x08);
-    diff = f4 - f8;
+    maxExp = FIELD(uint32_t, cfg, 0x04);
+    roundAt = FIELD(uint32_t, cfg, 0x08);
+    diff = maxExp - roundAt;
 
-    if (ebx < (int32_t)diff) {
+    if (exponent < (int32_t)diff) {
         CALL(Mantissa_Zero, mant);
-        esi = 0u;
-        ret = 2u;
+        expBits = 0u;
+        result = 2u;
         goto pack;
     }
 
-    if (ebx > (int32_t)f4) {
-        if (ebx < (int32_t)FIELD(uint32_t, cfg, 0x00)) {
-            f3 = FIELD(uint32_t, cfg, 0x0c);
-            esi = FIELD(uint32_t, cfg, 0x14);
+    if (exponent > (int32_t)maxExp) {
+        if (exponent < (int32_t)FIELD(uint32_t, cfg, 0x00)) {
+            drop = FIELD(uint32_t, cfg, 0x0c);
+            expBits = FIELD(uint32_t, cfg, 0x14);
             mant[0] &= 0x7fffffffu;
-            esi = esi + (uint32_t)ebx;
-            CALL(Mantissa_ShiftRight, mant, f3);
-            ret = 0u;
+            expBits = expBits + (uint32_t)exponent;
+            CALL(Mantissa_ShiftRight, mant, drop);
+            result = 0u;
             goto pack;
         } else {
             CALL(Mantissa_Zero, mant);
-            f3 = FIELD(uint32_t, cfg, 0x0c);
+            drop = FIELD(uint32_t, cfg, 0x0c);
             mant[0] |= 0x80000000u;
-            CALL(Mantissa_ShiftRight, mant, f3);
-            esi = FIELD(uint32_t, cfg, 0x14);
-            esi = esi + FIELD(uint32_t, cfg, 0x00);
-            ret = 1u;
+            CALL(Mantissa_ShiftRight, mant, drop);
+            expBits = FIELD(uint32_t, cfg, 0x14);
+            expBits = expBits + FIELD(uint32_t, cfg, 0x00);
+            result = 1u;
             goto pack;
         }
     }
 
-    esi = f4 - (uint32_t)ebx;
+    expBits = maxExp - (uint32_t)exponent;
     CALL(Mantissa_Copy, mant, saved);
-    CALL(Mantissa_ShiftRight, mant, esi);
+    CALL(Mantissa_ShiftRight, mant, expBits);
     CALL(Mantissa_RoundAt, mant, FIELD(uint32_t, cfg, 0x08));
     CALL(Mantissa_ShiftRight, mant, FIELD(uint32_t, cfg, 0x0c) + 1u);
-    esi = 0u;
-    ret = 2u;
+    expBits = 0u;
+    result = 2u;
 
 pack:
     shift = (31u - FIELD(uint32_t, cfg, 0x0c)) & 31u;
     width = FIELD(uint32_t, cfg, 0x10);
     signBit = (signMask != 0u) ? 0x80000000u : 0u;
-    packed = (esi << shift) | signBit | mant[0];
+    packed = (expBits << shift) | signBit | mant[0];
 
     if (width == 0x40u) {
         out[1] = packed;
@@ -98,5 +98,5 @@ pack:
         out[0] = packed;
     }
 
-    return ret;
+    return result;
 }

@@ -4,11 +4,9 @@
 GAME_FN(0x5c9b26, CDECLCALL, int32_t, String_CountLeadingAlpha, (const char *s)) {
     int32_t n = 0;
     for (;;) {
-        char c = *s;
-        s++;
+        char c = *s++;
         if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')))
-            break;
+            return n;
         n++;
     }
-    return n;
 }

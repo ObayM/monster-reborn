@@ -32,13 +32,13 @@ _Static_assert(sizeof(SharedRef) == 0x10, "SharedRef");
 
 /* leaves the ring. The last one out gets rid of the object, `gone` is the code for that */
 #define SHARED_REF_LEAVE(self, gone) \
-    if (self->next) { \
-        void *obj = self->obj; \
-        if (self->next == self) { if (obj) { gone; } } \
-        else { self->next->prev = self->prev; self->prev->next = self->next; } \
-        self->prev = self->next = NULL; \
+    if ((self)->next) { \
+        void *obj = (self)->obj; \
+        if ((self)->next == (self)) { if (obj) { gone; } } \
+        else { (self)->next->prev = (self)->prev; (self)->prev->next = (self)->next; } \
+        (self)->prev = (self)->next = NULL; \
     } \
-    self->obj = NULL;
+    (self)->obj = NULL;
 
 /* a virtual function of an object, by its offset in the table */
 #define VCALL(obj, slot, ...) CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), slot), obj, ##__VA_ARGS__)
@@ -68,9 +68,9 @@ static inline const char *String_Text(const String *s) { return s->text ? s->tex
     GAME_FN(addr, THISCALL, uint32_t, name, (SharedRef *self, void *obj, uint32_t owns)) { \
         self->obj = obj; self->vtbl = ADDR(vtable); self->next = self->prev = (uint8_t)owns ? self : NULL; return (uint32_t)self; }
 #define SHARED_REF_JOIN(self, other) \
-    if (other->next) { self->next = other; self->prev = other->prev; other->prev->next = self; other->prev = self; } \
-    else self->next = self->prev = NULL; \
-    self->obj = other->obj;
+    if ((other)->next) { (self)->next = (other); (self)->prev = (other)->prev; (other)->prev->next = (self); (other)->prev = (self); } \
+    else (self)->next = (self)->prev = NULL; \
+    (self)->obj = (other)->obj;
 #define GAME_REF_COPY(addr, name, vtable) \
     GAME_FN(addr, THISCALL, uint32_t, name, (SharedRef *self, SharedRef *other)) { \
         self->vtbl = ADDR(vtable); SHARED_REF_JOIN(self, other) return (uint32_t)self; }

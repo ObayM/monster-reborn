@@ -1,7 +1,7 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5b5270, CDECLCALL, uint32_t, Cpu_WantsMysticBox, (void *obj)) {
-    uint32_t side = FIELD(uint8_t, obj, 2) & 1;
-    int32_t count = (int32_t)CALL(Field_CountMonsters, side);
-    return (count > 1) ? 1 : 0;
+/* The computer wants Mystic Box when the other side has more than one monster. */
+GAME_FN(0x5b5270, CDECLCALL, uint32_t, Cpu_WantsMysticBox, (Effect *effect)) {
+    int32_t count = (int32_t)CALL(Field_CountMonsters, effect->player);
+    return count > 1;
 }

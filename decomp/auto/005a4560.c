@@ -1,54 +1,43 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x5a4560, CDECLCALL, uint32_t, EndPhase_InfiniteDismissal, (uint32_t param_1)) {
-    uint32_t accum;
-    uint32_t outer;
-    uint32_t bitBase;
-    int i;
-
+/* Infinite Dismissal: at the end of the turn it destroys every face up monster of level 3 or less that was normal summoned this turn. */
+GAME_FN(0x5a4560, CDECLCALL, uint32_t, EndPhase_InfiniteDismissal, (uint32_t player)) {
     if ((Duel_ListState & 0x7f00) != 0)
         return 1;
-    if (CALL(Field_CountActiveBoth, 0x52a) == 0)
+    if (CALL(Field_CountActiveBoth, KIND_INFINITE_DISMISSAL) == 0)
         return 1;
 
-    accum = 0;
-    for (outer = 0, bitBase = 0; bitBase < 0x20; outer++, bitBase += 0x10) {
-        uint8_t *p = (uint8_t *)ADDR(Place_Card) + (outer & 1) * 0xd44;
-        for (i = 0; i < 5; i++, p += 0x90) {
-            uint32_t raw;
-            uint16_t r;
-            if ((*(uint32_t *)p & 0xfff) == 0)
+    /* one bit per monster place, 16 bits per player: the places to destroy */
+    uint32_t mask = 0;
+    for (uint32_t side = 0, bit = 0; bit < 0x20; side++, bit += 0x10) {
+        /* the five monster places of this player, walked by bytes so the place size stays explicit */
+        uint8_t *place_ptr = (uint8_t *)ADDR(Place_Card) + (side & 1) * 0xd44;
+        for (int place = 0; place < 5; place++, place_ptr += 0x90) {
+            if ((*(uint32_t *)place_ptr & 0xfff) == 0)
                 continue;
-            if ((p[6] & 2) == 0)
+            if ((place_ptr[6] & 2) == 0)            /* face up */
                 continue;
-            raw = (uint32_t)*(uint16_t *)p & 0xfff;
-            r = (uint16_t)CALL(Card_Level, raw);
-            if (r > 3)
+            uint16_t level = (uint16_t)CALL(Card_Level, (uint32_t)*(uint16_t *)place_ptr & 0xfff);
+            if (level > 3)
                 continue;
-            if ((*(uint32_t *)(p + 0x8c) & 0x10000) == 0)
+            if ((*(uint32_t *)(place_ptr + 0x8c) & 0x10000) == 0)   /* normal summoned */
                 continue;
-            accum |= 1u << (((uint32_t)i + bitBase) & 31u);
+            mask |= 1u << ((uint32_t)place + bit);
         }
     }
-    if (accum == 0)
+    if (mask == 0)
         return 1;
 
-    {
-        uint32_t esi = 1 - param_1;
-        uint32_t eventArg;
-        uint32_t id;
-        uint32_t d, cx;
+    /* the card of the player who doesn't own this turn's end destroys, otherwise the other one's does */
+    uint32_t who = 1 - player;
+    if (CALL(Field_CountActive, who, KIND_INFINITE_DISMISSAL) == 0)
+        who = player;
+    CALL(Event_Post, EVENT_OF(who, EVENT_SHOW_WORKING), KIND_INFINITE_DISMISSAL, 1, 0);
+    uint32_t card = CALL(Card_FromKind, KIND_INFINITE_DISMISSAL) & 0xffff;
+    CALL(Field_Destroy, who, card, mask);
 
-        if (CALL(Field_CountActive, esi, 0x52a) == 0)
-            esi = param_1;
-        eventArg = (esi != 0) ? 0x801e : 0x1e;
-        CALL(Event_Post, eventArg, 0x52a, 1, 0);
-        id = CALL(Card_FromKind, 0x52a) & 0xffff;
-        /* accum was left on the stack by the previous call's push pair and is the third argument here */
-        CALL(Field_Destroy, esi, id, accum);
-        d = Duel_ListState;
-        cx = (((d & 0xff00) + 0x100) ^ d) & 0x7f00;
-        GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= (uint16_t)cx;
-    }
+    /* step the phase's list on to its next entry, bits 8 to 14 counting up and wrapping round */
+    uint32_t state = Duel_ListState;
+    GAME_VAR(uint16_t, ADDR(Duel_ListState)) ^= (uint16_t)((((state & 0xff00) + 0x100) ^ state) & 0x7f00);
     return 0;
 }

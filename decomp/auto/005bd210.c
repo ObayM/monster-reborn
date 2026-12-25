@@ -1,46 +1,47 @@
 #include "../decomp.h"
 
+/* sends this computer's deck and fusion deck to the other player */
 GAME_FN(0x5bd210, CDECLCALL, uint32_t, Net_SendDeck, (void)) {
-    uint32_t a = GAME_VAR(uint32_t, ADDR(Deck_MainCount));
-    uint32_t b = GAME_VAR(uint32_t, ADDR(Deck_FusionCount));
-    uint32_t acount = a & 0xffffu;
-    uint32_t bcount = b & 0xffffu;
+    uint32_t main_word = GAME_VAR(uint32_t, ADDR(Deck_MainCount));
+    uint32_t fusion_word = GAME_VAR(uint32_t, ADDR(Deck_FusionCount));
+    uint32_t main_count = main_word & 0xffff;
+    uint32_t fusion_count = fusion_word & 0xffff;
     uint8_t *out = &GAME_VAR(uint8_t, ADDR(Net_Outgoing));
 
     Net_Outgoing = 0xf004u;
-    Net_OutgoingData = (uint16_t)(((b & 0xffu) << 8) | (a & 0xffu));
+    Net_OutgoingData = (uint16_t)((fusion_word & 0xff) << 8 | (main_word & 0xff));
 
-    if (acount != 0) {
+    if (main_count != 0) {
         uint8_t *src = &GAME_VAR(uint8_t, ADDR(Deck_Main));
         uint8_t *dst = out + 4;
-        uint32_t n = acount >> 1;
+        uint32_t pairs = main_count >> 1;
 
-        while (n != 0) {
+        while (pairs != 0) {
             *(volatile uint32_t *)dst = *(volatile uint32_t *)src;
             src += 4;
             dst += 4;
-            --n;
+            --pairs;
         }
-        if ((acount & 1u) != 0) {
+        if ((main_count & 1) != 0) {
             *(volatile uint16_t *)dst = *(volatile uint16_t *)src;
         }
     }
 
-    if (bcount != 0) {
+    if (fusion_count != 0) {
         uint8_t *src = &GAME_VAR(uint8_t, ADDR(Deck_Fusion));
-        uint8_t *dst = out + (acount + 2u) * 2u;
-        uint32_t n = bcount >> 1;
+        uint8_t *dst = out + (main_count + 2u) * 2u;
+        uint32_t pairs = fusion_count >> 1;
 
-        while (n != 0) {
+        while (pairs != 0) {
             *(volatile uint32_t *)dst = *(volatile uint32_t *)src;
             src += 4;
             dst += 4;
-            --n;
+            --pairs;
         }
-        if ((bcount & 1u) != 0) {
+        if ((fusion_count & 1) != 0) {
             *(volatile uint16_t *)dst = *(volatile uint16_t *)src;
         }
     }
 
-    return CALL(Net_SendPacket, 0xa58160u, (acount + bcount + 2u) * 2u);
+    return CALL(Net_SendPacket, 0xa58160u, (main_count + fusion_count + 2u) * 2u);
 }

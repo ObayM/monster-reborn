@@ -1,37 +1,30 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x58e850, CDECLCALL, uint32_t, Run_Makiu, (uint8_t *self)) {
-    uint32_t r = CALL(Player_ChangeFlag, (uint32_t)FIELD(uint8_t, self, 2) & 1u, 0x12, 1);
-    if ((FIELD(uint8_t, self, 4) & 4u) != 0)
-        return r & 0xffff0000u;
+/* Makiu: its player takes no battle damage this turn, and any of the other player's face-up
+ * monsters with defense no higher than the targeted one's attack is destroyed */
+GAME_FN(0x58e850, CDECLCALL, uint32_t, Run_Makiu, (Effect *effect))
+{
+    uint32_t result = CALL(Player_ChangeFlag, effect->player, PLAYER_FLAG_NO_BATTLE, 1);
+    if (effect->negated) return result & 0xffff0000u;
 
-    uint32_t uStack_8 = 0;
-    if ((int32_t)CALL(Effect_TargetIsThere, (uint32_t)self, 0, (uint32_t)&uStack_8) == 0)
-        return 0;
+    uint32_t spot = 0;
+    if ((int32_t)CALL(Effect_TargetIsThere, effect, 0, &spot) == 0) return 0;
+    uint32_t player = spot & 0xff;
+    uint32_t place = spot >> 8 & 0xff;
+    if (CALL(Target_Makiu, effect, spot) == 0) return 0;
 
-    uint32_t uVar5 = uStack_8 & 0xffu;
-    uint32_t byte1 = (uStack_8 >> 8) & 0xffu;
-
-    if (CALL(Target_Makiu, (uint32_t)self, uStack_8) == 0)
-        return 0;
-
-    uint32_t slotB = CALL(Monster_Attack, uVar5, byte1);
-
-    uint32_t a = (0xffffffffu - uVar5) & 1u;
-    uint8_t *p = (uint8_t *)ADDR(Place_Flags) + a * 0xd44u;
-
-    uint32_t mask = 0;
+    uint32_t attack = CALL(Monster_Attack, player, place);
+    uint32_t other = ~player & 1;
+    uint32_t doomed = 0;
+    uint8_t *place_flags = (uint8_t *)ADDR(Place_Flags) + other * 0xd44;
     for (int32_t i = 0; i < 5; i++) {
-        if ((FIELD(uint32_t, p, -6) & 0xfffu) != 0 && (FIELD(uint8_t, p, 0) & 2u) != 0) {
-            uint32_t cv = CALL(Monster_Defense, 1u - uVar5, (uint32_t)i);
-            if ((int32_t)cv <= (int32_t)slotB) {
-                uint32_t sh = ((uint32_t)i - (uVar5 << 4) + 0x10u) & 31u;
-                mask |= 1u << sh;
-            }
+        if ((FIELD(uint32_t, place_flags, -6) & 0xfff) != 0 && (FIELD(uint8_t, place_flags, 0) & 2) != 0) {
+            uint32_t defense = CALL(Monster_Defense, 1 - player, (uint32_t)i);
+            if ((int32_t)defense <= (int32_t)attack)
+                doomed |= 1u << (((uint32_t)i - (player << 4) + 0x10) & 31);
         }
-        p += 0x90;
+        place_flags += 0x90;
     }
-
-    uint32_t r2 = CALL(Field_DestroyBy, (uint32_t)self, mask);
-    return r2 & 0xffff0000u;
+    uint32_t destroyed = CALL(Field_DestroyBy, effect, doomed);
+    return destroyed & 0xffff0000u;
 }

@@ -1,36 +1,26 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x58eee0, CDECLCALL, uint16_t, Run_LimiterRemoval, (void *param)) {
-    uint8_t *p = (uint8_t *)param;
-    uint32_t last_eax;
-    int32_t i;
-    int32_t off_i;
+GAME_FN(0x58eee0, CDECLCALL, uint16_t, Run_LimiterRemoval, (Effect *effect)) {
+    uint32_t result;
 
-    if ((FIELD(uint8_t, p, 4) & 4) != 0)
+    if (effect->negated)
         return 0;
 
-    last_eax = 0;
-    off_i = 0;
-    for (i = 0; off_i < 0x2d0; i++, off_i += 0x90) {
-        uint32_t sel = FIELD(uint8_t, p, 2) & 1;
-        uint32_t off = (uint32_t)off_i + sel * 0xd44;
+    result = 0;
+    for (uint32_t place = 0; place < 5; place++) {
+        uint32_t player = effect->player;
+        Place *spot = PLACE_OF(player, place);
 
-        last_eax = sel;
-        if ((FIELD(uint32_t, (uint8_t *)ADDR(Place_Card), off) & 0xfff) != 0 &&
-            (FIELD(uint8_t, (uint8_t *)ADDR(Place_Card), off + 6) & 2) != 0) {
-            uint32_t r1 = CALL(Monster_Race, sel, (uint32_t)i);
-            last_eax = r1;
-            if ((uint16_t)r1 == 7) {
-                uint32_t s1 = FIELD(uint8_t, p, 2) & 1;
-                uint32_t edi = CALL(Monster_Attack, s1, (uint32_t)i);
-                uint32_t q = (uint32_t)((int32_t)edi / 5);
-                uint32_t arg2 = q | 0x8000u;
-                uint32_t s2 = FIELD(uint8_t, p, 2) & 1;
-                uint32_t arg3 = (((uint32_t)i & 0xffu) << 8) | s2;
-                uint32_t s3 = FIELD(uint8_t, p, 2) & 1;
-                last_eax = CALL(Place_AddLinkFrom, s3, arg2, arg3, 0xc);
-            }
+        result = player;
+        if (spot->card.id == 0 || !spot->face_up)
+            continue;
+
+        result = CALL(Monster_Race, effect->player, place);
+        if ((uint16_t)result == 7) {
+            uint32_t attack = CALL(Monster_Attack, effect->player, place);
+            result = CALL(Place_AddLinkFrom, effect->player, ((int32_t)attack / 5) | 0x8000,
+                          place << 8 | effect->player, LINK_STATS_MARK);
         }
     }
-    return last_eax & 0xffff0000u;
+    return result & 0xffff0000;
 }

@@ -1,37 +1,28 @@
-#include "../decomp.h"
+#include "../types/audio.h"
 
-/* Scales each entry of a table by the given factor (value/127) and passes it to a virtual method (vtable+0x34) of each object; returns 1 if all succeed, 0 on first failure */
+/* sets each entry's volume to the player volume scaled by its table row; stops at the first failure */
 GAME_FN(0x5c06a0, CDECLCALL, uint32_t, Sfx_SetVolume, (int32_t *param)) {
-    int32_t i = 0;
-    uint32_t off = 0;
-    uint32_t cnt;
-    uint32_t r;
-    int32_t local;
-    uint32_t tbl = ADDR(Sfx_TableVolumes);
-
     Sfx_Volume = *param;
-    cnt = CALL(Sfx_GetCount);
-    if ((int32_t)cnt > 0) {
+    uint32_t count = CALL(Sfx_GetCount);
+    if ((int32_t)count > 0) {
+        int32_t i = 0;
         for (;;) {
-            int32_t g = Sfx_Volume;
-            uint32_t base = Sfx_Entries;
-            void *obj = (void *)FIELD(uint32_t, (void *)(off + base), 4);
-            uint32_t vt = FIELD(uint32_t, obj, 0);
-            uint32_t fn = FIELD(uint32_t, (void *)vt, 0x34);
-            uint32_t v;
-            local = (int32_t)((uint32_t)g * GAME_VAR(uint32_t, tbl));
-            local = local / 127;
-            v = CALL(Audio_VolumeToDecibels, &local);
-            r = CALL_THIS(fn, obj, v);
-            if (r != 0) {
-                return r & 0xffffff00u;
+            int32_t volume = Sfx_Volume;
+            SfxEntry *entry = (SfxEntry *)Sfx_Entries + i;
+            Sound *sound = entry->sound;
+            uint32_t set_volume_fn = FIELD(uint32_t, sound->vtbl, 0x34);
+            int32_t scaled = (int32_t)((uint32_t)volume * GAME_VAR(uint32_t, ADDR(Sfx_TableVolumes) + i * 0x10)) / 127;
+            int32_t decibels = (int32_t)CALL(Audio_VolumeToDecibels, &scaled);
+            uint32_t result = CALL_THIS(set_volume_fn, sound, decibels);
+            if (result != 0) {
+                return result & 0xffffff00u;
             }
-            off += 0x18;
             i++;
-            tbl += 0x10;
-            cnt = CALL(Sfx_GetCount);
-            if (!(i < (int32_t)cnt)) break;
+            count = CALL(Sfx_GetCount);
+            if (i >= (int32_t)count) {
+                break;
+            }
         }
     }
-    return (cnt & 0xffffff00u) | 1;
+    return (count & 0xffffff00u) | 1;
 }

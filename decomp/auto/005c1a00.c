@@ -1,14 +1,14 @@
-#include "../decomp.h"
+#include "../pictures.h"
 
-/* resets state globals and deletes the global object at Music_Stream */
+/* resets the music state globals and deletes the global player object */
 GAME_FN(0x5c1a00, CDECLCALL, uint32_t, Audio_DeleteMusic, (void)) {
-    void **obj = GAME_VAR(void **, ADDR(Music_Stream));
-    Music_Current = (Music *)(0);
+    void *player = (void *)Music_Stream;
+    Music_Current = NULL;
     Music_FadeFrames = 0;
     Music_FadeStep = 0;
-    if (obj) {
-        CALL_THIS(((uint32_t *)*obj)[0], obj, 1);
-        GAME_VAR(void **, ADDR(Music_Stream)) = NULL;
+    if (player) {
+        CALL_THIS(VIRTUAL(player, 0), player, 1);
+        Music_Stream = 0;
     }
     return 1;
 }

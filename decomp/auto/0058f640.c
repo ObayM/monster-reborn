@@ -1,10 +1,11 @@
-#include "../decomp.h"
+#include "../types/cursor.h"
+#include "../types/events.h"
 
-/* Checks a card action and posts the corresponding card selection/event sequence */
+/* Offers to put Parasite Paracide on top of a player's deck; the player at the screen gets asked first */
 typedef struct CardAction CardAction;
 struct CardAction {
     uint16_t cardId; /* 0x00 */
-    uint16_t flags;  /* 0x02 */
+    uint16_t flags;  /* 0x02  which player the card is used on */
     uint8_t mode;    /* 0x04 */
 };
 _Static_assert(offsetof(CardAction, cardId) == 0 &&
@@ -14,62 +15,49 @@ _Static_assert(offsetof(CardAction, cardId) == 0 &&
 GAME_FN(0x58f640, CDECLCALL, uint16_t, Run_DrillBug, (CardAction *action)) {
     uint8_t buffer[256];
 
-    if ((action->mode & 4) != 0) {
-        return 0;
-    }
+    if (action->mode & 4) return 0;
 
     if (Ask_RunStep != 0x80) {
         if (Dialog_Answer != 0) {
-            uint32_t id = CALL(Card_Kind, (uint32_t)action->cardId);
-            uint32_t selected = CALL(Selection_Build,
-                                           (uint32_t)(action->flags & 1),
-                                           id, 0);
-            if (selected != 0) {
-                uint32_t b = (uint32_t)(action->flags & 1);
-                CALL(Event_Post, (b << 15) | 0x60u, 1u, 0u, 0u);
+            uint32_t kind = CALL(Card_Kind, action->cardId);
+            uint32_t picked = CALL(Selection_Build, action->flags & 1, kind, 0);
+            if (picked != 0) {
+                uint32_t player = action->flags & 1;
+                CALL(Event_Post, (player << 15) | EVENT_SHUFFLE_DECK, 1, 0, 0);
 
-                uint32_t g = Selection_Cards;
-                uint32_t p3 = ((g >> 12) & 1u) + ((g >> 24) & 0x7fu) * 2u;
-                b = (uint32_t)(action->flags & 1);
-                CALL(Event_Post, (b << 15) | 0x6cu, 0xdu, p3, 0u);
+                uint32_t card = Selection_Cards;
+                uint32_t serial = ((card >> 12) & 1) + ((card >> 24) & 0x7f) * 2;
+                player = action->flags & 1;
+                CALL(Event_Post, (player << 15) | EVENT_BRING_TO_DECK_TOP, PLACE_DECK, serial, 0);
 
-                b = (uint32_t)(action->flags & 1);
-                CALL(Event_Post, (b << 15) | 0x20u, 0x2fau, 0xdu, 0u);
+                player = action->flags & 1;
+                CALL(Event_Post, (player << 15) | EVENT_SHOW_TOP_CARD, KIND_PARASITE_PARACIDE, PLACE_DECK, 0);
 
-                b = (uint32_t)(action->flags & 1);
-                CALL(Event_Post, (b << 15) | 0xf1u, 0xfu, 0u, 0u);
+                player = action->flags & 1;
+                CALL(Event_Post, (player << 15) | EVENT_WAIT, 15, 0, 0);
 
-                b = (uint32_t)(action->flags & 1);
-                CALL(Event_Post, (b << 15) | 0x20u, 0x2fau, 0xdu, 0u);
+                player = action->flags & 1;
+                CALL(Event_Post, (player << 15) | EVENT_SHOW_TOP_CARD, KIND_PARASITE_PARACIDE, PLACE_DECK, 0);
             }
         }
         return 0;
     }
 
-    {
-        uint32_t id = CALL(Card_Kind, (uint32_t)action->cardId);
-        uint32_t selected = CALL(Selection_Build,
-                                       (uint32_t)(action->flags & 1),
-                                       id, 0);
-        if (selected == 0) {
-            return 0;
-        }
+    uint32_t kind = CALL(Card_Kind, action->cardId);
+    if (CALL(Selection_Build, action->flags & 1, kind, 0) == 0) return 0;
 
-        uint8_t g = Duel_Seats;
-        uint32_t bit = (uint32_t)(action->flags & 1);
-        uint32_t v = (((uint32_t)g >> 1) & 3u) >> bit;
-        if ((v & 1u) != 0) {
-            Dialog_Answer = 1;
-            return 0x7f;
-        }
-
-        {
-            uint32_t cardId = CALL(Card_FromKind, 0x2fau);
-            uint32_t strId = CALL(Card_Name, cardId);
-            CALL(Format_ExpandString, buffer, 0x47u, strId);
-            CALL(Dialog_SetText, buffer);
-            CALL(Dialog_SetKind, 1u, 0u);
-        }
+    uint8_t seats = Duel_Seats;
+    uint32_t player = action->flags & 1;
+    uint32_t computer = (((uint32_t)seats >> 1) & 3) >> player;
+    if (computer & 1) {
+        Dialog_Answer = 1;
         return 0x7f;
     }
+
+    uint32_t id = CALL(Card_FromKind, KIND_PARASITE_PARACIDE);
+    uint32_t name = CALL(Card_Name, id);
+    CALL(Format_ExpandString, buffer, 0x47, name);
+    CALL(Dialog_SetText, buffer);
+    CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
+    return 0x7f;
 }

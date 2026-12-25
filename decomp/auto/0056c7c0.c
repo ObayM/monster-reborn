@@ -1,36 +1,38 @@
 #include "../decomp.h"
 
-GAME_FN(0x56c7c0, CDECLCALL, uint32_t, Grave_TakeAt, (uint32_t param_1, int32_t param_2, uint32_t *out)) {
-    uint32_t selector = param_1 & 1u;
-    uint8_t *count_ptr = (uint8_t *)(ADDR(Player_GraveCount) + selector * 0xd44u);
-    uint32_t initial_count = (uint32_t)*count_ptr;
+/* takes the card at the given position out of the graveyard and shifts the ones behind it down */
+GAME_FN(0x56c7c0, CDECLCALL, uint32_t, Grave_TakeAt, (uint32_t player, int32_t index, uint32_t *out)) {
+    uint32_t owner = player & 1u;
+    uint8_t *count_ptr = (uint8_t *)(ADDR(Player_GraveCount) + owner * 0xd44u);
+    uint32_t count = (uint32_t)*count_ptr;
 
-    if (param_2 >= (int32_t)initial_count) {
+    if (index >= (int32_t)count) {
         return 0;
     }
 
-    uint32_t entry_addr = ADDR(Player_Grave) + selector * 0xd44u + 4u * (uint32_t)param_2;
+    uint32_t entry_addr = ADDR(Player_Grave) + owner * 0xd44u + 4u * (uint32_t)index;
     CALL(Card_Copy, out, (uint32_t *)entry_addr);
 
-    uint16_t oldw = *(uint16_t *)count_ptr;
-    uint32_t oldlow = (uint32_t)(uint8_t)oldw;
-    uint32_t small = ((oldlow - 1u) & 0xffu) ^ oldlow;
-    uint16_t neww = (uint16_t)((uint32_t)oldw ^ small);
-    *(uint16_t *)count_ptr = neww;
-    uint32_t new_count = (uint32_t)(uint8_t)neww;
+    /* the word holds the grave and the fusion count: only the grave byte is counted down */
+    uint16_t old_counts = *(uint16_t *)count_ptr;
+    uint32_t grave_byte = (uint32_t)(uint8_t)old_counts;
+    uint32_t delta = ((grave_byte - 1u) & 0xffu) ^ grave_byte;
+    uint16_t new_counts = (uint16_t)((uint32_t)old_counts ^ delta);
+    *(uint16_t *)count_ptr = new_counts;
+    uint32_t remaining = (uint32_t)(uint8_t)new_counts;
 
-    if (param_2 >= (int32_t)new_count) {
+    if (index >= (int32_t)remaining) {
         return 1;
     }
 
-    int32_t idx = param_2;
-    uint32_t cur_addr = entry_addr;
+    int32_t shift = index;
+    uint32_t slot_addr = entry_addr;
     for (;;) {
-        CALL(Card_Copy, (uint32_t *)cur_addr, (uint32_t *)(cur_addr + 4u));
+        CALL(Card_Copy, (uint32_t *)slot_addr, (uint32_t *)(slot_addr + 4u));
         uint32_t count_now = (uint32_t)*count_ptr;
-        idx++;
-        cur_addr += 4u;
-        if (!(idx < (int32_t)count_now)) {
+        shift++;
+        slot_addr += 4u;
+        if (!(shift < (int32_t)count_now)) {
             break;
         }
     }

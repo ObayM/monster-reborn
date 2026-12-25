@@ -1,119 +1,110 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* vector<8-byte element>::insert(pos, n, const T& val): fill-insert of n copies */
-GAME_FN(0x45bdf0, THISCALL, void, Vector_InsertOwned, (char *self, char *pos, uint32_t n, char *val)) {
-    char *end = FIELD(char *, self, 8);
-    if ((uint32_t)((FIELD(int32_t, self, 0xc) - (int32_t)end) >> 3) < n) {
-        char *begin = FIELD(char *, self, 4);
+/* vector<8-byte owned pointer>::insert(pos, n, val): fill-insert of n copies, growing the buffer if needed */
+GAME_FN(0x45bdf0, THISCALL, void, Vector_InsertOwned, (Vector *self, char *pos, uint32_t n, char *val)) {
+    char *last = (char *)self->last;
+    if ((uint32_t)(((char *)self->end - last) >> 3) < n) {
+        /* not enough spare room: build a fresh buffer around the inserted copies */
+        char *first = (char *)self->first;
+        uint32_t count = (uint32_t)((last - first) >> 3);
         uint32_t grow;
         int32_t size, total, alloc;
-        char *nb, *d, *s;
-        if (begin == 0 || !(n < (uint32_t)(((int32_t)end - (int32_t)begin) >> 3)))
+        if (first == NULL || !(n < count))
             grow = n;
         else
-            grow = (uint32_t)(((int32_t)end - (int32_t)begin) >> 3);
-        if (begin == 0) size = 0;
-        else size = ((int32_t)end - (int32_t)begin) >> 3;
+            grow = count;
+        if (first == NULL)
+            size = 0;
+        else
+            size = (int32_t)count;
         total = (int32_t)grow + size;
         alloc = total < 0 ? 0 : total;
-        nb = (char *)CALL(Mem_Alloc, alloc * 8);
-        d = nb;
-        for (s = FIELD(char *, self, 4); s != pos; s += 8) {
-            CALL(AutoPtr_MoveConstruct, d, s);
-            d += 8;
+        char *fresh = (char *)CALL(Mem_Alloc, alloc * 8);
+        char *dest = fresh;
+        for (char *src = (char *)self->first; src != pos; src += 8) {
+            CALL(AutoPtr_MoveConstruct, dest, src);
+            dest += 8;
         }
-        {
-            char *f = d;
-            uint32_t c;
-            for (c = n; c != 0; c--) {
-                CALL(AutoPtr_MoveConstruct, f, val);
-                f += 8;
-            }
+        char *fill = dest;
+        for (uint32_t c = n; c != 0; c--) {
+            CALL(AutoPtr_MoveConstruct, fill, val);
+            fill += 8;
         }
-        {
-            char *t = d + n * 8;
-            char *e = FIELD(char *, self, 8);
-            for (s = pos; s != e; s += 8) {
-                CALL(AutoPtr_MoveConstruct, t, s);
-                t += 8;
-            }
+        char *tail = dest + n * 8;
+        char *stop = (char *)self->last;
+        for (char *src = pos; src != stop; src += 8) {
+            CALL(AutoPtr_MoveConstruct, tail, src);
+            tail += 8;
         }
-        {
-            char *e = FIELD(char *, self, 8);
-            for (s = FIELD(char *, self, 4); s != e; s += 8)
-                CALL(ThreadTable_FreeSlot, s);
-        }
-        CALL(Mem_Free, FIELD(char *, self, 4));
-        FIELD(char *, self, 0xc) = nb + total * 8;
-        begin = FIELD(char *, self, 4);
-        if (begin == 0) {
-            FIELD(char *, self, 4) = nb;
-            FIELD(char *, self, 8) = nb + n * 8;
+        stop = (char *)self->last;
+        for (char *src = (char *)self->first; src != stop; src += 8)
+            CALL(ThreadTable_FreeSlot, src);
+        CALL(Mem_Free, self->first);
+        self->end = (uint8_t *)(fresh + total * 8);
+        char *old_first = (char *)self->first;
+        if (old_first == NULL) {
+            self->first = (uint8_t *)fresh;
+            self->last = (uint8_t *)(fresh + n * 8);
             return;
         }
-        {
-            int32_t cnt = (((int32_t)FIELD(char *, self, 8) - (int32_t)begin) >> 3) + (int32_t)n;
-            FIELD(char *, self, 4) = nb;
-            FIELD(char *, self, 8) = nb + cnt * 8;
-        }
+        int32_t kept = (int32_t)(((char *)self->last - old_first) >> 3) + (int32_t)n;
+        self->first = (uint8_t *)fresh;
+        self->last = (uint8_t *)(fresh + kept * 8);
         return;
     }
-    if ((uint32_t)(((int32_t)end - (int32_t)pos) >> 3) < n) {
-        char *s, *d = pos + n * 8;
-        int32_t cnt;
-        char *e;
-        for (s = pos; s != end; s += 8) {
-            CALL(AutoPtr_MoveConstruct, d, s);
-            d += 8;
+    if ((uint32_t)((last - pos) >> 3) < n) {
+        /* room in the buffer, but not past pos: shift the tail back and fill the gap */
+        char *dest = pos + n * 8;
+        for (char *src = pos; src != last; src += 8) {
+            CALL(AutoPtr_MoveConstruct, dest, src);
+            dest += 8;
         }
-        e = FIELD(char *, self, 8);
-        cnt = (int32_t)n - (((int32_t)e - (int32_t)pos) >> 3);
-        for (; cnt != 0; cnt--) {
-            CALL(AutoPtr_MoveConstruct, e, val);
-            e += 8;
+        char *fill = (char *)self->last;
+        int32_t more = (int32_t)n - ((fill - pos) >> 3);
+        for (; more != 0; more--) {
+            CALL(AutoPtr_MoveConstruct, fill, val);
+            fill += 8;
         }
-        e = FIELD(char *, self, 8);
-        for (s = pos; s != e; s += 8)
-            CALL(AutoPtr_TakeBytes, s, val);
+        char *stop = (char *)self->last;
+        for (char *src = pos; src != stop; src += 8)
+            CALL(AutoPtr_TakeBytes, src, val);
     } else {
-        uint32_t n8;
-        char *e, *s, *d, *lim;
-        if (n == 0) return;
-        n8 = n * 8;
-        d = end;
-        for (s = end - n8; s != end; s += 8) {
-            CALL(AutoPtr_MoveConstruct, d, s);
-            d += 8;
+        /* room past pos too: shift everything from the end back by n, then overwrite the hole */
+        if (n == 0)
+            return;
+        uint32_t step = n * 8;
+        char *dest = last;
+        for (char *src = last - step; src != last; src += 8) {
+            CALL(AutoPtr_MoveConstruct, dest, src);
+            dest += 8;
         }
-        e = FIELD(char *, self, 8);
-        s = e - n8;
-        if (pos != s) {
+        char *over = (char *)self->last;
+        char *src = over - step;
+        if (pos != src) {
             do {
-                s -= 8;
-                e -= 8;
-                CALL(AutoPtr_TakeBytes, e, s);
-            } while (s != pos);
+                src -= 8;
+                over -= 8;
+                CALL(AutoPtr_TakeBytes, over, src);
+            } while (src != pos);
         }
-        lim = pos + n8;
-        for (s = pos; s != lim; s += 8) {
-            if (s != val) {
-                uint32_t p1 = FIELD(uint32_t, s, 4);
-                uint32_t p2 = FIELD(uint32_t, val, 4);
-                if (p1 == p2) {
-                    FIELD(uint8_t, s, 0) = FIELD(uint8_t, val, 0);
+        char *limit = pos + step;
+        for (char *p = pos; p != limit; p += 8) {
+            if (p != val) {
+                uint32_t held = FIELD(uint32_t, p, 4);
+                uint32_t taken = FIELD(uint32_t, val, 4);
+                if (held == taken) {
+                    FIELD(uint8_t, p, 0) = FIELD(uint8_t, val, 0);
                     FIELD(uint8_t, val, 0) = 0;
                 } else {
-                    if (FIELD(uint8_t, s, 0) != 0)
-                        CALL(Mem_Free, p1);
-                    FIELD(uint8_t, s, 0) = FIELD(uint8_t, val, 0);
-                    p2 = FIELD(uint32_t, val, 4);
+                    if (FIELD(uint8_t, p, 0) != 0)
+                        CALL(Mem_Free, held);
+                    FIELD(uint8_t, p, 0) = FIELD(uint8_t, val, 0);
+                    taken = FIELD(uint32_t, val, 4);
                     FIELD(uint8_t, val, 0) = 0;
-                    FIELD(uint32_t, s, 4) = p2;
+                    FIELD(uint32_t, p, 4) = taken;
                 }
             }
         }
-        FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + n8;
-        return;
     }
-    FIELD(uint32_t, self, 8) = FIELD(uint32_t, self, 8) + n * 8;
+    self->last += n * 8;
 }

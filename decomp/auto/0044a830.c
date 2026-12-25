@@ -1,29 +1,17 @@
-#include "../decomp.h"
+#include "../types/deck_store.h"
 
-typedef struct ParseCtx ParseCtx;
-struct ParseCtx {
-    uint8_t  unk00[0x1c];   /* 0x00 */
-    uint32_t str_begin;     /* 0x1c */
-    uint32_t str_end;       /* 0x20 */
-    uint32_t unk24;         /* 0x24 */
-    uint8_t  flag;          /* 0x28 */
-    uint8_t  pad29[3];      /* 0x29 */
-    uint32_t count;         /* 0x2c */
-};
-_Static_assert(offsetof(ParseCtx, str_begin) == 0x1c && offsetof(ParseCtx, str_end) == 0x20 &&
-               offsetof(ParseCtx, flag) == 0x28 && offsetof(ParseCtx, count) == 0x2c, "ParseCtx");
-
-/* resets the context's buffer, runs the mode-specific step, then feeds a small string descriptor to the buffer */
+/* Clears the write buffer, reads my or the opponent's deck into it, then saves it to the file. */
 GAME_FN(0x44a830, THISCALL, uint32_t, DeckStore_SaveDeck,
-        (ParseCtx *self, uint32_t mode, uint32_t arg2, uint32_t ref, uint32_t a4, uint32_t a5)) {
-    uint8_t *esi = (uint8_t *)self + 0x14;
-    uint32_t tmp[4];
-    uint32_t ret;
+        (DeckStore *self, uint32_t mode, uint32_t name_alloc, uint8_t *name_text, uint32_t name_length,
+         uint32_t name_room)) {
+    Buffer *buffer = &self->buffer;
+    uint32_t name[4];
+    uint32_t status;
 
-    CALL(ByteBuffer_BeginWrite, esi);
-    self->flag = 1;
-    self->count = 0;
-    self->str_end = self->str_begin;
+    CALL(ByteBuffer_BeginWrite, buffer);
+    FIELD(uint8_t, self, 0x28) = 1;
+    FIELD(uint32_t, self, 0x2c) = 0;
+    buffer->length = (uint32_t)buffer->data;
 
     if (mode == 0) {
         CALL(DeckStore_ReadMyDeck, self, 0);
@@ -31,23 +19,23 @@ GAME_FN(0x44a830, THISCALL, uint32_t, DeckStore_SaveDeck,
         CALL(DeckStore_ReadOpponentDeck, self);
     }
 
-    tmp[0] = (uint32_t)(uint8_t)arg2;
-    tmp[1] = 0;
-    tmp[2] = 0;
-    tmp[3] = 0;
-    CALL(String_AssignSub, tmp, STACK_ARGS(uint32_t, 1), 0, String_NoPosition);
+    name[0] = (uint32_t)(uint8_t)name_alloc;
+    name[1] = 0;
+    name[2] = 0;
+    name[3] = 0;
+    CALL(String_AssignSub, name, STACK_ARGS(uint32_t, 1), 0, String_NoPosition);
 
-    ret = CALL(ByteBuffer_SaveFile, esi, tmp[0], tmp[1], tmp[2], tmp[3]);
-    CALL(ByteBuffer_BeginWrite, esi);
+    status = CALL(ByteBuffer_SaveFile, buffer, name[0], name[1], name[2], name[3]);
+    CALL(ByteBuffer_BeginWrite, buffer);
 
-    if (ref != 0) {
-        uint8_t *p = (uint8_t *)ref;
-        uint8_t v = p[-1];
-        if (v == 0 || v == 0xff) {
-            CALL(Mem_Free, p - 1);
+    if (name_text != 0) {
+        uint8_t *block = name_text - 1;
+        uint8_t users = block[0];
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, block);
         } else {
-            p[-1] = (uint8_t)(v - 1);
+            block[0] = users - 1;
         }
     }
-    return ret;
+    return status;
 }

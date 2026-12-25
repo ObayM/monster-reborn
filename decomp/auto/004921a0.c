@@ -1,21 +1,18 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
-/* creates an object from the argument; if it is a valid type-1 object, stores it at this[-0xc] and the vtable[7] result at this[-0x10] */
+/* opens the path as a WavFile and stores it with its wave format; only PCM files are accepted */
 GAME_FN(0x4921a0, THISCALL, uint8_t, PcmReader_Open, (uint8_t *self, uint32_t arg)) {
-    uint32_t *obj = (uint32_t *)CALL(WavFile_OpenAny, arg);
-    if (obj == NULL) {
+    PcmReader *reader = (PcmReader *)(self - 0x18);
+    WavFile *file = (WavFile *)CALL(WavFile_OpenAny, arg);
+    if (file == NULL) {
         return 0;
     }
-    uint32_t res = CALL_THIS(((uint32_t *)obj[0])[7], obj);
-    FIELD(uint32_t, self, -0x10) = res;
-    if (res == 0) {
-        CALL_THIS(((uint32_t *)obj[0])[2], obj, 1);
+    WaveFormat *format = (WaveFormat *)VCALL(file, 0x1c);
+    reader->format = format;
+    if (format == NULL || format->tag != 1) {
+        VCALL(file, 8, 1);
         return 0;
     }
-    if (*(uint16_t *)res != 1) {
-        CALL_THIS(((uint32_t *)obj[0])[2], obj, 1);
-        return 0;
-    }
-    FIELD(uint32_t, self, -0xc) = (uint32_t)obj;
+    reader->source = (uint32_t)file;
     return 1;
 }

@@ -1,41 +1,37 @@
-#include "../decomp.h"
+#include "../types/summon.h"
 
-GAME_FN(0x590870, CDECLCALL, uint16_t, Run_Gilasaurus, (uint8_t *param))
+/* Gilasaurus: asks to special summon itself from the graveyard */
+GAME_FN(0x590870, CDECLCALL, uint16_t, Run_Gilasaurus, (Effect *effect))
 {
-    uint8_t mode;
-    uint32_t sel;
-    uint32_t r;
-
-    if (FIELD(uint8_t, param, 4) & 4)
+    if (FIELD(uint8_t, effect, 4) & 4)
         return 0;
 
-    mode = Ask_RunStep;
-    if (mode == 0x7e) {
-        uint32_t slot = ((uint32_t)Question_Result2 << 16) |
-                        (uint32_t)Question_Result;
-        uint8_t *p = (uint8_t *)guest_frame() + 8;
-        sel = 1u - (uint32_t)(FIELD(uint8_t, param, 2) & 1);
-        *(uint32_t *)p = slot;
-        r = CALL(Summon_SpecialAsk, sel, p, 1, 0x20, 0xe, sel);
-        return (r & 0xFFFF0000u) | 0x7du;
+    uint8_t step = Ask_RunStep;
+    if (step == 0x7e) {
+        uint32_t picked = ((uint32_t)Question_Result2 << 16) | (uint32_t)Question_Result;
+        uint32_t *picked_slot = (uint32_t *)((uint8_t *)guest_frame() + 8);
+        uint32_t player = 1 - (FIELD(uint8_t, effect, 2) & 1);
+        *picked_slot = picked;
+        uint32_t r = CALL(Summon_SpecialAsk, player, picked_slot, 1, HOW_FROM_GRAVE, 0xe, player);
+        return (r & 0xffff0000) | 0x7d;
     }
-    if (mode == 0x7f) {
+    if (step == 0x7f) {
         if (Question_Result == 0)
             return 0;
-        sel = 1u - (uint32_t)(FIELD(uint8_t, param, 2) & 1);
-        r = CALL(Question_SummonFromGrave, sel, (uint32_t)FIELD(uint16_t, param, 0), 0);
-        return (r & 0xFFFF0000u) | 0x7eu;
+        uint32_t player = 1 - (FIELD(uint8_t, effect, 2) & 1);
+        uint32_t r = CALL(Question_SummonFromGrave, player, effect->id, 0);
+        return (r & 0xffff0000) | 0x7e;
     }
-    if (mode == 0x80) {
-        sel = 1u - (uint32_t)(FIELD(uint8_t, param, 2) & 1);
-        if (CALL(Selection_Build, sel, 0x5f0, 0) == 0)
+    if (step == 0x80) {
+        uint32_t player = 1 - (FIELD(uint8_t, effect, 2) & 1);
+        if (CALL(Selection_Build, player, KIND_GILASAURUS, 0) == 0)
             return 0;
-        if (CALL(Field_CountFreeZones, sel) == 0)
+        if (CALL(Field_CountFreeZones, player) == 0)
             return 0;
-        if (CALL(Player_CanSpecialSummon, sel) == 0)
+        if (CALL(Player_CanSpecialSummon, player) == 0)
             return 0;
-        r = CALL(Question_YesNo, sel, 0x5f0);
-        return (r & 0xFFFF0000u) | 0x7fu;
+        uint32_t r = CALL(Question_YesNo, player, KIND_GILASAURUS);
+        return (r & 0xffff0000) | 0x7f;
     }
-    return ((uint32_t)mode - 0x80u) & 0xFFFF0000u;
+    return ((uint32_t)step - 0x80) & 0xffff0000;
 }

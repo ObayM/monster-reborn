@@ -1,39 +1,40 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
+/* Dragon Capture Jar: while it is active, every face-up dragon in attack position turns to defense */
 GAME_FN(0x59cbb0, CDECLCALL, uint32_t, Field_RunDragonCaptureJar, (void)) {
-    uint32_t bit = Duel_Phase & 1;
-    uint32_t flag = 0;
-    int32_t r = (int32_t)CALL(Field_CountActiveBoth, 0x148);
-    uint32_t p, i;
-    if (r <= 0) return 0;
-    for (p = 0; (int32_t)p < 2; p++) {
-        uint32_t addr = ADDR(Place_Flags) + (p & 1) * 0xd44;
-        for (i = 0; (int32_t)i < 5; i++, addr += 0x90) {
-            uint16_t w;
-            if ((GAME_VAR(uint32_t, addr - 6) & 0xfff) == 0) continue;
-            w = GAME_VAR(uint16_t, addr);
-            if (!(w & 2)) continue;
-            if (w & 1) continue;
-            if ((uint16_t)CALL(Monster_Race, p, i) == 1) flag = 1;
+    uint32_t turn_player = Duel_Phase & 1;
+    uint32_t found = 0;
+    int32_t count = (int32_t)CALL(Field_CountActiveBoth, KIND_DRAGON_CAPTURE_JAR);
+    uint32_t player, place;
+    if (count <= 0) return 0;
+    for (player = 0; (int32_t)player < 2; player++) {
+        uint32_t flags_addr = ADDR(Place_Flags) + (player & 1) * 0xd44;
+        for (place = 0; (int32_t)place < 5; place++, flags_addr += 0x90) {
+            uint16_t flags;
+            if ((GAME_VAR(uint32_t, flags_addr - 6) & 0xfff) == 0) continue;    /* no card in this place */
+            flags = GAME_VAR(uint16_t, flags_addr);
+            if (!(flags & 2)) continue;         /* not face up */
+            if (flags & 1) continue;            /* in defense position */
+            if ((uint16_t)CALL(Monster_Race, player, place) == 1) found = 1;    /* a dragon */
         }
     }
-    if (!flag) return 0;
+    if (!found) return 0;
     {
-        uint32_t a = (1 - bit) ? 0xffffffffu : 0;
-        a = (a & 0x8000) | 0x1e;
-        CALL(Event_Post, a, 0x148, 1, 0);
+        uint32_t event = (1 - turn_player) ? 0xffffffff : 0;
+        event = (event & 0x8000) | EVENT_SHOW_WORKING;
+        CALL(Event_Post, event, KIND_DRAGON_CAPTURE_JAR, 1, 0);
     }
-    for (p = 0; (int32_t)p < 2; p++) {
-        uint32_t addr = ADDR(Place_Flags) + (p & 1) * 0xd44;
-        for (i = 0; (int32_t)i < 5; i++, addr += 0x90) {
-            uint16_t w;
-            if ((GAME_VAR(uint32_t, addr - 6) & 0xfff) == 0) continue;
-            w = GAME_VAR(uint16_t, addr);
-            if (!(w & 2)) continue;
-            if (w & 1) continue;
-            if ((uint16_t)CALL(Monster_Race, p, i) == 1) {
-                uint32_t id = CALL(Card_FromKind, 0x148) & 0xffff;
-                CALL(Monster_SwitchPositionBy, p, i, 0, 0, id);
+    for (player = 0; (int32_t)player < 2; player++) {
+        uint32_t flags_addr = ADDR(Place_Flags) + (player & 1) * 0xd44;
+        for (place = 0; (int32_t)place < 5; place++, flags_addr += 0x90) {
+            uint16_t flags;
+            if ((GAME_VAR(uint32_t, flags_addr - 6) & 0xfff) == 0) continue;
+            flags = GAME_VAR(uint16_t, flags_addr);
+            if (!(flags & 2)) continue;
+            if (flags & 1) continue;
+            if ((uint16_t)CALL(Monster_Race, player, place) == 1) {
+                uint32_t jar_id = CALL(Card_FromKind, KIND_DRAGON_CAPTURE_JAR) & 0xffff;
+                CALL(Monster_SwitchPositionBy, player, place, 0, 0, jar_id);
             }
         }
     }

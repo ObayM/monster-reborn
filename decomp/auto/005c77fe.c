@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
-/* copies param_1 (including its terminator) to param_1 + param_2 using memmove */
-GAME_FN(0x5c77fe, CDECLCALL, void, Str_CopyToOffset, (uint8_t *param_1, uint32_t param_2)) {
-    if (param_2 != 0) {
-        uint32_t len = CALL(Crt_StrLen, param_1);
-        CALL(Mem_MoveBytes, param_1 + param_2, param_1, len + 1);
+/* copies text (including its terminator) to text + offset using memmove */
+GAME_FN(0x5c77fe, CDECLCALL, void, Str_CopyToOffset, (char *text, uint32_t offset)) {
+    if (offset != 0) {
+        uint32_t len = CALL(Crt_StrLen, text);
+        CALL(Mem_MoveBytes, text + offset, text, len + 1);
     }
 }

@@ -1,5 +1,5 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5bcfa0, CDECLCALL, uint32_t, Question_MonsterType, (uint32_t param_1, uint32_t param_2)) {
-    return CALL(Question_Ask, param_1, 9, param_2, 0);
+GAME_FN(0x5bcfa0, CDECLCALL, uint32_t, Question_MonsterType, (uint32_t player, uint32_t type)) {
+    return CALL(Question_Ask, player, QUESTION_MONSTER_TYPE, type, 0);
 }

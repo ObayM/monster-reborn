@@ -1,64 +1,53 @@
 #include "../decomp.h"
 
-GAME_FN(0x5b5490, CDECLCALL, uint32_t, Cpu_WantsShallowGrave, (uint8_t *p))
+/* The computer wants Shallow Grave when the card it would bring back beats what it can already summon.
+ * The argument is the effect being considered: its word at 0 is the card, bit 0 of the byte at 2 the player. */
+GAME_FN(0x5b5490, CDECLCALL, uint32_t, Cpu_WantsShallowGrave, (uint8_t *effect))
 {
-    uint32_t esi;
+    uint32_t best = 0;
 
-    uint8_t byte0 = *((volatile uint8_t *)p + 2);
-    uint16_t word0 = *(volatile uint16_t *)p;
-    uint32_t bit0 = byte0 & 1;
-
-    esi = 0;
-    int32_t r = (int32_t)CALL(Cpu_PickCard, (uint32_t)(1 - bit0), (uint32_t)word0, 0);
-    if (r >= 0) {
+    /* what the other player would get back from the graveyard */
+    uint8_t byte = *(volatile uint8_t *)(effect + 2);
+    uint16_t card_word = *(volatile uint16_t *)effect;
+    int32_t picked = (int32_t)CALL(Cpu_PickCard, (uint32_t)(1 - (byte & 1)), (uint32_t)card_word, 0);
+    if (picked >= 0) {
         uint32_t entry = CALL(Table_GetEntry);
         uint32_t id = (*(uint32_t *)entry) & 0xfff;
-        uint32_t a = CALL(Card_Defense, id);
-        uint32_t b = CALL(Card_Attack, id);
-        uint16_t A = (uint16_t)a;
-        uint16_t B = (uint16_t)b;
-        uint32_t chosen;
-        if (B <= A) {
-            chosen = CALL(Card_Defense, id);
-        } else {
-            chosen = CALL(Card_Attack, id);
-        }
-        esi = chosen & 0xffff;
+        uint16_t defense = (uint16_t)CALL(Card_Defense, id);
+        uint16_t attack = (uint16_t)CALL(Card_Attack, id);
+        best = (attack <= defense ? CALL(Card_Defense, id) : CALL(Card_Attack, id)) & 0xffff;
     }
 
-    uint8_t byte1 = *((volatile uint8_t *)p + 2);
-    uint16_t word1 = *(volatile uint16_t *)p;
-    uint32_t bit1 = byte1 & 1;
-    r = (int32_t)CALL(Cpu_PickCard, bit1, (uint32_t)word1, 0);
-    if (r < 0) {
+    /* what it would have to give up for it */
+    byte = *(volatile uint8_t *)(effect + 2);
+    card_word = *(volatile uint16_t *)effect;
+    picked = (int32_t)CALL(Cpu_PickCard, (uint32_t)(byte & 1), (uint32_t)card_word, 0);
+    if (picked < 0) {
         return 0;
     }
 
-    uint32_t entry2 = CALL(Table_GetEntry);
-    uint8_t byte2 = *((volatile uint8_t *)p + 2);
-    uint32_t id2 = (*(uint32_t *)entry2) & 0xfff;
-    uint32_t bit2 = byte2 & 1;
+    uint32_t entry = CALL(Table_GetEntry);
+    byte = *(volatile uint8_t *)(effect + 2);
+    uint32_t id = (*(uint32_t *)entry) & 0xfff;
 
     /* the original reuses its argument slot for the first output */
-    int32_t va = (int32_t)(uintptr_t)p, vb;
-    CALL(Field_GetBestStats, (uint32_t)(1 - bit2), &va, &vb, 1);
-
-    int32_t edx = (va > vb) ? va : vb;
-    int32_t s = (int32_t)esi;
-    if (s <= edx) {
-        s = edx;
+    int32_t va = (int32_t)(uintptr_t)effect, vb;
+    CALL(Field_GetBestStats, (uint32_t)(1 - (byte & 1)), &va, &vb, 1);
+    int32_t on_field = (va > vb) ? va : vb;
+    int32_t mine = (int32_t)best;
+    if (mine <= on_field) {
+        mine = on_field;
     }
-    esi = (uint32_t)s;
 
-    uint32_t v = CALL(Card_Attack, id2);
-    if ((uint16_t)v > 0x6a4) {
-        uint32_t u = CALL(Card_Defense, id2) & 0xffff;
-        if ((int32_t)u >= (int32_t)esi) {
+    uint32_t attack = CALL(Card_Attack, id);
+    if ((uint16_t)attack > 0x6a4) {
+        uint32_t defense = CALL(Card_Defense, id) & 0xffff;
+        if ((int32_t)defense >= (int32_t)mine) {
             return 1;
         }
     }
-    uint32_t w = CALL(Card_Frame, id2);
-    if ((uint16_t)w == 1) {
+    uint32_t frame = CALL(Card_Frame, id);
+    if ((uint16_t)frame == 1) {
         return 1;
     }
     return 0;

@@ -1,119 +1,133 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
+/* Chooses a monster from the hand to summon, -1 when none is worth it */
 GAME_FN(0x5b16c0, CDECLCALL, int32_t, Cpu_PickSummon, (uint32_t player)) {
-    uint32_t esi = player;
-    int32_t r;
-    int32_t hasPrev = ((int32_t)CALL(Cpu_PickCheapTribute, esi, 0xffffffff, 1) != -1);
-    uint32_t p, off, cnt, i;
-    int32_t maxv, best, bestIdx;
-    uint32_t edi, k;
-    uint32_t ptr;
+    uint32_t me = player;
+    int32_t found;
+    int32_t has_tribute = ((int32_t)CALL(Cpu_PickCheapTribute, me, 0xffffffff, 1) != -1);
+    uint32_t side, hand_offset, count, i;
+    int32_t max_attack, best, best_index;
+    uint32_t opponent, place;
+    uint32_t hand_card;
 
-    if (!hasPrev && CALL(Field_CountFreeZones, esi) != 0) {
-        edi = 1 - esi;
-        if ((int32_t)CALL(Field_CountMonsters, edi) > 0) {
-            r = (int32_t)CALL(Hand_FindKind, esi, 0x1f4); if (r > -1) return r;
-            r = (int32_t)CALL(Hand_FindKind, esi, 0x21c); if (r > -1) return r;
+    if (!has_tribute && CALL(Field_CountFreeZones, me) != 0) {
+        opponent = 1 - me;
+        if ((int32_t)CALL(Field_CountMonsters, opponent) > 0) {
+            found = (int32_t)CALL(Hand_FindKind, me, KIND_OLD_VINDICTIVE_MAGICIAN);
+            if (found > -1) return found;
+            found = (int32_t)CALL(Hand_FindKind, me, KIND_EVILSWARM_HRAESVELG);
+            if (found > -1) return found;
         }
-        if ((int32_t)CALL(Grave_CountType, esi, 0x16) > 0) {
-            r = (int32_t)CALL(Hand_FindKind, esi, 0x1ab); if (r > -1) return r;
+        if ((int32_t)CALL(Grave_CountType, me, TYPE_SPELL) > 0) {
+            found = (int32_t)CALL(Hand_FindKind, me, KIND_MAGICIAN_OF_FAITH);
+            if (found > -1) return found;
         }
-        if ((int32_t)CALL(Grave_CountType, esi, 0x15) > 0) {
-            r = (int32_t)CALL(Hand_FindKind, esi, 0x65); if (r > -1) return r;
+        if ((int32_t)CALL(Grave_CountType, me, TYPE_TRAP) > 0) {
+            found = (int32_t)CALL(Hand_FindKind, me, KIND_MASK_OF_DARKNESS);
+            if (found > -1) return found;
         }
         {
-            uint32_t pp = esi & 1;
-            uint32_t c = GAME_VAR(uint8_t, ADDR(Player_HandCount) + pp * 0xd44);
-            uint32_t qq = (0xffffffffu - esi) & 1;
-            uint32_t o = GAME_VAR(uint8_t, ADDR(Player_HandCount) + qq * 0xd44);
-            if (c < 3 || (int32_t)o > (int32_t)(c + 2)) {
-                r = (int32_t)CALL(Hand_FindKind, esi, 0x21b); if (r > -1) return r;
-                r = (int32_t)CALL(Hand_FindKind, esi, 0x24e); if (r > -1) return r;
+            uint32_t own_side = me & 1;
+            uint32_t own_count = GAME_VAR(uint8_t, ADDR(Player_HandCount) + own_side * 0xd44);
+            uint32_t other_side = (0xffffffff - me) & 1;
+            uint32_t other_count = GAME_VAR(uint8_t, ADDR(Player_HandCount) + other_side * 0xd44);
+            if (own_count < 3 || (int32_t)other_count > (int32_t)(own_count + 2)) {
+                found = (int32_t)CALL(Hand_FindKind, me, KIND_SKELENGEL);
+                if (found > -1) return found;
+                found = (int32_t)CALL(Hand_FindKind, me, KIND_MORPHING_JAR);
+                if (found > -1) return found;
             }
         }
-        if ((int32_t)CALL(Field_CountActive, edi, 0x15b) > 0) {
-            r = (int32_t)CALL(Hand_FindKind, esi, 0x246); if (r > -1) return r;
+        if ((int32_t)CALL(Field_CountActive, opponent, KIND_SWORDS_OF_REVEALING_LIGHT) > 0) {
+            found = (int32_t)CALL(Hand_FindKind, me, KIND_WEATHER_REPORT);
+            if (found > -1) return found;
         }
-        if ((int32_t)CALL(Field_CountActive, edi, 0x148) > 0) {
-            r = (int32_t)CALL(Hand_FindKind, esi, 0x27); if (r > -1) return r;
+        if ((int32_t)CALL(Field_CountActive, opponent, KIND_DRAGON_CAPTURE_JAR) > 0) {
+            found = (int32_t)CALL(Hand_FindKind, me, KIND_DRAGON_PIPER);
+            if (found > -1) return found;
         }
-        if ((int32_t)CALL(Field_CountSpells, edi, 0, 0, 1) > 1) {
-            r = (int32_t)CALL(Hand_FindKind, esi, 0x109); if (r > -1) return r;
+        if ((int32_t)CALL(Field_CountSpells, opponent, 0, 0, 1) > 1) {
+            found = (int32_t)CALL(Hand_FindKind, me, KIND_BOWGANIAN);
+            if (found > -1) return found;
         }
-        if ((int32_t)CALL(Field_CountSetReady, edi, 0) > 1) {
-            r = (int32_t)CALL(Hand_FindKind, esi, 0x249); if (r > -1) return r;
+        if ((int32_t)CALL(Field_CountSetReady, opponent, 0) > 1) {
+            found = (int32_t)CALL(Hand_FindKind, me, KIND_TIGER_DRAGON);
+            if (found > -1) return found;
         }
-        if ((int32_t)CALL(Field_CountSetReady, edi, 0) > 0) {
-            r = (int32_t)CALL(Hand_FindKind, esi, 0xdf); if (r > -1) return r;
+        if ((int32_t)CALL(Field_CountSetReady, opponent, 0) > 0) {
+            found = (int32_t)CALL(Hand_FindKind, me, KIND_TRAP_MASTER);
+            if (found > -1) return found;
         }
-        if ((int32_t)CALL(Cpu_CompareFields, esi) < 0) {
-            r = (int32_t)CALL(Hand_FindKind, esi, 0x48b); if (r > -1) return r;
-            r = (int32_t)CALL(Hand_FindKind, esi, 0x452); if (r > -1) return r;
+        if ((int32_t)CALL(Cpu_CompareFields, me) < 0) {
+            found = (int32_t)CALL(Hand_FindKind, me, KIND_MORPHING_JAR_2);
+            if (found > -1) return found;
+            found = (int32_t)CALL(Hand_FindKind, me, KIND_CYBER_JAR);
+            if (found > -1) return found;
         }
     }
 
-    maxv = 0;
-    for (k = 0; (int32_t)k < 5; k++) {
-        int32_t v = (int32_t)CALL(Monster_Attack, 1 - esi, k);
-        if (maxv < v) maxv = v;
+    max_attack = 0;
+    for (place = 0; (int32_t)place < 5; place++) {
+        int32_t attack = (int32_t)CALL(Monster_Attack, 1 - me, place);
+        if (max_attack < attack) max_attack = attack;
     }
-    best = (int32_t)CALL(Cpu_GetBestStat, esi, esi, 0xffffffff, 1, 0);
-    p = esi & 1;
-    off = p * 0xd44;
-    bestIdx = -1;
-    cnt = GAME_VAR(uint8_t, ADDR(Player_HandCount) + off);
-    if ((uint16_t)cnt != 0) {
-        ptr = ADDR(Player_Hand) + off;
+    best = (int32_t)CALL(Cpu_GetBestStat, me, me, 0xffffffff, 1, 0);
+    side = me & 1;
+    hand_offset = side * 0xd44;
+    best_index = -1;
+    count = GAME_VAR(uint8_t, ADDR(Player_HandCount) + hand_offset);
+    if (count != 0) {
+        hand_card = ADDR(Player_Hand) + hand_offset;
         i = 0;
         do {
-            uint32_t id = GAME_VAR(uint16_t, ptr) & 0xfff;
-            uint16_t a = (uint16_t)CALL(Card_Defense, id);
-            uint16_t b = (uint16_t)CALL(Card_Attack, id);
-            uint16_t m;
-            int32_t v;
-            if (b > a) m = (uint16_t)CALL(Card_Attack, id);
-            else m = (uint16_t)CALL(Card_Defense, id);
-            v = (int32_t)(uint32_t)m;
-            if (CALL(Summon_CheckNormal, esi, id) != 0) {
-                uint32_t cid = CALL(Card_Kind, id);
-                if (CALL(Cpu_ShouldKeep, esi, 2, cid) == 0) {
-                    int ok = 0;
-                    if ((best < v && maxv <= v) ||
-                        (hasPrev && (uint16_t)CALL(Card_Level, id) > 4)) {
-                        if ((uint16_t)CALL(Card_Level, id) > 4 ||
-                            CALL(Field_CountFreeZones, esi) != 0) {
-                            if (CALL(Cpu_HasTributesFor, esi, id, 0) != 0) ok = 1;
+            uint32_t card_id = GAME_VAR(uint16_t, hand_card) & 0xfff;
+            uint16_t defense = (uint16_t)CALL(Card_Defense, card_id);
+            uint16_t attack = (uint16_t)CALL(Card_Attack, card_id);
+            uint16_t stronger;
+            int32_t stat;
+            if (attack > defense) stronger = (uint16_t)CALL(Card_Attack, card_id);
+            else stronger = (uint16_t)CALL(Card_Defense, card_id);
+            stat = (int32_t)(uint32_t)stronger;
+            if (CALL(Summon_CheckNormal, me, card_id) != 0) {
+                uint32_t kind = CALL(Card_Kind, card_id);
+                if (CALL(Cpu_ShouldKeep, me, 2, kind) == 0) {
+                    int worth_it = 0;
+                    if ((best < stat && max_attack <= stat) ||
+                        (has_tribute && (uint16_t)CALL(Card_Level, card_id) > 4)) {
+                        if ((uint16_t)CALL(Card_Level, card_id) > 4 ||
+                            CALL(Field_CountFreeZones, me) != 0) {
+                            if (CALL(Cpu_HasTributesFor, me, card_id, 0) != 0) worth_it = 1;
                         }
                     }
-                    if (ok) {
-                        bestIdx = (int32_t)i;
-                        best = v;
+                    if (worth_it) {
+                        best_index = (int32_t)i;
+                        best = stat;
                     }
                 }
             }
             i++;
-            ptr += 4;
-        } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + off));
-        if (bestIdx > -1) return bestIdx;
+            hand_card += 4;
+        } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + hand_offset));
+        if (best_index > -1) return best_index;
     }
 
-    if (CALL(Field_CountFreeZones, esi) != 0) {
-        uint32_t t = CALL(Cpu_WouldLoseNextTurn, esi);
-        uint32_t lvl = (t != 0) ? 1 : 2;
-        cnt = GAME_VAR(uint8_t, ADDR(Player_HandCount) + off);
-        if ((uint16_t)cnt != 0) {
-            ptr = ADDR(Player_Hand) + off;
+    if (CALL(Field_CountFreeZones, me) != 0) {
+        uint32_t losing = CALL(Cpu_WouldLoseNextTurn, me);
+        uint32_t keep_level = (losing != 0) ? 1 : 2;
+        count = GAME_VAR(uint8_t, ADDR(Player_HandCount) + hand_offset);
+        if (count != 0) {
+            hand_card = ADDR(Player_Hand) + hand_offset;
             i = 0;
             do {
-                uint32_t id = GAME_VAR(uint16_t, ptr) & 0xfff;
-                if ((uint16_t)CALL(Card_Level, id) <= 4 &&
-                    CALL(Summon_CheckNormal, esi, id) != 0) {
-                    uint32_t cid = CALL(Card_Kind, id);
-                    if (CALL(Cpu_ShouldKeep, esi, lvl, cid) == 0) return (int32_t)i;
+                uint32_t card_id = GAME_VAR(uint16_t, hand_card) & 0xfff;
+                if ((uint16_t)CALL(Card_Level, card_id) <= 4 &&
+                    CALL(Summon_CheckNormal, me, card_id) != 0) {
+                    uint32_t kind = CALL(Card_Kind, card_id);
+                    if (CALL(Cpu_ShouldKeep, me, keep_level, kind) == 0) return (int32_t)i;
                 }
-                ptr += 4;
+                hand_card += 4;
                 i++;
-            } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + off));
+            } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + hand_offset));
         }
     }
     return -1;

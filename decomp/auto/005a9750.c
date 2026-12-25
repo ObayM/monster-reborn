@@ -1,51 +1,40 @@
-#include "../decomp.h"
+#include "../types/duel.h"
+
+/* reads the spot the pick ended with into the question's results, and finishes the question */
+static uint32_t take_picked_card(void) {
+    uint32_t value = *(uint32_t *)CALL(Table_GetEntry);
+    Question_Result = (uint16_t)value;
+    Question_Result2 = (uint16_t)(value >> 16);
+    return 1;
+}
 
 /* The Shallow Grave, Spear Cretin and Gilasaurus */
-GAME_FN(0x5a9750, CDECLCALL, uint32_t, Ask_SummonFromGrave, (uint32_t a1, uint32_t a2, uint32_t a3)) {
-    uint32_t state = ((uint32_t)Question_State) >> 9;
-
-    if (state != 0) {
-        if (state != 1) {
-            uint32_t *p = (uint32_t *)CALL(Table_GetEntry);
-            uint32_t v = *p;
-            Question_Result = (uint16_t)v;
-            Question_Result2 = (uint16_t)(v >> 16);
-            return 1;
+GAME_FN(0x5a9750, CDECLCALL, uint32_t, Ask_SummonFromGrave, (uint32_t player, uint32_t card, uint32_t extra)) {
+    switch (DUEL.question.step) {
+    case 0:
+        if (IS_COMPUTER(player)) {
+            CALL(Cpu_PickCard, player, card, extra);
+            return take_picked_card();
         }
         {
-            uint32_t id = CALL(Card_Kind, a2) & 0xffff;
-            CALL(Selection_Open, a1, 6, id, a3 & 0xffff);
-        }
-    } else {
-        uint32_t bits = ((uint32_t)Duel_Seats >> 1) & 3;
-        if ((bits >> (a1 & 31)) & 1) {
-            CALL(Cpu_PickCard, a1, a2, a3);
-            uint32_t *p = (uint32_t *)CALL(Table_GetEntry);
-            uint32_t v = *p;
-            Question_Result = (uint16_t)v;
-            Question_Result2 = (uint16_t)(v >> 16);
-            return 1;
-        }
-        {
-            uint32_t id = CALL(Card_Kind, a2) & 0xffff;
-            uint32_t code;
-            if (id == 0x45c) {
-                code = 0xf0;
-            } else if (id == 0x487) {
-                code = 0xef;
-            } else if (id == 0x5f0) {
-                code = 0xf0;
+            uint32_t kind = CALL(Card_Kind, card) & 0xffff;
+            if (kind == KIND_SPEAR_CRETIN || kind == KIND_GILASAURUS) {
+                CALL(Dialog_SetText, 0xf0);
+            } else if (kind == KIND_THE_SHALLOW_GRAVE) {
+                CALL(Dialog_SetText, 0xef);
             } else {
                 return 1;
             }
-            CALL(Dialog_SetText, code);
         }
-    }
+        break;
 
-    {
-        uint32_t old = (uint32_t)Question_State;
-        uint32_t nv = ((old & 0xfe00) + 0x200) ^ (old & 0x1ff);
-        Question_State = (uint16_t)nv;
+    case 1:
+        CALL(Selection_Open, player, 6, CALL(Card_Kind, card) & 0xffff, extra & 0xffff);
+        break;
+
+    default:
+        return take_picked_card();
     }
+    DUEL.question.step++;
     return 0;
 }

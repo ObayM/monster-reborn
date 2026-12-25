@@ -1,15 +1,24 @@
-#include "../decomp.h"
+#include "../types/screen_object.h"
 
-/* initializes the object: calls base setup, then fills fields from the argument slots */
-GAME_FN(0x453a10, THISCALL, void *, ExodiaSpark_Construct, (void *self, uint32_t a, uint32_t b, uint32_t c)) {
+/* the spark animation around an Exodia piece: where it sits, how far it has got, and the duel object it belongs to */
+struct ExodiaSpark {
+    ScreenObject base;      /* 0x00 */
+    uint32_t tick;          /* 0x10  the frame of the animation being shown */
+    uint32_t x;             /* 0x14 */
+    uint32_t y;             /* 0x18 */
+    void *state;            /* 0x1c */
+};
+
+/* constructor: base setup, then the anchor position, layer and state pointer */
+GAME_FN(0x453a10, THISCALL, void *, ExodiaSpark_Construct, (struct ExodiaSpark *self, uint32_t state, uint32_t x, uint32_t y)) {
     CALL(ScreenObject_Construct, self, 2);
 
-    FIELD(uint32_t, self, 0x14) = b;
-    FIELD(uint32_t, self, 0x18) = c;
-    FIELD(uint32_t, self, 0x0c) = c;
-    FIELD(uint32_t, self, 0x10) = 0;
-    FIELD(uint32_t, self, 0x1c) = a;
-    FIELD(uint32_t, self, 0x00) = ADDR(ExodiaSpark_Vtable);
+    self->x = x;
+    self->y = y;
+    self->base.layer = y;
+    self->tick = 0;
+    self->state = (void *)(uintptr_t)state;
+    self->base.vtbl = ADDR(ExodiaSpark_Vtable);
 
     return self;
 }

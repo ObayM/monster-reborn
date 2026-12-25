@@ -1,25 +1,26 @@
 #include "../decomp.h"
 
-static void ReleaseRef_44d0d0(uint32_t p)
+/* lets go of one shared copy of a string's text, as String_Free does for its own fields */
+static void ReleaseText_44d0d0(uint32_t text)
 {
-    uint8_t *base;
-    uint8_t c;
+    uint8_t *users;
+    uint8_t count;
 
-    if (p == 0) {
+    if (text == 0) {
         return;
     }
-    base = (uint8_t *)(p - 1);
-    c = *base;
-    if (c == 0 || c == 0xff) {
-        CALL(Mem_Free, base);
+    users = (uint8_t *)(text - 1);
+    count = *users;
+    if (count == 0 || count == 0xff) {
+        CALL(Mem_Free, users);
     } else {
-        *base = (uint8_t)(c - 1);
+        *users = (uint8_t)(count - 1);
     }
 }
 
 /* clears and reinitializes the two embedded subobjects */
 GAME_FN(0x44d0d0, THISCALL, uint32_t, LifePanel_Destruct, (uint8_t *self)) {
-    ReleaseRef_44d0d0(*(uint32_t *)(self + 0x18c));
+    ReleaseText_44d0d0(*(uint32_t *)(self + 0x18c));
     *(uint32_t *)(self + 0x18c) = 0;
     *(uint32_t *)(self + 0x190) = 0;
     *(uint32_t *)(self + 0x194) = 0;
@@ -33,7 +34,7 @@ GAME_FN(0x44d0d0, THISCALL, uint32_t, LifePanel_Destruct, (uint8_t *self)) {
     CALL(OwnVec_Clear, self + 0x168);
     CALL(AssetList_Destruct, self + 0x10c);
 
-    ReleaseRef_44d0d0(*(uint32_t *)(self + 0x100));
+    ReleaseText_44d0d0(*(uint32_t *)(self + 0x100));
     *(uint32_t *)(self + 0x100) = 0;
     *(uint32_t *)(self + 0x104) = 0;
     *(uint32_t *)(self + 0x108) = 0;

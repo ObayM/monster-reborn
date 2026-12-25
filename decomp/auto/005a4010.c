@@ -1,19 +1,12 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5a4010, CDECLCALL, uint32_t, BattleStep_Close, (uint32_t param_1)) {
-    uint32_t p;
-    for (p = 0; (int32_t)p < 2; p++) {
-        uint32_t slot;
-        uint32_t addr = ADDR(SpellPlace_Card) + (p & 1) * 0xd44;
-        for (slot = 5; (int32_t)slot < 10; slot++) {
-            uint32_t v = GAME_VAR(uint16_t, addr) & 0xfff;
-            uint32_t id = CALL(Card_Kind, v);
-            if ((uint16_t)id == 0x590) {
+GAME_FN(0x5a4010, CDECLCALL, uint32_t, BattleStep_Close, (uint32_t player)) {
+    for (uint32_t p = 0; p < 2; p++) {
+        for (uint32_t slot = PLACE_SPELL; slot < PLACE_FIELD; slot++) {
+            if ((uint16_t)CALL(Card_Kind, PLACE_OF(p, slot)->card.id) == KIND_FAIRY_BOX)
                 CALL(Field_DropLinksTo, p, slot);
-            }
-            addr += 0x90;
         }
     }
-    CALL(Player_ChangeFlag, param_1, 0x12, 1);
+    CALL(Player_ChangeFlag, player, PLAYER_FLAG_NO_BATTLE, 1);
     return 1;
 }

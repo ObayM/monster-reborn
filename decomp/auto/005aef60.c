@@ -1,90 +1,68 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5aef60, CDECLCALL, uint32_t, Cpu_PickWeakestInHand, (uint32_t param_1, uint32_t param_2))
+/* attack plus defense: the smaller, the weaker the card */
+static int32_t Hand_CardCost(uint32_t id)
 {
-    uint32_t sel = param_2 & 1u;
-    uint32_t esi = sel * 0xd44u;
-    uint32_t best = 0xffffffffu;
-    uint32_t bestCost = 9999u;
-    uint32_t i;
+    uint32_t defense = (uint16_t)CALL(Card_Defense, id);
+    uint32_t attack = CALL(Card_Attack, id) & 0xffff;
+    return (int32_t)(defense + attack);
+}
 
-    /* pass 1: global array at Player_Hand + esi, strictest filter */
-    if (GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi) != 0) {
-        i = 0;
-        do {
-            uint32_t id = (uint32_t)GAME_VAR(uint16_t, ADDR(Player_Hand) + esi + i * 4u) & 0xfffu;
-            if (id != 0) {
-                uint16_t t1 = (uint16_t)CALL(Card_Type, id);
-                if (t1 < 0x15) {
-                    uint16_t t2 = (uint16_t)CALL(Card_Frame, id);
-                    if (t2 == 0) {
-                        uint32_t cid = CALL(Card_Kind, id);
-                        uint32_t r = CALL(Cpu_ShouldKeep, param_2, 1, cid, id);
-                        if (r == 0) {
-                            uint32_t v1 = (uint32_t)(uint16_t)CALL(Card_Defense, id);
-                            uint32_t v2 = CALL(Card_Attack, id) & 0xffffu;
-                            uint32_t cost = v1 + v2;
-                            if ((int32_t)cost < (int32_t)bestCost) {
-                                bestCost = cost;
-                                best = i;
-                            }
-                        }
-                    }
-                }
-            }
-            i++;
-        } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi));
-        if ((int32_t)best > -1)
-            return best;
-    }
+/* Finds the weakest monster in a hand to give away, passing over cards the computer would rather
+ * keep. The real hand is searched first, then the one in `players`, each round with weaker
+ * conditions. Returns its place in the hand, -1 when nothing fits. */
+GAME_FN(0x5aef60, CDECLCALL, uint32_t, Cpu_PickWeakestInHand, (Player *players, uint32_t player)) {
+    Player *copy = &players[player & 1];
+    int32_t best = -1;
+    int32_t best_cost = 9999;
 
-    /* pass 2: param_1 array at +0x6d0, drops the Card_Frame check */
-    bestCost = 9999u;
-    if (GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi) != 0) {
-        i = 0;
-        do {
-            uint32_t id = (uint32_t)GAME_VAR(uint16_t, param_1 + esi + 0x6d0u + i * 4u) & 0xfffu;
-            if (id != 0) {
-                uint16_t t1 = (uint16_t)CALL(Card_Type, id);
-                if (t1 < 0x15) {
-                    uint32_t cid = CALL(Card_Kind, id);
-                    uint32_t r = CALL(Cpu_ShouldKeep, param_2, 1, cid, id);
-                    if (r == 0) {
-                        uint32_t v1 = (uint32_t)(uint16_t)CALL(Card_Defense, id);
-                        uint32_t v2 = CALL(Card_Attack, id) & 0xffffu;
-                        uint32_t cost = v1 + v2;
-                        if ((int32_t)cost < (int32_t)bestCost) {
-                            bestCost = cost;
-                            best = i;
-                        }
-                    }
-                }
-            }
-            i++;
-        } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi));
-    }
-    if ((int32_t)best > -1)
-        return best;
-
-    /* pass 3: param_1 array at +0x6d0, no id/filter checks at all */
-    bestCost = 9999u;
-    if (GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi) != 0) {
-        i = 0;
-        do {
-            uint32_t id = (uint32_t)GAME_VAR(uint16_t, param_1 + esi + 0x6d0u + i * 4u) & 0xfffu;
-            uint32_t cid = CALL(Card_Kind, id);
-            uint32_t r = CALL(Cpu_ShouldKeep, param_2, 1, cid, id);
-            if (r == 0) {
-                uint32_t v1 = (uint32_t)(uint16_t)CALL(Card_Defense, id);
-                uint32_t v2 = CALL(Card_Attack, id) & 0xffffu;
-                uint32_t cost = v1 + v2;
-                if ((int32_t)cost < (int32_t)bestCost) {
-                    bestCost = cost;
+    /* the real hand, plain monsters only */
+    for (uint32_t i = 0; i < PLAYER_OF(player)->hand_count; i++) {
+        uint32_t id = PLAYER_OF(player)->hand[i].id;
+        if (id != 0 && (uint16_t)CALL(Card_Type, id) < TYPE_TRAP && (uint16_t)CALL(Card_Frame, id) == 0) {
+            uint32_t kind = CALL(Card_Kind, id);
+            if (CALL(Cpu_ShouldKeep, player, 1, kind, id) == 0) {
+                int32_t cost = Hand_CardCost(id);
+                if (cost < best_cost) {
+                    best_cost = cost;
                     best = i;
                 }
             }
-            i++;
-        } while ((int32_t)i < (int32_t)GAME_VAR(uint8_t, ADDR(Player_HandCount) + esi));
+        }
+    }
+    if (best >= 0)
+        return best;
+
+    /* the hand in `players`, monsters of any kind */
+    best_cost = 9999;
+    for (uint32_t i = 0; i < PLAYER_OF(player)->hand_count; i++) {
+        uint32_t id = copy->hand[i].id;
+        if (id != 0 && (uint16_t)CALL(Card_Type, id) < TYPE_TRAP) {
+            uint32_t kind = CALL(Card_Kind, id);
+            if (CALL(Cpu_ShouldKeep, player, 1, kind, id) == 0) {
+                int32_t cost = Hand_CardCost(id);
+                if (cost < best_cost) {
+                    best_cost = cost;
+                    best = i;
+                }
+            }
+        }
+    }
+    if (best >= 0)
+        return best;
+
+    /* still nothing: any card at all */
+    best_cost = 9999;
+    for (uint32_t i = 0; i < PLAYER_OF(player)->hand_count; i++) {
+        uint32_t id = copy->hand[i].id;
+        uint32_t kind = CALL(Card_Kind, id);
+        if (CALL(Cpu_ShouldKeep, player, 1, kind, id) == 0) {
+            int32_t cost = Hand_CardCost(id);
+            if (cost < best_cost) {
+                best_cost = cost;
+                best = i;
+            }
+        }
     }
     return best;
 }

@@ -1,30 +1,24 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5b3ef0, CDECLCALL, uint32_t, Cpu_PickRandomTarget, (uint32_t param_1, uint32_t param_2)) {
-    int32_t arr[11];
-    int32_t i;
-    uint32_t pass;
-    uint32_t cur;
-
-    for (i = 0; i < 11; i++) {
-        arr[i] = i;
-    }
-    for (i = 10; i > 0; i--) {
-        int32_t j = (int32_t)CALL(Rand_Range, (uint32_t)(i + 1));
-        int32_t t = arr[i];
-        arr[i] = arr[j];
-        arr[j] = t;
+/* picks a random table place, on either side, that the effect may be used on */
+GAME_FN(0x5b3ef0, CDECLCALL, uint32_t, Cpu_PickRandomTarget, (Effect *effect, uint32_t player)) {
+    int32_t places[11];
+    for (int32_t i = 0; i < 11; i++) places[i] = i;
+    for (int32_t i = 10; i > 0; i--) {
+        int32_t j = (int32_t)CALL(Rand_Range, i + 1);
+        int32_t swap = places[i];
+        places[i] = places[j];
+        places[j] = swap;
     }
 
-    cur = param_2;
-    for (pass = 0; pass < 2; pass++) {
-        for (i = 0; i < 11; i++) {
-            if (CALL(Effect_IsTarget, param_1, cur, (uint32_t)arr[i]) != 0) {
-                CALL(Effect_AddTarget, param_1, cur, (uint32_t)arr[i]);
+    for (uint32_t side = 0; side < 2; side++) {
+        uint32_t who = player ^ side;
+        for (int32_t i = 0; i < 11; i++) {
+            if (CALL(Effect_IsTarget, effect, who, places[i]) != 0) {
+                CALL(Effect_AddTarget, effect, who, places[i]);
                 return 1;
             }
         }
-        cur ^= 1;
     }
     return 0;
 }

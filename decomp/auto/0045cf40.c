@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
-/* one-time cleanup: calls Mem_Free with the global at ScreenObject_SortFirst, then clears three globals */
+/* one-shot cleanup of the sort list */
 GAME_FN(0x45cf40, CDECLCALL, void, ScreenObject_DestructSortList, (void)) {
-    if ((GAME_VAR(uint8_t, 0x5f32f9) & 1) == 0) {
-        uint32_t value = ScreenObject_SortFirst;
-        GAME_VAR(uint8_t, 0x5f32f9) |= 1;
-        CALL(Mem_Free, value);
-        ScreenObject_SortFirst = 0;
-        ScreenObject_SortLast = 0;
-        ScreenObject_SortEnd = 0;
-    }
+    uint8_t guard = GAME_VAR(uint8_t, 0x5f32f9);
+    if (guard & 1) return;
+    GAME_VAR(uint8_t, 0x5f32f9) = guard | 1;
+
+    CALL(Mem_Free, ScreenObject_SortFirst);
+    ScreenObject_SortFirst = 0;
+    ScreenObject_SortLast = 0;
+    ScreenObject_SortEnd = 0;
 }

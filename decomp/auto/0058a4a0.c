@@ -1,71 +1,61 @@
-#include "../decomp.h"
+#include "../types/chain.h"
+#include "../types/summon.h"
 
-typedef struct ActionSlot ActionSlot;
-struct ActionSlot {
-    uint16_t cardId; /* 0x00 */
-    uint16_t flags;  /* 0x02 */
-    uint16_t f4;     /* 0x04 */
-    uint16_t f6;     /* 0x06 */
-    uint16_t f8;     /* 0x08 */
-};
-_Static_assert(offsetof(ActionSlot, cardId) == 0 && offsetof(ActionSlot, flags) == 2 &&
-               offsetof(ActionSlot, f4) == 4 && offsetof(ActionSlot, f6) == 6 &&
-               offsetof(ActionSlot, f8) == 8, "ActionSlot");
+/* Call Of The Haunted and Premature Burial: special summon the monster this effect names from its
+ * owner's graveyard, then tie the card to the summoned monster for as long as it stays out */
+GAME_FN(0x58a4a0, CDECLCALL, uint16_t, Run_ReviveWithLink, (Effect *effect)) {
+    uint32_t from = effect->from;
+    uint32_t player = from & 1;
+    uint32_t place = (from >> 1) & 0x1f;
+    /* the card lying in that place, PLACE_OF(player, place)->card.word */
+    uint32_t table_card = *(const uint32_t *)(ADDR(Place_Card) + place * 0x90 + player * 0xd44);
 
-/* Call Of The Haunted and Premature Burial */
-GAME_FN(0x58a4a0, CDECLCALL, uint16_t, Run_ReviveWithLink, (ActionSlot *self)) {
-    uint32_t flags = self->flags;
-    uint32_t bit0 = flags & 1;
-    uint32_t idx = (flags >> 1) & 0x1f;
-    uint32_t tableVal = *(const uint32_t *)(ADDR(Place_Card) + idx * 144u + bit0 * 3396u);
-    uint8_t mode;
-
-    if ((tableVal & 0xfff) != self->cardId)
+    if ((table_card & 0xfff) != effect->id)
         return 0;
 
-    mode = Ask_RunStep;
-    if (mode == 0x64) {
+    switch (CHAIN_STATE.run_step) {
+    case 0x64:
         CALL(Trigger_Release);
         return 0;
-    }
-    if (mode == 0x7f) {
-        uint32_t id = CALL(Card_Kind, (uint32_t)self->cardId) & 0xffff;
-        if (id == 0x447) {
-            uint32_t w2 = self->flags;
-            uint32_t b = w2 & 1;
-            uint32_t g = (((Summon_Target >> 1) & 0x1f) << 8) | b;
-            uint32_t l = (((w2 >> 1) & 0x1f) << 8) | b;
-            CALL(Event_AddLink, b, l, g, 6);
-        } else if (id == 0x488) {
-            uint32_t w2 = self->flags;
-            uint32_t b = w2 & 1;
-            uint32_t g = (((Summon_Target >> 1) & 0x1f) << 8) | b;
-            uint32_t l = (((w2 >> 1) & 0x1f) << 8) | b;
-            CALL(Place_LinkEquip, b, l, g);
+    case 0x7f: {
+        uint16_t kind = (uint16_t)CALL(Card_Kind, effect->id);
+        if (kind == KIND_CALL_OF_THE_HAUNTED) {
+            uint32_t from = effect->from;
+            uint32_t player = from & 1;
+            uint32_t summon_spot = TABLE_SPOT(player, SUMMON.place);
+            uint32_t card_spot = TABLE_SPOT(player, (from >> 1) & 0x1f);
+            CALL(Event_AddLink, player, card_spot, summon_spot, LINK_WHILE_OUT);
+        } else if (kind == KIND_PREMATURE_BURIAL) {
+            uint32_t from = effect->from;
+            uint32_t player = from & 1;
+            uint32_t summon_spot = TABLE_SPOT(player, SUMMON.place);
+            uint32_t card_spot = TABLE_SPOT(player, (from >> 1) & 0x1f);
+            CALL(Place_LinkEquip, player, card_spot, summon_spot);
         }
         return 100;
     }
-    if (mode == 0x80) {
-        uint32_t combined = ((uint32_t)self->f8 << 16) | self->f6;
-        uint16_t w4 = self->f4;
+    case 0x80: {
+        uint32_t card = ((uint32_t)effect->targets[1] << 16) | effect->targets[0];
+        uint16_t effect_flags = effect->flags;
         uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0xc);
-        *slot = combined;
-        if ((w4 & 4) == 0 && (w4 & 0xe000) == 0x4000) {
-            if (CALL(Grave_FindCard, bit0, (uint32_t)slot) != 0) {
-                if (CALL(Field_CountFreeZones, (uint32_t)(self->flags & 1)) != 0) {
-                    if (CALL(Player_CanSpecialSummon, (uint32_t)(self->flags & 1)) != 0) {
-                        uint32_t b;
+        *slot = card;
+        /* not negated, and the one target card is named */
+        if ((effect_flags & 4) == 0 && (effect_flags & 0xe000) == 0x4000) {
+            if (CALL(Grave_FindCard, player, (uint32_t)slot) != 0) {
+                if (CALL(Field_CountFreeZones, effect->from & 1) != 0) {
+                    if (CALL(Player_CanSpecialSummon, effect->from & 1) != 0) {
                         CALL(Trigger_Hold);
-                        b = self->flags & 1;
-                        CALL(Summon_Special, b, (uint32_t)slot, 1, 0, 0x20, 0xe, b);
+                        player = effect->from & 1;
+                        CALL(Summon_Special, player, (uint32_t)slot, 1, 0, HOW_FROM_GRAVE, 0xe, player);
                         return 0x7f;
                     }
                 }
             }
         }
-        if ((CALL(Card_SpellIcon, (uint32_t)self->cardId) & 0xffff) == 3)
-            *(uint8_t *)((uint8_t *)self + 4) |= 8;
+        if ((uint16_t)CALL(Card_SpellIcon, effect->id) == 3)
+            FIELD(uint8_t, effect, 4) |= 8;     /* to_grave: it goes to the graveyard after all */
         return 0;
+    }
     }
     return 0;
 }

@@ -1,51 +1,51 @@
 #include "../decomp.h"
 
-/* per-frame update: when no size is cached, queries a slot's two dimensions (scaled, maybe swapped) and passes them to vtable+0x68; then, if the flag at +0x88 is set, clears it and calls Sprite_DrawRotated */
+/* Sizes the picture from the card list while it has no pixels yet, and redraws it when marked dirty */
 GAME_FN(0x41ed80, THISCALL, uint32_t, CardPicture_Prepare, (uint32_t *self)) {
-    uint8_t *s = (uint8_t *)self;
-    uint32_t idx, w, h;
-    if (FIELD(uint32_t, s, 0x74) == 0) {
-        uint8_t *o = FIELD(uint8_t *, s, 0x8c);
-        uint32_t *sub;
-        uint32_t *vt;
-        uint32_t r;
-        uint32_t hh;
-        idx = FIELD(uint32_t, s, 0x90);
-        sub = FIELD(uint32_t *, o, 0x50);
-        CALL_THIS(((uint32_t *)*sub)[0], sub, &idx);
-        CALL_THIS(((uint32_t *)FIELD(uint32_t, o, 0))[2], o, idx, 0xffffffff);
-        FIELD(uint32_t, FIELD(uint8_t *, o, 0x28), idx * 4) = 0;
+    uint8_t *self_bytes = (uint8_t *)self;
+    uint32_t card, width, height;
+    if (FIELD(uint32_t, self_bytes, 0x74) == 0) {
+        uint8_t *list = FIELD(uint8_t *, self_bytes, 0x8c);
+        uint32_t *cards;
+        uint32_t *vtable;
+        uint32_t angle_remainder;
+        uint32_t scaled_height;
+        card = FIELD(uint32_t, self_bytes, 0x90);
+        cards = FIELD(uint32_t *, list, 0x50);
+        CALL_THIS(((uint32_t *)*cards)[0], cards, &card);
+        CALL_THIS(((uint32_t *)FIELD(uint32_t, list, 0))[2], list, card, 0xffffffff);
+        FIELD(uint32_t, FIELD(uint8_t *, list, 0x28), card * 4) = 0;
         {
-            uint32_t *item = FIELD(uint32_t *, FIELD(uint8_t *, o, 0x60), idx * 8 + 4);
-            CALL_THIS(((uint32_t *)*item)[0x38 / 4], item, &w, &h);
+            uint32_t *entry = FIELD(uint32_t *, FIELD(uint8_t *, list, 0x60), card * 8 + 4);
+            CALL_THIS(((uint32_t *)*entry)[0x38 / 4], entry, &width, &height);
         }
-        if (FIELD(uint32_t, s, 0x84) != 0) {
-            w = WIN32(MulDiv, w, FIELD(uint32_t, s, 0x84), 0x10000);
-            hh = WIN32(MulDiv, h, FIELD(uint32_t, s, 0x84), 0x10000);
-            h = hh;
+        if (FIELD(uint32_t, self_bytes, 0x84) != 0) {
+            width = WIN32(MulDiv, width, FIELD(uint32_t, self_bytes, 0x84), 0x10000);
+            scaled_height = WIN32(MulDiv, height, FIELD(uint32_t, self_bytes, 0x84), 0x10000);
+            height = scaled_height;
         } else {
-            hh = h;
+            scaled_height = height;
         }
-        r = (uint32_t)((int32_t)FIELD(uint32_t, s, 0x80) % 0xb4);
-        vt = (uint32_t *)*self;
-        if (r == 0) {
-            CALL_THIS(vt[0x68 / 4], self, w, hh, 0);
+        angle_remainder = (uint32_t)((int32_t)FIELD(uint32_t, self_bytes, 0x80) % 0xb4);
+        vtable = (uint32_t *)*self;
+        if (angle_remainder == 0) {
+            CALL_THIS(vtable[0x68 / 4], self, width, scaled_height, 0);
         } else {
-            CALL_THIS(vt[0x68 / 4], self, hh, w, 0);
+            CALL_THIS(vtable[0x68 / 4], self, scaled_height, width, 0);
         }
     }
-    if ((uint8_t)FIELD(uint8_t, s, 0x88) != 0) {
-        uint8_t *o = FIELD(uint8_t *, s, 0x8c);
-        uint32_t *sub;
-        uint32_t idx2 = FIELD(uint32_t, s, 0x90);
-        FIELD(uint8_t, s, 0x88) = 0;
-        sub = FIELD(uint32_t *, o, 0x50);
-        CALL_THIS(((uint32_t *)*sub)[0], sub, &idx2);
-        CALL_THIS(((uint32_t *)FIELD(uint32_t, o, 0))[2], o, idx2, 0xffffffff);
-        FIELD(uint32_t, FIELD(uint8_t *, o, 0x28), idx2 * 4) = 0;
+    if ((uint8_t)FIELD(uint8_t, self_bytes, 0x88) != 0) {
+        uint8_t *list = FIELD(uint8_t *, self_bytes, 0x8c);
+        uint32_t *cards;
+        uint32_t card = FIELD(uint32_t, self_bytes, 0x90);
+        FIELD(uint8_t, self_bytes, 0x88) = 0;
+        cards = FIELD(uint32_t *, list, 0x50);
+        CALL_THIS(((uint32_t *)*cards)[0], cards, &card);
+        CALL_THIS(((uint32_t *)FIELD(uint32_t, list, 0))[2], list, card, 0xffffffff);
+        FIELD(uint32_t, FIELD(uint8_t *, list, 0x28), card * 4) = 0;
         CALL(Sprite_DrawRotated, self,
-                   FIELD(uint32_t, FIELD(uint8_t *, o, 0x60), idx2 * 8 + 4),
-                   0, 0, FIELD(uint32_t, s, 0x80), FIELD(uint32_t, s, 0x84));
+                   FIELD(uint32_t, FIELD(uint8_t *, list, 0x60), card * 8 + 4),
+                   0, 0, FIELD(uint32_t, self_bytes, 0x80), FIELD(uint32_t, self_bytes, 0x84));
     }
     return (uint32_t)self;
 }

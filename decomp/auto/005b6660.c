@@ -1,12 +1,11 @@
 #include "../decomp.h"
 
-GAME_FN(0x5b6660, CDECLCALL, uint32_t, Cpu_PlayLimiterRemoval, (uint32_t param_1)) {
-    int32_t p = ADDR(Cpu_PlayInBattle);
-    do {
-        if (CALL(Cpu_TryPlay, param_1, (uint32_t)p) != 0) {
-            return 1;
-        }
-        p += 8;
-    } while (p < 0x5dd858);
+/* goes through the plays the computer saves for the battle phase itself */
+GAME_FN(0x5b6660, CDECLCALL, uint32_t, Cpu_PlayLimiterRemoval, (uint32_t player)) {
+    uint8_t *entry = (uint8_t *)ADDR(Cpu_PlayInBattle);
+    while (entry < (uint8_t *)0x5dd858) {
+        if (CALL(Cpu_TryPlay, player, entry) != 0) return 1;
+        entry += 8;
+    }
     return 0;
 }
