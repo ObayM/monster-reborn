@@ -1,51 +1,48 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-/* validates a slot descriptor against the bank/index table, posts events, reports 0 in AX */
+/* the slot descriptor this effect is given */
 typedef struct {
-    uint16_t word0;   /* 0x00 */
-    uint16_t word1;   /* 0x02 */
-    uint8_t  flags;   /* 0x04 */
+    uint16_t card_id;   /* 0x00  which card the spot must hold */
+    uint16_t spot;      /* 0x02  player in bit 0, place in bits 1 to 5 */
+    uint8_t flags;      /* 0x04 */
 } SlotEntry_584040;
-_Static_assert(offsetof(SlotEntry_584040, word1) == 2, "word1");
+_Static_assert(offsetof(SlotEntry_584040, spot) == 2, "spot");
 _Static_assert(offsetof(SlotEntry_584040, flags) == 4, "flags");
 
-GAME_FN(0x584040, CDECLCALL, uint16_t, Run_CastleOfDarkIllusions, (SlotEntry_584040 *e)) {
-    uint16_t v;
-    uint32_t bank, idx, off, eax, b, i;
-
-    if (e->flags & 4)
+/* Checks that the spot holds that card face up, marks its effect ready and links every face-up
+ * Hitotsu-Me Giant on the table to it; always reports 0 in AX */
+GAME_FN(0x584040, CDECLCALL, uint16_t, Run_CastleOfDarkIllusions, (SlotEntry_584040 *slot)) {
+    if (slot->flags & 4)
         return 0;
 
-    v = e->word1;
-    bank = (uint32_t)v & 1u;
-    idx = ((uint32_t)v >> 1) & 0x1fu;
-    off = bank * 0xd44u + idx * 0x90u;
+    uint16_t spot = slot->spot;
+    uint32_t spot_player = (uint32_t)spot & 1u;
+    uint32_t spot_place = ((uint32_t)spot >> 1) & 0x1fu;
+    uint32_t offset = spot_player * 0xd44u + spot_place * 0x90u;
 
-    if ((*(uint32_t *)(uintptr_t)(ADDR(Place_Card) + off) & 0xfffu) != (uint32_t)e->word0)
+    if ((*(uint32_t *)(uintptr_t)(ADDR(Place_Card) + offset) & 0xfffu) != (uint32_t)slot->card_id)
         return 0;
-    if ((*(uint8_t *)(uintptr_t)(ADDR(Place_Flags) + off) & 2u) == 0)
+    if ((*(uint8_t *)(uintptr_t)(ADDR(Place_Flags) + offset) & 2u) == 0)
         return 0;
 
-    CALL(Event_Post, ((uint32_t)v << 15) | 0x94u, ((uint32_t)v >> 1) & 0x1fu, 0u, 0u);
+    CALL(Event_Post, ((uint32_t)spot << 15) | EVENT_SET_EFFECT_READY, spot_place, 0, 0);
 
-    eax = 0;
-    for (b = 0; b < 2; b++) {
-        eax = b;
-        for (i = 0; i < 5; i++) {
-            uint32_t base = ADDR(Place_Card) + b * 0xd44u + i * 0x90u;
-            if ((*(uint32_t *)(uintptr_t)base & 0xfffu) != 0u &&
-                (*(uint8_t *)(uintptr_t)(base + 6u) & 2u) != 0u) {
-                uint32_t r = CALL(Monster_Race, b, i);
-                eax = r;
-                if ((uint16_t)r == 2) {
-                    uint16_t v2 = e->word1;
-                    uint32_t a1 = (uint32_t)v2 & 1u;
-                    uint32_t a2 = ((((uint32_t)v2 >> 1) & 0x1fu) << 8) | ((uint32_t)v2 & 1u);
-                    uint32_t a3 = (i << 8) | b;
-                    eax = CALL(Event_AddLink, a1, a2, a3, 6u);
+    uint32_t result = 0;
+    for (uint32_t player = 0; player < 2; player++) {
+        result = player;
+        for (uint32_t place = 0; place < 5; place++) {
+            uint32_t there = ADDR(Place_Card) + player * 0xd44u + place * 0x90u;
+            if ((*(uint32_t *)(uintptr_t)there & 0xfffu) != 0u &&
+                (*(uint8_t *)(uintptr_t)(there + 6u) & 2u) != 0u) {
+                result = CALL(Monster_Race, player, place);
+                if ((uint16_t)result == KIND_HITOTSU_ME_GIANT) {
+                    uint16_t giant_spot = slot->spot;
+                    result = CALL(Event_AddLink, (uint32_t)giant_spot & 1u,
+                                  ((((uint32_t)giant_spot >> 1) & 0x1fu) << 8) | ((uint32_t)giant_spot & 1u),
+                                  TABLE_SPOT(player, place), LINK_WHILE_OUT);
                 }
             }
         }
     }
-    return eax & 0xffff0000u;
+    return result & 0xffff0000u;
 }

@@ -1,24 +1,11 @@
-#include "../decomp.h"
+#include "../types/tutorial.h"
 
-/* decrements up to two reference counts and clears associated flags when they reach zero */
-GAME_FN(0x48dcd0, THISCALL, uint32_t, Chat_Update, (uint8_t *self)) {
-    uint32_t *counter = (uint32_t *)(self + 0x1b8);
-    uint8_t *flag = self + 0x20;
-    int32_t count = 2;
-
-    do {
-        uint32_t value = *counter;
-        if (value != 0) {
-            value -= 1;
-            *counter = value;
-            if (value == 0) {
-                *flag = 0;
-            }
+/* counts down both chat line timers and hides a balloon when its timer runs out */
+GAME_FN(0x48dcd0, THISCALL, uint32_t, Chat_Update, (Chat *self)) {
+    for (uint32_t player = 0; player < 2; player++) {
+        if (self->time_left[player] != 0 && --self->time_left[player] == 0) {
+            self->balloons[player].active = 0;
         }
-        counter += 1;
-        flag += 0xc4;
-        count -= 1;
-    } while (count != 0);
-
-    return (uint32_t)(self + 0x1c0);
+    }
+    return (uint32_t)(self + 1);
 }

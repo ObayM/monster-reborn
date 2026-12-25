@@ -1,22 +1,12 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* releases a shared reference and resets the object's vtable to the base class */
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    uint32_t vtable; /* 0x00 */
-    void **obj;      /* 0x04 */
-    SharedRef *next; /* 0x08 */
-    SharedRef *prev; /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, vtable) == 0x00 && offsetof(SharedRef, obj) == 0x04 &&
-               offsetof(SharedRef, next) == 0x08 && offsetof(SharedRef, prev) == 0x0c, "SharedRef");
-
 GAME_FN(0x495190, THISCALL, void, SharedRef_DestructMusicData, (SharedRef *self)) {
-    self->vtable = ADDR(MusicDataRef_Vtable);
+    self->vtbl = ADDR(MusicDataRef_Vtable);
     if (self->next != NULL) {
         if (self->next == self) {
             if (self->obj != NULL) {
-                CALL_THIS(((uint32_t *)*self->obj)[0], self->obj, 1);
+                CALL_THIS(*(uint32_t *)*(void **)self->obj, self->obj, 1);
             }
         } else {
             self->next->prev = self->prev;
@@ -26,5 +16,5 @@ GAME_FN(0x495190, THISCALL, void, SharedRef_DestructMusicData, (SharedRef *self)
         self->next = NULL;
     }
     self->obj = NULL;
-    self->vtable = ADDR(BaseRef_Vtable);
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

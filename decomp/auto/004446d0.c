@@ -1,21 +1,21 @@
 #include "../decomp.h"
 
-/* calls a pattern routine according to a table entry selected by the second argument */
+/* draws the win/draw marks of the finished duels of a match, according to Match_DuelResults */
 typedef struct Inner4446d0 Inner4446d0;
 struct Inner4446d0 {
     uint8_t pad00[0x0c];
-    int32_t v0c;        /* 0x0c */
+    int32_t x_base;     /* 0x0c */
     uint32_t pad10;     /* 0x10 */
-    int32_t v14;        /* 0x14 */
+    int32_t y_base;     /* 0x14 */
     uint32_t pad18;     /* 0x18 */
-    int32_t v1c;        /* 0x1c */
+    int32_t step;       /* 0x1c */
     uint32_t pad20[3];  /* 0x20 */
-    int32_t v2c;        /* 0x2c */
+    int32_t step2;      /* 0x2c */
 };
-_Static_assert(offsetof(Inner4446d0, v0c) == 0x0c &&
-               offsetof(Inner4446d0, v14) == 0x14 &&
-               offsetof(Inner4446d0, v1c) == 0x1c &&
-               offsetof(Inner4446d0, v2c) == 0x2c, "Inner4446d0");
+_Static_assert(offsetof(Inner4446d0, x_base) == 0x0c &&
+               offsetof(Inner4446d0, y_base) == 0x14 &&
+               offsetof(Inner4446d0, step) == 0x1c &&
+               offsetof(Inner4446d0, step2) == 0x2c, "Inner4446d0");
 
 typedef struct Outer4446d0 Outer4446d0;
 struct Outer4446d0 {
@@ -25,44 +25,42 @@ struct Outer4446d0 {
 _Static_assert(offsetof(Outer4446d0, inner) == 0x24, "Outer4446d0");
 
 GAME_FN(0x4446d0, THISCALL, uint32_t, Match_DrawResultMarks,
-        (Outer4446d0 *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5))
+        (Outer4446d0 *self, uint32_t draw, uint32_t result, uint32_t base_x, uint32_t base_y, uint32_t extra))
 {
     Inner4446d0 *in = self->inner;
 
-    int32_t n1 = in->v1c;
-    int32_t n2 = in->v2c;
-    uint32_t i2 = (uint32_t)in->v0c;
-    uint32_t i3 = (uint32_t)in->v14;
+    uint8_t kind = *(const uint8_t *)(ADDR(Match_DuelResults) + result);
 
-    int32_t q1 = n1 / 1000;
-    int32_t rem1 = n1 % 1000;
-    int32_t rem2 = n2 % 1000;
-    int32_t q2 = -(n2 / 1000);
+    uint32_t x_off = (uint32_t)in->x_base;
+    uint32_t y_off = (uint32_t)in->y_base;
 
-    uint8_t kind = *(const uint8_t *)(ADDR(Match_DuelResults) + a2);
+    int32_t step = in->step;
+    int32_t step2 = in->step2;
+    int32_t step_y = step / 1000;
+    int32_t step_x = step % 1000;
+    int32_t step2_y = step2 % 1000;
+    int32_t step2_x = -(step2 / 1000);
 
-    uint32_t q1a2 = (uint32_t)q1 * a2;
-    uint32_t rem1a2 = (uint32_t)rem1 * a2;
+    uint32_t step_x_all = (uint32_t)step_x * result;
+    uint32_t step_y_all = (uint32_t)step_y * result;
 
     if (kind == 1 || kind == 2) {
-        uint32_t x1 = i2 + rem1a2 + a3;
-        uint32_t y1 = i3 + q1a2 + a4;
-        uint32_t op1 = (kind == 1) ? 4u : 2u;
+        uint32_t x = x_off + step_x_all + base_x;
+        uint32_t y = y_off + step_y_all + base_y;
 
-        (void)CALL(Match_DrawMark, self, a1, op1, x1, y1, a5);
+        CALL(Match_DrawMark, self, draw, (kind == 1) ? 4u : 2u, x, y, extra);
 
-        uint32_t x2 = rem1a2 + (uint32_t)q2 + i2 + a3;
-        uint32_t y2 = q1a2 + (uint32_t)rem2 + i3 + a4;
-        uint32_t op2 = (kind == 1) ? 1u : 3u;
+        x = step_x_all + (uint32_t)step2_x + x_off + base_x;
+        y = step_y_all + (uint32_t)step2_y + y_off + base_y;
 
-        return CALL(Match_DrawMark, self, a1, op2, x2, y2, a5);
+        return CALL(Match_DrawMark, self, draw, (kind == 1) ? 1u : 3u, x, y, extra);
     }
 
     if (kind == 3) {
-        uint32_t x3 = (uint32_t)(q2 / 2) + i2 + rem1a2 + a3;
-        uint32_t y3 = (uint32_t)(rem2 / 2) + i3 + q1a2 + a4;
+        uint32_t x = (uint32_t)(step2_x / 2) + x_off + step_x_all + base_x;
+        uint32_t y = (uint32_t)(step2_y / 2) + y_off + step_y_all + base_y;
 
-        return CALL(Match_DrawMark, self, a1, 5u, x3, y3, a5);
+        return CALL(Match_DrawMark, self, draw, 5u, x, y, extra);
     }
 
     return (uint32_t)kind - 3u;

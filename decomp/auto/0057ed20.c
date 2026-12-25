@@ -1,15 +1,10 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57ed20, CDECLCALL, uint32_t, Place_CanUseSet, (uint32_t a, uint32_t b, uint32_t c)) {
-    uint16_t loc[10];
-    uint32_t v;
-    uint16_t t;
-    int i;
-    for (i = 0; i < 10; i++) loc[i] = 0;
-    loc[0] = (uint16_t)c;
-    loc[1] = (uint16_t)((a & 1) | ((b & 0x1f) << 1));
-    v = GAME_VAR(uint32_t, ADDR(Place_Card) + (a & 1) * 0xd44 + b * 0x90);
-    t = (uint16_t)(((((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2) << 5) & 0x1fe0);
-    loc[2] = t;
-    return CALL(Effect_CanUseSet, (uint32_t)loc, 0);
+GAME_FN(0x57ed20, CDECLCALL, uint32_t, Place_CanUseSet, (uint32_t player, uint32_t place, uint32_t card)) {
+    uint16_t answer[10] = {0};
+
+    answer[0] = (uint16_t)card;
+    answer[1] = (uint16_t)((player & 1) | (place & 0x1f) << 1);
+    answer[2] = (uint16_t)(Card_Serial(PLACE_OF(player, place)->card.word) << 5 & 0x1fe0);
+    return CALL(Effect_CanUseSet, answer, 0);
 }

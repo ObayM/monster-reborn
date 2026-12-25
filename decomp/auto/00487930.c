@@ -1,29 +1,17 @@
-#include "../decomp.h"
+#include "../types/place_marks.h"
 
-/* scans a list of 16-byte entries and returns the stored object whose tag word matches both keys, or 0 */
-GAME_FN(0x487930, THISCALL, uint32_t, PlaceMarks_Find, (void *self, uint32_t key, int32_t a, int32_t b)) {
-    uint32_t esi = FIELD(uint32_t, self, 0x8);
-    uint32_t end = FIELD(uint32_t, self, 0xc);
-    if (esi == end) {
-        return 0;
-    }
-    for (;;) {
-        uint32_t obj = FIELD(uint32_t, (void *)esi, 0x4);
-        uint32_t vtbl = *(uint32_t *)(void *)obj;
-        uint32_t fn = *(uint32_t *)(void *)(vtbl + 0x10);
-        uint32_t p = CALL_THIS(fn, obj);
-        uint32_t w = (uint32_t)*(uint16_t *)(void *)p;
+/* Returns the mark whose spot has the asked-for player, card and place, or 0. */
+GAME_FN(0x487930, THISCALL, uint32_t, PlaceMarks_Find, (PlaceMarks *self, uint32_t player, uint32_t card, uint32_t place)) {
+    for (SharedRef *entry = (SharedRef *)self->marks.first; entry != (SharedRef *)self->marks.last; entry++) {
+        void *mark = entry->obj;
+        uint32_t spot = VCALL(mark, PLACEMARK_GET_SPOT);
+        uint32_t id = *(uint16_t *)spot;
 
-        if (key == (w & 1)) {
-            uint32_t tag = ((w >> 6) & 0xff) + ((w >> 1) & 0x1f);
-            if ((uint32_t)b + (uint32_t)a == tag) {
-                return obj;
+        if (player == (id & 1)) {
+            uint32_t tag = ((id >> 6) & 0xff) + ((id >> 1) & 0x1f);
+            if (place + card == tag) {
+                return (uint32_t)mark;
             }
-        }
-
-        esi += 0x10;
-        if (esi == FIELD(uint32_t, self, 0xc)) {
-            break;
         }
     }
     return 0;

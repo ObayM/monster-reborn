@@ -1,18 +1,21 @@
 #include "../cards.h"
 
 /* Cheerful Coffin: its user may discard up to three Monster cards from their hand */
-GAME_FN(0x589030, CDECLCALL, uint16_t, Run_CheerfulCoffin, (uint8_t *card, uint32_t target)) {
-#define STATE GAME_VAR(uint16_t, ADDR(Ask_RunStep))
-    uint32_t me = card[6] & 1;
-    if (card[4] & 4) return 0;
-    switch (STATE & 0xff) {
+
+/* how far running the card has got: the step in the low byte, how many more discards are allowed above it */
+#define ASK_STATE GAME_VAR(uint16_t, ADDR(Ask_RunStep))
+
+GAME_FN(0x589030, CDECLCALL, uint16_t, Run_CheerfulCoffin, (Effect *effect, uint32_t target)) {
+    uint32_t player = FIELD(uint8_t, effect, 6) & 1;    /* the player using it */
+    if (effect->negated) return 0;
+    switch (ASK_STATE & 0xff) {
     case 0x80:
-        STATE = (STATE & 0xff) | 0x300;
-        if (!COMPUTER(me)) SHOW(0x29);
+        ASK_STATE = (ASK_STATE & 0xff) | 0x300;     /* up to three cards */
+        if (!COMPUTER(player)) SHOW(0x29);
         return 0x7d;
     case 0x7f:
-        if (STATE >> 8 == 0 || CALL(CanUse_CheerfulCoffin, card, target, 0) == 0) return 0;
-        if (COMPUTER(me)) {
+        if (ASK_STATE >> 8 == 0 || CALL(CanUse_CheerfulCoffin, effect, target, 0) == 0) return 0;
+        if (COMPUTER(player)) {
             Dialog_Answer = 0;
             return 0x7e;
         }
@@ -22,9 +25,9 @@ GAME_FN(0x589030, CDECLCALL, uint16_t, Run_CheerfulCoffin, (uint8_t *card, uint3
     case 0x7e:
         return Dialog_Answer != 0 ? 0x7d : 0;
     case 0x7d: {
-        CALL(Question_Discard, me, 1, 1, 0);
-        uint32_t step = STATE;
-        STATE = ((step & 0xff00) - 1) ^ (uint8_t)~step;     /* one card less to go */
+        CALL(Question_Discard, player, 1, 1, 0);
+        uint32_t step = ASK_STATE;
+        ASK_STATE = ((step & 0xff00) - 1) ^ (uint8_t)~step;     /* one card less to go */
         return 0x7f;
     }
     }

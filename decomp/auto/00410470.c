@@ -1,61 +1,62 @@
-#include "../decomp.h"
+#include "../types/transition.h"
 
 /* destroys the embedded shared references and owned nested object, then tears down the contained array */
-GAME_FN(0x410470, THISCALL, uint32_t, Stage_DestructAlt, (uint8_t *self)) {
-    uint8_t *edi = self + 0x70;
-    uint8_t *next;
+GAME_FN(0x410470, THISCALL, uint32_t, Stage_DestructAlt, (Transition *self)) {
+    SharedRef *scenes = &self->scenes;
+    SharedRef *next;
 
-    FIELD(uint32_t, self, 0x00) = ADDR(Transition_Vtable);
-    FIELD(uint32_t, edi, 0x00) = ADDR(SceneStackRef_Vtable);
+    self->vtbl = ADDR(Transition_Vtable);
+    scenes->vtbl = ADDR(SceneStackRef_Vtable);
 
-    next = (uint8_t *)(uintptr_t)FIELD(uint32_t, edi, 0x08);
-    if (next != 0) {
-        if (next == edi) {
-            uint8_t *obj = (uint8_t *)(uintptr_t)FIELD(uint32_t, edi, 0x04);
-            if (obj != 0) {
-                while (FIELD(uint32_t, obj, 0x5c) != 0) {
-                    CALL(Deque_PopFront, obj + 0x30);
+    next = scenes->next;
+    if (next != NULL) {
+        if (next == scenes) {
+            uint8_t *stack = (uint8_t *)scenes->obj;
+            if (stack != NULL) {
+                while (FIELD(uint32_t, stack, 0x5c) != 0) {
+                    CALL(Deque_PopFront, stack + 0x30);
                 }
 
-                FIELD(uint32_t, obj, 0x1c) = ADDR(SceneRef_Vtable);
-                CALL(SharedRef_ReleaseScene, obj + 0x1c);
-                FIELD(uint32_t, obj, 0x1c) = ADDR(BaseRef_Vtable);
+                SharedRef *scene = (SharedRef *)(stack + 0x1c);
+                scene->vtbl = ADDR(SceneRef_Vtable);
+                CALL(SharedRef_ReleaseScene, scene);
+                scene->vtbl = ADDR(BaseRef_Vtable);
 
-                uint8_t *esi = obj + 0x04;
-                next = (uint8_t *)(uintptr_t)FIELD(uint32_t, obj, 0x0c);
-                FIELD(uint32_t, esi, 0x00) = ADDR(SceneFactoryRef_Vtable);
+                SharedRef *factory = (SharedRef *)(stack + 0x04);
+                next = factory->next;
+                factory->vtbl = ADDR(SceneFactoryRef_Vtable);
 
-                if (next != 0) {
-                    if (next == esi) {
-                        CALL(Mem_Free, FIELD(uint32_t, esi, 0x04));
+                if (next != NULL) {
+                    if (next == factory) {
+                        CALL(Mem_Free, factory->obj);
                     } else {
-                        FIELD(uint32_t, next, 0x0c) = FIELD(uint32_t, esi, 0x0c);
-                        uint8_t *prev = (uint8_t *)(uintptr_t)FIELD(uint32_t, esi, 0x0c);
-                        FIELD(uint32_t, prev, 0x08) = FIELD(uint32_t, esi, 0x08);
+                        next->prev = factory->prev;
+                        SharedRef *prev = factory->prev;
+                        prev->next = factory->next;
                     }
-                    FIELD(uint32_t, esi, 0x0c) = 0;
-                    FIELD(uint32_t, esi, 0x08) = 0;
+                    factory->prev = NULL;
+                    factory->next = NULL;
                 }
 
-                FIELD(uint32_t, esi, 0x04) = 0;
-                FIELD(uint32_t, esi, 0x00) = ADDR(BaseRef_Vtable);
-                CALL(Mem_Free, obj);
+                factory->obj = NULL;
+                factory->vtbl = ADDR(BaseRef_Vtable);
+                CALL(Mem_Free, stack);
             }
 
-            FIELD(uint32_t, edi, 0x0c) = 0;
-            FIELD(uint32_t, edi, 0x08) = 0;
+            scenes->prev = NULL;
+            scenes->next = NULL;
         } else {
-            FIELD(uint32_t, next, 0x0c) = FIELD(uint32_t, edi, 0x0c);
-            uint8_t *prev = (uint8_t *)(uintptr_t)FIELD(uint32_t, edi, 0x0c);
-            FIELD(uint32_t, prev, 0x08) = FIELD(uint32_t, edi, 0x08);
-            FIELD(uint32_t, edi, 0x0c) = 0;
-            FIELD(uint32_t, edi, 0x08) = 0;
+            next->prev = scenes->prev;
+            SharedRef *prev = scenes->prev;
+            prev->next = scenes->next;
+            scenes->prev = NULL;
+            scenes->next = NULL;
         }
     }
 
-    FIELD(uint32_t, edi, 0x04) = 0;
-    FIELD(uint32_t, edi, 0x00) = ADDR(BaseRef_Vtable);
+    scenes->obj = NULL;
+    scenes->vtbl = ADDR(BaseRef_Vtable);
 
-    CALL(Slide_Destruct, self + 0x48);
-    return CALL(Array_DestructEach, self + 0x04, 0x10, 4, AT_SharedRef_DestructLayer);
+    CALL(Slide_Destruct, &self->progress);
+    return CALL(Array_DestructEach, &self->pictures, 0x10, 4, AT_SharedRef_DestructLayer);
 }

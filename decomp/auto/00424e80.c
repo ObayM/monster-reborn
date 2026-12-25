@@ -2,72 +2,71 @@
 
 /* builds a four-word span descriptor and issues draw commands through two objects */
 GAME_FN(0x424e80, CDECLCALL, uint32_t, Status_DrawGradientSpan,
-        (uint32_t param1, uint32_t param2, int32_t param3, uint32_t param4, int32_t param5))
+        (uint32_t draw, uint32_t grad, int32_t x, uint32_t color, int32_t height))
 {
-    uint32_t frame[6];
-    int32_t orig5, c, quarter, y, z, yreg, edi, limit, divq, quotient;
-    uint32_t v, ebx, esi, base, eax_y, prod, f0, val;
+    /* span[0] colour, span[1] row count, span[2..5] the descriptor handed to the draw calls */
+    uint32_t span[6];
+    int32_t orig_height, count, quarter, rows, first_rows, rows_now, row, limit, quarter_now, shade;
+    uint32_t y, scaled, left, base, level;
 
-    if (param5 <= 0)
+    if (height <= 0)
         return 0;
 
-    orig5 = param5;
+    orig_height = height;
 
-    CALL_THIS(*(uint32_t *)(*(uint32_t *)param2 + 0x38), param2,
-              (uint32_t)&param5, (uint32_t)&frame[0]);
+    /* the gradient object fills in span and may write back through &height, so height is re-read after every call */
+    CALL_THIS(*(uint32_t *)(*(uint32_t *)grad + 0x38), grad,
+              (uint32_t)&height, (uint32_t)&span[0]);
 
-    c = param5;
-    quarter = c / 4;
-    prod = ((uint32_t)quarter + (uint32_t)c) * (uint32_t)orig5;
-    y = (int32_t)prod >> 8;
-    frame[1] = (uint32_t)y;
-    z = (int32_t)((uint32_t)y - (uint32_t)quarter);
+    count = height;
+    quarter = count / 4;
+    rows = (int32_t)(((uint32_t)quarter + (uint32_t)count) * (uint32_t)orig_height) >> 8;
+    span[1] = (uint32_t)rows;
+    first_rows = (int32_t)((uint32_t)rows - (uint32_t)quarter);
 
-    if (z > 0) {
-        frame[2] = 0;
-        frame[3] = 0;
-        frame[4] = (c < z) ? (uint32_t)c : (uint32_t)z;
-        frame[5] = frame[0];
+    if (first_rows > 0) {
+        span[2] = 0;
+        span[3] = 0;
+        span[4] = (count < first_rows) ? (uint32_t)count : (uint32_t)first_rows;
+        span[5] = span[0];
 
-        CALL_THIS(*(uint32_t *)(*(uint32_t *)param1 + 0x08), param1,
-                  param2, (uint32_t)param3, param4,
-                  (uint32_t)&frame[2], 0, 0);
+        CALL_THIS(*(uint32_t *)(*(uint32_t *)draw + 0x08), draw,
+                  grad, (uint32_t)x, color,
+                  (uint32_t)&span[2], 0, 0);
 
-        c = param5;
+        count = height;
     }
 
-    v = (z < 0) ? 0u : (uint32_t)z;
-    edi = (int32_t)v;
-    ebx = (uint32_t)edi + (uint32_t)param3;
-    eax_y = (uint32_t)y - (uint32_t)edi;
-    esi = (eax_y << 8) - eax_y;
-    base = 1u - (uint32_t)param3;
+    row = first_rows < 0 ? 0 : first_rows;
+    y = (uint32_t)row + (uint32_t)x;
+    scaled = (uint32_t)rows - (uint32_t)row;
+    left = (scaled << 8) - scaled;
+    base = 1u - (uint32_t)x;
 
-    yreg = y;
+    rows_now = rows;
     for (;;) {
-        limit = (c < yreg) ? c : yreg;
-        if (edi >= limit)
+        limit = (count < rows_now) ? count : rows_now;
+        if (row >= limit)
             break;
 
-        f0 = frame[0];
-        val = base + ebx;
-        frame[4] = val;
-        frame[5] = f0;
-        frame[2] = (uint32_t)edi;
-        frame[3] = 0;
+        level = span[0];
+        span[4] = base + y;
+        span[5] = level;
+        span[2] = (uint32_t)row;
+        span[3] = 0;
 
-        divq = c / 4;
-        quotient = (int32_t)esi / divq;
+        quarter_now = count / 4;
+        shade = (int32_t)left / quarter_now;
 
-        CALL_THIS(*(uint32_t *)(*(uint32_t *)param1 + 0x10), param1,
-                  param2, ebx, param4, (uint32_t)quotient,
-                  (uint32_t)&frame[2], 0, 0);
+        CALL_THIS(*(uint32_t *)(*(uint32_t *)draw + 0x10), draw,
+                  grad, y, color, (uint32_t)shade,
+                  (uint32_t)&span[2], 0, 0);
 
-        c = param5;
-        yreg = (int32_t)frame[1];
-        edi += 1;
-        esi -= 0xffu;
-        ebx += 1u;
+        count = height;
+        rows_now = (int32_t)span[1];
+        row += 1;
+        left -= 0xff;
+        y += 1;
     }
 
     return 0;

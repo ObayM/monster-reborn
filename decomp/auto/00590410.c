@@ -1,10 +1,15 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x590410, CDECLCALL, uint16_t, Run_VanitysFiend, (uint8_t *card))
-{
+/* Vanity's Fiend: destroys the monsters its effect reaches */
+GAME_FN(0x590410, CDECLCALL, uint16_t, Run_VanitysFiend, (Effect *effect)) {
+    if (effect->negated) return 0;
     uint32_t places = 0;
-    if (card[4] & 4) return 0;
-    for (uint32_t n = 0; n < 2; n++) { uint32_t player = Duel_Phase & 1; if (n) player = 1 - player; for (uint32_t i = 0; i < 5; i++) if (CALL(Target_VanitysFiend, card, i << 8 | player)) places |= 1u << (player * 16 + i); }
-    CALL(Field_DestroyBy, card, places);
+    for (uint32_t n = 0; n < 2; n++) {
+        uint32_t player = DUEL.phase.player ^ n;
+        for (uint32_t place = 0; place < 5; place++)
+            if (CALL(Target_VanitysFiend, effect, TABLE_SPOT(player, place)))
+                places |= 1u << (player * 16 + place);
+    }
+    CALL(Field_DestroyBy, effect, places);
     return 0;
 }

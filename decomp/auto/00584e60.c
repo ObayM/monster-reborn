@@ -1,66 +1,49 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-/* computes a score/weight for a card-command struct and passes it to Player_TakeDamage */
-typedef struct CardCmd CardCmd;
-struct CardCmd {
-    uint16_t id;     /* 0x00 */
-    uint16_t flags;  /* 0x02 */
-    uint16_t flags2; /* 0x04 */
-    uint16_t val;    /* 0x06 */
-};
-_Static_assert(offsetof(CardCmd, id) == 0 && offsetof(CardCmd, flags) == 2 &&
-               offsetof(CardCmd, flags2) == 4 && offsetof(CardCmd, val) == 6, "CardCmd");
+/* deals an effect's direct damage, the amount depending on which card it belongs to */
+GAME_FN(0x584e60, CDECLCALL, uint16_t, Run_DealDamage, (Effect *effect)) {
+    uint32_t opponent = 1 - effect->player;
 
-GAME_FN(0x584e60, CDECLCALL, uint16_t, Run_DealDamage, (CardCmd *cmd)) {
-    const uint8_t *b = (const uint8_t *)cmd;
-    uint32_t side = 1u - (uint32_t)(b[2] & 1u);
-    uint32_t v;
+    if (effect->negated) return 0;
 
-    if (b[4] & 4) return 0;
-
-    v = CALL(Card_Kind, (uint32_t)cmd->id) & 0xffffu;
-    switch (v) {
-    case 0x58:
-        return CALL(Player_TakeDamage, side, (uint32_t)cmd->val) & 0xffff0000u;
-    case 0x109:
-        return CALL(Player_TakeDamage, side, CALL(Field_CountSpells, side, 0u, 0u, 1u) * 500u) & 0xffff0000u;
-    case 0x156:
-        return CALL(Player_TakeDamage, (uint32_t)(b[6] & 1u), 200u) & 0xffff0000u;
-    case 0x157:
-        return CALL(Player_TakeDamage, (uint32_t)(b[6] & 1u), 500u) & 0xffff0000u;
-    case 0x158:
-        return CALL(Player_TakeDamage, (uint32_t)(b[6] & 1u), 600u) & 0xffff0000u;
-    case 0x159:
-        return CALL(Player_TakeDamage, (uint32_t)(b[6] & 1u), 800u) & 0xffff0000u;
-    case 0x1e9:
-    case 0x215:
-        return CALL(Player_TakeDamage, side, 1000u) & 0xffff0000u;
-    case 0x1ff:
-        return CALL(Player_TakeDamage, side, 500u) & 0xffff0000u;
-    case 0x3ef:
-        return CALL(Player_TakeDamage, (uint32_t)(b[6] & 1u), 300u) & 0xffff0000u;
-    case 0x408:
-        return CALL(Player_TakeDamage, side, CALL(Field_CountMonsters, side) * 500u) & 0xffff0000u;
-    case 0x40f: {
-        uint32_t a = (uint32_t)(b[6] & 1u);
-        uint32_t c = ((const uint8_t *)0xa55d68)[a * 3396u];
-        return CALL(Player_TakeDamage, a, c * 200u) & 0xffff0000u;
+    switch (CALL(Card_Kind, effect->id) & 0xffff) {
+    case KIND_CATAPULT_TURTLE:
+        return CALL(Player_TakeDamage, opponent, effect->targets[0]) & 0xffff0000;
+    case KIND_BOWGANIAN:
+        return CALL(Player_TakeDamage, opponent, CALL(Field_CountSpells, opponent, 0, 0, 1) * 500) & 0xffff0000;
+    case KIND_SPARKS:
+        return CALL(Player_TakeDamage, effect->targets[0] & 1, 200) & 0xffff0000;
+    case KIND_HINOTAMA:
+        return CALL(Player_TakeDamage, effect->targets[0] & 1, 500) & 0xffff0000;
+    case KIND_FINAL_FLAME:
+        return CALL(Player_TakeDamage, effect->targets[0] & 1, 600) & 0xffff0000;
+    case KIND_OOKAZI:
+        return CALL(Player_TakeDamage, effect->targets[0] & 1, 800) & 0xffff0000;
+    case KIND_NEEDLE_BALL:
+    case KIND_MINAR:
+        return CALL(Player_TakeDamage, opponent, 1000) & 0xffff0000;
+    case KIND_CANNON_SOLDIER:
+        return CALL(Player_TakeDamage, opponent, 500) & 0xffff0000;
+    case KIND_RAIMEI:
+        return CALL(Player_TakeDamage, effect->targets[0] & 1, 300) & 0xffff0000;
+    case KIND_JUST_DESSERTS:
+        return CALL(Player_TakeDamage, opponent, CALL(Field_CountMonsters, opponent) * 500) & 0xffff0000;
+    case KIND_RESTRUCTER_REVOLUTION: {
+        uint32_t target = effect->targets[0] & 1;
+        return CALL(Player_TakeDamage, target, PLAYERS[target].hand_count * 200) & 0xffff0000;
     }
-    case 0x52c: {
-        uint32_t fl = (uint32_t)cmd->flags;
-        uint32_t a = fl & 1u;
-        uint32_t b5 = (fl >> 1) & 0x1fu;
-        uint32_t e = ((const uint32_t *)0xa55d74)[b5 * 36u + a * 849u];
-        if ((uint16_t)(e & 0xfffu) == cmd->id && cmd->val != 0)
-            return CALL(Player_TakeDamage, side, 500u) & 0xffff0000u;
-        return CALL(Player_TakeDamage, side, 0u) & 0xffff0000u;
+    case KIND_TYPE_ZERO_MAGIC_CRUSHER: {
+        Place *place = PLACE_OF(effect->player, effect->place);
+        if (place->card.id == effect->id && effect->targets[0] != 0)
+            return CALL(Player_TakeDamage, opponent, 500) & 0xffff0000;
+        return CALL(Player_TakeDamage, opponent, 0) & 0xffff0000;
     }
-    case 0x598:
-        return CALL(Player_TakeDamage, side, 1200u) & 0xffff0000u;
-    case 0x59b:
-    case 0x59c:
-        return CALL(Player_TakeDamage, side, 800u) & 0xffff0000u;
+    case KIND_SUPER_CONDUCTOR_TYRANNO:
+        return CALL(Player_TakeDamage, opponent, 1200) & 0xffff0000;
+    case KIND_LADY_ASSAILANT_OF_FLAMES:
+    case KIND_FIRE_SORCERER:
+        return CALL(Player_TakeDamage, opponent, 800) & 0xffff0000;
     default:
-        return CALL(Player_TakeDamage, side, 0u) & 0xffff0000u;
+        return CALL(Player_TakeDamage, opponent, 0) & 0xffff0000;
     }
 }

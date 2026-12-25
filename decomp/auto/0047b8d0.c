@@ -1,50 +1,51 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* allocates and initializes an inner game object, then fills the small wrapper structure */
 GAME_FN(0x47b8d0, STDCALL, uint32_t, JapaneseTextFactory_CreateBox, (uint8_t *out)) {
-    uint8_t *obj = (uint8_t *)CALL(Mem_Alloc, 0x454);
-    uint8_t *inner = (uint8_t *)0;
-    uint32_t s[4];
+    uint8_t *box = (uint8_t *)CALL(Mem_Alloc, 0x454);
+    uint8_t *layout_ref = (uint8_t *)0;
 
-    if (obj != (uint8_t *)0) {
-        CALL(Text_Init, obj);
+    if (box) {
+        CALL(Text_Init, box);
 
-        inner = obj + 0x3c4;
-        FIELD(uint32_t, obj, 0x3c4) = ADDR(TextLayoutRef_BaseVtable);
-        FIELD(uint32_t, obj, 0x3c8) = 0;
-        FIELD(uint8_t, obj, 0x3d0) = 0;
-        FIELD(uint32_t, obj, 0x0) = ADDR(JapaneseTextBox_Vtable);
-        FIELD(uint32_t, obj, 0x3c4) = 0x5dba64;
+        layout_ref = box + 0x3c4;
+        *(uint32_t *)layout_ref = ADDR(TextLayoutRef_BaseVtable);
+        FIELD(uint32_t, box, 0x3c8) = 0;
+        FIELD(uint8_t, box, 0x3d0) = 0;
+        FIELD(uint32_t, box, 0x0) = ADDR(JapaneseTextBox_Vtable);
+        *(uint32_t *)layout_ref = 0x5dba64;
 
-        s[0] = (ORIG_STACK(uint32_t, -0x10) & 0xffffff00u) | (uint32_t)(uint8_t)(uint32_t)out;
-        s[1] = 0;
-        s[2] = 0;
-        s[3] = 0;
+        /* the hanging characters, a std::string passed by value */
+        uint32_t chars[4];
+        chars[0] = (ORIG_STACK(uint32_t, -0x10) & 0xffffff00u) | (uint32_t)(uint8_t)(uint32_t)out;
+        chars[1] = 0;
+        chars[2] = 0;
+        chars[3] = 0;
 
+        const uint8_t *literal = (const uint8_t *)0x5ec6d8;
         uint32_t len = 0;
-        const uint8_t *lit = (const uint8_t *)0x5ec6d8;
-        while (lit[len] != 0) {
+        while (literal[len] != 0) {
             ++len;
         }
 
-        uint32_t ok = CALL(String_Reserve, s, len, 1);
-        if ((ok & 0xffu) != 0) {
-            uint8_t *dst = (uint8_t *)s[1];
+        if (CALL(String_Reserve, chars, len, 1) & 0xffu) {
+            uint8_t *dst = (uint8_t *)chars[1];
             for (uint32_t i = 0; i < len; ++i) {
-                dst[i] = lit[i];
+                dst[i] = literal[i];
             }
-            CALL(String_SetLength, s, len);
+            CALL(String_SetLength, chars, len);
         }
 
-        CALL(JapaneseText_SetHangingChars, obj, s[0], s[1], s[2], s[3]);
-        CALL(Surface_Construct, obj + 0x3d4);
-        FIELD(uint32_t, obj, 0x0) = 0x5dba4c;
-        FIELD(uint32_t, inner, 0x0) = 0x5dba24;
+        CALL(JapaneseText_SetHangingChars, box, chars[0], chars[1], chars[2], chars[3]);
+        CALL(Surface_Construct, box + 0x3d4);
+        FIELD(uint32_t, box, 0x0) = 0x5dba4c;
+        *(uint32_t *)layout_ref = 0x5dba24;
     }
 
-    FIELD(uint32_t, out, 0x4) = (uint32_t)inner;
-    FIELD(uint32_t, out, 0x0) = ADDR(SharedRef_TextLayoutVtable);
-    FIELD(uint32_t, out, 0xc) = (uint32_t)out;
-    FIELD(uint32_t, out, 0x8) = (uint32_t)out;
+    SharedRef *ref = (SharedRef *)out;
+    ref->obj = layout_ref;
+    ref->vtbl = ADDR(SharedRef_TextLayoutVtable);
+    ref->prev = ref;
+    ref->next = ref;
     return (uint32_t)out;
 }

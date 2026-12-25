@@ -1,50 +1,47 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-typedef struct StrRef {
-    uint32_t f0;      /* 0x00 */
-    char *data;       /* 0x04 */
-} StrRef;
-_Static_assert(offsetof(StrRef, data) == 4, "StrRef");
-
-static void Str_ReleaseRef_543500(char *data) {
-    if (data != 0) {
-        uint8_t *hdr = (uint8_t *)data - 1;
-        uint8_t ref = *hdr;
+/* lets go of the shared text that Path_Normalize left behind */
+static void ReleaseText(char *text) {
+    if (text != 0) {
+        uint8_t *users = (uint8_t *)text - 1;
+        uint8_t ref = *users;
         if (ref == 0 || ref == 0xff) {
-            CALL(Mem_Free, hdr);
+            CALL(Mem_Free, users);
         } else {
-            *hdr = (uint8_t)(ref - 1);
+            *users = (uint8_t)(ref - 1);
         }
     }
 }
 
-/* resolves path from param1, opens it for writing (truncating existing, else create new), writes param2[0..param3), closes it */
-GAME_FN(0x543500, STDCALL, uint32_t, GameFile_SaveData, (uint32_t param1, uint32_t param2, uint32_t param3)) {
+/* resolves path, opens the file for writing (truncate an existing one, otherwise create it), writes size bytes of data, closes it */
+GAME_FN(0x543500, STDCALL, uint32_t, GameFile_SaveData, (String *path, void *data, uint32_t size)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    StrRef *str = (StrRef *)(frame + 0xc);
-    StrRef *ret;
-    char *path;
-    uint32_t hFile;
+    String *normalized = (String *)(frame + 0xc);
+    String *result;
+    char *text;
+    uint32_t file;
 
-    ret = (StrRef *)CALL(Path_Normalize, str, param1);
-    path = ret->data;
-    if (path == 0) path = (char *)ADDR(String_Empty);
-    hFile = WIN32(CreateFileA, path, 0x40000000, 0, 0, 5, 0x80, 0);
-    Str_ReleaseRef_543500(str->data);
+    result = (String *)CALL(Path_Normalize, normalized, path);
+    text = result->text;
+    if (text == 0) text = (char *)ADDR(String_Empty);
+    file = WIN32(CreateFileA, text, 0x40000000, 0, 0, 5, 0x80, 0);
+    ReleaseText(normalized->text);
 
-    if (hFile == 0xffffffff) {
-        ret = (StrRef *)CALL(Path_Normalize, str, param1);
-        path = ret->data;
-        if (path == 0) path = (char *)ADDR(String_Empty);
-        hFile = WIN32(CreateFileA, path, 0x40000000, 0, 0, 1, 0x80, 0);
-        Str_ReleaseRef_543500(str->data);
-        if (hFile == 0xffffffff) return 1;
+    if (file == 0xffffffff) {
+        result = (String *)CALL(Path_Normalize, normalized, path);
+        text = result->text;
+        if (text == 0) text = (char *)ADDR(String_Empty);
+        file = WIN32(CreateFileA, text, 0x40000000, 0, 0, 1, 0x80, 0);
+        ReleaseText(normalized->text);
+        if (file == 0xffffffff)
+            return 1;
     }
 
-    *(uint32_t *)(frame + 0x20) = 0;
-    if (WIN32(WriteFile, hFile, param2, param3, (uint32_t *)(frame + 0x20), 0) == 0) {
-        WIN32(CloseHandle, hFile);
+    uint32_t *written = (uint32_t *)(frame + 0x20);
+    *written = 0;
+    if (WIN32(WriteFile, file, data, size, written, 0) == 0) {
+        WIN32(CloseHandle, file);
         return 2;
     }
-    return (WIN32(CloseHandle, hFile) != 0) ? 0 : 3;
+    return (WIN32(CloseHandle, file) != 0) ? 0 : 3;
 }

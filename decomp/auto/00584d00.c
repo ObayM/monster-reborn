@@ -1,40 +1,23 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-typedef struct CardInfo CardInfo;
-struct CardInfo {
-    uint16_t id;      /* 0x00 */
-    uint8_t  pad02;   /* 0x02 */
-    uint8_t  pad03;   /* 0x03 */
-    uint8_t  flags04; /* 0x04 */
-    uint8_t  pad05;   /* 0x05 */
-    uint8_t  flags06; /* 0x06 */
-    uint8_t  pad07;   /* 0x07 */
-};
-_Static_assert(offsetof(CardInfo, id) == 0 && offsetof(CardInfo, flags04) == 4 &&
-               offsetof(CardInfo, flags06) == 6, "CardInfo");
+/* a healing card's effect: how many life points it gives depends on which card it is */
+GAME_FN(0x584d00, CDECLCALL, uint16_t, Run_GainLife, (Effect *effect)) {
+    if (effect->negated) return (uint32_t)(uintptr_t)effect & 0xffff0000;
 
-GAME_FN(0x584d00, CDECLCALL, uint16_t, Run_GainLife, (CardInfo *p)) {
-    uint32_t eax;
-    uint32_t bit = (uint32_t)(p->flags06 & 1);
+    uint32_t player = effect->targets[0] & 1;
+    uint16_t kind = KIND(effect->id);
+    uint32_t amount = 0;
 
-    if ((p->flags04 & 4) == 0) {
-        uint32_t id = CALL(Card_Kind, (uint32_t)p->id) & 0xffff;
-        uint32_t val = 0;
-
-        if (id == 0x3ee) {
-            val = 400;
-        } else if (id >= 0x151 && id <= 0x155) {
-            switch (id - 0x151) {
-            case 0: val = 200;  break;
-            case 1: val = 500;  break;
-            case 2: val = 600;  break;
-            case 3: val = 800;  break;
-            case 4: val = 1000; break;
-            }
+    if (kind == KIND_BLUE_MEDICINE) {
+        amount = 400;
+    } else if (kind >= KIND_MOOYAN_CURRY && kind <= KIND_DIAN_KETO_THE_CURE_MASTER) {
+        switch (kind - KIND_MOOYAN_CURRY) {
+        case 0: amount = 200; break;
+        case 1: amount = 500; break;
+        case 2: amount = 600; break;
+        case 3: amount = 800; break;
+        case 4: amount = 1000; break;
         }
-        eax = CALL(Player_GainLife, bit, val);
-    } else {
-        eax = (uint32_t)(uintptr_t)p;
     }
-    return eax & 0xffff0000;
+    return CALL(Player_GainLife, player, amount) & 0xffff0000;
 }

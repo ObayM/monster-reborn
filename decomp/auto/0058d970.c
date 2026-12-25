@@ -1,29 +1,21 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x58D970, CDECLCALL, uint32_t, Run_RedirectAttack, (uint8_t *base)) {
-    uint32_t g = Ask_RunStep;
+GAME_FN(0x58D970, CDECLCALL, uint32_t, Run_RedirectAttack, (Effect *effect)) {
+    uint32_t step = Ask_RunStep;
 
-    if (g == 0x7Fu) {
-        uint32_t r = CALL(Question_FinishFight, 1);
-        return r & 0xFFFF0000u;
+    if (step == 0x7f)
+        return CALL(Question_FinishFight, 1) & 0xffff0000u;
+
+    if (step == 0x80) {
+        if (effect->negated || !CALL(Effect_TargetIsThere, effect, 0, 0))
+            return 0;
+
+        uint32_t target = CALL(Effect_GetTarget, effect, 0);
+        uint32_t r = CALL(Event_Post, effect->player ? EVENT_ATTACK : 0x8000 | EVENT_ATTACK,
+                          FIELD(uint8_t, effect, 0x11),
+                          (target & 0xffff0000u) | (target >> 8 & 0xffu), (target & 0xffu) + 1);
+        return (r & 0xffff0000u) | 0x7f;
     }
 
-    if (g == 0x80u) {
-        if ((base[0x04] & 0x04u) != 0) {
-            return 0;
-        }
-        if (CALL(Effect_TargetIsThere, base, 0, 0) == 0) {
-            return 0;
-        }
-
-        uint32_t v = CALL(Effect_GetTarget, base, 0);
-        uint32_t p1 = (base[0x02] & 1u) ? 0x0033u : 0x8033u;
-        uint32_t p2 = (uint32_t)base[0x11];
-        uint32_t p3 = (v & 0xFFFF0000u) | ((v >> 8) & 0xFFu);
-        uint32_t p4 = (uint32_t)(uint8_t)v + 1u;
-        uint32_t r = CALL(Event_Post, p1, p2, p3, p4);
-        return (r & 0xFFFF0000u) | 0x7Fu;
-    }
-
-    return (g - 0x80u) & 0xFFFF0000u;
+    return (step - 0x80u) & 0xffff0000u;
 }

@@ -1,48 +1,39 @@
-#include "../decomp.h"
+#include "../types/chain.h"
 
-GAME_FN(0x58e3a0, CDECLCALL, uint32_t, Run_Berfomet, (uint32_t param_1))
-{
-    uint8_t mode = Ask_RunStep;
+/* Berfomet: asks whether to add Gazelle the King of Mythical Beasts from the deck to the hand */
+GAME_FN(0x58e3a0, CDECLCALL, uint32_t, Run_Berfomet, (Effect *effect)) {
+    uint8_t step = CHAIN_STATE.run_step;
 
-    if (mode == 0x7f) {
-        uint16_t w1, w2;
-        uint32_t p1, val, r2;
-        if (Dialog_Answer == 0)
+    if (step == 0x7f) {
+        if (Dialog_Answer == 0) {
             return 0;
-        if (CALL(CardBank_FindAndPost, *(uint8_t *)(param_1 + 2) & 1u, 0x2eau) == 0)
-            return 0;
-        w1 = *(uint16_t *)(param_1 + 2);
-        p1 = ((uint32_t)w1 << 15) | 0x1fu;
-        val = *(uint8_t *)(ADDR(Player_HandCount) + (uint32_t)(w1 & 1u) * 0xd44u);
-        CALL(Event_Post, p1, 0x2eau, val, 0u);
-        w2 = *(uint16_t *)(param_1 + 2);
-        r2 = CALL(Event_Post, ((uint32_t)(w2 & 1u) << 15) | 0x60u, 0u, 0u, 0u);
-        return r2 & 0xffff0000u;
-    }
-
-    if (mode == 0x80) {
-        uint32_t rsel = CALL(Selection_Build, *(uint8_t *)(param_1 + 2) & 1u, 0x4d8u, 0u);
-        if (rsel == 0)
-            return 0;
-        {
-            uint8_t flags = Duel_Seats;
-            uint32_t sh = ((uint32_t)(flags >> 1) & 3u) >> (*(uint8_t *)(param_1 + 2) & 1u);
-            if (sh & 1u) {
-                Dialog_Answer = 1;
-                return (rsel & 0xffff0000u) | 0x7fu;
-            }
-            {
-                uint8_t buf[0x100];
-                uint32_t id = CALL(Card_FromKind, 0x2eau);
-                uint32_t s = CALL(Card_Name, id);
-                uint32_t r;
-                CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0x41u, s);
-                CALL(Dialog_SetText, (uint32_t)(uintptr_t)buf);
-                r = CALL(Dialog_SetKind, 1u, 0u);
-                return (r & 0xffff0000u) | 0x7fu;
-            }
         }
+        if (CALL(CardBank_FindAndPost, effect->player, KIND_GAZELLE_THE_KING_OF_MYTHICAL_BEASTS) == 0) {
+            return 0;
+        }
+        uint16_t from = effect->from;
+        CALL(Event_Post, ((uint32_t)from << 15) | 0x1f, KIND_GAZELLE_THE_KING_OF_MYTHICAL_BEASTS, PLAYER_OF(from)->hand_count, 0);
+        from = effect->from;
+        uint32_t posted = CALL(Event_Post, ((from & 1) << 15) | 0x60, 0, 0, 0);
+        return posted & 0xffff0000u;
     }
 
-    return ((uint32_t)mode - 0x80u) & 0xffff0000u;
+    if (step == 0x80) {
+        uint32_t picked = CALL(Selection_Build, effect->player, KIND_BERFOMET, 0);
+        if (picked == 0) {
+            return 0;
+        }
+        if (IS_COMPUTER(effect->player)) {
+            Dialog_Answer = 1;
+            return (picked & 0xffff0000u) | 0x7f;
+        }
+        char text[0x100];
+        uint32_t id = CALL(Card_FromKind, KIND_GAZELLE_THE_KING_OF_MYTHICAL_BEASTS);
+        CALL(Format_ExpandString, text, 0x41, CALL(Card_Name, id));
+        CALL(Dialog_SetText, text);
+        uint32_t asked = CALL(Dialog_SetKind, 1, 0);
+        return (asked & 0xffff0000u) | 0x7f;
+    }
+
+    return ((uint32_t)step - 0x80u) & 0xffff0000u;
 }

@@ -1,9 +1,9 @@
-#include "../decomp.h"
+#include "../types/card_album.h"
 
-/* sets state 0x100 at +0x410, then runs a chain of init steps with the given argument */
-GAME_FN(0x47f5c0, THISCALL, uint32_t, CardAlbum_FirstFrame, (uint32_t self, uint32_t arg)) {
-    FIELD(uint32_t, self, 0x410) = 0x100;
-    CALL(CardAlbum_PointAt, self, 0x33);
+/* opens the album one frame's worth: sets the opening animation going, points at the next page arrow and draws everything once */
+GAME_FN(0x47f5c0, THISCALL, uint32_t, CardAlbum_FirstFrame, (CardAlbum *self, uint32_t arg)) {
+    self->opening = 0x100;
+    CALL(CardAlbum_PointAt, self, ALBUM_NEXT);
     CALL(ScreenObject_UpdateAll, 1);
     CALL(ScreenObject_DrawAll, arg, 1);
     CALL(CardAlbum_DrawPageArrows, self, arg);

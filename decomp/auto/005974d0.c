@@ -1,11 +1,8 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 /* the computer takes a random one of its own */
-GAME_FN(0x5974d0, CDECLCALL, uint32_t, Ask_OwnTarget, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t bits = ((uint32_t)Duel_Seats >> 1) & 3;
-    uint32_t shift = ((uint8_t *)param_1)[2] & 1;
-    if ((bits >> (shift & 31)) & 1) {
-        return CALL(Cpu_AskTarget, param_1, param_2, 0x430);
-    }
-    return CALL(Ask_PickTarget, param_1, param_2);
+GAME_FN(0x5974d0, CDECLCALL, uint32_t, Ask_OwnTarget, (Effect *effect, Effect *cause)) {
+    if (IS_COMPUTER(effect->player))
+        return CALL(Cpu_AskTarget, effect, cause, 0x430);
+    return CALL(Ask_PickTarget, effect, cause);
 }

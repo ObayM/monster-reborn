@@ -1,63 +1,34 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-typedef struct Obj584500 {
-    uint16_t id;      /* 0x00 */
-    uint16_t bits;    /* 0x02 */
-    uint16_t flags;   /* 0x04 */
-    uint16_t pad06;   /* 0x06 */
-    uint16_t field08; /* 0x08 */
-} Obj584500;
-_Static_assert(offsetof(Obj584500, bits) == 2 && offsetof(Obj584500, flags) == 4 &&
-               offsetof(Obj584500, field08) == 8, "Obj584500");
-
-GAME_FN(0x584500, CDECLCALL, uint32_t, Run_Equip, (Obj584500 *obj)) {
-    uint16_t w2 = obj->bits;
-    uint32_t b = ((uint32_t)w2 >> 1) & 0x1f;
-    uint32_t bit0 = (uint32_t)w2 & 1;
-    uint32_t cell = *(uint32_t *)(ADDR(Place_Card) + b * 144u + bit0 * 3396u) & 0xfff;
-    uint32_t slot;
-
-    if ((uint16_t)cell != obj->id)
+/* equips the effect's card to its target */
+GAME_FN(0x584500, CDECLCALL, uint32_t, Run_Equip, (Effect *effect)) {
+    if (PLACE_OF(effect->player, effect->place)->card.id != effect->id)
         return 0;
 
-    slot = (uint32_t)(uintptr_t)obj;
-    if (CALL(Effect_TargetIsThere, obj, 0, &slot) == 0) {
-        FIELD(uint8_t, obj, 0x04) |= 8;
+    uint32_t target = (uint32_t)(uintptr_t)effect;  /* Effect_TargetIsThere replaces it with the target's place */
+    if (CALL(Effect_TargetIsThere, effect, 0, &target) == 0) {
+        FIELD(uint8_t, effect, 4) |= 8;
         return 0;
     }
-    if (CALL(Target_Equip, obj, slot) == 0) {
-        FIELD(uint8_t, obj, 0x04) |= 8;
+    if (CALL(Target_Equip, effect, target) == 0) {
+        FIELD(uint8_t, effect, 4) |= 8;
         return 0;
     }
 
-    uint32_t bitsres = CALL(Card_Type, (uint32_t)obj->id);
-    if ((uint16_t)bitsres == 0x15) {
-        uint16_t f = obj->flags;
-        if (f & 4) {
-            obj->flags = (uint16_t)(f | 8);
-            return bitsres & 0xffff0000u;
-        }
+    uint32_t type = CALL(Card_Type, effect->id);
+    if ((uint16_t)type == TYPE_TRAP && (effect->flags & 4)) {
+        effect->flags |= 8;
+        return type & 0xffff0000u;
     }
 
-    {
-        uint16_t w2b = obj->bits;
-        uint32_t b2 = ((uint32_t)w2b >> 1) & 0x1f;
-        uint32_t l0 = (uint32_t)w2b & 1;
-        (void)CALL(Place_LinkEquip, l0, (b2 << 8) | l0, slot);
-    }
+    CALL(Place_LinkEquip, effect->player, TABLE_SPOT(effect->player, effect->place), target);
 
-    {
-        uint32_t id = CALL(Card_Kind, (uint32_t)obj->id) & 0xffff;
-        if (id != 0x3c2 && id != 0x5a8)
-            return 0;
-    }
+    uint32_t kind = CALL(Card_Kind, effect->id) & 0xffff;
+    if (kind != KIND_7_COMPLETED && kind != KIND_SCROLL_OF_BEWITCHMENT)
+        return 0;
 
-    {
-        uint16_t w2c = obj->bits;
-        uint32_t a1 = ((uint32_t)w2c << 15) | 0x88u;
-        uint32_t a2 = ((uint32_t)w2c >> 1) & 0x1f;
-        uint32_t a3 = (uint32_t)obj->field08;
-        uint32_t r = CALL(Event_Post, a1, a2, a3, 0);
-        return r & 0xffff0000u;
-    }
+    uint16_t from = effect->from;
+    uint32_t posted = CALL(Event_Post, (uint32_t)from << 15 | EVENT_SET_VALUE,
+                           (from >> 1) & 0x1f, effect->targets[1], 0);
+    return posted & 0xffff0000u;
 }

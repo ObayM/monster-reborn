@@ -1,4 +1,4 @@
-#include "../cards.h"
+#include "../types/duel.h"
 
 GAME_FN(0x589830, CDECLCALL, uint32_t, Run_HeavyStorm, (Effect *effect)) {
     if (effect->negated || Ask_RunStep != 0x80)

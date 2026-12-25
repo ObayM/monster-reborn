@@ -1,34 +1,24 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57b2e0, CDECLCALL, uint32_t, Target_EnemyController, (uint8_t *param_1, uint32_t param_2)) {
-    uint32_t side = (param_2 >> 8) & 0xff;
-    uint32_t sub = param_2 & 0xff;
+/* Enemy Controller: a face-up monster in attack position of the other player */
+GAME_FN(0x57b2e0, CDECLCALL, uint32_t, Target_EnemyController, (Effect *effect, uint32_t spot)) {
+    uint32_t place = spot >> 8 & 0xff;
+    uint32_t player = spot & 0xff;
 
-    if (side >= 5)
+    if (place >= 5) return 0;
+    if (player == effect->player) return 0;
+
+    Place *slot = PLACE_OF(player, place);
+    if (slot->card.id == 0) return 0;
+    if (!slot->face_up) return 0;
+
+    uint32_t allowed = CALL(Place_CanBeTargeted, player, place);
+    if (allowed == 0) return 0;
+
+    /* the upper half of the result goes into the kind as well */
+    uint32_t kind = (allowed & 0xffff0000u) | effect->id;
+    if ((uint16_t)CALL(Card_Type, kind) == TYPE_SPELL && CALL(Monster_IgnoresSpells, player, place) != 0)
         return 0;
 
-    if (sub == (uint32_t)(param_1[2] & 1))
-        return 0;
-
-    uint32_t idx = side * 0x90 + (sub & 1) * 0xd44;
-    uint8_t *slot = (uint8_t *)ADDR(Place_Card) + idx;
-
-    if ((*(uint32_t *)slot & 0xfff) == 0)
-        return 0;
-
-    if ((slot[6] & 2) == 0)
-        return 0;
-
-    uint32_t r = CALL(Place_CanBeTargeted, sub, side);
-    if (r == 0)
-        return 0;
-
-    uint32_t value = (r & 0xffff0000u) | (uint32_t)*(uint16_t *)param_1;
-    uint32_t bits = CALL(Card_Type, value);
-    if ((uint16_t)bits == 0x16) {
-        if (CALL(Monster_IgnoresSpells, sub, side) != 0)
-            return 0;
-    }
-
-    return ((uint32_t)slot[6] & 1u) ^ 1u;
+    return slot->defense ^ 1u;
 }

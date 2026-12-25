@@ -1,25 +1,21 @@
-#include "../decomp.h"
+#include "../types/button.h"
 
-/* initializes a list node and links it into the container's node chain when one exists */
-GAME_FN(0x447ba0, THISCALL, uint8_t *, Button_GetInput, (uint8_t *self, uint8_t *node)) {
-    uint8_t *list = self + 0x9c;
-    uint32_t link;
+/* fills in a reference node and links it at the end of the input ring, or starts an empty one */
+GAME_FN(0x447ba0, THISCALL, uint8_t *, Button_GetInput, (Button *self, SharedRef *node)) {
+    SharedRef *input = &self->input;
 
-    FIELD(uint32_t, node, 0x0) = ADDR(InputRef_Vtable);
+    node->vtbl = ADDR(InputRef_Vtable);
 
-    if (FIELD(uint32_t, list, 0x8) != 0) {
-        FIELD(uint32_t, node, 0x8) = (uint32_t)(uintptr_t)list;
-        link = FIELD(uint32_t, list, 0xc);
-        FIELD(uint32_t, node, 0xc) = link;
-        link = FIELD(uint32_t, list, 0xc);
-        FIELD(uint32_t, (uint8_t *)(uintptr_t)link, 0x8) = (uint32_t)(uintptr_t)node;
-        FIELD(uint32_t, list, 0xc) = (uint32_t)(uintptr_t)node;
-        FIELD(uint32_t, node, 0x4) = FIELD(uint32_t, list, 0x4);
+    if (input->next) {
+        node->next = input;
+        node->prev = input->prev;
+        input->prev->next = node;
+        input->prev = node;
     } else {
-        FIELD(uint32_t, node, 0x8) = 0;
-        FIELD(uint32_t, node, 0xc) = 0;
-        FIELD(uint32_t, node, 0x4) = FIELD(uint32_t, list, 0x4);
+        node->next = NULL;
+        node->prev = NULL;
     }
+    node->obj = input->obj;
 
-    return node;
+    return (uint8_t *)node;
 }

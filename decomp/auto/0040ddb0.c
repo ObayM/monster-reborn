@@ -1,43 +1,42 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
 
-/* destructor-like teardown: releases refcounted string at +0x80, then destroys the 8-byte element array at +0x60 and calls the base cleanup */
-GAME_FN(0x40ddb0, THISCALL, uint32_t, Layout_Destruct, (uint32_t *self)) {
-    uint32_t p = self[0x20];
-    if (p != 0) {
-        uint8_t *rc = (uint8_t *)(p - 1);
-        uint8_t c = *rc;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, (uint32_t)rc);
+/* releases the layout's name, empties its picture vector, then runs the base cleanup */
+GAME_FN(0x40ddb0, THISCALL, uint32_t, Layout_Destruct, (Layout *self)) {
+    char *text = self->name.text;
+    if (text != 0) {
+        uint8_t *users = (uint8_t *)text - 1;
+        uint8_t user_count = *users;
+        if (user_count == 0 || user_count == 0xff) {
+            CALL(Mem_Free, (uint32_t)users);
         } else {
-            *rc = (uint8_t)(c - 1);
+            *users = (uint8_t)(user_count - 1);
         }
     }
-    self[0x20] = 0;
-    self[0x21] = 0;
-    self[0x22] = 0;
-    self[0] = ADDR(ImageList_Vtable);
+    self->name.text = NULL;
+    self->name.length = 0;
+    self->name.room = 0;
+    self->list.vtbl = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self, 0x7fffffff);
 
-    uint32_t first = self[0x18];
-    uint32_t last = self[0x19];
-    uint32_t it = first;
+    Vector *images = &self->list.images;
+    OwnedPtr *first = (OwnedPtr *)images->first;
+    OwnedPtr *last = (OwnedPtr *)images->last;
+    OwnedPtr *it = first;
     if (it != last) {
         do {
             CALL(OwnedPtr_Delete, it, 0);
-            it += 8;
+            it += 1;
         } while (it != last);
     }
-    self[0x19] = first;
-    {
-        uint32_t cur = self[0x18];
-        while (cur != first) {
-            CALL(OwnedPtr_Destruct, cur);
-            cur += 8;
-        }
+    images->last = (uint8_t *)first;
+    OwnedPtr *cur = (OwnedPtr *)images->first;
+    while (cur != first) {
+        CALL(OwnedPtr_Destruct, cur);
+        cur += 1;
     }
-    CALL(Mem_Free, self[0x18]);
-    self[0x18] = 0;
-    self[0x19] = 0;
-    self[0x1a] = 0;
+    CALL(Mem_Free, images->first);
+    images->first = NULL;
+    images->last = NULL;
+    images->end = NULL;
     return CALL(AssetList_Destruct, self);
 }

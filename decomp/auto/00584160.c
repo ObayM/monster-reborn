@@ -1,38 +1,39 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x584160, CDECLCALL, uint16_t, Run_DestroyTrap, (uint8_t *base)) {
-    if ((FIELD(uint8_t, base, 4) & 4) != 0)
+/* Destroys the target of this effect if it is a trap; a face-down one is turned up first and covered again if it isn't */
+GAME_FN(0x584160, CDECLCALL, uint16_t, Run_DestroyTrap, (uint8_t *effect)) {
+    if ((FIELD(uint8_t, effect, 4) & 4) != 0)
         return 0;
 
-    uint32_t out = (uint32_t)base;
-    if (CALL(Effect_TargetIsThere, base, 0, &out) == 0)
+    uint32_t spot = (uint32_t)effect;
+    if (CALL(Effect_TargetIsThere, effect, 0, &spot) == 0)
         return 0;
 
-    uint32_t low = out & 0xff;
-    uint32_t high = (out >> 8) & 0xff;
-    uint32_t idx = high * 0x90u + (low & 1u) * 0xd44u;
+    uint32_t player = spot & 0xff;
+    uint32_t place = (spot >> 8) & 0xff;
+    uint32_t offset = place * 0x90u + (player & 1u) * 0xd44u;
 
-    uint32_t val = (uint32_t)*(uint16_t *)(ADDR(Place_Card) + idx) & 0xfffu;
-    if (val == 0)
+    uint32_t kind = (uint32_t)*(uint16_t *)(ADDR(Place_Card) + offset) & 0xfff;
+    if (kind == 0)
         return 0;
 
-    if ((*(uint8_t *)(ADDR(Place_Flags) + idx) & 2) != 0) {
-        uint32_t r = CALL(Card_Type, val);
-        if ((uint16_t)r != 0x15)
+    if ((*(uint8_t *)(ADDR(Place_Flags) + offset) & 2) != 0) {
+        uint32_t type = CALL(Card_Type, kind);
+        if ((uint16_t)type != TYPE_TRAP)
             return 0;
-        CALL(Place_DestroyBy, base, low, high);
+        CALL(Place_DestroyBy, effect, player, place);
         return 0;
     }
 
-    CALL(Place_Reveal, low, high, 1);
-    CALL(Event_ShowFlip, low, val);
-    CALL(Event_Post, low != 0 ? 0x80f1u : 0xf1u, 0xf, 0, 0);
+    CALL(Place_Reveal, player, place, 1);
+    CALL(Event_ShowFlip, player, kind);
+    CALL(Event_Post, player != 0 ? 0x80f1u : 0xf1u, 0xf, 0, 0);
 
-    uint32_t r = CALL(Card_Type, val);
-    if ((uint16_t)r == 0x15 && (FIELD(uint8_t, base, 4) & 0x10) == 0) {
-        CALL(Place_DestroyBy, base, low, high);
+    uint32_t type = CALL(Card_Type, kind);
+    if ((uint16_t)type == TYPE_TRAP && (FIELD(uint8_t, effect, 4) & 0x10) == 0) {
+        CALL(Place_DestroyBy, effect, player, place);
         return 0;
     }
-    CALL(Place_Reveal, low, high, 0);
+    CALL(Place_Reveal, player, place, 0);
     return 0;
 }

@@ -1,6 +1,6 @@
-#include "../decomp.h"
+#include "../types/dialogs.h"
 
-/* checks whether a field at offset 0x190 is at least 16 */
-GAME_FN(0x442210, THISCALL, uint32_t, TypeDialog_IsIdle, (uint8_t *self)) {
-    return (FIELD(int32_t, self, 0x190) >= 0x10) ? 1u : 0u;
+/* the dialog stays busy until its chosen_time counter reaches 16 */
+GAME_FN(0x442210, THISCALL, uint32_t, TypeDialog_IsIdle, (TypeDialog *self)) {
+    return (uint32_t)(self->chosen_time >= 0x10);
 }

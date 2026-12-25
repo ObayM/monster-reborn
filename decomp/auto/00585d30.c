@@ -1,6 +1,7 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x585d30, CDECLCALL, uint32_t, Run_ChainsawInsect, (uint8_t *param_1)) {
-    uint32_t arg1 = 1 - (*(uint8_t *)(param_1 + 2) & 1);
-    return CALL(Player_Draw, arg1, 2) & 0xffff0000u;
+/* the player not behind this effect draws two cards */
+GAME_FN(0x585d30, CDECLCALL, uint32_t, Run_ChainsawInsect, (Effect *effect)) {
+    uint32_t player = 1 - effect->player;
+    return CALL(Player_Draw, player, 2) & 0xffff0000u;
 }

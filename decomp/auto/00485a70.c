@@ -1,47 +1,48 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
 
-/* initializes a large game object, constructing its member subobjects and setting their vtables in order */
+/* lets go of a shared reference and leaves it behind as an empty BaseRef */
+static void ReleaseRef(SharedRef *ref, uint32_t owner_vtable)
+{
+    ref->vtbl = owner_vtable;
+    CALL(SharedRef_Release, ref);
+    ref->vtbl = ADDR(BaseRef_Vtable);
+}
+
+/* destroys the side deck screen: its deck table, dialogs, and the shared card art if it was the last user */
 GAME_FN(0x485a70, THISCALL, void, SideDeckScreen_Destruct, (uint8_t *self)) {
-    uint32_t v;
-    uint32_t obj;
-    uint32_t vt;
+    DeckTable *table = (DeckTable *)(self + 0x518);
+    Layout *pictures = (Layout *)(self + 0x10);
 
-    FIELD(uint32_t, self, 0x11e4) = ADDR(InputRef_Vtable);
-    CALL(SharedRef_Unlink, self + 0x11e4);
-    FIELD(uint32_t, self, 0x11e4) = ADDR(BaseRef_Vtable);
+    SharedRef *input = (SharedRef *)(self + 0x11e4);
+    input->vtbl = ADDR(InputRef_Vtable);
+    CALL(SharedRef_Unlink, input);
+    input->vtbl = ADDR(BaseRef_Vtable);
 
     CALL(String_Tidy, self + 0x11d4, 1);
     CALL(ImageList_Destruct, self + 0x1158);
     CALL(ScreenObject_Destruct, self + 0x1148);
 
     CALL(Vector_DestroyAll, self + 0x1134);
-    FIELD(uint32_t, self, 0x1124) = ADDR(PanelRef_Vtable);
-    CALL(SharedRef_Release, self + 0x1124);
-    FIELD(uint32_t, self, 0x1124) = ADDR(BaseRef_Vtable);
+    ReleaseRef((SharedRef *)(self + 0x1124), ADDR(PanelRef_Vtable));
+    ReleaseRef((SharedRef *)(self + 0x1114), ADDR(FileWindowRef_Vtable));
 
-    FIELD(uint32_t, self, 0x1114) = ADDR(FileWindowRef_Vtable);
-    CALL(SharedRef_Release, self + 0x1114);
-    FIELD(uint32_t, self, 0x1114) = ADDR(BaseRef_Vtable);
+    table->vtbl = ADDR(DeckTable_Vtable);
+    CALL(Vector_DestroyAll, &table->flying);
+    CALL(DashRect_Destruct, &table->select_box.outline);
+    CALL(Vector_DestroyAll, &table->badges);
 
-    FIELD(uint32_t, self, 0x518) = ADDR(DeckTable_Vtable);
-    CALL(Vector_DestroyAll, self + 0x10f8);
-    CALL(DashRect_Destruct, self + 0xf94);
-    CALL(Vector_DestroyAll, self + 0xf80);
+    ReleaseRef(&table->side_counter, ADDR(SideBalanceRef_Vtable));
+    CALL(SharedRef_DestructPanel, &table->dialog);
 
-    FIELD(uint32_t, self, 0xf70) = ADDR(SideBalanceRef_Vtable);
-    CALL(SharedRef_Release, self + 0xf70);
-    FIELD(uint32_t, self, 0xf70) = ADDR(BaseRef_Vtable);
-    CALL(SharedRef_DestructPanel, self + 0xf60);
+    CALL(Array_DestructEach, (uint32_t)table->undo.steps, sizeof(UndoStep), 9, AT_Vector_FreeEntries);
+    CALL(Array_DestructEach, (uint32_t)table->type_ahead, sizeof(TypeAhead), 4, AT_NamedEntry_Destruct);
+    CALL(Array_DestructEach, (uint32_t)table->counts, sizeof(Label), 8, AT_Label_Destruct);
 
-    CALL(Array_DestructEach, (uint32_t)(self + 0xe7c), 0x18, 9, AT_Vector_FreeEntries);
-    CALL(Array_DestructEach, (uint32_t)(self + 0xe0c), 0x1c, 4, AT_NamedEntry_Destruct);
-    CALL(Array_DestructEach, (uint32_t)(self + 0x724), 0xd8, 8, AT_Label_Destruct);
-
-    CALL(Layout_Destruct, self + 0x62c);
-    CALL(Array_DestructEach, (uint32_t)(self + 0x5c8), 0x10, 4, AT_Vector_DestroyAll);
-    CALL(Array_DestructEach, (uint32_t)(self + 0x588), 0x10, 4, AT_Vector_DestroyAll);
-    CALL(SharedRef_DestructTile, self + 0x578);
-    CALL(Array_DestructEach, (uint32_t)(self + 0x538), 0x10, 4, AT_Vector_DestroyAll);
+    CALL(Layout_Destruct, &table->pictures);
+    CALL(Array_DestructEach, (uint32_t)table->shown, sizeof(SharedRef), 4, AT_Vector_DestroyAll);
+    CALL(Array_DestructEach, (uint32_t)table->all, sizeof(SharedRef), 4, AT_Vector_DestroyAll);
+    CALL(SharedRef_DestructTile, &table->trunk_card);
+    CALL(Array_DestructEach, (uint32_t)table->rows, sizeof(SharedRef), 4, AT_Vector_DestroyAll);
 
     CALL(Surface_Destruct, self + 0x48c);
 
@@ -53,24 +54,18 @@ GAME_FN(0x485a70, THISCALL, void, SideDeckScreen_Destruct, (uint8_t *self)) {
 
     FIELD(uint32_t, self, 0x9c) = ADDR(CardArt_Vtable);
 
-    v = CardArt_Users - 1;
-    CardArt_Users = v;
-    if (v == 0) {
-        obj = (uint32_t)CardArt_FullList;
-        if (obj != 0) {
-            vt = *(uint32_t *)obj;
-            CALL_THIS(*(uint32_t *)(vt + 0x34), (void *)obj, 1);
-            CardArt_FullList = (Layout *)(0);
+    if (--CardArt_Users == 0) {
+        if (CardArt_FullList) {
+            VCALL(CardArt_FullList, IMAGELIST_DELETE, 1);
+            CardArt_FullList = NULL;
         }
-        obj = (uint32_t)CardArt_MiniList;
-        if (obj != 0) {
-            vt = *(uint32_t *)obj;
-            CALL_THIS(*(uint32_t *)(vt + 0x34), (void *)obj, 1);
-            CardArt_MiniList = (Layout *)(0);
+        if (CardArt_MiniList) {
+            VCALL(CardArt_MiniList, IMAGELIST_DELETE, 1);
+            CardArt_MiniList = NULL;
         }
     }
 
-    CALL(String_Tidy, self + 0x8c, 1);
-    CALL(ImageList_Destruct, self + 0x10);
-    FIELD(uint32_t, self, 0x0) = ADDR(Screen_BaseVtable);
+    CALL(String_Tidy, &pictures->name, 1);
+    CALL(ImageList_Destruct, &pictures->list);
+    *(uint32_t *)self = ADDR(Screen_BaseVtable);
 }

@@ -1,45 +1,30 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x5892d0, CDECLCALL, uint16_t, Run_FusionSage, (uint8_t *param)) {
-    uint32_t mode = Ask_RunStep;
+/* look for a kind of card in the player's deck; if it's there, show it arriving in the hand */
+static uint32_t FusionSage_AddFromDeck(Effect *effect, uint32_t kind)
+{
+    uint32_t player = effect->player;
+    if (CALL(CardBank_FindAndPost, player, kind) == 0) return 0;
+    uint32_t word = effect->from;
+    CALL(Event_Post, (word << 15) | EVENT_SHOW_HAND_CARD, kind, PLAYER_OF(player)->hand_count, 0);
+    return 1;
+}
 
-    if (mode == 0x64) {
-        /* 16-bit shift: only bit0 of the word survives, into bit15 */
-        uint32_t word = FIELD(uint16_t, param, 2);
-        CALL(Event_Post, ((word & 1) << 15) | 0x60, 0, 0, 0);
+/* Fusion Sage: add Polymerization from the deck to the hand */
+GAME_FN(0x5892d0, CDECLCALL, uint16_t, Run_FusionSage, (Effect *effect)) {
+    uint32_t step = Ask_RunStep;
+
+    if (step == 0x64) {
+        CALL(Event_Post, ((effect->from & 1) << 15) | EVENT_SHUFFLE_DECK, 0, 0, 0);
         return 1;
     }
 
-    if (mode != 0x80)
-        return 0;
+    if (step != 0x80) return 0;
 
-    {
-        uint32_t idx = FIELD(uint8_t, param, 2) & 1;
-        if (CALL(CardBank_FindAndPost, idx, 0x3eb) != 0) {
-            uint32_t word = FIELD(uint16_t, param, 2);
-            uint32_t tableVal = GAME_VAR(uint8_t, ADDR(Player_HandCount) + idx * 0xd44);
-            /* 32-bit shift: the whole 16-bit word goes into bits 15..30 */
-            CALL(Event_Post, (word << 15) | 0x1f, 0x3eb, tableVal, 0);
-            return 100;
-        }
-    }
+    if (FusionSage_AddFromDeck(effect, KIND_POLYMERIZATION)) return 100;
+    if (FusionSage_AddFromDeck(effect, KIND_SUPER_POLYMERIZATION)) return 100;
 
-    {
-        uint32_t idx = FIELD(uint8_t, param, 2) & 1;
-        if (CALL(CardBank_FindAndPost, idx, 0x40a) != 0) {
-            uint32_t word = FIELD(uint16_t, param, 2);
-            uint32_t tableVal = GAME_VAR(uint8_t, ADDR(Player_HandCount) + idx * 0xd44);
-            CALL(Event_Post, (word << 15) | 0x1f, 0x40a, tableVal, 0);
-            return 100;
-        }
-    }
-
-    {
-        uint32_t idx = FIELD(uint8_t, param, 2) & 1;
-        uint32_t v = ((Duel_Seats >> 1) & 3) >> idx;
-        if ((~v & 1) != 0)
-            CALL(Dialog_SetText, 0x15);
-    }
-
+    if (!IS_COMPUTER(effect->player))
+        CALL(Dialog_SetText, 0x15);     /* "There are no cards to be added from your Deck." */
     return 100;
 }

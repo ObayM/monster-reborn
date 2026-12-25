@@ -1,13 +1,11 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
-/* constructor: an empty vector, filled by 48e7f0 */
-GAME_FN(0x48e700, THISCALL, uint8_t *, Module_Construct, (uint8_t *self, uint32_t a))
+/* constructor: an empty path string, Module_Load fills it in */
+GAME_FN(0x48e700, THISCALL, uint8_t *, Module_Construct, (Module *self, uint32_t path))
 {
-    self[8] = a;
-    FIELD(uint32_t, self, 0xc) = 0;
-    FIELD(uint32_t, self, 0x10) = 0;
-    FIELD(uint32_t, self, 0x14) = 0;
-    FIELD(uint32_t, self, 0) = ADDR(Module_Vtable);
-    CALL(Module_Load, self, a);
-    return self;
+    self->path.alloc = path;
+    String_Reset(&self->path);
+    self->vtbl = ADDR(Module_Vtable);
+    CALL(Module_Load, self, path);
+    return (uint8_t *)self;
 }

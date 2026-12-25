@@ -1,41 +1,26 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x58c950, CDECLCALL, uint16_t, Run_Riryoku, (uint8_t *param)) {
-    uint32_t slot0;
-    uint32_t slot1;
+/* Gives one monster half of the other's attack */
+GAME_FN(0x58c950, CDECLCALL, uint16_t, Run_Riryoku, (Effect *effect))
+{
+    if (effect->negated) return 0;
+    uint32_t source;
+    if (!CALL(Effect_TargetIsThere, effect, 0, &source)) return 0;
+    uint32_t target;
+    if (!CALL(Effect_TargetIsThere, effect, 1, &target)) return 0;
 
-    if ((param[4] & 4) != 0) {
-        return 0;
-    }
-    if (CALL(Effect_TargetIsThere, param, 0, &slot0) == 0) {
-        return 0;
-    }
-    if (CALL(Effect_TargetIsThere, param, 1, &slot1) == 0) {
-        return 0;
-    }
+    uint32_t source_player = source & 0xff;
+    uint32_t source_place = source >> 8 & 0xff;
+    uint32_t target_player = target & 0xff;
+    uint32_t target_place = target >> 8 & 0xff;
 
-    uint32_t lo0 = slot0 & 0xff;
-    uint32_t hi0 = (slot0 >> 8) & 0xff;
-    uint32_t lo1 = slot1 & 0xff;
-    uint32_t hi1 = (slot1 >> 8) & 0xff;
+    int32_t half = (int32_t)CALL(Half_RoundUp, CALL(Monster_Attack, source_player, source_place)) / 5;
+    if (!PLACE_OF(source_player, source_place)->face_up) return 0;
+    if (!PLACE_OF(target_player, target_place)->face_up) return 0;
 
-    uint32_t v = CALL(Monster_Attack, lo0, hi0);
-    int32_t q = (int32_t)CALL(Half_RoundUp, v);
-
-    uint32_t index0 = 144u * hi0 + 3396u * (lo0 & 1u);
-    if (((*(uint8_t *)(ADDR(Place_Flags) + index0)) & 2u) == 0) {
-        return 0;
-    }
-
-    uint32_t index1 = 144u * hi1 + 3396u * (lo1 & 1u);
-    if (((*(uint8_t *)(ADDR(Place_Flags) + index1)) & 2u) == 0) {
-        return 0;
-    }
-
-    uint32_t key = (uint32_t)(q / 5) | 0x4000u;
-    uint32_t flag = param[2] & 1u;
-
-    CALL(Place_AddLinkFrom, flag, key, slot0, 0x0cu);
-    CALL(Place_AddLinkFrom, param[2] & 1u, key, slot1, 0x10cu);
+    uint32_t value = (uint32_t)half | 0x4000u;
+    uint32_t player = effect->player;
+    CALL(Place_AddLinkFrom, player, value, source, LINK_STATS_MARK);
+    CALL(Place_AddLinkFrom, effect->player, value, target, LINK_STATS_MARK | 0x100);
     return 0;
 }

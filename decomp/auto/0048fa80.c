@@ -10,7 +10,7 @@ struct ListNode {
 _Static_assert(offsetof(ListNode, vtbl) == 0 && offsetof(ListNode, owner) == 4 &&
                offsetof(ListNode, next) == 8 && offsetof(ListNode, prev) == 0xc, "ListNode");
 
-/* initializes a list node and links it into a list, or leaves it unlinked */
+/* initializes a list node and links it in front of a list node, or leaves it unlinked */
 GAME_FN(0x48fa80, CDECLCALL, void, SharedRef_CopyModule, (ListNode *node, ListNode *list)) {
     if (node == NULL) {
         return;
@@ -20,13 +20,11 @@ GAME_FN(0x48fa80, CDECLCALL, void, SharedRef_CopyModule, (ListNode *node, ListNo
     if (list->next == NULL) {
         node->next = NULL;
         node->prev = NULL;
-        node->owner = list->owner;
-        return;
+    } else {
+        node->next = list;
+        node->prev = list->prev;
+        list->prev->next = node;
+        list->prev = node;
     }
-
-    node->next = list;
-    node->prev = list->prev;
-    list->prev->next = node;
-    list->prev = node;
     node->owner = list->owner;
 }

@@ -1,6 +1,7 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
+#include "../pixels.h"
 
-/* byte getter at offset 0xad */
-GAME_FN(0x496980, THISCALL, uint8_t, Canvas_HasAlpha, (uint8_t *self)) {
-    return *(uint8_t *)(self + 0xad);
+/* the has_alpha byte of the canvas */
+GAME_FN(0x496980, THISCALL, uint8_t, Canvas_HasAlpha, (Canvas *self)) {
+    return self->has_alpha;
 }

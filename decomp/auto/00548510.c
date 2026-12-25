@@ -1,51 +1,35 @@
-#include "../decomp.h"
+#include "../types/pad.h"
+
+/* when the last user of the pad list or of DirectInput is gone, let go of the shared object */
+static void SharedObject_Release(uint32_t *users, uint8_t *owned, uint32_t *holder)
+{
+    --*users;
+    if (*users != 0)
+        return;
+
+    uint8_t was_owned = *owned;
+    *owned = 0;
+    uint32_t *obj = (uint32_t *)*holder;
+    *holder = 0;
+    if (was_owned == 0 || obj == NULL)
+        return;
+
+    uint32_t *vtbl = (uint32_t *)*obj;
+    CALL_THIS(vtbl[0], obj, 1);
+}
 
 /* destructor-like cleanup: resets vtables, releases two cached objects, and restores base vtable */
-GAME_FN(0x548510, THISCALL, uint32_t, DirectPad_Destruct, (uint32_t *self)) {
-    uint32_t arg;
-    uint32_t count;
-    uint8_t oldFlag;
-    uint32_t *obj;
-
-    self[0] = ADDR(DirectPad_Vtable);
-    *(uint32_t *)((uint8_t *)self + 0x208) = ADDR(DirectPad_MessageVtable);
+GAME_FN(0x548510, THISCALL, uint32_t, DirectPad_Destruct, (DirectPad *self)) {
+    self->buttons.vtbl = ADDR(DirectPad_Vtable);
+    self->message_vtbl = ADDR(DirectPad_MessageVtable);
 
     CALL(DirectPad_Release, self);
 
-    arg = (-(uint32_t)(self != NULL)) & ((uint32_t)self + 0x208);
-    CALL(WindowHandlers_RemoveForCurrentThread, arg);
+    uint32_t handlers = self ? (uint32_t)(uintptr_t)&self->message_vtbl : 0;
+    CALL(WindowHandlers_RemoveForCurrentThread, handlers);
 
-    count = Pad_ListUsers - 1;
-    Pad_ListUsers = count;
-    if (count == 0) {
-        oldFlag = Pad_ListOwned;
-        Pad_ListOwned = 0;
-        if (oldFlag == 0) {
-            GAME_VAR(uint32_t *, ADDR(Pad_List)) = NULL;
-        } else {
-            obj = GAME_VAR(uint32_t *, ADDR(Pad_List));
-            GAME_VAR(uint32_t *, ADDR(Pad_List)) = NULL;
-            if (obj != NULL) {
-                CALL_THIS(((uint32_t *)*obj)[0], obj, 1);
-            }
-        }
-    }
-
-    count = DirectInput_Users - 1;
-    DirectInput_Users = count;
-    if (count == 0) {
-        oldFlag = DirectInput_Owned;
-        DirectInput_Owned = 0;
-        if (oldFlag == 0) {
-            GAME_VAR(uint32_t *, ADDR(DirectInput_Object)) = NULL;
-        } else {
-            obj = GAME_VAR(uint32_t *, ADDR(DirectInput_Object));
-            GAME_VAR(uint32_t *, ADDR(DirectInput_Object)) = NULL;
-            if (obj != NULL) {
-                CALL_THIS(((uint32_t *)*obj)[0], obj, 1);
-            }
-        }
-    }
+    SharedObject_Release(&Pad_ListUsers, &Pad_ListOwned, &Pad_List);
+    SharedObject_Release(&DirectInput_Users, &DirectInput_Owned, &DirectInput_Object);
 
     return CALL(PadDevice_Destruct, self);
 }

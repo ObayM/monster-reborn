@@ -1,60 +1,51 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x59d370, CDECLCALL, void, Field_RunProhibition, (uint32_t param_1, uint32_t param_2))
-{
-    uint32_t a = param_1 & 1u;
-    uint32_t idx = param_2 * 0x90u + a * 0xd44u;
-
-    if ((uint16_t)CALL(Card_Kind, (*(uint16_t *)(uintptr_t)(ADDR(Place_Card) + idx)) & 0xfffu) != 0x48a)
+/* Updates Prohibition's lasting links. */
+GAME_FN(0x59d370, CDECLCALL, void, Field_RunProhibition, (uint32_t side, uint32_t place)) {
+    Place *target = PLACE_OF(side, place);
+    if ((uint16_t)CALL(Card_Kind, target->card.id) != KIND_PROHIBITION)
         return;
 
-    uint32_t intid = CALL(Card_FromKind, 0x48au) & 0xffffu;
-    uint32_t pair = ((param_2 & 0xffu) << 8) | (param_1 & 0xffu);
+    uint32_t intid = CALL(Card_FromKind, KIND_PROHIBITION) & 0xffff;
+    uint32_t pair = TABLE_SPOT(side & 0xff, place & 0xff);
 
-    uint32_t sVar2 = 0;
-    uint32_t cnt = *(uint16_t *)(uintptr_t)(ADDR(Place_LinkCount) + idx);
-    if ((int32_t)cnt > 0) {
-        uint32_t i = 0;
-        do {
-            if ((*(uint8_t *)(uintptr_t)(ADDR(Place_LinkKind) + idx + 2u * i) & 0xfu) == 9u) {
-                sVar2 = *(uint16_t *)(uintptr_t)(ADDR(Place_LinkFrom) + idx + 2u * i);
-                break;
-            }
-            i++;
-        } while ((int32_t)i < (int32_t)cnt);
+    uint32_t named = 0;
+    int32_t count = target->link_count;
+    for (int32_t i = 0; i < count; i++) {
+        if (target->links[i].type == LINK_PROHIBITED) {
+            named = target->link_from[i];
+            break;
+        }
     }
 
-    CALL(Place_PostMarkDrop, param_1, param_2, intid, 1u);
+    CALL(Place_PostMarkDrop, side, place, intid, 1u);
 
-    for (uint32_t b = 0; b < 2; b++) {
-        uint32_t base = ADDR(Place_Card) + b * 0xd44u;
-        for (int k = 0; k < 11; k++) {
-            uint32_t e = base + (uint32_t)k * 0x90u;
-            uint32_t cid = (*(uint16_t *)(uintptr_t)e) & 0xfffu;
-            if (CALL(Card_SameName, cid, sVar2) != 0) {
-                uint32_t v = *(uint32_t *)(uintptr_t)e;
-                uint32_t cl = (uint8_t)((((v >> 24) & 0x7fu) << 1) + ((v >> 12) & 1u));
-                CALL(Event_AddLink, param_1, intid, pair, (cl << 8) | 0xbu);
+    for (uint32_t player = 0; player < 2; player++) {
+        for (int32_t k = 0; k < 11; k++) {
+            Place *spot = PLACE_OF(player, k);
+            if (CALL(Card_SameName, spot->card.id, named) != 0) {
+                uint32_t link = ((uint32_t)(uint8_t)Card_Serial(spot->card.word) << 8) | LINK_LASTING_MARK;
+                CALL(Event_AddLink, side, intid, pair, link);
             }
         }
     }
 
-    if ((uint16_t)CALL(Card_Kind, sVar2) != 0x2fa)
+    if ((uint16_t)CALL(Card_Kind, named) != KIND_PARASITE_PARACIDE)
         return;
 
-    for (uint32_t c = 0; c < 2; c++) {
-        uint32_t base = c * 0xd44u;
-        if (*(volatile uint16_t *)(uintptr_t)(ADDR(Player_MarkCount) + base) == 0)
+    for (uint32_t player = 0; player < 2; player++) {
+        Place *marks = PLACE_OF(player, PLACE_ITSELF);
+        volatile uint16_t *mark_count = (volatile uint16_t *)&marks->link_count;
+        if (*mark_count == 0)
             continue;
         uint32_t i = 0;
         do {
-            uint32_t e = ADDR(Player_MarkKind) + base + 2u * i;
-            if ((*(uint8_t *)(uintptr_t)e & 0xfu) == 0xdu &&
-                *(uint16_t *)(uintptr_t)(e - 0x40u) == sVar2) {
-                uint32_t out = ((uint32_t)*(uint8_t *)(uintptr_t)(e + 1u) << 8) | 0xbu;
-                CALL(Event_AddLink, param_1, intid, pair, out);
+            Link *link = &marks->links[i];
+            if (link->type == LINK_CONTROL_MARK && marks->link_from[i] == named) {
+                uint32_t out = ((uint32_t)link->value << 8) | LINK_LASTING_MARK;
+                CALL(Event_AddLink, side, intid, pair, out);
             }
             i++;
-        } while ((int32_t)i < (int32_t)*(volatile uint16_t *)(uintptr_t)(ADDR(Player_MarkCount) + base));
+        } while ((int32_t)i < (int32_t)*mark_count);
     }
 }

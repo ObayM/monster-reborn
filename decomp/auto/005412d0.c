@@ -13,53 +13,54 @@ _Static_assert(offsetof(LocalString, alloc) == 0 && offsetof(LocalString, ptr) =
                offsetof(LocalString, extra) == 0x10, "LocalString");
 
 /* initializes the output string from a global string, lazily building the current-directory path if needed */
-GAME_FN(0x5412d0, CDECLCALL, uint8_t *, Path_GetCurrentDir, (uint8_t *param_1)) {
+GAME_FN(0x5412d0, CDECLCALL, uint8_t *, Path_GetCurrentDir, (uint8_t *out)) {
     LocalString s;
     char buf[260];
 
     s.extra = 0;
     if (Path_CurrentDirLength == 0) {
-        uint32_t n = 0;
-        uint32_t r;
+        uint32_t length = 0;
+        uint32_t ok;
 
         WIN32(GetCurrentDirectoryA, 0x104, buf);
         s.alloc = ORIG_STACK(uint8_t, 0x0b);
-        while (buf[n] != 0) n++;
+        while (buf[length] != 0) length++;
 
         s.ptr = 0;
         s.len = 0;
         s.cap = 0;
 
-        r = CALL(String_Reserve, (uint8_t *)&s, n, 1);
-        if ((uint8_t)r != 0) {
+        ok = CALL(String_Reserve, (uint8_t *)&s, length, 1);
+        if ((uint8_t)ok != 0) {
             uint32_t i;
-            char *d = (char *)s.ptr;
-            for (i = 0; i < n; i++) d[i] = buf[i];
-            s.len = n;
-            d[n] = 0;
+            char *text = (char *)s.ptr;
+            for (i = 0; i < length; i++) text[i] = buf[i];
+            s.len = length;
+            text[length] = 0;
         }
 
         CALL(Path_SetCurrentDir, &s);
 
+        /* the written-out Text_Release */
         if (s.ptr != 0) {
-            uint8_t *rc = (uint8_t *)s.ptr - 1;
-            uint8_t c = *rc;
-            if (c == 0 || c == 0xff) {
-                CALL(Mem_Free, rc);
+            uint8_t *block = (uint8_t *)s.ptr - 1;
+            uint8_t users = *block;
+            if (users == 0 || users == 0xff) {
+                CALL(Mem_Free, block);
             } else {
-                *rc = (uint8_t)(c - 1);
+                *block = (uint8_t)(users - 1);
             }
         }
-
+        /* the written-out String_Reset */
         s.ptr = 0;
         s.len = 0;
         s.cap = 0;
     }
 
-    param_1[0] = Path_CurrentDir;
-    FIELD(uint32_t, param_1, 4) = 0;
-    FIELD(uint32_t, param_1, 8) = 0;
-    FIELD(uint32_t, param_1, 0xc) = 0;
-    CALL(String_AssignSub, param_1, 0x5f6db0, 0, String_NoPosition);
-    return param_1;
+    out[0] = Path_CurrentDir;
+    FIELD(uint32_t, out, 4) = 0;
+    FIELD(uint32_t, out, 8) = 0;
+    FIELD(uint32_t, out, 0xc) = 0;
+    CALL(String_AssignSub, out, ADDR(Path_CurrentDir), 0, String_NoPosition);
+    return out;
 }

@@ -1,49 +1,31 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x578bb0, CDECLCALL, void, Deck_DiscardTop, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    uint32_t sel = param_1 & 1;
-    uint32_t off = sel * 0xd44u;
-    int32_t cnt = (int32_t)param_2;
-    int32_t limit = (int32_t)(*(uint16_t *)((uint8_t *)ADDR(Player_HandCount) + off) >> 8);
-    if (cnt >= limit) {
-        cnt = limit;
+/* Discards cards from the top of a deck; with Dark Magician of Chaos on the table they are banished instead. */
+GAME_FN(0x578bb0, CDECLCALL, void, Deck_DiscardTop, (uint32_t player, uint32_t wanted, uint32_t to_grave)) {
+    Player *self = PLAYER_OF(player);
+    int32_t count = (int32_t)wanted;
+    if (count >= self->deck_count) {
+        count = self->deck_count;
     }
-    if (CALL(Field_CountActiveBoth, 0x453) != 0) {
-        CALL(Deck_BanishTop, param_1, (uint32_t)cnt);
+    if (CALL(Field_CountActiveBoth, KIND_DARK_MAGICIAN_OF_CHAOS) != 0) {
+        CALL(Deck_BanishTop, player, (uint32_t)count);
         return;
     }
-    uint32_t flags = ((param_1 != 0) ? 0x8000u : 0u) | 0x62u;
-    CALL(Event_Post, flags, (uint32_t)cnt, 0, param_3);
-    int32_t moved = 0;
-    if (cnt > 0) {
-        uint32_t *p = (uint32_t *)((uint8_t *)ADDR(Player_Deck) + off);
-        int32_t n = cnt;
-        do {
-            uint32_t v = *p;
-            moved += (int32_t)(((v >> 12) & 1) ^ param_1);
-            uint32_t id = CALL(Card_Kind, v & 0xfff) & 0xffff;
-            int doEvt = 0;
-            if (id > 0x412) {
-                if (id == 0x4da) doEvt = 1;
-            } else if (id == 0x412) {
-                doEvt = 1;
-            } else if (id == 0xc6) {
-                doEvt = (param_3 != 0);
-            } else if (id == 0x1de) {
-                doEvt = 1;
-            }
-            if (doEvt) {
-                uint32_t w = *p;
-                uint32_t a1 = (w & 0xfff) | (param_1 << 31) | 0x3a4e0000u;
-                uint32_t a2 = ((w >> 12) & 1) + ((w >> 24) & 0x7f) * 2;
-                CALL(Effect_Queue, a1, a2, 0);
-            }
-            p++;
-            n--;
-        } while (n != 0);
+    CALL(Event_Post, EVENT_OF(player, EVENT_DISCARD_DECK), (uint32_t)count, 0, to_grave);
+    int32_t other_count = 0;
+    Card *card = self->deck;
+    for (int32_t i = 0; i < count; i++) {
+        other_count += card->owner ^ player;
+        uint16_t kind = (uint16_t)CALL(Card_Kind, card->word & 0xfff);
+        if (kind == KIND_SWORD_OF_DEEP_SEATED || kind == KIND_BEAST_OF_GILFER
+            || kind == KIND_WINGED_SAGE_FALCOS || (kind == KIND_WULF_LIGHTSWORN_BEAST && to_grave != 0)) {
+            uint32_t word = card->word;
+            CALL(Effect_Queue, (word & 0xfff) | (player << 31) | 0x3a4e0000, Card_Serial(word), 0);
+        }
+        card++;
     }
-    cnt -= moved;
-    CALL(Field_CountCoffinSeller, param_1, (uint32_t)cnt);
-    CALL(Field_CountCoffinSeller, 1 - param_1, (uint32_t)moved);
-    CALL(Trigger_Post, (uint32_t)(Duel_Phase & 1), 0x1d, 0);
+    count -= other_count;
+    CALL(Field_CountCoffinSeller, player, (uint32_t)count);
+    CALL(Field_CountCoffinSeller, 1 - player, (uint32_t)other_count);
+    CALL(Trigger_Post, DUEL.phase.player, 0x1d, 0);
 }

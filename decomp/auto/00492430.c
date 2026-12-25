@@ -1,9 +1,8 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
 /* Whole seconds only. */
-GAME_FN(0x492430, THISCALL, int32_t, PcmReader_MsToBytes, (uint8_t *self, int32_t arg)) {
-    uint8_t *adj = self - *(int32_t *)(self - 4);
-    uint8_t *obj = *(uint8_t **)(adj - 0x10);
-    int32_t q = arg / 1000;
-    return q * *(int32_t *)(obj + 8);
+GAME_FN(0x492430, THISCALL, int32_t, PcmReader_MsToBytes, (uint8_t *self, int32_t ms)) {
+    uint8_t *reader = self - *(int32_t *)(self - 4);
+    WaveFormat *format = FIELD(WaveFormat *, reader, -0x10);
+    return ms / 1000 * (int32_t)format->bytes_per_second;
 }

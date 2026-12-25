@@ -1,19 +1,15 @@
-#include "../decomp.h"
+#include "../types/dialogs.h"
 
-/* returns 1 if every active entry's object has its 0x2c field zero */
-GAME_FN(0x440260, THISCALL, uint8_t, ChoiceDialog_IsIdle, (uint8_t *self)) {
-    int32_t count = (int32_t)FIELD(uint32_t, self, 0xe8);
+/* true while no button is still animating a press */
+GAME_FN(0x440260, THISCALL, uint8_t, ChoiceDialog_IsIdle, (ChoiceDialog *self)) {
+    int32_t count = self->count;
     if (count > 0) {
-        uint8_t *entry = (uint8_t *)(FIELD(uint32_t, self, 0xf8) + 4);
-        int32_t i = 0;
-        do {
-            uint8_t *obj = (uint8_t *)FIELD(uint32_t, entry, 0);
-            if (FIELD(uint32_t, obj, 0x2c) != 0) {
+        SharedRef *refs = (SharedRef *)self->buttons.first;
+        for (int32_t i = 0; i < count; i++) {
+            DialogButton *button = (DialogButton *)refs[i].obj;
+            if (button->press_time != 0)
                 return 0;
-            }
-            i++;
-            entry += 0x10;
-        } while (i < count);
+        }
     }
     return 1;
 }

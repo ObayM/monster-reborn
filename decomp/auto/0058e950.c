@@ -1,12 +1,15 @@
-#include "../cards.h"
+#include "../types/duel.h"
 
-GAME_FN(0x58e950, CDECLCALL, uint16_t, Run_DarkJeroid, (uint8_t *card))
+/* Dark Jeroid: counts a mark down on the race 7 monster it targets */
+GAME_FN(0x58e950, CDECLCALL, uint16_t, Run_DarkJeroid, (Effect *effect))
 {
-    uint32_t place;
-    if (card[4] & 4 || !CALL(Effect_TargetIsThere, card, 0, &place)) return 0;
-    uint32_t player = place & 0xff, i = place >> 8 & 0xff;
-    if (player == OWNER(card) || !ID(PLACE(player, i)) || !(PLACE(player, i)[6] & 2) || (uint16_t)CALL(Monster_Race, player, i) != 7) return 0;
-    uint32_t turns = (OWNER(card) == TURN_OF ? 2 : 1);
-    CALL(Event_AddLink, player, EFFECT_ID(card), i << 8 | player, OWNER(card) << 8 | turns << 4 | 3);
+    uint32_t spot;
+    if (effect->negated || !CALL(Effect_TargetIsThere, effect, 0, &spot)) return 0;
+    uint32_t player = spot & 0xff, place = spot >> 8 & 0xff;
+    Place *there = PLACE_OF(player, place);
+    if (player == effect->player || !there->card.id || !there->face_up) return 0;
+    if ((uint16_t)CALL(Monster_Race, player, place) != 7) return 0;
+    uint32_t turns = effect->player == DUEL.phase.player ? 2 : 1;
+    CALL(Event_AddLink, player, effect->id, TABLE_SPOT(player, place), effect->player << 8 | turns << 4 | LINK_MARK);
     return 0;
 }

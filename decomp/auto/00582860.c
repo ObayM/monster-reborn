@@ -1,9 +1,6 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x582860, CDECLCALL, uint32_t, CanUse_IfListed, (const uint8_t *desc)) {
-    uint32_t cardIndex = *(const uint16_t *)desc;
-    uint32_t cardId = CALL(Card_Kind, cardIndex, 0);
-    uint32_t flag = *(const uint8_t *)(desc + 2) & 1;
-    uint32_t result = CALL(Selection_Build, flag, cardId, 0);
-    return result != 0;
+GAME_FN(0x582860, CDECLCALL, uint32_t, CanUse_IfListed, (Effect *effect)) {
+    uint32_t kind = CALL(Card_Kind, effect->id, 0);
+    return CALL(Selection_Build, effect->player, kind, 0) != 0;
 }

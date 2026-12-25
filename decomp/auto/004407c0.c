@@ -1,14 +1,13 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
+#include "../types/dialogs.h"
 
-/* resets two flags and updates the view position centered on the current coordinates */
-GAME_FN(0x4407c0, THISCALL, uint32_t, PositionDialog_ShowPointer, (uint8_t *self)) {
-    *(uint8_t *)(self + 0xec) = 1;
-    *(uint8_t *)(self + 0x1a4) = 1;
+/* marks both cards as chosen and moves the mouse pointer onto the first one */
+GAME_FN(0x4407c0, THISCALL, uint32_t, PositionDialog_ShowPointer, (PositionDialog *self)) {
+    CardView *card = (CardView *)self->cards;
+    card[0].active = 1;
+    card[1].active = 1;
 
-    int32_t width = *(int32_t *)(self + 0x30);
-    int32_t half = width / 2;
-    int32_t x = *(int32_t *)(self + 0x1c) - 0x32;
-    int32_t y = half + *(int32_t *)(self + 0x20) - 0x32;
-
-    return CALL(PointerGlide_Start, Pointer_Object, (uint32_t)x, (uint32_t)y);
+    return CALL(PointerGlide_Start, Pointer_Object,
+                self->dialog.popup.x - 50,
+                self->dialog.popup.height / 2 + self->dialog.popup.y - 50);
 }

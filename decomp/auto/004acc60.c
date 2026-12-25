@@ -22,39 +22,33 @@ struct TreeObj {
 };
 _Static_assert(offsetof(TreeObj, head) == 0x04 && offsetof(TreeObj, count) == 0x0c, "TreeObj");
 
-static TreeNode *Tree_GetNil_4acc60(void) {
+static TreeNode *Tree_Nil(void) {
     return (TreeNode *)(uint32_t)Surface_RegistryNil;
 }
 
 /* inserts a node into a red-black tree using an insertion hint and rebalances */
 GAME_FN(0x4acc60, THISCALL, TreeNode **, SurfaceSet_InsertNode,
-        (TreeObj *self, TreeNode **out, uint32_t arg2, uint32_t arg3, uint32_t *arg4)) {
+        (TreeObj *tree, TreeNode **out, TreeNode *pos, TreeNode *hint, uint32_t *value)) {
     uint32_t lock_outer = 0;
-    uint32_t lock_a = arg3;
-    uint32_t lock_b = (uint32_t)arg4;
-    uint32_t lock_c = arg2;
+    uint32_t lock_a = (uint32_t)hint;
+    uint32_t lock_b = (uint32_t)value;
+    uint32_t lock_c = (uint32_t)pos;
     uint32_t lock_d = 0;
-    TreeNode *new_node;
-    TreeNode *head;
-    TreeNode *cur;
-    TreeNode *hint = (TreeNode *)(uint32_t)arg3;
-    uint32_t cnt;
 
     CALL(CritSec_Enter, &lock_outer);
 
-    new_node = (TreeNode *)CALL(Mem_Alloc, 0x14);
+    TreeNode *new_node = (TreeNode *)CALL(Mem_Alloc, 0x14);
     new_node->parent = hint;
     new_node->color = 0;
-    new_node->left = Tree_GetNil_4acc60();
-    new_node->right = Tree_GetNil_4acc60();
-    CALL(Vector_ConstructDword, &new_node->value, arg4);
+    new_node->left = Tree_Nil();
+    new_node->right = Tree_Nil();
+    CALL(Vector_ConstructDword, &new_node->value, value);
 
-    cnt = self->count;
-    head = self->head;
-    self->count = cnt + 1;
+    uint32_t old_count = tree->count;
+    TreeNode *head = tree->head;
+    tree->count = old_count + 1;
 
-    if (hint == head || arg2 != (uint32_t)Tree_GetNil_4acc60() ||
-        *arg4 < hint->value) {
+    if (hint == head || pos != Tree_Nil() || *value < hint->value) {
         hint->left = new_node;
         if (hint == head) {
             head->parent = new_node;
@@ -69,128 +63,119 @@ GAME_FN(0x4acc60, THISCALL, TreeNode **, SurfaceSet_InsertNode,
         }
     }
 
-    cur = new_node;
-    if (cur != head->parent) {
-        do {
-            TreeNode *parent = cur->parent;
-            if (parent->color != 0) break;
+    TreeNode *cur = new_node;
+    while (cur != head->parent) {
+        TreeNode *parent = cur->parent;
+        if (parent->color != 0) break;
 
-            TreeNode *grand = parent->parent;
-            if (parent == grand->left) {
-                TreeNode *uncle = grand->right;
-                if (uncle->color != 0) {
-                    if (cur == parent->right) {
-                        CALL(CritSec_Enter, &lock_a);
-                        cur = parent;
-                        TreeNode *y = cur->right;
-                        TreeNode *child = y->left;
-                        cur->right = child;
-                        if (child != Tree_GetNil_4acc60())
-                            child->parent = cur;
-                        y->parent = cur->parent;
-                        if (cur == head->parent) {
-                            head->parent = y;
-                        } else {
-                            TreeNode *gp = cur->parent;
-                            if (cur == gp->left) gp->left = y;
-                            else gp->right = y;
-                        }
-                        y->left = cur;
-                        cur->parent = y;
-                        CALL_THIS(AT_CritSec_Leave, &lock_a);
-                    }
-
-                    parent = cur->parent;
-                    parent->color = 1;
-                    grand = parent->parent;
-                    grand->color = 0;
-
-                    TreeNode *g = grand;
-                    CALL(CritSec_Enter, &lock_b);
-                    TreeNode *y = g->left;
-                    TreeNode *child = y->right;
-                    g->left = child;
-                    if (child != Tree_GetNil_4acc60())
-                        child->parent = g;
-                    y->parent = g->parent;
-                    if (g == head->parent) {
-                        head->parent = y;
-                        y->right = g;
-                        g->parent = y;
+        TreeNode *grand = parent->parent;
+        if (parent == grand->left) {
+            TreeNode *uncle = grand->right;
+            if (uncle->color != 0) {
+                if (cur == parent->right) {
+                    /* left rotation around the parent */
+                    CALL(CritSec_Enter, &lock_a);
+                    cur = parent;
+                    TreeNode *pivot = cur->right;
+                    TreeNode *middle = pivot->left;
+                    cur->right = middle;
+                    if (middle != Tree_Nil()) middle->parent = cur;
+                    pivot->parent = cur->parent;
+                    if (cur == head->parent) {
+                        head->parent = pivot;
                     } else {
-                        TreeNode *gp = g->parent;
-                        if (g == gp->right) {
-                            gp->right = y;
-                            y->right = g;
-                            g->parent = y;
-                        } else {
-                            gp->left = y;
-                            y->right = g;
-                            g->parent = y;
-                        }
+                        TreeNode *upper = cur->parent;
+                        if (cur == upper->left) upper->left = pivot;
+                        else upper->right = pivot;
                     }
-                    CALL_THIS(AT_CritSec_Leave, &lock_b);
-                } else {
-                    parent->color = 1;
-                    uncle->color = 1;
-                    grand->color = 0;
-                    cur = grand;
+                    pivot->left = cur;
+                    cur->parent = pivot;
+                    CALL_THIS(AT_CritSec_Leave, &lock_a);
                 }
+
+                parent = cur->parent;
+                parent->color = 1;
+                grand = parent->parent;
+                grand->color = 0;
+
+                /* right rotation around the grandparent */
+                CALL(CritSec_Enter, &lock_b);
+                TreeNode *g = grand;
+                TreeNode *pivot = g->left;
+                TreeNode *middle = pivot->right;
+                g->left = middle;
+                if (middle != Tree_Nil()) middle->parent = g;
+                pivot->parent = g->parent;
+                if (g == head->parent) {
+                    head->parent = pivot;
+                } else {
+                    TreeNode *gp = g->parent;
+                    if (g == gp->right) gp->right = pivot;
+                    else gp->left = pivot;
+                }
+                pivot->right = g;
+                g->parent = pivot;
+                CALL_THIS(AT_CritSec_Leave, &lock_b);
             } else {
-                TreeNode *uncle = grand->left;
-                if (uncle->color != 0) {
-                    if (cur == parent->left) {
-                        CALL(CritSec_Enter, &lock_c);
-                        cur = parent;
-                        TreeNode *y = cur->left;
-                        TreeNode *child = y->right;
-                        cur->left = child;
-                        if (child != Tree_GetNil_4acc60())
-                            child->parent = cur;
-                        y->parent = cur->parent;
-                        if (cur == head->parent) {
-                            head->parent = y;
-                        } else {
-                            TreeNode *gp = cur->parent;
-                            if (cur == gp->right) gp->right = y;
-                            else gp->left = y;
-                        }
-                        y->right = cur;
-                        cur->parent = y;
-                        CALL_THIS(AT_CritSec_Leave, &lock_c);
-                    }
-
-                    parent = cur->parent;
-                    parent->color = 1;
-                    grand = parent->parent;
-                    grand->color = 0;
-
-                    TreeNode *g = grand;
-                    CALL(CritSec_Enter, &lock_d);
-                    TreeNode *y = g->right;
-                    TreeNode *child = y->left;
-                    g->right = child;
-                    if (child != Tree_GetNil_4acc60())
-                        child->parent = g;
-                    y->parent = g->parent;
-                    if (g == head->parent) {
-                        head->parent = y;
-                    } else {
-                        TreeNode *gp = g->parent;
-                        if (g == gp->left) gp->left = y;
-                        else gp->right = y;
-                    }
-                    y->left = g;
-                    g->parent = y;
-                    CALL_THIS(AT_CritSec_Leave, &lock_d);
-                } else {
-                    parent->color = 1;
-                    uncle->color = 1;
-                    grand->color = 0;
-                    cur = grand;
-                }
+                parent->color = 1;
+                uncle->color = 1;
+                grand->color = 0;
+                cur = grand;
             }
-        } while (cur != head->parent);
+        } else {
+            TreeNode *uncle = grand->left;
+            if (uncle->color != 0) {
+                if (cur == parent->left) {
+                    /* right rotation around the parent */
+                    CALL(CritSec_Enter, &lock_c);
+                    cur = parent;
+                    TreeNode *pivot = cur->left;
+                    TreeNode *middle = pivot->right;
+                    cur->left = middle;
+                    if (middle != Tree_Nil()) middle->parent = cur;
+                    pivot->parent = cur->parent;
+                    if (cur == head->parent) {
+                        head->parent = pivot;
+                    } else {
+                        TreeNode *upper = cur->parent;
+                        if (cur == upper->right) upper->right = pivot;
+                        else upper->left = pivot;
+                    }
+                    pivot->right = cur;
+                    cur->parent = pivot;
+                    CALL_THIS(AT_CritSec_Leave, &lock_c);
+                }
+
+                parent = cur->parent;
+                parent->color = 1;
+                grand = parent->parent;
+                grand->color = 0;
+
+                /* left rotation around the grandparent */
+                CALL(CritSec_Enter, &lock_d);
+                TreeNode *g = grand;
+                TreeNode *pivot = g->right;
+                TreeNode *middle = pivot->left;
+                g->right = middle;
+                if (middle != Tree_Nil()) middle->parent = g;
+                pivot->parent = g->parent;
+                if (g == head->parent) {
+                    head->parent = pivot;
+                } else {
+                    TreeNode *gp = g->parent;
+                    if (g == gp->left) gp->left = pivot;
+                    else gp->right = pivot;
+                }
+                pivot->left = g;
+                g->parent = pivot;
+                CALL_THIS(AT_CritSec_Leave, &lock_d);
+            } else {
+                parent->color = 1;
+                uncle->color = 1;
+                grand->color = 0;
+                cur = grand;
+            }
+        }
     }
 
     head->parent->color = 1;

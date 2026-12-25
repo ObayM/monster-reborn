@@ -1,31 +1,24 @@
-#include "../decomp.h"
+#include "../types/display.h"
+#include "../types/win_app.h"
 
-/* Handles a message by updating or presenting a set of display rectangles when the subsystem is active. */
-GAME_FN(0x4a8d90, THISCALL, void, Display_PresentRects, (uint8_t *self, uint8_t *action, uint32_t unused)) {
-    if (action != NULL) {
-        uint32_t thread = CALL(ThreadTable_GetApp);
-        if (*(uint8_t *)(thread + 0x80) == 0) {
-            if (*(uint8_t *)(self + 0x1e0) != 0) {
-                thread = CALL(ThreadTable_GetApp);
-                if ((uint8_t)CALL(WinApp_PumpMessages, thread) != 0) {
-                    CALL(Display_RestoreIfLost, self);
-                    *(uint8_t *)(self + 0x1e0) = 0;
-                    return;
-                }
-            } else {
-                if (CALL(Surface_GetDirectDraw, self + 0x20) != 0) {
-                    int32_t count;
-                    int32_t i;
+/* Presents a set of rectangles when the subsystem is active; after activation first pumps messages and restores the surfaces */
+GAME_FN(0x4a8d90, THISCALL, void, Display_PresentRects, (Display *self, RectList *rects, uint32_t unused)) {
+    if (rects == NULL) return;
+    WinApp *app = (WinApp *)CALL(ThreadTable_GetApp);
+    if (app->busy != 0) return;
 
-                    CALL(Display_ShowMenuBar, self);
-                    count = *(int32_t *)(action + 0x34);
-                    if (count > 0) {
-                        for (i = 0; i != count; i++) {
-                            CALL(Display_Present, self, (int32_t *)(*(uint8_t **)(action + 0x8) + (uint32_t)i * 0x10));
-                        }
-                    }
-                }
-            }
+    if (self->lost != 0) {
+        app = (WinApp *)CALL(ThreadTable_GetApp);
+        if ((uint8_t)CALL(WinApp_PumpMessages, app) != 0) {
+            CALL(Display_RestoreIfLost, self);
+            self->lost = 0;
         }
+        return;
+    }
+    if (CALL(Surface_GetDirectDraw, &self->primary) == 0) return;
+    CALL(Display_ShowMenuBar, self);
+    int32_t count = rects->count;
+    for (int32_t i = 0; i < count; i++) {
+        CALL(Display_Present, self, (int32_t *)(rects->work.data + i * 0x10));
     }
 }

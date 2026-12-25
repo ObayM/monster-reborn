@@ -1,18 +1,11 @@
-#include "../decomp.h"
+#include "../types/battle.h"
 
-GAME_FN(0x5811b0, CDECLCALL, uint32_t, CanUse_WhenAttacked, (uint32_t param_1)) {
-    uint16_t flags = *(const uint16_t *)(param_1 + 2);
-
-    if ((flags & 0xfc0) == 0x480) {
-        uint32_t global = Battle_State;
-        uint32_t side = global & 1;
-
-        if (side == 1 - (flags & 1)) {
-            uint32_t idx = ((global & 0xffff) >> 8) & 7;
-            if (CALL(Place_CanBeTargeted, side, idx) != 0) {
-                return 1;
-            }
-        }
-    }
-    return 0;
+/* Usable by the defending player while the attacking monster can be targeted. */
+GAME_FN(0x5811b0, CDECLCALL, uint32_t, CanUse_WhenAttacked, (Effect *effect)) {
+    if ((effect->from & 0xfc0) != 0x480)
+        return 0;
+    uint32_t attacker = BATTLE.attacker;
+    if (attacker == effect->player)
+        return 0;
+    return CALL(Place_CanBeTargeted, attacker, BATTLE.attacker_place) != 0;
 }

@@ -1,18 +1,17 @@
-#include "../decomp.h"
+#include "../types/music.h"
 
-/* waits for the worker: clears a flag, creates an event, calls vtable slot 1 on the base object, waits on the event, then closes it */
+/* waits for the worker: clears the prepared flag, creates an event, starts the reader thread, waits on the event, then closes it */
 GAME_FN(0x490b20, THISCALL, uint32_t, Music_Play, (uint8_t *self)) {
-    uint8_t *base;
-    if (FIELD(uint8_t, self, -0x56) == 0) {
+    Music *music = (Music *)(self - 0x6c);
+    if (music->opened == 0) {
         return 0;
     }
-    base = self - 0x6c;
-    CALL(Music_OpenReader, base);
-    FIELD(uint8_t, self, -0x55) = 0;
-    FIELD(uint32_t, self, -0x50) = WIN32(CreateEventA, 0, 0, 0, 0);
-    CALL_THIS(((uint32_t *)FIELD(uint32_t, base, 0))[1], base);
-    WIN32(WaitForSingleObject, FIELD(uint32_t, self, -0x50), 0xffffffff);
-    WIN32(CloseHandle, FIELD(uint32_t, self, -0x50));
-    FIELD(uint32_t, self, -0x50) = 0;
+    CALL(Music_OpenReader, music);
+    music->prepared = 0;
+    music->event = WIN32(CreateEventA, 0, 0, 0, 0);
+    VCALL(music, 0x04);
+    WIN32(WaitForSingleObject, music->event, 0xffffffff);
+    WIN32(CloseHandle, music->event);
+    music->event = 0;
     return 1;
 }

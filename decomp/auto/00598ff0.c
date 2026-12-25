@@ -1,36 +1,26 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 GAME_FN(0x598ff0, CDECLCALL, uint32_t, Ritual_HandLevels, (uint32_t selector, uint32_t match)) {
-    uint32_t index = (selector & 1u) * 0xd44u;
-    uint8_t *count_ptr = (uint8_t *)(ADDR(Player_HandCount) + index);
-    uint8_t *entry_ptr = (uint8_t *)(ADDR(Player_Hand) + index);
+    Player *player = PLAYER_OF(selector);
     uint16_t target = (uint16_t)match;
+    uint32_t sum = 0;
+    uint32_t seen = 0;
 
-    if (*count_ptr == 0) {
+    if (player->hand_count == 0) {
         return 0;
     }
 
-    uint32_t accumulator = 0;
-    uint32_t seen = 0;
-    int32_t i = 0;
+    for (int32_t i = 0; i < (int32_t)player->hand_count; i++) {
+        uint32_t kind = player->hand[i].id;
 
-    for (;;) {
-        uint32_t value = (uint32_t)(*(uint16_t *)entry_ptr) & 0xfffu;
-
-        if (seen == 0 && value == target) {
+        if (seen == 0 && kind == target) {
             seen = 1;
         } else {
-            accumulator += CALL(Card_Level, value) & 0xffffu;
-            if (value == target) {
+            sum += CALL(Card_Level, kind) & 0xffff;
+            if (kind == target) {
                 seen = 1;
             }
         }
-
-        uint8_t count = *count_ptr;
-        ++i;
-        entry_ptr += 4;
-        if (!(i < (int32_t)count)) {
-            return accumulator;
-        }
     }
+    return sum;
 }

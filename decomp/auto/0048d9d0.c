@@ -1,8 +1,8 @@
-#include "../decomp.h"
+#include "../types/tutorial.h"
 
-/* initializes two embedded containers and then a base subobject */
-GAME_FN(0x48d9d0, THISCALL, uint32_t, Chat_Destruct, (uint32_t self)) {
-    CALL(Array_DestructEach, self + 0x198, 0x10, 2, AT_RefString_Tidy);
-    CALL(Array_DestructEach, self + 0x10, 0xc4, 2, AT_Balloon_Destruct);
+/* destroys the two embedded containers and then the base subobject */
+GAME_FN(0x48d9d0, THISCALL, uint32_t, Chat_Destruct, (Chat *self)) {
+    CALL(Array_DestructEach, &self->lines[0], 0x10, 2, AT_RefString_Tidy);
+    CALL(Array_DestructEach, &self->balloons[0], 0xc4, 2, AT_Balloon_Destruct);
     return CALL(ScreenObject_Destruct, self);
 }

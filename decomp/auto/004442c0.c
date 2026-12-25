@@ -24,8 +24,8 @@ GAME_FN(0x4442c0, THISCALL, uint32_t, List_ClearPackets, (ListHead *self)) {
 
     while (node != sentinel) {
         ListNode *next = node->next;
-        node->prev->next = node->next;
-        node->next->prev = node->prev;
+        node->prev->next = next;
+        next->prev = node->prev;
         void **vtbl = (void **)node->vtbl;
         CALL_THIS(vtbl[0], &node->vtbl, 0);
         CALL(Mem_Free, node);

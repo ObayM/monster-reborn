@@ -1,74 +1,63 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
 
-/* assigns a by-value vector (16-byte object: allocator, begin, end, cap) plus two fields,
-   then destroys/frees the temporary vector */
-typedef struct VecState VecState;
-struct VecState {
-    uint32_t alloc;  /* 0x00 */
-    char    *begin;  /* 0x04 */
-    char    *end;    /* 0x08 */
-    char    *cap;    /* 0x0c */
-    uint32_t f10;    /* 0x10 */
-    uint32_t f14;    /* 0x14 */
-};
-_Static_assert(offsetof(VecState, alloc) == 0x00 && offsetof(VecState, begin) == 0x04 &&
-               offsetof(VecState, end) == 0x08 && offsetof(VecState, cap) == 0x0c &&
-               offsetof(VecState, f10) == 0x10 && offsetof(VecState, f14) == 0x14, "VecState");
-
+/* assigns this undo step from the one passed by value on the stack, then destroys and frees the source */
 GAME_FN(0x462d80, THISCALL, uint32_t, UndoStep_Set,
-        (VecState *self, uint32_t alloc, char *first, char *last, uint32_t cap,
-         uint32_t f10, uint32_t f14))
-{
-    /* the six arguments are the source object, and callees may write to it */
-    VecState *src = (VecState *)STACK_ARGS(uint32_t, 0);
+        (UndoStep *self, uint32_t cards_alloc, uint8_t *cards_first, uint8_t *cards_last,
+         uint32_t cards_cap, uint32_t from_row, uint32_t to_row)) {
+    /* the six arguments after this are the source step, still read in place on the stack */
+    UndoStep *source = STACK_ARGS(UndoStep, 0);
 
-    if (self != src) {
-        char *from = src->begin;
-        char *to = src->end;
-        uint32_t srcCnt = from ? (uint32_t)((int32_t)((uint32_t)to - (uint32_t)from) >> 3) : 0;
-        uint32_t dstCnt = self->begin ? (uint32_t)((int32_t)((uint32_t)self->end - (uint32_t)self->begin) >> 3) : 0;
+    if (self != source) {
+        uint8_t *from = source->cards.first;
+        uint8_t *to = source->cards.last;
+        uint32_t source_count = from ? (uint32_t)((int32_t)(to - from) >> 3) : 0;
+        uint32_t self_count = self->cards.first
+            ? (uint32_t)((int32_t)(self->cards.last - self->cards.first) >> 3) : 0;
 
-        if (srcCnt > dstCnt) {
-            uint32_t capacity = CALL(Vector8_GetCapacity, self);
-            if (CALL(Vector8_GetCount, src) > capacity) {
-                CALL_THIS(AT_Vector_FreeOwnedRange, self, self->begin, self->end);
-                CALL(Mem_Free, self->begin);
-                int32_t n = (int32_t)CALL(Vector8_GetCount, src);
-                if (n < 0)
-                    n = 0;
-                char *nb = (char *)CALL(Mem_Alloc, (uint32_t)n << 3);
-                char *l = src->end;
-                self->begin = nb;
-                char *ne = (char *)CALL_THIS(AT_Vector8_MoveConstructRange, self, src->begin, l, nb);
-                self->end = ne;
-                self->cap = ne;
+        if (source_count > self_count) {
+            uint32_t room = CALL(Vector8_GetCapacity, self);
+            if (CALL(Vector8_GetCount, source) > room) {
+                /* nothing fits: throw the old cards away and move the source into a fresh buffer */
+                CALL_THIS(AT_Vector_FreeOwnedRange, self, self->cards.first, self->cards.last);
+                CALL(Mem_Free, self->cards.first);
+                int32_t count = (int32_t)CALL(Vector8_GetCount, source);
+                if (count < 0)
+                    count = 0;
+                uint8_t *fresh = (uint8_t *)CALL(Mem_Alloc, (uint32_t)count << 3);
+                uint8_t *move_to = source->cards.last;
+                self->cards.first = fresh;
+                uint8_t *filled = (uint8_t *)CALL_THIS(AT_Vector8_MoveConstructRange, self, source->cards.first, move_to, fresh);
+                self->cards.last = filled;
+                self->cards.end = filled;
             } else {
-                char *start = src->begin;
-                uint32_t dsize = CALL(Vector8_GetCount, self);
-                char *mid = start + (dsize << 3);
-                CALL(Vector8_MoveArrays, src->begin, mid, self->begin);
-                char *oldEnd = self->end;
-                CALL_THIS(AT_Vector8_MoveConstructRange, self, mid, src->end, oldEnd);
-                uint32_t n = CALL(Vector8_GetCount, src);
-                self->end = (char *)((uint32_t)self->begin + (n << 3));
+                /* the old cards give their room up: move over them, then construct the rest */
+                uint8_t *kept = source->cards.first;
+                uint32_t old_count = CALL(Vector8_GetCount, self);
+                uint8_t *mid = kept + (old_count << 3);
+                CALL(Vector8_MoveArrays, source->cards.first, mid, self->cards.first);
+                uint8_t *old_last = self->cards.last;
+                CALL_THIS(AT_Vector8_MoveConstructRange, self, mid, source->cards.last, old_last);
+                uint32_t count = CALL(Vector8_GetCount, source);
+                self->cards.last = (uint8_t *)((uint32_t)self->cards.first + (count << 3));
             }
         } else {
-            char *newEnd = (char *)CALL(Vector8_MoveArrays, from, to, self->begin);
-            CALL_THIS(AT_Vector_FreeOwnedRange, self, newEnd, self->end);
-            uint32_t n = CALL(Vector8_GetCount, src);
-            self->end = (char *)((uint32_t)self->begin + (n << 3));
+            /* everything fits: move over what is there and free what is left of the old cards */
+            uint8_t *filled = (uint8_t *)CALL(Vector8_MoveArrays, from, to, self->cards.first);
+            CALL_THIS(AT_Vector_FreeOwnedRange, self, filled, self->cards.last);
+            uint32_t count = CALL(Vector8_GetCount, source);
+            self->cards.last = (uint8_t *)((uint32_t)self->cards.first + (count << 3));
         }
     }
 
-    uint32_t a = src->f10, b = src->f14;
-    char *end = src->end;
-    self->f10 = a;
-    self->f14 = b;
+    uint32_t source_from_row = source->from_row;
+    uint32_t source_to_row = source->to_row;
+    uint8_t *last = source->cards.last;
+    self->from_row = source_from_row;
+    self->to_row = source_to_row;
 
-    for (char *it = src->begin; it != end; it += 8) {
-        if (*(uint8_t *)it != 0) {
-            CALL(Mem_Free, *(uint32_t *)(it + 4));
-        }
+    for (OwnedPtr *entry = (OwnedPtr *)source->cards.first; entry != (OwnedPtr *)last; entry++) {
+        if (entry->owns)
+            CALL(Mem_Free, entry->ptr);
     }
-    return CALL(Mem_Free, src->begin);
+    return CALL(Mem_Free, source->cards.first);
 }

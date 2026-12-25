@@ -1,23 +1,13 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57b5a0, CDECLCALL, uint32_t, Target_NoblemanOfCrossout, (uint32_t param_1, uint32_t param_2))
-{
-    uint32_t hi = (param_2 >> 8) & 0xff;
-    uint32_t offset;
-    uint8_t raw;
+/* a face-down monster */
+GAME_FN(0x57b5a0, CDECLCALL, uint32_t, Target_NoblemanOfCrossout, (Effect *effect, uint32_t spot)) {
+    uint32_t place = spot >> 8 & 0xff;
 
-    (void)param_1;
+    if (place >= 5) return 0;
 
-    if ((int32_t)hi >= 5) {
-        return 0;
-    }
+    Place *slot = PLACE_OF(spot & 1, place);
+    if (slot->card.id == 0) return 0;
 
-    offset = hi * 0x90 + (param_2 & 1) * 0xd44;
-
-    if ((*(uint32_t *)((uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card)) + offset) & 0xfff) == 0) {
-        return 0;
-    }
-
-    raw = *(uint8_t *)((uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card)) + offset + 6);
-    return (((uint32_t)(uint8_t)(~raw)) >> 1) & 1;
+    return (uint32_t)(!slot->face_up);
 }

@@ -1,11 +1,11 @@
-#include "../decomp.h"
+#include "../types/field_view.h"
 
-/* advances a cursor: bumps a pointer by 8 unless two bounds match, always increments a counter */
-GAME_FN(0x449830, THISCALL, uint32_t, FieldView_Update, (uint8_t *self)) {
-    uint32_t a = FIELD(uint32_t, self, 0x18);
-    if (a != FIELD(uint32_t, self, 0x1c)) {
-        FIELD(uint32_t, self, 0x10) += 8;
+/* advances a cursor: steps the terrain fade time while the drawn terrain still differs from the next one, always counts a frame */
+GAME_FN(0x449830, THISCALL, uint32_t, FieldView_Update, (FieldView *self)) {
+    uint32_t terrain = self->terrain;
+    if (terrain != self->next_terrain) {
+        self->time += 8;
     }
-    FIELD(uint32_t, self, 0x14) += 1;
-    return a;
+    self->counter += 1;
+    return terrain;
 }

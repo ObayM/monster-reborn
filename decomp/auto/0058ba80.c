@@ -1,26 +1,23 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x58ba80, CDECLCALL, uint16_t, Run_BackupSoldier, (uint8_t *p)) {
-    uint16_t flags = *(uint16_t *)(p + 4);
-    if ((flags & 4) != 0)
-        return 0;
-    if (Ask_RunStep != 0x80)
+GAME_FN(0x58ba80, CDECLCALL, uint16_t, Run_BackupSoldier, (Effect *effect)) {
+    uint16_t flags = effect->flags;
+    if (flags & 4)
         return 0;
     if ((flags & 0xe000) == 0)
         return 0;
+    if (Ask_RunStep != 0x80)
+        return 0;
 
-    {
-        uint32_t idx = (uint32_t)flags >> 13;
-        uint32_t w = *(uint16_t *)(p + 4 + idx * 2);
-        int32_t v = (int32_t)CALL(Grave_FindCopy, (uint32_t)(p[2] & 1), w);
-        if (v >= 0) {
-            uint32_t r = CALL(Card_At, (uint32_t)(p[2] & 1), 0xe, (uint32_t)v);
-            CALL(Grave_ToHandBy, (uint32_t)(uintptr_t)p, (uint32_t)(p[2] & 1), r);
-        }
+    uint32_t index = flags >> 13;
+    uint16_t serial = effect->targets[index - 1];
+    int32_t card_index = (int32_t)CALL(Grave_FindCopy, FIELD(uint8_t, effect, 2) & 1, serial);
+    if (card_index >= 0) {
+        uint32_t card = CALL(Card_At, FIELD(uint8_t, effect, 2) & 1, PLACE_GRAVE, card_index);
+        CALL(Grave_ToHandBy, effect, FIELD(uint8_t, effect, 2) & 1, card);
     }
-    {
-        uint32_t f = *(uint16_t *)(p + 4);
-        *(uint16_t *)(p + 4) = (uint16_t)(((f & 0xe000) - 1) ^ (~f & 0x1fff));
-    }
+
+    uint16_t current = effect->flags;
+    effect->flags = (uint16_t)(((current & 0xe000) - 1) ^ (~current & 0x1fff));
     return 0x80;
 }

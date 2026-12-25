@@ -1,10 +1,10 @@
-#include "../decomp.h"
+#include "../types/place_marks.h"
 
-/* looks up an object via PlaceMarks_Find and invokes its virtual method at vtable+0x14 */
-GAME_FN(0x487df0, THISCALL, uint32_t, PlaceMarks_ReleaseAt, (uint32_t self, uint32_t a, uint32_t b, uint32_t c)) {
-    uint32_t obj = CALL(PlaceMarks_Find, self, a, b, c);
-    if (obj != 0) {
-        return CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 0x14), obj);
+/* lets the fusion mark on a place run to its end, if there is one */
+GAME_FN(0x487df0, THISCALL, uint32_t, PlaceMarks_ReleaseAt, (PlaceMarks *self, uint32_t player, uint32_t place, uint32_t serial)) {
+    uint32_t mark = CALL(PlaceMarks_Find, self, player, place, serial);
+    if (mark != 0) {
+        return VCALL((ScreenObject *)(uintptr_t)mark, PLACEMARK_RELEASE);
     }
     return 0;
 }

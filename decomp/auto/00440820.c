@@ -1,4 +1,6 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
+#include "../types/dialogs.h"
+#include "../types/keys.h"
 
 static uint32_t GetVfunc(uint32_t obj, uint32_t off)
 {
@@ -6,41 +8,40 @@ static uint32_t GetVfunc(uint32_t obj, uint32_t off)
     return *(uint32_t *)(vtbl + off);
 }
 
-/* checks/marks one of two embedded subobjects at this+0xe8 based on virtual callbacks */
-GAME_FN(0x440820, THISCALL, void, PositionDialog_HandleInput, (uint32_t self_arg, uint32_t param_2_arg))
+/* picks the card under the pointer, and on a click answers the dialog with its index */
+GAME_FN(0x440820, THISCALL, void, PositionDialog_HandleInput, (PositionDialog *self, uint32_t input))
 {
-    uint32_t self = self_arg;
-    uint32_t param_2 = param_2_arg;
     uint32_t frame = (uint32_t)guest_frame();
-    uint32_t slot_this = frame + 0x8;
-    uint32_t slot_arg = frame + 0x10;
-    uint32_t i;
+    uint32_t *slot_this = (uint32_t *)(frame + 0x8);
+    uint32_t *slot_arg = (uint32_t *)(frame + 0x10);
 
-    *(uint32_t *)slot_this = self;
-    *(uint32_t *)slot_arg = param_2;
+    *slot_this = (uint32_t)self;
+    *slot_arg = input;
 
-    CALL_THIS(GetVfunc(param_2, 0x4), param_2, slot_this, slot_arg);
+    /* the input object fills the two slots in; their meaning is not worked out yet */
+    CALL_THIS(GetVfunc(input, 0x4), input, slot_this, slot_arg);
 
-    if ((uint8_t)CALL_THIS(GetVfunc(self, 0x18), self) != 0) {
-        for (i = 0; i < 2; i++) {
-            uint32_t obj = self + 0xe8 + i * 0xb8;
-            uint32_t a = *(uint32_t *)slot_this;
-            uint32_t b = *(uint32_t *)slot_arg;
+    if ((uint8_t)VCALL(self, POPUP_HIT_TEST) == 0)
+        return;
 
-            if ((uint8_t)CALL_THIS(GetVfunc(obj, 0x14), obj, a, b) != 0) {
-                Cursor_CardObject = obj;
-                CALL(CardView_EnableHoverGlow);
+    for (int i = 0; i < 2; i++) {
+        CardView *card = (CardView *)self->cards[i];
 
-                if ((uint8_t)CALL_THIS(GetVfunc(param_2, 0x2c), param_2) != 0 ||
-                    (uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 6) != 0) {
-                    *(uint32_t *)(obj + 0x18) = 1;
-                    *(uint32_t *)(obj + 0x1c) = 0x100;
-                    *(uint8_t *)(self + 0x19) = 1;
-                    *(uint32_t *)(self + 0x10) = i;
-                    CALL_THIS(GetVfunc(param_2, 0x18), param_2);
-                    CALL(Sound_PlayMenu, 1);
-                }
-            }
-        }
+        if ((uint8_t)VCALL(card, CARDVIEW_CONTAINS, *slot_this, *slot_arg) == 0)
+            continue;
+
+        Cursor_CardObject = (uint32_t)card;
+        CALL(CardView_EnableHoverGlow);
+
+        if ((uint8_t)CALL_THIS(GetVfunc(input, 0x2c), input) == 0 &&
+            (uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_CONFIRM) == 0)
+            continue;
+
+        card->effect = 1;
+        card->effect_timer = 0x100;
+        self->dialog.popup.done = 1;
+        self->dialog.popup.answer = i;
+        CALL_THIS(GetVfunc(input, 0x18), input);
+        CALL(Sound_PlayMenu, 1);
     }
 }

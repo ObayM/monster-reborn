@@ -1,36 +1,33 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x589db0, CDECLCALL, uint16_t, Run_ForcefulSentry, (uint8_t *p)) {
-    uint32_t player = FIELD(uint8_t, p, 6) & 1;
+/* Forceful Sentry: look at the other player's hand and shuffle one of its cards into their deck */
+GAME_FN(0x589db0, CDECLCALL, uint16_t, Run_ForcefulSentry, (Effect *effect)) {
+    uint8_t player = effect->targets[0] & 1;
 
-    if ((FIELD(uint8_t, p, 4) & 4) != 0) {
+    if (effect->negated) {
         return 0;
     }
 
-    uint32_t mode = Ask_RunStep;
-    if (mode == 0x7f) {
-        uint32_t idx = (uint32_t)Question_Result;
-        uint32_t result = CALL(Card_At, player, 0xb, idx);
-        uint32_t value = *(uint32_t *)result;
+    uint8_t step = Ask_RunStep;
+    if (step == 0x7f) {
+        uint16_t index = Question_Result;
+        Card *card = (Card *)CALL(Card_At, player, PLACE_HAND, index);
+        uint32_t word = card->word;
 
-        CALL(Hand_ToDeck, player, idx, 1);
-
-        uint32_t bit = (value >> 12) & 1;
-        uint32_t eventCode = ((0u - bit) & 0x8000u) | 0x60u;
-        CALL(Event_Post, eventCode, 1, 0, 0);
+        CALL(Hand_ToDeck, player, index, 1);
+        CALL(Event_Post, EVENT_OF(word >> 12 & 1, EVENT_SHUFFLE_DECK), 1, 0, 0);
         return 100;
     }
 
-    if (mode != 0x80) {
+    if (step != 0x80) {
         return 0;
     }
 
-    uint32_t paramBit = FIELD(uint8_t, p, 2) & 1;
-    if (player == paramBit) {
-        uint32_t word = (uint32_t)FIELD(uint16_t, p, 0);
-        CALL(Question_HandCard, paramBit, word);
+    uint8_t asked = effect->player;
+    if (player == asked) {
+        CALL(Question_HandCard, asked, effect->id);
     } else {
-        CALL(Question_OpponentsHandCard, paramBit);
+        CALL(Question_OpponentsHandCard, asked);
     }
     return 0x7f;
 }

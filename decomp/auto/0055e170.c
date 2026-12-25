@@ -1,21 +1,19 @@
-#include "../decomp.h"
+#include "../types/sound.h"
 
-/* links a node into the doubly-linked list at this+0x28 (sentinel), initializing its vtable and owner fields */
-GAME_FN(0x55e170, THISCALL, uint32_t, Sound_GetSource, (uint32_t *self, uint32_t *node)) {
-    uint32_t base = (uint32_t)self + 0x28;
-    node[0] = ADDR(AudioFactoryRef_Vtable);
-    if (FIELD(uint32_t, self, 0x30) != 0) {
-        uint32_t t;
-        node[2] = base;
-        t = FIELD(uint32_t, self, 0x34);
-        node[3] = t;
-        FIELD(uint32_t, (void *)t, 0x8) = (uint32_t)node;
-        FIELD(uint32_t, self, 0x34) = (uint32_t)node;
-        node[1] = FIELD(uint32_t, self, 0x2c);
+/* hands out the shared reference at this+0x28 as a new node linked into its ring */
+GAME_FN(0x55e170, THISCALL, uint32_t, Sound_GetSource, (Sound *sound, SharedRef *node)) {
+    node->vtbl = ADDR(AudioFactoryRef_Vtable);
+    if (sound->source.next != 0) {
+        node->next = &sound->source;
+        SharedRef *last = sound->source.prev;
+        node->prev = last;
+        last->next = node;
+        sound->source.prev = node;
+        node->obj = sound->source.obj;
     } else {
-        node[2] = 0;
-        node[3] = 0;
-        node[1] = FIELD(uint32_t, self, 0x2c);
+        node->next = 0;
+        node->prev = 0;
+        node->obj = sound->source.obj;
     }
     return (uint32_t)node;
 }

@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
-/* computes an adjusted object pointer from the stored offset-to-top and reads a field at -0x10 */
+/* returns the format pointer of the complete reader, read through an adjusted this */
 GAME_FN(0x4923c0, THISCALL, uint32_t, PcmReader_GetWaveFormat, (void *self)) {
-    uint32_t delta = *(uint32_t *)((uint8_t *)self - 4);
-    uint8_t *adjusted = (uint8_t *)((uint32_t)(uintptr_t)self - delta);
-    return *(uint32_t *)(adjusted - 0x10);
+    uint32_t vtordisp = *(uint32_t *)((uint8_t *)self - 4);
+    uint8_t *reader = (uint8_t *)self - vtordisp;
+    return FIELD(uint32_t, reader, -0x10);
 }

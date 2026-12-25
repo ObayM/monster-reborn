@@ -1,42 +1,35 @@
-#include "../decomp.h"
+#include "../types/chain.h"
 
-GAME_FN(0x58e2f0, CDECLCALL, uint16_t, Run_Multiply, (uint8_t *param))
-{
-    uint32_t bit;
-    uint32_t id;
-    uint32_t slot;
-    uint8_t state;
-
-    if ((param[4] & 4) != 0) {
+/* Multiply: its controller special summons a Kuriboh token */
+GAME_FN(0x58e2f0, CDECLCALL, uint16_t, Run_Multiply, (Effect *effect)) {
+    if (effect->negated) {
         return 0;
     }
 
-    bit = param[2] & 1;
-    if (CALL(Player_CanSpecialSummon, bit) == 0) {
+    uint32_t player = effect->player;
+    if (CALL(Player_CanSpecialSummon, player) == 0) {
         return 0;
     }
 
-    state = Ask_RunStep;
-    if (state == 0x7e) {
+    uint8_t step = CHAIN_STATE.run_step;
+    if (step == 0x7e) {
         CALL(Trigger_Release);
         return 0;
     }
-
-    if (state != 0x7f) {
-        if (state == 0x80) {
-            CALL(Trigger_Hold);
-            return 0x7f;
-        }
+    if (step == 0x80) {
+        CALL(Trigger_Hold);
+        return 0x7f;
+    }
+    if (step != 0x7f) {
         return 0;
     }
 
-    if (CALL(Field_CountFreeZones, bit) == 0) {
+    if (CALL(Field_CountFreeZones, player) == 0) {
         return 0x7e;
     }
 
-    id = CALL(Card_FromKind, 0x781);
-    slot = (bit << 12) | (id & 0xfff);
-
-    CALL(Summon_Special, bit, (uint32_t)&slot, 1, 1, 1, 0, 0, 0x781);
+    Card token;
+    token.word = (player << 12) | (CALL(Card_FromKind, KIND_KURIBOH_TOKEN) & 0xfff);
+    CALL(Summon_Special, player, &token.word, 1, 1, 1, 0, 0, KIND_KURIBOH_TOKEN);
     return 0x7f;
 }

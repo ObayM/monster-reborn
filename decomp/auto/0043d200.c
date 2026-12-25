@@ -1,46 +1,41 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
 
-/* destructor that resets several vtable pointers and releases refcounted globals */
-GAME_FN(0x43d200, THISCALL, uint32_t, BanishedPile_Destruct, (uint8_t *self)) {
-    uint32_t *obj;
-
-    FIELD(uint32_t, self, 0x0) = ADDR(Pile_Vtable);
-    Pile_PictureRefs = Pile_PictureRefs - 1;
-    if (Pile_PictureRefs == 0) {
-        obj = (uint32_t *)(uint32_t)Pile_Pictures;
-        if (obj != 0) {
-            CALL_THIS(((uint32_t *)obj[0])[0xd], obj, 1);
-            Pile_Pictures = (Layout *)(0);
+/* destructor: steps back through Pile, CardView and the number font, releasing each shared global it was the last user of */
+GAME_FN(0x43d200, THISCALL, uint32_t, BanishedPile_Destruct, (CardView *self)) {
+    self->vtbl = ADDR(Pile_Vtable);
+    if (--Pile_PictureRefs == 0) {
+        Layout *pictures = Pile_Pictures;
+        if (pictures != NULL) {
+            VCALL(pictures, IMAGELIST_DELETE, 1);
+            Pile_Pictures = NULL;
         }
     }
 
-    FIELD(uint32_t, self, 0x0) = ADDR(CardView_Vtable);
-    CardView_Refs = CardView_Refs - 1;
-    if (CardView_Refs == 0) {
-        obj = (uint32_t *)CardView_BackPictures;
-        if (obj != 0) {
-            CALL(CardArt_Destruct, obj);
-            CALL(Mem_Free, obj);
+    self->vtbl = ADDR(CardView_Vtable);
+    if (--CardView_Refs == 0) {
+        CardArt *back = (CardArt *)CardView_BackPictures;
+        if (back != NULL) {
+            CALL(CardArt_Destruct, back);
+            CALL(Mem_Free, back);
             CardView_BackPictures = 0;
         }
 
-        obj = (uint32_t *)(uint32_t)CardView_Icons;
-        if (obj != 0) {
-            CALL_THIS(((uint32_t *)obj[0])[0xd], obj, 1);
-            CardView_Icons = (Layout *)(0);
+        Layout *icons = CardView_Icons;
+        if (icons != NULL) {
+            VCALL(icons, IMAGELIST_DELETE, 1);
+            CardView_Icons = NULL;
         }
     }
 
-    FIELD(uint32_t, self, 0xac) = ADDR(NumberFont_Vtable);
-    NumberFont_Users = NumberFont_Users - 1;
-    if (NumberFont_Users == 0) {
-        obj = (uint32_t *)(uint32_t)NumberFont_Pictures;
-        if (obj != 0) {
-            CALL_THIS(((uint32_t *)obj[0])[0xd], obj, 1);
-            NumberFont_Pictures = (Layout *)(0);
+    self->number_vtbl = ADDR(NumberFont_Vtable);
+    if (--NumberFont_Users == 0) {
+        Layout *pictures = NumberFont_Pictures;
+        if (pictures != NULL) {
+            VCALL(pictures, IMAGELIST_DELETE, 1);
+            NumberFont_Pictures = NULL;
         }
     }
 
-    CALL(CardArt_Destruct, self + 0x54);
+    CALL(CardArt_Destruct, &self->art);
     return CALL(ScreenObject_Destruct, self);
 }

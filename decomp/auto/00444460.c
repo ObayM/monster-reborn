@@ -1,10 +1,7 @@
 #include "../decomp.h"
 
-/* marks a global flag and invokes a cleanup/init routine with a function pointer */
+/* the file's static initializer: nothing needs setting up */
 GAME_FN(0x444460, CDECLCALL, uint32_t, Match_StaticInit, (void)) {
-    uint8_t cl = StaticInit_Guard;
-    if ((cl & 1) == 0) {
-        StaticInit_Guard = cl | 1;
-    }
+    if (!(StaticInit_Guard & 1)) StaticInit_Guard |= 1;
     return CALL(Exit_Register, AT_Static_DoNothing);
 }

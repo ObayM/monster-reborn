@@ -1,96 +1,62 @@
-#include "../decomp.h"
+#include "../types/game_file.h"
 
-/* copies the string embedded at this+0x14 into dest, capped at a global maximum length */
-GAME_FN(0x543630, THISCALL, uint8_t *, GameFile_GetPath, (uint8_t *self, uint8_t *dest)) {
-    uint8_t kind = *(uint8_t *)(self + 0x14);
-    uint8_t *source = self + 0x14;
-    uint32_t srcLen;
-    uint32_t maxLen;
-    uint32_t n;
+/* copies the file's path into dest, capped at String_NoPosition characters, sharing the text buffer when the whole path fits */
+GAME_FN(0x543630, THISCALL, String *, GameFile_GetPath, (GameFile *self, String *dest)) {
+    String *source = &self->path;
 
-    *(uint8_t *)dest = kind;
-    FIELD(uint32_t, dest, 0x04) = 0;
-    FIELD(uint32_t, dest, 0x08) = 0;
-    FIELD(uint32_t, dest, 0x0c) = 0;
+    dest->alloc = source->alloc;
+    dest->text = NULL;
+    dest->length = 0;
+    dest->room = 0;
 
-    srcLen = FIELD(uint32_t, self, 0x1c);
-    maxLen = String_NoPosition;
-    n = srcLen;
-    if (maxLen < n)
-        n = maxLen;
+    uint32_t length = source->length;
+    uint32_t limit = String_NoPosition;
+    uint32_t count = limit < length ? limit : length;
 
     if (dest == source) {
-        uint32_t savedMax = maxLen;
-        uint32_t rem;
-        uint32_t clip;
-
-        if (n != 0)
+        if (count != 0)
             CALL(String_ThrowOutOfRange);
 
         CALL(Str_Unshare, dest);
 
-        rem = FIELD(uint32_t, dest, 0x08) - n;
-        clip = savedMax;
-        if (rem < clip)
-            clip = rem;
+        uint32_t rest = dest->length - count;
+        uint32_t keep = rest < limit ? rest : limit;
 
-        if (clip != 0) {
-            uint32_t data = FIELD(uint32_t, dest, 0x04);
-            uint32_t count = rem - clip;
-            uint32_t dst = n + data;
-            uint32_t src = dst + clip;
+        if (keep != 0) {
+            char *text = dest->text;
+            CALL(Mem_MoveBytes, text + count, text + count + keep, rest - keep);
 
-            CALL(Mem_MoveBytes, (uint8_t *)dst, (uint8_t *)src, count);
-
-            data = FIELD(uint32_t, dest, 0x08) - clip;
-            if ((uint8_t)CALL(String_Reserve, dest, data, 0)) {
-                CALL(String_SetLength, dest, data);
-            }
+            uint32_t size = dest->length - keep;
+            if ((uint8_t)CALL(String_Reserve, dest, size, 0))
+                CALL(String_SetLength, dest, size);
         }
 
         CALL(Str_Unshare, dest);
         return dest;
     }
 
-    if (n != 0 && n == srcLen) {
-        uint8_t *p = (uint8_t *)FIELD(uint32_t, self, 0x18);
-        if (p == 0)
-            p = (uint8_t *)ADDR(String_Empty);
-
-        if (*(uint8_t *)(p - 1) < 0xfe) {
-            uint8_t rc;
-
+    if (count != 0 && count == length) {
+        char *text = (char *)String_Text(source);
+        if (*(uint8_t *)(text - 1) < 0xfe) {
             CALL(String_Tidy, dest, 1);
 
-            p = (uint8_t *)FIELD(uint32_t, self, 0x18);
-            if (p == 0)
-                p = (uint8_t *)ADDR(String_Empty);
-
-            FIELD(uint32_t, dest, 0x04) = (uint32_t)p;
-            FIELD(uint32_t, dest, 0x08) = FIELD(uint32_t, self, 0x1c);
-            FIELD(uint32_t, dest, 0x0c) = FIELD(uint32_t, self, 0x20);
-
-            rc = *(uint8_t *)(p - 1);
-            *(uint8_t *)(p - 1) = (uint8_t)(rc + 1);
+            text = (char *)String_Text(source);
+            dest->text = text;
+            dest->length = source->length;
+            dest->room = source->room;
+            ++*(uint8_t *)(text - 1);
             return dest;
         }
     }
 
-    if ((uint8_t)CALL(String_Reserve, dest, n, 1)) {
-        uint8_t *p = (uint8_t *)FIELD(uint32_t, self, 0x18);
-        uint8_t *dp;
-        uint32_t i;
+    if ((uint8_t)CALL(String_Reserve, dest, count, 1)) {
+        const char *text = String_Text(source);
+        uint8_t *out = dest->text;
+        for (uint32_t i = 0; i < count; i++)
+            out[i] = text[i];
 
-        if (p == 0)
-            p = (uint8_t *)ADDR(String_Empty);
-
-        dp = (uint8_t *)FIELD(uint32_t, dest, 0x04);
-        for (i = 0; i < n; i++)
-            dp[i] = p[i];
-
-        dp = (uint8_t *)FIELD(uint32_t, dest, 0x04);
-        FIELD(uint32_t, dest, 0x08) = n;
-        dp[n] = 0;
+        dest->length = count;
+        dest->text[count] = 0;
     }
 
     return dest;

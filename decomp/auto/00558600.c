@@ -1,165 +1,161 @@
 #include "../decomp.h"
 
-typedef struct TileRect_558600 {
-    int32_t f0; /* 0x00 */
-    int32_t f1; /* 0x04 */
-    int32_t f2; /* 0x08 */
-    int32_t f3; /* 0x0c */
-} TileRect_558600;
-_Static_assert(offsetof(TileRect_558600, f1) == 4 &&
-               offsetof(TileRect_558600, f2) == 8 &&
-               offsetof(TileRect_558600, f3) == 0xc, "TileRect_558600");
+/* destination rectangle for one strip, the way the drawing methods take it */
+typedef struct TileRect {
+    int32_t left;   /* 0x00 */
+    int32_t top;    /* 0x04 */
+    int32_t right;  /* 0x08 */
+    int32_t bottom; /* 0x0c */
+} TileRect;
+_Static_assert(offsetof(TileRect, left) == 0x0 && offsetof(TileRect, top) == 0x4 &&
+               offsetof(TileRect, right) == 0x8 && offsetof(TileRect, bottom) == 0xc, "TileRect");
 
-static int32_t Sar8_558600(uint32_t v) {
-    return (int32_t)((v >> 8) | ((v & 0x80000000u) ? 0xff000000u : 0u));
+/* the original function's stack frame, so the slots stay at their original offsets */
+typedef struct WipeFrame {
+    uint8_t unused[8];  /* 0x00 */
+    int32_t count;      /* 0x08 */
+    int32_t remaining;  /* 0x0c */
+    int32_t height;     /* 0x10 */
+    int32_t step;       /* 0x14 */
+    int32_t stripCount; /* 0x18 */
+    TileRect rect;      /* 0x1c */
+    uint8_t unused2[4]; /* 0x2c */
+    int32_t arg[10];    /* 0x30 copies of the ten arguments */
+} WipeFrame;
+_Static_assert(offsetof(WipeFrame, count) == 0x08 && offsetof(WipeFrame, remaining) == 0x0c &&
+               offsetof(WipeFrame, height) == 0x10 && offsetof(WipeFrame, step) == 0x14 &&
+               offsetof(WipeFrame, stripCount) == 0x18 && offsetof(WipeFrame, rect) == 0x1c &&
+               offsetof(WipeFrame, arg) == 0x30, "WipeFrame");
+
+/* x / 256, truncating toward zero the way a signed division rounds */
+static int32_t Div256(uint32_t x) {
+    if (x & 0x80000000u) x += 0xffu;
+    return (int32_t)((x >> 8) | ((x & 0x80000000u) ? 0xff000000u : 0u));
 }
 
 /* Strips of columns open one after another. */
 GAME_FN(0x558600, CDECLCALL, uint32_t, Wipe_ColumnStripsRun,
-        (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, int32_t p5,
-         uint32_t p6, int32_t p7, uint32_t p8, int32_t p9, uint32_t p10)) {
-    if (p5 <= 0) {
+        (uint32_t dst, uint32_t src, uint32_t srcX, uint32_t srcY, int32_t progress,
+         uint32_t toRight, int32_t mode, uint32_t modeArg, int32_t stripWidth, uint32_t param)) {
+    if (progress <= 0) {
         return 0;
     }
 
-    if (p5 >= 0x100) {
-        uint32_t sel = (uint32_t)p7;
-        if (sel <= 3u) {
-            uint32_t vt = *(uint32_t *)p2;
-            switch (sel) {
-            case 0:
-                return CALL_THIS(*(uint32_t *)(vt + 0x0c), p2,
-                                 p1, p3, p4, 0u, 0u, p10);
-            case 1:
-                return CALL_THIS(*(uint32_t *)(vt + 0x08), p2,
-                                 p1, p3, p4, 0u, 0u, p10);
-            case 2:
-                return CALL_THIS(*(uint32_t *)(vt + 0x20), p2,
-                                 p1, p3, p4, p8, 0u, 0u, p10);
-            case 3:
-                return CALL_THIS(*(uint32_t *)(vt + 0x4c), p2,
-                                 p1, p3, p4, 0u, 0u, p10);
-            }
+    /* already done: draw the whole source once, with no strip rectangle */
+    if (progress >= 0x100 && (uint32_t)mode <= 3) {
+        uint32_t vtbl = *(uint32_t *)src;
+        switch ((uint32_t)mode) {
+        case 0:
+            return CALL_THIS(*(uint32_t *)(vtbl + 0x0c), src, dst, srcX, srcY, 0u, 0u, param);
+        case 1:
+            return CALL_THIS(*(uint32_t *)(vtbl + 0x08), src, dst, srcX, srcY, 0u, 0u, param);
+        case 2:
+            return CALL_THIS(*(uint32_t *)(vtbl + 0x20), src, dst, srcX, srcY, modeArg, 0u, 0u, param);
+        case 3:
+            return CALL_THIS(*(uint32_t *)(vtbl + 0x4c), src, dst, srcX, srcY, 0u, 0u, param);
         }
     }
 
-    uint8_t *fr = (uint8_t *)guest_frame();
-    int32_t *argslot = (int32_t *)(fr + 0x30);
-    int32_t *Lslot = (int32_t *)(fr + 0x10);
-    TileRect_558600 *rect = (TileRect_558600 *)(fr + 0x1c);
-    int32_t *counter = (int32_t *)(fr + 0x08);
-    int32_t *remaining = (int32_t *)(fr + 0x0c);
-    int32_t *stepslot = (int32_t *)(fr + 0x14);
-    int32_t *Qslot = (int32_t *)(fr + 0x18);
+    WipeFrame *frame = (WipeFrame *)guest_frame();
+    frame->arg[0] = (int32_t)dst;
+    frame->arg[1] = (int32_t)src;
+    frame->arg[2] = (int32_t)srcX;
+    frame->arg[3] = (int32_t)srcY;
+    frame->arg[4] = progress;
+    frame->arg[5] = (int32_t)toRight;
+    frame->arg[6] = mode;
+    frame->arg[7] = (int32_t)modeArg;
+    frame->arg[8] = stripWidth;
+    frame->arg[9] = (int32_t)param;
+    frame->height = 0;
 
-    argslot[0] = (int32_t)p1;
-    argslot[1] = (int32_t)p2;
-    argslot[2] = (int32_t)p3;
-    argslot[3] = (int32_t)p4;
-    argslot[4] = (int32_t)p5;
-    argslot[5] = (int32_t)p6;
-    argslot[6] = (int32_t)p7;
-    argslot[7] = (int32_t)p8;
-    argslot[8] = (int32_t)p9;
-    argslot[9] = (int32_t)p10;
-    Lslot[0] = 0;
+    CALL_THIS(*(uint32_t *)(*(uint32_t *)dst + 0x38), dst, frame->arg, &frame->height);
 
-    uint32_t edi = p1;
-    uint32_t vt = *(uint32_t *)p1;
-    CALL_THIS(*(uint32_t *)(vt + 0x38), p1, argslot, Lslot);
+    int32_t width = frame->arg[0];
+    stripWidth = frame->arg[8];
+    int32_t height = frame->height;
 
-    int32_t A = argslot[0];
-    int32_t d = argslot[8];
-    int32_t Lval = Lslot[0];
+    frame->rect.top = 0;
+    frame->count = 0;
 
-    rect->f1 = 0;
-    counter[0] = 0;
+    int32_t stripCount = (int32_t)((uint32_t)width + (uint32_t)stripWidth + 1u) / stripWidth;
+    frame->stripCount = stripCount;
 
-    int32_t num = (int32_t)((uint32_t)A + (uint32_t)d + 1u);
-    int32_t Q = num / d;
-    Qslot[0] = Q;
+    int32_t step = Div256(((uint32_t)stripCount + (uint32_t)stripWidth) * (uint32_t)progress);
+    frame->step = step;
+    frame->rect.bottom = height;
 
-    uint32_t prod = ((uint32_t)Q + (uint32_t)d) * (uint32_t)p5;
-    int32_t stepv = Sar8_558600(prod + ((prod & 0x80000000u) ? 0xffu : 0u));
-    stepslot[0] = stepv;
-    rect->f3 = Lval;
-
-    if (Q <= 0) {
+    if (stripCount <= 0) {
         return 0;
     }
 
-    uint32_t p4b = (uint32_t)argslot[3];
-    uint32_t p2b = (uint32_t)argslot[1];
-    uint32_t p10b = (uint32_t)argslot[9];
-    argslot[4] = 0;
-    remaining[0] = stepv;
+    src = (uint32_t)frame->arg[1];
+    srcY = (uint32_t)frame->arg[3];
+    param = (uint32_t)frame->arg[9];
+    frame->arg[4] = 0;
+    frame->remaining = step;
 
     for (;;) {
-        if (counter[0] >= stepv) {
+        if (frame->count >= step) {
             return 0;
         }
 
-        int32_t chunk = remaining[0];
-        if (chunk > d) {
-            chunk = d;
+        int32_t chunk = frame->remaining;
+        if (chunk > stripWidth) {
+            chunk = stripWidth;
         }
 
-        uint8_t cond = (uint8_t)((uint32_t)argslot[5] & 0xffu);
-        int32_t offset = argslot[4];
-        rect->f0 = offset;
+        int32_t offset = frame->arg[4];
+        frame->rect.left = offset;
 
         int32_t left;
         int32_t right;
-        if (cond != 0) {
+        if ((frame->arg[5] & 0xffu) != 0) {
             right = (int32_t)((uint32_t)offset + (uint32_t)chunk);
-            rect->f2 = right;
+            frame->rect.right = right;
             left = offset;
         } else {
-            right = (int32_t)((uint32_t)A - (uint32_t)offset);
-            rect->f2 = right;
+            right = (int32_t)((uint32_t)width - (uint32_t)offset);
+            frame->rect.right = right;
             left = (int32_t)((uint32_t)right - (uint32_t)chunk);
-            rect->f0 = left;
+            frame->rect.left = left;
         }
 
-        if (right > A) {
-            right = (int32_t)((uint32_t)A - 1u);
-            rect->f2 = right;
+        if (right > width) {
+            right = (int32_t)((uint32_t)width - 1u);
+            frame->rect.right = right;
         }
         if (left < 0) {
             left = 0;
-            rect->f0 = left;
+            frame->rect.left = left;
         }
 
-        uint32_t sel = (uint32_t)argslot[6];
-        if (sel <= 3u) {
-            uint32_t second = (uint32_t)left + (uint32_t)argslot[2];
-            uint32_t vt2 = *(uint32_t *)p2b;
-            switch (sel) {
+        mode = frame->arg[6];
+        if ((uint32_t)mode <= 3) {
+            uint32_t drawX = (uint32_t)left + (uint32_t)frame->arg[2];
+            uint32_t vtbl = *(uint32_t *)src;
+            switch ((uint32_t)mode) {
             case 0:
-                CALL_THIS(*(uint32_t *)(vt2 + 0x0c), p2b,
-                          edi, second, p4b, rect, 0u, p10b);
+                CALL_THIS(*(uint32_t *)(vtbl + 0x0c), src, dst, drawX, srcY, &frame->rect, 0u, param);
                 break;
             case 1:
-                CALL_THIS(*(uint32_t *)(vt2 + 0x08), p2b,
-                          edi, second, p4b, rect, 0u, p10b);
+                CALL_THIS(*(uint32_t *)(vtbl + 0x08), src, dst, drawX, srcY, &frame->rect, 0u, param);
                 break;
             case 2:
-                CALL_THIS(*(uint32_t *)(vt2 + 0x20), p2b,
-                          edi, second, p4b, (uint32_t)argslot[7], rect,
-                          0u, p10b);
+                CALL_THIS(*(uint32_t *)(vtbl + 0x20), src, dst, drawX, srcY,
+                          (uint32_t)frame->arg[7], &frame->rect, 0u, param);
                 break;
             case 3:
-                CALL_THIS(*(uint32_t *)(vt2 + 0x4c), p2b,
-                          edi, second, p4b, rect, 0u, p10b);
+                CALL_THIS(*(uint32_t *)(vtbl + 0x4c), src, dst, drawX, srcY, &frame->rect, 0u, param);
                 break;
             }
         }
 
-        counter[0] = (int32_t)((uint32_t)counter[0] + 1u);
-        remaining[0] = (int32_t)((uint32_t)remaining[0] - 1u);
-        argslot[4] = (int32_t)((uint32_t)argslot[4] + (uint32_t)d);
+        frame->count++;
+        frame->remaining--;
+        frame->arg[4] += stripWidth;
 
-        if (!(counter[0] < Q)) {
+        if (frame->count >= stripCount) {
             return 0;
         }
     }

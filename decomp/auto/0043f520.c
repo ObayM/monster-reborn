@@ -1,10 +1,10 @@
 #include "../decomp.h"
 
-/* constructor: initializes the sub-objects/vtables and a refcounted string member at fixed offsets of `this` */
+/* destructor: tears down the ok button, the pictures and the text, then the popup base */
 GAME_FN(0x43f520, THISCALL, uint32_t, OkDialog_Destruct, (uint8_t *self)) {
-    uint32_t p;
-    uint8_t *base;
-    uint8_t rc;
+    uint32_t text;
+    uint8_t *users;
+    uint8_t uses;
 
     CALL(DialogButton_Destruct, self + 0xe8);
     CALL(String_Tidy, self + 0xd8, 1);
@@ -17,14 +17,14 @@ GAME_FN(0x43f520, THISCALL, uint32_t, OkDialog_Destruct, (uint8_t *self)) {
     CALL(SharedRef_Release, self + 0x4c);
     FIELD(uint32_t, self, 0x4c) = ADDR(BaseRef_Vtable);
     FIELD(uint32_t, self, 0x48) = ADDR(TextLayoutRef_BaseVtable);
-    p = FIELD(uint32_t, self, 0x38);
-    if (p != 0) {
-        base = (uint8_t *)(p - 1);
-        rc = *base;
-        if (rc == 0 || rc == 0xff) {
-            CALL(Mem_Free, base);
+    text = FIELD(uint32_t, self, 0x38);
+    if (text != 0) {
+        users = (uint8_t *)(text - 1);
+        uses = *users;
+        if (uses == 0 || uses == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *base = (uint8_t)(rc - 1);
+            *users = (uint8_t)(uses - 1);
         }
     }
     FIELD(uint32_t, self, 0x38) = 0;

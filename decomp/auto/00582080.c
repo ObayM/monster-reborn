@@ -1,7 +1,5 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 GAME_FN(0x582080, CDECLCALL, uint32_t, CanUse_SoulExchange, (void)) {
-    uint8_t al = Duel_Phase;
-    al &= 0x0e;
-    return (al == 0x04) ? 1u : 0u;
+    return DUEL.phase.phase == PHASE_MAIN1;
 }

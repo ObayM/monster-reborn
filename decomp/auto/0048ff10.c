@@ -1,32 +1,28 @@
-#include "../decomp.h"
+#include "../types/music.h"
 
-/* destructor: releases the owned object at +8, drops a shared singleton refcount, resets vtable */
-GAME_FN(0x48ff10, THISCALL, void, StreamBuffer_Destruct, (uint32_t *self)) {
-    uint32_t *obj;
-    uint32_t al;
-    uint32_t *p;
-
-    self[0] = ADDR(StreamBuffer_Vtable);
-    obj = (uint32_t *)self[2];
-    if (obj != NULL) {
-        CALL_STD(((uint32_t *)obj[0])[0x48 / 4], obj);
-        obj = (uint32_t *)self[2];
-        CALL_STD(((uint32_t *)obj[0])[0x8 / 4], obj);
-        self[2] = 0;
+/* destructor: releases the DirectSound buffer, drops one DirectSound user and resets the vtable */
+GAME_FN(0x48ff10, THISCALL, void, StreamBuffer_Destruct, (StreamBuffer *self)) {
+    self->vtbl = ADDR(StreamBuffer_Vtable);
+    if (self->buffer != 0) {
+        uint32_t buffer = self->buffer;
+        CALL_STD(FIELD(uint32_t, FIELD(uint32_t, buffer, 0), 0x48), buffer);
+        buffer = self->buffer;
+        CALL_STD(FIELD(uint32_t, FIELD(uint32_t, buffer, 0), 0x08), buffer);
+        self->buffer = 0;
     }
-    GAME_VAR(int32_t, ADDR(DirectSound_Users)) = GAME_VAR(int32_t, ADDR(DirectSound_Users)) - 1;
-    if (GAME_VAR(int32_t, ADDR(DirectSound_Users)) == 0) {
-        al = DirectSound_Owned;
+    DirectSound_Users = DirectSound_Users - 1;
+    if (DirectSound_Users == 0) {
+        uint8_t owned = DirectSound_Owned;
         DirectSound_Owned = 0;
-        if (al != 0) {
-            p = GAME_VAR(uint32_t *, ADDR(DirectSound_Object));
-            GAME_VAR(uint32_t *, ADDR(DirectSound_Object)) = NULL;
-            if (p != NULL) {
-                CALL_THIS(((uint32_t *)p[0])[1], p, 1);
+        if (owned != 0) {
+            uint32_t object = DirectSound_Object;
+            DirectSound_Object = 0;
+            if (object != 0) {
+                CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, object, 0), 4), object, 1);
             }
         } else {
-            GAME_VAR(uint32_t *, ADDR(DirectSound_Object)) = NULL;
+            DirectSound_Object = 0;
         }
     }
-    self[0] = ADDR(StreamBuffer_BaseVtable);
+    self->vtbl = ADDR(StreamBuffer_BaseVtable);
 }

@@ -1,15 +1,19 @@
 #include "../cards.h"
 
-GAME_FN(0x575e80, CDECLCALL, uint32_t, Grave_ToOpponentsHand, (uint8_t *card, uint32_t player, uint32_t *which))
+/* takes a card from the graveyard into the other player's hand */
+GAME_FN(0x575e80, CDECLCALL, uint32_t, Grave_ToOpponentsHand, (Effect *effect, uint32_t player, Card *picked))
 {
-    if ((int)CALL(Grave_FindCard, player, which) < 0) return 0;
-    uint32_t secret = OWNER(card) != 1 - player, other = -1 - player & 1, count = COUNT(other, 4) & 0xff, moved = *which;
-    uint32_t place = CALL(Card_IsFusion, moved & 0xfff) ? 0xc : 0xb;
-    moved = *which;
-    send_message(0x8e, (player & 1) | 0x1c | ((moved >> 24 & 0x7f) << 1 | (moved >> 12 & 1)) << 8, (place | (count & 0xff) << 7) << 1 | other, secret);
-    if (!CALL(Card_IsFusion, FIELD(uint16_t, which, 0) & 0xfff)) {
-        count = COUNT(-1 - OWNER(card), 4) & 0xff;
-        send_message(OWNER(card) ? 0x1f : 0x801f, CALL(Card_Kind, FIELD(uint16_t, which, 0) & 0xfff), count, 0);
+    if ((int)CALL(Grave_FindCard, player, picked) < 0) return 0;
+    uint32_t secret = effect->player != 1 - player, other = -1 - player & 1,
+        count = COUNT(other, 4) & 0xff, moved = picked->word;
+    uint32_t place = CALL(Card_IsFusion, moved & 0xfff) ? PLACE_FUSION : PLACE_HAND;
+    moved = picked->word;
+    send_message(EVENT_MOVE_CARD, (player & 1) | PLACE_GRAVE << 1 | Card_Serial(moved) << 8,
+        (place | (count & 0xff) << 7) << 1 | other, secret);
+    if (!CALL(Card_IsFusion, FIELD(uint16_t, picked, 0) & 0xfff)) {
+        count = COUNT(-1 - effect->player, 4) & 0xff;
+        send_message(effect->player ? EVENT_SHOW_HAND_CARD : EVENT_SHOW_HAND_CARD | 0x8000,
+            CALL(Card_Kind, FIELD(uint16_t, picked, 0) & 0xfff), count, 0);
     }
     return 1;
 }

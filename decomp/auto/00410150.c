@@ -1,64 +1,60 @@
-#include "../decomp.h"
+#include "../types/deck_store.h"
+#include "../types/game_file.h"
 
-/* releases owned buffers and subobjects, then clears the object's containers */
-GAME_FN(0x410150, THISCALL, void, DeckStore_Destruct, (uint8_t *self)) {
-    uint32_t p;
-    uint8_t *hdr;
-    uint8_t v;
-    uint8_t *sub;
-    uint32_t end;
-    uint8_t *it;
+/* releases the deck's name and the save path, closes the save file, empties buffer and entry list */
+GAME_FN(0x410150, THISCALL, void, DeckStore_Destruct, (DeckStore *self)) {
+    char *text;
+    uint8_t *users;
+    uint8_t uses;
+    GameFile *save;
+    uint8_t *entry;
+    uint8_t *entries_end;
 
-    p = FIELD(uint32_t, self, 0x7c);
-    if (p != 0) {
-        hdr = (uint8_t *)p - 1;
-        v = *hdr;
-        if (v == 0 || v == 0xff) {
-            (void)CALL(Mem_Free, hdr);
+    text = self->name.text;
+    if (text != NULL) {
+        users = (uint8_t *)text - 1;
+        uses = *users;
+        if (uses == 0 || uses == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *hdr = (uint8_t)(v - 1);
+            *users = (uint8_t)(uses - 1);
         }
     }
-    FIELD(uint32_t, self, 0x7c) = 0;
-    FIELD(uint32_t, self, 0x80) = 0;
-    FIELD(uint32_t, self, 0x84) = 0;
+    self->name.text = NULL;
+    self->name.length = 0;
+    self->name.room = 0;
 
-    sub = self + 0x34;
-    FIELD(uint32_t, sub, 0) = ADDR(SaveFile_Vtable);
-    (void)CALL(GameFile_Close, sub);
+    save = (GameFile *)self->save.file;
+    save->vtbl = ADDR(SaveFile_Vtable);
+    CALL(GameFile_Close, save);
 
-    p = FIELD(uint32_t, sub, 0x38);
-    if (p != 0) {
-        hdr = (uint8_t *)p - 1;
-        v = *hdr;
-        if (v == 0 || v == 0xff) {
-            (void)CALL(Mem_Free, hdr);
+    text = self->save.path.text;
+    if (text != NULL) {
+        users = (uint8_t *)text - 1;
+        uses = *users;
+        if (uses == 0 || uses == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *hdr = (uint8_t)(v - 1);
+            *users = (uint8_t)(uses - 1);
         }
     }
-    FIELD(uint32_t, sub, 0x38) = 0;
-    FIELD(uint32_t, sub, 0x3c) = 0;
-    FIELD(uint32_t, sub, 0x40) = 0;
-    (void)CALL(GameFile_Destruct, sub);
+    self->save.path.text = NULL;
+    self->save.path.length = 0;
+    self->save.path.room = 0;
+    CALL(GameFile_Destruct, save);
 
-    FIELD(uint32_t, self, 0x14) = ADDR(Buffer_Vtable);
+    self->buffer.vtbl = ADDR(Buffer_Vtable);
+    CALL(Mem_Free, self->buffer.data);
+    self->buffer.data = NULL;
+    self->buffer.length = 0;
+    self->buffer.room = 0;
 
-    (void)CALL(Mem_Free, FIELD(uint32_t, self, 0x1c));
-    FIELD(uint32_t, self, 0x1c) = 0;
-    FIELD(uint32_t, self, 0x20) = 0;
-    FIELD(uint32_t, self, 0x24) = 0;
-
-    end = FIELD(uint32_t, self, 0x0c);
-    it = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x08);
-    while (it != (uint8_t *)(uintptr_t)end) {
-        uint32_t fn = **(uint32_t **)it;
-        (void)CALL_THIS(fn, it, 0);
-        it += 0x10;
+    entries_end = self->entries.last;
+    for (entry = self->entries.first; entry != entries_end; entry += 0x10) {
+        CALL_THIS(**(uint32_t **)entry, entry, 0);
     }
-
-    (void)CALL(Mem_Free, FIELD(uint32_t, self, 0x08));
-    FIELD(uint32_t, self, 0x08) = 0;
-    FIELD(uint32_t, self, 0x0c) = 0;
-    FIELD(uint32_t, self, 0x10) = 0;
+    CALL(Mem_Free, self->entries.first);
+    self->entries.first = NULL;
+    self->entries.last = NULL;
+    self->entries.end = NULL;
 }

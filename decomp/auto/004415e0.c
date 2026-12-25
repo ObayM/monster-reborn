@@ -1,13 +1,11 @@
-#include "../decomp.h"
+#include "../types/dialogs.h"
 
-/* per-frame check: if flag at 0x19 and field 0x14 are clear and CardViews_IsBusy returns 0, call Popup_Close(0) when Discard_Step returns nonzero */
-GAME_FN(0x4415e0, THISCALL, void, DiscardDialog_Update, (void *self)) {
+/* closes the dialog with answer 0 once its fade is over, nothing else is animating and Discard_Step reports it is done */
+GAME_FN(0x4415e0, THISCALL, void, DiscardDialog_Update, (DiscardDialog *self)) {
     CALL(Dialog_Update, self);
-    if (FIELD(uint8_t, self, 0x19) == 0 && FIELD(uint32_t, self, 0x14) == 0) {
-        if (CALL(CardViews_IsBusy) == 0) {
-            if (CALL(Discard_Step) != 0) {
-                CALL(Popup_Close, self, 0);
-            }
+    if (self->dialog.popup.done == 0 && self->dialog.popup.fade == 0) {
+        if (CALL(CardViews_IsBusy) == 0 && CALL(Discard_Step) != 0) {
+            CALL(Popup_Close, self, 0);
         }
     }
 }

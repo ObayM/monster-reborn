@@ -33,30 +33,28 @@ _Static_assert(offsetof(SoundBufferCreator, vtbl) == 0x00 &&
 GAME_FN(0x48fc60, THISCALL, uint32_t, StreamBuffer_CreateBuffer, (SoundBufferCreator *self, uint32_t param))
 {
     SoundBufferDesc desc;
-    void *helper;
+    void *source;
     uint32_t *vtbl;
     uint32_t result;
     void *ds;
     void *dsWrapper;
 
-    desc.dwSize = 0;
     self->sourceArg = param;
-    desc.dwFlags = 0;
     desc.dwSize = 0x14;
-    desc.dwBufferBytes = 0;
     desc.dwFlags = 0x18088;
+    desc.dwBufferBytes = 0;
     desc.dwReserved = 0;
     desc.lpwfxFormat = 0;
 
-    helper = self->formatSource;
-    vtbl = *(uint32_t **)helper;
-    result = CALL_THIS(vtbl[0x28 / 4], helper, param);
+    source = self->formatSource;
+    vtbl = *(uint32_t **)source;
+    result = CALL_THIS(vtbl[0x28 / 4], source, param);
     self->formatSize = result;
     desc.dwBufferBytes = result;
 
-    helper = self->formatSource;
-    vtbl = *(uint32_t **)helper;
-    result = CALL_THIS(vtbl[0x20 / 4], helper);
+    source = self->formatSource;
+    vtbl = *(uint32_t **)source;
+    result = CALL_THIS(vtbl[0x20 / 4], source);
     desc.lpwfxFormat = result;
 
     dsWrapper = self->dsWrapper;

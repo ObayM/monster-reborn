@@ -1,20 +1,19 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
 
-/* assigns a value from FUN_0054a1d0(arg) into this->[4], releasing the old one with FUN_0054a2d0 if flagged */
-GAME_FN(0x549cf0, THISCALL, void, ByteArray_Alloc, (uint8_t *self, uint32_t arg)) {
-    uint8_t local_c[12];
-    uint32_t v = CALL(Mem_Alloc, arg);
-    int own = 1;
-    if (self != local_c) {
-        if (FIELD(uint32_t, self, 4) != 0 && FIELD(uint8_t, self, 8) != 0) {
-            CALL(Mem_Free, FIELD(uint32_t, self, 4));
-            FIELD(uint8_t, self, 8) = 0;
-        }
-        FIELD(uint32_t, self, 4) = v;
-        FIELD(uint8_t, self, 8) = 1;
-        own = 0;
+/* puts a fresh Mem_Alloc(size) block into self->data, releasing the old block if it was owned.
+ * When self is the local stack buffer, the new block is not stored and gets freed again */
+GAME_FN(0x549cf0, THISCALL, void, ByteArray_Alloc, (OwnedArray *self, uint32_t size)) {
+    uint8_t stack_buffer[12]; /* only its address is compared, matching a local object of the caller */
+    void *data = (void *)CALL(Mem_Alloc, size);
+
+    if (self == (OwnedArray *)stack_buffer) {
+        if (data != 0) CALL(Mem_Free, data);
+        return;
     }
-    if (v != 0 && own) {
-        CALL(Mem_Free, v);
+    if (self->data != 0 && self->owns != 0) {
+        CALL(Mem_Free, self->data);
+        self->owns = 0;
     }
+    self->data = data;
+    self->owns = 1;
 }

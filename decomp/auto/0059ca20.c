@@ -1,24 +1,19 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x59ca20, CDECLCALL, void, Field_RunCastleOfDarkIllusions, (uint32_t param_1)) {
-    int32_t n = (int32_t)CALL(Field_CountFaceUpBoth, 0x52);
-    if (n <= 0) return;
-    for (uint32_t p = 0; (int32_t)p < 2; p++) {
-        uint32_t base = ADDR(Place_Card) + (p & 1) * 0x351 * 4;
-        uint32_t ev = (p != 0) ? 0x8000 : 0;
-        for (int32_t i = 0; i < 5; i++) {
-            uint32_t slot = base + (uint32_t)i * 0x90;
-            uint16_t id = (uint16_t)CALL(Card_FromKind, 0x62);
-            if ((uint16_t)(FIELD(uint32_t, slot, 0) & 0xfff) == id &&
-                (FIELD(uint16_t, slot, 6) & 2) != 0) {
-                if ((FIELD(uint16_t, slot, 6) & 0x200) != 0) {
-                    CALL(Event_ShowEffect, p, (uint32_t)(FIELD(uint16_t, slot, 0) & 0xfff), (uint32_t)i);
-                    CALL(Event_Post, ev | 0x94, (uint32_t)i, 0, 0);
-                }
-                if (p == param_1 && (uint8_t)(FIELD(uint8_t, slot, 6) & 0x3c) < 0x10) {
-                    CALL(Event_ShowEffect, p, (uint32_t)(FIELD(uint16_t, slot, 0) & 0xfff), (uint32_t)i);
-                    CALL(Event_Post, ev | 0x8b, (uint32_t)i, 1, 0);
-                }
+GAME_FN(0x59ca20, CDECLCALL, void, Field_RunCastleOfDarkIllusions, (uint32_t player)) {
+    if ((int32_t)CALL(Field_CountFaceUpBoth, KIND_CASTLE_OF_DARK_ILLUSIONS) <= 0) return;
+    for (uint32_t side = 0; side < 2; side++) {
+        for (uint32_t i = 0; i < 5; i++) {
+            uint16_t id = (uint16_t)CALL(Card_FromKind, KIND_PUMPKING_THE_KING_OF_GHOSTS);
+            Place *place = PLACE_OF(side, i);
+            if (place->card.id != id || !place->face_up) continue;
+            if (place->ready) {
+                CALL(Event_ShowEffect, side, place->card.id, i);
+                CALL(Event_Post, EVENT_OF(side, EVENT_SET_EFFECT_READY), i, 0, 0);
+            }
+            if (side == player && place->turns < 4) {
+                CALL(Event_ShowEffect, side, place->card.id, i);
+                CALL(Event_Post, EVENT_OF(side, EVENT_COUNT_TURNS), i, 1, 0);
             }
         }
     }

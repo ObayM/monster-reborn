@@ -1,30 +1,30 @@
-#include "../decomp.h"
+#include "../types/screen.h"
 
-/* constructor: initialises fields, calls base-style init with a 16-byte by-value arg, sets final vtable */
-GAME_FN(0x484840, THISCALL, uint32_t, VolumeSlider_Construct, (uint32_t self)) {
-    FIELD(uint32_t, self, 0x08) = 0;
-    FIELD(uint32_t, self, 0x04) = ADDR(MouseRef_Vtable);
-    FIELD(uint32_t, self, 0x10) = 0;
-    FIELD(uint32_t, self, 0x0c) = 0;
-    FIELD(uint32_t, self, 0x20) = 0;
-    FIELD(uint32_t, self, 0x18) = 0;
-    FIELD(uint32_t, self, 0x1c) = 0;
-    FIELD(uint32_t, self, 0x14) = 0;
-    FIELD(uint32_t, self, 0x2c) = 0xffffffff;
-    FIELD(uint32_t, self, 0x34) = 0xffffffff;
-    FIELD(uint32_t, self, 0x00) = ADDR(ScrollBar_Vtable);
-    FIELD(uint32_t, self, 0x28) = 0;
-    FIELD(uint8_t, self, 0x3c) = 0;
-    FIELD(uint32_t, self, 0x40) = 0x10;
-    FIELD(uint32_t, self, 0x44) = 0x10;
-    FIELD(uint32_t, self, 0x48) = 0x10;
-    FIELD(uint32_t, self, 0x4c) = 0x80;
-    FIELD(uint8_t, self, 0x50) = 0;
-    FIELD(uint32_t, self, 0x58) = 0;
-    FIELD(uint32_t, self, 0x5c) = 0x70;
-    FIELD(uint32_t, self, 0x54) = 0;
-    uint32_t r = CALL(Mouse_Get);
-    CALL(Control_SetMouse, self, 0x5daa58, r, 0, 0);
-    FIELD(uint32_t, self, 0x00) = ADDR(VolumeSlider_Vtable);
-    return self;
+/* constructor: initialises fields, calls base-style init with the mouse and sets the final vtable */
+GAME_FN(0x484840, THISCALL, uint32_t, VolumeSlider_Construct, (VolumeSlider *self)) {
+    self->game.obj = NULL;
+    self->game.vtbl = ADDR(MouseRef_Vtable);
+    self->game.prev = NULL;
+    self->game.next = NULL;
+    self->y = 0;
+    self->x = 0;
+    self->origin_y = 0;
+    self->origin_x = 0;
+    self->drag_mode = -1;
+    self->unknown_34 = -1;
+    self->vtbl = ADDR(ScrollBar_Vtable);
+    self->reported_part = 0;
+    self->shown = 0;
+    self->height = 16;
+    self->arrow_width = 16;
+    self->knob_width = 16;
+    self->track_width = 0x80;
+    self->vertical = 0;
+    self->minimum = 0;
+    self->maximum = 0x70;
+    self->value = 0;
+    uint32_t mouse = CALL(Mouse_Get);
+    CALL(Control_SetMouse, self, ADDR(MouseRef_Vtable), mouse, 0, 0);
+    self->vtbl = ADDR(VolumeSlider_Vtable);
+    return (uint32_t)self;
 }

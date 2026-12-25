@@ -1,8 +1,8 @@
 #include "../decomp.h"
 
-GAME_FN(0x5691d0, CDECLCALL, void, Deck_DrawToHand, (uint32_t fmt)) {
-    uint32_t saved = fmt;
-    if (CALL(Deck_TakeAt, saved, 0, &fmt) != 0) {
-        CALL(Hand_AddCard, saved, &fmt);
+GAME_FN(0x5691d0, CDECLCALL, void, Deck_DrawToHand, (uint32_t player)) {
+    uint32_t card = player;
+    if (CALL(Deck_TakeAt, player, 0, &card) != 0) {
+        CALL(Hand_AddCard, player, &card);
     }
 }

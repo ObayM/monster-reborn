@@ -1,54 +1,55 @@
-#include "../decomp.h"
+#include "../types/life_display.h"
 
-/* per-tick update of a counter-style value: steps the displayed value at +0x28 toward 0 by 100/10/1 and adds to +0x24 */
-GAME_FN(0x47c560, THISCALL, void, LifeDisplay_Update, (uint8_t *self)) {
-    int32_t cur = FIELD(int32_t, self, 0x28);
-    int32_t neg = cur < 0;
-    int32_t absv;
-    int32_t amt;
-    int32_t t;
-    int32_t v;
+/* counts the pending change off by hundreds, tens and ones, moving the displayed life points along */
+GAME_FN(0x47c560, THISCALL, void, LifeDisplay_Update, (LifeDisplay *display)) {
+    int32_t change = display->change;
+    int32_t negated = change < 0;
+    int32_t amount;
+    int32_t step;
+    int32_t abs_change;
+    int32_t life;
+    int32_t blink;
 
-    FIELD(int32_t, self, 0x38) = ((FIELD(int32_t, self, 0x3c) != 0) + FIELD(int32_t, self, 0x38) + 1) & 0x7f;
+    display->count_time = ((display->blink != 0) + display->count_time + 1) & 0x7f;
 
-    absv = neg ? (int32_t)(0u - (uint32_t)cur) : cur;
+    amount = negated ? (int32_t)(0u - (uint32_t)change) : change;
 
-    if (FIELD(int32_t, self, 0x34) < 0x100) {
-        FIELD(int32_t, self, 0x34) = FIELD(int32_t, self, 0x34) + 8;
-    } else if (FIELD(uint8_t, self, 0x30) == 0) {
-        if (absv >= 100) {
-            absv -= 100;
-            amt = neg ? -100 : 100;
-            FIELD(int32_t, self, 0x24) = FIELD(int32_t, self, 0x24) + amt;
-            CALL(Player_ChangeLife, FIELD(uint32_t, self, 0x20), (uint32_t)amt);
-        } else if (absv >= 10) {
-            absv -= 10;
-            amt = neg ? -10 : 10;
-            FIELD(int32_t, self, 0x24) = FIELD(int32_t, self, 0x24) + amt;
-            CALL(Player_ChangeLife, FIELD(uint32_t, self, 0x20), (uint32_t)amt);
-        } else if (absv >= 1) {
-            absv -= 1;
-            amt = neg ? -1 : 1;
-            FIELD(int32_t, self, 0x24) = FIELD(int32_t, self, 0x24) + amt;
-            CALL(Player_ChangeLife, FIELD(uint32_t, self, 0x20), (uint32_t)amt);
+    if (display->time < 0x100) {
+        display->time = display->time + 8;
+    } else if (display->hold == 0) {
+        if (amount >= 100) {
+            amount = amount - 100;
+            step = negated ? -100 : 100;
+            display->life = display->life + step;
+            CALL(Player_ChangeLife, display->player, (uint32_t)step);
+        } else if (amount >= 10) {
+            amount = amount - 10;
+            step = negated ? -10 : 10;
+            display->life = display->life + step;
+            CALL(Player_ChangeLife, display->player, (uint32_t)step);
+        } else if (amount >= 1) {
+            amount = amount - 1;
+            step = negated ? -1 : 1;
+            display->life = display->life + step;
+            CALL(Player_ChangeLife, display->player, (uint32_t)step);
         }
     }
 
-    cur = FIELD(int32_t, self, 0x28);
-    t = cur < 0 ? (int32_t)(0u - (uint32_t)cur) : cur;
-    if (absv != t) {
-        FIELD(int32_t, self, 0x3c) = 0x1f;
+    change = display->change;
+    abs_change = change < 0 ? (int32_t)(0u - (uint32_t)change) : change;
+    if (amount != abs_change) {
+        display->blink = 0x1f;
     }
-    if (neg) {
-        absv = (int32_t)(0u - (uint32_t)absv);
+    if (negated) {
+        amount = (int32_t)(0u - (uint32_t)amount);
     }
-    v = FIELD(int32_t, self, 0x24);
-    FIELD(int32_t, self, 0x28) = absv;
-    if (v < 0) v = 0;
-    FIELD(int32_t, self, 0x24) = v;
-    if (v > 0xffff) v = 0xffff;
-    FIELD(int32_t, self, 0x24) = v;
+    life = display->life;
+    display->change = amount;
+    if (life < 0) life = 0;
+    display->life = life;
+    if (life > 0xffff) life = 0xffff;
+    display->life = life;
 
-    t = FIELD(int32_t, self, 0x3c);
-    FIELD(int32_t, self, 0x3c) = t - (t > 0);
+    blink = display->blink;
+    display->blink = blink - (blink > 0);
 }

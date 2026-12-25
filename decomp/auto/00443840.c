@@ -1,10 +1,10 @@
-#include "../decomp.h"
+#include "../types/net_peer.h"
+#include "../types/session.h"
 
-/* returns the object at offset 0xc after passing it to the handler, or zero if absent */
-GAME_FN(0x443840, THISCALL, uint32_t, NetPeer_LockHostList, (uint8_t *self)) {
-    uint32_t obj = FIELD(uint32_t, self, 0xc);
-    if (obj != 0) {
-        return CALL(Session_LockHosts, obj);
-    }
-    return 0;
+/* locks the host list of the bound session, or returns zero if there is none */
+GAME_FN(0x443840, THISCALL, uint32_t, NetPeer_LockHostList, (NetPeer *self)) {
+    Session *session = self->session.obj;
+    if (session == NULL)
+        return 0;
+    return CALL(Session_LockHosts, session);
 }

@@ -1,50 +1,38 @@
-#include "../decomp.h"
+#include "../cards.h"
 
-/* processes a 16-bit code word from the Event_Arg2/Event_Arg1/Event_Arg3 globals, updating message buffers and Command_State flags */
+/* shows the event's message in a dialog, and ends the command once the duel screen has no panel for it */
 GAME_FN(0x40be00, CDECLCALL, uint32_t, Command_ShowDialog, (void)) {
-    uint8_t buf[256];
-    uint32_t flags = Command_State;
-    uint32_t code = Event_Arg2 & 0xffffu;
-    uint32_t di = (uint32_t)Event_Arg1;
-    uint32_t si = (uint32_t)Event_Arg3;
+    char buf[256];
+    uint32_t message = Event_Arg2 & 0xffff;
+    uint32_t kind = Event_Arg1;
+    uint32_t arg = Event_Arg3;
 
-    if ((flags & 0x7fu) == 0) {
-        flags = flags ^ (((flags + 1u) ^ flags) & 0x7fu);
-        Command_State = flags;
+    if (STEP == 0) {
+        NEXT_STEP();
 
-        if ((int32_t)code >= 0xa9 && (int32_t)code <= 0xcb) {
-            CALL(Text_Copy, (uint32_t)(uintptr_t)buf, code);
-            CALL(Text_Append, (uint32_t)(uintptr_t)buf, STR(0x5eb5d8, "<BR>"));
-            CALL(Text_Append, (uint32_t)(uintptr_t)buf, 0xcc);
-            CALL(Dialog_SetText, (uint32_t)(uintptr_t)buf);
-        } else if (code == 0x8cu) {
-            uint32_t v = CALL(Card_FromKind, si);
-            v = CALL(Card_Name, v);
-            CALL(Format_ExpandString, (uint32_t)(uintptr_t)buf, 0x8cu, v);
-            CALL(Dialog_SetText, (uint32_t)(uintptr_t)buf);
+        if (message >= 0xa9 && message <= 0xcb) {
+            CALL(Text_Copy, buf, message);
+            CALL(Text_Append, buf, STR(0x5eb5d8, "<BR>"));
+            CALL(Text_Append, buf, 0xcc);
+            CALL(Dialog_SetText, buf);
+        } else if (message == 0x8c) {
+            uint32_t name = CALL(Card_Name, CALL(Card_FromKind, arg));
+            CALL(Format_ExpandString, buf, 0x8c, name);
+            CALL(Dialog_SetText, buf);
         } else {
-            CALL(Dialog_SetText, code);
+            CALL(Dialog_SetText, message);
         }
 
-        if (di == 8u) {
-            uint32_t v = Discard_Left;
-            uint16_t bit = (uint16_t)((si >> 8) & 1u);
-            Question_Arg2 = (uint16_t)(Question_Arg2 | bit);
-            Discard_Left = v ^ ((v ^ si) & 0xffu);
+        if (kind == 8) {
+            Question_Arg2 |= (arg >> 8) & 1;
+            Discard_Left = (Discard_Left & ~0xffu) | (arg & 0xff);
         }
 
-        CALL(Dialog_SetKind, di, si);
+        YES_OR_NO(kind, arg);
         CALL(Dialog_Run);
-        flags = Command_State;
     }
 
-    {
-        uint32_t obj = (uint32_t)DuelField_Instance;
-        uint32_t p = *(uint32_t *)(uintptr_t)(obj + 0x1308);
-        if (p == 0 || *(uint8_t *)(uintptr_t)(p + 4) == 0) {
-            flags &= ~0x4000u;
-            Command_State = flags;
-        }
-        return p;
-    }
+    void *panel = FIELD(void *, DuelField_Instance, 0x1308);
+    if (!panel || !FIELD(uint8_t, panel, 4)) END_COMMAND();
+    return (uint32_t)panel;
 }

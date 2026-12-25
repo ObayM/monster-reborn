@@ -1,27 +1,20 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 GAME_FN(0x598f30, CDECLCALL, uint32_t, Ritual_HasMonsterInHand, (uint32_t side, uint32_t cardIndex)) {
-    uint32_t baseIndex = (side & 1u) * 0x351u;
+    Player *player = PLAYER_OF(side);
     uint16_t i = 0;
 
-    if (FIELD(uint8_t, (void *)ADDR(Player_HandCount), baseIndex * 4u) != 0) {
+    if (player->hand_count != 0) {
         do {
-            uint32_t idx = (uint32_t)i + baseIndex;
-            uint32_t idArg = (uint32_t)FIELD(uint16_t, (void *)ADDR(Player_Hand), idx * 4u) & 0xfffu;
-            uint32_t idResult = CALL(Card_Kind, idArg);
-            uint32_t target = FIELD(uint32_t, (void *)ADDR(Ritual_List), cardIndex * 4u) & 0x1fffu;
+            Card *card = &player->hand[i];
+            uint16_t kind = (uint16_t)CALL(Card_Kind, card->id);
+            uint16_t target = (uint16_t)(*(uint32_t *)(ADDR(Ritual_List) + cardIndex * 4) & 0x1fff);
 
-            if ((uint16_t)idResult == (uint16_t)target) {
-                uint32_t rec = FIELD(uint32_t, (void *)ADDR(Player_Hand), idx * 4u);
-                uint32_t r = CALL(Card_IsProhibited, rec & 0xfffu, 0xffffffffu);
-                if (r == 0) {
-                    return 1;
-                }
+            if (kind == target && CALL(Card_IsProhibited, card->id, 0xffffffff) == 0) {
+                return 1;
             }
-
-            i = (uint16_t)(i + 1);
-        } while (i < (uint16_t)FIELD(uint8_t, (void *)ADDR(Player_HandCount), baseIndex * 4u));
+            i++;
+        } while (i < (uint16_t)player->hand_count);
     }
-
     return 0;
 }

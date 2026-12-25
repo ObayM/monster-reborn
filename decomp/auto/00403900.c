@@ -1,89 +1,82 @@
-#include "../decomp.h"
+#include "../types/duel.h"
+#include "../types/std.h"
 
 /* plays the "bust_up/reaction" voice/graphic reaction file for a life-point change, picking one of 6 levels */
-typedef struct RStr {
-    uint8_t b;      /* 0x00 */
-    char pad[3];
-    char *p;        /* 0x04 */
-    uint32_t len;   /* 0x08 */
-    uint32_t cap;   /* 0x0c */
-} RStr;
-_Static_assert(offsetof(RStr, p) == 4 && offsetof(RStr, len) == 8 && offsetof(RStr, cap) == 0xc, "RStr");
-
 GAME_FN(0x403900, CDECLCALL, void, BustUp_OnLifeLoss, (uint32_t player, uint32_t unused, int32_t delta)) {
-    RStr a, t1, t2;
-    uint16_t lp;
-    int32_t idx;
-    uint32_t len, i, r, v;
-    uint32_t tmp;
-    char *s;
-    const char *src;
+    String name, number, file;
+    uint16_t life;
+    int32_t level;
+    uint32_t len, i, result, value;
+    uint32_t reaction;
+    char *text;
+    const char *prefix;
 
-    if (player != (((uint8_t)~Duel_Seats) & 1u)) return;
+    if (player != (~Duel_Seats & 1u)) return;   /* only for the player not on this screen */
     if (delta >= 0) return;
-    lp = FIELD(uint16_t, (void *)ADDR(Player_LifePoints), (player & 1u) * 3396u);
-    if (lp == 0) return;
+    life = PLAYER_OF(player)->life;
+    if (life == 0) return;
 
-    if ((int32_t)((uint32_t)lp + (uint32_t)delta) <= 0) {
-        idx = 5;
-    } else if (lp <= 0xfa0) {
-        int32_t n = (int32_t)(0u - (uint32_t)delta);
-        if (n > 0x7d0) idx = 4;
-        else idx = (n <= 0x3e8) + 2;
+    if ((int32_t)((uint32_t)life + (uint32_t)delta) <= 0) {
+        level = 5;
+    } else if (life <= 4000) {
+        int32_t loss = (int32_t)(0u - (uint32_t)delta);
+        if (loss > 2000) level = 4;
+        else level = (loss <= 1000) + 2;
     } else {
-        int32_t q = (int32_t)(-1 - delta) / 500;
-        idx = q - 1;
-        if (idx > 3) idx = 3;
-        else if (idx < 0) idx = 0;
+        level = (-1 - delta) / 500 - 1;
+        if (level > 3) level = 3;
+        else if (level < 0) level = 0;
     }
 
-    FIELD(uint8_t, &a, 0) = (uint8_t)player;
-    CALL(String_Tidy, &a, 0);
-    src = (const char *)STR(0x5eb564, "bust_up/reaction");
+    name.alloc = (uint8_t)player;
+    CALL(String_Tidy, &name, 0);
+    prefix = (const char *)STR(0x5eb564, "bust_up/reaction");
     len = 0;
-    while (src[len] != 0) len++;
-    if ((uint8_t)CALL(String_Reserve, &a, len, 1) != 0) {
-        for (i = 0; i < len; i++) a.p[i] = src[i];
-        a.len = len;
-        a.p[len] = 0;
+    while (prefix[len] != 0) len++;
+    if ((uint8_t)CALL(String_Reserve, &name, len, 1) != 0) {
+        for (i = 0; i < len; i++) name.text[i] = prefix[i];
+        name.length = len;
+        name.text[len] = 0;
     }
 
-    v = (uint32_t)FIELD(int32_t, (void *)0x5da3c0, idx * 4);
-    r = CALL(String_FromInt64, &t1, v, (uint32_t)((int32_t)v >> 31), 2);
-    r = CALL(String_ConcatCStr, &t2, r, 0x5eb55c);
-    CALL(String_AppendSub, &a, r, 0, String_NoPosition);
+    value = (uint32_t)GAME_VAR(int32_t, 0x5da3c0 + level * 4);
+    result = CALL(String_FromInt64, &number, value, (uint32_t)((int32_t)value >> 31), 2);
+    result = CALL(String_ConcatCStr, &file, result, 0x5eb55c);
+    CALL(String_AppendSub, &name, result, 0, String_NoPosition);
 
-    s = t2.p;
-    if (s != 0) {
-        uint8_t c = (uint8_t)s[-1];
-        if (c == 0 || c == 0xff) CALL(Mem_Free, s - 1);
-        else s[-1] = (char)(c - 1);
+    text = file.text;
+    if (text != 0) {
+        uint8_t users = (uint8_t)text[-1];
+        if (users == 0 || users == 0xff) CALL(Mem_Free, text - 1);
+        else text[-1] = (char)(users - 1);
     }
-    s = t1.p;
-    t2.p = 0; t2.len = 0; t2.cap = 0;
-    if (s != 0) {
-        uint8_t c = (uint8_t)s[-1];
-        if (c == 0 || c == 0xff) CALL(Mem_Free, s - 1);
-        else s[-1] = (char)(c - 1);
+    text = number.text;
+    file.text = 0;
+    file.length = 0;
+    file.room = 0;
+    if (text != 0) {
+        uint8_t users = (uint8_t)text[-1];
+        if (users == 0 || users == 0xff) CALL(Mem_Free, text - 1);
+        else text[-1] = (char)(users - 1);
     }
 
-    tmp = CALL(Mem_Alloc, 0xbc);
-    if (tmp == 0) {
-        r = 0;
+    reaction = CALL(Mem_Alloc, 0xbc);
+    if (reaction == 0) {
+        result = 0;
     } else {
-        const char *nm = a.p;
-        if (nm == 0) nm = (const char *)ADDR(String_Empty);
-        r = CALL(BustUpReaction_Construct, tmp, nm, (uint32_t)idx + 0x10000045u, 1);
+        const char *file_name = name.text;
+        if (file_name == 0) file_name = (const char *)ADDR(String_Empty);
+        result = CALL(BustUpReaction_Construct, reaction, file_name, (uint32_t)level + 0x10000045u, 1);
     }
-    CALL(DuelField_AddOverlay, r);
+    CALL(DuelField_AddOverlay, result);
 
-    s = a.p;
-    if (s != 0) {
-        uint8_t c = (uint8_t)s[-1];
-        if (c != 0 && c != 0xff) {
-            s[-1] = (char)(c - 1);
+    text = name.text;
+    if (text != 0) {
+        uint8_t users = (uint8_t)text[-1];
+        if (users != 0 && users != 0xff) {
+            text[-1] = (char)(users - 1);
             return;
         }
-        CALL(Mem_Free, s - 1);
+        CALL(Mem_Free, text - 1);
     }
 }

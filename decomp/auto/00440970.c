@@ -1,25 +1,24 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
+#include "../types/dialogs.h"
 
-/* initializes two 0xb8-byte entries in an array when the object's flag at 0x14 is clear */
-GAME_FN(0x440970, THISCALL, void, PositionDialog_Draw, (void *self, uint32_t arg)) {
+/* once the dialog has faded in, puts both card views at their places under it */
+GAME_FN(0x440970, THISCALL, void, PositionDialog_Draw, (PositionDialog *self, uint32_t arg)) {
+    Popup *popup = &self->dialog.popup;
+
     CALL(Dialog_Draw, self, arg);
-    if (FIELD(uint32_t, self, 0x14) == 0) {
-        int32_t half = (int32_t)FIELD(int32_t, self, 0x30) / 2;
-        int32_t A = (int32_t)((uint32_t)half + FIELD(uint32_t, self, 0x20) - 0x32u);
-        int32_t base = FIELD(int32_t, self, 0x1c);
-        uint32_t ecxOff = 0x1d8;
-        int32_t edi = 0;
-        do {
-            int32_t B = (int32_t)((uint32_t)base + (uint32_t)edi - 0x32u);
-            FIELD(int32_t, self, ecxOff - 0xb4) = A;
-            FIELD(uint8_t, self, ecxOff - 0xce) = 1;
-            FIELD(int32_t, self, ecxOff - 0xb8) = B;
-            FIELD(int32_t, self, ecxOff - 0xc8) = B;
-            FIELD(int32_t, self, ecxOff - 0xc0) = B;
-            FIELD(int32_t, self, ecxOff - 0xc4) = A;
-            FIELD(int32_t, self, ecxOff - 0xbc) = A;
-            edi += 0x64;
-            ecxOff += 0xb8;
-        } while (edi < 0xc8);
+    if (popup->fade != 0)
+        return;
+
+    int32_t y = popup->height / 2 + popup->y - 0x32;
+    for (int i = 0; i < 2; i++) {
+        CardView *card = (CardView *)self->cards[i];
+        int32_t x = popup->x + i * 0x64 - 0x32;
+        card->to_y = y;
+        card->target_fixed = 1;
+        card->to_x = x;
+        card->from_x = x;
+        card->x = x;
+        card->from_y = y;
+        card->y = y;
     }
 }

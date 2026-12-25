@@ -1,93 +1,79 @@
-#include "../decomp.h"
+#include "../types/deck_windows.h"
+
+/* how many buttons the window's current kind and page shows, from a table of button counts */
+static int32_t NoticeWindow_ButtonCount(NoticeWindow *self)
+{
+    uint32_t slot = self->panel.page + self->kind * 4u;
+    return *(int32_t *)(uintptr_t)(0x5ebf8c + slot * 4u);
+}
 
 /* per-frame update: refreshes timestamps, runs the "state 2" slot update pass, and invokes subsystem hooks */
-GAME_FN(0x4742b0, THISCALL, uint32_t, NoticeWindow_Update, (uint8_t *self))
+GAME_FN(0x4742b0, THISCALL, uint32_t, NoticeWindow_Update, (NoticeWindow *self))
 {
-    uint32_t outA = 0, outB = 0;
+    uint32_t x = 0, y = 0;
 
-    CALL(Panel_GetPosition, self, &outA, &outB);
-    FIELD(uint32_t, self, 0xa4) = outB;
-    FIELD(uint32_t, self, 0xa0) = outA;
+    CALL(Panel_GetPosition, self, &x, &y);
+    self->panel.y = y;
+    self->panel.x = x;
 
-    if (FIELD(uint32_t, self, 0xc4) == 2) {
-        uint32_t cond;
+    if (self->panel.state == PANEL_OPEN) {
+        uint32_t confirmed;
 
-        if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)((uint32_t)Game_Instance + 0x410), 0x14) & 0xff) != 0) {
-            cond = 1;
+        if ((CALL(Keys_IsPressed, (uint8_t *)Game_Instance + 0x410, 0x14) & 0xff) != 0) {
+            confirmed = 1;
         } else {
-            uint32_t obj = FIELD(uint32_t, self, 0x9c);
-            uint32_t vt = *(uint32_t *)(uintptr_t)obj;
-            cond = CALL_THIS(*(uint32_t *)(uintptr_t)(vt + 0x28), (void *)(uintptr_t)obj) & 0xff;
+            confirmed = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self->panel.mouse, 0), 0x28),
+                                  self->panel.mouse) & 0xff;
         }
 
-        if (cond != 0) {
-            if (FIELD(uint8_t, self, 0xc8) == 0) {
-                uint32_t vt0 = *(uint32_t *)self;
-                uint32_t r4 = CALL_THIS(*(uint32_t *)(uintptr_t)(vt0 + 4), self);
-                if ((r4 & 0xff) == 0) {
-                    FIELD(uint32_t, self, 0xc0) = 0;
-                    FIELD(uint32_t, self, 0xc4) = 5;
-                    CALL(PointerGlide_Start, Pointer_Object,
-                              FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
+        if (confirmed != 0) {
+            if (self->panel.unknown_c8 == 0) {
+                if ((VCALL(self, PANEL_IS_ANIMATING) & 0xff) == 0) {
+                    self->panel.progress = 0;
+                    self->panel.state = PANEL_CLOSING;
+                    CALL(PointerGlide_Start, Pointer_Object, self->panel.return_x, self->panel.return_y);
                 }
             }
-            CALL(Sound_Play, 0x10000002u, 0);
+            CALL(Sound_Play, 0x10000002, 0);
         }
 
-        {
-            uint32_t idx = FIELD(uint32_t, self, 0xbc) + FIELD(uint32_t, self, 0x1bc) * 4u;
-            int32_t count = *(int32_t *)(uintptr_t)(0x5ebf8cu + idx * 4u);
-            if (count > 0) {
-                uint8_t *p = self + 0xf0;
-                int32_t i = 0;
-                do {
-                    uint32_t vt = *(uint32_t *)p;
-                    uint32_t holder = *(uint32_t *)(p + 0x18);
-                    int32_t t = *(int32_t *)(uintptr_t)(holder + 4u);
-                    int32_t q = t / 1000;
-                    int32_t r = t % 1000;
-                    uint32_t arg1 = (uint32_t)q + FIELD(uint32_t, self, 0xa0);
-                    uint32_t arg2 = (uint32_t)r + FIELD(uint32_t, self, 0xa4);
-                    CALL_THIS(*(uint32_t *)(uintptr_t)(vt + 0x10), p, arg1, arg2);
-                    vt = *(uint32_t *)p;
-                    CALL_THIS(*(uint32_t *)(uintptr_t)(vt + 0x8), p);
-                    p += 0xc8;
-                    i++;
-                    idx = FIELD(uint32_t, self, 0xbc) + FIELD(uint32_t, self, 0x1bc) * 4u;
-                    count = *(int32_t *)(uintptr_t)(0x5ebf8cu + idx * 4u);
-                } while (i < count);
-            }
+        int32_t count = NoticeWindow_ButtonCount(self);
+        if (count > 0) {
+            Button *button = &self->ok;
+            int32_t i = 0;
+            do {
+                int32_t packed = *(int32_t *)(uintptr_t)(button->pictures.list.names + 4);
+                VCALL(button, BUTTON_SET_POS, packed / 1000 + self->panel.x, packed % 1000 + self->panel.y);
+                VCALL(button, BUTTON_UPDATE);
+                button++;
+                i++;
+                count = NoticeWindow_ButtonCount(self);
+            } while (i < count);
         }
 
-        {
-            uint32_t edi = FIELD(uint32_t, self, 0xbc);
-            uint32_t edx = FIELD(uint32_t, self, 0x1bc);
-            uint32_t idx = edi + edx * 4u;
-            int32_t count = *(int32_t *)(uintptr_t)(0x5ebf8cu + idx * 4u);
-            if (count > 0) {
-                int32_t i = 0;
-                uint8_t *p = self + 0x1b4;
-                for (;;) {
-                    if (*p != 0) {
-                        FIELD(uint32_t, self, 0x1b8 + edi * 4u) = (uint32_t)i;
-                        FIELD(uint32_t, self, 0xc0) = 0;
-                        FIELD(uint32_t, self, 0xc4) = 3;
-                        CALL(PointerGlide_Start, Pointer_Object,
-                                  FIELD(uint32_t, self, 0xb0), FIELD(uint32_t, self, 0xb4));
-                        CALL(Sound_Play, 0x10000001u, 0);
-                        break;
-                    }
-                    i++;
-                    p += 0xc8;
-                    if (!(i < count)) break;
+        count = NoticeWindow_ButtonCount(self);
+        if (count > 0) {
+            Button *button = &self->ok;
+            int32_t i = 0;
+            for (;;) {
+                if (button->clicked) {
+                    *(uint32_t *)(self->unknown_1b8 + self->panel.page * 4u) = i;
+                    self->panel.progress = 0;
+                    self->panel.state = PANEL_SWITCHING;
+                    CALL(PointerGlide_Start, Pointer_Object, self->panel.return_x, self->panel.return_y);
+                    CALL(Sound_Play, 0x10000001, 0);
+                    break;
                 }
+                i++;
+                button++;
+                if (i >= count) break;
             }
         }
     }
 
-    if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)(uint32_t)Keys_Object, 4) & 0xff) != 0)
+    if ((CALL(Keys_IsPressed, Keys_Object, 4) & 0xff) != 0)
         CALL(Panel_PointAtNextButton, self);
-    if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)(uint32_t)Keys_Object, 3) & 0xff) != 0)
+    if ((CALL(Keys_IsPressed, Keys_Object, 3) & 0xff) != 0)
         CALL(Panel_PointAtPrevButton, self);
     return CALL(Panel_Update, self);
 }

@@ -1,13 +1,11 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x591ca0, CDECLCALL, uint32_t, Fusion_MaterialId, (uint32_t param_1, uint32_t param_2)) {
-    if ((param_2 & 0x8000u) != 0) {
-        uint32_t idx = (param_2 & 0xfffu) + (param_1 & 1u) * 849u;
-        return (&Player_Hand)[idx] & 0xfffu;
+GAME_FN(0x591ca0, CDECLCALL, uint32_t, Fusion_MaterialId, (uint32_t player, uint32_t material)) {
+    if ((material & 0x8000u) != 0) {
+        return PLAYER_OF(player)->hand[material & 0xfff].id;
     }
-    if ((param_2 & 0x4000u) != 0) {
-        uint32_t idx = (param_2 & 0xfffu) * 36u + (param_1 & 1u) * 849u;
-        return (&Place_Card)[idx] & 0xfffu;
+    if ((material & 0x4000u) != 0) {
+        return PLACE_OF(player, material & 0xfff)->card.id;
     }
-    return param_2 & 0xffff0000u;
+    return material & 0xffff0000u;
 }

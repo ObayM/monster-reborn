@@ -1,73 +1,66 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* assigns a refcounted string buffer to *this, sharing the source buffer when possible */
-GAME_FN(0x40fef0, THISCALL, void, String_AssignValue, (uint32_t *self, uint32_t a0, uint8_t *src, uint32_t len, uint32_t extra)) {
-    uint32_t maxlen = String_NoPosition;
-    uint32_t n = len;
-    uint32_t cnt = maxlen;
-    (void)a0;
+GAME_FN(0x40fef0, THISCALL, void, String_AssignValue, (String *self, uint32_t result, uint8_t *src, uint32_t len, uint32_t extra)) {
+    uint32_t no_position = String_NoPosition;
+    uint32_t count = len;
+    (void)result;
 
-    if (maxlen < n) n = maxlen;
+    if (no_position < count) count = no_position;
 
-    if ((uint32_t *)self == (uint32_t *)((uint8_t *)guest_frame() + 0x20)) {
-        if (self[2] < n) {
+    if ((uint8_t *)self == (uint8_t *)guest_frame() + 0x20) {
+        if (self->length < count) {
             CALL(String_ThrowOutOfRange);
         }
         CALL(Str_Unshare, self);
-        {
-            uint32_t rem = self[2] - n;
-            if (rem < cnt) cnt = rem;
-            if (cnt != 0) {
-                uint32_t base = n + self[1];
-                uint32_t e;
-                CALL(Mem_MoveBytes, base, cnt + base, rem - cnt);
-                e = self[2] - cnt;
-                if ((uint8_t)CALL(String_Reserve, self, e, 0) != 0) {
-                    CALL(String_SetLength, self, e);
-                }
+        uint32_t tail = self->length - count;
+        uint32_t keep = no_position;
+        if (tail < keep) keep = tail;
+        if (keep != 0) {
+            uint8_t *base = self->text + count;
+            CALL(Mem_MoveBytes, base, base + keep, tail - keep);
+            uint32_t new_length = self->length - keep;
+            if ((uint8_t)CALL(String_Reserve, self, new_length, 0) != 0) {
+                CALL(String_SetLength, self, new_length);
             }
         }
         CALL(String_Erase, self, 0, 0);
     } else {
         int do_copy = 1;
-        if (n != 0 && n == len) {
-            uint8_t *p = src ? src : (uint8_t *)ADDR(String_Empty);
-            if (p[-1] < 0xfe) {
+        if (count != 0 && count == len) {
+            uint8_t *text = src ? src : (uint8_t *)ADDR(String_Empty);
+            if (text[-1] < 0xfe) {
                 CALL(String_Tidy, self, 1);
-                p = src ? src : (uint8_t *)ADDR(String_Empty);
-                self[1] = (uint32_t)p;
-                self[2] = len;
-                self[3] = extra;
-                p[-1]++;
+                text = src ? src : (uint8_t *)ADDR(String_Empty);
+                self->text = text;
+                self->length = len;
+                self->room = extra;
+                text[-1]++;
                 do_copy = 0;
             }
         }
         if (do_copy) {
-            if ((uint8_t)CALL(String_Reserve, self, n, 1) != 0) {
-                uint8_t *s = src;
-                uint8_t *d;
+            if ((uint8_t)CALL(String_Reserve, self, count, 1) != 0) {
+                uint8_t *from = src ? src : (uint8_t *)ADDR(String_Empty);
+                uint8_t *to = self->text;
                 uint32_t i;
-                if (s == 0) s = (uint8_t *)ADDR(String_Empty);
-                d = (uint8_t *)self[1];
-                for (i = n >> 2; i != 0; i--) {
-                    *(uint32_t *)d = *(uint32_t *)s;
-                    s += 4;
-                    d += 4;
+                for (i = count >> 2; i != 0; i--) {
+                    *(uint32_t *)to = *(uint32_t *)from;
+                    from += 4;
+                    to += 4;
                 }
-                for (i = n & 3; i != 0; i--) {
-                    *d++ = *s++;
-                }
-                CALL(String_SetLength, self, n);
+                for (i = count & 3; i != 0; i--) *to++ = *from++;
+                CALL(String_SetLength, self, count);
             }
         }
     }
 
     if (src != 0) {
-        uint8_t c = src[-1];
-        if (c == 0 || c == 0xff) {
+        uint8_t users = src[-1];
+        if (users == 0 || users == 0xff) {
             CALL(Mem_Free, (uint32_t)(src - 1));
         } else {
-            src[-1] = (uint8_t)(c - 1);
+            src[-1] = (uint8_t)(users - 1);
         }
     }
 }

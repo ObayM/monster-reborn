@@ -1,52 +1,39 @@
-#include "../decomp.h"
+#include "../types/pad.h"
 
 /* Devices 0 to 2 are winmm joysticks, 3 to 18 DirectInput, 19 none. */
-GAME_FN(0x547a20, THISCALL, int32_t, Pad_CreateDevice, (uint8_t *self)) {
-    int32_t type = FIELD(int32_t, self, 0x20c);
-    uint32_t obj;
-    uint32_t mem;
-    uint8_t flag;
-    uint32_t old;
-    uint32_t cur;
-    uint32_t r;
+GAME_FN(0x547a20, THISCALL, int32_t, Pad_CreateDevice, (Pad *self)) {
+    int32_t type = (int32_t)self->device;
 
-    if (type == 0x13) {
+    if (type == PAD_DEVICE_NONE) {
         return 2;
     }
+
+    uint32_t obj;
     if (type >= 0 && type <= 2) {
-        mem = CALL(Mem_Alloc, 0x228);
-        if (mem != 0) {
-            obj = CALL(Joystick_Construct, mem, FIELD(uint32_t, self, 0x20c), FIELD(uint32_t, self, 0x208));
-        } else {
-            obj = 0;
-        }
+        uint32_t mem = CALL(Mem_Alloc, 0x228);
+        obj = mem ? CALL(Joystick_Construct, mem, self->device, self->button_count) : 0;
     } else if (type >= 3 && type <= 0x12) {
-        mem = CALL(Mem_Alloc, 0x4a4);
-        if (mem != 0) {
-            obj = CALL(DirectPad_Construct, mem, FIELD(uint32_t, self, 0x20c), FIELD(uint32_t, self, 0x208));
-        } else {
-            obj = 0;
-        }
+        uint32_t mem = CALL(Mem_Alloc, 0x4a4);
+        obj = mem ? CALL(DirectPad_Construct, mem, self->device, self->button_count) : 0;
     } else {
         return 1;
     }
 
-    flag = FIELD(uint8_t, self, 0x210);
-    FIELD(uint8_t, self, 0x210) = 0;
-    if (flag != 0) {
-        old = FIELD(uint32_t, self, 0x214);
-        FIELD(uint32_t, self, 0x214) = 0;
-        if (old != 0) {
-            CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, old, 0), 0x24), old, 1);
+    uint8_t owns = self->owns;
+    self->owns = 0;
+    if (owns != 0) {
+        Buttons *old = self->impl;
+        self->impl = NULL;
+        if (old != NULL) {
+            VCALL(old, PAD_DEVICE_DELETE, 1);
         }
     } else {
-        FIELD(uint32_t, self, 0x214) = 0;
+        self->impl = NULL;
     }
     if (obj != 0) {
-        FIELD(uint32_t, self, 0x214) = obj;
-        FIELD(uint8_t, self, 0x210) = 1;
+        self->impl = (Buttons *)obj;
+        self->owns = 1;
     }
-    cur = FIELD(uint32_t, self, 0x214);
-    r = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, cur, 0), 0x20), cur);
-    return ((r & 0xff) != 0) ? 0 : 2;
+    uint32_t ready = VCALL(self->impl, PAD_IS_READY);
+    return (ready & 0xff) ? 0 : 2;
 }

@@ -1,42 +1,57 @@
 #include "../cards.h"
+#include "../types/cursor.h"
 
-GAME_FN(0x596910, CDECLCALL, int, Ask_NewAttackTarget, (uint8_t *card))
+GAME_FN(0x596910, CDECLCALL, int, Ask_NewAttackTarget, (Effect *effect))
 {
-    int player, i;
     switch (ASKED) {
     case 0:
-        FIELD(uint16_t, card, 4) &= 0x1fff;
-        if (!CALL(Effect_CountTargets, card)) return -1;
-        if (COMPUTER(OWNER(card))) {
-            player = (KIND(EFFECT_ID(card)) == 0x4db) ^ OWNER(card);
-            i = CALL(Cpu_PickBestMonster, OWNER(card), player, -1, 1, 0);
-            if (i < 0 || !CALL(Effect_IsTarget, card, player, i)) i = CALL(Cpu_PickBestMonster, OWNER(card), player, i, 1, 0);
-            if (i >= 0 && CALL(Effect_IsTarget, card, player, i)) { CALL(Effect_AddTarget, card, player, i); return 1; }
+        effect->flags &= 0x1fff;
+        if (!CALL(Effect_CountTargets, effect)) return -1;
+        if (COMPUTER(OWNER(effect))) {
+            int target_player = (KIND(EFFECT_ID(effect)) == KIND_ANCIENT_LAMP) ^ OWNER(effect);
+            int place = CALL(Cpu_PickBestMonster, OWNER(effect), target_player, -1, 1, 0);
+            if (place < 0 || !CALL(Effect_IsTarget, effect, target_player, place))
+                place = CALL(Cpu_PickBestMonster, OWNER(effect), target_player, place, 1, 0);
+            if (place >= 0 && CALL(Effect_IsTarget, effect, target_player, place)) {
+                CALL(Effect_AddTarget, effect, target_player, place);
+                return 1;
+            }
         }
-        switch (KIND(EFFECT_ID(card))) {
-        case 0x4db:
-            if (COMPUTER(OWNER(card))) ANSWER = 1;
-            else { SHOW_NAME(0x100, 0xe2, EFFECT_ID(card)); YES_OR_NO(1, 0); }
+        switch (KIND(EFFECT_ID(effect))) {
+        case KIND_ANCIENT_LAMP:
+            if (COMPUTER(OWNER(effect)))
+                ANSWER = 1;
+            else {
+                SHOW_NAME(0x100, 0xe2, EFFECT_ID(effect));
+                YES_OR_NO(1, 0);
+            }
             break;
-        case 0x525: case 0x5f2:
-            if (!COMPUTER(OWNER(card))) SHOW(0xf);
+        case KIND_SHIFT:
+        case KIND_MAGICIANS_VALKYRIA:
+            if (!COMPUTER(OWNER(effect))) SHOW(0xf);
             ANSWER = 1;
+            break;
         }
         ASK_STEP(ASKED + 1);
         return 0;
     case 1:
         if (!ANSWER) return -1;
-        if (COMPUTER(OWNER(card))) {
+        int player;
+        int place;
+        if (COMPUTER(OWNER(effect))) {
             player = CALL(Rand_Range, 2);
-            i = CALL(Rand_Range, 5);
+            place = CALL(Rand_Range, 5);
         } else {
             CALL(Hint_WrongTarget);
-            if (CANCELLED) { ASK_STEP(ASKED - 1); return 0; }
+            if (CANCELLED) {
+                ASK_STEP(ASKED - 1);
+                return 0;
+            }
             if (!CALL(Cursor_IsOnCard)) return 0;
-            player = GAME_VAR(int, ADDR(Cursor_Player));
-            i = GAME_VAR(int, ADDR(Cursor_Index));
+            player = CURSOR.now.player;
+            place = CURSOR.now.index;
         }
-        return CALL(Effect_IsTarget, card, player, i) && CALL(Ask_ConfirmTarget, card, player, i);
+        return CALL(Effect_IsTarget, effect, player, place) && CALL(Ask_ConfirmTarget, effect, player, place);
     }
     return 1;
 }

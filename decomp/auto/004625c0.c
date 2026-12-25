@@ -1,16 +1,16 @@
 #include "../decomp.h"
 
-/* Tears down sub-object members: destroys arrays, releases refcounted buffer, frees vectors. */
+/* Tears down sub-object members: destroys the buttons array, releases refcounted buffer, frees vectors. */
 GAME_FN(0x4625c0, THISCALL, uint32_t, SortPanel_Destruct, (uint8_t *self))
 {
     CALL(Array_DestructEach, (uint32_t)(uintptr_t)(self + 0xf0), 0xc8, 7, AT_Button_Destruct);
 
-    uint8_t *it = (uint8_t *)(uintptr_t)*(uint32_t *)(self + 0xe0);
-    uint8_t *end = (uint8_t *)(uintptr_t)*(uint32_t *)(self + 0xe4);
-    while (it != end) {
-        uint32_t *vtbl = *(uint32_t **)it;
-        CALL_THIS(vtbl[0], it, 0);
-        it += 0x10;
+    uint8_t *entry = (uint8_t *)(uintptr_t)*(uint32_t *)(self + 0xe0);
+    uint8_t *entry_end = (uint8_t *)(uintptr_t)*(uint32_t *)(self + 0xe4);
+    while (entry != entry_end) {
+        uint32_t *vtbl = *(uint32_t **)entry;
+        CALL_THIS(vtbl[0], entry, 0);
+        entry += 0x10;
     }
 
     CALL(Mem_Free, *(uint32_t *)(self + 0xe0));
@@ -18,41 +18,41 @@ GAME_FN(0x4625c0, THISCALL, uint32_t, SortPanel_Destruct, (uint8_t *self))
     *(uint32_t *)(self + 0xe4) = 0;
     *(uint32_t *)(self + 0xe8) = 0;
 
-    uint8_t *sub = self + 0x10;
+    uint8_t *pictures = self + 0x10;
 
-    uint32_t buf = *(uint32_t *)(sub + 0x80);
-    if (buf != 0) {
-        uint8_t c = *(uint8_t *)(uintptr_t)(buf - 1);
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, buf - 1);
+    uint32_t text = *(uint32_t *)(pictures + 0x80);
+    if (text != 0) {
+        uint8_t users = *(uint8_t *)(uintptr_t)(text - 1);
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, text - 1);
         } else {
-            *(uint8_t *)(uintptr_t)(buf - 1) = (uint8_t)(c - 1);
+            *(uint8_t *)(uintptr_t)(text - 1) = (uint8_t)(users - 1);
         }
     }
-    *(uint32_t *)(sub + 0x80) = 0;
-    *(uint32_t *)(sub + 0x84) = 0;
-    *(uint32_t *)(sub + 0x88) = 0;
+    *(uint32_t *)(pictures + 0x80) = 0;
+    *(uint32_t *)(pictures + 0x84) = 0;
+    *(uint32_t *)(pictures + 0x88) = 0;
 
-    *(uint32_t *)(sub + 0x00) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), sub, 0x7fffffff);
+    *(uint32_t *)(pictures + 0x00) = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), pictures, 0x7fffffff);
 
-    uint32_t *vec = (uint32_t *)(sub + 0x5c);
-    uint32_t res = CALL(Vector8_MoveObjects, vec[2], vec[2], vec[1]);
-    uint32_t oldend = vec[2];
-    CALL(OwnVec_DestroyRange, res, oldend);
-    vec[2] = res;
+    uint32_t *images = (uint32_t *)(pictures + 0x5c);
+    uint32_t moved = CALL(Vector8_MoveObjects, images[2], images[2], images[1]);
+    uint32_t old_end = images[2];
+    CALL(OwnVec_DestroyRange, moved, old_end);
+    images[2] = moved;
 
-    uint32_t cur = vec[1];
-    while (cur != res) {
+    uint32_t cur = images[1];
+    while (cur != moved) {
         CALL(OwnedPtr_Delete, (uint8_t *)(uintptr_t)cur, 0);
         cur += 8;
     }
 
-    CALL(Mem_Free, vec[1]);
-    vec[1] = 0;
-    vec[2] = 0;
-    vec[3] = 0;
+    CALL(Mem_Free, images[1]);
+    images[1] = 0;
+    images[2] = 0;
+    images[3] = 0;
 
-    CALL(AssetList_Destruct, sub);
+    CALL(AssetList_Destruct, pictures);
     return CALL(ScreenObject_Destruct, self);
 }

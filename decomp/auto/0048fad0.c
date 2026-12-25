@@ -1,10 +1,7 @@
 #include "../decomp.h"
 
-/* registers a callback if not already registered */
+/* registers a do-nothing exit callback, once */
 GAME_FN(0x48fad0, CDECLCALL, uint32_t, SharedRef_StaticInitModule, (void)) {
-    uint8_t flags = StaticInit_Guard;
-    if ((flags & 1) == 0) {
-        StaticInit_Guard = (uint8_t)(flags | 1);
-    }
+    if (!(StaticInit_Guard & 1)) StaticInit_Guard |= 1;
     return CALL(Exit_Register, AT_Static_DoNothing);
 }

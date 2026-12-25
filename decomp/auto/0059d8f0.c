@@ -1,34 +1,22 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
 GAME_FN(0x59d8f0, CDECLCALL, uint32_t, Field_RunCardOfSafeReturn, (void)) {
     uint32_t result = 0;
-    uint32_t i = 0;
-    do {
-        uint32_t ebp = (Duel_Phase & 1) ^ i;
-        uint32_t slot = ebp & 1;
-        uint32_t *p = (uint32_t *)(ADDR(SpellPlace_State) + slot * 0x351 * 4);
-        uint32_t n = 5;
-        do {
-            uint32_t raw = FIELD(uint32_t, p, -0x8c);
-            uint32_t id = raw & 0xfff;
-            uint16_t r = (uint16_t)CALL(Card_Kind, id);
-            if (r == 0x595 && FIELD(uint16_t, p, -0x84) != 0) {
-                uint32_t a0 = ((ebp != 0) ? 0x8000u : 0u) | 0x88u;
-                CALL(Event_Post, a0, n, 0, 0);
-                uint32_t v = FIELD(uint32_t, p, 0);
-                uint32_t b = FIELD(uint8_t, p, -0x86);
-                if (((b >> 1) & ~(v >> 5) & ~(v >> 1) & 1) != 0) {
-                    uint32_t raw2 = FIELD(uint32_t, p, -0x8c);
-                    uint32_t arg2 = ((raw2 >> 12) & 1) + ((raw2 >> 24) & 0x7f) * 2;
-                    uint32_t arg1 = (((n & 0x1f) | (ebp << 15) | 0xa20) << 16) | (id & 0xffff);
-                    CALL(Effect_Queue, arg1, arg2, 0);
+    for (uint32_t loop = 0; loop < 2; loop++) {
+        uint32_t side = DUEL.phase.player ^ loop;
+        for (uint32_t slot = 5; slot < 10; slot++) {
+            Place *place = PLACE_OF(side, slot);
+            uint32_t card_id = place->card.id;
+            if ((uint16_t)CALL(Card_Kind, card_id) == KIND_CARD_OF_SAFE_RETURN && place->value != 0) {
+                CALL(Event_Post, EVENT_OF(side, EVENT_SET_VALUE), slot, 0, 0);
+                if (place->face_up && !place->negated && !place->in_use) {
+                    uint32_t serial = Card_Serial(place->card.word);
+                    uint32_t queued = (((slot & 0x1f) | (side << 15) | 0xa20) << 16) | card_id;
+                    CALL(Effect_Queue, queued, serial, 0);
                     result = 1;
                 }
             }
-            n++;
-            p = (uint32_t *)((uint8_t *)p + 0x90);
-        } while ((int32_t)n < 10);
-        i++;
-    } while ((int32_t)i < 2);
+        }
+    }
     return result;
 }

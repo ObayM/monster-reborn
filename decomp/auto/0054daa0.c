@@ -1,32 +1,23 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* shared-pointer style ref destructor: sets vtable, releases the object if last sharer, else unlinks from circular list */
-typedef struct SharedRef54 SharedRef54;
-struct SharedRef54 {
-    void *vtbl;             /* 0x00 */
-    uint32_t obj;           /* 0x04 */
-    SharedRef54 *next;      /* 0x08 */
-    SharedRef54 *prev;      /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef54, obj) == 4 && offsetof(SharedRef54, next) == 8 && offsetof(SharedRef54, prev) == 0xc, "SharedRef54");
-
-GAME_FN(0x54daa0, THISCALL, void, SurfaceFactoryRef_Destruct, (SharedRef54 *self)) {
-    SharedRef54 *n = self->next;
-    FIELD(uint32_t, self, 0) = ADDR(SurfaceFactoryRef_Vtable);
-    if (n != NULL) {
-        if (n == self) {
+/* Lets go of the object: frees it if this was the last sharer, otherwise just unlinks from the ring. */
+GAME_FN(0x54daa0, THISCALL, void, SurfaceFactoryRef_Destruct, (SharedRef *self)) {
+    SharedRef *next = self->next;
+    self->vtbl = ADDR(SurfaceFactoryRef_Vtable);
+    if (next != NULL) {
+        if (next == self) {
             CALL(Mem_Free, self->obj);
             self->prev = NULL;
             self->next = NULL;
-            self->obj = 0;
-            FIELD(uint32_t, self, 0) = ADDR(BaseRef_Vtable);
+            self->obj = NULL;
+            self->vtbl = ADDR(BaseRef_Vtable);
             return;
         }
-        n->prev = self->prev;
+        next->prev = self->prev;
         self->prev->next = self->next;
         self->prev = NULL;
         self->next = NULL;
     }
-    self->obj = 0;
-    FIELD(uint32_t, self, 0) = ADDR(BaseRef_Vtable);
+    self->obj = NULL;
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

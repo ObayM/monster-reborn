@@ -1,17 +1,16 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
-/* unsigned 64-bit quotient of ((param_2 * 1000) / dword at (adjusted this - 0x30)) */
-GAME_FN(0x492040, THISCALL, uint64_t, DShowReader_BytesToMs, (void *self, uint32_t param_2)) {
-    uint32_t adj = (uint32_t)(uintptr_t)self - *(uint32_t *)((uint8_t *)self - 4);
-    uint32_t p = param_2;
+/* milliseconds for a byte position, given the stream's bytes per second */
+GAME_FN(0x492040, THISCALL, uint64_t, DShowReader_BytesToMs, (uint8_t *self, uint32_t bytes)) {
+    uint32_t delta = *(uint32_t *)(self - 4);
+    DShowReader *reader = (DShowReader *)(self - delta - 0x3c);
 
-    uint32_t prod_lo = CALL(Crt_Multiply64, p, 0u, 1000u, 0u);
-    uint64_t full_prod = (uint64_t)p * 1000u;
-    uint64_t prod = (full_prod & 0xffffffff00000000ULL) | (uint64_t)prod_lo;
+    uint32_t product_low = CALL(Crt_Multiply64, bytes, 0, 1000, 0);
+    uint64_t product = (((uint64_t)bytes * 1000) & 0xffffffff00000000) | product_low;
 
-    uint32_t divisor = *(uint32_t *)(uintptr_t)(adj - 0x30);
-    uint32_t quot_lo = CALL(Crt_DivideU64, (uint32_t)prod, (uint32_t)(prod >> 32), divisor, 0u);
+    uint32_t bytes_per_second = reader->format.bytes_per_second;
+    uint32_t quotient_low = CALL(Crt_DivideU64, (uint32_t)product, (uint32_t)(product >> 32), bytes_per_second, 0);
 
-    uint64_t quot = prod / (uint64_t)divisor;
-    return (quot & 0xffffffff00000000ULL) | (uint64_t)quot_lo;
+    uint64_t quotient = product / bytes_per_second;
+    return (quotient & 0xffffffff00000000) | quotient_low;
 }

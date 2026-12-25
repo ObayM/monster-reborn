@@ -1,20 +1,18 @@
-#include "../decomp.h"
+#include "../types/tutorial.h"
 
 /* constructs the object: runs two initialization calls, sets its vtable, registers it globally, and initializes table fields */
-GAME_FN(0x48d8f0, THISCALL, uint8_t *, Chat_Construct, (uint8_t *self)) {
-    int i;
-
+GAME_FN(0x48d8f0, THISCALL, Chat *, Chat_Construct, (Chat *self)) {
     CALL(ScreenObject_Construct, self, 3);
-    CALL(Array_ConstructEach, (uint32_t)(self + 0x10), 0xc4u, 2u, AT_Balloon_Construct, AT_Balloon_Destruct);
-    CALL(Array_ConstructEach, (uint32_t)(self + 0x198), 0x10u, 2u, AT_Vector_ConstructElement, AT_RefString_Tidy);
+    CALL(Array_ConstructEach, &self->balloons[0], 0xc4, 2, AT_Balloon_Construct, AT_Balloon_Destruct);
+    CALL(Array_ConstructEach, &self->lines[0], 0x10, 2, AT_Vector_ConstructElement, AT_RefString_Tidy);
 
-    FIELD(uint32_t, self, 0x00) = ADDR(Chat_Vtable);
+    self->object.vtbl = ADDR(Chat_Vtable);
     Chat_Instance = (uint32_t)self;
-    FIELD(uint32_t, self, 0x0c) = 0xffffff00u;
+    self->object.layer = 0xffffff00u;
 
-    for (i = 0; i != 2; i = i + 1) {
-        FIELD(uint32_t, self, 0x1b8 + i * 4) = 0;
-        FIELD(uint32_t, self, 0x18 + i * 0xc4) = 4;
+    for (int i = 0; i < 2; i++) {
+        self->time_left[i] = 0;
+        FIELD(uint32_t, &self->balloons[i], 0x08) = 4;
     }
 
     return self;

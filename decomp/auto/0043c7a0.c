@@ -1,39 +1,39 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
 
-/* hit test: is point (x,y) inside the object's on-screen rect, with margin based on field 0xb8 */
-GAME_FN(0x43c7a0, THISCALL, uint32_t, Pile_HitTest, (uint8_t *self, int32_t x, int32_t y)) {
-    int32_t n = FIELD(int32_t, self, 0xb8);
-    if (n == 0) return 0;
-    uint32_t flags = FIELD(uint16_t, self, 0x24);
-    uint32_t a = flags & 1;
-    uint32_t b = (flags >> 1) & 0x1f;
-    uint64_t pos = CALL64(Place_GetZonePos, a, b, 0);
-    uint32_t lo = (uint32_t)pos, hi = (uint32_t)(pos >> 32);
-    int32_t w = CardArt_MiniWidth;
-    int32_t h = CardArt_MiniHeight;
-    int32_t m;
-    if (n < 0x28) {
-        int32_t t = n - 1;
-        t += (t >> 31) & 3;
-        m = t >> 2;
-    } else {
-        m = 10;
-    }
-    int32_t cx = (int32_t)lo, cy = (int32_t)hi;
-    int32_t hw = w / 2;
+/* how far outside the card a click still counts, worked out from the pile's count */
+static int32_t Pile_ClickMargin(int32_t count)
+{
+    if (count >= 40) return 10;
+    int32_t t = count - 1;
+    return (t + ((t >> 31) & 3)) >> 2;
+}
+
+/* is (x,y) on the pile's card, with a margin that grows with the count */
+GAME_FN(0x43c7a0, THISCALL, uint32_t, Pile_HitTest, (Pile *self, int32_t x, int32_t y)) {
+    int32_t count = self->count;
+    if (count == 0) return 0;
+    int32_t margin = Pile_ClickMargin(count);
+
+    CardSpot spot;
+    spot.word = self->spot;
+    uint64_t pos = CALL64(Place_GetZonePos, spot.player, spot.place, 0);
+    int32_t cx = (int32_t)pos;
+    int32_t cy = (int32_t)(pos >> 32);
+
+    int32_t half_w = CardArt_MiniWidth / 2;
+    int32_t half_h = CardArt_MiniHeight / 2;
+
     int32_t right;
-    uint32_t e;
     if (cx > 0x190) {
-        if (cx - hw > x) return hw & ~0xffu;
-        right = cx + hw + m;
+        if (cx - half_w > x) return half_w & ~0xffu;
+        right = cx + half_w + margin;
     } else {
-        if (cx - hw - m > x) return hw & ~0xffu;
-        right = cx + hw;
+        if (cx - half_w - margin > x) return half_w & ~0xffu;
+        right = cx + half_w;
     }
-    if (x >= right) return (uint32_t)right & ~0xffu;
-    int32_t hh = h / 2;
-    if (cy - hh - m > y) return hh & ~0xffu;
-    e = (uint32_t)(cy + hh);
-    if (y >= (int32_t)e) return e & ~0xffu;
-    return (e & ~0xffu) | 1;
+    if (x >= right) return right & ~0xffu;
+    if (cy - half_h - margin > y) return half_h & ~0xffu;
+    int32_t bottom = cy + half_h;
+    if (y >= bottom) return bottom & ~0xffu;
+    return (bottom & ~0xffu) | 1;
 }

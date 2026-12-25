@@ -1,4 +1,4 @@
-#include "../cards.h"
+#include "../types/battle.h"
 
 /* a card being played: which card it is, where it lies, and how far its effect has got */
 typedef struct CardRec CardRec;
@@ -25,12 +25,12 @@ struct CardRec {
 };
 _Static_assert(offsetof(CardRec, flags) == 0x04 && offsetof(CardRec, zone) == 0x10, "CardRec");
 
+/* Sends the attacking monster back to its owner's hand */
 GAME_FN(0x58d5e0, CDECLCALL, uint16_t, Run_WallOfIllusion, (CardRec *card)) {
-    uint16_t fighter = GAME_VAR(uint16_t, ADDR(Battle_Fighters) + (Duel_Phase & 1) * 16);
-    uint32_t player = fighter & 1;
-    uint32_t slot = fighter >> 1 & 7;
-    if (fighter & 0x10) return 0;
-    if (Card_Serial(PLACE_OF(player, slot)->card.word) == fighter >> 8)
-        CALL(Place_ReturnToHandBy, card, player, slot);
+    Fighter *attacker = &BATTLE.fighters[DUEL.phase.player];
+    if (attacker->is_destroyed)
+        return 0;
+    if (Card_Serial(PLACE_OF(attacker->player, attacker->place)->card.word) == attacker->serial)
+        CALL(Place_ReturnToHandBy, card, attacker->player, attacker->place);
     return 0;
 }

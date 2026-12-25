@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
 /* Looks up a key in a locked tree, inserting it when absent; returns the node and an inserted flag in out[0..1]. */
 typedef struct TreeNode TreeNode;
@@ -28,18 +28,19 @@ _Static_assert(offsetof(MapHolder, map) == 4 && offsetof(MapHolder, forceInsert)
 GAME_FN(0x48edd0, THISCALL, uint32_t, PluginSet_Insert, (MapHolder *self, uint32_t *out, uint32_t key))
 {
     MapHeader *map = self->map;
+    uint32_t lock;
     uint8_t went_left = 1;
     uint32_t cur = map->root;
     uint32_t last = (uint32_t)map;
-    uint32_t lock, it, flag;
+    uint32_t it, flag;
 
     CALL(CritSec_Enter, &lock);
     uint32_t k = *(volatile uint32_t *)&key;
 
     while (cur != PluginSet_Nil) {
         last = cur;
-        went_left = (uint8_t)CALL(Module_IsPathBefore, k, cur + 0xc);
-        if (went_left != 0)
+        went_left = (uint8_t)CALL(Module_IsPathBefore, k, &((TreeNode *)cur)->key);
+        if (went_left)
             cur = ((TreeNode *)cur)->left;
         else
             cur = ((TreeNode *)cur)->right;
@@ -53,7 +54,7 @@ GAME_FN(0x48edd0, THISCALL, uint32_t, PluginSet_Insert, (MapHolder *self, uint32
         if (went_left == 0 || last != self->map->first) {
             if (went_left != 0)
                 CALL(Previous_0x48f9c0, &it);
-            do_insert = (uint8_t)CALL(Module_IsPathBefore, it + 0xc, k) != 0;
+            do_insert = (uint8_t)CALL(Module_IsPathBefore, &((TreeNode *)it)->key, k) != 0;
         }
     }
 

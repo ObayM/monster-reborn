@@ -1,69 +1,72 @@
-#include "../decomp.h"
+#include "../types/card_tile.h"
+#include "../types/deck_table.h"
+#include "../types/trunk_panel.h"
 
-static uint32_t CallVt2c_46ccb0(uint8_t *self)
+/* the trunk row at the top of the panel's list, from the scroll bar's hit test */
+static uint32_t Scroll_HitTest(TrunkPanel *panel)
 {
-    uint32_t vtbl = *(uint32_t *)(self + 0x10);
+    uint32_t vtbl = *(uint32_t *)&panel->scroll;
     uint32_t fn = *(uint32_t *)(vtbl + 0x2c);
-    return CALL_THIS(fn, self + 0x10);
+    return CALL_THIS(fn, &panel->scroll);
 }
 
 /* refreshes the active-slot globals from the current index and the container's capacity */
-GAME_FN(0x46ccb0, THISCALL, void, TrunkPanel_UpdatePointedCard, (uint8_t *self))
+GAME_FN(0x46ccb0, THISCALL, void, TrunkPanel_UpdatePointedCard, (TrunkPanel *panel))
 {
-    uint8_t *base;
-    int32_t cur;
-    int32_t r;
-    int32_t cnt;
-    int32_t idx;
-    uint32_t off;
-    uint8_t *obj;
-    uint32_t val;
+    DeckTable *table;
+    int32_t selected;
+    int32_t first_row;
+    int32_t visible_count;
+    int32_t index;
+    uint32_t offset;
+    SharedRef *entries;
+    uint32_t tile;
 
-    base = *(uint8_t **)(self + 0x228);
-    cur = *(int32_t *)(base + 0x1a0);
-    r = (int32_t)CallVt2c_46ccb0(self);
-    if (cur >= r) {
-        base = *(uint8_t **)(self + 0x228);
-        if (*(uint32_t *)(base + 0xe4) != 0 &&
-            (int32_t)((*(uint32_t *)(base + 0xe8) - *(uint32_t *)(base + 0xe4)) & 0xfffffff0u) > 0xa0) {
-            cnt = 10;
-        } else if (*(uint32_t *)(base + 0xe4) == 0) {
-            cnt = 0;
+    table = (DeckTable *)(uintptr_t)panel->table;
+    selected = table->selected;
+    first_row = (int32_t)Scroll_HitTest(panel);
+    if (selected >= first_row) {
+        table = (DeckTable *)(uintptr_t)panel->table;
+        if (table->shown[DECK_ROW_TRUNK].first != 0 &&
+            (int32_t)((table->shown[DECK_ROW_TRUNK].last - table->shown[DECK_ROW_TRUNK].first) & 0xfffffff0u) > 0xa0) {
+            visible_count = 10;
+        } else if (table->shown[DECK_ROW_TRUNK].first == 0) {
+            visible_count = 0;
         } else {
-            cnt = (int32_t)(*(uint32_t *)(base + 0xe8) - *(uint32_t *)(base + 0xe4)) >> 4;
+            visible_count = (int32_t)(table->shown[DECK_ROW_TRUNK].last - table->shown[DECK_ROW_TRUNK].first) >> 4;
         }
 
-        idx = *(int32_t *)(base + 0x1a0);
-        r = (int32_t)CallVt2c_46ccb0(self);
-        if (idx < (int32_t)((uint32_t)r + (uint32_t)cnt)) {
-            base = *(uint8_t **)(self + 0x228);
-            idx = *(int32_t *)(base + 0x1a0);
-            r = (int32_t)CallVt2c_46ccb0(self);
-            idx = idx - r;
-            obj = *(uint8_t **)(base + 0x54);
-            off = (uint32_t)idx << 4;
-            val = FIELD(uint32_t, obj, off + 4);
+        index = table->selected;
+        first_row = (int32_t)Scroll_HitTest(panel);
+        if (index < (int32_t)((uint32_t)first_row + (uint32_t)visible_count)) {
+            table = (DeckTable *)(uintptr_t)panel->table;
+            index = table->selected;
+            first_row = (int32_t)Scroll_HitTest(panel);
+            index = index - first_row;
+            entries = (SharedRef *)table->rows[DECK_ROW_TRUNK].first;
+            offset = (uint32_t)index << 4;
+            tile = FIELD(uint32_t, entries, offset + 4);    /* entries[index].obj, the CardTile */
             DeckTable_ShowPointed = 1;
-            DeckTable_PointedTile = (CardTile *)(val);
+            DeckTable_PointedTile = (CardTile *)tile;
 
-            base = *(uint8_t **)(self + 0x228);
-            if (*(uint32_t *)(base + 0xbf4) != 0) {
-                idx = *(int32_t *)(base + 0x1a0);
-                r = (int32_t)CallVt2c_46ccb0(self);
-                idx = idx - r;
-                obj = *(uint8_t **)(base + 0x54);
-                off = (uint32_t)idx << 4;
-                val = FIELD(uint32_t, obj, off + 4);
-                DeckTable_SelectedTile = val;
+            table = (DeckTable *)(uintptr_t)panel->table;
+            if (table->held != 0) {
+                index = table->selected;
+                first_row = (int32_t)Scroll_HitTest(panel);
+                index = index - first_row;
+                entries = (SharedRef *)table->rows[DECK_ROW_TRUNK].first;
+                offset = (uint32_t)index << 4;
+                tile = FIELD(uint32_t, entries, offset + 4);
+                DeckTable_SelectedTile = tile;
             }
             return;
         }
     }
 
-    base = *(uint8_t **)(self + 0x228);
-    if (*(uint32_t *)(base + 0x54) != 0 &&
-        ((*(uint32_t *)(base + 0x58) - *(uint32_t *)(base + 0x54)) & 0xfffffff0u) != 0) {
-        DeckTable_PointedTile = (CardTile *)(0);
+    table = (DeckTable *)(uintptr_t)panel->table;
+    if (table->rows[DECK_ROW_TRUNK].first != 0 &&
+        ((table->rows[DECK_ROW_TRUNK].last - table->rows[DECK_ROW_TRUNK].first) & 0xfffffff0u) != 0) {
+        DeckTable_PointedTile = NULL;
         DeckTable_SelectedTile = 0;
     }
 }

@@ -1,21 +1,17 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x592a90, CDECLCALL, uint32_t, Effect_AddTarget,
-        (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    uint8_t flag = *(uint8_t *)(param_1 + 2u);
-    if (((Duel_Seats ^ flag) & 1u) == 0u)
-        CALL(Sound_PlayMenu, 1u);
+GAME_FN(0x592a90, CDECLCALL, uint32_t, Effect_AddTarget, (Effect *effect, uint32_t player, uint32_t place)) {
+    if (effect->player == SEATS.viewer)
+        CALL(Sound_PlayMenu, 1);
 
-    int32_t p3 = (int32_t)param_3;
-    int32_t q = p3 / 5;
-    int32_t r = p3 % 5;
+    int32_t p = (int32_t)place;
+    int32_t row = p / 5;
+    int32_t column = p % 5;
 
-    uint32_t arg3 = ((uint32_t)(uint8_t)r << 8) | (uint8_t)((uint32_t)q * 5u);
+    uint32_t target = ((uint32_t)(uint8_t)column << 8) | (uint8_t)((uint32_t)row * 5u);
+    uint32_t from = ((uint32_t)row & 0xffff0000u) |
+                    (((uint32_t)effect->from << 15) & 0xffffu) | 8u;
 
-    uint16_t word = *(uint16_t *)(param_1 + 2u);
-    uint32_t arg1 = ((uint32_t)q & 0xffff0000u) |
-                    (((uint32_t)word << 15) & 0xffffu) | 8u;
-
-    CALL(Event_Post, arg1, param_2, arg3, 0u);
-    return CALL(Effect_PushPlace, param_1, param_2, param_3);
+    CALL(Event_Post, from, player, target, 0);
+    return CALL(Effect_PushPlace, effect, player, place);
 }

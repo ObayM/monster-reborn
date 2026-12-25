@@ -1,51 +1,34 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x580360, CDECLCALL, uint32_t, CanUse_FluteOfSummoningDragon, (uint32_t param)) {
-    uint32_t a;
-    uint32_t i;
-    uint32_t count;
-    uint32_t v;
-    uint32_t w;
-
-    a = *(volatile uint8_t *)(param + 2) & 1u;
-    if (CALL(Field_CountFreeZones, a) == 0) {
+/* The Flute needs a free monster zone, a normal-summonable monster in hand and Lord of D. on the table */
+GAME_FN(0x580360, CDECLCALL, uint32_t, CanUse_FluteOfSummoningDragon, (Effect *effect)) {
+    uint32_t player = FIELD(volatile uint8_t, effect, 2) & 1;
+    if (CALL(Field_CountFreeZones, player) == 0)
         return 0;
-    }
 
-    a = *(volatile uint8_t *)(param + 2) & 1u;
-    if (CALL(Player_CanSpecialSummon, a) == 0) {
+    player = FIELD(volatile uint8_t, effect, 2) & 1;
+    if (CALL(Player_CanSpecialSummon, player) == 0)
         return 0;
-    }
 
-    if ((int32_t)CALL(Field_CountActiveBoth, 0x2e4u) <= 0) {
+    if ((int32_t)CALL(Field_CountActiveBoth, KIND_LORD_OF_D) <= 0)
         return 0;
-    }
 
-    a = *(volatile uint8_t *)(param + 2) & 1u;
-    count = *(volatile uint8_t *)(ADDR(Player_HandCount) + 0xd44u * a);
-    if (count == 0) {
+    player = FIELD(volatile uint8_t, effect, 2) & 1;
+    uint32_t hand_count = GAME_VAR(volatile uint8_t, ADDR(Player_HandCount) + 0xd44 * player);
+    if (hand_count == 0)
         return 0;
-    }
 
-    i = 0;
+    uint32_t index = 0;
     for (;;) {
-        a = *(volatile uint8_t *)(param + 2) & 1u;
-        w = *(volatile uint16_t *)(ADDR(Player_Hand) + 4u * (i + 0x351u * a));
-        v = w & 0xfffu;
-
-        if ((CALL(Card_Type, v) & 0xffffu) == 1u) {
-            if (CALL(Card_IsSpecialSummonOnly, v) == 0) {
-                return 1;
-            }
-        }
-
-        i++;
-        a = *(volatile uint8_t *)(param + 2) & 1u;
-        count = *(volatile uint8_t *)(ADDR(Player_HandCount) + 0xd44u * a);
-        if ((int32_t)i >= (int32_t)count) {
+        player = FIELD(volatile uint8_t, effect, 2) & 1;
+        uint32_t kind = GAME_VAR(volatile uint16_t, ADDR(Player_Hand) + 4 * (index + 0x351 * player)) & 0xfff;
+        if ((CALL(Card_Type, kind) & 0xffff) == 1 && CALL(Card_IsSpecialSummonOnly, kind) == 0)
+            return 1;
+        index++;
+        player = FIELD(volatile uint8_t, effect, 2) & 1;
+        hand_count = GAME_VAR(volatile uint8_t, ADDR(Player_HandCount) + 0xd44 * player);
+        if ((int32_t)index >= (int32_t)hand_count)
             break;
-        }
     }
-
     return 0;
 }

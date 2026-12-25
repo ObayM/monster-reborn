@@ -1,7 +1,7 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
-/* deletes an object through its virtual destructor */
-GAME_FN(0x491640, THISCALL, void, AudioReader_Release, (uint32_t *self))
+/* Lets go of a reader through its virtual destructor. */
+GAME_FN(0x491640, THISCALL, void, AudioReader_Release, (void *self))
 {
-    if (self) CALL_THIS(*(uint32_t *)*self, self, 1);
+    if (self) VCALL(self, READER_DELETE, 1);
 }

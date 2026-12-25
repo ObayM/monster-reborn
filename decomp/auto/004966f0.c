@@ -1,21 +1,17 @@
 #include "../decomp.h"
 
-/* one-time initialization guard; invokes a virtual method when armed */
+/* atexit handler: tears down the main app once */
 GAME_FN(0x4966f0, CDECLCALL, void, WinApp_DestructMain, (void)) {
     uint8_t flags = WinApp_MainExitGuard;
+    if (flags & 1) return;
 
-    if ((flags & 1) == 0) {
-        uint8_t new_flags = flags | 1;
-        uint8_t enabled = WinApp_OwnsMain;
+    uint8_t owns = WinApp_OwnsMain;
+    WinApp_MainExitGuard = flags | 1;
+    if (!owns) return;
 
-        WinApp_MainExitGuard = new_flags;
+    uint32_t object = WinApp_OwnedMain;
+    if (!object) return;
 
-        if (enabled != 0) {
-            uint32_t obj = WinApp_OwnedMain;
-            if (obj != 0) {
-                uint32_t vtable = *(uint32_t *)(obj + 4);
-                CALL_THIS(*(uint32_t *)(vtable + 0x20), (void *)(obj + 4), 1);
-            }
-        }
-    }
+    uint32_t vtable = FIELD(uint32_t, object, 4);
+    CALL_THIS(FIELD(uint32_t, vtable, 0x20), object + 4, 1);
 }

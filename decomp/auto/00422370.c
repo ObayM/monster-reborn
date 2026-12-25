@@ -1,22 +1,20 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* initializes a list node and links it into a circular list if the list is non-empty */
-GAME_FN(0x422370, CDECLCALL, void, SharedRef_CopyLanGame, (uint32_t *node, uint32_t *list)) {
-    uint32_t next;
+/* copies a shared reference: initializes the node and links it at the tail of the owner ring */
+GAME_FN(0x422370, CDECLCALL, void, SharedRef_CopyLanGame, (SharedRef *node, SharedRef *ring)) {
     if (node == NULL) {
         return;
     }
-    node[0] = ADDR(LanGameRef_Vtable);
-    next = list[2];
-    if (next != NULL) {
-        node[2] = (uint32_t)list;
-        node[3] = list[3];
-        *(uint32_t *)(list[3] + 8) = (uint32_t)node;
-        list[3] = (uint32_t)node;
-        node[1] = list[1];
+    node->vtbl = ADDR(LanGameRef_Vtable);
+    if (ring->next != NULL) {
+        node->next = ring;
+        node->prev = ring->prev;
+        ring->prev->next = node;
+        ring->prev = node;
+        node->obj = ring->obj;
         return;
     }
-    node[2] = 0;
-    node[3] = 0;
-    node[1] = list[1];
+    node->next = NULL;
+    node->prev = NULL;
+    node->obj = ring->obj;
 }

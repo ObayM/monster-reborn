@@ -1,52 +1,36 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57b3b0, CDECLCALL, uint32_t, Target_TailorOfTheFickle, (uint32_t unused_arg1, uint32_t arg2)) {
-    uint32_t uVar4 = (arg2 >> 8) & 0xffu;
-    uint32_t uVar6 = arg2 & 0xffu;
-    uint32_t idx;
-    uint32_t tableVal;
-    uint32_t uVar1;
-    uint8_t flags;
+/* Tailor of the Fickle: another monster the equip card fits on */
+GAME_FN(0x57b3b0, CDECLCALL, uint32_t, Target_TailorOfTheFickle, (Effect *effect, uint32_t spot)) {
+    uint32_t place = spot >> 8 & 0xff;
+    uint32_t player = spot & 0xff;
 
-    if (uVar4 < 5u || uVar4 > 10u) {
-        return 0;
-    }
+    if (place < 5 || place > 10) return 0;
 
-    idx = 0x90u * uVar4 + 0xd44u * (uVar6 & 1u);
-    tableVal = FIELD(uint32_t, (void *)ADDR(Place_Card), idx) & 0xfffu;
-    if (tableVal == 0) {
-        return 0;
-    }
+    Place *slot = PLACE_OF(player, place);
+    uint32_t id = slot->card.id;
+    if (id == 0) return 0;
+    if (CALL(Card_IsLasting, player, place, id) == 0) return 0;
 
-    if (CALL(Card_IsLasting, uVar6, uVar4, (int32_t)tableVal) == 0) {
-        return 0;
-    }
+    uint32_t attached = CALL(Place_AttachedTo, player, place);
 
-    uVar1 = CALL(Place_AttachedTo, uVar6, uVar4);
-    flags = FIELD(uint8_t, (void *)ADDR(Place_State), idx);
-
-    if ((flags & 2u) && (uint16_t)uVar1 == 0xffffu) {
+    if (slot->in_use && (uint16_t)attached == 0xffff) {
         uint32_t count = 0;
-        for (uint32_t outer = 0; outer < 2; outer++) {
-            for (uint32_t inner = 0; inner < 5; inner++) {
-                if (CALL(Place_EquipFits, uVar6, uVar4, outer, inner) != 0) {
+        for (uint32_t target_player = 0; target_player < 2; target_player++) {
+            for (uint32_t target_place = 0; target_place < 5; target_place++) {
+                if (CALL(Place_EquipFits, player, place, target_player, target_place) != 0)
                     count++;
-                }
             }
         }
-        return (count > 1u) ? 1u : 0u;
+        return count > 1;
     }
 
-    for (uint32_t outer = 0; outer < 2; outer++) {
-        for (uint32_t inner = 0; inner < 5; inner++) {
-            uint16_t combo = (uint16_t)((inner << 8) | outer);
-            if ((uint16_t)uVar1 != combo) {
-                if (CALL(Place_EquipFits, uVar6, uVar4, outer, inner) != 0) {
-                    return 1;
-                }
-            }
+    for (uint32_t target_player = 0; target_player < 2; target_player++) {
+        for (uint32_t target_place = 0; target_place < 5; target_place++) {
+            if ((uint16_t)attached != (uint16_t)(target_place << 8 | target_player)
+                    && CALL(Place_EquipFits, player, place, target_player, target_place) != 0)
+                return 1;
         }
     }
-
     return 0;
 }

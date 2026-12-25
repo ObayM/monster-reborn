@@ -3,9 +3,8 @@
 /* one-shot cleanup of a global tree and the reference-counted object that owns it */
 GAME_FN(0x48e960, THISCALL, void, PluginSet_Destruct, (uint32_t self)) {
     uint8_t flags = PluginSet_Destroyed;
-    if ((flags & 1) != 0) {
+    if ((flags & 1) != 0)
         return;
-    }
     PluginSet_Destroyed = (uint8_t)(flags | 1);
 
     uint32_t slot = ADDR(PluginSet_Global);
@@ -24,8 +23,8 @@ GAME_FN(0x48e960, THISCALL, void, PluginSet_Destruct, (uint32_t self)) {
     uint32_t count = PluginSet_NilUsers - 1;
     PluginSet_NilUsers = count;
     if (count == 0) {
-        uint32_t *ptr = (uint32_t *)PluginSet_Nil;
-        CALL(Mem_Free, ptr);
+        uint32_t *nil = (uint32_t *)PluginSet_Nil;
+        CALL(Mem_Free, nil);
         PluginSet_Nil = 0;
     }
 

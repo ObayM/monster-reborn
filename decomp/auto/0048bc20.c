@@ -1,30 +1,30 @@
-#include "../decomp.h"
+#include "../types/screen.h"
 
-/* Initializes a timer/progress object from a source object's time values (ms split into sec/ms), then calls two virtual methods */
-GAME_FN(0x48bc20, THISCALL, uint32_t, VolumeSlider_Init, (uint8_t *self, uint8_t *src)) {
-    FIELD(uint8_t *, self, 0x64) = src;
-    uint8_t *p = FIELD(uint8_t *, src, 0x8);
-    int32_t a = FIELD(int32_t, p, 0x64);
-    int32_t b = FIELD(int32_t, p, 0x5c);
-    int32_t c = FIELD(int32_t, p, 0x54);
-    FIELD(int32_t, self, 0x58) = 0;
-    int32_t q = a / 1000;
-    FIELD(int32_t, self, 0x5c) = 0xf;
-    FIELD(int32_t, self, 0x40) = q;
-    FIELD(int32_t, self, 0x44) = q;
-    FIELD(int32_t, self, 0x48) = a % 1000;
-    FIELD(int32_t, self, 0x4c) = (b / 1000 - c / 1000) - q;
-    FIELD(int32_t, self, 0x60) = 1;
-    FIELD(uint8_t, self, 0x50) = 1;
-    FIELD(int32_t, self, 0x34) = -1;
-    if (FIELD(uint8_t, self, 0x3c) != 1) {
-        FIELD(uint8_t, self, 0x3c) = 1;
-        FIELD(int32_t, self, 0x34) = -1;
+/* Sets up the volume slider's ranges from a source object's time values (ms split into sec/ms), then calls two virtual methods */
+GAME_FN(0x48bc20, THISCALL, uint32_t, VolumeSlider_Init, (VolumeSlider *self, uint8_t *src)) {
+    self->pictures = (uint32_t)src;
+    uint8_t *media = FIELD(uint8_t *, src, 0x8);
+    int32_t total_ms = FIELD(int32_t, media, 0x64);
+    int32_t end_ms = FIELD(int32_t, media, 0x5c);
+    int32_t start_ms = FIELD(int32_t, media, 0x54);
+    self->minimum = 0;
+    int32_t seconds = total_ms / 1000;
+    self->maximum = 15;
+    self->height = seconds;
+    self->arrow_width = seconds;
+    self->knob_width = total_ms % 1000;
+    self->track_width = end_ms / 1000 - start_ms / 1000 - seconds;
+    self->page_step = 1;
+    self->vertical = 1;
+    self->unknown_34 = -1;
+    if (self->shown != 1) {
+        self->shown = 1;
+        self->unknown_34 = -1;
     }
-    uint8_t *p2 = FIELD(uint8_t *, src, 0x8);
-    int32_t t = FIELD(int32_t, p2, 0x54);
-    uint32_t *vt = FIELD(uint32_t *, self, 0);
-    CALL_THIS(vt[1], self, (uint32_t)(t / 1000), (uint32_t)(t % 1000));
-    vt = FIELD(uint32_t *, self, 0);
-    return CALL_THIS(vt[3], self, 0, 0);
+    media = FIELD(uint8_t *, src, 0x8);
+    start_ms = FIELD(int32_t, media, 0x54);
+    uint32_t *vtable = FIELD(uint32_t *, self, 0);
+    CALL_THIS(vtable[1], self, (uint32_t)(start_ms / 1000), (uint32_t)(start_ms % 1000));
+    vtable = FIELD(uint32_t *, self, 0);
+    return CALL_THIS(vtable[3], self, 0, 0);
 }

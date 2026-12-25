@@ -1,44 +1,37 @@
-#include "../decomp.h"
+#include "../types/direct_input.h"
+#include "../types/music.h"
 
-/* allocates a 0x24-byte object, and on the first call also (re)creates a shared global helper object */
-GAME_FN(0x48fb00, CDECLCALL, uint32_t, StreamBuffer_Create, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t *obj = (uint32_t *)CALL(Mem_Alloc, 0x24);
-    if (obj == NULL) {
+/* allocates a stream buffer, and on the first user also (re)creates the shared DirectSound object */
+GAME_FN(0x48fb00, CDECLCALL, uint32_t, StreamBuffer_Create, (uint32_t device, uint32_t reader)) {
+    StreamBuffer *stream = (StreamBuffer *)CALL(Mem_Alloc, sizeof(StreamBuffer));
+    if (stream == NULL) {
         return 0;
     }
-    obj[1] = param_1;
-    obj[2] = 0;
-    obj[3] = param_2;
-    obj[0] = ADDR(StreamBuffer_Vtable);
+    stream->device = device;
+    stream->buffer = 0;
+    stream->reader = reader;
+    stream->vtbl = ADDR(StreamBuffer_Vtable);
 
-    uint32_t old = DirectSound_Users;
-    DirectSound_Users = old + 1;
-    if (old == 0) {
-        uint8_t flag = DirectSound_Owned;
+    if (DirectSound_Users++ == 0) {
+        uint8_t owned = DirectSound_Owned;
         DirectSound_Owned = 0;
-        if (flag != 0) {
-            uint32_t *prev = GAME_VAR(uint32_t *, ADDR(DirectSound_Object));
-            GAME_VAR(uint32_t *, ADDR(DirectSound_Object)) = NULL;
-            if (prev != NULL) {
-                uint32_t *vt = (uint32_t *)*prev;
-                CALL_THIS(vt[1], prev, 1);
+        if (owned != 0) {
+            DirectSound *old = (DirectSound *)DirectSound_Object;
+            DirectSound_Object = 0;
+            if (old != NULL) {
+                uint32_t *vtbl = (uint32_t *)old->vtbl;
+                CALL_THIS(vtbl[1], old, 1);
             }
         } else {
             DirectSound_Object = 0;
         }
-        uint32_t mem = CALL(Mem_Alloc, 0x18);
-        uint32_t res;
-        if (mem != 0) {
-            res = CALL(DirectSound_Construct, mem);
-        } else {
-            res = 0;
-        }
-        DirectSound_Object = res;
+        uint32_t sound = CALL(Mem_Alloc, sizeof(DirectSound));
+        DirectSound_Object = sound != 0 ? CALL(DirectSound_Construct, sound) : 0;
         DirectSound_Owned = 1;
     }
-    obj[4] = 0;
-    obj[5] = 0;
-    obj[6] = 0;
-    obj[7] = 0;
-    return (uint32_t)obj;
+    stream->pending = 0;
+    stream->offset = 0;
+    stream->unknown_18 = 0;
+    stream->size = 0;
+    return (uint32_t)stream;
 }

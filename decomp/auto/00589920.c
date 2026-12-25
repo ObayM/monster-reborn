@@ -1,15 +1,13 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x589920, CDECLCALL, uint16_t, Run_UpstartGoblin, (uint8_t *param)) {
-    if ((FIELD(uint8_t, param, 4) & 4) != 0) {
+/* Upstart Goblin: its player draws a card, the other one gains 1000 life points */
+GAME_FN(0x589920, CDECLCALL, uint16_t, Run_UpstartGoblin, (Effect *effect)) {
+    if (effect->negated)
         return 0;
-    }
-    if (Ask_RunStep != 0x80) {
+    if (Ask_RunStep != 0x80)
         return 0;
-    }
-    uint32_t bit = FIELD(uint8_t, param, 2) & 1;
-    CALL(Player_Draw, bit, 1u);
-    uint32_t bit2 = FIELD(uint8_t, param, 2) & 1;
-    CALL(Player_GainLife, 1u - bit2, 1000u);
-    return 0x7fu;
+
+    CALL(Player_Draw, effect->player, 1u);
+    CALL(Player_GainLife, 1u - effect->player, 1000u);
+    return 0x7f;
 }

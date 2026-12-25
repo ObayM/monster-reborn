@@ -1,27 +1,24 @@
-#include "../decomp.h"
+#include "../types/place_marks.h"
 
 /* releases a reference-counted member, resets subobjects, and runs base cleanup */
-GAME_FN(0x486f70, THISCALL, uint32_t, TributeMark_Destruct, (uint8_t *self)) {
-    uint32_t p = FIELD(uint32_t, self, 0xa8);
-    if (p != 0) {
-        uint8_t *q = (uint8_t *)(p - 1);
-        uint8_t c = *q;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, q);
+GAME_FN(0x486f70, THISCALL, uint32_t, TributeMark_Destruct, (TributeMark *self)) {
+    char *text = self->pictures.name.text;
+    if (text) {
+        uint8_t *users = (uint8_t *)text - 1;
+        uint8_t users_count = *users;
+        if (users_count == 0 || users_count == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *q = (uint8_t)(c - 1);
+            *users = users_count - 1;
         }
     }
-    FIELD(uint32_t, self, 0xa8) = 0;
-    FIELD(uint32_t, self, 0xac) = 0;
-    FIELD(uint32_t, self, 0xb0) = 0;
-    FIELD(uint32_t, self, 0x28) = ADDR(ImageList_Vtable);
-
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x28, 0x7fffffff);
-    CALL(OwnVec_Erase, self + 0x84,
-              FIELD(uint32_t, self, 0x88),
-              FIELD(uint32_t, self, 0x8c));
-    CALL(OwnVec_Clear, self + 0x84);
-    CALL(AssetList_Destruct, self + 0x28);
+    String_Reset(&self->pictures.name);
+    self->pictures.list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), &self->pictures.list, 0x7fffffff);
+    CALL(OwnVec_Erase, &self->pictures.list.images,
+              self->pictures.list.images.first,
+              self->pictures.list.images.last);
+    CALL(OwnVec_Clear, &self->pictures.list.images);
+    CALL(AssetList_Destruct, &self->pictures.list);
     return CALL(ScreenObject_Destruct, self);
 }

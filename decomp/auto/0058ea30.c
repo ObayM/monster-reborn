@@ -1,27 +1,21 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x58ea30, CDECLCALL, uint16_t, Run_RigrasLeever, (uint8_t *param)) {
-    uint32_t u, idx;
-
-    if (FIELD(uint8_t, param, 4) & 4)
+/* Rigras Leever: asks both players to discard a card, the controller's opponent first */
+GAME_FN(0x58ea30, CDECLCALL, uint16_t, Run_RigrasLeever, (Effect *effect)) {
+    if (effect->negated)
         return 0;
 
-    uint32_t state = Ask_RunStep;
+    uint32_t player = effect->player;
 
-    if (state == 0x7f) {
-        u = FIELD(uint8_t, param, 2) & 1;
-        idx = (0u - 1u - u) & 1; /* 1 - u */
-        if (FIELD(uint8_t, (void *)ADDR(Player_HandCount), idx * 0xd44) != 0)
-            CALL(Question_Discard, 1 - u, 1, 0, 1);
+    switch (Ask_RunStep) {
+    case 0x7f:
+        if (PLAYER_OF(1 - player)->hand_count != 0)
+            CALL(Question_Discard, 1 - player, 1, 0, 1);
         return 0x7e;
-    }
-
-    if (state == 0x80) {
-        u = FIELD(uint8_t, param, 2) & 1;
-        if (FIELD(uint8_t, (void *)ADDR(Player_HandCount), u * 0xd44) != 0)
-            CALL(Question_Discard, u, 1, 0, 0);
+    case 0x80:
+        if (PLAYER_OF(player)->hand_count != 0)
+            CALL(Question_Discard, player, 1, 0, 0);
         return 0x7f;
     }
-
     return 0;
 }

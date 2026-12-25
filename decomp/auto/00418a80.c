@@ -1,29 +1,28 @@
-#include "../decomp.h"
+#include "../types/card_view.h"
 
-/* Unpacks a 16-bit packed field at +0x24 into derived fields (calls Place_GetScreenPos, which returns a 64-bit edx:eax pair) */
-GAME_FN(0x418a80, THISCALL, void, CardView_SnapToSpot, (uint8_t *self)) {
-    uint32_t w = *(uint16_t *)(self + 0x24);
-    uint64_t r = CALL64(Place_GetScreenPos, w & 1, (w >> 1) & 0x1f, (w >> 6) & 0xff);
-    uint32_t lo = (uint32_t)r;
-    uint32_t hi = (uint32_t)(r >> 32);
-    uint32_t v;
-    FIELD(uint32_t, self, 0x30) = lo;
-    FIELD(uint32_t, self, 0x28) = lo;
-    FIELD(uint32_t, self, 0x34) = hi;
-    FIELD(uint32_t, self, 0x2c) = hi;
-    if (FIELD(uint8_t, self, 0x21) == 0) {
-        uint32_t w2 = *(uint16_t *)(self + 0x24);
-        uint32_t g = (uint8_t)~Duel_Seats & 1;
-        uint32_t n = ~w2 & 1;
-        v = (((w2 >> 14) & 1) + ((g ^ n) * 2)) << 7;
+/* Snaps the card view to its spot: takes the spot's screen position into x/y and from_x/from_y,
+ * works out the angle from the seat and whether the card lies sideways, and sets move progress and face. */
+GAME_FN(0x418a80, THISCALL, void, CardView_SnapToSpot, (CardView *self)) {
+    uint32_t spot = self->spot.word;
+    uint64_t pos = CALL64(Place_GetScreenPos, spot & 1, (spot >> 1) & 0x1f, (spot >> 6) & 0xff);
+    uint32_t pos_x = (uint32_t)pos;
+    uint32_t pos_y = (uint32_t)(pos >> 32);
+    self->x = pos_x;
+    self->from_x = pos_x;
+    self->y = pos_y;
+    self->from_y = pos_y;
+    uint32_t angle;
+    if (self->upright == 0) {
+        uint32_t spot = self->spot.word;
+        uint32_t screen_player = (uint8_t)~Duel_Seats & 1;
+        uint32_t card_player = ~spot & 1;
+        angle = ((spot >> 14 & 1) + (screen_player ^ card_player) * 2) << 7;
     } else {
-        v = 0;
+        angle = 0;
     }
-    FIELD(uint32_t, self, 0x40) = v;
-    {
-        uint16_t w3 = *(uint16_t *)(self + 0x24);
-        FIELD(uint32_t, self, 0x14) = 0x100;
-        FIELD(uint16_t, self, 0x26) = w3;
-        FIELD(uint32_t, self, 0x48) = ((uint32_t)w3 >> 15) << 8;
-    }
+    self->angle = angle;
+    uint16_t new_spot = self->spot.word;
+    self->move_progress = 0x100;
+    self->old_spot.word = new_spot;
+    self->face = (uint32_t)new_spot >> 15 << 8;
 }

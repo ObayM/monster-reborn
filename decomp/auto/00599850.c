@@ -1,54 +1,41 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-typedef struct CardQuery CardQuery;
-struct CardQuery {
-    uint16_t id;    /* 0x00 */
-    uint8_t flags;  /* 0x02 */
-    uint8_t pad;    /* 0x03 */
-};
-_Static_assert(offsetof(CardQuery, id) == 0, "CardQuery.id");
-_Static_assert(offsetof(CardQuery, flags) == 2, "CardQuery.flags");
-
-GAME_FN(0x599850, CDECLCALL, uint32_t, CanUse_Ritual, (CardQuery *q)) {
-    int idx;
-    uint32_t entry;
-    uint32_t e;
-
-    if (CALL(Player_CanSpecialSummon, (uint32_t)(q->flags & 1)) == 0)
+GAME_FN(0x599850, CDECLCALL, uint32_t, CanUse_Ritual, (void *query)) {
+    if (CALL(Player_CanSpecialSummon, FIELD(uint8_t, query, 2) & 1) == 0)
         return 0;
-    if (CALL(Field_CountActiveBoth, 0x58a) != 0)
+    if (CALL(Field_CountActiveBoth, KIND_MASK_OF_RESTRICT) != 0)
         return 0;
 
     if ((Ritual_List & 0x1fff) == 0)
         return 0;
 
-    idx = 0;
+    uint32_t *ritual_list = &Ritual_List;
+    int idx = 0;
+    uint32_t entry;
     for (;;) {
-        uint16_t wanted = (uint16_t)CALL(Card_Kind, (uint32_t)q->id);
-        entry = GAME_VAR(uint32_t, ADDR(Ritual_List) + (uint32_t)idx * 4);
-        if ((uint16_t)((entry >> 13) & 0x1fff) == wanted)
+        uint16_t wanted = (uint16_t)CALL(Card_Kind, FIELD(uint16_t, query, 0));
+        entry = ritual_list[idx];
+        if ((uint16_t)(entry >> 13 & 0x1fff) == wanted)
             break;
-        idx++;
-        if ((GAME_VAR(uint32_t, ADDR(Ritual_List) + (uint32_t)idx * 4) & 0x1fff) == 0)
+        if ((ritual_list[idx + 1] & 0x1fff) == 0)
             return 0;
+        idx++;
     }
 
-    if (CALL(Ritual_HasMonsterInHand, (uint32_t)(q->flags & 1), (uint32_t)idx) == 0)
+    if (CALL(Ritual_HasMonsterInHand, FIELD(uint8_t, query, 2) & 1, idx) == 0)
         return 0;
 
-    if ((int32_t)CALL(Field_FindFreeZone, (uint32_t)(q->flags & 1)) < 0) {
-        int i;
-        for (i = 0; i < 5; i++) {
-            uint32_t s = (uint32_t)(q->flags & 1);
-            if ((GAME_VAR(uint32_t, ADDR(Place_Card) + s * 0xd44u + (uint32_t)i * 0x90u) & 0xfff) != 0) {
-                uint8_t lo;
-                entry = GAME_VAR(uint32_t, ADDR(Ritual_List) + (uint32_t)idx * 4);
-                GAME_VAR(uint8_t, ADDR(Ask_CostStep)) = 0xff;
-                lo = Ask_RunStep;
-                GAME_VAR(uint16_t, ADDR(Ask_RunStep)) =
-                    (uint16_t)(lo | (((entry >> 26) & 0x3fu) << 8));
-                if (CALL(Ritual_CanPay, (uint32_t)q, (uint32_t)(q->flags & 1), 0, (uint32_t)i) != 0) {
-                    if (CALL(Zone_IsUsable, (uint32_t)(q->flags & 1), (uint32_t)i) != 0)
+    if ((int32_t)CALL(Field_FindFreeZone, FIELD(uint8_t, query, 2) & 1) < 0) {
+        for (int i = 0; i < 5; i++) {
+            uint32_t side = FIELD(uint8_t, query, 2) & 1;
+            Place *place = PLACE_OF(side, i);
+            if (place->card.id != 0) {
+                entry = ritual_list[idx];
+                *(uint8_t *)&Ask_CostStep = 0xff;
+                uint8_t run_step = Ask_RunStep;
+                *(uint16_t *)&Ask_RunStep = (uint16_t)(run_step | (((entry >> 26) & 0x3f) << 8));
+                if (CALL(Ritual_CanPay, query, FIELD(uint8_t, query, 2) & 1, 0, i) != 0) {
+                    if (CALL(Zone_IsUsable, FIELD(uint8_t, query, 2) & 1, i) != 0)
                         return 1;
                 }
             }
@@ -56,13 +43,11 @@ GAME_FN(0x599850, CDECLCALL, uint32_t, CanUse_Ritual, (CardQuery *q)) {
         return 0;
     }
 
-    e = GAME_VAR(uint32_t, ADDR(Ritual_List) + (uint32_t)idx * 4);
-    {
-        uint32_t intid = CALL(Card_FromKind, e & 0x1fff);
-        uint32_t r1 = CALL(Ritual_HandLevels, (uint32_t)(q->flags & 1), intid);
-        uint32_t r2 = CALL(Ritual_TableLevels, (uint32_t)(q->flags & 1));
-        uint32_t cnt = GAME_VAR(uint32_t, ADDR(Ritual_List) + (uint32_t)idx * 4) >> 26;
-        uint32_t sum = r1 + r2;
-        return (uint32_t)((int32_t)sum >= (int32_t)cnt);
-    }
+    entry = ritual_list[idx];
+    uint32_t card_id = CALL(Card_FromKind, entry & 0x1fff);
+    uint32_t hand_levels = CALL(Ritual_HandLevels, FIELD(uint8_t, query, 2) & 1, card_id);
+    uint32_t table_levels = CALL(Ritual_TableLevels, FIELD(uint8_t, query, 2) & 1);
+    uint32_t needed = ritual_list[idx] >> 26;
+    uint32_t sum = hand_levels + table_levels;
+    return (uint32_t)((int32_t)sum >= (int32_t)needed);
 }

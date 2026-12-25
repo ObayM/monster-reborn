@@ -1,9 +1,9 @@
 #include "../decomp.h"
 
-/* initializes an object and its embedded subobjects, wiring vtables and releasing old storage */
+/* destructor: frees the pictures, strings and references of the balloon, bust-up and back layout */
 GAME_FN(0x48d4c0, THISCALL, uint32_t, Tutorial_Destruct, (uint8_t *self)) {
-    uint32_t p;
-    uint8_t ref;
+    uint32_t text;
+    uint8_t users;
 
     CALL(ScreenObject_Destruct, (uint32_t *)(self + 0x224));
 
@@ -36,13 +36,13 @@ GAME_FN(0x48d4c0, THISCALL, uint32_t, Tutorial_Destruct, (uint8_t *self)) {
     CALL(AssetList_Destruct, (uint8_t *)(self + 0xd4));
     CALL(ScreenObject_Destruct, (uint32_t *)(self + 0xac));
 
-    p = FIELD(uint32_t, self, 0xa0);
-    if (p != 0) {
-        ref = *(uint8_t *)(p - 1);
-        if (ref == 0 || ref == 0xff) {
-            CALL(Mem_Free, p - 1);
+    text = FIELD(uint32_t, self, 0xa0);
+    if (text != 0) {
+        users = *(uint8_t *)(text - 1);
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, text - 1);
         } else {
-            *(uint8_t *)(p - 1) = (uint8_t)(ref - 1);
+            *(uint8_t *)(text - 1) = (uint8_t)(users - 1);
         }
     }
     FIELD(uint32_t, self, 0xa0) = 0;

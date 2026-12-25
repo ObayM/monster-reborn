@@ -1,17 +1,18 @@
-#include "../decomp.h"
+#include "../types/registry.h"
 
-/* looks up an entry by length-prefixed string key in a 16-byte-stride table, releasing the refcounted key string on exit */
-GAME_FN(0x4821e0, THISCALL, uint32_t, Registry_FindKey, (uint32_t this_, uint32_t unused, uint8_t *key, uint32_t keylen, uint32_t unused2)) {
-    uint32_t it = FIELD(uint32_t, this_, 0x14);
-    uint32_t end = FIELD(uint32_t, this_, 0x18);
+/* looks up an entry by length-prefixed string key in the registry's list, releasing the refcounted key string on exit */
+GAME_FN(0x4821e0, THISCALL, uint32_t, Registry_FindKey,
+        (Registry *self, uint32_t unused_a, uint8_t *key, uint32_t key_len, uint32_t unused_b)) {
+    SharedRef *it = (SharedRef *)self->keys.first;
+    SharedRef *end = (SharedRef *)self->keys.last;
     uint32_t result = 0;
 
     while (it != end) {
-        uint32_t e = FIELD(uint32_t, it, 4);
+        RegKey *entry = (RegKey *)it->obj;
         const uint8_t *s = key ? key : (const uint8_t *)ADDR(String_Empty);
-        uint32_t len = FIELD(uint32_t, e, 0xc);
-        const uint8_t *data = FIELD(const uint8_t *, e, 8);
-        uint32_t n = keylen;
+        uint32_t len = entry->name.length;
+        const uint8_t *data = (const uint8_t *)entry->name.text;
+        uint32_t n = key_len;
         int32_t cmp = 0;
         if (len < n) n = len;
         while (n != 0) {
@@ -22,20 +23,13 @@ GAME_FN(0x4821e0, THISCALL, uint32_t, Registry_FindKey, (uint32_t this_, uint32_
             }
             data++; s++; n--;
         }
-        if (cmp == 0 && len >= keylen && len == keylen) {
-            result = FIELD(uint32_t, e, 0);
+        if (cmp == 0 && len >= key_len && len == key_len) {
+            result = entry->hkey;
             break;
         }
-        it += 0x10;
+        it++;
     }
 
-    if (key) {
-        uint8_t b = key[-1];
-        if (b == 0 || b == 0xff) {
-            CALL(Mem_Free, key - 1);
-        } else {
-            key[-1] = (uint8_t)(b - 1);
-        }
-    }
+    Text_Release(key);
     return result;
 }

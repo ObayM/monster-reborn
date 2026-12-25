@@ -1,48 +1,38 @@
-#include "../decomp.h"
+#include "../types/battle.h"
 
-GAME_FN(0x570790, CDECLCALL, void, Card_TakeAway, (uint32_t p1, uint32_t p2, int32_t p3)) {
-    uint32_t r = CALL(Card_At, p1, p2, p3);
-    int32_t idx;
-    uint32_t v;
-    uint32_t addr;
-
-    switch (p2) {
-    case 0xb:
-        CALL(Hand_EmptySlot, p1, p3);
-        CALL(Hand_CloseGaps, p1);
+/* takes a card out of wherever it lies */
+GAME_FN(0x570790, CDECLCALL, void, Card_TakeAway, (uint32_t player, uint32_t zone, int32_t idx)) {
+    Card *card = (Card *)CALL(Card_At, player, zone, idx);
+    switch (zone) {
+    case PLACE_HAND:
+        CALL(Hand_EmptySlot, player, idx);
+        CALL(Hand_CloseGaps, player);
         return;
-    case 0xc:
-        CALL(Fusion_RemoveCard, p1, r);
+    case PLACE_FUSION:
+        CALL(Fusion_RemoveCard, player, card);
         return;
-    case 0xd:
-        CALL(Deck_RemoveCard, p1, r);
+    case PLACE_DECK:
+        CALL(Deck_RemoveCard, player, card);
         return;
-    case 0xe:
-        CALL(Grave_RemoveCard, p1, r);
-        CALL(Prohibition_ForgetCard, r);
+    case PLACE_GRAVE:
+        CALL(Grave_RemoveCard, player, card);
+        CALL(Prohibition_ForgetCard, &card->word);
         return;
-    case 0xf:
-        CALL(Banished_RemoveCard, p1, r);
-        return;
-    default:
-        break;
-    }
-
-    idx = (int32_t)(p2 + (uint32_t)p3);
-    if (idx <= 0xa) {
-        CALL(Place_DropLinks, p1, idx);
-        addr = ADDR(Place_Card) + (uint32_t)idx * 0x90 + (p1 & 1) * 0xd44;
-        CALL(MemZero, addr, 0x90);
-        Place_Leaving = Place_Leaving &
-            ~(1u << (((p1 << 4) + p2 + (uint32_t)p3) & 31));
+    case PLACE_BANISHED:
+        CALL(Banished_RemoveCard, player, card);
         return;
     }
 
-    v = Battle_State & 0xffff;
-    if (p1 == (v & 1) && p2 == ((v >> 8) & 7)) {
-        addr = ADDR(Battle_AttackerCard);
-    } else {
-        addr = ADDR(Battle_TargetCard);
+    int32_t place = (int32_t)(zone + (uint32_t)idx);
+    if (place <= PLACE_FIELD) {
+        CALL(Place_DropLinks, player, place);
+        CALL(MemZero, PLACE_OF(player, (uint32_t)place), 0x90);
+        Place_Leaving &= ~(1u << ((player * 16 + place) & 31));
+        return;
     }
-    CALL(MemZero, addr, 0x90);
+
+    Place *copy = &BATTLE.target_copy;
+    if (player == BATTLE.attacker && zone == BATTLE.attacker_place)
+        copy = &BATTLE.attacker_copy;
+    CALL(MemZero, copy, 0x90);
 }

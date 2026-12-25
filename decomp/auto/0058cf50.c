@@ -1,9 +1,11 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x58cf50, CDECLCALL, uint16_t, Run_NegateAttack, (uint8_t *card))
-{
-    if (card[4] & 4) return 0;
-    CALL(Event_Post, card[0x10] ? 0x8035 : 0x35, card[0x11], 1, 0);
-    CALL(Event_Post, (uint16_t)(FIELD(uint16_t, card, 2) << 15) | 0x37, 0, 0, 0);
+/* Marks the attack as beaten and ends the battle */
+GAME_FN(0x58cf50, CDECLCALL, uint16_t, Run_NegateAttack, (Effect *effect)) {
+    if (effect->negated) return 0;
+
+    CALL(Event_Post, effect->value & 0xff ? EVENT_OF(1, EVENT_MARK_ATTACKED) : EVENT_MARK_ATTACKED,
+         effect->value >> 8 & 0xff, 1, 0);
+    CALL(Event_Post, EVENT_OF(effect->player, EVENT_END_BATTLE), 0, 0, 0);
     return 0;
 }

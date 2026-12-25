@@ -1,28 +1,29 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57ee80, CDECLCALL, uint32_t, Effect_CanQueue, (uint32_t p1, uint32_t p2, uint32_t p3)) {
-    uint16_t s[10];
-    uint16_t v;
-    uint32_t idx, bit;
+/* whether an effect may be put on the chain: a lasting effect of a negated card on the table can't */
+GAME_FN(0x57ee80, CDECLCALL, uint32_t, Effect_CanQueue, (uint32_t desc, uint32_t serial, uint32_t value)) {
+    uint16_t effect[10];    /* an Effect filled in word by word: id, from, flags, targets[5], value */
+    uint16_t from;          /* the from word: player, place, index, part, by_other */
+    uint32_t place, player;
 
-    s[3] = 0;
-    s[4] = 0;
-    s[5] = 0;
-    s[6] = 0;
-    s[7] = 0;
-    s[0] = (uint16_t)p1;
-    v = (uint16_t)(((((((p1 >> 24) & 1) << 2) | ((p1 >> 21) & 3)) << 6 | ((p1 >> 25) & 0x3f)) << 5 | ((p1 >> 16) & 0x1f)) << 1);
-    v = (uint16_t)(v | ((p1 >> 31) & 1));
-    s[1] = v;
-    s[2] = (uint16_t)((p2 & 0xff) << 5);
-    s[8] = (uint16_t)p3;
-    s[9] = (uint16_t)(p3 >> 16);
+    effect[3] = 0;          /* targets */
+    effect[4] = 0;
+    effect[5] = 0;
+    effect[6] = 0;
+    effect[7] = 0;
+    effect[0] = desc;       /* id */
+    from = (uint16_t)(((((desc >> 24 & 1) << 2 | (desc >> 21 & 3)) << 6 | (desc >> 25 & 0x3f)) << 5 | (desc >> 16 & 0x1f)) << 1);
+    from = (uint16_t)(from | (desc >> 31 & 1));
+    effect[1] = from;
+    effect[2] = (uint16_t)((serial & 0xff) << 5);   /* flags.serial */
+    effect[8] = value;
+    effect[9] = value >> 16;
 
-    if ((v & 0x3000) == 0x1000 && (v & 0x3e) <= 0x14) {
-        idx = (v >> 1) & 0x1f;
-        bit = v & 1;
-        if ((GAME_VAR(uint8_t, ADDR(Place_State) + idx * 0x90 + bit * 0xd44) & 0x20) != 0)
+    if ((from & 0x3000) == 0x1000 && (from & 0x3e) <= 0x14) {   /* part 1, a place on the table */
+        place = (from >> 1) & 0x1f;
+        player = from & 1;
+        if ((GAME_VAR(uint8_t, ADDR(Place_State) + place * 0x90 + player * 0xd44) & (1 << PLACE_FLAG_NEGATED)) != 0)
             return 0;
     }
-    return CALL(Effect_CanUse, (uint32_t)(uintptr_t)s, 0);
+    return CALL(Effect_CanUse, (uint32_t)(uintptr_t)effect, 0);
 }

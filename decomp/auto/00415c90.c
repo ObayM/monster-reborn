@@ -1,72 +1,67 @@
-#include "../decomp.h"
+#include "../types/bust_up.h"
 
 /* constructor for the duel result (bust-up) screen: loads the win/lose/draw bust-up script and seeds a random value */
-GAME_FN(0x415c90, THISCALL, uint32_t *, BustUpResult_Construct, (uint32_t *self)) {
-    uint8_t al11 = 0, al12 = 0, al13 = 0;
-    uint32_t bufA[4];
-    uint32_t bufB[4];
-    uint32_t tmp[4];
-    uint32_t *sub = self + 7;
-    uint32_t r, a, b, n, i, rem;
-    const char *name;
-    uint8_t *nameAlloc, *megeAlloc;
-    uint32_t val;
+GAME_FN(0x415c90, THISCALL, BustUpResult *, BustUpResult_Construct, (BustUpResult *self)) {
+    /* empty std::allocator objects the strings are constructed with */
+    uint8_t alloc_a = 0;
+    uint8_t alloc_b = 0;
+    uint8_t alloc_c = 0;
+    Layout *pictures = &self->pictures;
 
     CALL(ScreenObject_Construct, self, 2);
-    self[4] = 0;
-    CALL(ImageList_ConstructBase, sub);
-    CALL(Vector_Construct, (uint8_t *)sub + 0x5c);
-    sub[0] = ADDR(ImageList_Vtable);
-    FIELD(uint8_t, sub, 0x6c) = 0;
-    FIELD(uint32_t, sub, 0x78) = 0;
-    FIELD(uint32_t, sub, 0x74) = 0;
-    FIELD(uint32_t, sub, 0x70) = 0;
-    CALL(Vector_ConstructWithAlloc, (uint8_t *)sub + 0x7c, &al11);
-    sub[0] = ADDR(Layout_Vtable);
-    self[0] = ADDR(BustUpResult_BaseVtable);
+    self->time = 0;
+    CALL(ImageList_ConstructBase, pictures);
+    CALL(Vector_Construct, &pictures->list.images);
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    pictures->list.has_load_options = 0;
+    pictures->list.load_option_a = 0;
+    pictures->list.load_option_b = 0;
+    pictures->list.load_option_c = 0;
+    CALL(Vector_ConstructWithAlloc, &pictures->name, &alloc_a);
+    pictures->list.vtbl = ADDR(Layout_Vtable);
+    self->vtbl = ADDR(BustUpResult_BaseVtable);
 
-    r = CALL(Match_GetResult);
-    if (r == 2) {
-        name = (const char *)STR(0x5eb828, "bust_up/lose.txt");
-        nameAlloc = &al13;
-        megeAlloc = &al12;
-        val = 0x10000059;
-    } else if (r == 3) {
-        name = (const char *)STR(0x5eb83c, "bust_up/draw.txt");
-        nameAlloc = &al13;
-        megeAlloc = &al12;
-        val = 0x1000005c;
+    uint32_t match_result = CALL(Match_GetResult);
+    const char *file_name;
+    uint8_t *file_alloc;
+    uint8_t *folder_alloc;
+    uint32_t sound;
+    if (match_result == 2) {
+        file_name = (const char *)STR(0x5eb828, "bust_up/lose.txt");
+        file_alloc = &alloc_c;
+        folder_alloc = &alloc_b;
+        sound = 0x10000059;
+    } else if (match_result == 3) {
+        file_name = (const char *)STR(0x5eb83c, "bust_up/draw.txt");
+        file_alloc = &alloc_c;
+        folder_alloc = &alloc_b;
+        sound = 0x1000005c;
     } else {
-        name = (const char *)STR(0x5eb850, "bust_up/win.txt");
-        nameAlloc = &al12;
-        megeAlloc = &al13;
-        val = 0x1000005d;
+        file_name = (const char *)STR(0x5eb850, "bust_up/win.txt");
+        file_alloc = &alloc_b;
+        folder_alloc = &alloc_c;
+        sound = 0x1000005d;
     }
 
-    a = CALL(String_Construct, bufA, name, nameAlloc);
-    b = CALL(String_Construct, bufB, (const char *)STR(0x5eb5e0, "Mege/y/"), megeAlloc);
-    CALL(String_Concat, tmp, b, a);
-    CALL_THIS(((uint32_t *)sub[0])[0], sub, tmp[0], tmp[1], tmp[2], tmp[3]);
-    CALL(String_Tidy, bufB, 1);
-    CALL(String_Tidy, bufA, 1);
-    self[5] = val;
+    String file;
+    String folder;
+    uint32_t combined[4];
+    uint32_t file_str = CALL(String_Construct, &file, file_name, file_alloc);
+    uint32_t folder_str = CALL(String_Construct, &folder, (const char *)STR(0x5eb5e0, "Mege/y/"), folder_alloc);
+    CALL(String_Concat, combined, folder_str, file_str);
+    VCALL(pictures, 0, combined[0], combined[1], combined[2], combined[3]);
+    CALL(String_Tidy, &folder, 1);
+    CALL(String_Tidy, &file, 1);
+    self->sound = sound;
 
-    i = 0;
-    n = CALL_THIS(((uint32_t *)sub[0])[0x24 / 4], sub);
-    if ((int32_t)n > 0) {
-        do {
-            CALL_THIS(((uint32_t *)sub[0])[2], sub, i, 0xffffffff);
-            i++;
-            n = CALL_THIS(((uint32_t *)sub[0])[0x24 / 4], sub);
-        } while ((int32_t)i < (int32_t)n);
-    }
+    for (uint32_t index = 0; (int32_t)index < (int32_t)VCALL(pictures, 0x24); index++)
+        VCALL(pictures, 0x08, index, 0xffffffff);
 
-    rem = (uint32_t)(FIELD(int32_t, (uint32_t *)self[9], 4) % 1000);
+    uint32_t rem = (uint32_t)(FIELD(int32_t, (uint32_t *)pictures->list.names, 4) % 1000);
     if (rem == 0) {
-        self[6] = 0;
+        self->random_offset = 0;
     } else {
-        uint32_t v = CALL(Random_Next, 0x5f25e8);
-        self[6] = v % rem;
+        self->random_offset = CALL(Random_Next, 0x5f25e8) % rem;
     }
 
     if (DuelTransition_Instance != 0 && FIELD(uint8_t, DuelTransition_Instance, 4) == 0) {

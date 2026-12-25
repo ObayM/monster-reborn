@@ -1,132 +1,111 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-typedef struct SVElem SVElem;
-struct SVElem {
-    void **vtbl;    /* 0x00 */
-    uint32_t obj;   /* 0x04 */
-    SVElem *next;   /* 0x08 */
-    SVElem *prev;   /* 0x0c */
+/* std::vector<SharedRef>, laid out as Visual C++ 6 kept it */
+typedef struct RefVec RefVec;
+struct RefVec {
+    uint32_t pad;           /* 0x00  the allocator byte */
+    SharedRef *first;       /* 0x04 */
+    SharedRef *last;        /* 0x08  one past the last element */
+    SharedRef *cap;         /* 0x0c  one past the room there is */
 };
-typedef struct SVec SVec;
-struct SVec {
-    uint32_t pad;   /* 0x00 */
-    SVElem *begin;  /* 0x04 */
-    SVElem *end;    /* 0x08 */
-    SVElem *cap;    /* 0x0c */
-};
-_Static_assert(offsetof(SVElem, obj) == 4 && offsetof(SVElem, next) == 8 && offsetof(SVElem, prev) == 0xc, "SVElem");
-_Static_assert(offsetof(SVec, begin) == 4 && offsetof(SVec, end) == 8 && offsetof(SVec, cap) == 0xc, "SVec");
+_Static_assert(offsetof(RefVec, first) == 4 && offsetof(RefVec, last) == 8 && offsetof(RefVec, cap) == 0xc, "RefVec");
 
-static void SVElem_AssignInline_482df0(SVElem *d, SVElem *s) {
-    CALL_THIS(((uint32_t *)d->vtbl)[1], d);
-    if (s->next != NULL) {
-        d->next = s;
-        d->prev = s->prev;
-        s->prev->next = d;
-        s->prev = d;
+/* one element assigned to another: the virtual assignment, the ring splice and the key copy */
+static void SharedRef_AssignInline(SharedRef *dst, SharedRef *src) {
+    CALL_THIS(((uint32_t *)dst->vtbl)[1], dst);
+    if (src->next != NULL) {
+        dst->next = src;
+        dst->prev = src->prev;
+        src->prev->next = dst;
+        src->prev = dst;
     }
-    d->obj = s->obj;
+    dst->obj = src->obj;
 }
 
-/* vector<SharedRef>::insert(pos, n, value) */
-GAME_FN(0x482df0, THISCALL, void, Vector_InsertKeyRefs, (SVec *self, SVElem *pos, uint32_t n, SVElem *val)) {
-    SVElem *end = self->end;
-    if (n <= (uint32_t)(((int32_t)((char *)self->cap - (char *)end)) >> 4)) {
-        if (n <= (uint32_t)(((int32_t)((char *)end - (char *)pos)) >> 4)) {
-            if (n != 0) {
-                SVElem *d = end;
-                SVElem *s;
-                for (s = end - n; s != end; s++) {
-                    CALL(SharedRef_CopyKey, d, s);
-                    d++;
-                }
-                end = self->end;
-                s = self->end - n;
-                while (pos != s) {
-                    SVElem *s2 = s - 1;
-                    SVElem *e2 = end - 1;
-                    s = s2;
-                    end = e2;
-                    if (e2 != s2) SVElem_AssignInline_482df0(e2, s2);
-                }
-                {
-                    SVElem *q = pos + n;
-                    for (; pos != q; pos++) {
-                        if (pos != val) SVElem_AssignInline_482df0(pos, val);
-                    }
-                }
-                self->end = (SVElem *)((char *)self->end + n * 16);
+/* vector<SharedRef>::insert(pos, count, value) */
+GAME_FN(0x482df0, THISCALL, void, Vector_InsertKeyRefs, (RefVec *self, SharedRef *pos, uint32_t count, SharedRef *value)) {
+    SharedRef *last = self->last;
+    if (count <= (uint32_t)(self->cap - last)) {
+        if (count <= (uint32_t)(last - pos)) {
+            /* the tail after pos is long enough: open a gap by shifting it up */
+            if (count == 0) return;
+            SharedRef *dst = last;
+            SharedRef *src;
+            for (src = last - count; src != last; src++) {
+                CALL(SharedRef_CopyKey, dst, src);
+                dst++;
             }
-            return;
-        } else {
-            SVElem *p = pos + n;
-            SVElem *q;
-            SVElem *d;
-            int32_t cnt;
-            for (q = pos; q != end; q++) {
-                CALL(SharedRef_CopyKey, p, q);
-                p++;
+            dst = self->last;
+            src = dst - count;
+            while (pos != src) {
+                --src;
+                --dst;
+                if (dst != src) SharedRef_AssignInline(dst, src);
             }
-            d = self->end;
-            cnt = (int32_t)n - (((int32_t)((char *)d - (char *)pos)) >> 4);
-            for (; cnt != 0; cnt--) {
-                CALL(SharedRef_CopyKey, d, val);
-                d++;
+            SharedRef *stop = pos + count;
+            for (; pos != stop; pos++) {
+                if (pos != value) SharedRef_AssignInline(pos, value);
             }
-            end = self->end;
-            for (; pos != end; pos++) {
-                CALL(SharedRef_Assign, pos, val);
-            }
-            self->end = (SVElem *)((char *)self->end + n * 16);
+            self->last += count;
             return;
         }
+        /* only a short tail follows pos: copy it up, fill the gap with value, assign the rest */
+        SharedRef *dst = pos + count;
+        SharedRef *src;
+        for (src = pos; src != last; src++) {
+            CALL(SharedRef_CopyKey, dst, src);
+            dst++;
+        }
+        dst = self->last;
+        int32_t fill = (int32_t)count - (int32_t)(dst - pos);
+        for (; fill != 0; fill--) {
+            CALL(SharedRef_CopyKey, dst, value);
+            dst++;
+        }
+        SharedRef *stop = self->last;
+        for (; pos != stop; pos++) {
+            CALL(SharedRef_Assign, pos, value);
+        }
+        self->last += count;
+        return;
+    }
+    /* not enough room: build a new array and let go of the old one */
+    SharedRef *first = self->first;
+    int32_t oldsize = first != NULL ? (int32_t)(last - first) : 0;
+    uint32_t grow = count;
+    if (first != NULL && count < (uint32_t)oldsize) grow = (uint32_t)oldsize;
+    int32_t newcap = oldsize + (int32_t)grow;
+    int32_t alloc = newcap < 0 ? 0 : newcap;
+    SharedRef *mem = (SharedRef *)CALL(Mem_Alloc, (uint32_t)alloc << 4);
+    SharedRef *dst = mem;
+    SharedRef *src;
+    for (src = self->first; src != pos; src++) {
+        CALL(SharedRef_CopyKey, dst, src);
+        dst++;
+    }
+    uint32_t i;
+    for (i = count; i != 0; i--) {
+        CALL(SharedRef_CopyKey, dst, value);
+        dst++;
+    }
+    SharedRef *stop = self->last;
+    for (src = pos; src != stop; src++) {
+        CALL(SharedRef_CopyKey, dst, src);
+        dst++;
+    }
+    stop = self->last;
+    for (src = self->first; src != stop; src++) {
+        CALL_THIS(((uint32_t *)src->vtbl)[0], src, 0);
+    }
+    CALL(Mem_Free, self->first);
+    SharedRef *old_first = self->first;
+    self->cap = mem + newcap;
+    if (old_first != NULL) {
+        uint32_t size = (uint32_t)(int32_t)(self->last - old_first);
+        self->first = mem;
+        self->last = mem + (size + count);
     } else {
-        SVElem *begin = self->begin;
-        uint32_t len;
-        int32_t oldlen, newcap, alloc;
-        SVElem *mem, *d, *s, *e;
-        uint32_t cnt;
-        len = n;
-        if (begin != NULL) {
-            uint32_t l2 = (uint32_t)(((int32_t)((char *)end - (char *)begin)) >> 4);
-            if (!(n >= l2 + 0 && 0) && n < l2) len = l2;
-        }
-        if (begin == NULL) oldlen = 0;
-        else oldlen = ((int32_t)((char *)end - (char *)begin)) >> 4;
-        newcap = (int32_t)len + oldlen;
-        alloc = newcap;
-        if (alloc < 0) alloc = 0;
-        mem = (SVElem *)CALL(Mem_Alloc, (uint32_t)alloc << 4);
-        d = mem;
-        for (s = self->begin; s != pos; s++) {
-            CALL(SharedRef_CopyKey, d, s);
-            d++;
-        }
-        for (cnt = n; cnt != 0; cnt--) {
-            CALL(SharedRef_CopyKey, d, val);
-            d++;
-        }
-        e = self->end;
-        for (s = pos; s != e; s++) {
-            CALL(SharedRef_CopyKey, d, s);
-            d++;
-        }
-        e = self->end;
-        for (s = self->begin; s != e; s++) {
-            CALL_THIS(((uint32_t *)s->vtbl)[0], s, 0);
-        }
-        CALL(Mem_Free, self->begin);
-        {
-            SVElem *ob = self->begin;
-            self->cap = (SVElem *)((char *)mem + (uint32_t)newcap * 16);
-            if (ob != NULL) {
-                int32_t l = ((int32_t)((char *)self->end - (char *)ob)) >> 4;
-                self->begin = mem;
-                self->end = (SVElem *)((char *)mem + ((uint32_t)l + n) * 16);
-            } else {
-                self->begin = mem;
-                self->end = (SVElem *)((char *)mem + n * 16);
-            }
-        }
+        self->first = mem;
+        self->last = mem + count;
     }
 }

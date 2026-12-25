@@ -1,22 +1,12 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* releases a shared object reference and resets the wrapper's vtable */
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    void **vtbl;        /* 0x00 */
-    void **obj;         /* 0x04  object, whose vtable[0] is the deleting destructor */
-    SharedRef *next;    /* 0x08  NULL when not sharing */
-    SharedRef *prev;    /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, vtbl) == 0 && offsetof(SharedRef, obj) == 4 &&
-               offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0xc, "SharedRef");
-
+/* releases a message box reference: deletes or unlinks the shared object, then resets the wrapper */
 GAME_FN(0x486150, THISCALL, void, SharedRef_DestructMessageBox, (SharedRef *self)) {
-    self->vtbl = (void **)ADDR(MessageBoxRef_Vtable);
+    self->vtbl = ADDR(MessageBoxRef_Vtable);
     if (self->next) {
         if (self->next == self) {
             if (self->obj) {
-                CALL_THIS(((uint32_t *)*self->obj)[0], self->obj, 1);
+                VCALL(self->obj, 0, 1);
             }
         } else {
             self->next->prev = self->prev;
@@ -26,5 +16,5 @@ GAME_FN(0x486150, THISCALL, void, SharedRef_DestructMessageBox, (SharedRef *self
         self->next = NULL;
     }
     self->obj = NULL;
-    self->vtbl = (void **)ADDR(BaseRef_Vtable);
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

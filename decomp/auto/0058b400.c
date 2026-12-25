@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 static uint16_t load16(const uint8_t *p) {
     return (uint16_t)((uint16_t)p[0] | ((uint16_t)p[1] << 8));
@@ -16,72 +16,67 @@ static void store32(uint8_t *p, uint32_t v) {
     p[3] = (uint8_t)(v >> 24);
 }
 
-GAME_FN(0x58b400, CDECLCALL, uint16_t, Run_ReviveForBoth, (uint8_t *param_1)) {
-    uint8_t *base = param_1;
+/* script of the cards that revive a monster for both players */
+GAME_FN(0x58b400, CDECLCALL, uint16_t, Run_ReviveForBoth, (Effect *effect)) {
+    uint8_t *base = (uint8_t *)effect;
     uint16_t state = GAME_VAR(uint16_t, ADDR(Ask_RunStep));
-    uint32_t idx = ((uint32_t)state >> 8) ^
-                   ((uint32_t)Duel_Phase & 1u);
+    uint32_t player = ((uint32_t)state >> 8) ^ DUEL.phase.player;
     uint32_t cmd = (uint32_t)state & 0xffu;
 
-    if ((base[4] & 4u) != 0)
+    if (effect->negated)
         return 0;
 
-    if (cmd == 0x64u) {
+    switch (cmd) {
+    case 0x64:
         CALL(Trigger_Release);
         return 0;
+    case 0x7e: {
+        uint16_t next = (uint16_t)((((uint32_t)state & 0xff00u) + 0x100u) ^ ((uint32_t)state & 0xffu));
+        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = next;
+        return ((next & 0xff00u) < 0x200u) ? 0x7f : 0x64;
     }
-
-    if (cmd == 0x7eu) {
-        uint16_t v = (uint16_t)((((uint32_t)state & 0xff00u) + 0x100u) ^
-                                ((uint32_t)state & 0xffu));
-        GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = v;
-        return (((v & 0xff00u) < 0x200u) ? 0x7fu : 0x64u);
-    }
-
-    if (cmd == 0x7fu) {
-        uint8_t *slot = (uint8_t *)guest_frame() + 0xc;
-        uint32_t r = CALL(Field_CountFreeZones, idx);
-
-        if (r != 0 &&
-            (((uint32_t)GAME_VAR(uint8_t, ADDR(Ask_CostStep)) >> (idx & 0x1fu)) & 1u) != 0 &&
-            load16(base + idx * 4u + 6u) != 0) {
-            uint32_t off = idx * 4u + 6u;
-            store32(slot, load32(base + off));
-
-            r = CALL(Grave_FindCard, idx, slot);
-            if (r != 0) {
-                int16_t t = (int16_t)CALL(Card_Kind, (uint32_t)load16(base));
-                if (t == 0x45c) {
-                    uint32_t r2 = CALL(Card_IsSpecialSummonOnly, load32(slot) & 0xfffu);
-                    CALL(Summon_SpecialAsk, idx, slot, (r2 != 0) ? 1u : 0u, 0x20u, 0xeu, idx);
-                } else if (t == 0x487) {
-                    CALL(Summon_Special, idx, slot, 0u, 1u, 0x20u, 0xeu, idx);
-                    return 0x7eu;
+    case 0x7f: {
+        uint8_t *card = (uint8_t *)guest_frame() + 0xc;
+        uint32_t found = CALL(Field_CountFreeZones, player);
+        if (found != 0 &&
+            ((GAME_VAR(uint8_t, ADDR(Ask_CostStep)) >> (player & 0x1f)) & 1u) != 0 &&
+            load16(base + player * 4u + 6u) != 0) {
+            uint32_t off = player * 4u + 6u;
+            store32(card, load32(base + off));
+            found = CALL(Grave_FindCard, player, card);
+            if (found != 0) {
+                uint16_t kind = (uint16_t)CALL(Card_Kind, load16(base));
+                if (kind == KIND_SPEAR_CRETIN) {
+                    uint32_t only = CALL(Card_IsSpecialSummonOnly, load32(card) & 0xfff);
+                    CALL(Summon_SpecialAsk, player, card, (only != 0) ? 1u : 0u, 0x20u, 0xeu, player);
+                } else if (kind == KIND_THE_SHALLOW_GRAVE) {
+                    CALL(Summon_Special, player, card, 0u, 1u, 0x20u, 0xeu, player);
+                    return 0x7e;
                 }
             }
         }
-        return 0x7eu;
+        return 0x7e;
     }
-
-    if (cmd == 0x80u) {
+    case 0x80: {
         GAME_VAR(uint16_t, ADDR(Ask_RunStep)) = (uint16_t)(state & 0xffu);
 
-        uint8_t b = (uint8_t)CALL(Player_CanSpecialSummon, 0u);
-        uint16_t u = (uint16_t)CALL(Player_CanSpecialSummon, 1u);
+        uint8_t can0 = (uint8_t)CALL(Player_CanSpecialSummon, 0u);
+        uint16_t can1 = (uint16_t)CALL(Player_CanSpecialSummon, 1u);
 
-        uint8_t oldbyte = GAME_VAR(uint8_t, ADDR(Ask_CostStep));
-        uint16_t oldlow = Ask_CostStep;
-        uint16_t oldhigh = GAME_VAR(uint16_t, ADDR(Ask_TargetStep));
+        uint8_t old_byte = GAME_VAR(uint8_t, ADDR(Ask_CostStep));
+        uint16_t old_low = Ask_CostStep;
+        uint16_t old_high = GAME_VAR(uint16_t, ADDR(Ask_TargetStep));
 
         uint16_t low = (uint16_t)(
-            ((uint16_t)((uint32_t)b ^ (uint32_t)oldbyte) ^ oldlow) |
-            (uint16_t)((u & 0x7fu) << 1)
+            ((uint16_t)((uint32_t)can0 ^ (uint32_t)old_byte) ^ old_low) |
+            (uint16_t)((can1 & 0x7fu) << 1)
         );
-        GAME_VAR(uint32_t, ADDR(Ask_CostStep)) = ((uint32_t)oldhigh << 16) | (uint32_t)low;
+        GAME_VAR(uint32_t, ADDR(Ask_CostStep)) = ((uint32_t)old_high << 16) | (uint32_t)low;
 
         CALL(Trigger_Hold);
-        return 0x7fu;
+        return 0x7f;
     }
-
-    return 0;
+    default:
+        return 0;
+    }
 }

@@ -1,11 +1,8 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x582680, CDECLCALL, uint32_t, CanUse_TributeToSummon, (uint32_t param_1)) {
-    if ((int32_t)CALL(Field_CountActiveBoth, 0x58a) > 0) {
+/* Mask of Restrict must not be on the table, and the player must be able to special summon */
+GAME_FN(0x582680, CDECLCALL, uint32_t, CanUse_TributeToSummon, (Effect *effect)) {
+    if ((int32_t)CALL(Field_CountActiveBoth, KIND_MASK_OF_RESTRICT) > 0)
         return 0;
-    }
-    {
-        uint32_t v = *(uint8_t *)(param_1 + 2) & 1;
-        return CALL(Player_CanSpecialSummon, v) != 0;
-    }
+    return CALL(Player_CanSpecialSummon, effect->player) != 0;
 }

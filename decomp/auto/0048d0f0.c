@@ -1,34 +1,39 @@
-#include "../decomp.h"
+#include "../types/tutorial.h"
 
-/* fills the global descriptor from two 2D vectors and latches state 5 if the descriptor is idle */
-GAME_FN(0x48d0f0, THISCALL, void, Spotlight_ShowRect, (uint8_t *self, void *param_2, void *param_3)) {
-    uint32_t v1 = FIELD(uint32_t, param_2, 4);
-    uint32_t g = DuelTransition_Instance;
-    if (g != 0) {
-        FIELD(uint32_t, g, 0x14) = FIELD(uint32_t, param_2, 0);
-        g = DuelTransition_Instance;
-        FIELD(uint32_t, g, 0x18) = v1;
-        if (param_3 != 0) {
-            g = DuelTransition_Instance;
-            FIELD(uint32_t, g, 0x1c) = FIELD(uint32_t, param_3, 0);
-            g = DuelTransition_Instance;
-            FIELD(uint32_t, g, 0x20) = FIELD(uint32_t, param_3, 4);
+typedef struct SpotlightPoint {
+    uint32_t x;
+    uint32_t y;
+} SpotlightPoint;
+
+/* gives the transition the rectangle to keep bright and latches state 5 if it is idle */
+GAME_FN(0x48d0f0, THISCALL, void, Spotlight_ShowRect, (Spotlight *self, SpotlightPoint *top_left, SpotlightPoint *bottom_right)) {
+    uint32_t top_y = top_left->y;
+    uint8_t *transition = (uint8_t *)DuelTransition_Instance;
+    if (transition != NULL) {
+        FIELD(uint32_t, transition, 0x14) = top_left->x;
+        transition = (uint8_t *)DuelTransition_Instance;
+        FIELD(uint32_t, transition, 0x18) = top_y;
+        if (bottom_right != NULL) {
+            transition = (uint8_t *)DuelTransition_Instance;
+            FIELD(uint32_t, transition, 0x1c) = bottom_right->x;
+            transition = (uint8_t *)DuelTransition_Instance;
+            FIELD(uint32_t, transition, 0x20) = bottom_right->y;
         } else {
-            g = DuelTransition_Instance;
-            FIELD(uint32_t, g, 0x1c) = 0;
-            g = DuelTransition_Instance;
-            FIELD(uint32_t, g, 0x20) = 0;
+            transition = (uint8_t *)DuelTransition_Instance;
+            FIELD(uint32_t, transition, 0x1c) = 0;
+            transition = (uint8_t *)DuelTransition_Instance;
+            FIELD(uint32_t, transition, 0x20) = 0;
         }
-        g = DuelTransition_Instance;
-        if (g != 0 && FIELD(uint8_t, g, 4) == 0) {
-            FIELD(uint8_t, g, 5) = 1;
-            g = DuelTransition_Instance;
-            FIELD(uint32_t, g, 8) = 5;
-            g = DuelTransition_Instance;
-            FIELD(uint32_t, g, 0x10) = 0x20;
-            FIELD(uint8_t, self, 0x11) = 1;
+        transition = (uint8_t *)DuelTransition_Instance;
+        if (transition != NULL && FIELD(uint8_t, transition, 4) == 0) {
+            FIELD(uint8_t, transition, 5) = 1;
+            transition = (uint8_t *)DuelTransition_Instance;
+            FIELD(uint32_t, transition, 0x8) = 5;
+            transition = (uint8_t *)DuelTransition_Instance;
+            FIELD(uint32_t, transition, 0x10) = 0x20;
+            self->wanted = 1;
             return;
         }
     }
-    FIELD(uint8_t, self, 0x11) = 1;
+    self->wanted = 1;
 }

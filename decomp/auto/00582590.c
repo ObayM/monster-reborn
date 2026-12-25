@@ -1,27 +1,26 @@
 #include "../decomp.h"
 
-GAME_FN(0x582590, CDECLCALL, uint32_t, CanUse_Shift, (uint32_t param_1, uint32_t param_2)) {
-    if (param_2 != 0) {
-        uint32_t r = CALL(Effect_TargetsMonster, param_2);
-        if (r != 0) {
-            uint16_t w2 = *(const uint16_t *)(param_2 + 2);
-            uint16_t side = (uint16_t)(*(const uint8_t *)(param_1 + 2) & 1);
-            uint16_t bits = (uint16_t)(((w2 >> 14) & 1) ^ (w2 & 1));
-            if (bits != side) {
-                uint32_t low = *(const uint16_t *)param_2;
-                if (CALL(Card_IsMonster, low) == 0) {
-                    uint32_t r1 = CALL(Effect_GetTarget, param_2, 0);
-                    uint8_t side8 = (uint8_t)(*(const uint8_t *)(param_1 + 2) & 1);
-                    if ((uint8_t)r1 == side8) {
-                        uint32_t r2 = CALL(Effect_GetTarget, param_2, 0);
-                        uint8_t ah = (uint8_t)((r2 >> 8) & 0xff);
-                        if (ah <= 4) {
-                            int32_t i;
-                            for (i = 0; i < 5; i++) {
-                                uint32_t s = *(const uint8_t *)(param_1 + 2) & 1u;
-                                if (CALL(Place_CanBeTargeted, s, (uint32_t)i) != 0) {
-                                    s = *(const uint8_t *)(param_1 + 2) & 1u;
-                                    if (CALL(Effect_CanRetarget, param_2, s, (uint32_t)i) != 0) {
+/* Whether the trap Shift can be used to turn an attack on another monster */
+GAME_FN(0x582590, CDECLCALL, uint32_t, CanUse_Shift, (uint32_t effect, uint32_t cause)) {
+    if (cause != 0) {
+        if (CALL(Effect_TargetsMonster, cause) != 0) {
+            uint16_t from = *(const uint16_t *)(cause + 2);
+            uint16_t shift_player = (uint16_t)(*(const uint8_t *)(effect + 2) & 1);
+            uint16_t attacker = (uint16_t)(((from >> 14) & 1) ^ (from & 1));
+            if (attacker != shift_player) {
+                uint32_t cause_kind = *(const uint16_t *)cause;
+                if (CALL(Card_IsMonster, cause_kind) == 0) {
+                    uint32_t target = CALL(Effect_GetTarget, cause, 0);
+                    uint8_t shift_player = (uint8_t)(*(const uint8_t *)(effect + 2) & 1);
+                    if ((uint8_t)target == shift_player) {
+                        uint32_t spot = CALL(Effect_GetTarget, cause, 0);
+                        uint8_t target_place = (uint8_t)((spot >> 8) & 0xff);
+                        if (target_place <= 4) {
+                            for (int32_t place = 0; place < 5; place++) {
+                                uint32_t player = *(const uint8_t *)(effect + 2) & 1u;
+                                if (CALL(Place_CanBeTargeted, player, (uint32_t)place) != 0) {
+                                    player = *(const uint8_t *)(effect + 2) & 1u;
+                                    if (CALL(Effect_CanRetarget, cause, player, (uint32_t)place) != 0) {
                                         return 2;
                                     }
                                 }
@@ -33,16 +32,14 @@ GAME_FN(0x582590, CDECLCALL, uint32_t, CanUse_Shift, (uint32_t param_1, uint32_t
         }
     }
 
-    {
-        uint16_t w = *(const uint16_t *)(param_1 + 2);
-        if ((w & 0xfc0) == 0x480) {
-            uint16_t bit = (uint16_t)(w & 1);
-            uint16_t b10 = *(const uint8_t *)(param_1 + 0x10);
-            if (b10 != bit) {
-                uint16_t b12 = *(const uint8_t *)(param_1 + 0x12);
-                if (b12 == bit) {
-                    return 1;
-                }
+    uint16_t from = *(const uint16_t *)(effect + 2);
+    if ((from & 0xfc0) == 0x480) {
+        uint16_t player = (uint16_t)(from & 1);
+        uint16_t value_byte0 = *(const uint8_t *)(effect + 0x10);
+        if (value_byte0 != player) {
+            uint16_t value_byte2 = *(const uint8_t *)(effect + 0x12);
+            if (value_byte2 == player) {
+                return 1;
             }
         }
     }

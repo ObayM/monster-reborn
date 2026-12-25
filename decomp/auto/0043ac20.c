@@ -1,15 +1,11 @@
-#include "../decomp.h"
+#include "../types/duel_list.h"
 
-/* marks five embedded entries active and forwards to a cleanup routine */
-GAME_FN(0x43ac20, THISCALL, uint32_t, DuelList_ShowSlots, (uint8_t *self)) {
-    uint8_t *entry = self + 0x15c;
-    int i;
-
-    for (i = 0; i < 5; i++, entry += 0x10) {
-        uint32_t p = FIELD(uint32_t, entry, 0);
-        if (p != 0) {
-            FIELD(uint8_t, (uint8_t *)p, 4) = 1;
-        }
+/* marks the five card slots active and moves the pointer to the selected one */
+GAME_FN(0x43ac20, THISCALL, uint32_t, DuelList_ShowSlots, (DuelList *self)) {
+    for (int i = 0; i < 5; i++) {
+        Popup *slot = (Popup *)self->slots[i].obj;
+        if (slot != NULL)
+            slot->active = 1;
     }
-    return CALL(DuelList_PointAtSlot, self, FIELD(uint32_t, self, 0x1b8));
+    return CALL(DuelList_PointAtSlot, self, self->selected_slot);
 }

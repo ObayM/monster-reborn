@@ -1,15 +1,15 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* constructor for a circular-list node: stores vtable and owner, links to itself when flag is set, else clears links */
-GAME_FN(0x4779d0, THISCALL, uint32_t, SharedRef_ConstructTile, (uint32_t *self, uint32_t a, uint32_t flag)) {
-    self[1] = a;
-    self[0] = ADDR(TileRef_Vtable);
-    if ((uint8_t)flag != 0) {
-        self[3] = (uint32_t)self;
-        self[2] = (uint32_t)self;
+GAME_FN(0x4779d0, THISCALL, uint32_t, SharedRef_ConstructTile, (SharedRef *self, uint32_t owner, uint32_t link_self)) {
+    self->obj = (void *)owner;
+    self->vtbl = ADDR(TileRef_Vtable);
+    if ((uint8_t)link_self != 0) {
+        self->prev = self;
+        self->next = self;
         return (uint32_t)self;
     }
-    self[3] = 0;
-    self[2] = 0;
+    self->prev = NULL;
+    self->next = NULL;
     return (uint32_t)self;
 }

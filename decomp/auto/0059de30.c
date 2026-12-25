@@ -1,14 +1,14 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x59de30, CDECLCALL, uint32_t, Effect_AskCost, (void *param_1, uint32_t param_2)) {
-    int32_t idx = CALL(Effect_Find, (uint32_t)*(uint16_t *)param_1);
-
-    if (idx < 0) {
+GAME_FN(0x59de30, CDECLCALL, uint32_t, Effect_AskCost, (Effect *effect, uint32_t arg)) {
+    int32_t index = (int32_t)CALL(Effect_Find, effect->id);
+    if (index < 0) {
         return 1;
     }
-    uint32_t fn = *(uint32_t *)(ADDR(Effect_CostFn) + (uint32_t)idx * 0x18);
-    if (fn == 0) {
+
+    uint32_t cost_fn = GAME_VAR(uint32_t, ADDR(Effect_CostFn) + (uint32_t)index * 0x18);
+    if (cost_fn == 0) {
         return 1;
     }
-    return CALL_CDECL(fn, param_1, param_2);
+    return CALL_CDECL(cost_fn, effect, arg);
 }

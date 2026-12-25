@@ -3,6 +3,6 @@
 /* returns the current file position relative to a stored base offset */
 GAME_FN(0x493630, THISCALL, uint32_t, Mp3File_Tell, (uint8_t *self)) {
     uint32_t handle = *(uint32_t *)(self - 0x34);
-    uint32_t pos = WIN32(SetFilePointer, handle, 0u, 0u, 1u);
+    uint32_t pos = WIN32(SetFilePointer, handle, 0, 0, 1);
     return pos - *(uint32_t *)(self - 0x8);
 }

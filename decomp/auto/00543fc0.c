@@ -1,6 +1,6 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* Frees all elements of a string-pointer array, then frees the array and optionally the container. */
+/* Frees every string in the vector, then the vector's array, and with bit 0 of flags the object too */
 typedef struct StringArray StringArray;
 struct StringArray {
     uint32_t unknown0; /* 0x00 */
@@ -11,23 +11,11 @@ struct StringArray {
 _Static_assert(offsetof(StringArray, begin) == 4 && offsetof(StringArray, end) == 8 && offsetof(StringArray, cap) == 0xc, "StringArray");
 
 GAME_FN(0x543fc0, THISCALL, uint32_t, StringList_Delete, (StringArray *self, uint32_t flags)) {
-    uint32_t p = self->begin;
-    uint32_t end = self->end;
+    String *item = (String *)(uintptr_t)self->begin;
+    String *end = (String *)(uintptr_t)self->end;
 
-    while (p != end) {
-        uint32_t str = FIELD(uint32_t, (void *)p, 4);
-        if (str != 0) {
-            uint8_t *refcount = (uint8_t *)(str - 1);
-            if (*refcount == 0 || *refcount == 0xff) {
-                CALL(Mem_Free, (uint32_t)refcount);
-            } else {
-                *refcount = (uint8_t)(*refcount - 1);
-            }
-        }
-        FIELD(uint32_t, (void *)p, 4) = 0;
-        FIELD(uint32_t, (void *)p, 8) = 0;
-        FIELD(uint32_t, (void *)p, 0xc) = 0;
-        p += 0x10;
+    for (; item != end; item++) {
+        String_Free(item);
     }
 
     CALL(Mem_Free, self->begin);
@@ -35,8 +23,8 @@ GAME_FN(0x543fc0, THISCALL, uint32_t, StringList_Delete, (StringArray *self, uin
     self->end = 0;
     self->cap = 0;
 
-    if ((flags & 1) != 0) {
-        CALL(Mem_Free, (uint32_t)self);
+    if (flags & 1) {
+        CALL(Mem_Free, self);
     }
 
     return (uint32_t)self;

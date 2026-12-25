@@ -1,22 +1,17 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5887c0, CDECLCALL, uint32_t, Run_DrawCards, (uint32_t ptr)) {
-    uint32_t esi = 0;
-    uint32_t edi = *(uint8_t *)(ptr + 6) & 1;
-    uint8_t flags = *(uint8_t *)(ptr + 4);
-    uint32_t id, ret;
+/* the draw itself: the card's kind says how many, Pot of Greed two, Skelegel and Jar of Greed one */
+GAME_FN(0x5887c0, CDECLCALL, uint32_t, Run_DrawCards, (Effect *effect)) {
+    uint32_t player = effect->targets[0] & 1;
+    if (effect->negated)
+        return (uint32_t)effect & 0xffff0000;
 
-    if (flags & 4) {
-        return ptr & 0xffff0000;
-    }
-    id = CALL(Card_Kind, (uint32_t)*(uint16_t *)ptr) & 0xffff;
-    if (id == 0x21b) {
-        esi = 1;
-    } else if (id == 0x3f2) {
-        esi = 2;
-    } else if (id == 0x5a7) {
-        esi = 1;
-    }
-    ret = CALL(Player_Draw, edi, esi);
-    return ret & 0xffff0000;
+    uint32_t count = 0;
+    uint16_t kind = (uint16_t)CALL(Card_Kind, effect->id);
+    if (kind == KIND_SKELENGEL || kind == KIND_JAR_OF_GREED)
+        count = 1;
+    else if (kind == KIND_POT_OF_GREED)
+        count = 2;
+
+    return CALL(Player_Draw, player, count) & 0xffff0000;
 }

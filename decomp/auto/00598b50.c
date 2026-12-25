@@ -1,26 +1,19 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 /* continuous and equip cards, they only work while they're out */
-GAME_FN(0x598b50, CDECLCALL, uint32_t, Card_IsLasting, (uint32_t param_1, int32_t param_2, int32_t param_3)) {
-    uint32_t id;
-    uint32_t off;
-    if (param_3 == 0) return 0;
-    if (param_2 >= 5 && param_2 < 10) {
-        if (CALL(Card_IsMonster, param_3) != 0) return 1;
+GAME_FN(0x598b50, CDECLCALL, uint32_t, Card_IsLasting, (uint32_t player, int32_t place, int32_t kind)) {
+    if (kind == 0) return 0;
+    if (place >= 5 && place < 10 && CALL(Card_IsMonster, kind) != 0) return 1;
+    if ((CALL(Card_SpellIcon, kind) & 0xffff) == 3) {
+        if (place <= 4) return 0;
+        if (place > 10) return 1;
+        return PLACE_OF(player, place)->face_up;
     }
-    off = (param_1 & 1) * 0xd44 + (uint32_t)param_2 * 0x90;
-    if ((CALL(Card_SpellIcon, param_3) & 0xffff) == 3) {
-        if (param_2 <= 4) return 0;
-        if (param_2 > 10) return 1;
-        return (GAME_VAR(uint8_t, ADDR(Place_Flags) + off) >> 1) & 1;
-    }
-    id = CALL(Card_Kind, param_3) & 0xffff;
-    if (id == 0x28a || id == 0x291 || id == 0x4ea) {
-        if (param_2 >= 5 && param_2 < 10) {
-            if ((GAME_VAR(uint8_t, ADDR(Place_Flags) + off) & 2) != 0 &&
-                (GAME_VAR(uint8_t, ADDR(Place_State) + off) & 2) == 0) {
-                return 1;
-            }
+    uint16_t id = (uint16_t)CALL(Card_Kind, kind);
+    if (id == KIND_KUNAI_WITH_CHAIN || id == KIND_METALMORPH || id == KIND_THE_MASK_OF_REMNANTS) {
+        if (place >= 5 && place < 10) {
+            Place *spot = PLACE_OF(player, place);
+            if (spot->face_up && !spot->in_use) return 1;
         }
     }
     return 0;

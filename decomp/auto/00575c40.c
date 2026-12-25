@@ -1,38 +1,38 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x575c40, CDECLCALL, uint32_t, Grave_ToHand, (uint32_t param_1, uint32_t *param_2)) {
-    volatile uint16_t *pw = (volatile uint16_t *)param_2;
-    volatile uint8_t *row = (volatile uint8_t *)(ADDR(Player_HandCount) + (param_1 & 1u) * 0xd44u);
+/* Sends a card from the graveyard to the hand, or back to the fusion pile if it is fusion material. */
 
-    if ((int32_t)CALL(Grave_FindCard, param_1, (uint32_t)param_2) < 0)
+GAME_FN(0x575c40, CDECLCALL, uint32_t, Grave_ToHand, (uint32_t player, uint32_t *card)) {
+    volatile uint16_t *card_low = (volatile uint16_t *)card;
+    volatile uint8_t *hand_count = (volatile uint8_t *)(ADDR(Player_HandCount) + (player & 1u) * 0xd44u);
+
+    if ((int32_t)CALL(Grave_FindCard, player, (uint32_t)card) < 0)
         return 0;
 
-    uint32_t id = (uint32_t)(*pw) & 0xfffu;
-    uint32_t bVar1 = (uint32_t)(*row);
-    uint32_t r1 = CALL(Card_IsFusion, id);
+    uint32_t id = (uint32_t)(*card_low) & 0xfffu;
+    uint32_t count = (uint32_t)(*hand_count);
+    uint32_t is_fusion = CALL(Card_IsFusion, id);
+    uint32_t word = *(volatile uint32_t *)card;
 
-    uint32_t d = *(volatile uint32_t *)param_2;
+    uint32_t to_spot = (PLACE_HAND + (is_fusion != 0 ? 1u : 0u)) | (count << 7);
+    uint32_t to = (to_spot << 1) | (player & 1u);
 
-    uint32_t v = (11u + (r1 != 0 ? 1u : 0u)) | (bVar1 << 7);
-    uint32_t arg3 = (v << 1) | (param_1 & 1u);
+    uint32_t serial = (((word >> 24) & 0x7fu) << 1);
+    serial = (serial + ((word >> 12) & 1u)) & 0xffu;
+    uint32_t grave_spot = (player & 1u) | (PLACE_GRAVE << 1);
+    uint32_t from = (serial << 8) | grave_spot;
 
-    uint32_t al = (((d >> 24) & 0x7fu) << 1);
-    al = (al + ((d >> 12) & 1u)) & 0xffu;
-    uint32_t cl = (param_1 & 1u) | 0x1cu;
-    uint32_t arg2 = (al << 8) | cl;
+    CALL(Event_Post, EVENT_MOVE_CARD, from, to, 0u);
 
-    CALL(Event_Post, 0x8eu, arg2, arg3, 0u);
-
-    uint32_t id2 = (uint32_t)(*pw) & 0xfffu;
-    uint32_t r2 = CALL(Card_IsFusion, id2);
-    if (r2 != 0)
+    id = (uint32_t)(*card_low) & 0xfffu;
+    if (CALL(Card_IsFusion, id) != 0)
         return 1;
 
-    uint32_t b2 = (uint32_t)(*row);
-    uint32_t id3 = (uint32_t)(*pw) & 0xfffu;
-    uint32_t cardId = CALL(Card_Kind, id3);
+    count = (uint32_t)(*hand_count);
+    id = (uint32_t)(*card_low) & 0xfffu;
+    uint32_t kind = CALL(Card_Kind, id);
 
-    uint32_t flags = ((param_1 != 0) ? 0x8000u : 0u) | 0x1fu;
-    CALL(Event_Post, flags, cardId, b2, 0u);
+    uint32_t number = ((player != 0) ? 0x8000u : 0u) | EVENT_SHOW_HAND_CARD;
+    CALL(Event_Post, number, kind, count, 0u);
     return 1;
 }

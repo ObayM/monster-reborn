@@ -1,31 +1,24 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57bf30, CDECLCALL, uint32_t, Target_FireFistBear, (uint8_t *param_1, uint32_t param_2)) {
-    uint32_t low = param_2 & 0xffu;
-    uint32_t u = (param_2 >> 8) & 0xffu;
-    uint32_t p;
-    uint32_t offset;
-    uint16_t v;
+/* Targets a face-down monster of the other player, only in defense position */
+GAME_FN(0x57bf30, CDECLCALL, uint32_t, Target_FireFistBear, (Effect *effect, uint32_t target)) {
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
+    Place *spot;
 
-    if (low != 1u - (uint32_t)(param_1[2] & 1u)) {
+    if (player != 1u - (FIELD(uint8_t, effect, 2) & 1u)) {
         return 0;
     }
-    if ((int32_t)u >= 5) {
-        return 0;
-    }
-
-    p = low & 1u;
-    offset = u * 0x90u + p * 0xd44u;
-
-    v = *(const uint16_t *)(ADDR(Place_Card) + offset);
-    if ((v & 0xfffu) == 0) {
+    if ((int32_t)place >= 5) {
         return 0;
     }
 
-    v = *(const uint16_t *)(ADDR(Place_Flags) + offset);
-    if ((v & 2u) != 0) {
+    spot = PLACE_OF(player, place);
+    if (spot->card.id == 0) {
         return 0;
     }
-
-    return (uint32_t)(v & 1u);
+    if (spot->face_up) {
+        return 0;
+    }
+    return spot->defense;
 }

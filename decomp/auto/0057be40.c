@@ -1,62 +1,55 @@
-#include "../decomp.h"
+#include "../types/chain.h"
 
-GAME_FN(0x57be40, CDECLCALL, uint32_t, Target_ShadowOfEyes, (int32_t param_1, uint32_t param_2)) {
-    uint32_t side;
-    uint32_t idx;
-    uint32_t off;
-    uint16_t flags;
+/* Shadow of Eyes targets a face-down defense monster of the other player that was just set or summoned */
+GAME_FN(0x57be40, CDECLCALL, uint32_t, Target_ShadowOfEyes, (Effect *effect, uint32_t target)) {
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
+    Place *spot = PLACE_OF(player, place);
     int32_t count;
     int32_t i;
-    uint8_t t;
-    uint16_t w;
 
-    side = param_2 & 0xff;
-    idx = (param_2 >> 8) & 0xff;
-    off = (param_2 & 1) * 0xd44 + idx * 0x90;
-
-    if ((*(uint16_t *)(ADDR(Place_Card) + off) & 0xfff) == 0) {
+    if (spot->card.id == 0) {
         return 0;
     }
-    if (side == ((*(uint8_t *)((uint8_t *)param_1 + 2)) & 1)) {
+    if (player == effect->player) {
         return 0;
     }
-    if ((int32_t)idx >= 5) {
+    if ((int32_t)place >= 5) {
         return 0;
     }
-
-    flags = *(uint16_t *)(ADDR(Place_Flags) + off);
-    if (flags & 2) {
+    if (spot->face_up) {
         return 0;
     }
-    if (!(flags & 1)) {
+    if (!spot->defense) {
+        return 0;
+    }
+    if (CALL(Place_CanBeTargeted, player, place) == 0) {
         return 0;
     }
 
-    if (CALL(Place_CanBeTargeted, side, idx) == 0) {
-        return 0;
-    }
-
-    count = (int32_t)((Trigger_State >> 8) & 0x7f);
+    count = CHAIN_STATE.trigger_count;
     if (count <= 0) {
         return 0;
     }
 
     for (i = 0; i < count; i++) {
-        t = *(uint8_t *)(ADDR(Trigger_Kinds) + (uint32_t)i);
-        if (t != 8 && t != 7) {
+        uint8_t kind = CHAIN_STATE.trigger_kinds[i];
+        uint16_t about;
+
+        if (kind != TRIGGER_SPECIAL_SUMMON && kind != TRIGGER_SET_OR_TURNED) {
             continue;
         }
-        w = *(uint16_t *)(ADDR(Trigger_Places) + (uint32_t)i * 4);
-        if (side != ((w >> 8) & 1)) {
+        about = (uint16_t)CHAIN_STATE.trigger_places[i];
+        if (player != (about >> 8 & 1)) {
             continue;
         }
-        if (idx != ((w >> 9) & 0xf)) {
+        if (place != (about >> 9 & 0xf)) {
             continue;
         }
-        if (w & 0x4000) {
+        if (about & 0x4000) {
             continue;
         }
-        if (w & 0x2000) {
+        if (about & 0x2000) {
             return 1;
         }
     }

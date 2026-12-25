@@ -1,46 +1,34 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x570420, CDECLCALL, uint32_t, Card_IsFaceUp, (uint32_t p1, uint32_t p2, int32_t p3)) {
-    switch (p2) {
-    case 0xb:
-        if (p1 != (GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1)) {
-            if (CALL(Player_HandIsOpen, p1) == 0)
-                return 0;
-        }
+GAME_FN(0x570420, CDECLCALL, uint32_t, Card_IsFaceUp, (uint32_t player, uint32_t place, int32_t idx)) {
+    switch (place) {
+    case PLACE_HAND:
+        if (player != (Duel_Seats & 1) && !CALL(Player_HandIsOpen, player))
+            return 0;
         return 1;
-    case 0xc:
+    case PLACE_FUSION:
         return 0;
-    case 0xd: {
-        uint32_t a = p1 & 1;
-        return CALL(Hand_IsParasite, p1, ADDR(Player_Deck) + ((uint32_t)p3 + a * 849) * 4);
-    }
-    case 0xe:
+    case PLACE_DECK:
+        return CALL(Hand_IsParasite, player, ADDR(Player_Deck) + ((uint32_t)idx + (player & 1) * 849) * 4);
+    case PLACE_GRAVE:
         return 1;
-    case 0xf: {
-        uint32_t a = p1 & 1;
-        uint32_t idx = (uint32_t)p3 + a * 849 * 2;
-        uint32_t b = *(volatile uint8_t *)(ADDR(Player_BanishedHow) + idx * 2);
-        if (b == 0x40)
-            return (uint32_t)(*(volatile uint8_t *)(ADDR(Player_BanishedHowHigh) + idx * 2) >> 1) & 1;
-        if (b == 0x80)
+    case PLACE_BANISHED: {
+        uint32_t slot = (uint32_t)idx + (player & 1) * 849 * 2;
+        uint8_t how = *(volatile uint8_t *)(ADDR(Player_BanishedHow) + slot * 2);
+        if (how == 0x40)
+            return (*(volatile uint8_t *)(ADDR(Player_BanishedHowHigh) + slot * 2) >> 1) & 1;
+        if (how == 0x80)
             return 0;
         return 1;
     }
-    default: {
-        int32_t s = (int32_t)(p2 + (uint32_t)p3);
-        if (s > 10) {
-            uint32_t v = Battle_State & 0xffff;
-            uint32_t ptr;
-            if (p1 == (v & 1) && p2 == ((v >> 8) & 7))
-                ptr = ADDR(Battle_AttackerCard);
-            else
-                ptr = ADDR(Battle_TargetCard);
-            return (uint32_t)(*(volatile uint8_t *)(ptr + 6) >> 1) & 1;
-        } else {
-            uint32_t a = p1 & 1;
-            uint32_t addr = ADDR(Place_Flags) + (uint32_t)s * 144 + a * 849 * 4;
-            return (uint32_t)(*(volatile uint8_t *)addr >> 1) & 1;
-        }
     }
+
+    int32_t spot = (int32_t)(place + (uint32_t)idx);
+    if (spot > PLACE_FIELD) {
+        uint32_t state = Battle_State & 0xffff;
+        uint32_t copy = (player == (state & 1) && place == ((state >> 8) & 7))
+            ? ADDR(Battle_AttackerCard) : ADDR(Battle_TargetCard);
+        return (*(volatile uint8_t *)(copy + 6) >> 1) & 1;
     }
+    return (*(volatile uint8_t *)(ADDR(Place_Flags) + (uint32_t)spot * 144 + (player & 1) * 849 * 4) >> 1) & 1;
 }

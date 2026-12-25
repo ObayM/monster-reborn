@@ -1,160 +1,156 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
+/* takes the card of a table place off the table: marks it as leaving, posts where it goes and lets the cards tied to it react */
 GAME_FN(0x576b30, CDECLCALL, uint32_t, Place_SendCard,
-        (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4, uint32_t param_5)) {
-    uint32_t side = param_1 & 1u;
-    uint32_t card_offset = param_2 * 0x90u + side * 0xd44u;
+        (uint32_t player, uint32_t slot, uint32_t dest, uint32_t how, uint32_t kind)) {
+    uint32_t side = player & 1u;
+    uint32_t card_offset = slot * 0x90u + side * 0xd44u;
     uint8_t *card = (uint8_t *)(ADDR(Place_Card) + card_offset);
     uint32_t card_id = FIELD(uint16_t, card, 0) & 0xfffu;
-    uint32_t r20 = CALL(Card_Type, param_5);
+    uint32_t card_type = CALL(Card_Type, kind);
 
-    if ((((uint16_t)r20 == 0x16u) && (CALL(Monster_IgnoresSpells, param_1, param_2) != 0u)) ||
-        ((param_3 != 0xeu && param_3 != 0xfu &&
-          ((FIELD(uint8_t, card, 0x8c) & 4u) != 0u))) ||
+    if (((uint16_t)card_type == TYPE_SPELL && CALL(Monster_IgnoresSpells, player, slot) != 0u) ||
+        (dest != PLACE_GRAVE && dest != PLACE_BANISHED && (FIELD(uint8_t, card, 0x8c) & 4u) != 0u) ||
         card_id == 0u) {
         return 0u;
     }
 
-    uint32_t mask = 1u << (((param_1 << 4) + param_2) & 31u);
+    uint32_t mask = 1u << (((player << 4) + slot) & 31u);
     if ((Place_Leaving & mask) != 0u) {
         return 0u;
     }
 
-    uint32_t x34 = (~param_4 >> 3) & 1u;
-    uint32_t p4_bit1 = (param_4 >> 1) & 1u;
-    uint32_t p3 = param_3;
-    uint32_t bVar3 = 0u;
+    uint32_t not_face_down = (~how >> 3) & 1u;
+    uint32_t how_bit1 = (how >> 1) & 1u;
+    uint32_t not_token = 0u;
 
-    if (p3 == 0xeu) {
-        uint16_t idv = (uint16_t)CALL(Card_Kind, card_id);
-        if (idv < 0x780u) {
-            bVar3 = 1u;
+    /* a token sent to the graveyard vanishes instead, the events say which */
+    if (dest == PLACE_GRAVE) {
+        uint16_t card_kind = (uint16_t)CALL(Card_Kind, card_id);
+        if (card_kind < KIND_INSECT_MONSTER_TOKEN) {
+            not_token = 1u;
         } else {
-            idv = (uint16_t)CALL(Card_Kind, card_id);
-            bVar3 = (idv > 0x783u) ? 1u : 0u;
+            card_kind = (uint16_t)CALL(Card_Kind, card_id);
+            not_token = (card_kind > KIND_SLIME_TOKEN) ? 1u : 0u;
         }
     }
 
     uint32_t card_val = FIELD(uint32_t, card, 0);
-    uint32_t edi = ((((card_val >> 12) & 1u) + (((card_val >> 24) & 0x7fu) * 2u)) & 0xffu);
+    uint32_t serial = ((((card_val >> 12) & 1u) + (((card_val >> 24) & 0x7fu) * 2u)) & 0xffu);
 
-    if (p3 == 0xeu && (param_4 & 0x10000u) != 0u) {
-        p3 = 0xfu;
-        bVar3 = 0u;
+    if (dest == PLACE_GRAVE && (how & 0x10000u) != 0u) {
+        dest = PLACE_BANISHED;
+        not_token = 0u;
     }
 
+    /* the card, where it lies and where it goes packed in one number, as the queue and trigger take it */
     uint32_t flags_word = FIELD(uint16_t, card, 6);
-    uint32_t built;
-    built = (x34 == 0u) ? 1u : 0u;
-    built = (built << 4) | (p3 & 0xfu);
-    built = (built << 1) | ((param_4 ^ param_1) & 1u);
-    built = (built << 2) | (flags_word & 2u);
-    built = (built << 1) | p4_bit1;
-    built = (built << 1) | (flags_word & 1u);
-    built = (built << 4) | (param_2 & 0xfu);
-    built = (built << 1) | side;
-    built <<= 8;
-    edi = (edi & 0xff8080ffu) | built;
+    uint32_t packed;
+    packed = (not_face_down == 0u) ? 1u : 0u;
+    packed = (packed << 4) | (dest & 0xfu);
+    packed = (packed << 1) | ((how ^ player) & 1u);
+    packed = (packed << 2) | (flags_word & 2u);
+    packed = (packed << 1) | how_bit1;
+    packed = (packed << 1) | (flags_word & 1u);
+    packed = (packed << 4) | (slot & 0xfu);
+    packed = (packed << 1) | side;
+    packed <<= 8;
+    serial = (serial & 0xff8080ffu) | packed;
 
-    Place_Leaving = Place_Leaving | mask;
+    Place_Leaving |= mask;
 
-    if ((param_4 & 0x1000u) != 0u) {
-        uint32_t p1 = ((param_1 != 0u) ? 0x8000u : 0u) | 0x95u;
-        uint32_t p3arg = (bVar3 == 0u) ? 1u : 0u;
-        CALL(Event_Post, p1, param_2, p3arg, 0u);
-    } else if (p4_bit1 != 0u) {
-        uint32_t p3arg = (bVar3 != 0u) ? 1u : 0x10u;
-        uint32_t p1 = ((param_1 != 0u) ? 0x8000u : 0u) | 0x79u;
-        CALL(Event_Post, p1, param_2, p3arg, param_4);
-    } else if ((int32_t)p3 <= 10) {
-        uint32_t hi = (param_1 != 0u) ? 0x8000u : 0u;
-        uint32_t bit17;
-        uint32_t low_p1;
+    if ((how & 0x1000u) != 0u) {
+        uint32_t number = ((player != 0u) ? 0x8000u : 0u) | EVENT_TRIBUTE;
+        uint32_t arg = (not_token == 0u) ? 1u : 0u;
+        CALL(Event_Post, number, slot, arg, 0u);
+    } else if (how_bit1 != 0u) {
+        uint32_t arg = (not_token != 0u) ? 1u : 0x10u;
+        uint32_t number = ((player != 0u) ? 0x8000u : 0u) | EVENT_DESTROY;
+        CALL(Event_Post, number, slot, arg, how);
+    } else if ((int32_t)dest <= PLACE_FIELD) {
+        uint32_t player_bit = (player != 0u) ? 0x8000u : 0u;
         uint32_t arg2;
         uint32_t arg3;
 
-        CALL(Event_Post, hi | 0x8du, param_2, 1u, 0u);
+        CALL(Event_Post, player_bit | EVENT_CLEAR_LINKS, slot, 1u, 0u);
 
-        bit17 = ((param_4 & 0x20000u) != 0u) ? 1u : 0u;
-        low_p1 = param_1 & 0xffu;
-        arg2 = ((param_2 & 0xffu) << 8) | low_p1;
-        arg3 = ((p3 & 0xffu) << 8) | ((bit17 ^ low_p1) & 0xffu);
-        CALL(Event_Post, hi | 0x83u, arg2, arg3, 0u);
+        uint32_t other_side = ((how & 0x20000u) != 0u) ? 1u : 0u;
+        uint32_t player_low = player & 0xffu;
+        arg2 = ((slot & 0xffu) << 8) | player_low;
+        arg3 = ((dest & 0xffu) << 8) | ((other_side ^ player_low) & 0xffu);
+        CALL(Event_Post, player_bit | EVENT_MOVE_TO_PLACE, arg2, arg3, 0u);
     } else {
-        uint16_t idv = (uint16_t)CALL(Card_Kind, card_id);
-        uint32_t in_range = 0u;
+        uint16_t card_kind = (uint16_t)CALL(Card_Kind, card_id);
+        uint32_t is_token = 0u;
 
-        if (idv >= 0x780u) {
-            idv = (uint16_t)CALL(Card_Kind, card_id);
-            if (idv <= 0x783u) {
-                in_range = 1u;
+        if (card_kind >= KIND_INSECT_MONSTER_TOKEN) {
+            card_kind = (uint16_t)CALL(Card_Kind, card_id);
+            if (card_kind <= KIND_SLIME_TOKEN) {
+                is_token = 1u;
             }
         }
 
-        if (in_range) {
-            uint32_t p1 = ((param_1 != 0u) ? 0x8000u : 0u) | 0x79u;
-            CALL(Event_Post, p1, param_2, 1u, 0u);
+        if (is_token != 0u) {
+            uint32_t number = ((player != 0u) ? 0x8000u : 0u) | EVENT_DESTROY;
+            CALL(Event_Post, number, slot, 1u, 0u);
         } else {
-            uint32_t bit17 = ((param_4 & 0x20000u) != 0u) ? 1u : 0u;
-            uint32_t card_bit = (FIELD(uint32_t, card, 0) >> 12) & 1u;
-            uint32_t x = bit17 ^ card_bit;
-            uint32_t sel = p3 - 0xbu;
-            uint32_t bVar10 = 0u;
-            uint32_t edx0;
-            uint32_t dx_upper;
-            uint32_t ecx1;
+            uint32_t other_side = ((how & 0x20000u) != 0u) ? 1u : 0u;
+            uint32_t owner = (FIELD(uint32_t, card, 0) >> 12) & 1u;
+            uint32_t pile_player = other_side ^ owner;
+            uint32_t pile = dest - 0xbu;
+            uint32_t index = 0u;
+            uint32_t code;
+            uint32_t code_high;
+            uint32_t packed_spot;
             uint32_t arg3;
             uint32_t arg2;
 
-            if (sel <= 4u) {
-                if (sel == 0u) {
-                    uint32_t sx = x & 1u;
-                    edx0 = 0x351u * sx;
-                    bVar10 = *(uint8_t *)(ADDR(Player_HandCount) + sx * 0xd44u);
-                } else if (sel == 2u) {
-                    edx0 = sel;
-                    bVar10 = 0u;
+            if (pile <= 4u) {
+                if (pile == 0u) {
+                    uint32_t pile_side = pile_player & 1u;
+                    code = 0x351u * pile_side;
+                    index = *(uint8_t *)(ADDR(Player_HandCount) + pile_side * 0xd44u);
+                } else if (pile == 2u) {
+                    code = pile;
+                    index = 0u;
                 } else {
-                    edx0 = sel;
-                    bVar10 = 1u;
+                    code = pile;
+                    index = 1u;
                 }
             } else {
-                edx0 = sel;
-                bVar10 = 0u;
+                code = pile;
+                index = 0u;
             }
 
-            dx_upper = edx0 & 0xffff0000u;
-            ecx1 = ((bVar10 & 0xffu) << 7) | dx_upper | (p3 & 0x7fu);
-            arg3 = (ecx1 << 1) | (x & 1u);
-            arg2 = (((dx_upper | (param_2 & 0x7fu)) << 1) |
-                    (arg3 & 0xffff0000u) | (param_1 & 1u));
-            CALL(Event_Post, 0x8fu, arg2, arg3, param_4);
+            code_high = code & 0xffff0000u;
+            packed_spot = ((index & 0xffu) << 7) | code_high | (dest & 0x7fu);
+            arg3 = (packed_spot << 1) | (pile_player & 1u);
+            arg2 = (((code_high | (slot & 0x7fu)) << 1) | (arg3 & 0xffff0000u) | (player & 1u));
+            CALL(Event_Post, EVENT_MOVE_PLACE_CARD, arg2, arg3, how);
         }
     }
 
-    if (bVar3 != 0u) {
-        uint32_t card_bit = (FIELD(uint32_t, card, 0) >> 12) & 1u;
-        CALL(Field_CountCoffinSeller, card_bit, 1u);
+    if (not_token != 0u) {
+        uint32_t owner = (FIELD(uint32_t, card, 0) >> 12) & 1u;
+        CALL(Field_CountCoffinSeller, owner, 1u);
     }
 
-    if ((int32_t)p3 > 10) {
-        uint16_t idv;
+    if ((int32_t)dest > PLACE_FIELD) {
+        uint16_t card_kind;
 
-        CALL(Card_QueueLeftField, edi, card);
+        CALL(Card_QueueLeftField, serial, card);
 
-        idv = (uint16_t)CALL(Card_Kind, card_id);
-        if (idv < 0x780u) {
-            uint32_t sel = (uint32_t)(Duel_Phase & 1u);
-            CALL(Trigger_Post, sel, 0x1cu, edi);
+        card_kind = (uint16_t)CALL(Card_Kind, card_id);
+        if (card_kind < KIND_INSECT_MONSTER_TOKEN) {
+            CALL(Trigger_Post, (uint32_t)(Duel_Phase & 1u), 0x1cu, serial);
         } else {
-            idv = (uint16_t)CALL(Card_Kind, card_id);
-            if (idv > 0x783u) {
-                uint32_t sel = (uint32_t)(Duel_Phase & 1u);
-                CALL(Trigger_Post, sel, 0x1cu, edi);
+            card_kind = (uint16_t)CALL(Card_Kind, card_id);
+            if (card_kind > KIND_SLIME_TOKEN) {
+                CALL(Trigger_Post, (uint32_t)(Duel_Phase & 1u), 0x1cu, serial);
             }
         }
     }
 
-    CALL(Place_DestroyDependents, card, param_1, param_2, param_4);
+    CALL(Place_DestroyDependents, card, player, slot, how);
     return 1u;
 }

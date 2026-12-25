@@ -1,28 +1,22 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* destroys the shared-reference object, unlinking it from its partner list and resetting its vtable */
-GAME_FN(0x448f10, THISCALL, void, SharedRef_DestructNoticeWindow, (uint32_t *self)) {
-    self[0] = ADDR(NoticeWindowRef_Vtable);
+/* lets go of the referenced object: on an empty ring it destroys it, otherwise it just unlinks the node */
+GAME_FN(0x448f10, THISCALL, void, SharedRef_DestructNoticeWindow, (SharedRef *self)) {
+    self->vtbl = ADDR(NoticeWindowRef_Vtable);
 
-    if (self[2] != 0) {
-        if (self[2] == (uint32_t)self) {
-            uint32_t obj = self[1];
-            if (obj != 0) {
-                CALL_THIS(((uint32_t *)(*(uint32_t *)obj))[0], (void *)obj, 1);
+    if (self->next) {
+        if (self->next == self) {
+            if (self->obj) {
+                VCALL(self->obj, 0, 1);
             }
         } else {
-            uint32_t node = self[2];
-            uint32_t prev = self[3];
-            *(uint32_t *)(node + 0xc) = prev;
-
-            uint32_t prev2 = self[3];
-            uint32_t node2 = self[2];
-            *(uint32_t *)(prev2 + 0x8) = node2;
+            self->next->prev = self->prev;
+            self->prev->next = self->next;
         }
-        self[3] = 0;
-        self[2] = 0;
+        self->prev = NULL;
+        self->next = NULL;
     }
 
-    self[1] = 0;
-    self[0] = ADDR(BaseRef_Vtable);
+    self->obj = NULL;
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

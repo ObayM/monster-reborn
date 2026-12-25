@@ -1,12 +1,8 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x594860, CDECLCALL, uint32_t, Ask_Copycat, (uint32_t obj, uint32_t arg)) {
-    uint32_t g = Duel_Seats;
-    uint32_t flag = (g >> 1) & 3;
-    uint32_t bit = *(uint8_t *)(obj + 2) & 1;
-
-    if ((flag >> (bit & 31)) & 1) {
-        return CALL(Cpu_AskTarget, obj, arg, 0x4de);
+GAME_FN(0x594860, CDECLCALL, uint32_t, Ask_Copycat, (Effect *effect, Effect *cause)) {
+    if (IS_COMPUTER(effect->player)) {
+        return CALL(Cpu_AskTarget, effect, cause, 0x4de);
     }
-    return CALL(Ask_PickTarget, obj, arg);
+    return CALL(Ask_PickTarget, effect, cause);
 }

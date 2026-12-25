@@ -1,13 +1,12 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
-/* returns (virtual call result at vtbl+0x24 of the virtual-base subobject) * 1000 / (*(this[-0x10] + 8)) */
+/* duration in milliseconds: the complete reader's byte size, times 1000, over the format's bytes per second */
 GAME_FN(0x492300, THISCALL, uint32_t, PcmReader_GetDurationMs, (uint8_t *self)) {
-    uint8_t *vb = FIELD(uint8_t *, self, -0x14);
-    int32_t off = FIELD(int32_t, vb, 4);
-    uint8_t *obj = self + off - 0x14;
-    uint32_t v = CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, obj, 0), 0x24), obj);
-    uint8_t *other = FIELD(uint8_t *, self, -0x10);
-    uint32_t d = FIELD(uint32_t, other, 8);
-    uint64_t p = (uint64_t)v * 1000u;
-    return (uint32_t)(p / d);
+    uint32_t vbtable = FIELD(uint32_t, self, -0x14);
+    int32_t to_complete = FIELD(int32_t, vbtable, 4);
+    uint8_t *reader = self + to_complete - 0x14;
+    uint32_t size = VCALL(reader, READER_GET_SIZE);
+    WaveFormat *format = FIELD(WaveFormat *, self, -0x10);
+    uint64_t scaled = (uint64_t)size * 1000u;
+    return (uint32_t)(scaled / format->bytes_per_second);
 }

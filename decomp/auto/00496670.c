@@ -1,6 +1,5 @@
-#include "../decomp.h"
+#include "../types/win_app.h"
 
-/* enters the critical section located at this+4 */
-GAME_FN(0x496670, THISCALL, uint32_t, Lockable_Enter, (uint8_t *self)) {
-    return WIN32(EnterCriticalSection, (uint32_t)(self + 4));
+GAME_FN(0x496670, THISCALL, uint32_t, Lockable_Enter, (Lockable *self)) {
+    return WIN32(EnterCriticalSection, &self->section);
 }

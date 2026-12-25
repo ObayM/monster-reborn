@@ -1,56 +1,54 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x5912f0, CDECLCALL, uint16_t, Run_BaitDoll, (uint8_t *p)) {
-    if (p[4] & 4) {
+GAME_FN(0x5912f0, CDECLCALL, uint16_t, Run_BaitDoll, (Effect *effect)) {
+    if (effect->negated) {
         return 0;
     }
-    if (CALL(Effect_TargetIsThere, (uint32_t)p, 0, 0) == 0) {
+    if (CALL(Effect_TargetIsThere, effect, 0, 0) == 0) {
         return 0;
     }
 
-    uint32_t t = CALL(Effect_GetTarget, (uint32_t)p, 0);
-    uint32_t b7 = t & 0xff;
-    uint32_t b5 = (t >> 8) & 0xff;
-    uint32_t b4 = b7 & 1;
+    uint32_t target = CALL(Effect_GetTarget, effect, 0);
+    uint32_t target_player = target & 0xff;
+    uint32_t target_place_no = (target >> 8) & 0xff;
+    uint32_t target_offset = 0x90u * target_place_no + 0xd44u * (target_player & 1);
+    *(uint32_t *)((uint8_t *)guest_frame() + 0xc) = target_offset;
 
-    uint32_t idx = 0x90u * b5 + 0xd44u * b4;
-    *(uint32_t *)((uint8_t *)guest_frame() + 0xc) = idx;
+    Place *target_place = PLACE_OF(target_player, target_place_no);
+    uint32_t card = target_place->card.id;
+    if (card != 0 && !target_place->face_up) {
+        CALL(Place_TurnOverBy, effect, target_player, target_place_no, 0);
+        CALL(Event_ShowFlip, target_player, card);
 
-    uint32_t bx = (uint32_t)*(uint16_t *)(uintptr_t)(ADDR(Place_Card) + idx) & 0xfffu;
-    if (bx != 0 && (*(uint8_t *)(uintptr_t)(ADDR(Place_Flags) + idx) & 2) == 0) {
-        CALL(Place_TurnOverBy, (uint32_t)p, b7, b5, 0);
-        CALL(Event_ShowFlip, b7, bx);
+        uint32_t ev1 = EVENT_OF(effect->player, EVENT_WAIT);
+        CALL(Event_Post, ev1, 15, 0, 0);
 
-        uint32_t w2 = (uint32_t)*(uint16_t *)(p + 2);
-        uint32_t ev1 = (uint32_t)((uint16_t)(w2 << 15) | 0xf1u);
-        CALL(Event_Post, ev1, 0xf, 0, 0);
-
-        uint32_t v = CALL(Card_Type, bx);
-        if ((uint16_t)v == 0x15 && (p[4] & 0x10) == 0) {
-            uint32_t bx16 = bx & 0xffff;
-            *(uint32_t *)((uint8_t *)guest_frame() + 4) = bx16;
-            if (CALL(Place_CanUseSet, b7, b5, bx16) == 0) {
-                CALL(Place_DestroyBy, (uint32_t)p, b7, b5);
+        uint32_t card_type = (uint16_t)CALL(Card_Type, card);
+        if (card_type == TYPE_TRAP && (effect->flags & 0x10) == 0) {
+            uint32_t card16 = card & 0xffff;
+            *(uint32_t *)((uint8_t *)guest_frame() + 4) = card16;
+            if (CALL(Place_CanUseSet, target_player, target_place_no, card16) == 0) {
+                CALL(Place_DestroyBy, effect, target_player, target_place_no);
             } else {
-                CALL(Event_ShowEffect, b7, bx, b5);
-                uint32_t d = *(uint32_t *)(uintptr_t)(ADDR(Place_Card) + idx);
-                uint32_t B = ((d >> 12) & 1) + ((d >> 24) & 0x7f) * 2;
-                uint32_t A = (((b5 & 0x1f) | (b7 << 15)) << 16) | bx16;
-                CALL(Effect_QueueAlways, A, B);
+                CALL(Event_ShowEffect, target_player, card, target_place_no);
+                uint32_t card_word = target_place->card.word;
+                uint32_t serial = Card_Serial(card_word);
+                uint32_t queue_args = (((target_place_no & 0x1f) | (target_player << 15)) << 16) | card16;
+                CALL(Effect_QueueAlways, queue_args, serial);
             }
         } else {
-            CALL(Place_TurnOverBy, (uint32_t)p, b7, b5, 0);
+            CALL(Place_TurnOverBy, effect, target_player, target_place_no, 0);
         }
     }
 
-    uint32_t word = (uint32_t)*(uint16_t *)(p + 2);
-    uint32_t row = word & 1;
-    uint32_t col = (word >> 1) & 0x1f;
-    uint32_t idx2 = 0x90u * col + 0xd44u * row;
-    uint32_t e = *(uint32_t *)(uintptr_t)(ADDR(Place_Card) + idx2);
-    if ((e & 0xfff) != 0) {
-        CALL(Place_ReturnToDeckBy, (uint32_t)p, row, col);
-        uint32_t ev2 = ((((e >> 12) & 1) != 0) ? 0x8000u : 0u) | 0x60u;
+    uint16_t from = effect->from;
+    uint32_t from_player = from & 1;
+    uint32_t from_place_no = (from >> 1) & 0x1f;
+    Place *from_place = PLACE_OF(from_player, from_place_no);
+    Card from_card = from_place->card;
+    if (from_card.id != 0) {
+        CALL(Place_ReturnToDeckBy, effect, from_player, from_place_no);
+        uint32_t ev2 = EVENT_OF(from_card.owner, EVENT_SHUFFLE_DECK);
         CALL(Event_Post, ev2, 1, 0, 0);
     }
     return 0;

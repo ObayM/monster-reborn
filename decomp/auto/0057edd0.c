@@ -1,16 +1,19 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57edd0, CDECLCALL, uint32_t, Hand_CanUseCard, (uint32_t p1, int32_t p2, uint32_t p3)) {
-    uint16_t rec[10];
-    uint32_t a = p1 & 1;
-    uint32_t v;
-    uint32_t t;
+/* can the hand card be used from where it lies: builds the Effect for Effect_CanUseSet word by word */
+GAME_FN(0x57edd0, CDECLCALL, uint32_t, Hand_CanUseCard, (uint32_t player, int32_t hand_index, uint32_t id))
+{
+    uint16_t request[10];   /* an Effect, laid out as words */
+    uint32_t who = player & 1;
+    uint32_t word;
+    uint32_t serial;
     int i;
-    rec[0] = (uint16_t)p3;
-    for (i = 3; i < 10; i++) rec[i] = 0;
-    rec[1] = (uint16_t)(0x16 | a);
-    v = GAME_VAR(uint32_t, ADDR(Player_Hand) + ((uint32_t)p2 + a * 0x351) * 4);
-    t = (((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2) << 5;
-    rec[2] = (uint16_t)(t & 0x1fe0);
-    return CALL(Effect_CanUseSet, (uint32_t)rec, 0);
+
+    request[0] = (uint16_t)id;
+    for (i = 3; i < 10; i++) request[i] = 0;
+    request[1] = (uint16_t)(0x16 | who);    /* from: PLACE_HAND, the player in its low bit */
+    word = GAME_VAR(uint32_t, ADDR(Player_Hand) + ((uint32_t)hand_index + who * 0x351) * 4);
+    serial = Card_Serial(word);
+    request[2] = (uint16_t)(serial << 5);   /* flags: the card's serial number */
+    return CALL(Effect_CanUseSet, (uint32_t)request, 0);
 }

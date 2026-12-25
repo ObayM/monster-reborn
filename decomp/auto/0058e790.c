@@ -1,11 +1,13 @@
-#include "../cards.h"
+#include "../types/duel.h"
 
-GAME_FN(0x58e790, CDECLCALL, uint16_t, Run_Copycat, (uint8_t *card))
+/* Copycat: marks itself with the lasting effect of the face-up card it points at */
+GAME_FN(0x58e790, CDECLCALL, uint16_t, Run_Copycat, (Effect *effect))
 {
     uint32_t target;
-    if (!CALL(Effect_TargetIsThere, card, 0, &target)) return 0;
-    uint8_t *there = PLACE(target, target >> 8 & 0xff);
-    if (!ID(there) || !(there[6] & 2)) return 0;
-    CALL(Event_AddLink, OWNER(card), ID(there) | 0x6000, (EFFECT_AT(card) >> 1 & 0x1f) << 8 | OWNER(card), 0xb);
+    if (!CALL(Effect_TargetIsThere, effect, 0, &target)) return 0;
+    uint32_t player = target & 0xff, place = target >> 8 & 0xff;
+    Place *there = PLACE_OF(player, place);
+    if (!there->card.id || !there->face_up) return 0;
+    CALL(Event_AddLink, effect->player, there->card.id | 0x6000, TABLE_SPOT(effect->player, effect->place), LINK_LASTING_MARK);
     return 0;
 }

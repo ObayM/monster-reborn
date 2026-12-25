@@ -1,21 +1,16 @@
-#include "../decomp.h"
+#include "../types/music.h"
 
-/* adjusts this, stores it in a stack slot passed to a virtual method, and returns the updated slot or -1/-2 */
-GAME_FN(0x490c30, THISCALL, uint32_t, Music_GetFrequency, (uint32_t self)) {
-    uint32_t adjusted = self - *(uint32_t *)(self - 4);
-    uint32_t node, *slot = &node;
-
-    *slot = adjusted;
-
-    uint32_t obj = *(uint32_t *)(adjusted - 0x18);
-    if (obj == 0) {
-        return 0xffffffffu;
+/* adjusts this, then asks the sound object for its frequency into a stack slot; -1 without one, -2 if the call fails */
+GAME_FN(0x490c30, THISCALL, uint32_t, Music_GetFrequency, (uint8_t *self)) {
+    uint8_t *base = self - *(uint32_t *)(self - 4);
+    Music *music = (Music *)(base - 0x6c);
+    uint32_t frequency = (uint32_t)base;
+    void *sound = (void *)music->dsound_buffer;
+    if (sound == NULL) {
+        return 0xffffffff;
     }
-
-    uint32_t vtable = *(uint32_t *)obj;
-    uint32_t result = CALL_STD(*(uint32_t *)(vtable + 0x20), obj, slot);
-    if (result != 0) {
-        return 0xfffffffeu;
+    if (CALL_STD(*(uint32_t *)(*(uint32_t *)sound + 0x20), sound, &frequency) != 0) {
+        return 0xfffffffe;
     }
-    return *slot;
+    return frequency;
 }

@@ -1,8 +1,8 @@
-#include "../decomp.h"
+#include "../types/button.h"
 
-/* stores two 32-bit values into fields of the object */
-GAME_FN(0x447a90, THISCALL, uint32_t, Button_SetOffset, (uint32_t *self, uint32_t a, uint32_t b)) {
-    FIELD(uint32_t, self, 0xb0) = a;
-    FIELD(uint32_t, self, 0xb8) = b;
-    return a;
+/* stores the button's drawing offset */
+GAME_FN(0x447a90, THISCALL, uint32_t, Button_SetOffset, (Button *self, int32_t offset_x, int32_t offset_y)) {
+    self->offset_x = offset_x;
+    self->offset_y = offset_y;
+    return offset_x;
 }

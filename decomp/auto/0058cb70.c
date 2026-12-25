@@ -1,43 +1,28 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x58cb70, CDECLCALL, uint32_t, Run_Exchange, (uint8_t *p)) {
-    uint32_t mode;
-    uint32_t r;
+/* Carries one step of the hand exchange questions on and moves to the next card's step. */
+GAME_FN(0x58cb70, CDECLCALL, uint32_t, Run_Exchange, (Effect *effect)) {
+    if (effect->negated)
+        return (uint32_t)effect & 0xffff0000u;
 
-    if (FIELD(uint8_t, p, 4) & 4) {
-        return (uint32_t)p & 0xffff0000u;
+    switch (Ask_RunStep) {
+    case KIND_ANSATSU: {
+        uint16_t picked = Question_Result;
+        effect->targets[1] = picked;
+        uint32_t r = CALL(Event_Post, EVENT_OF(effect->player, EVENT_SWAP_HAND_CARDS), picked, effect->targets[0], 0);
+        return (r & 0xffff0000u) | 0x64;
+    }
+    case KIND_KING_OF_THE_BEASTS: {
+        uint16_t picked = Question_Result;
+        effect->targets[0] = picked;
+        uint32_t r = CALL(Question_OpponentsHandCard, 1 - effect->player);
+        return (r & 0xffff0000u) | KIND_ANSATSU;
+    }
+    case KIND_ASSAULT_MERCENARY: {
+        uint32_t r = CALL(Question_OpponentsHandCard, effect->player);
+        return (r & 0xffff0000u) | KIND_KING_OF_THE_BEASTS;
+    }
     }
 
-    mode = (uint32_t)Ask_RunStep;
-
-    if (mode == 0x7e) {
-        uint16_t w6 = FIELD(uint16_t, p, 6);
-        uint16_t gw = Question_Result;
-        uint16_t w2 = FIELD(uint16_t, p, 2);
-        uint16_t transformed = (uint16_t)(w2 << 15);
-        transformed = (uint16_t)(transformed | 0x00c7u);
-
-        FIELD(uint16_t, p, 8) = gw;
-        r = CALL(Event_Post, (uint32_t)transformed, (uint32_t)gw,
-                       (uint32_t)w6, 0u);
-        return (r & 0xffff0000u) | 0x0064u;
-    }
-
-    if (mode == 0x7f) {
-        uint16_t gw = Question_Result;
-        uint32_t bit = (uint32_t)FIELD(uint8_t, p, 2) & 1u;
-
-        FIELD(uint16_t, p, 6) = gw;
-        r = CALL(Question_OpponentsHandCard, 1u - bit);
-        return (r & 0xffff0000u) | 0x007eu;
-    }
-
-    if (mode == 0x80) {
-        uint32_t bit = (uint32_t)FIELD(uint8_t, p, 2) & 1u;
-
-        r = CALL(Question_OpponentsHandCard, bit);
-        return (r & 0xffff0000u) | 0x007fu;
-    }
-
-    return (uint32_t)p & 0xffff0000u;
+    return (uint32_t)effect & 0xffff0000u;
 }

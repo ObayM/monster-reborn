@@ -1,26 +1,19 @@
-#include "../decomp.h"
+#include "../types/popup.h"
 
-/* per-frame countdown update: steps the timer at +0x14 down by 0x20, firing virtual hooks, or triggers action when idle */
-GAME_FN(0x43e280, THISCALL, void, Popup_UpdateFade, (void *self)) {
-    uint32_t *vtbl = FIELD(uint32_t *, self, 0);
-    if (FIELD(int32_t, self, 0x14) != 0) {
-        int32_t v = FIELD(int32_t, self, 0x14) - 0x20;
-        FIELD(int32_t, self, 0x14) = v;
-        if (v == 0) {
-            CALL_THIS(vtbl[0x24 / 4], self);
+/* moves the open/close animation of a popup along, and closes it once the player has answered and it sits idle */
+GAME_FN(0x43e280, THISCALL, void, Popup_UpdateFade, (Popup *self)) {
+    if (self->fade != 0) {
+        self->fade -= 0x20;
+        if (self->fade == 0) {
+            VCALL(self, POPUP_ON_OPENED);
         }
-        if (FIELD(int32_t, self, 0x14) <= -0x100) {
-            vtbl = FIELD(uint32_t *, self, 0);
-            CALL_THIS(vtbl[0x2c / 4], self);
-            FIELD(uint8_t, self, 4) = 0;
-            return;
+        if (self->fade <= -0x100) {
+            VCALL(self, POPUP_ON_CLOSED);
+            self->active = 0;
         }
-    } else {
-        if (FIELD(uint8_t, self, 0x19) != 0) {
-            uint32_t r = CALL_THIS(vtbl[0x1c / 4], self);
-            if ((r & 0xff) != 0) {
-                CALL(Popup_Close, self, FIELD(uint32_t, self, 0x10));
-            }
+    } else if (self->done) {
+        if ((VCALL(self, POPUP_IS_IDLE) & 0xff) != 0) {
+            CALL(Popup_Close, self, self->answer);
         }
     }
 }

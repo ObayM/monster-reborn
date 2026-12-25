@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* copies the wrapper's refcounted string into out, truncating to a global length limit and sharing the buffer when untruncated */
 typedef struct GameStr GameStr;
@@ -14,70 +14,65 @@ _Static_assert(offsetof(GameStr, flag) == 0 && offsetof(GameStr, buf) == 4 &&
 
 GAME_FN(0x48e5d0, THISCALL, GameStr *, Module_GetPath, (uint8_t *self, GameStr *out)) {
     GameStr *src = (GameStr *)(self + 8);
-    uint32_t lim = String_NoPosition;
-    uint32_t srcLen;
-    uint32_t n;
+    uint32_t limit = String_NoPosition;
 
     out->flag = src->flag;
-    out->buf = 0;
-    out->len = 0;
-    out->cap = 0;
+    String_Reset((String *)out);
 
-    srcLen = src->len;
-    n = srcLen;
-    if (lim < n) {
-        n = lim;
+    uint32_t src_len = src->len;
+    uint32_t count = src_len;
+    if (limit < count) {
+        count = limit;
     }
 
+    /* erasing from the string itself */
     if (out == src) {
-        uint32_t rem;
-        uint32_t cnt;
-        if (n != 0) {
+        if (count != 0) {
             CALL(String_ThrowOutOfRange);
         }
         CALL(Str_Unshare, out);
-        rem = out->len - n;
-        cnt = lim;
-        if (rem < cnt) {
-            cnt = rem;
+        uint32_t tail = out->len - count;
+        uint32_t kept = limit;
+        if (tail < kept) {
+            kept = tail;
         }
-        if (cnt != 0) {
+        if (kept != 0) {
             uint8_t *buf = out->buf;
-            uint32_t newlen;
-            CALL(Mem_MoveBytes, buf + n, buf + n + cnt, rem - cnt);
-            newlen = out->len - cnt;
-            if ((CALL(String_Reserve, out, newlen, 0) & 0xff) != 0) {
-                CALL(String_SetLength, out, newlen);
+            uint32_t new_len;
+            CALL(Mem_MoveBytes, buf + count, buf + count + kept, tail - kept);
+            new_len = out->len - kept;
+            if ((CALL(String_Reserve, out, new_len, 0) & 0xff) != 0) {
+                CALL(String_SetLength, out, new_len);
             }
         }
         CALL(Str_Unshare, out);
         return out;
     }
 
-    if (n != 0 && n == srcLen) {
-        uint8_t *sbuf = src->buf ? src->buf : (uint8_t *)ADDR(String_Empty);
-        if (sbuf[-1] < 0xfe) {
-            uint8_t *sbuf2;
+    /* the whole untruncated text: just share its buffer while the refcount allows it */
+    if (count != 0 && count == src_len) {
+        uint8_t *text = (uint8_t *)String_Text((String *)src);
+        if (text[-1] < 0xfe) {
+            uint8_t *shared;
             CALL(String_Tidy, out, 1);
-            sbuf2 = src->buf ? src->buf : (uint8_t *)ADDR(String_Empty);
-            out->buf = sbuf2;
+            shared = (uint8_t *)String_Text((String *)src);
+            out->buf = shared;
             out->len = src->len;
             out->cap = src->cap;
-            sbuf2[-1] = (uint8_t)(sbuf2[-1] + 1);
+            shared[-1] = shared[-1] + 1;
             return out;
         }
     }
 
-    if ((CALL(String_Reserve, out, n, 1) & 0xff) != 0) {
-        uint8_t *sbuf = src->buf ? src->buf : (uint8_t *)ADDR(String_Empty);
-        uint8_t *dbuf = out->buf;
-        uint32_t i;
-        for (i = 0; i < n; i++) {
-            dbuf[i] = sbuf[i];
+    if ((CALL(String_Reserve, out, count, 1) & 0xff) != 0) {
+        uint8_t *text = (uint8_t *)String_Text((String *)src);
+        uint8_t *buf = out->buf;
+        for (uint32_t i = 0; i < count; i++) {
+            buf[i] = text[i];
         }
-        dbuf = out->buf;
-        out->len = n;
-        dbuf[n] = 0;
+        buf = out->buf;
+        out->len = count;
+        buf[count] = 0;
     }
     return out;
 }

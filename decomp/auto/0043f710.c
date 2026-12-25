@@ -1,11 +1,9 @@
-#include "../decomp.h"
+#include "../types/dialogs.h"
 
-/* forwards an argument to a helper, then to a virtual method on the sub-object at +0xe8 when +0x14 is clear */
-GAME_FN(0x43f710, THISCALL, void, OkDialog_Draw, (uint8_t *self, uint32_t arg))
+/* draws the dialog, then the OK button once the window has finished opening */
+GAME_FN(0x43f710, THISCALL, void, OkDialog_Draw, (OkDialog *self, uint32_t arg))
 {
     CALL(Dialog_Draw, self, arg);
-    if (FIELD(uint32_t, self, 0x14) == 0) {
-        uint32_t vtbl = FIELD(uint32_t, self, 0xe8);
-        CALL_THIS(FIELD(uint32_t, (void *)vtbl, 0x14), self + 0xe8, arg);
-    }
+    if (self->dialog.popup.fade == 0)
+        VCALL(&self->ok, CONTROL_DRAW, arg);
 }

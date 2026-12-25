@@ -1,35 +1,22 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x575d50, CDECLCALL, uint32_t, Grave_ToHandBy, (uint8_t *param_1, uint32_t param_2, uint32_t *param_3)) {
-    int32_t r = (int32_t)CALL(Grave_FindCard, param_2, (uint32_t)param_3);
-    if (r < 0) {
-        return 0;
-    }
+/* Grave_ToHand, but the card being shown is credited to the effect's player */
+GAME_FN(0x575d50, CDECLCALL, uint32_t, Grave_ToHandBy, (Effect *effect, uint32_t player, Card *card)) {
+    if ((int32_t)CALL(Grave_FindCard, player, card) < 0) return 0;
 
-    uint32_t side  = param_2 & 1;
-    uint32_t flag  = ((param_1[2] & 1) != param_2) ? 1u : 0u;
+    uint32_t side = player & 1;
+    uint32_t secret = effect->player != player;
+    uint32_t id = card->id;
+    uint32_t hand_count = PLAYER_OF(side)->hand_count;
+    uint32_t fusion = CALL(Card_IsFusion, id);
+    uint32_t from = side | PLACE_GRAVE << 1 | Card_Serial(card->word) << 8;
+    uint32_t to = side | (fusion ? PLACE_FUSION : PLACE_HAND) << 1 | hand_count << 8;
+    CALL(Event_Post, EVENT_MOVE_CARD, from, to, secret);
 
-    uint32_t card  = *(uint16_t *)param_3 & 0xfffu;
-    uint8_t  tbl1  = *(uint8_t *)(ADDR(Player_HandCount) + side * 0xd44);
-    uint32_t r1    = CALL(Card_IsFusion, card);
-
-    uint32_t val   = *param_3;
-    uint32_t hi    = (((val >> 24) & 0x7f) * 2 + ((val >> 12) & 1)) & 0xffu;
-    uint32_t p2    = (hi << 8) | (side | 0x1cu);
-    uint32_t p3    = (((((r1 != 0 ? 1u : 0u) + 0xbu) & 0x7fu) | ((uint32_t)tbl1 << 7)) << 1) | side;
-
-    CALL(Event_Post, 0x8eu, p2, p3, flag);
-
-    uint32_t card2 = *(uint16_t *)param_3 & 0xfffu;
-    uint32_t r2    = CALL(Card_IsFusion, card2);
-    if (r2 == 0) {
-        uint32_t side2 = param_1[2] & 1;
-        uint32_t card3 = *(uint16_t *)param_3 & 0xfffu;
-        uint8_t  tbl2  = *(uint8_t *)(ADDR(Player_HandCount) + side2 * 0xd44);
-        uint32_t id    = CALL(Card_Kind, card3);
-        uint16_t w2    = *(uint16_t *)(param_1 + 2);
-        uint32_t p1b   = ((uint32_t)(w2 & 1) << 15) | 0x1fu;
-        CALL(Event_Post, p1b, id, (uint32_t)tbl2, 0u);
-    }
+    if (CALL(Card_IsFusion, card->id)) return 1;
+    uint32_t by = effect->player;
+    hand_count = PLAYER_OF(by)->hand_count;
+    uint32_t kind = CALL(Card_Kind, card->id);
+    CALL(Event_Post, EVENT_OF(effect->player, EVENT_SHOW_HAND_CARD), kind, hand_count, 0);
     return 1;
 }

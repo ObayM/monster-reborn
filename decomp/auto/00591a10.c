@@ -1,76 +1,65 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
 /* on the table (0x4000) or in the hand (0x8000), a substitute if need be */
-GAME_FN(0x591a10, CDECLCALL, uint32_t, Fusion_FindMaterial, (uint32_t param_1, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
-    uint32_t ebp = (param_1 & 1) * 0xd44;
-    uint16_t p2 = (uint16_t)param_2;
-    uint16_t p3 = (uint16_t)param_3;
-    uint16_t p4 = (uint16_t)param_4;
-    uint8_t *tblA = (uint8_t *)ADDR(Place_Card) + ebp;
-    uint8_t *tblB = (uint8_t *)ADDR(Player_Hand) + ebp;
-    uint8_t *cntp = (uint8_t *)ADDR(Player_HandCount) + ebp;
-    uint32_t i, entry, id, code, res;
+GAME_FN(0x591a10, CDECLCALL, uint32_t, Fusion_FindMaterial,
+        (uint32_t player, uint32_t kind, uint32_t exclude_a, uint32_t exclude_b)) {
+    uint16_t wanted = (uint16_t)kind;
+    uint16_t skip_a = (uint16_t)exclude_a;
+    uint16_t skip_b = (uint16_t)exclude_b;
+    Player *owner = PLAYER_OF(player);
 
-    for (i = 0; i < 5; i++) {
-        id = *(uint32_t *)(tblA + i * 0x90) & 0xfff;
+    for (uint32_t i = 0; i < 5; i++) {
+        Place *place = PLACE_OF(player, i);
+        uint32_t id = place->card.id;
         if (id == 0) continue;
-        if (CALL(Monster_IgnoresSpells, param_1, i) != 0) continue;
-        entry = *(uint32_t *)(tblA + i * 0x90);
-        code = ((entry >> 12) & 1) + ((entry >> 24) & 0x7f) * 2;
+        if (CALL(Monster_IgnoresSpells, player, i) != 0) continue;
+        uint32_t code = Card_Serial(place->card.word);
         if (CALL(Card_IsProhibited, id, code) != 0) continue;
-        if ((CALL(Card_Kind, id) & 0xffff) != p2 &&
-            (CALL(Card_Kind, id) & 0xffff) != (uint32_t)(p2 + 2000)) continue;
-        res = i + 0x4000;
-        if ((uint16_t)res != p3 && (uint16_t)res != p4) return res;
+        if ((CALL(Card_Kind, id) & 0xffff) != wanted &&
+            (CALL(Card_Kind, id) & 0xffff) != (uint32_t)(wanted + 2000)) continue;
+        uint32_t result = i + 0x4000;
+        if ((uint16_t)result != skip_a && (uint16_t)result != skip_b) return result;
     }
 
-    if (*cntp != 0) {
-        i = 0;
-        do {
-            entry = *(uint32_t *)(tblB + i * 4);
-            id = entry & 0xfff;
-            if (id != 0) {
-                code = ((entry >> 12) & 1) + ((entry >> 24) & 0x7f) * 2;
-                if (CALL(Card_IsProhibited, id, code) == 0) {
-                    if ((CALL(Card_Kind, id) & 0xffff) == p2 ||
-                        (CALL(Card_Kind, id) & 0xffff) == (uint32_t)(p2 + 2000)) {
-                        res = i + 0x8000;
-                        if ((uint16_t)res != p3 && (uint16_t)res != p4) return res;
-                    }
+    for (uint32_t i = 0; i < owner->hand_count; i++) {
+        Card entry = owner->hand[i];
+        uint32_t id = entry.id;
+        if (id != 0) {
+            uint32_t code = Card_Serial(entry.word);
+            if (CALL(Card_IsProhibited, id, code) == 0) {
+                if ((CALL(Card_Kind, id) & 0xffff) == wanted ||
+                    (CALL(Card_Kind, id) & 0xffff) == (uint32_t)(wanted + 2000)) {
+                    uint32_t result = i + 0x8000;
+                    if ((uint16_t)result != skip_a && (uint16_t)result != skip_b) return result;
                 }
             }
-            i++;
-        } while (i < (uint32_t)*cntp);
+        }
     }
 
-    for (i = 0; i < 5; i++) {
-        id = *(uint32_t *)(tblA + i * 0x90) & 0xfff;
+    for (uint32_t i = 0; i < 5; i++) {
+        Place *place = PLACE_OF(player, i);
+        uint32_t id = place->card.id;
         if (id == 0) continue;
-        if (CALL(Monster_IgnoresSpells, param_1, i) != 0) continue;
-        entry = *(uint32_t *)(tblA + i * 0x90);
-        code = ((entry >> 12) & 1) + ((entry >> 24) & 0x7f) * 2;
+        if (CALL(Monster_IgnoresSpells, player, i) != 0) continue;
+        uint32_t code = Card_Serial(place->card.word);
         if (CALL(Card_IsProhibited, id, code) != 0) continue;
         if (CALL(Card_IsFusionSubstitute, id) == 0) continue;
-        res = i + 0x4000;
-        if ((uint16_t)res != p3 && (uint16_t)res != p4) return res;
+        uint32_t result = i + 0x4000;
+        if ((uint16_t)result != skip_a && (uint16_t)result != skip_b) return result;
     }
 
-    if (*cntp != 0) {
-        i = 0;
-        do {
-            entry = *(uint32_t *)(tblB + i * 4);
-            id = entry & 0xfff;
-            if (id != 0) {
-                code = ((entry >> 12) & 1) + ((entry >> 24) & 0x7f) * 2;
-                if (CALL(Card_IsProhibited, id, code) == 0) {
-                    if (CALL(Card_IsFusionSubstitute, id) != 0) {
-                        res = i + 0x8000;
-                        if ((uint16_t)res != p3 && (uint16_t)res != p4) return res;
-                    }
+    for (uint32_t i = 0; i < owner->hand_count; i++) {
+        Card entry = owner->hand[i];
+        uint32_t id = entry.id;
+        if (id != 0) {
+            uint32_t code = Card_Serial(entry.word);
+            if (CALL(Card_IsProhibited, id, code) == 0) {
+                if (CALL(Card_IsFusionSubstitute, id) != 0) {
+                    uint32_t result = i + 0x8000;
+                    if ((uint16_t)result != skip_a && (uint16_t)result != skip_b) return result;
                 }
             }
-            i++;
-        } while (i < (uint32_t)*cntp);
+        }
     }
 
     return 0xffff;

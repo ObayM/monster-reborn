@@ -1,21 +1,20 @@
-#include "../decomp.h"
+#include "../types/duel_list.h"
 
 /* Stores the picked card as the answer. */
-GAME_FN(0x43a8f0, THISCALL, uint32_t, DuelList_Choose, (uint8_t *self, int32_t param)) {
-    int32_t mode = FIELD(int32_t, self, 0x38);
-    if (mode < 0x2a) {
-        FIELD(uint8_t, self, 0x19) = 1;
-        FIELD(uint32_t, self, 0x10) = (uint32_t)param;
-        return (uint32_t)param;
+GAME_FN(0x43a8f0, THISCALL, uint32_t, DuelList_Choose, (DuelList *self, int32_t slot)) {
+    int32_t kind = self->kind;
+    if (kind < LIST_DECLARE_FIRST) {
+        self->popup.done = 1;
+        self->popup.answer = slot;
+        return (uint32_t)slot;
     }
-    if (mode <= 0x2e) {
-        uint32_t tbl = FIELD(uint32_t, self, 0x1ac);
-        uint32_t val = FIELD(uint32_t, (uint8_t *)tbl, (uint32_t)param * 4);
-        FIELD(uint8_t, self, 0x19) = 1;
-        FIELD(uint32_t, self, 0x10) = val;
-        return val;
+    if (kind <= LIST_DECLARE_LAST) {
+        uint32_t card = ((uint32_t *)self->cards.first)[slot];
+        self->popup.done = 1;
+        self->popup.answer = card;
+        return card;
     }
-    FIELD(uint8_t, self, 0x19) = 1;
-    FIELD(uint32_t, self, 0x10) = (uint32_t)param;
-    return (uint32_t)mode;
+    self->popup.done = 1;
+    self->popup.answer = slot;
+    return (uint32_t)kind;
 }

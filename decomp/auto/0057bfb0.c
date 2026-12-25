@@ -1,28 +1,23 @@
 #include "../decomp.h"
 
-GAME_FN(0x57bfb0, CDECLCALL, uint32_t, Target_FourStarredLadybug, (uint8_t *param1, uint32_t param2)) {
+/* Targets a face-up level 4 monster of the other player */
+GAME_FN(0x57bfb0, CDECLCALL, uint32_t, Target_FourStarredLadybug, (uint8_t *effect, uint32_t target)) {
     const uint8_t *table = (const uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
-    uint32_t side = param2 & 0xffu;
-    uint32_t idx = (param2 >> 8) & 0xffu;
-    uint32_t flag = side & 1u;
-    uint32_t offset = idx * 0x90u + flag * 0xd44u;
-    uint32_t value = *(const uint16_t *)(table + offset) & 0xfffu;
-    uint32_t r;
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
+    uint32_t flag = player & 1;
+    uint32_t offset = place * 0x90 + flag * 0xd44;
+    uint32_t card_id = *(const uint16_t *)(table + offset) & 0xfff;
 
-    if (idx >= 5u)
+    if (place >= 5)
         return 0;
-    if (value == 0)
+    if (card_id == 0)
         return 0;
-
-    if (CALL(Monster_IgnoresSpells, side, idx) != 0)
+    if (CALL(Monster_IgnoresSpells, player, place) != 0)
         return 0;
-
-    if (side != 1u - (param1[2] & 1u))
+    if (player != 1 - (effect[2] & 1))
         return 0;
-
-    if ((table[offset + 6] & 2u) == 0)
+    if ((table[offset + 6] & 2) == 0)
         return 0;
-
-    r = CALL(Card_Level, value);
-    return ((r & 0xffffu) == 4u) ? 1u : 0u;
+    return (uint16_t)CALL(Card_Level, card_id) == 4;
 }

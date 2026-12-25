@@ -1,57 +1,58 @@
-#include "../decomp.h"
+#include "../types/card_album.h"
+#include "../types/game_mouse.h"
+#include "../types/keys.h"
+#include "../pictures.h"
+#include "../types/transition.h"
 
-/* per-frame update/draw for a screen object; takes a fast path while [this+0x410] < 0x100 */
-GAME_FN(0x47f790, THISCALL, uint32_t, CardAlbum_Update, (uint32_t this_, uint32_t arg)) {
-    uint32_t r, bl, owner, edi, ebx, n, obj, ecx;
-
-    if (FIELD(int32_t, this_, 0x410) < 0x100) {
-        return CALL(CardAlbum_FirstFrame, this_, arg);
+/* one frame of the album: input, drawing, and on confirm or cancel the switch to the trunk view */
+GAME_FN(0x47f790, THISCALL, uint32_t, CardAlbum_Update, (CardAlbum *self, uint32_t arg)) {
+    if (self->opening < 0x100) {
+        return CALL(CardAlbum_FirstFrame, self, arg);
     }
-    CALL(CardAlbum_UpdatePointed, this_);
-    CALL(CardAlbum_HandleKeys, this_);
+    CALL(CardAlbum_UpdatePointed, self);
+    CALL(CardAlbum_HandleKeys, self);
     CALL(ScreenObject_UpdateAll, 1);
-    bl = 0;
-    r = CALL(Keys_IsPressed, (uint32_t)Keys_Object, 6);
-    if ((r & 0xff) != 0) {
-        bl = CALL(CardAlbum_Click, this_) & 0xff;
-    } else {
-        uint32_t o = (uint32_t)Mouse_Object;
-        r = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o, 0), 0x38), o);
-        if ((r & 0xff) != 0) {
-            bl = CALL(CardAlbum_Click, this_) & 0xff;
-        }
+
+    uint32_t clicked = 0;
+    if (CALL(Keys_IsPressed, Keys_Object, KEY_CONFIRM) & 0xff) {
+        clicked = CALL(CardAlbum_Click, self) & 0xff;
+    } else if (VCALL(Mouse_Object, MOUSE_IS_RELEASED2) & 0xff) {
+        clicked = CALL(CardAlbum_Click, self) & 0xff;
     }
+
     CALL(ScreenObject_DrawAll, arg, 1);
-    CALL(CardAlbum_DrawPageArrows, this_, arg);
-    CALL(CardAlbum_DrawDecorations, this_, arg);
-    CALL(CardAlbum_DrawCards, this_, arg);
-    CALL(CardAlbum_DrawCounter, this_, arg);
-    if (bl == 0) {
-        owner = FIELD(uint32_t, this_, 0xc);
-        r = CALL(Keys_IsPressed, owner + 0x410, 0x14);
-        if ((r & 0xff) == 0) {
-            return r;
+    CALL(CardAlbum_DrawPageArrows, self, arg);
+    CALL(CardAlbum_DrawDecorations, self, arg);
+    CALL(CardAlbum_DrawCards, self, arg);
+    CALL(CardAlbum_DrawCounter, self, arg);
+
+    if (clicked == 0) {
+        uint32_t pressed = CALL(Keys_IsPressed, self->game + 0x410, KEY_CANCEL);
+        if ((pressed & 0xff) == 0) {
+            return pressed;
         }
     }
     CALL(CardAlbum_ReloadTrunk);
-    edi = FIELD(uint32_t, this_, 0xc) + 0x38c;
-    if (FIELD(uint32_t, edi, 0x18) == 0) {
-        n = CALL(Surface_MakeNew);
-        ebx = edi + 0x14;
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ebx, 0), 4), ebx);
-        if (n != 0) {
-            FIELD(uint32_t, ebx, 4) = n;
-            FIELD(uint32_t, ebx, 0xc) = ebx;
-            FIELD(uint32_t, ebx, 8) = ebx;
+
+    Transition *transition = (Transition *)(self->game + 0x38c);
+    SharedRef *ref = &transition->pictures[1];
+    if (ref->obj == NULL) {
+        uint32_t surface = CALL(Surface_MakeNew);
+        CALL_THIS(FIELD(uint32_t, ref->vtbl, 4), ref);
+        if (surface != 0) {
+            ref->obj = (void *)surface;
+            ref->next = ref;
+            ref->prev = ref;
         }
-        ecx = FIELD(uint32_t, edi, 0x18);
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ecx, 0), 0x68), ecx, 0x320, 0x258, 0);
-        obj = FIELD(uint32_t, edi, 0x18);
-        FIELD(uint8_t, obj, 0x7a) = 1;
+        Surface *picture = (Surface *)ref->obj;
+        VCALL(picture, SURFACE_CREATE_CLEARED, 0x320, 0x258, 0);
+        picture = (Surface *)ref->obj;
+        picture->keep_pixels = 1;
     }
-    ecx = FIELD(uint32_t, edi, 0x18);
-    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ecx, 0), 0xc), ecx, arg, 0, 0, 0, 0, 0);
-    CALL(Transition_Start, FIELD(uint32_t, this_, 0xc) + 0x38c, 0x13, 0x10, 0, 0x100);
-    ecx = FIELD(uint32_t, this_, 4);
-    return CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ecx, 0), 0), ecx, 2);
+    Surface *picture = (Surface *)ref->obj;
+    VCALL(picture, SURFACE_DRAW, arg, 0, 0, 0, 0, 0);
+    CALL(Transition_Start, self->game + 0x38c, 0x13, 0x10, 0, 0x100);
+
+    uint32_t object = FIELD(uint32_t, self, 4);
+    return CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, object, 0), 0), object, 2);
 }

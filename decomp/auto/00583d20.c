@@ -1,4 +1,4 @@
-#include "../cards.h"
+#include "../decomp.h"
 
 /* the arguments of the command that asks which monster to take from the Deck */
 typedef struct Cmd583d20 {
@@ -57,7 +57,7 @@ GAME_FN(0x583d20, CDECLCALL, uint16_t, Run_SearchMonster, (Cmd583d20 *cmd)) {
         if (CALL(Selection_Build, player, kind, 0) == 0) {
             seats = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3;
             if ((~((uint8_t)(seats >> (cmd->player & 1u))) & 1) != 0)
-                CALL(Dialog_SetText, 0x15);
+                CALL(Dialog_SetText, STR(0x15, "There are no cards to be added from your Deck."));
             return 0x78;
         }
         seats = (GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3;
@@ -65,7 +65,7 @@ GAME_FN(0x583d20, CDECLCALL, uint16_t, Run_SearchMonster, (Cmd583d20 *cmd)) {
             CALL(Cpu_PickCard, cmd->player & 1u, (uint32_t)cmd->card, 0);
             return 0x7e;
         }
-        CALL(Dialog_SetText, 0x16);
+        CALL(Dialog_SetText, STR(0x16, "Please select a monster in the list to be added to your hand from your Deck."));
         return 0x7f;
     }
     default:

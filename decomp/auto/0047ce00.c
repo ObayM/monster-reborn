@@ -1,57 +1,43 @@
-#include "../decomp.h"
+#include "../types/card_album.h"
 
-/* releases the object's counted allocation, destroys subobjects, and resets its bases */
-GAME_FN(0x47ce00, THISCALL, void, AlbumScrollBar_Destruct, (void *self))
-{
-    uint8_t *p = (uint8_t *)self;
-    uint32_t ref = *(uint32_t *)(p + 0xe4);
-
-    if (ref != 0) {
-        uint8_t *q = (uint8_t *)(ref - 1);
-        uint8_t c = *q;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, q);
+/* destructor: releases the layout's name string and pictures, then resets the control base and leaves the mouse's ring */
+GAME_FN(0x47ce00, THISCALL, void, AlbumScrollBar_Destruct, (AlbumScrollBar *self)) {
+    uint32_t text = (uint32_t)self->pictures.name.text;
+    if (text != 0) {
+        uint8_t *users = (uint8_t *)(text - 1);
+        uint8_t count = *users;
+        if (count == 0 || count == 0xff) {
+            CALL(Mem_Free, users);
         } else {
-            *q = (uint8_t)(c - 1);
+            *users = count - 1;
         }
     }
+    self->pictures.name.text = NULL;
+    self->pictures.name.length = 0;
+    self->pictures.name.room = 0;
 
-    *(uint32_t *)(p + 0xe4) = 0;
-    *(uint32_t *)(p + 0xe8) = 0;
-    *(uint32_t *)(p + 0xec) = 0;
+    Layout *pictures = &self->pictures;
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), pictures, 0x7fffffff);
+    Vector *images = &pictures->list.images;
+    CALL(OwnVec_Erase, images, (OwnedPtr *)images->first, (OwnedPtr *)images->last);
+    CALL(OwnVec_Clear, images);
+    CALL(AssetList_Destruct, pictures);
 
-    *(uint32_t *)(p + 0x64) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), p + 0x64, 0x7fffffffU);
-
-    uint32_t last = *(uint32_t *)(p + 0xc8);
-    uint32_t first = *(uint32_t *)(p + 0xc4);
-    CALL(OwnVec_Erase, p + 0xc0, first, last);
-    CALL(OwnVec_Clear, p + 0xc0);
-    CALL(AssetList_Destruct, p + 0x64);
-
-    *(uint32_t *)(p + 0x00) = ADDR(Control_Vtable);
-    *(uint32_t *)(p + 0x04) = ADDR(MouseRef_Vtable);
-
-    uint32_t link = *(uint32_t *)(p + 0x0c);
-    if (link != 0) {
-        if (link == (uint32_t)(p + 0x04)) {
-            uint32_t obj = *(uint32_t *)(p + 0x08);
-            if (obj != 0) {
-                uint32_t vt = *(uint32_t *)obj;
-                uint32_t fn = *(uint32_t *)(vt + 0x24);
-                CALL_THIS(fn, (void *)obj, 1U);
-            }
+    Control *control = (Control *)self;
+    SharedRef *game = &control->game;
+    control->vtbl = ADDR(Control_Vtable);
+    game->vtbl = ADDR(MouseRef_Vtable);
+    if (game->next) {
+        if (game->next == game) {
+            if (game->obj) VCALL(game->obj, 0x24, 1);
         } else {
-            uint32_t prev1 = *(uint32_t *)(p + 0x10);
-            *(uint32_t *)(link + 0x0c) = prev1;
-            uint32_t prev2 = *(uint32_t *)(p + 0x10);
-            uint32_t link2 = *(uint32_t *)(p + 0x0c);
-            *(uint32_t *)(prev2 + 0x08) = link2;
+            game->next->prev = game->prev;
+            game->prev->next = game->next;
         }
-        *(uint32_t *)(p + 0x10) = 0;
-        *(uint32_t *)(p + 0x0c) = 0;
+        game->prev = NULL;
+        game->next = NULL;
     }
-
-    *(uint32_t *)(p + 0x08) = 0;
-    *(uint32_t *)(p + 0x04) = ADDR(BaseRef_Vtable);
+    game->obj = NULL;
+    game->vtbl = ADDR(BaseRef_Vtable);
 }

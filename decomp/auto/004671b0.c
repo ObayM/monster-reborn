@@ -1,41 +1,45 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
 
-/* returns whether the current mode/state passes a set of size-range checks */
-GAME_FN(0x4671b0, THISCALL, uint32_t, DeckTable_HasBadSize, (uint8_t *self)) {
-    uint32_t mode = FIELD(uint32_t, self, 0x8ec);
+/* true when a deck has an illegal size, or in side-deck mode while the balance at the side counter is not zero */
+GAME_FN(0x4671b0, THISCALL, uint32_t, DeckTable_HasBadSize, (DeckTable *self)) {
+    uint32_t mode = self->mode;
 
     if (mode == 0) {
-        uint32_t p = FIELD(uint32_t, self, 0x24);
-        if (p != 0) {
-            int32_t d = (int32_t)((FIELD(uint32_t, self, 0x28) - p) & 0xfffffff0u);
-            if (d > 0x500) return 1;
+        Vector *main_row = &self->rows[DECK_ROW_MAIN];
+        Vector *side_row = &self->rows[DECK_ROW_SIDE];
+        Vector *fusion_row = &self->rows[DECK_ROW_FUSION];
+        uint8_t *first;
+
+        first = main_row->first;
+        if (first != NULL) {
+            int32_t bytes = (int32_t)((uint32_t)(main_row->last - first) & 0xfffffff0u);
+            if (bytes > 0x500) return 1;
         }
 
-        p = FIELD(uint32_t, self, 0x24);
-        if (p == 0) return 1;
+        first = main_row->first;
+        if (first == NULL) return 1;
         {
-            int32_t d = (int32_t)((FIELD(uint32_t, self, 0x28) - p) & 0xfffffff0u);
-            if (d < 0x280) return 1;
+            int32_t bytes = (int32_t)((uint32_t)(main_row->last - first) & 0xfffffff0u);
+            if (bytes < 0x280) return 1;
         }
 
-        p = FIELD(uint32_t, self, 0x34);
-        if (p != 0) {
-            int32_t d = (int32_t)((FIELD(uint32_t, self, 0x38) - p) & 0xfffffff0u);
-            if (d > 0xf0) return 1;
+        first = side_row->first;
+        if (first != NULL) {
+            int32_t bytes = (int32_t)((uint32_t)(side_row->last - first) & 0xfffffff0u);
+            if (bytes > 0xf0) return 1;
         }
 
-        p = FIELD(uint32_t, self, 0x44);
-        if (p == 0) return 0;
+        first = fusion_row->first;
+        if (first == NULL) return 0;
         {
-            int32_t d = (int32_t)((FIELD(uint32_t, self, 0x48) - p) & 0xfffffff0u);
-            if (d > 0xf0) return 1;
+            int32_t bytes = (int32_t)((uint32_t)(fusion_row->last - first) & 0xfffffff0u);
+            if (bytes > 0xf0) return 1;
         }
         return 0;
     }
 
     if (mode == 1) {
-        uint32_t q = FIELD(uint32_t, self, 0xa5c);
-        if (FIELD(uint32_t, (uint8_t *)q, 0x9c) != 0) return 1;
+        if (FIELD(uint32_t, self->side_counter.obj, 0x9c) != 0) return 1;
     }
     return 0;
 }

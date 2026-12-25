@@ -1,18 +1,13 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
+/* Posts Solemn Wishes' value event for each active copy. */
 GAME_FN(0x59d560, CDECLCALL, void, Field_CountSolemnWishes, (uint32_t side)) {
-    uint32_t p = ADDR(SpellPlace_State) + (side & 1) * 0x351 * 4;
-    int32_t i;
-    for (i = 5; i < 10; i++) {
-        uint32_t id = CALL(Card_Kind, FIELD(uint32_t, p, -0x8c) & 0xfff);
-        if ((uint16_t)id == 0x519) {
-            uint32_t v = FIELD(uint32_t, p, 0);
-            uint32_t b = FIELD(uint8_t, p, -0x86);
-            if ((((b >> 1) & ~(v >> 5) & ~(v >> 1)) & 1) != 0) {
-                uint32_t arg = (side != 0 ? 0x8000u : 0u) | 0x88u;
-                CALL(Event_Post, arg, (uint32_t)i, 1, 1);
+    for (int32_t i = 5; i < 10; i++) {
+        Place *spell = PLACE_OF(side, i);
+        if ((uint16_t)CALL(Card_Kind, spell->card.id) == KIND_SOLEMN_WISHES) {
+            if (spell->face_up && !spell->negated && !spell->in_use) {
+                CALL(Event_Post, EVENT_OF(side, EVENT_SET_VALUE), i, 1, 1);
             }
         }
-        p += 0x90;
     }
 }

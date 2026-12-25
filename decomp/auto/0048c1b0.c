@@ -1,13 +1,13 @@
 #include "../decomp.h"
 
-/* Constructor for a complex game object with multiple vtables and sub-objects. */
+/* builds a tutorial speech balloon: its picture list, its text layout and the popup file it loads */
 GAME_FN(0x48c1b0, THISCALL, uint32_t, Balloon_Construct, (uint8_t *self)) {
-    uint8_t stack12 = ORIG_STACK(uint8_t, 0x12);
-    uint8_t stack13 = ORIG_STACK(uint8_t, 0x13);
-    uint8_t temp[0x10];
-    uint8_t secondString[0x10];
-    uint8_t firstString[0x10];
-    uint32_t argsBuf[4];
+    uint8_t nameAlloc = ORIG_STACK(uint8_t, 0x12);
+    uint8_t prefixAlloc = ORIG_STACK(uint8_t, 0x13);
+    uint8_t createdRef[0x10];   /* the SharedRef the factory fills in */
+    uint8_t prefixString[0x10];
+    uint8_t nameString[0x10];
+    uint32_t joinedName[4];     /* the joined file name, a String passed on by value */
 
     CALL(ScreenObject_Construct, self, 1);
     FIELD(uint32_t, self, 0x14) = 0;
@@ -21,7 +21,7 @@ GAME_FN(0x48c1b0, THISCALL, uint32_t, Balloon_Construct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x8c) = 0;
     FIELD(uint32_t, self, 0x88) = 0;
 
-    FIELD(uint8_t, self, 0x94) = stack12;
+    FIELD(uint8_t, self, 0x94) = nameAlloc;
     CALL(String_Tidy, self + 0x94, 0);
     FIELD(uint32_t, self, 0x18) = ADDR(Layout_Vtable);
 
@@ -31,35 +31,36 @@ GAME_FN(0x48c1b0, THISCALL, uint32_t, Balloon_Construct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xb0) = 0;
     FIELD(uint32_t, self, 0xa4) = ADDR(TextLayoutRef_Vtable);
 
-    uint32_t globalObj = TextLayout_Factory;
-    uint32_t vtable = *(uint32_t *)globalObj;
-    uint32_t ret = CALL_THIS(((uint32_t *)vtable)[1], globalObj, (uint32_t)temp);
-    CALL(SharedRef_Assign, self + 0xa8, ret);
-    *(uint32_t *)temp = ADDR(SharedRef_TextLayoutVtable);
-    CALL(SharedRef_Release, temp);
-    *(uint32_t *)temp = ADDR(BaseRef_Vtable);
+    uint32_t factory = TextLayout_Factory;
+    uint32_t factoryVtbl = *(uint32_t *)factory;
+    uint32_t created = CALL_THIS(((uint32_t *)factoryVtbl)[1], factory, (uint32_t)createdRef);
+    CALL(SharedRef_Assign, self + 0xa8, created);
+    *(uint32_t *)createdRef = ADDR(SharedRef_TextLayoutVtable);
+    CALL(SharedRef_Release, createdRef);
+    *(uint32_t *)createdRef = ADDR(BaseRef_Vtable);
 
     FIELD(uint32_t, self, 0x00) = ADDR(Balloon_Vtable);
     FIELD(uint32_t, self, 0x0c) = 0x701;
-    uint32_t firstStr = CALL(String_Construct, firstString, STR(0x5ec808, "tutorial/popup.txt"), (uint32_t)&stack12);
-    uint32_t secondStr = CALL(String_Construct, secondString, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&stack13);
+    uint32_t nameStr = CALL(String_Construct, nameString, STR(0x5ec808, "tutorial/popup.txt"), (uint32_t)&nameAlloc);
+    uint32_t prefixStr = CALL(String_Construct, prefixString, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&prefixAlloc);
 
-    CALL(String_Concat, (uint32_t)argsBuf, secondStr, firstStr);
+    CALL(String_Concat, (uint32_t)joinedName, prefixStr, nameStr);
 
-    uint32_t subVtbl = FIELD(uint32_t, self, 0x18);
-    uint32_t subFn = *(uint32_t *)subVtbl;
-    CALL_THIS(subFn, self + 0x18, argsBuf[0], argsBuf[1], argsBuf[2], argsBuf[3]);
+    uint32_t layoutVtbl = FIELD(uint32_t, self, 0x18);
+    uint32_t loadFn = *(uint32_t *)layoutVtbl;
+    CALL_THIS(loadFn, self + 0x18, joinedName[0], joinedName[1], joinedName[2], joinedName[3]);
 
-    CALL(String_Tidy, secondString, 1);
+    CALL(String_Tidy, prefixString, 1);
 
-    uint32_t p = *(uint32_t *)(firstString + 4);
-    if (p != 0) {
-        uint8_t *ref = (uint8_t *)(p - 1);
-        uint8_t c = *ref;
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, (uint32_t)ref);
+    /* lets go of the name string's text, as Text_Release does */
+    uint32_t text = *(uint32_t *)(nameString + 4);
+    if (text != 0) {
+        uint8_t *users = (uint8_t *)(text - 1);
+        uint8_t count = *users;
+        if (count == 0 || count == 0xff) {
+            CALL(Mem_Free, (uint32_t)users);
         } else {
-            *ref = (uint8_t)(c - 1);
+            *users = (uint8_t)(count - 1);
         }
     }
 

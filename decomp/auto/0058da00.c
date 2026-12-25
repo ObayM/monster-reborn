@@ -1,19 +1,17 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x58da00, CDECLCALL, uint32_t, Run_ShadowOfEyes, (uint8_t *p)) {
-    uint32_t result = 0;
+/* Shadow of Eyes: turns the monster it targets face up in attack position */
+GAME_FN(0x58da00, CDECLCALL, uint32_t, Run_ShadowOfEyes, (Effect *effect)) {
+    if (effect->negated || !CALL(Effect_TargetIsThere, effect, 0, 0))
+        return 0;
 
-    if ((FIELD(uint8_t, p, 4) & 4) == 0) {
-        if (CALL(Effect_TargetIsThere, p, 0, 0) != 0) {
-            uint32_t v = CALL(Effect_GetTarget, p, 0);
-            uint32_t low = v & 0xff;
-            uint32_t high = (v >> 8) & 0xff;
-            uint16_t entry = GAME_VAR(uint16_t, ADDR(Place_Flags) + (low & 1) * 0xd44 + high * 0x90);
+    uint32_t target = CALL(Effect_GetTarget, effect, 0);
+    uint32_t player = target & 0xff;
+    uint32_t spot = (target >> 8) & 0xff;
+    Place *place = PLACE_OF(player, spot);
 
-            if ((entry & 1) != 0 && (entry & 2) == 0) {
-                result = CALL(Effect_SwitchPosition, p, low, high, 1, 0) & 0xffff0000u;
-            }
-        }
-    }
-    return result;
+    if (!place->defense || place->face_up)
+        return 0;
+
+    return CALL(Effect_SwitchPosition, effect, player, spot, 1, 0) & 0xffff0000u;
 }

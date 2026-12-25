@@ -1,21 +1,17 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5990a0, CDECLCALL, uint32_t, Ritual_TableLevels, (uint32_t param_1)) {
+GAME_FN(0x5990a0, CDECLCALL, uint32_t, Ritual_TableLevels, (uint32_t player)) {
     uint32_t sum = 0;
 
-    for (uint32_t outer = 0; outer < 2; outer++) {
-        uint32_t off = 0;
-        for (int32_t inner = 0; inner < 5; inner++, off += 0x90) {
-            if (CALL(Place_CanTribute, param_1, outer, (uint32_t)inner) != 0) {
-                uint32_t idx = (outer & 1) * 0xd44 + off;
-                if (param_1 == outer ||
-                    (*(uint8_t *)(ADDR(Place_Flags) + idx) & 2) != 0) {
-                    uint32_t value = (uint32_t)(*(uint16_t *)(ADDR(Place_Card) + idx) & 0xfff);
-                    sum += CALL(Card_Level, value) & 0xffff;
+    for (uint32_t owner = 0; owner < 2; owner++) {
+        for (int32_t place_index = 0; place_index < 5; place_index++) {
+            if (CALL(Place_CanTribute, player, owner, (uint32_t)place_index) != 0) {
+                Place *place = PLACE_OF(owner, place_index);
+                if (player == owner || place->face_up) {
+                    sum += CALL(Card_Level, place->card.id) & 0xffff;
                 }
             }
         }
     }
-
     return sum;
 }

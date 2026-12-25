@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
 typedef struct {
     uint32_t cbStruct;        /* 0x00 */
@@ -24,65 +24,56 @@ _Static_assert(offsetof(AcmStreamHeader, pbDst) == 0x1c, "pbDst");
 _Static_assert(offsetof(AcmStreamHeader, cbDstLength) == 0x20, "cbDstLength");
 _Static_assert(offsetof(AcmStreamHeader, cbDstLengthUsed) == 0x24, "cbDstLengthUsed");
 
-/* Runs an ACM stream conversion and fills silent audio when no destination bytes were produced. */
+/* Runs the ACM conversion and fills silent audio when no destination bytes came out. */
 GAME_FN(0x4914b0, THISCALL, uint32_t, AcmReader_Convert,
-        (uint8_t *self, uint32_t pbSrc, uint32_t cbSrcLength, uint32_t pbDst, uint32_t cbDstLength))
+        (AcmReader *self, uint32_t source_data, uint32_t source_size, uint32_t dest_data, uint32_t dest_size))
 {
-    AcmStreamHeader hdr;
-    uint32_t *p = (uint32_t *)&hdr;
+    AcmStreamHeader header;
+    uint32_t *word = (uint32_t *)&header;
     uint32_t i;
 
     for (i = 0; i < 0x15; i++) {
-        p[i] = 0;
+        word[i] = 0;
     }
-    hdr.cbStruct = 0x54;
-    hdr.pbSrc = pbSrc;
-    hdr.cbSrcLength = cbSrcLength;
-    hdr.pbDst = pbDst;
-    hdr.cbDstLength = cbDstLength;
+    header.cbStruct = 0x54;
+    header.pbSrc = source_data;
+    header.cbSrcLength = source_size;
+    header.pbDst = dest_data;
+    header.cbDstLength = dest_size;
 
-    if (CALL_STD(0x5cff1e, FIELD(uint32_t, self, 0x1c), &hdr, 0) != 0) {
+    if (CALL_STD(0x5cff1e, self->acm_stream, &header, 0) != 0) {
+        WIN32(GetLastError);
+        return 0;
+    }
+    if (CALL_STD(0x5cff18, self->acm_stream, &header, 4) != 0) {
+        WIN32(GetLastError);
+        return 0;
+    }
+    if (CALL_STD(0x5cff12, self->acm_stream, &header, 0) != 0) {
         WIN32(GetLastError);
         return 0;
     }
 
-    if (CALL_STD(0x5cff18, FIELD(uint32_t, self, 0x1c), &hdr, 4) != 0) {
-        WIN32(GetLastError);
-        return 0;
+    uint32_t consumed = header.cbSrcLengthUsed - source_size;
+    uint32_t *source = (uint32_t *)self->source;
+    CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, source, 0), 0x14), source, consumed);
+
+    if (header.cbDstLengthUsed != 0) {
+        return header.cbDstLengthUsed;
     }
 
-    if (CALL_STD(0x5cff12, FIELD(uint32_t, self, 0x1c), &hdr, 0) != 0) {
-        WIN32(GetLastError);
-        return 0;
+    uint32_t silence = (self->format.bits == 8) ? 0x80 : 0;
+    uint32_t fill = silence;
+    fill |= fill << 8;
+    fill |= fill << 16;
+
+    uint32_t *out32 = (uint32_t *)dest_data;
+    for (i = dest_size >> 2; i != 0; i--) {
+        *out32++ = fill;
     }
-
-    {
-        uint32_t *obj = (uint32_t *)FIELD(uint32_t, self, 0x34);
-        uint32_t *vtbl = (uint32_t *)*obj;
-        uint32_t delta = hdr.cbSrcLengthUsed - cbSrcLength;
-        CALL_THIS(vtbl[5], obj, delta);
+    uint8_t *out8 = (uint8_t *)out32;
+    for (i = dest_size & 3; i != 0; i--) {
+        *out8++ = (uint8_t)silence;
     }
-
-    if (hdr.cbDstLengthUsed != 0) {
-        return hdr.cbDstLengthUsed;
-    }
-
-    {
-        uint32_t fill = (FIELD(uint16_t, self, 0x16) == 8) ? 0x80u : 0u;
-        uint32_t dword_val = fill;
-        uint32_t *dst32 = (uint32_t *)pbDst;
-        uint8_t *dst8;
-
-        dword_val |= dword_val << 8;
-        dword_val |= dword_val << 16;
-
-        for (i = cbDstLength >> 2; i != 0; i--) {
-            *dst32++ = dword_val;
-        }
-        dst8 = (uint8_t *)dst32;
-        for (i = cbDstLength & 3; i != 0; i--) {
-            *dst8++ = (uint8_t)fill;
-        }
-        return cbDstLength;
-    }
+    return dest_size;
 }

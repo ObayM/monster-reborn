@@ -1,4 +1,3 @@
-#include "../decomp.h"
 #include "../types/duel.h"
 
 /* Sebek's Blessing: its holder gains life points equal to the attack's damage */

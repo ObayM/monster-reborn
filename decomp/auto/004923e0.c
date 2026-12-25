@@ -1,11 +1,9 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* tail-jumps to vtable[0x20] of an object reached through an adjusted this pointer */
+/* tail-calls the source's vtable 0x20 method through an adjusted this, or returns 0 without a source */
 GAME_FN(0x4923e0, THISCALL, uint32_t, PcmReader_GetSize, (uint8_t *self)) {
-    uint8_t *adjusted = self - *(int32_t *)(self - 4);
-    uint32_t *obj = *(uint32_t **)(adjusted - 0xc);
-    if (obj != NULL) {
-        return CALL_THIS(*(uint32_t *)(*obj + 0x20), obj);
-    }
-    return 0;
+    uint8_t *reader = self - *(int32_t *)(self - 4);
+    void *source = FIELD(void *, reader, -0xc);
+    if (source == NULL) return 0;
+    return VCALL(source, 0x20);
 }

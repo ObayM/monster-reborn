@@ -1,27 +1,17 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
 
-/* move-assign for an owning array pointer: frees old array (with element destructor loop) and takes ownership from source */
-typedef struct OwnedArr OwnedArr;
-struct OwnedArr {
-    uint32_t pad0;  /* 0x00 */
-    uint8_t *ptr;   /* 0x04 */
-    uint8_t owns;   /* 0x08 */
-};
-_Static_assert(offsetof(OwnedArr, ptr) == 4 && offsetof(OwnedArr, owns) == 8, "OwnedArr");
-
-GAME_FN(0x549f30, THISCALL, OwnedArr *, NameArray_Take, (OwnedArr *self, OwnedArr *src)) {
+/* move-assign for an owning array: frees the old array (with element destructor loop) and takes ownership from source */
+GAME_FN(0x549f30, THISCALL, OwnedArray *, NameArray_Take, (OwnedArray *self, OwnedArray *src)) {
     if (self != src) {
-        uint8_t *p = self->ptr;
-        if (p != NULL && self->owns != 0) {
-            if (p != NULL) {
-                uint32_t cnt = *(uint32_t *)(p - 4);
-                CALL(Array_DestructEach, p, 0x10, cnt, AT_RefString_Tidy);
-                CALL(Mem_Free, p - 4);
-            }
+        uint8_t *old = self->data;
+        if (old != NULL && self->owns != 0) {
+            uint32_t count = *(uint32_t *)(old - 4);
+            CALL(Array_DestructEach, old, 0x10, count, AT_RefString_Tidy);
+            CALL(Mem_Free, old - 4);
             self->owns = 0;
         }
-        self->ptr = NULL;
-        self->ptr = src->ptr;
+        self->data = NULL;
+        self->data = src->data;
         self->owns = src->owns;
         src->owns = 0;
     }

@@ -1,24 +1,15 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* init a circular-list node: sets vtable and obj, and links next/prev to itself or NULL */
-typedef struct ListNode ListNode;
-struct ListNode {
-    uint32_t vtbl;      /* 0x00 */
-    uint32_t obj;       /* 0x04 */
-    ListNode *next;     /* 0x08 */
-    ListNode *prev;     /* 0x0c */
-};
-_Static_assert(offsetof(ListNode, obj) == 4 && offsetof(ListNode, next) == 8 && offsetof(ListNode, prev) == 0xc, "ListNode");
-
-GAME_FN(0x41e960, THISCALL, ListNode *, SharedRef_InitCardView, (ListNode *self, uint32_t obj, uint32_t shared)) {
+/* init a shared ref for a card view: sets vtable and obj, then links it to itself or leaves it detached */
+GAME_FN(0x41e960, THISCALL, SharedRef *, SharedRef_InitCardView, (SharedRef *self, void *obj, uint32_t shared)) {
     self->obj = obj;
     self->vtbl = ADDR(CardViewRef_Vtable);
     if ((uint8_t)shared != 0) {
         self->prev = self;
         self->next = self;
-        return self;
+    } else {
+        self->prev = NULL;
+        self->next = NULL;
     }
-    self->prev = NULL;
-    self->next = NULL;
     return self;
 }

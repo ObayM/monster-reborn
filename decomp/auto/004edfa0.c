@@ -1,18 +1,13 @@
 #include "../decomp.h"
 
-static uint8_t Sub4EDFA0_Table(uint32_t idx) {
-    return *(const uint8_t *)(uint32_t)(ADDR(Pixel_MulTable) + idx);
-}
+/* Blends the destination pixel with the source, each side weighted through Pixel_MulTable by its own alpha, then sets alpha to 255. */
+GAME_FN(0x4edfa0, THISCALL, uint32_t, Pixel32_MixBothAlphas, (uint8_t *self, const uint8_t *src, uint32_t src_level, uint32_t dst_level)) {
+    uint32_t src_index = (uint32_t)Pixel_MulTable[(src[3] << 8) + src_level] << 8;
+    uint32_t dst_index = (uint32_t)Pixel_MulTable[(self[3] << 8) + dst_level] << 8;
 
-/* combines two packed color-byte values through palette tables and sets the high byte to 0xFF */
-GAME_FN(0x4edfa0, THISCALL, uint32_t, Pixel32_MixBothAlphas, (uint8_t *self, const uint8_t *arg1, uint32_t arg2, uint32_t arg3)) {
-    uint32_t i1 = (uint32_t)Sub4EDFA0_Table((((uint32_t)arg1[3]) << 8) + arg2) << 8;
-    uint32_t i2 = (uint32_t)Sub4EDFA0_Table((((uint32_t)self[3]) << 8) + arg3) << 8;
-
-    self[2] = (uint8_t)(Sub4EDFA0_Table((uint32_t)arg1[2] + i1) + Sub4EDFA0_Table((uint32_t)self[2] + i2));
-    self[1] = (uint8_t)(Sub4EDFA0_Table((uint32_t)arg1[1] + i1) + Sub4EDFA0_Table((uint32_t)self[1] + i2));
-    self[0] = (uint8_t)(Sub4EDFA0_Table((uint32_t)arg1[0] + i1) + Sub4EDFA0_Table((uint32_t)self[0] + i2));
+    self[2] = Pixel_MulTable[src[2] + src_index] + Pixel_MulTable[self[2] + dst_index];
+    self[1] = Pixel_MulTable[src[1] + src_index] + Pixel_MulTable[self[1] + dst_index];
+    self[0] = Pixel_MulTable[src[0] + src_index] + Pixel_MulTable[self[0] + dst_index];
     self[3] = 0xff;
-
-    return (uint32_t)self;
+    return (uint32_t)(uintptr_t)self;
 }

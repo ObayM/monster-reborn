@@ -2,107 +2,94 @@
 
 /* blits clipped 8x8 pattern cells through an object's virtual draw methods */
 GAME_FN(0x556720, CDECLCALL, uint32_t, Wipe_Dither8,
-        (uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, int32_t a5,
-         uint32_t a6, uint32_t a7, uint32_t a8))
+        (uint32_t dst, uint32_t src, uint32_t offx, uint32_t offy, int32_t level,
+         uint32_t mode, uint32_t extra, uint32_t last))
 {
-    uint32_t obj1 = a1;
-    uint32_t obj2 = a2;
-    uint32_t offx = a3;
-    uint32_t offy = a4;
-    int32_t val = a5;
-    uint32_t mode = a6;
-    uint32_t extra = a7;
-    uint32_t last = a8;
-    uint32_t vtbl, fn, idx, localB;
-    int32_t height, width, threshold, tv;
-    int32_t x, y, left, top, lp8, tp8, right, bottom;
+    uint32_t surface = src;   /* the size call below reports the width through src's own slot */
+    uint32_t vtbl, fn, dither_index, row_base;
+    int32_t height, width, threshold, dither;
+    int32_t x, y, left, top, left8, top8, right, bottom;
     uint32_t draw_x, draw_y;
     int32_t *pattern_table;
     uint32_t rect[4];
 
-    if (val <= 0)
+    if (level <= 0)
         return 0;
 
-    if (val >= 0x100 && mode <= 3u) {
-        vtbl = *(uint32_t *)(uint8_t *)obj1;
+    /* a full level picks one whole-surface draw instead of the dithered cells */
+    if (level >= 0x100 && mode <= 3) {
+        vtbl = FIELD(uint32_t, dst, 0);
         switch (mode) {
         case 0:
-            fn = *(uint32_t *)(uint8_t *)(vtbl + 0x0c);
-            return CALL_THIS(fn, obj1, obj2, offx, offy, 0u, 0u, last);
+            return CALL_THIS(FIELD(uint32_t, vtbl, 0x0c), dst, surface, offx, offy, 0, 0, last);
         case 1:
-            fn = *(uint32_t *)(uint8_t *)(vtbl + 0x08);
-            return CALL_THIS(fn, obj1, obj2, offx, offy, 0u, 0u, last);
+            return CALL_THIS(FIELD(uint32_t, vtbl, 0x08), dst, surface, offx, offy, 0, 0, last);
         case 2:
-            fn = *(uint32_t *)(uint8_t *)(vtbl + 0x20);
-            return CALL_THIS(fn, obj1, obj2, offx, offy, extra, 0u, 0u, last);
+            return CALL_THIS(FIELD(uint32_t, vtbl, 0x20), dst, surface, offx, offy, extra, 0, 0, last);
         case 3:
-            fn = *(uint32_t *)(uint8_t *)(vtbl + 0x4c);
-            return CALL_THIS(fn, obj1, obj2, offx, offy, 0u, 0u, last);
+            return CALL_THIS(FIELD(uint32_t, vtbl, 0x4c), dst, surface, offx, offy, 0, 0, last);
         }
     }
 
-    pattern_table = &GAME_VAR(int32_t, ADDR(Wipe_DitherOrder));
+    pattern_table = Wipe_DitherOrder;
 
-    vtbl = *(uint32_t *)(uint8_t *)obj2;
-    fn = *(uint32_t *)(uint8_t *)(vtbl + 0x38);
-    CALL_THIS(fn, obj2, &a2, &height);   /* the width goes into a2's slot */
+    vtbl = FIELD(uint32_t, surface, 0);
+    fn = FIELD(uint32_t, vtbl, 0x38);
+    CALL_THIS(fn, surface, &src, &height);   /* the width goes into src's own slot */
 
-    threshold = val >> 4;
+    threshold = level >> 4;
     if (height <= 0)
         return 0;
 
     for (y = 0;;) {
-        if ((int32_t)a2 > 0) {
-            localB = ((uint32_t)(y >> 1)) & 0xfffffffcu;
+        if ((int32_t)src > 0) {
+            row_base = ((uint32_t)(y >> 1)) & 0xfffffffc;
             x = 0;
             do {
-                width = (int32_t)a2;
-                idx = ((((uint32_t)(x >> 3) & 3u) + localB) & 0x0fu);
-                tv = pattern_table[idx];
+                width = (int32_t)src;
+                dither_index = (((uint32_t)(x >> 3) & 3) + row_base) & 0x0f;
+                dither = pattern_table[dither_index];
 
-                if (tv <= threshold) {
+                if (dither <= threshold) {
                     left = x < 0 ? 0 : x;
                     top = y < 0 ? 0 : y;
 
-                    lp8 = (int32_t)((uint32_t)left + 8u);
-                    right = (lp8 <= width) ? lp8 : width;
+                    left8 = (int32_t)((uint32_t)left + 8);
+                    right = (left8 <= width) ? left8 : width;
 
-                    tp8 = (int32_t)((uint32_t)top + 8u);
-                    bottom = (tp8 <= height) ? tp8 : height;
+                    top8 = (int32_t)((uint32_t)top + 8);
+                    bottom = (top8 <= height) ? top8 : height;
 
                     WIN32(SetRect, rect, left, top, right, bottom);
 
                     draw_x = (uint32_t)left + offx;
                     draw_y = (uint32_t)top + offy;
+                    vtbl = FIELD(uint32_t, dst, 0);
                     switch (mode) {
                     case 0:
-                        vtbl = *(uint32_t *)(uint8_t *)obj1;
-                        fn = *(uint32_t *)(uint8_t *)(vtbl + 0x0c);
-                        CALL_THIS(fn, obj1, obj2, draw_x, draw_y, rect, 0u, last);
+                        fn = FIELD(uint32_t, vtbl, 0x0c);
+                        CALL_THIS(fn, dst, surface, draw_x, draw_y, rect, 0, last);
                         break;
                     case 1:
-                        vtbl = *(uint32_t *)(uint8_t *)obj1;
-                        fn = *(uint32_t *)(uint8_t *)(vtbl + 0x08);
-                        CALL_THIS(fn, obj1, obj2, draw_x, draw_y, rect, 0u, last);
+                        fn = FIELD(uint32_t, vtbl, 0x08);
+                        CALL_THIS(fn, dst, surface, draw_x, draw_y, rect, 0, last);
                         break;
                     case 2:
-                        vtbl = *(uint32_t *)(uint8_t *)obj1;
-                        fn = *(uint32_t *)(uint8_t *)(vtbl + 0x20);
-                        CALL_THIS(fn, obj1, obj2, draw_x, draw_y, extra, rect, 0u, last);
+                        fn = FIELD(uint32_t, vtbl, 0x20);
+                        CALL_THIS(fn, dst, surface, draw_x, draw_y, extra, rect, 0, last);
                         break;
                     case 3:
-                        vtbl = *(uint32_t *)(uint8_t *)obj1;
-                        fn = *(uint32_t *)(uint8_t *)(vtbl + 0x4c);
-                        CALL_THIS(fn, obj1, obj2, draw_x, draw_y, rect, 0u, last);
+                        fn = FIELD(uint32_t, vtbl, 0x4c);
+                        CALL_THIS(fn, dst, surface, draw_x, draw_y, rect, 0, last);
                         break;
                     }
                 }
 
-                x = (int32_t)((uint32_t)x + 8u);
-            } while (x < (int32_t)a2);
+                x = (int32_t)((uint32_t)x + 8);
+            } while (x < (int32_t)src);
         }
 
-        y = (int32_t)((uint32_t)y + 8u);
+        y = (int32_t)((uint32_t)y + 8);
         if (!(y < height))
             break;
     }

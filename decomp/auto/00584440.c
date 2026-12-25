@@ -1,22 +1,17 @@
-#include "../decomp.h"
+#include "../types/events.h"
 
-GAME_FN(0x584440, CDECLCALL, uint32_t, Run_GraveIntoDeck, (void *param)) {
-    uint32_t eax = (uint32_t)Ask_RunStep;
-    eax = (eax & 0xFFu) - 0x7Eu;
-    if (eax == 0) {
-        uint16_t w = FIELD(uint16_t, param, 2);
-        uint32_t r = CALL(Event_Post, ((uint32_t)(w & 1u) << 15) | 0x60u, 1, 0, 0);
-        return r & 0xFFFF0000u;
+/* shuffles the deck, then brings a card from the graveyard into it, one step per call */
+GAME_FN(0x584440, CDECLCALL, uint32_t, Run_GraveIntoDeck, (Effect *effect)) {
+    uint32_t step = Ask_RunStep;
+
+    switch (step) {
+    case 0x7e:
+        return CALL(Event_Post, EVENT_OF(effect->player, EVENT_SHUFFLE_DECK), 1, 0, 0) & 0xffff0000u;
+    case 0x7f:
+        return (CALL(Event_Post, EVENT_OF(effect->player, EVENT_GRAVE_INTO_DECK), 1, 0, 0) & 0xffff0000u) | 0x7e;
+    case 0x80:
+        return 0x7f;
+    default:
+        return (step - 0x80) & 0xffff0000u;
     }
-    eax--;
-    if (eax == 0) {
-        uint16_t w = FIELD(uint16_t, param, 2);
-        uint32_t r = CALL(Event_Post, ((uint32_t)(w & 1u) << 15) | 0xD6u, 1, 0, 0);
-        return (r & 0xFFFF0000u) | 0x7Eu;
-    }
-    eax--;
-    if (eax != 0) {
-        return eax & 0xFFFF0000u;
-    }
-    return 0x7Fu;
 }

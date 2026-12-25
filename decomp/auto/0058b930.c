@@ -1,20 +1,15 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x58b930, CDECLCALL, uint32_t, Run_Appropriate, (const uint8_t *param_1)) {
-    uint32_t eax = 0;
+/* Appropriate: draw two cards */
+GAME_FN(0x58b930, CDECLCALL, uint32_t, Run_Appropriate, (Effect *effect))
+{
+    if (effect->negated) return 0;
 
-    if ((param_1[4] & 4) == 0) {
-        uint16_t w = *(const uint16_t *)(param_1 + 2);
-        uint32_t parity = (uint32_t)(w & 1);
-        uint32_t index = (uint32_t)((w >> 1) & 0x1f);
-        uint32_t value = ((const uint32_t *)0x00a55d74)[index * 36 + parity * 849];
+    Place *place = PLACE_OF(effect->player, effect->place);
+    uint32_t result = 0;
 
-        eax = value & 0xfff;
-        if ((uint16_t)eax == *(const uint16_t *)param_1 &&
-            (w & 0x3000) == 0x1000) {
-            eax = CALL(Player_Draw, parity, 2);
-        }
-    }
+    if (place->card.id == effect->id && effect->part == 1)
+        result = CALL(Player_Draw, effect->player, 2);
 
-    return eax & 0xffff0000u;
+    return result & 0xffff0000u;
 }

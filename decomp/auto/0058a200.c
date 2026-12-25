@@ -1,4 +1,4 @@
-#include "../cards.h"
+#include "../types/duel.h"
 
 /* Gift of the Mystical Elf: gain 300 life points for every monster on the field */
 GAME_FN(0x58a200, CDECLCALL, uint16_t, Run_GiftOfTheMysticalElf, (Effect *effect)) {

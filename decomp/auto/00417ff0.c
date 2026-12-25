@@ -1,110 +1,82 @@
-#include "../decomp.h"
+#include "../types/bust_up.h"
 
-/* initializes a shared reference from one of three sources and inserts it into a container */
+/* creates the bust-up object BustUpScreen_Kind asks for and inserts a shared reference to it into the screen's list */
 GAME_FN(0x417ff0, THISCALL, void, BustUpScreen_Open, (uint8_t *self)) {
-    uint32_t owner;
-    uint32_t sub;
-    uint32_t vtbl;
-    uint32_t fn;
-    uint32_t sel;
-    uint32_t ebx;
-    uint32_t pos;
-    uint32_t alloc;
-    uint32_t slot_addr;
-    uint8_t *frame;
-    uint8_t *slot;
-    uint8_t *self14;
-
-    owner = FIELD(uint32_t, self, 0x0c);
+    uint32_t owner = FIELD(uint32_t, self, 0x0c);
     CALL(KeyBindings_IgnoreUntilUpdate, (void *)(owner + 0x410));
 
     owner = FIELD(uint32_t, self, 0x0c);
-    sub = owner + 0x248;
-    vtbl = FIELD(uint32_t, (void *)sub, 0);
-    fn = FIELD(uint32_t, (void *)vtbl, 0x18);
-    CALL_THIS(fn, (void *)sub);
+    uint8_t *panel = (uint8_t *)(owner + 0x248);
+    VCALL(panel, 0x18);
 
-    frame = (uint8_t *)guest_frame();
-    slot = frame + 0x14;
-    slot_addr = (uint32_t)slot;
-    sel = BustUpScreen_Kind;
+    uint8_t *frame = (uint8_t *)guest_frame();
+    SharedRef *ref = (SharedRef *)(frame + 0x14);
+    Vector *list = (Vector *)(self + 0x14);
+    uint32_t kind = BustUpScreen_Kind;
+    uint32_t object;
 
-    if (sel == 0) {
-        ebx = CALL(BustUpStart_New);
-        self14 = self + 0x14;
+    if (kind == BUSTUPSCREEN_START) {
+        object = CALL(BustUpStart_New);
 
-        FIELD(uint32_t, frame, 0x18) = 0;
-        FIELD(uint32_t, frame, 0x14) = ADDR(EffectRef_Vtable);
-        FIELD(uint32_t, frame, 0x20) = 0;
-        FIELD(uint32_t, frame, 0x1c) = 0;
+        ref->obj = 0;
+        ref->vtbl = ADDR(EffectRef_Vtable);
+        ref->prev = 0;
+        ref->next = 0;
 
-        fn = GAME_VAR(uint32_t, 0x5da43c);
-        CALL_THIS(fn, slot);
+        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), ref);
 
-        if (ebx != 0) {
-            FIELD(uint32_t, frame, 0x18) = ebx;
-            FIELD(uint32_t, frame, 0x20) = slot_addr;
-            FIELD(uint32_t, frame, 0x1c) = slot_addr;
+        if (object != 0) {
+            ref->obj = (void *)object;
+            ref->prev = ref;
+            ref->next = ref;
         }
 
-        pos = FIELD(uint32_t, self, 0x1c);
-        CALL(Vector_InsertEffectRef, self14, pos, slot);
+        CALL(Vector_InsertEffectRef, list, list->last, ref);
 
-        FIELD(uint32_t, frame, 0x14) = ADDR(EffectRef_Vtable);
-        CALL(SharedRef_Release, slot);
-    } else if (sel == 1) {
-        ebx = CALL(BustUpResult_New);
-        self14 = self + 0x14;
+        ref->vtbl = ADDR(EffectRef_Vtable);
+        CALL(SharedRef_Release, ref);
+    } else if (kind == BUSTUPSCREEN_RESULT) {
+        object = CALL(BustUpResult_New);
 
-        FIELD(uint32_t, frame, 0x18) = 0;
-        FIELD(uint32_t, frame, 0x14) = ADDR(EffectRef_Vtable);
-        FIELD(uint32_t, frame, 0x20) = 0;
-        FIELD(uint32_t, frame, 0x1c) = 0;
+        ref->obj = 0;
+        ref->vtbl = ADDR(EffectRef_Vtable);
+        ref->prev = 0;
+        ref->next = 0;
 
-        fn = GAME_VAR(uint32_t, 0x5da43c);
-        CALL_THIS(fn, slot);
+        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), ref);
 
-        if (ebx != 0) {
-            FIELD(uint32_t, frame, 0x18) = ebx;
-            FIELD(uint32_t, frame, 0x20) = slot_addr;
-            FIELD(uint32_t, frame, 0x1c) = slot_addr;
+        if (object != 0) {
+            ref->obj = (void *)object;
+            ref->prev = ref;
+            ref->next = ref;
         }
 
-        pos = FIELD(uint32_t, self, 0x1c);
-        CALL(Vector_InsertEffectRef, self14, pos, slot);
+        CALL(Vector_InsertEffectRef, list, list->last, ref);
 
-        FIELD(uint32_t, frame, 0x14) = ADDR(EffectRef_Vtable);
-        CALL(SharedRef_Release, slot);
-    } else if (sel == 2) {
-        alloc = CALL(Mem_Alloc, 0xa0);
-        FIELD(uint32_t, frame, 0x10) = alloc;
+        ref->vtbl = ADDR(EffectRef_Vtable);
+        CALL(SharedRef_Release, ref);
+    } else if (kind == BUSTUPSCREEN_TRIAL) {
+        object = CALL(Mem_Alloc, 0xa0);
+        FIELD(uint32_t, frame, 0x10) = object;
+        if (object != 0)
+            object = CALL(TrialPanel_Construct, (void *)object);
 
-        if (alloc != 0) {
-            ebx = CALL(TrialPanel_Construct, (void *)alloc);
-        } else {
-            ebx = 0;
+        ref->obj = 0;
+        ref->vtbl = ADDR(EffectRef_Vtable);
+        ref->prev = 0;
+        ref->next = 0;
+
+        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), ref);
+
+        if (object != 0) {
+            ref->obj = (void *)object;
+            ref->prev = ref;
+            ref->next = ref;
         }
 
-        self14 = self + 0x14;
+        CALL(Vector_InsertEffectRefs, list, list->last, 1, ref);
 
-        FIELD(uint32_t, frame, 0x18) = 0;
-        FIELD(uint32_t, frame, 0x14) = ADDR(EffectRef_Vtable);
-        FIELD(uint32_t, frame, 0x20) = 0;
-        FIELD(uint32_t, frame, 0x1c) = 0;
-
-        fn = GAME_VAR(uint32_t, 0x5da43c);
-        CALL_THIS(fn, slot);
-
-        if (ebx != 0) {
-            FIELD(uint32_t, frame, 0x18) = ebx;
-            FIELD(uint32_t, frame, 0x20) = slot_addr;
-            FIELD(uint32_t, frame, 0x1c) = slot_addr;
-        }
-
-        pos = FIELD(uint32_t, self, 0x1c);
-        CALL(Vector_InsertEffectRefs, self14, pos, 1, slot);
-
-        FIELD(uint32_t, frame, 0x14) = ADDR(EffectRef_Vtable);
-        CALL(SharedRef_Release, slot);
+        ref->vtbl = ADDR(EffectRef_Vtable);
+        CALL(SharedRef_Release, ref);
     }
 }

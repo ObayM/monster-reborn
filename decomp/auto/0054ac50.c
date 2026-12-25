@@ -16,43 +16,38 @@ _Static_assert(offsetof(TreeIterator, node) == 0, "TreeIterator");
 
 /* advances an RB-tree iterator to its in-order successor */
 GAME_FN(0x54ac50, THISCALL, uint32_t, TreeIterator_Next, (TreeIterator *self)) {
-    uint32_t lock1, lock2;
-    TreeNode *cur, *sentinel, *right;
+    uint32_t outer_token, inner_token;
 
-    CALL(CritSec_Enter, &lock1);
+    CALL(CritSec_Enter, &outer_token);
 
-    cur = self->node;
-    sentinel = GAME_VAR(TreeNode *, ADDR(PoolTree_Nil));
-    right = cur->right;
+    TreeNode *cur = self->node;
+    TreeNode *sentinel = GAME_VAR(TreeNode *, ADDR(PoolTree_Nil));
+    TreeNode *right = cur->right;
 
     if (right != sentinel) {
-        TreeNode *p, *n, *sent2;
-
-        CALL(CritSec_Enter, &lock2);
-        p = right;
-        n = p->left;
-        sent2 = GAME_VAR(TreeNode *, ADDR(PoolTree_Nil));
-        while (n != sent2) {
-            p = n;
-            n = p->left;
+        CALL(CritSec_Enter, &inner_token);
+        TreeNode *successor = right;
+        TreeNode *next = successor->left;
+        sentinel = GAME_VAR(TreeNode *, ADDR(PoolTree_Nil)); /* read again, the lock call may have changed it */
+        while (next != sentinel) {
+            successor = next;
+            next = successor->left;
         }
-        CALL_THIS(AT_CritSec_Leave, &lock2);
-        self->node = p;
-        cur = p;
+        CALL_THIS(AT_CritSec_Leave, &inner_token);
+        self->node = successor;
+        cur = successor;
     } else {
-        TreeNode *e;
-
-        e = cur->parent;
-        while (cur == e->right) {
-            self->node = e;
-            cur = e;
-            e = e->parent;
+        TreeNode *up = cur->parent;
+        while (cur == up->right) {
+            self->node = up;
+            cur = up;
+            up = up->parent;
         }
-        if (cur->right != e) {
-            self->node = e;
-            cur = e;
+        if (cur->right != up) {
+            self->node = up;
+            cur = up;
         }
     }
 
-    return CALL_THIS(AT_CritSec_Leave, &lock1);
+    return CALL_THIS(AT_CritSec_Leave, &outer_token);
 }

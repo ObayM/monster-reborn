@@ -1,8 +1,8 @@
-#include "../decomp.h"
+#include "../types/win_app.h"
 
-/* if the flag byte is set, release the resource pointed to at offset 4 */
-GAME_FN(0x494810, THISCALL, void, ThreadTable_FreeSlot, (char *self)) {
-    if (*self != '\0') {
-        CALL(Mem_Free, *(uint32_t *)(self + 4));
+/* if the slot owns its entry, free it */
+GAME_FN(0x494810, THISCALL, void, ThreadTable_FreeSlot, (ThreadSlot *self)) {
+    if (self->owns != 0) {
+        CALL(Mem_Free, (uint32_t)self->entry);
     }
 }

@@ -1,15 +1,7 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* releases a shared reference: unlinks from the ring or deletes the sole object, then switches vtables */
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    void **vtbl;     /* 0x00 */
-    void **obj;      /* 0x04  object, whose vtable[1] is the deleting destructor */
-    SharedRef *next; /* 0x08 */
-    SharedRef *prev; /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0xc, "SharedRef");
-
+/* releases a shared reference: unlinks from the ring or deletes the sole object, then switches vtables.
+ * Every access stays volatile so the reads and writes happen exactly once, in this order. */
 GAME_FN(0x40ea20, THISCALL, void, SharedRef_DestructImage, (SharedRef *self)) {
     uint32_t s = (uint32_t)self;
     *(volatile uint32_t *)(s + 0x00) = ADDR(ImageRef_Vtable);

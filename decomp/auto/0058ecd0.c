@@ -1,9 +1,10 @@
 #include "../cards.h"
 
-GAME_FN(0x58ecd0, CDECLCALL, uint16_t, Run_MaskOfRemnants, (uint8_t *card))
+/* Sends the card back to its owner's deck and shuffles it. */
+GAME_FN(0x58ecd0, CDECLCALL, uint16_t, Run_MaskOfRemnants, (Effect *effect))
 {
-    if (card[4] & 4) return 0;
-    CALL(Place_ReturnToDeckBy, card, OWNER(card), EFFECT_AT(card) >> 1 & 0x1f);
-    send_message(EFFECT_AT(card) << 15 | 0x60, 1, 0, 0);
+    if (effect->negated) return 0;
+    CALL(Place_ReturnToDeckBy, effect, effect->player, effect->place);
+    send_message(effect->from << 15 | EVENT_SHUFFLE_DECK, 1, 0, 0);
     return 0;
 }

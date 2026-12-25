@@ -1,40 +1,34 @@
-#include "../decomp.h"
+#include "../types/tutorial.h"
 
 /* constructor: runs base initializers, sets vtables and default fields */
-GAME_FN(0x48cae0, THISCALL, void *, TutorialBustUp_Construct, (void *self, uint32_t arg)) {
-    uint8_t *p = (uint8_t *)self;
-
+GAME_FN(0x48cae0, THISCALL, void *, TutorialBustUp_Construct, (TutorialBustUp *self, uint32_t side)) {
     CALL(ScreenObject_Construct, self, 1);
-    CALL(AssetList_Construct, p + 0x28);
+    CALL(AssetList_Construct, &self->pictures.list);
 
-    {
-        uint8_t b = (uint8_t)arg;
+    self->pictures.list.images.alloc = (uint8_t)side;
+    self->pictures.list.images.first = NULL;
+    self->pictures.list.images.last = NULL;
+    self->pictures.list.images.end = NULL;
+    self->pictures.list.has_load_options = 0;
+    self->pictures.list.load_option_c = 0;
+    self->pictures.list.load_option_b = 0;
+    self->pictures.list.load_option_a = 0;
+    self->pictures.name.alloc = (uint8_t)side;
+    self->pictures.name.text = NULL;
+    self->pictures.name.length = 0;
+    self->pictures.name.room = 0;
 
-        *(volatile uint8_t  *)(p + 0x84) = b;
-        *(volatile uint32_t *)(p + 0x88) = 0;
-        *(volatile uint32_t *)(p + 0x8c) = 0;
-        *(volatile uint32_t *)(p + 0x90) = 0;
-        *(volatile uint8_t  *)(p + 0x94) = 0;
-        *(volatile uint32_t *)(p + 0xa0) = 0;
-        *(volatile uint32_t *)(p + 0x9c) = 0;
-        *(volatile uint32_t *)(p + 0x98) = 0;
-        *(volatile uint8_t  *)(p + 0xa4) = b;
-        *(volatile uint32_t *)(p + 0xa8) = 0;
-        *(volatile uint32_t *)(p + 0xac) = 0;
-        *(volatile uint32_t *)(p + 0xb0) = 0;
-    }
+    self->pictures.list.vtbl = ADDR(Layout_Vtable);
 
-    *(volatile uint32_t *)(p + 0x28) = ADDR(Layout_Vtable);
+    self->object.vtbl = ADDR(TutorialBustUp_Vtable);
+    self->object.layer = 0x700;
+    self->slide = 0;
+    self->frame = 0;
+    self->blink_time = 0;
+    self->unknown_24 = 0;
 
-    *(volatile uint32_t *)(p + 0x00) = ADDR(TutorialBustUp_Vtable);
-    *(volatile uint32_t *)(p + 0x0c) = 0x700;
-    *(volatile uint32_t *)(p + 0x14) = 0;
-    *(volatile uint32_t *)(p + 0x1c) = 0;
-    *(volatile uint32_t *)(p + 0x20) = 0;
-    *(volatile uint32_t *)(p + 0x24) = 0;
-
-    CALL(TutorialBustUp_SetSide, self, arg);
-    *(volatile uint8_t *)(p + 0x18) = 0;
+    CALL(TutorialBustUp_SetSide, self, side);
+    self->shown = 0;
 
     return self;
 }

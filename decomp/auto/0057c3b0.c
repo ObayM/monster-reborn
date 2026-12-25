@@ -1,28 +1,29 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57c3b0, CDECLCALL, uint32_t, Target_DeFusion, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t side = param_2 & 1u;
-    uint32_t idx = (param_2 >> 8) & 0xffu;
-    uint32_t low = param_2 & 0xffu;
-    uint32_t off = idx * 0x90u + side * 0xd44u;
-    uint32_t code = *(uint16_t *)(ADDR(Place_Card) + off) & 0xfffu;
+/* Targets a face-up fusion monster */
+GAME_FN(0x57c3b0, CDECLCALL, uint32_t, Target_DeFusion, (uint32_t effect, uint32_t target)) {
+    uint32_t player = target & 0xff;
+    uint32_t place = (target >> 8) & 0xff;
+    Place *spot = PLACE_OF(player, place);
+    uint32_t kind;
 
-    (void)param_1;
+    (void)effect;
 
-    if ((int32_t)idx >= 5) {
+    if ((int32_t)place >= 5) {
         return 0;
     }
-    if (code == 0) {
+    kind = spot->card.id;
+    if (kind == 0) {
         return 0;
     }
-    if ((*(uint8_t *)(ADDR(Place_Flags) + off) & 2u) == 0) {
+    if (!spot->face_up) {
         return 0;
     }
-    if (CALL(Place_CanBeTargeted, low, idx) == 0) {
+    if (CALL(Place_CanBeTargeted, player, place) == 0) {
         return 0;
     }
-    if ((uint16_t)CALL(Card_Type, code) >= 0x15u) {
+    if ((uint16_t)CALL(Card_Type, kind) >= TYPE_TRAP) {
         return 0;
     }
-    return ((uint16_t)CALL(Card_Frame, code) == 2u) ? 1u : 0u;
+    return (uint16_t)CALL(Card_Frame, kind) == 2;   /* 2: fusion monster */
 }

@@ -1,31 +1,19 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x58ee90, CDECLCALL, uint16_t, Run_ColdWave, (uint8_t *param)) {
-    uint32_t prev;
-    uint32_t carry_high;
-    int32_t i;
+/* ColdWave: each player gets a mark that counts the turns until the spell wears off */
+GAME_FN(0x58ee90, CDECLCALL, uint16_t, Run_ColdWave, (Effect *effect)) {
+    uint32_t result;
 
-    if ((param[4] & 4) != 0) {
+    if (effect->negated)
         return 0;
+
+    result = 0;
+    for (uint32_t player = 0; player < 2; player++) {
+        /* the high half of from is whatever the call before returned */
+        uint32_t from = (result & 0xffff0000u) | effect->id;
+        uint8_t count = (GAME_VAR(uint8_t, ADDR(Duel_Turn)) + 2) * 2 + effect->player;
+
+        result = CALL(Player_AddMark, player, from, (uint32_t)count << 8 | 0x0d);
     }
-
-    prev = 0;
-    carry_high = 0;
-    for (i = 0; i < 2; i++) {
-        uint8_t al = (uint8_t)(GAME_VAR(uint8_t, ADDR(Duel_Turn)) + 2);
-        uint8_t cl = (uint8_t)(param[2] & 1);
-        uint32_t cmd;
-        uint32_t word_arg;
-
-        al = (uint8_t)(al << 1);
-        al = (uint8_t)(al + cl);
-
-        cmd = ((uint32_t)al << 8) | 0x0du;
-        word_arg = (carry_high & 0xffff0000u) | (uint32_t)FIELD(uint16_t, param, 0);
-
-        prev = CALL(Player_AddMark, (uint32_t)i, word_arg, cmd);
-        carry_high = prev;
-    }
-
-    return prev & 0xffff0000u;
+    return result & 0xffff0000u;
 }

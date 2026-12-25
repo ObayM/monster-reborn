@@ -1,4 +1,4 @@
-#include "../cards.h"
+#include "../types/duel.h"
 
 /* destroys the card each of its two targets points at, as one bit each in a mask */
 GAME_FN(0x5853b0, CDECLCALL, uint32_t, Run_BlastJuggler, (Effect *self)) {

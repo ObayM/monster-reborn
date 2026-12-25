@@ -1,90 +1,77 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* polls the ref vector for a pending object, possibly creating and appending one first */
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    uint32_t vtbl;   /* 0x00 */
-    uint32_t obj;    /* 0x04 */
-    uint32_t next;   /* 0x08 */
-    uint32_t prev;   /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, vtbl) == 0x00, "SharedRef.vtbl");
-_Static_assert(offsetof(SharedRef, obj) == 0x04, "SharedRef.obj");
-_Static_assert(offsetof(SharedRef, next) == 0x08, "SharedRef.next");
-_Static_assert(offsetof(SharedRef, prev) == 0x0c, "SharedRef.prev");
-
+/* tosses three coins for the event being carried out, then polls the coin effects until all have landed */
 GAME_FN(0x40a900, CDECLCALL, void, Command_TossThreeCoins, (void)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t flag;
-    uint32_t notw;
-    uint32_t cur;
-    uint32_t base2, e, endp, out;
+    uint32_t match;
+    uint32_t not_fell;
+    uint32_t state;
+    uint32_t duel_field, entry, end, updated;
 
-    flag = (Event_Arg1 == 0) ? 1u : 0u;
-    notw = ~(Event_Arg2 & 0xffffu);
-    cur = Command_State;
+    match = (Event_Arg1 == 0) ? 1 : 0;
+    not_fell = ~(Event_Arg2 & 0xffff);
+    state = Command_State;
 
-    if ((cur & 0x7fu) == 0) {
-        uint32_t newv, w0, b2, edx, alloc, res, base, vfn, vec, pos;
-        uint32_t key_addr, ref_addr;
-        volatile SharedRef *s;
+    if ((state & 0x7f) == 0) {
+        uint32_t next_state, event_word, kind, coin, alloc, effect, duel_field, ready, refs, pos, key_addr, ref_addr;
+        volatile SharedRef *ref;
 
-        newv = cur ^ (((cur + 1) ^ cur) & 0x7fu);
-        Command_State = newv;
+        next_state = state ^ (((state + 1) ^ state) & 0x7f);    /* STEP + 1 */
+        Command_State = next_state;
 
-        w0 = GAME_VAR(uint16_t, ADDR(Event_Current));
-        b2 = GAME_VAR(uint8_t, ADDR(Event_Arg3)) & 0x1fu;
-        edx = (0xc000u | b2) << 1;
-        edx |= w0 >> 15;
-        *(volatile uint16_t *)(frame + 0x8) = (uint16_t)edx;
+        event_word = GAME_VAR(uint16_t, ADDR(Event_Current));
+        kind = GAME_VAR(uint8_t, ADDR(Event_Arg3)) & 0x1f;
+        coin = (0xc000 | kind) << 1;
+        coin |= event_word >> 15;
+        *(volatile uint16_t *)(frame + 0x8) = (uint16_t)coin;
 
         key_addr = (uint32_t)(uintptr_t)(frame + 0x8);
-        alloc = CALL(Mem_Alloc, 0x134u);
+        alloc = CALL(Mem_Alloc, 0x134);
         if (alloc != 0) {
-            res = CALL(CoinEffect_Construct, alloc, key_addr, notw, flag, 3u);
+            effect = CALL(CoinEffect_Construct, alloc, key_addr, not_fell, match, 3);
         } else {
-            res = 0;
+            effect = 0;
         }
 
-        base = (uint32_t)DuelField_Instance;
+        duel_field = (uint32_t)DuelField_Instance;
         ref_addr = (uint32_t)(uintptr_t)(frame + 0xc);
-        s = (volatile SharedRef *)(frame + 0xc);
-        s->obj = 0;
-        s->vtbl = ADDR(EffectRef_Vtable);
-        s->prev = 0;
-        s->next = 0;
-        vfn = GAME_VAR(uint32_t, 0x5da43c);
-        CALL_THIS(vfn, ref_addr);
-        if (res != 0) {
-            s->obj = res;
-            s->next = ref_addr;
-            s->prev = ref_addr;
+        ref = (volatile SharedRef *)ref_addr;
+        ref->obj = NULL;
+        ref->vtbl = ADDR(EffectRef_Vtable);
+        ref->prev = NULL;
+        ref->next = NULL;
+        ready = GAME_VAR(uint32_t, 0x5da43c);    /* EffectRef_Vtable, slot 4: has the coin landed */
+        CALL_THIS(ready, ref_addr);
+        if (effect != 0) {
+            ref->obj = (void *)(uintptr_t)effect;
+            ref->next = (SharedRef *)ref_addr;
+            ref->prev = (SharedRef *)ref_addr;
         }
-        vec = base + 0x1328u;
-        pos = *(uint32_t *)(vec + 8u);
-        CALL(Vector_InsertEffectRef, vec, pos, ref_addr);
-        s->vtbl = ADDR(EffectRef_Vtable);
+        refs = duel_field + 0x1328;
+        pos = GAME_VAR(uint32_t, refs + 8);
+        CALL(Vector_InsertEffectRef, refs, pos, ref_addr);
+        ref->vtbl = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, ref_addr);
     }
 
-    base2 = (uint32_t)DuelField_Instance;
-    e = *(uint32_t *)(base2 + 0x132cu);
-    endp = *(uint32_t *)(base2 + 0x1330u);
-    if (e != endp) {
+    duel_field = (uint32_t)DuelField_Instance;
+    entry = GAME_VAR(uint32_t, duel_field + 0x132c);
+    end = GAME_VAR(uint32_t, duel_field + 0x1330);
+    if (entry != end) {
         for (;;) {
-            uint32_t obj, vt, fn, r;
-            obj = *(uint32_t *)(e + 4u);
-            vt = *(uint32_t *)obj;
-            fn = *(uint32_t *)(vt + 4u);
-            r = CALL_THIS(fn, obj);
-            if ((r & 0xffu) != 0) {
+            uint32_t object, vtable, run, result;
+            object = GAME_VAR(uint32_t, entry + 4);
+            vtable = GAME_VAR(uint32_t, object);
+            run = GAME_VAR(uint32_t, vtable + 4);
+            result = CALL_THIS(run, object);
+            if ((result & 0xff) != 0) {
                 return;
             }
-            e += 0x10u;
-            endp = *(uint32_t *)(base2 + 0x1330u);
-            if (e == endp) break;
+            entry += sizeof(SharedRef);
+            end = GAME_VAR(uint32_t, duel_field + 0x1330);
+            if (entry == end) break;
         }
     }
-    out = Command_State & ~0x4000u;
-    Command_State = out;
+    updated = Command_State & ~0x4000u;
+    Command_State = updated;
 }

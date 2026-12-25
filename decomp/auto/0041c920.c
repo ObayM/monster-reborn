@@ -1,28 +1,24 @@
-#include "../decomp.h"
+#include "../types/card_info.h"
+#include "../pictures.h"
 
-/* Takes the pictures and sets the track to their height. */
-GAME_FN(0x41c920, THISCALL, uint32_t, DetailScrollBar_Attach, (uint32_t *self, uint32_t *parent)) {
+/* Measures the picture and sets the track to its height. */
+GAME_FN(0x41c920, THISCALL, uint32_t, DetailScrollBar_Attach, (DetailScrollBar *self, Surface *picture)) {
+    /* the measuring call is handed pointers into this function's own frame: the slots that held this and the picture */
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t *local_slot = (uint32_t *)(frame + 4);
-    uint32_t *arg_slot = (uint32_t *)(frame + 0xc);
-    uint32_t parent_val;
-    uint32_t *parent_obj;
-    uint32_t *vtable;
+    uint32_t *width_slot = (uint32_t *)(frame + 4);
+    uint32_t *picture_slot = (uint32_t *)(frame + 0xc);
 
-    *local_slot = (uint32_t)self;
-    parent_val = *arg_slot;
-    parent_obj = (uint32_t *)parent_val;
-    self[0x19] = parent_val;
+    *width_slot = (uint32_t)self;
+    picture = (Surface *)*picture_slot;
+    self->picture = picture;
 
-    vtable = (uint32_t *)(*parent_obj);
-    CALL_THIS(vtable[0x38 / 4], parent_obj, local_slot, arg_slot);
+    VCALL(picture, SURFACE_GET_SIZE, width_slot, picture_slot);
 
-    vtable = (uint32_t *)(*self);
-    self[0x10] = 0x10;
-    self[0x11] = 0x10;
-    self[0x12] = 0x10;
-    self[0x13] = *arg_slot - 0x20;
-    self[0x18] = 0x13;
-    FIELD(uint8_t, self, 0x50) = 0;
-    return CALL_THIS(vtable[1], self, 0xba, 0x16c);
+    self->breadth = 0x10;
+    self->arrow_length = 0x10;
+    self->knob_length = 0x10;
+    self->track_length = (int32_t)(*picture_slot - 0x20);
+    self->step = 0x13;
+    self->horizontal = 0;
+    return VCALL(self, CONTROL_SET_ORIGIN, 0xba, 0x16c);
 }

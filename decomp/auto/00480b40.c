@@ -1,23 +1,21 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
+#include "../types/phase_buttons.h"
 
-/* sets state fields; when mode == 3, updates three entries via the sub-object's vtable and fires an event */
-GAME_FN(0x480b40, THISCALL, void, PhaseName_Show, (uint8_t *self, uint32_t a, int32_t mode)) {
-    FIELD(uint32_t, self, 0x9c) = a;
-    FIELD(int32_t, self, 0xa0) = mode;
-    FIELD(uint32_t, self, 0xa4) = 0;
-    if (mode == 3) {
+/* sets the phase the banner shows; for phase 3 it steps through three pictures and plays a sound */
+GAME_FN(0x480b40, THISCALL, void, PhaseName_Show, (PhaseName *self, uint32_t player, int32_t phase)) {
+    self->player = player;
+    self->phase = phase;
+    self->time = 0;
+    if (phase == 3) {
         volatile uint32_t pad[2];
         pad[0] = 0;
         pad[1] = 0;
-        int32_t i = 1;
-        uint8_t *obj = self + 0x10;
-        do {
-            uint8_t b = (uint8_t)~Duel_Seats;
-            uint32_t eq = (a == (uint32_t)(b & 1u)) ? 1u : 0u;
-            uint32_t fn = ((uint32_t *)FIELD(uint32_t, obj, 0))[2];
-            CALL_THIS(fn, obj, eq * 7u + (uint32_t)i + 0xcu, 0xffffffffu);
-            i += 2;
-        } while (i < 7);
+        Layout *pictures = &self->pictures;
+        for (int32_t i = 1; i < 7; i += 2) {
+            uint32_t other = ~Duel_Seats & 1;   /* the player not on this screen */
+            uint32_t for_other = (player == other) ? 1 : 0;
+            VCALL(pictures, ASSETLIST_USE, for_other * 7 + i + 0xc, 0xffffffff);
+        }
         CALL(Sound_Play, 0x10000011, 0);
         pad[0] = 0;
         pad[1] = 0;

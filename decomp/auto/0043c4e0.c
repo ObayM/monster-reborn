@@ -1,15 +1,13 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* Moves the rest of the vector down over the erased part. */
-GAME_FN(0x43c4e0, THISCALL, uint32_t *, Vector_EraseTail32, (void *self, uint32_t *dest, uint32_t *src)) {
-    uint32_t *end = FIELD(uint32_t *, self, 8);
+/* vector<uint32_t>::erase(dest, src): moves [src, last) down over the erased part and shrinks the vector */
+GAME_FN(0x43c4e0, THISCALL, uint32_t *, Vector_EraseTail32, (Vector *self, uint32_t *dest, uint32_t *src)) {
+    uint32_t *last = (uint32_t *)self->last;
     uint32_t *d = dest;
-    uint32_t *s = src;
-    while (s != end) {
+    for (uint32_t *s = src; s != last; s++) {
         *d = *s;
-        s++;
         d++;
     }
-    FIELD(uint32_t *, self, 8) = d;
+    self->last = (uint8_t *)d;
     return dest;
 }

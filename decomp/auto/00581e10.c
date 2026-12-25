@@ -1,22 +1,13 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x581e10, CDECLCALL, uint32_t, CanUse_SealOfTheAncients, (uint8_t *arg))
-{
-    uint32_t sel = (uint32_t)(arg[2] & 1u);
-
-    if (*(uint16_t *)((uint8_t *)ADDR(Player_LifePoints) + sel * 0xd44u) > 1000u) {
-        uint32_t sel2 = (0xffffffffu - sel) & 1u;
-        uint8_t *scan = (uint8_t *)ADDR(Place_Flags) + sel2 * 0xd44u;
-
-        for (uint32_t i = 0; i <= 0xau; ++i) {
-            if ((*(uint32_t *)(scan - 6) & 0xfffu) != 0u) {
-                if ((scan[0] & 0x2u) == 0u) {
-                    return 1u;
-                }
-            }
-            scan += 0x90;
+/* Usable while this side's life points are above 1000 and the other player has a face-down card. */
+GAME_FN(0x581e10, CDECLCALL, uint32_t, CanUse_SealOfTheAncients, (Effect *effect)) {
+    uint32_t player = FIELD(uint8_t, effect, 2) & 1;
+    if (PLAYER_OF(player)->life > 1000) {
+        for (uint32_t place = 0; place <= PLACE_FIELD; place++) {
+            Place *spot = PLACE_OF(player ^ 1, place);
+            if (spot->card.id != 0 && !spot->face_up) return 1;
         }
     }
-
-    return 0u;
+    return 0;
 }

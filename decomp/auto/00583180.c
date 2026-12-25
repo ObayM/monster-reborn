@@ -1,4 +1,4 @@
-#include "../cards.h"
+#include "../types/duel.h"
 
 /* Works while a continuous or equip spell of either player lies on the table. */
 GAME_FN(0x583180, CDECLCALL, int32_t, CanUse_CollectedPower, (uint32_t effect, uint32_t arg, uint32_t targets)) {

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* allocates a padded wide-char buffer, copies the existing string into it, releases the old buffer and adopts the new one */
+/* grows a wide-char string: allocates a buffer with room for at least size units, copies the old text over and releases the old buffer */
 typedef struct WideStr54d270 WideStr54d270;
 struct WideStr54d270 {
     uint32_t reserved; /* 0x00 */
@@ -12,52 +12,52 @@ _Static_assert(offsetof(WideStr54d270, data) == 4 && offsetof(WideStr54d270, len
                offsetof(WideStr54d270, cap) == 0xc, "WideStr54d270");
 
 GAME_FN(0x54d270, THISCALL, uint32_t, WideString_Grow, (WideStr54d270 *self, uint32_t size)) {
-    uint32_t rounded = size | 0x1f;
-    if (rounded > 0x7ffffffdu) {
-        rounded = size;
+    uint32_t room = size | 0x1f;
+    if (room > 0x7ffffffdu) {
+        room = size;
     }
-    uint32_t count = rounded + 2;
-    if ((int32_t)count < 0) {
-        count = 0;
+    uint32_t units = room + 2;
+    if ((int32_t)units < 0) {
+        units = 0;
     }
-    uint32_t buf = CALL(Mem_Alloc, count * 2);
+    uint32_t raw = CALL(Mem_Alloc, units * 2);
 
     uint32_t oldlen = self->len;
-    uint32_t n = oldlen;
-    if (n != 0) {
-        if (n > rounded) {
-            n = rounded;
+    uint32_t kept = oldlen;
+    if (kept != 0) {
+        if (kept > room) {
+            kept = room;
         }
-        uint32_t dst = buf + 2;
+        uint32_t dst = raw + 2;
         uint16_t *src = self->data;
-        if (n != 0) {
+        if (kept != 0) {
             do {
-                uint16_t w = *src++;
-                *(uint16_t *)(uintptr_t)dst = w;
+                *(uint16_t *)(uintptr_t)dst = *src++;
                 dst += 2;
-                n--;
-            } while (n != 0);
+                kept--;
+            } while (kept != 0);
         }
     }
 
-    uint32_t oldptr = (uint32_t)(uintptr_t)self->data;
-    if (oldptr != 0) {
-        uint8_t ref = *(uint8_t *)(uintptr_t)(oldptr - 1);
-        if (ref == 0 || ref == 0xff) {
-            CALL(Mem_Free, oldptr - 2);
+    /* the old text's users byte sits one before data, the allocation itself one before that */
+    uint32_t old_text = (uint32_t)(uintptr_t)self->data;
+    if (old_text != 0) {
+        uint8_t users = *(uint8_t *)(uintptr_t)(old_text - 1);
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, old_text - 2);
         } else {
-            *(uint8_t *)(uintptr_t)(oldptr - 1) = (uint8_t)(ref - 1);
+            *(uint8_t *)(uintptr_t)(old_text - 1) = (uint8_t)(users - 1);
         }
     }
 
     self->len = 0;
-    uint32_t newptr = buf + 2;
-    self->data = (uint16_t *)(uintptr_t)newptr;
-    *(uint8_t *)(uintptr_t)(newptr - 1) = 0;
-    self->cap = rounded;
+    uint32_t new_text = raw + 2;
+    self->data = (uint16_t *)(uintptr_t)new_text;
+    *(uint8_t *)(uintptr_t)(new_text - 1) = 0;
+    self->cap = room;
 
-    uint32_t newlen = oldlen > rounded ? rounded : oldlen;
+    uint32_t newlen = oldlen > room ? room : oldlen;
     self->len = newlen;
     self->data[newlen] = 0;
-    return newptr;
+    return new_text;
 }

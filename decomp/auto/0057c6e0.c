@@ -1,98 +1,86 @@
-#include "../decomp.h"
+#include "../types/chain.h"
+#include "../types/cursor.h"
 
-/* Checks a unit state against card tables and advances a global phase counter. */
-
-static uint16_t AdvancePhaseState_57c6e0(uint16_t state) {
-    uint32_t high = ((uint32_t)state & 0xff00u) + 0x100u;
-    return (uint16_t)(high ^ ((uint32_t)state & 0x00ffu));
+/* The step number lives in the high byte of Ask_CostStep; the low byte is carried along unchanged. */
+static uint16_t NextCostStep(uint16_t state) {
+    uint32_t high = ((uint32_t)state & 0xff00) + 0x100;
+    return (uint16_t)(high ^ ((uint32_t)state & 0x00ff));
 }
 
-GAME_FN(0x57c6e0, CDECLCALL, int32_t, Cost_AxeOfDespair, (uint16_t *param_1)) {
-    uint16_t flags = param_1[1];
-    if ((flags & 0x3000) != 0x2000) {
+/* The cost of Axe of Despair: one of that player's monsters is offered as tribute. */
+GAME_FN(0x57c6e0, CDECLCALL, int32_t, Cost_AxeOfDespair, (Effect *effect)) {
+    uint16_t flags = effect->from;
+    if ((flags & 0x3000) != 0x2000)
         return 1;
-    }
 
     uint16_t state = Ask_CostStep;
     uint32_t phase = (uint32_t)state >> 8;
 
     if (phase == 1) {
-        if (Dialog_Answer == 0) {
+        if (Dialog_Answer == 0)
             return -1;
-        }
-        Ask_CostStep =
-            AdvancePhaseState_57c6e0(Ask_CostStep);
+        Ask_CostStep = NextCostStep(Ask_CostStep);
         return 0;
     }
 
     if (phase == 2) {
-        CALL(Question_Tribute, (uint32_t)(flags & 1), 0xffffu, 1u);
-        Ask_CostStep =
-            AdvancePhaseState_57c6e0(Ask_CostStep);
+        CALL(Question_Tribute, (uint32_t)(flags & 1), 0xffff, 1);
+        Ask_CostStep = NextCostStep(Ask_CostStep);
         return 0;
     }
 
-    if (phase != 0) {
+    if (phase != 0)
         return 1;
-    }
 
-    if (CALL(Field_CountTributes, (uint32_t)(flags & 1), 0xffffffffu) == 0) {
+    if (CALL(Field_CountTributes, (uint32_t)(flags & 1), 0xffffffff) == 0)
         return -1;
-    }
 
-    uint8_t *gbase = (uint8_t *)&Trigger_State;
     int found = 0;
-    uint32_t ctl = Trigger_State;
+    uint32_t triggers = Trigger_State;
 
-    if ((ctl & 0x7f00u) != 0) {
+    if ((triggers & 0x7f00) != 0) {
         int32_t i = 0;
         for (;;) {
-            uint8_t kind1 = FIELD(uint8_t, gbase, 2 + i);
-            uint16_t old_flags = param_1[1];
-            param_1[1] = (uint16_t)(((uint32_t)(kind1 & 0x3f) << 6) |
-                                   ((uint32_t)old_flags & 0xf03fu));
+            uint8_t kind = CHAIN_STATE.trigger_kinds[i];
+            uint16_t old_flags = effect->from;
+            effect->from = (uint16_t)(((uint32_t)(kind & 0x3f) << 6) | ((uint32_t)old_flags & 0xf03f));
 
-            uint8_t kind2 = FIELD(uint8_t, gbase, 2 + i);
-            if (kind2 == 0x15 || kind2 == 0x1c) {
-                uint32_t key = FIELD(uint32_t, gbase, 0x14 + ((uint32_t)i << 2)) & 0xffu;
-                uint32_t mapped = CALL(Card_IdFromSerial, key);
-                if ((uint32_t)param_1[0] == mapped) {
+            kind = CHAIN_STATE.trigger_kinds[i];
+            if (kind == TRIGGER_DESTROYED_IN_BATTLE || kind == TRIGGER_LEFT_TABLE) {
+                uint32_t serial = CHAIN_STATE.trigger_places[i] & 0xff;
+                uint32_t card_id = CALL(Card_IdFromSerial, serial);
+                if ((uint32_t)effect->id == card_id)
                     found = 1;
-                }
             }
 
-            uint32_t ctl2 = Trigger_State;
+            triggers = Trigger_State;
             i++;
-            if (!(i < (int32_t)((ctl2 >> 8) & 0x7fu))) {
+            if (!(i < (int32_t)((triggers >> 8) & 0x7f)))
                 break;
-            }
         }
     }
 
     if (!found) {
-        uint32_t g = Duel_Seats;
-        uint32_t bit = (((g >> 1) & 3u) >> (uint32_t)(param_1[1] & 1u)) & 1u;
-        if (((~bit) & 1u) != 0) {
-            CALL(Dialog_SetText, 0x107u);
-        }
+        uint32_t seats = Duel_Seats;
+        uint32_t computer = (((seats >> 1) & 3) >> (uint32_t)(effect->from & 1)) & 1;
+        if ((~computer & 1) != 0)
+            CALL(Dialog_SetText, 0x107);
         return -1;
     }
 
-    uint32_t g = Duel_Seats;
-    uint32_t bit = (((g >> 1) & 3u) >> (uint32_t)(param_1[1] & 1u)) & 1u;
-    if (bit == 0) {
-        uint32_t id = (uint32_t)param_1[0];
-        uint32_t expanded = CALL(Card_Name, id);
+    uint32_t seats = Duel_Seats;
+    uint32_t computer = (((seats >> 1) & 3) >> (uint32_t)(effect->from & 1)) & 1;
+    if (computer == 0) {
+        uint32_t name = CALL(Card_Name, (uint32_t)effect->id);
         uint8_t *buf = (uint8_t *)guest_frame() + 0xc;
-        CALL(Format_ExpandString, buf, 0x17u, expanded);
+        CALL(Format_ExpandString, buf, 0x17, name);
         CALL(Dialog_SetText, buf);
-        CALL(Dialog_SetKind, 1u, 0u);
+        CALL(Dialog_SetKind, DIALOG_YES_NO, 0);
     } else {
-        uint32_t count = CALL(Field_CountMonsters, (uint32_t)(param_1[1] & 1u));
+        uint32_t count = CALL(Field_CountMonsters, (uint32_t)(effect->from & 1));
         Dialog_Answer = ((int32_t)count > 1) ? 1 : 0;
     }
 
-    Ask_CostStep =
-        AdvancePhaseState_57c6e0(Ask_CostStep);
+    Ask_CostStep = NextCostStep(Ask_CostStep);
     return 0;
 }

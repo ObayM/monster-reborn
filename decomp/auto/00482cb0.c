@@ -1,32 +1,19 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* releases a reference to a shared object; the last holder deletes it */
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    uint32_t vtbl;  /* 0x00 */
-    uint32_t obj;   /* 0x04 */
-    SharedRef *next; /* 0x08 */
-    SharedRef *prev; /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0xc, "SharedRef");
-
 GAME_FN(0x482cb0, THISCALL, void, SharedRef_ReleaseKey, (SharedRef *self)) {
     SharedRef *next = self->next;
 
     if (next == NULL) {
-        self->obj = 0;
+        self->obj = NULL;
         return;
     }
 
     if (next == self) {
-        uint32_t obj = self->obj;
-        if (obj != 0) {
-            CALL(NamedEntry_Destruct, (void *)obj);
+        void *obj = self->obj;
+        if (obj != NULL) {
+            CALL(NamedEntry_Destruct, obj);
             CALL(Mem_Free, obj);
-            self->prev = NULL;
-            self->next = NULL;
-            self->obj = 0;
-            return;
         }
     } else {
         next->prev = self->prev;
@@ -35,5 +22,5 @@ GAME_FN(0x482cb0, THISCALL, void, SharedRef_ReleaseKey, (SharedRef *self)) {
 
     self->prev = NULL;
     self->next = NULL;
-    self->obj = 0;
+    self->obj = NULL;
 }

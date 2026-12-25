@@ -1,54 +1,40 @@
-#include "../decomp.h"
+#include "../types/lan_screen.h"
 
-/* shared reference that unlinks itself from a circular list; the last holder destroys the object */
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    uint32_t vtbl;  /* 0x00 */
-    uint32_t obj;   /* 0x04  object shared by references */
-    uint32_t next;  /* 0x08  NULL when not shared */
-    uint32_t prev;  /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 &&
-               offsetof(SharedRef, prev) == 0xc, "SharedRef");
-
+/* shared reference that unlinks itself from the ring of holders; the last one destroys the LanGame */
 GAME_FN(0x421eb0, THISCALL, void, SharedRef_DestructLanGame, (SharedRef *self)) {
     self->vtbl = ADDR(LanGameRef_Vtable);
-    uint32_t next = self->next;
-    if (next != 0) {
-        if (next == (uint32_t)self) {
-            uint32_t obj = self->obj;
-            if (obj != 0) {
-                FIELD(uint32_t, (void *)obj, 0x14) = 0x5da90c;
-                CALL(Font_Destruct, (void *)(obj + 0x94));
-                CALL(Surface_Destruct, (void *)(obj + 0x14));
-                uint32_t r = FIELD(uint32_t, (void *)obj, 0x8);
-                if (r != 0) {
-                    uint8_t *p = (uint8_t *)(r - 1);
-                    uint8_t al = *p;
-                    if (al == 0 || al == 0xff) {
-                        CALL(Mem_Free, p);
+    if (self->next != NULL) {
+        if (self->next == self) {
+            LanGame *game = (LanGame *)self->obj;
+            if (game != NULL) {
+                *(uint32_t *)game->text_sprite = 0x5da90c;  /* the text sprite's vtable */
+                CALL(Font_Destruct, game->text_sprite + 0x80);
+                CALL(Surface_Destruct, game->text_sprite);
+                char *text = game->name.text;
+                if (text != NULL) {
+                    uint8_t *users = (uint8_t *)text - 1;
+                    uint8_t sharing = *users;
+                    if (sharing == 0 || sharing == 0xff) {
+                        CALL(Mem_Free, users);
                     } else {
-                        *p = (uint8_t)(al - 1);
+                        *users = sharing - 1;
                     }
                 }
-                FIELD(uint32_t, (void *)obj, 0x8) = 0;
-                FIELD(uint32_t, (void *)obj, 0xc) = 0;
-                FIELD(uint32_t, (void *)obj, 0x10) = 0;
-                CALL(Mem_Free, (void *)obj);
+                game->name.text = NULL;
+                game->name.length = 0;
+                game->name.room = 0;
+                CALL(Mem_Free, game);
             }
         } else {
-            uint32_t prev = self->prev;
-            FIELD(uint32_t, (void *)next, 0xc) = prev;
-            uint32_t prev2 = self->prev;
-            uint32_t next2 = self->next;
-            FIELD(uint32_t, (void *)prev2, 0x8) = next2;
+            self->next->prev = self->prev;
+            self->prev->next = self->next;
         }
-        self->prev = 0;
-        self->next = 0;
-        self->obj = 0;
+        self->prev = NULL;
+        self->next = NULL;
+        self->obj = NULL;
         self->vtbl = ADDR(BaseRef_Vtable);
         return;
     }
-    self->obj = 0;
+    self->obj = NULL;
     self->vtbl = ADDR(BaseRef_Vtable);
 }

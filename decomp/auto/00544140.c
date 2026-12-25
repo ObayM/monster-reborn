@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* releases a shared-ref style handle on a circular list; last holder frees the object via Mem_Free */
+/* releases a shared-ref style handle on a circular list; the last holder frees the object via Mem_Free */
 typedef struct SharedHandle SharedHandle;
 struct SharedHandle {
     uint32_t pad0;          /* 0x00 */
@@ -10,20 +10,19 @@ struct SharedHandle {
     SharedHandle *next;     /* 0x10 */
     SharedHandle *prev;     /* 0x14 */
 };
-_Static_assert(offsetof(SharedHandle, obj) == 4 && offsetof(SharedHandle, field_c) == 0xc && offsetof(SharedHandle, next) == 0x10 && offsetof(SharedHandle, prev) == 0x14, "SharedHandle");
+_Static_assert(offsetof(SharedHandle, obj) == 4, "SharedHandle.obj");
+_Static_assert(offsetof(SharedHandle, field_c) == 0xc, "SharedHandle.field_c");
+_Static_assert(offsetof(SharedHandle, next) == 0x10, "SharedHandle.next");
+_Static_assert(offsetof(SharedHandle, prev) == 0x14, "SharedHandle.prev");
 
 GAME_FN(0x544140, THISCALL, void, SharedBuffer_Release, (SharedHandle *self)) {
     if (self->next) {
         if (self->next == self) {
             CALL(Mem_Free, self->obj);
-            self->prev = NULL;
-            self->next = NULL;
-            self->obj = NULL;
-            self->field_c = 0;
-            return;
+        } else {
+            self->next->prev = self->prev;
+            self->prev->next = self->next;
         }
-        self->next->prev = self->prev;
-        self->prev->next = self->next;
         self->prev = NULL;
         self->next = NULL;
     }

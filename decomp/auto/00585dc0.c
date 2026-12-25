@@ -1,19 +1,20 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x585dc0, CDECLCALL, uint32_t, Run_SkullArchfiendOfLightning, (uint8_t *p)) {
-    uint32_t w0 = *(uint16_t *)(p + 0);
-    uint32_t w1 = *(uint16_t *)(p + 2);
+/* drops the card's lasting mark and links the other player's Cyber Dinosaur to it */
+GAME_FN(0x585dc0, CDECLCALL, uint32_t, Run_SkullArchfiendOfLightning, (Effect *effect)) {
+    uint32_t id = effect->id;
+    uint32_t player = effect->player;
+    uint32_t place = effect->place;
 
-    uint32_t id = CALL(Card_Kind, w0, 1);
-    CALL(Place_PostMarkDrop, w1 & 1, (w1 >> 1) & 0x1f, id & 0xffff, 1);
+    uint32_t kind = CALL(Card_Kind, id, 1) & 0xffff;
+    CALL(Place_PostMarkDrop, player, place, kind, 1);
 
-    uint8_t b = *(uint8_t *)(p + 2);
-    uint32_t bit0 = b & 1;
-    uint32_t a3 = ((uint32_t)(uint8_t)(1 - bit0) << 8) | 0xd;
-    uint32_t a2 = ((uint32_t)((*(uint8_t *)(p + 2) >> 1) & 0x1f) << 8) | bit0;
+    player = effect->player;
+    place = effect->place;
+    uint32_t here = TABLE_SPOT(player, place);
+    uint32_t dinosaur = (1 - player) << 8 | KIND_CYBER_DINOSAUR;
 
-    uint32_t r = CALL(Card_FromKind, 0x228, a2, a3);
-    uint32_t flag = *(uint8_t *)(p + 2) & 1;
-    uint32_t e = CALL(Event_AddLink, flag, r, a2, a3);
-    return e & 0xffff0000u;
+    uint32_t card = CALL(Card_FromKind, KIND_SKULL_ARCHFIEND_OF_LIGHTNING, here, dinosaur);
+    uint32_t link = CALL(Event_AddLink, effect->player, card, here, dinosaur);
+    return link & 0xffff0000u;
 }

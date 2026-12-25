@@ -1,12 +1,12 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* calls Vector_InsertOwned with a (flag, value) local pair, then calls Mem_Free on the value if the callee left the flag set */
-GAME_FN(0x4947a0, THISCALL, void, ThreadTable_PushEntry, (uint32_t self, uint32_t arg)) {
-    struct { char flag; char pad[3]; uint32_t val; } loc;
-    loc.flag = (arg != 0);
-    loc.val = arg;
-    CALL(Vector_InsertOwned, self, FIELD(uint32_t, self, 8), 1, (uint32_t)&loc);
-    if (loc.flag != 0) {
-        CALL(Mem_Free, loc.val);
+/* inserts the value through Vector_InsertOwned's (owned, value) pair, then frees it if it stayed owned */
+GAME_FN(0x4947a0, THISCALL, void, ThreadTable_PushEntry, (Vector *self, uint32_t arg)) {
+    struct { uint8_t owned; uint8_t pad[3]; uint32_t value; } loc;
+    loc.owned = (arg != 0);
+    loc.value = arg;
+    CALL(Vector_InsertOwned, self, self->last, 1, (uint32_t)&loc);
+    if (loc.owned != 0) {
+        CALL(Mem_Free, loc.value);
     }
 }

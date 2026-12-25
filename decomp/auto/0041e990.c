@@ -1,26 +1,27 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* inserts a 16-byte temporary built in its argument slots, retags its first word, then destroys or relinks it */
-GAME_FN(0x41e990, THISCALL, void, Vector_PushCardView, (void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)) {
-    volatile uint32_t *slot = STACK_ARGS(uint32_t, 0);
+GAME_FN(0x41e990, THISCALL, void, Vector_PushCardView,
+    (Vector *self, uint32_t ref_vtbl, uint32_t ref_obj, uint32_t ref_next, uint32_t ref_prev))
+{
+    volatile SharedRef *ref = STACK_ARGS(SharedRef, 0);
 
-    CALL(Vector_InsertCardViews, self, FIELD(uint32_t, self, 8), 1, (uint32_t)(uintptr_t)slot);
-    slot[0] = ADDR(CardViewRef_Vtable);
+    CALL(Vector_InsertCardViews, self, self->last, 1, (uint32_t)(uintptr_t)ref);
+    ref->vtbl = ADDR(CardViewRef_Vtable);
 
-    uint32_t target = slot[2];
-    if (target != 0) {
-        if (target == (uint32_t)(uintptr_t)slot) {
-            uint32_t obj = slot[1];
-            if (obj != 0) {
-                uint32_t vtbl = *(volatile uint32_t *)(uintptr_t)obj;
-                CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vtbl, 0), (void *)(uintptr_t)obj, 1);
+    volatile SharedRef *next = ref->next;
+    if (next != NULL) {
+        if (next == ref) {
+            void *obj = ref->obj;
+            if (obj != NULL) {
+                uint32_t vtbl = *(volatile uint32_t *)obj;
+                CALL_THIS(FIELD(uint32_t, (void *)vtbl, 0), obj, 1);
                 return;
             }
         } else {
-            *(volatile uint32_t *)(uintptr_t)(target + 0xc) = slot[3];
-            uint32_t ptr2 = slot[3];
-            uint32_t val2 = slot[2];
-            *(volatile uint32_t *)(uintptr_t)(ptr2 + 8) = val2;
+            next->prev = ref->prev;
+            volatile SharedRef *prev = ref->prev;
+            prev->next = ref->next;
         }
     }
 }

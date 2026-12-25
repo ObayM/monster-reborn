@@ -1,20 +1,14 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x583370, CDECLCALL, uint32_t, CanUse_DestructionPunch, (uint8_t *param_1, uint32_t param_2, uint32_t param_3)) {
-    uint16_t flags;
-    uint32_t toggle;
-
-    if (param_3 == 0) {
-        flags = FIELD(uint16_t, param_1, 0x02);
-        if ((flags & 0x0fc0) == 0x0340) {
-            toggle = GAME_VAR(uint32_t, ADDR(Duel_Phase)) & 1u;
-            if ((flags & 1u) == 1u - toggle) {
-                if ((FIELD(uint8_t, (uint8_t *)&Fighter1_Flags, -(int)(toggle << 4)) & 0x20) != 0) {
-                    if (FIELD(uint16_t, param_1, 0x10) < FIELD(uint16_t, param_1, 0x12)) {
-                        return 1;
-                    }
-                }
-            }
+/* Destruction Punch can be used in answer to the turn player's fighter, and only while its low value word is below its high one */
+GAME_FN(0x583370, CDECLCALL, uint32_t, CanUse_DestructionPunch, (Effect *effect, Effect *cause, uint32_t step)) {
+    (void)cause;
+    if (step == 0 && effect->index == 13) {
+        uint32_t turn_player = DUEL.phase.player;
+        if (effect->player != turn_player) {
+            uint8_t *fighter_flags = &Fighter1_Flags - turn_player * 0x10;
+            if ((*fighter_flags & 0x20) && FIELD(uint16_t, effect, 0x10) < FIELD(uint16_t, effect, 0x12))
+                return 1;
         }
     }
     return 0;

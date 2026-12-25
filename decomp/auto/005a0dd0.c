@@ -1,14 +1,13 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x5a0dd0, CDECLCALL, uint32_t, Player_CanBattle, (uint32_t param_1)) {
-    uint32_t off;
+/* Whether the player has any monster that can attack now. */
+GAME_FN(0x5a0dd0, CDECLCALL, uint32_t, Player_CanBattle, (uint32_t player)) {
     if (Duel_Turn == 0) {
         return 0;
     }
-    off = (param_1 & 1) * 0xd44;
-    if ((GAME_VAR(uint32_t, ADDR(Player_State) + off) & 0x40000) != 0) {
+    if ((PLAYER_OF(player)->places[PLACE_ITSELF].state & (1u << PLAYER_FLAG_NO_BATTLE)) != 0) {
         return 0;
     }
-    CALL(Player_UpdateAttackers, 0xa55d64, param_1, 0, 1);
-    return GAME_VAR(uint16_t, ADDR(Player_Attackers) + off) != 0;
+    CALL(Player_UpdateAttackers, 0xa55d64, player, 0, 1);
+    return PLAYER_OF(player)->can_attack != 0;
 }

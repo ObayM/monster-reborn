@@ -1,70 +1,36 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x58bf40, CDECLCALL, uint16_t, Run_Ceasefire, (uint8_t *param))
+/* Ceasefire: its two steps, turning the face-down monsters over and then 500 damage per face-up effect monster */
+GAME_FN(0x58bf40, CDECLCALL, uint16_t, Run_Ceasefire, (Effect *effect))
 {
-    uint8_t mode;
-    uint8_t *table;
-    uint32_t outer;
-    uint32_t i;
-
-    if ((FIELD(uint8_t, param, 4) & 4) != 0)
+    if (effect->negated)
         return 0;
 
-    mode = Ask_RunStep;
-    table = (uint8_t *)&GAME_VAR(uint8_t, ADDR(Place_Card));
-
-    if (mode == 0x7f) {
+    switch (Ask_RunStep) {
+    case KIND_KING_OF_THE_BEASTS: {
         uint32_t count = 0;
-
-        for (outer = 0; outer < 2; outer++) {
-            uint8_t *base = table + (outer & 1) * 0xd44;
-
-            for (i = 0; i < 5; i++) {
-                uint8_t *rec = base + i * 0x90;
-
-                if ((FIELD(uint32_t, rec, 0) & 0xfff) != 0) {
-                    if ((FIELD(uint8_t, rec, 6) & 2) != 0) {
-                        uint32_t id = FIELD(uint16_t, rec, 0) & 0xfff;
-                        if (CALL(Card_IsEffectMonster, id) != 0)
-                            count++;
-                    }
-                }
+        for (uint32_t player = 0; player < 2; player++) {
+            for (uint32_t place = PLACE_MONSTER; place < 5; place++) {
+                Place *spot = PLACE_OF(player, place);
+                if (spot->card.id != 0 && spot->face_up && CALL(Card_IsEffectMonster, spot->card.id))
+                    count++;
             }
         }
-
-        if (count > 0) {
-            uint32_t side = 1u - (FIELD(uint8_t, param, 2) & 1u);
-            CALL(Player_TakeDamage, side, (int32_t)(count * 500u));
-        }
+        if (count > 0)
+            CALL(Player_TakeDamage, 1 - effect->player, count * 500);
         return 0;
     }
-
-    if (mode == 0x80) {
-        for (outer = 0; outer < 2; outer++) {
-            uint32_t side;
-            uint8_t *base;
-
-            if (outer == 0)
-                side = 1u - (FIELD(uint8_t, param, 2) & 1u);
-            else
-                side = FIELD(uint8_t, param, 2) & 1u;
-
-            base = table + (side & 1u) * 0xd44;
-
-            for (i = 0; i < 5; i++) {
-                uint8_t *rec = base + i * 0x90;
-
-                if ((FIELD(uint32_t, rec, 0) & 0xfff) != 0) {
-                    uint16_t flags = FIELD(uint16_t, rec, 6);
-
-                    if ((flags & 2u) == 0 && (flags & 1u) != 0) {
-                        CALL(Place_TurnOverBy, (uint32_t)(uintptr_t)param, side, i, 0u);
-                    }
-                }
+    case KIND_ASSAULT_MERCENARY:
+        for (uint32_t round = 0; round < 2; round++) {
+            uint32_t player = round == 0 ? 1 - effect->player : effect->player;
+            for (uint32_t place = PLACE_MONSTER; place < 5; place++) {
+                Place *spot = PLACE_OF(player, place);
+                if (spot->card.id != 0 && !spot->face_up && spot->defense)
+                    CALL(Place_TurnOverBy, effect, player, place, 0);
             }
         }
-        return 0x7f;
+        return KIND_KING_OF_THE_BEASTS;
+    default:
+        return 0;
     }
-
-    return 0;
 }

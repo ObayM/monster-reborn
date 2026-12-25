@@ -1,42 +1,18 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x580f70, CDECLCALL, int32_t, CanUse_HornOfHeaven, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
-    uint32_t flags;
-    uint32_t uVar4;
-    uint32_t uVar1;
-    uint32_t w;
-    uint32_t v;
-    uint32_t entry;
-    uint32_t a;
-    uint32_t b;
-    int32_t r;
-
-    (void)param_2;
-
-    flags = *(const uint16_t *)(uintptr_t)(param_1 + 0x10);
-    uVar4 = (flags >> 8) & 1;
-    uVar1 = (flags >> 9) & 0xf;
-
-    if (param_3 != 0) {
+/* Negates a tribute summon, counting the tributes without the card being summoned */
+GAME_FN(0x580f70, CDECLCALL, int32_t, CanUse_HornOfHeaven, (Effect *effect, uint32_t cause, uint32_t answered)) {
+    (void)cause;
+    if (answered != 0)
         return 0;
-    }
-
-    w = *(const uint16_t *)(uintptr_t)(param_1 + 2);
-    v = (w >> 6) & 0x3f;
-    if (v < 0x20 || v > 0x22) {
+    if (effect->index < 0x20 || effect->index > 0x22)
         return 0;
-    }
-    if ((int32_t)uVar1 > 0xa) {
+    uint16_t spot = (uint16_t)effect->value;
+    uint32_t player = spot >> 8 & 1;
+    uint32_t place = spot >> 9 & 0xf;
+    if (place > PLACE_FIELD)
         return 0;
-    }
-
-    entry = *(const uint32_t *)(uintptr_t)(ADDR(Place_Card) + 144u * uVar1 + 3396u * uVar4);
-    if ((entry & 0xfff) == 0) {
+    if (PLACE_OF(player, place)->card.id == 0)
         return 0;
-    }
-
-    a = w & 1;
-    b = ((uVar1 & 0xff) << 8) | (uVar4 & 0xff);
-    r = (int32_t)CALL(Field_CountTributes, a, b);
-    return r != 0 ? 1 : 0;
+    return CALL(Field_CountTributes, effect->player, TABLE_SPOT(player, place)) != 0;
 }

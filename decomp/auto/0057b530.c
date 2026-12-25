@@ -1,22 +1,14 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x57b530, CDECLCALL, uint32_t, Target_OtherSpellOrTrap, (uint32_t param_1, uint32_t param_2)) {
-    uint32_t low = param_2 & 0xff;
-    uint32_t mode = (param_2 >> 8) & 0xff;
+/* a spell or trap card that isn't the one using this effect */
+GAME_FN(0x57b530, CDECLCALL, uint32_t, Target_OtherSpellOrTrap, (Effect *effect, uint32_t spot)) {
+    uint32_t player = spot & 0xff;
+    uint32_t place = spot >> 8 & 0xff;
 
-    if (mode < 5 || mode > 10)
-        return 0;
-
-    uint32_t bit = low & 1;
-    uint32_t offset = mode * 0x90 + bit * 0xd44;
-    if ((*(uint32_t *)(ADDR(Place_Card) + offset) & 0xfff) == 0)
-        return 0;
-
-    uint32_t field = *(uint16_t *)(param_1 + 2);
-    if (low != (field & 1))
-        return 1;
-    if (mode != ((field >> 1) & 0x1f))
-        return 1;
+    if (place < 5 || place > 10) return 0;
+    if (PLACE_OF(player, place)->card.id == 0) return 0;
+    if (player != effect->player) return 1;
+    if (place != effect->place) return 1;
 
     return 0;
 }

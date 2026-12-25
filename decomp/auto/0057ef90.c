@@ -1,71 +1,34 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-typedef struct {
-    uint16_t w0;        /* 0x00 */
-    uint16_t w2;        /* 0x02 */
-    uint16_t w4;        /* 0x04 */
-    uint8_t rest[0x0e]; /* 0x06 */
-} Buf_57ef90;
-_Static_assert(offsetof(Buf_57ef90, w0) == 0 && offsetof(Buf_57ef90, w2) == 2 && offsetof(Buf_57ef90, w4) == 4, "Buf_57ef90");
-_Static_assert(sizeof(Buf_57ef90) == 0x14, "Buf_57ef90 size");
+/* whether the player has a card that could still go on the chain: on the table always, in the hand only on their turn */
+GAME_FN(0x57ef90, CDECLCALL, uint32_t, Player_HasChainable, (Effect *cause, uint32_t player)) {
+    Effect effect = {0};
+    CALL(MemCopy, &effect, cause, sizeof(Effect));
+    effect.player = player & 1;
 
-GAME_FN(0x57ef90, CDECLCALL, uint32_t, Player_HasChainable, (uint32_t param_1, uint32_t param_2)) {
-    Buf_57ef90 buf = {0};
-    CALL(MemCopy, (uint32_t *)&buf, (uint32_t *)param_1, 0x14u);
+    Player *self = PLAYER_OF(player);
 
-    uint32_t idx = param_2 & 1u;
-    uint16_t oldbit = (uint16_t)(buf.w2 & 1u);
-    buf.w2 = (uint16_t)(buf.w2 ^ (uint16_t)((param_2 ^ (uint32_t)oldbit) & 1u));
-
-    uint32_t edi = idx * 0xd44u;
-    uint32_t base1 = ADDR(Place_Card) + edi;
-
-    for (uint32_t i = 0; i < 10; i++) {
-        const uint32_t *ep = (const uint32_t *)(base1 + i * 0x90u);
-        uint32_t entry = *ep;
-        if ((entry & 0xfffu) != 0) {
-            uint16_t oldw2 = buf.w2;
-            buf.w2 = (uint16_t)((oldw2 & 0xffc1u) | ((i & 0x1fu) << 1));
-            buf.w0 = (uint16_t)(entry & 0xfffu);
-            uint32_t comp = ((((entry >> 12) & 1u) + 2u * ((entry >> 24) & 0x7fu)) << 5);
-            uint16_t oldw4 = buf.w4;
-            uint8_t flag = *(const uint8_t *)(base1 + i * 0x90u + 6u);
-            buf.w4 = (uint16_t)(oldw4 ^ ((comp ^ (uint32_t)oldw4) & 0x1fe0u));
-
-            uint32_t r;
-            if ((flag & 2u) != 0) {
-                r = CALL(Effect_CanUseFaceUp, (uint16_t *)&buf, param_1);
-            } else {
-                r = CALL(Effect_CanUseSet, (uint16_t *)&buf, param_1);
-            }
-            if (r != 0) return 1;
-        }
+    /* the monster and spell places */
+    for (uint32_t place = 0; place < PLACE_FIELD; place++) {
+        Place *spot = &self->places[place];
+        if (spot->card.id == 0) continue;
+        effect.place = place;
+        effect.id = spot->card.id;
+        effect.serial = Card_Serial(spot->card.word);
+        uint32_t can;
+        if (spot->face_up) can = CALL(Effect_CanUseFaceUp, &effect, cause);
+        else can = CALL(Effect_CanUseSet, &effect, cause);
+        if (can) return 1;
     }
 
-    if (param_2 != (uint32_t)(Duel_Phase & 1u)) return 0;
+    /* from the hand only on the player's own turn */
+    if (player != (Duel_Phase & 1)) return 0;
 
-    const uint8_t *countp = (const uint8_t *)(ADDR(Player_HandCount) + edi);
-    uint32_t count = (uint32_t)*countp;
-    if (count == 0) return 0;
-
-    const uint32_t *ep2 = (const uint32_t *)(ADDR(Player_Hand) + edi);
-    uint32_t j = 0;
-    do {
-        uint32_t entry = *ep2;
-        uint32_t oldw2 = buf.w2;
-        buf.w2 = (uint16_t)((oldw2 & 0xffd7u) | 0x16u);
-        buf.w0 = (uint16_t)(entry & 0xfffu);
-        uint32_t comp = ((((entry >> 12) & 1u) + 2u * ((entry >> 24) & 0x7fu)) << 5);
-        uint16_t oldw4 = buf.w4;
-        buf.w4 = (uint16_t)(oldw4 ^ ((comp ^ (uint32_t)oldw4) & 0x1fe0u));
-
-        uint32_t r = CALL(Effect_CanUseSet, (uint16_t *)&buf, param_1);
-        if (r != 0) return 1;
-
-        j++;
-        ep2++;
-        count = (uint32_t)*countp;
-    } while ((int32_t)j < (int32_t)count);
-
+    for (uint32_t i = 0; i < self->hand_count; i++) {
+        effect.place = PLACE_HAND;
+        effect.id = self->hand[i].id;
+        effect.serial = Card_Serial(self->hand[i].word);
+        if (CALL(Effect_CanUseSet, &effect, cause)) return 1;
+    }
     return 0;
 }

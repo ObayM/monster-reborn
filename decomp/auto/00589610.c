@@ -1,4 +1,4 @@
-#include "../cards.h"
+#include "../decomp.h"
 
 /* the id of the card whose effect this is */
 static uint32_t Effect_CardId(uint8_t *effect) {
@@ -25,8 +25,8 @@ static int Human_Plays(uint8_t *effect) {
 /* Last Will: after one of your monsters is destroyed, special summon a monster from your deck */
 GAME_FN(0x589610, CDECLCALL, uint16_t, Run_LastWill, (uint8_t *effect)) {
     uint16_t from = *(volatile uint16_t *)(effect + 2);
-    uint32_t t;
-    uint32_t u;
+    uint32_t result;
+    uint32_t kind;
 
     if ((from & 0x3000) != 0x2000) {
         CALL(Player_AddMark, (uint32_t)(from & 1), Effect_CardId(effect), 3);
@@ -37,30 +37,30 @@ GAME_FN(0x589610, CDECLCALL, uint16_t, Run_LastWill, (uint8_t *effect)) {
 
     switch (Ask_RunStep) {
     case 0x7c:
-        t = ((uint32_t)from << 15) | 0x60;
-        CALL(Event_Post, t, 0, 0, 0);
+        result = ((uint32_t)from << 15) | 0x60;
+        CALL(Event_Post, result, 0, 0, 0);
         return 0;
 
     case 0x7e:
-        t = CALL(Table_GetEntry);
-        CALL(Summon_SpecialAsk, Effect_Player(effect), t, 1, 0, 0xd, (uint32_t)(from & 1));
+        result = CALL(Table_GetEntry);
+        CALL(Summon_SpecialAsk, Effect_Player(effect), result, 1, 0, 0xd, (uint32_t)(from & 1));
         return 0x7d;
 
     case 0x7f:
-        t = CALL(Card_Kind, Effect_CardId(effect)) & 0xffff;
-        CALL(Selection_Open, Effect_Player(effect), 6, t, 0);
+        result = CALL(Card_Kind, Effect_CardId(effect)) & 0xffff;
+        CALL(Selection_Open, Effect_Player(effect), 6, result, 0);
         return 0x7e;
 
     case 0x80:
-        t = CALL(Player_CanSpecialSummon, (uint32_t)(from & 1));
-        if (t != 0) {
-            t = CALL(Field_CountFreeZones, Effect_Player(effect));
-            if (t != 0) {
-                u = CALL(Card_Kind, Effect_CardId(effect));
-                t = CALL(Selection_Build, Effect_Player(effect), u, 0);
-                if (t != 0) {
-                    u = CALL(Card_Kind, (t & 0xffff0000u) | Effect_CardId(effect)) & 0xffff;
-                    CALL(Player_DropMark, Effect_Player(effect), u, 0);
+        result = CALL(Player_CanSpecialSummon, (uint32_t)(from & 1));
+        if (result != 0) {
+            result = CALL(Field_CountFreeZones, Effect_Player(effect));
+            if (result != 0) {
+                kind = CALL(Card_Kind, Effect_CardId(effect));
+                result = CALL(Selection_Build, Effect_Player(effect), kind, 0);
+                if (result != 0) {
+                    kind = CALL(Card_Kind, (result & 0xffff0000u) | Effect_CardId(effect)) & 0xffff;
+                    CALL(Player_DropMark, Effect_Player(effect), kind, 0);
                     if (Human_Plays(effect))
                         CALL(Dialog_SetText, 0x30);
                     return 0x7f;

@@ -1,47 +1,19 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x582c70, CDECLCALL, int32_t, CanUse_JamDefender, (uint8_t *param1, uint8_t *param2, int32_t param3)) {
-    uint16_t cx;
-    uint32_t uVar2;
-    uint32_t uVar3;
-    uint32_t uVar4;
-    uint32_t index;
-    int32_t result;
+/* Jam Defender: moves an attack onto a Revival Jam of the defending player */
+GAME_FN(0x582c70, CDECLCALL, int32_t, CanUse_JamDefender, (Effect *effect, Effect *cause, int32_t flag)) {
+    if (flag != 0) return 0;
+    if (cause != NULL && cause->id == effect->id) return 0;
+    if ((effect->from & 0xfc0) != 0x480) return 0;
 
-    if (param3 != 0) {
-        return 0;
-    }
+    uint32_t effect_player = effect->from & 1;
+    uint32_t attack_player = FIELD(uint8_t, effect, 0x10);
+    uint32_t defend_player = FIELD(uint8_t, effect, 0x12);
+    uint32_t defend_zone = FIELD(uint8_t, effect, 0x13);
+    if (attack_player != 1 - effect_player) return 0;
+    if (defend_player != effect_player) return 0;
+    if (defend_zone > 4) return 0;
 
-    if (param2 != NULL && FIELD(uint16_t, param2, 0x00) == FIELD(uint16_t, param1, 0x00)) {
-        return 0;
-    }
-
-    cx = FIELD(uint16_t, param1, 0x02);
-    if ((cx & 0xfc0u) != 0x480u) {
-        return 0;
-    }
-
-    uVar2 = (uint32_t)(cx & 1u);
-    uVar3 = (uint32_t)FIELD(uint8_t, param1, 0x12);
-    uVar4 = (uint32_t)FIELD(uint8_t, param1, 0x13);
-    if ((uint32_t)FIELD(uint8_t, param1, 0x10) != 1u - uVar2) {
-        return 0;
-    }
-    if (uVar3 != uVar2) {
-        return 0;
-    }
-    if ((int32_t)uVar4 > 4) {
-        return 0;
-    }
-
-    index = uVar4 * 144u + ((uVar3 & 1u) * 3396u);
-    if ((FIELD(uint32_t, (uint8_t *)ADDR(Place_Card), index) & 0xfffu) == 0u) {
-        return 0;
-    }
-
-    result = (int32_t)CALL(Field_CountActiveExcept, uVar3, 0x57d, uVar4);
-    if (result <= 0) {
-        return 0;
-    }
-    return 1;
+    if (PLACE_OF(defend_player, defend_zone)->card.id == 0) return 0;
+    return (int32_t)CALL(Field_CountActiveExcept, defend_player, KIND_REVIVAL_JAM, defend_zone) > 0;
 }

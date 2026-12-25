@@ -1,26 +1,23 @@
-#include "../decomp.h"
+#include "../types/battle.h"
 
-GAME_FN(0x58cc00, CDECLCALL, uint32_t, Run_DDWarriorLady, (uint32_t param_1)) {
+/* DD Warrior Lady: after the fight both she and the monster she battled are sent away. */
+GAME_FN(0x58cc00, CDECLCALL, uint32_t, Run_DDWarriorLady, (Effect *effect)) {
     uint32_t result = 0;
-    uint32_t i;
 
-    for (i = 0; i < 2; i++) {
-        uint32_t index = ((Duel_Phase & 1) ^ i) << 4;
-        uint16_t entry = *(uint16_t *)(ADDR(Battle_Fighters) + index);
+    for (uint32_t side = 0; side < 2; side++) {
+        Fighter *fighter = &BATTLE.fighters[DUEL.phase.player ^ side];
 
-        if (entry & 0x10) {
-            result = CALL(Fighter_BanishBy, param_1, i, 0);
+        if (fighter->is_destroyed) {
+            result = CALL(Fighter_BanishBy, effect, side, 0);
         } else {
-            uint32_t bit = entry & 1;
-            uint32_t kind = (entry >> 1) & 7;
-            uint32_t id = (uint32_t)entry >> 8;
-            uint32_t value = *(uint32_t *)(ADDR(Place_Card) + kind * 0x90 + bit * 0xd44);
+            uint32_t player = fighter->player;
+            uint32_t place = fighter->place;
+            uint32_t serial = fighter->serial;
 
-            if ((((value >> 24) & 0x7f) * 2 + ((value >> 12) & 1)) == id) {
-                result = CALL(Place_BanishBy, param_1, bit, kind, 0);
-            } else {
-                result = id;
-            }
+            if (Card_Serial(PLACE_OF(player, place)->card.word) == serial)
+                result = CALL(Place_BanishBy, effect, player, place, 0);
+            else
+                result = serial;
         }
     }
 
