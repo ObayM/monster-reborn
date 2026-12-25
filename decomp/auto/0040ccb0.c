@@ -5,7 +5,7 @@ GAME_FN(0x40ccb0, CDECLCALL, void, FindEntryByHighByte_40ccb0, (uint32_t param))
     int32_t count = (int32_t)(GAME_VAR(uint32_t, Selection_Count) & 0xffff);
     int32_t i = 0;
     if (count > 0) {
-        uint32_t addr = 0xa584a4;
+        uint32_t addr = Selection_Marks;
         do {
             uint32_t entry = (uint32_t)GAME_VAR(uint16_t, addr);
             if (param == (entry >> 8)) {

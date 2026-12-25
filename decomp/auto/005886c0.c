@@ -24,7 +24,7 @@ GAME_FN(0x5886c0, CDECLCALL, uint16_t, Run_MonsterReborn, (State_5886c0 *p, uint
     v -= 0x7fu;
     if (v == 0) {
         uint32_t side = (uint32_t)(self->b2 & 1u);
-        uint32_t p3 = ((uint32_t)GAME_VAR(uint8_t, 0xa55c8b) << 8) | side;
+        uint32_t p3 = ((uint32_t)GAME_VAR(uint8_t, Ask_RunCount) << 8) | side;
         uint32_t r = CALL(Event_AddLink,
                                 (uint32_t)(self->b2 & 1u),
                                 (uint32_t)self->w0,

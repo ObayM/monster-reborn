@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* switch-dispatched state handler operating on a per-object context */
-GAME_FN(0x594520, CDECLCALL, uint32_t, sub_594520, (uint8_t *param_1))
+GAME_FN(0x594520, CDECLCALL, uint32_t, Ask_KunaiWithChain, (uint8_t *param_1))
 {
     uint32_t state = GAME_VAR(uint8_t, Ask_TargetStep);
 
@@ -106,7 +105,7 @@ GAME_FN(0x594520, CDECLCALL, uint32_t, sub_594520, (uint8_t *param_1))
             iVar4 = CALL(Effect_IsTarget, param_1,
                                GAME_VAR(uint32_t, Cursor_Player), iVar3);
             if (iVar4 != 0) {
-                uint32_t r = CALL(sub_592b00, param_1, uVar2, iVar3);
+                uint32_t r = CALL(Ask_ConfirmTarget, param_1, uVar2, iVar3);
                 if (r != 0) {
                     GAME_VAR(uint8_t, Ask_TargetStep)++;
                     return 1;

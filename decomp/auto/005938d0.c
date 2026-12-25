@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Advances a small global state machine, either initializing on state 0 or updating the object on state 1. */
-GAME_FN(0x5938d0, CDECLCALL, uint32_t, StateStep_5938d0, (uint8_t *obj)) {
+GAME_FN(0x5938d0, CDECLCALL, uint32_t, Ask_CatapultTurtle, (uint8_t *obj)) {
     uint8_t state = GAME_VAR(uint8_t, Ask_TargetStep);
 
     if (state == 0) {
@@ -25,7 +24,7 @@ GAME_FN(0x5938d0, CDECLCALL, uint32_t, StateStep_5938d0, (uint8_t *obj)) {
         (void)CALL(Place_Tribute, lo, hi);
 
         FIELD(uint16_t, obj, 4) &= 0x1fffu;
-        (void)CALL(sub_592a50, obj, result);
+        (void)CALL(Effect_PushTarget, obj, result);
         return 1;
     }
 

@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* switch on an event code to perform a few state checks and updates */
-GAME_FN(0x5975c0, CDECLCALL, uint16_t, sub_5975c0,
+/* what the menu offers on a card while the game waits for an answer */
+GAME_FN(0x5975c0, CDECLCALL, uint16_t, Chain_CardActions,
         (uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4)) {
     switch (p3) {
     case 0:

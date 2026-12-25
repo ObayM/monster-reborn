@@ -41,7 +41,7 @@ GAME_FN(0x5a41c0, CDECLCALL, uint32_t, DrawPhase_Run, (void))
             State_Advance_5a41c0();
             return 0u;
         }
-        b = (uint32_t)*(uint8_t *)(0xa563f1 + 2u * (uint32_t)res + 0xd44u * (a & 1u));
+        b = (uint32_t)*(uint8_t *)(Player_MarkValue + 2u * (uint32_t)res + 0xd44u * (a & 1u));
         if ((b & 1u) != a) {
             State_Advance_5a41c0();
             return 0u;

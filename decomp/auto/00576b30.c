@@ -134,7 +134,7 @@ GAME_FN(0x576b30, CDECLCALL, uint32_t, Place_SendCard,
 
     if (bVar3 != 0u) {
         uint32_t card_bit = (FIELD(uint32_t, card, 0) >> 12) & 1u;
-        CALL(sub_59d6e0, card_bit, 1u);
+        CALL(Field_CountCoffinSeller, card_bit, 1u);
     }
 
     if ((int32_t)p3 > 10) {

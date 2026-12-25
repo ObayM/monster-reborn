@@ -19,7 +19,7 @@ GAME_FN(0x5904b0, CDECLCALL, uint16_t, Run_SummonerOfIllusions, (StateObj_5904b0
         CALL(Event_AddLink,
                    (uint32_t)(self->flag & 1),
                    (uint32_t)self->value,
-                   ((uint32_t)GAME_VAR(uint8_t, 0xa55c8b) << 8) | (uint32_t)(self->flag & 1),
+                   ((uint32_t)GAME_VAR(uint8_t, Ask_RunCount) << 8) | (uint32_t)(self->flag & 1),
                    0xc);
         return 0x78;
 
@@ -28,7 +28,7 @@ GAME_FN(0x5904b0, CDECLCALL, uint16_t, Run_SummonerOfIllusions, (StateObj_5904b0
         uint8_t b;
         uint32_t p;
         b = (uint8_t)CALL(Field_FindFreeZone, (uint32_t)(self->flag & 1));
-        GAME_VAR(uint8_t, 0xa55c8b) = b;
+        GAME_VAR(uint8_t, Ask_RunCount) = b;
         uint32_t side = self->flag & 1;
         p = CALL(Table_GetEntry);
         CALL(Summon_SpecialAsk, (uint32_t)(self->flag & 1), p, 1, 0, 0xc, side);

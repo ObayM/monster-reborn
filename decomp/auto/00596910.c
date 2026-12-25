@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* asks whether to use the card and on which monster; -1 is no */
-GAME_FN(0x596910, CDECLCALL, int, Ask_596910, (uint8_t *card))
+GAME_FN(0x596910, CDECLCALL, int, Ask_NewAttackTarget, (uint8_t *card))
 {
     int player, i;
     switch (ASKED) {
@@ -37,7 +36,7 @@ GAME_FN(0x596910, CDECLCALL, int, Ask_596910, (uint8_t *card))
             player = GAME_VAR(int, Cursor_Player);
             i = GAME_VAR(int, Cursor_Index);
         }
-        return CALL(Effect_IsTarget, card, player, i) && CALL(sub_592b00, card, player, i);
+        return CALL(Effect_IsTarget, card, player, i) && CALL(Ask_ConfirmTarget, card, player, i);
     }
     return 1;
 }

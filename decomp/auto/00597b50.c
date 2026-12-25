@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Builds a response string into param_1 according to the selector state at Trigger_State. */
-GAME_FN(0x597b50, CDECLCALL, uint32_t, sub_597b50, (uint8_t *param_1))
+/* the text of what just happened */
+GAME_FN(0x597b50, CDECLCALL, uint32_t, Chain_DescribeTrigger, (uint8_t *param_1))
 {
     uint8_t buf[256];
     uint32_t sel;

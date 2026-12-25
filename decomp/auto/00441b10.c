@@ -77,7 +77,7 @@ GAME_FN(0x441b10, THISCALL, void, sub_441b10, (void *self, uint32_t arg))
 
         FIELD(uint32_t, frame, 0x28) = y;
 
-        high = CALL(GetHighByte_a55c8a);
+        high = CALL(Ritual_LevelsLeft);
         ecxVal = FIELD(uint32_t, self, 0x174) - high;
         cond = ((int32_t)i >= (int32_t)ecxVal) ? 1u : 0u;
 

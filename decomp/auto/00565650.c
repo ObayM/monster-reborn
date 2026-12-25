@@ -12,17 +12,17 @@ GAME_FN(0x565650, THISCALL, uint32_t *, TimerSet_EraseRange, (uint32_t *self, ui
             CALL(CritSec_Enter, &lock1);
             node = (uint32_t *)((uint32_t *)self[1])[1];
             CALL(CritSec_Enter, &last);
-            if (node != GAME_VAR(uint32_t *, 0xa53744)) {
+            if (node != GAME_VAR(uint32_t *, TimerSet_Nil)) {
                 do {
                     CALL(TimerSet_FreeSubtree, self, node[2]);
                     next = (uint32_t *)node[0];
                     CALL(sub_54a2d0, node);
                     node = next;
-                } while (node != GAME_VAR(uint32_t *, 0xa53744));
+                } while (node != GAME_VAR(uint32_t *, TimerSet_Nil));
             }
             CALL_THIS(AT_sub_5c1ec9, &last);
 
-            ((uint32_t *)self[1])[1] = GAME_VAR(uint32_t, 0xa53744);
+            ((uint32_t *)self[1])[1] = GAME_VAR(uint32_t, TimerSet_Nil);
             head = (uint32_t *)self[1];
             self[3] = 0;
             head[0] = (uint32_t)head;

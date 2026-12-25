@@ -124,7 +124,7 @@ GAME_FN(0x409240, CDECLCALL, void, sub_409240, (void)) {
                    (L2 >> 6) & 0xffu);
     L2 = (uint16_t)((L2 & 0x7fffu) | (r << 15));
 
-    CALL(Command_ShowCardMove, GAME_VAR(uint32_t, Card_Moving) & 0xfffu, &L1, &L2);
+    CALL(Command_ShowCardMove, GAME_VAR(uint32_t, Moving_Card) & 0xfffu, &L1, &L2);
 
     uint32_t st = GAME_VAR(uint32_t, Command_State);
     st = st ^ (((st + 1u) ^ st) & 0x7fu);

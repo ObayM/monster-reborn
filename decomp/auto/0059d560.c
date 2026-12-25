@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* For each slot 5..9 of side (param&1), if the card id is 0x519 and the status bits allow it, call FUN_005b9170 */
-GAME_FN(0x59d560, CDECLCALL, void, sub_59d560, (uint32_t side)) {
+GAME_FN(0x59d560, CDECLCALL, void, Field_CountSolemnWishes, (uint32_t side)) {
     uint32_t p = SpellPlace_State + (side & 1) * 0x351 * 4;
     int32_t i;
     for (i = 5; i < 10; i++) {

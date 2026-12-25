@@ -6,6 +6,6 @@ GAME_FN(0x54b5e0, THISCALL, void, Flag_Set, (uint8_t *self, uint32_t value)) {
     if (self[0x11] != v) {
         self[0x11] = v;
         uint32_t r = CALL_STD(AT_ThreadTable_FindCurrent_494680, (uint32_t)(v == 0));
-        CALL(sub_566d00, r + 0x14, (uint32_t)(v == 0));
+        CALL(Window_HideCursor, r + 0x14, (uint32_t)(v == 0));
     }
 }

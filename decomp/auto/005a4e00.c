@@ -10,7 +10,7 @@ GAME_FN(0x5a4e00, CDECLCALL, uint32_t, EndPhase_DarkNecrofear, (uint32_t param_1
         int32_t slot = (int32_t)CALL(Place_FindMark, esi, 0xbu, 0x5eau);
 
         if (slot >= 0) {
-            uint32_t uVar1 = *(const uint8_t *)(0xa563f1u
+            uint32_t uVar1 = *(const uint8_t *)(Player_MarkValue
                                                 + (uint32_t)slot * 2u
                                                 + (esi & 1u) * 0xd44u);
             uint32_t r = CALL(Card_FindLocation, uVar1);

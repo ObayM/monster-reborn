@@ -218,7 +218,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
                 uint32_t e = get_list_entry(0xa566f0, s, i);
                 uint32_t id = e & 0xfffu;
                 if ((uint16_t)CALL(Card_Type, id) < 0x15u &&
-                    CALL(sub_599e00, x, i) != 0)
+                    CALL(Grave_CanRevive, x, i) != 0)
                     push_entry(get_list_entry(0xa566f0, s, i), 4);
             }
         }
@@ -317,7 +317,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
             uint32_t e = get_list_entry(0xa566f0, s, i);
             uint32_t id = e & 0xfffu;
             if ((uint16_t)CALL(Card_Type, id) < 0x15u &&
-                CALL(sub_599e00, param1, i) != 0)
+                CALL(Grave_CanRevive, param1, i) != 0)
                 push_entry(get_list_entry(0xa566f0, s, i), 4);
         }
         break;
@@ -378,7 +378,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
             uint32_t e = get_list_entry(0xa566f0, s, i);
             uint32_t id = e & 0xfffu;
             if (CALL(Card_IsMonster, id) != 0 &&
-                CALL(sub_599e00, param1, i) != 0) {
+                CALL(Grave_CanRevive, param1, i) != 0) {
                 uint32_t x = ((e >> 12) & 1u) + ((e >> 24) & 0x7fu) * 2u;
                 if (x != param3)
                     push_entry(get_list_entry(0xa566f0, s, i), 4);
@@ -585,7 +585,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
                     for (uint32_t i = 0; i < get_list_count(0xa55d6a, s); i++) {
                         uint32_t e = get_list_entry(0xa566f0, s, i);
                         uint32_t id = e & 0xfffu;
-                        if (CALL(sub_599e00, param1, i) != 0 &&
+                        if (CALL(Grave_CanRevive, param1, i) != 0 &&
                             (get_list_entry(0xa566f0, s, i) & 0x180000u) != 0) {
                             uint32_t tmp = CALL(Fusion_GetMaterial, param3, (uint32_t)k);
                             if (CALL(Card_SameName, id, tmp) != 0) {
@@ -609,7 +609,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
                         for (uint32_t i2 = 0; i2 < get_list_count(0xa55d6a, s); i2++) {
                             uint32_t e2 = get_list_entry(0xa566f0, s, i2);
                             uint32_t id2 = e2 & 0xfffu;
-                            if (CALL(sub_599e00, param1, i2) != 0 &&
+                            if (CALL(Grave_CanRevive, param1, i2) != 0 &&
                                 (get_list_entry(0xa566f0, s, i2) & 0x180000u) != 0) {
                                 if (CALL(Card_IsFusionSubstitute, id2) != 0) {
                                     local_flag = 1;
@@ -649,7 +649,7 @@ GAME_FN(0x599e30, CDECLCALL, uint32_t, Selection_Build,
             return 0;
 
         uint32_t *ids = (uint32_t *)Selection_Cards;
-        uint16_t *types = (uint16_t *)0xa584a4;
+        uint16_t *types = (uint16_t *)Selection_Marks;
 
         if (!flag1) {
             if (CALL(Player_HasToonWorld, param1) == 0) {

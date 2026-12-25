@@ -76,7 +76,7 @@ step_59df40:
     {
         uint32_t m = GAME_VAR(uint8_t, Menu_State) & 0x78;
         uint32_t arg = (m == 0) ? 1u : 0u;
-        if (CALL(Duel_StateStep, arg, 0, 0) != 0)
+        if (CALL(Menu_StepSummon, arg, 0, 0) != 0)
             return 0;
         if ((GAME_VAR(uint8_t, Menu_State) & 2) == 0)
             GAME_VAR(uint16_t, Menu_State) &= 0xfffe;

@@ -3,7 +3,7 @@
 /* computes a set of flag bits for the card/slot entry at index idx */
 GAME_FN(0x40cb50, CDECLCALL, uint32_t, sub_40cb50, (uint32_t idx)) {
     uint32_t *entry = (uint32_t *)(Selection_Cards + idx * 4);
-    uint32_t type = *(uint8_t *)(0xa584a4 + idx * 2) & 0x1f;
+    uint32_t type = *(uint8_t *)(Selection_Marks + idx * 2) & 0x1f;
     uint32_t flags = type;
     uint32_t r;
 

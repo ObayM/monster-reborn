@@ -52,7 +52,7 @@ GAME_FN(0x47fa20, THISCALL, uint32_t, WindowProc_47fa20, (void *self, uint32_t h
             CALL_STD(GAME_VAR(uint32_t, 0x5da248), hwnd);
         }
         uint32_t t = CALL(ThreadTable_FindCurrent_494680);
-        CALL(sub_566d00, (uint8_t *)t + 0x14, 0);
+        CALL(Window_HideCursor, (uint8_t *)t + 0x14, 0);
         return 0;
     } else if (msg == 0x212) {
         CALL(sub_544b40, (void *)GAME_VAR(uint32_t, 0x5f33e0), 2);

@@ -7,7 +7,7 @@ GAME_FN(0x5661a0, THISCALL, uint32_t *, TimerSet_LowerBound, (uint32_t *self, ui
     uint32_t *nil;
     CALL(CritSec_Enter, &guard);
     result = (uint32_t *)self[1];
-    nil = GAME_VAR(uint32_t *, 0xa53744);
+    nil = GAME_VAR(uint32_t *, TimerSet_Nil);
     node = (uint32_t *)result[1];
     if (node != nil) {
         do {

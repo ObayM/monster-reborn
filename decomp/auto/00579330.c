@@ -36,7 +36,7 @@ GAME_FN(0x579330, CDECLCALL, uint32_t, Pile_DestroyCard,
 
     if (bVar2) {
         uint32_t w = *(volatile uint32_t *)pcard;
-        CALL(sub_59d6e0, (w >> 12) & 1u, 1u);
+        CALL(Field_CountCoffinSeller, (w >> 12) & 1u, 1u);
     }
 
     id = CALL(Card_Kind, id0) & 0xffffu;

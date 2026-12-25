@@ -1,8 +1,7 @@
 #include "../decomp.h"
 
-/* searches the card slot table for the entry whose 13-bit id field matches the card id, returning its index or -1 */
-GAME_FN(0x598ed0, CDECLCALL, int32_t, Card_FindSlotById, (uint32_t idx)) {
-    uint32_t *entry = (uint32_t *)0x5ed060;
+GAME_FN(0x598ed0, CDECLCALL, int32_t, Ritual_Find, (uint32_t idx)) {
+    uint32_t *entry = (uint32_t *)Ritual_List;
     int32_t i = 0;
 
     if ((*entry & 0x3ffe000) != 0) {

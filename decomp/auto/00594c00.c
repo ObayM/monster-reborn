@@ -11,7 +11,7 @@ static void dec_phase_5c8e(void) {
     GAME_VAR(uint32_t, Ask_TargetStep) = (v & 0xffffff00u) | ((v - 1u) & 0xffu);
 }
 
-GAME_FN(0x594c00, CDECLCALL, uint32_t, sub_594c00, (uint8_t *param_1)) {
+GAME_FN(0x594c00, CDECLCALL, uint32_t, Ask_TwoProngedAttack, (uint8_t *param_1)) {
     uint32_t b = GAME_VAR(uint8_t, Duel_Seats);
     uint32_t sel = (((b >> 1) & 3u) >> (FIELD(uint16_t, param_1, 2) & 1u));
 
@@ -34,7 +34,7 @@ GAME_FN(0x594c00, CDECLCALL, uint32_t, sub_594c00, (uint8_t *param_1)) {
                 uint32_t uVar1 = GAME_VAR(uint32_t, Cursor_Player);
                 uint32_t iv2 = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
                 if (CALL(Effect_IsTarget, (uint32_t)param_1, uVar1, iv2) == 0) return 0;
-                if (CALL(sub_592b00, (uint32_t)param_1, uVar1, iv2) == 0) return 0;
+                if (CALL(Ask_ConfirmTarget, (uint32_t)param_1, uVar1, iv2) == 0) return 0;
             }
             inc_phase_5c8e();
             return 0;
@@ -56,7 +56,7 @@ GAME_FN(0x594c00, CDECLCALL, uint32_t, sub_594c00, (uint8_t *param_1)) {
                 uint32_t expected = ((iv2 & 0xffu) << 8) | (uVar1 & 0xffu);
                 if (r == expected) return 0;
                 if (CALL(Effect_IsTarget, (uint32_t)param_1, uVar1, iv2) == 0) return 0;
-                if (CALL(sub_592b00, (uint32_t)param_1, uVar1, iv2) == 0) return 0;
+                if (CALL(Ask_ConfirmTarget, (uint32_t)param_1, uVar1, iv2) == 0) return 0;
             }
             inc_phase_5c8e();
             return 0;
@@ -71,7 +71,7 @@ GAME_FN(0x594c00, CDECLCALL, uint32_t, sub_594c00, (uint8_t *param_1)) {
                     uint32_t uVar1 = GAME_VAR(uint32_t, Cursor_Player);
                     uint32_t iv2 = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
                     if (CALL(Effect_IsTarget, (uint32_t)param_1, uVar1, iv2) != 0) {
-                        if (CALL(sub_592b00, (uint32_t)param_1, uVar1, iv2) != 0) return 1;
+                        if (CALL(Ask_ConfirmTarget, (uint32_t)param_1, uVar1, iv2) != 0) return 1;
                     }
                 }
                 return 0;
@@ -89,21 +89,21 @@ GAME_FN(0x594c00, CDECLCALL, uint32_t, sub_594c00, (uint8_t *param_1)) {
                                     FIELD(uint16_t, param_1, 2) & 1u,
                                     (uint32_t)-1, (uint32_t)-1, (uint32_t)-1);
     if (r < 0) return 1;
-    if (CALL(sub_592b00, (uint32_t)param_1,
+    if (CALL(Ask_ConfirmTarget, (uint32_t)param_1,
                    FIELD(uint16_t, param_1, 2) & 1u, (uint32_t)r) == 0) return 1;
 
     r = (int32_t)CALL(Cpu_PickTarget, (uint32_t)param_1,
                             FIELD(uint16_t, param_1, 2) & 1u,
                             (uint32_t)-1, (uint32_t)-1, (uint32_t)r);
     if (r < 0) return 1;
-    if (CALL(sub_592b00, (uint32_t)param_1,
+    if (CALL(Ask_ConfirmTarget, (uint32_t)param_1,
                    FIELD(uint16_t, param_1, 2) & 1u, (uint32_t)r) == 0) return 1;
 
     r = (int32_t)CALL(Cpu_PickTarget, (uint32_t)param_1,
                             1u - (FIELD(uint16_t, param_1, 2) & 1u),
                             1u, 0u, (uint32_t)-1);
     if (r < 0) return 1;
-    CALL(sub_592b00, (uint32_t)param_1,
+    CALL(Ask_ConfirmTarget, (uint32_t)param_1,
                1u - (FIELD(uint16_t, param_1, 2) & 1u), (uint32_t)r);
     return 1;
 }

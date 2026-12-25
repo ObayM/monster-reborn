@@ -2,7 +2,7 @@
 
 /* Switches the window between fullscreen and windowed style when the global mode flag changed (or the dirty flag at +0x67 is set) */
 GAME_FN(0x566d50, THISCALL, void, Window_UpdateMode, (uint8_t *self)) {
-    uint8_t mode = GAME_VAR(uint8_t, 0xa5374c);
+    uint8_t mode = GAME_VAR(uint8_t, Window_Fullscreen);
     if (FIELD(uint8_t, self, 0xc) != mode || FIELD(uint8_t, self, 0x67) != 0) {
         FIELD(uint8_t, self, 0xc) = mode;
         FIELD(uint8_t, self, 0x67) = 0;

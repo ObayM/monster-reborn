@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* Handles interpreter opcodes 0x62..0x80, updating the side's slot state and returning the next opcode */
-GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, uint32_t param_2)) {
+/* Fusion Gate too */
+GAME_FN(0x5921c0, CDECLCALL, uint16_t, Run_Polymerization, (uint16_t *param_1, uint32_t param_2)) {
     uint32_t w = (uint32_t)param_1[1];
     uint32_t sel = ((w >> 14) & 1u) ^ (w & 1u);
     uint32_t side = sel ? 0x8000u : 0u;
@@ -16,13 +16,13 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
         uint32_t r;
 
         if ((GAME_VAR(uint32_t, Discard_Left) & 0x03000000u) == 0x03000000u)
-            v = (uint32_t)(&GAME_VAR(uint16_t, 0xa55d40))[2];
+            v = (uint32_t)(&GAME_VAR(uint16_t, Fusion_Needed))[2];
         else
             v = 0;
 
         uint32_t third = CALL(Card_Kind, v);
-        uint32_t second = CALL(Card_Kind, (uint32_t)(&GAME_VAR(uint16_t, 0xa55d40))[1]);
-        uint32_t first = CALL(Card_Kind, (uint32_t)(&GAME_VAR(uint16_t, 0xa55d40))[0]);
+        uint32_t second = CALL(Card_Kind, (uint32_t)(&GAME_VAR(uint16_t, Fusion_Needed))[1]);
+        uint32_t first = CALL(Card_Kind, (uint32_t)(&GAME_VAR(uint16_t, Fusion_Needed))[0]);
         CALL(Event_Post, side | 0xe8u, first, second, third);
 
         r = CALL(Card_Kind, GAME_VAR(uint32_t, Discard_Left) >> 8);
@@ -41,7 +41,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
             if (n != 0) {
                 uint32_t k = n;
                 do {
-                    uint16_t st = (&GAME_VAR(uint16_t, 0xa55d46))[k - 1];
+                    uint16_t st = (&GAME_VAR(uint16_t, Fusion_Chosen))[k - 1];
                     CALL(Event_Post,
                                side | 0x59u,
                                (st & 0x8000u) ? 0xbu : 0u,
@@ -58,7 +58,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
         uint32_t f = GAME_VAR(uint32_t, Discard_Left);
         uint32_t nf = f ^ (((((f & 0xfc000000u) - 1u) ^ f)) & 0x0c000000u);
         uint32_t cur = (nf >> 26) & 3u;
-        uint16_t st = (&GAME_VAR(uint16_t, 0xa55d46))[cur];
+        uint16_t st = (&GAME_VAR(uint16_t, Fusion_Chosen))[cur];
 
         GAME_VAR(uint32_t, Discard_Left) = nf;
 
@@ -70,7 +70,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
                 CALL(Event_Post, side | 0x5au, 0u, item, 0u);
 
                 idx = (GAME_VAR(uint32_t, Discard_Left) >> 26) & 3u;
-                (&GAME_VAR(uint16_t, 0xa55d40))[idx] =
+                (&GAME_VAR(uint16_t, Fusion_Needed))[idx] =
                     (uint16_t)((&GAME_VAR(uint32_t, Place_Card))[item * 0x24u + sel * 0x351u] & 0xfffu);
 
                 if ((uint16_t)CALL(Card_Kind, (uint32_t)param_1[0]) != 0x60b) {
@@ -85,9 +85,9 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
             uint32_t i;
 
             for (i = 0; i < cur; i++) {
-                uint16_t st2 = (&GAME_VAR(uint16_t, 0xa55d46))[i];
+                uint16_t st2 = (&GAME_VAR(uint16_t, Fusion_Chosen))[i];
                 if (((st2 & 0x8000u) != 0u) && (item < (uint32_t)(st2 & 0xffu))) {
-                    (&GAME_VAR(uint16_t, 0xa55d46))[i] = (uint16_t)(st2 - 1u);
+                    (&GAME_VAR(uint16_t, Fusion_Chosen))[i] = (uint16_t)(st2 - 1u);
                 }
             }
 
@@ -96,7 +96,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
 
             {
                 uint32_t idx = (GAME_VAR(uint32_t, Discard_Left) >> 26) & 3u;
-                (&GAME_VAR(uint16_t, 0xa55d40))[idx] =
+                (&GAME_VAR(uint16_t, Fusion_Needed))[idx] =
                     (uint16_t)((&GAME_VAR(uint32_t, Player_Hand))[item + sel * 0x351u] & 0xfffu);
             }
 
@@ -162,10 +162,10 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
             uint32_t mode = GAME_VAR(uint32_t, Cursor_Place);
             uint32_t cur = (GAME_VAR(uint32_t, Discard_Left) >> 26) & 3u;
             if (mode == 0u) {
-                (&GAME_VAR(uint16_t, 0xa55d46))[cur] =
+                (&GAME_VAR(uint16_t, Fusion_Chosen))[cur] =
                     (uint16_t)(GAME_VAR(uint32_t, Cursor_Index) | 0x4000u);
             } else if (mode == 0xbu) {
-                (&GAME_VAR(uint16_t, 0xa55d46))[cur] =
+                (&GAME_VAR(uint16_t, Fusion_Chosen))[cur] =
                     (uint16_t)(GAME_VAR(uint32_t, Cursor_Index) | 0x8000u);
             }
         }
@@ -178,8 +178,8 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
             uint32_t cnt = u7 - u6;
             uint32_t j = u6;
             do {
-                if ((&GAME_VAR(uint16_t, 0xa55d46))[j] ==
-                    (&GAME_VAR(uint16_t, 0xa55d46))[u8]) {
+                if ((&GAME_VAR(uint16_t, Fusion_Chosen))[j] ==
+                    (&GAME_VAR(uint16_t, Fusion_Chosen))[u8]) {
                     b = 0;
                 }
                 j++;
@@ -296,7 +296,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
                 uint32_t cnt = (GAME_VAR(uint32_t, Discard_Left) >> 24) & 3u;
                 uint32_t i;
                 for (i = 0; i < cnt; i++) {
-                    uint16_t st = (&GAME_VAR(uint16_t, 0xa55d46))[i];
+                    uint16_t st = (&GAME_VAR(uint16_t, Fusion_Chosen))[i];
                     uint16_t val = 0;
 
                     if ((st & 0x8000u) != 0u) {
@@ -307,7 +307,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, ScriptOpcode_5921c0, (uint16_t *param_1, 
                         val = (uint16_t)((&GAME_VAR(uint32_t, Place_Card))[
                                   (uint32_t)(st & 0xffu) * 0x24u + sel * 0x351u] & 0xfffu);
                     }
-                    (&GAME_VAR(uint16_t, 0xa55d40))[i] = val;
+                    (&GAME_VAR(uint16_t, Fusion_Needed))[i] = val;
                 }
             }
         }

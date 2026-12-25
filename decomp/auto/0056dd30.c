@@ -246,8 +246,8 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
         v34 = 0;
         for (k = 0; k < 2; k++) {
             uint32_t so = ((uint32_t)k & 1) * 0xd44;
-            uint32_t c12 = DM16(0xa56314 + so) & 0xfff;
-            if (c12 != 0 && (DM8(0xa563a0 + so) & 0x20) == 0 && (DM8(0xa5631a + so) & 2) != 0) {
+            uint32_t c12 = DM16(FieldPlace_Card + so) & 0xfff;
+            if (c12 != 0 && (DM8(FieldPlace_State + so) & 0x20) == 0 && (DM8(FieldPlace_Flags + so) & 2) != 0) {
                 uint32_t g = CALL(Card_Kind, c12);
                 uint32_t h = CALL(Terrain_FromKind, g);
                 if ((uint16_t)(DM8(0xa577f4) & 0xf) == (uint16_t)h) {

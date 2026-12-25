@@ -11,7 +11,7 @@ struct TargetObj {
 };
 _Static_assert(offsetof(TargetObj, flags) == 0x02 && offsetof(TargetObj, mask) == 0x04, "TargetObj");
 
-GAME_FN(0x593cf0, CDECLCALL, uint32_t, sub_593cf0, (TargetObj *self)) {
+GAME_FN(0x593cf0, CDECLCALL, uint32_t, Ask_BlastJuggler, (TargetObj *self)) {
     uint8_t b = GAME_VAR(uint8_t, Duel_Seats);
     uint32_t sel = ((uint32_t)b >> 1) & 3;
 
@@ -64,7 +64,7 @@ GAME_FN(0x593cf0, CDECLCALL, uint32_t, sub_593cf0, (TargetObj *self)) {
         arg = ((sum & 0xff) << 8) | (v44 & 0xff);
         if (CALL(Target_BlastJuggler, self, arg) == 0)
             return 0;
-        if (CALL(sub_592b00, self, v44, sum) == 0)
+        if (CALL(Ask_ConfirmTarget, self, v44, sum) == 0)
             return 0;
         s = CALL(Field_CountMonsters, 1);
         s += CALL(Field_CountMonsters, 0);
@@ -94,7 +94,7 @@ GAME_FN(0x593cf0, CDECLCALL, uint32_t, sub_593cf0, (TargetObj *self)) {
             return 0;
         if (CALL(Target_BlastJuggler, self, arg) == 0)
             return 0;
-        if (CALL(sub_592b00, self, v44, sum) == 0)
+        if (CALL(Ask_ConfirmTarget, self, v44, sum) == 0)
             return 0;
         return 1;
     }

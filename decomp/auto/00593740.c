@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* state-machine check that updates param1 and the global state/flags */
-GAME_FN(0x593740, CDECLCALL, uint32_t, sub_593740, (volatile uint16_t *p, uint32_t arg2)) {
+GAME_FN(0x593740, CDECLCALL, uint32_t, Ask_Chimera, (volatile uint16_t *p, uint32_t arg2)) {
     uint8_t al = (uint8_t)GAME_VAR(uint16_t, Ask_TargetStep);
 
     if (al != 0) {
@@ -10,7 +9,7 @@ GAME_FN(0x593740, CDECLCALL, uint32_t, sub_593740, (volatile uint16_t *p, uint32
             dl = (uint8_t)(dl ^ al);
             GAME_VAR(uint16_t, Ask_TargetStep) ^= (uint16_t)dl;
 
-            if (CALL(sub_593530, (uint32_t)p, arg2) != 0) {
+            if (CALL(Ask_GraveCard, (uint32_t)p, arg2) != 0) {
                 return 1;
             }
 

@@ -207,11 +207,11 @@ GAME_FN(0x4207d0, THISCALL, void, sub_4207d0, (uint8_t *self))
                 uint32_t th1 = CALL(ThreadTable_FindCurrent_494680);
                 uint32_t hwnd;
                 uint32_t th2;
-                CALL(sub_566d00, th1 + 0x14, 0);
+                CALL(Window_HideCursor, th1 + 0x14, 0);
                 hwnd = CALL(sub_494020);
                 CALL_STD(GAME_VAR(uint32_t, 0x5da2b8), hwnd, 0x5eb99c, 0x5eb6a4, 0);
                 th2 = CALL(ThreadTable_FindCurrent_494680);
-                CALL(sub_566d00, th2 + 0x14, 1);
+                CALL(Window_HideCursor, th2 + 0x14, 1);
                 FIELD(uint32_t, self, 0xd8) = 2;
                 return;
             }

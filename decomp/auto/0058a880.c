@@ -47,7 +47,7 @@ GAME_FN(0x58a880, CDECLCALL, uint16_t, Run_CyberJar, (uint8_t *effect))
         return 0x7a;
     }
     case 0x7d:
-        owner = GAME_VAR(uint32_t, 0xa55c90) >> 12 & 1;
+        owner = GAME_VAR(uint32_t, Run_Card) >> 12 & 1;
         CALL(Summon_SpecialAsk, owner, 0xa55c90, 0, 0, 0xd, side);
         FIELD(uint16_t, effect, 6 + owner * 2) |= 1 << (CALL(Field_FindFreeZone, owner, owner, 0xa55c90, 0, 0, 0xd, side) & 31);
         return 0x7a;

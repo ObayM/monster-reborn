@@ -11,7 +11,7 @@ _Static_assert(offsetof(Sub_5999d0_Arg, id) == 0 &&
                offsetof(Sub_5999d0_Arg, unk2) == 2 &&
                offsetof(Sub_5999d0_Arg, unk4) == 4, "Sub_5999d0_Arg");
 
-GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
+GAME_FN(0x5999d0, CDECLCALL, uint16_t, Run_Ritual, (Sub_5999d0_Arg *self)) {
     if (self->unk4 & 4) return 0;
 
     switch (GAME_VAR(uint8_t, Ask_RunStep)) {
@@ -31,7 +31,7 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
         do {
             card = *(uint16_t *)(Player_Hand + 4u * (i + 0x351u * p));
             cid = CALL(Card_Kind, (uint32_t)(card & 0xfff));
-            idx = CALL(Card_FindSlotById, (uint32_t)self->id);
+            idx = CALL(Ritual_Find, (uint32_t)self->id);
             data = ((uint32_t *)0x5ed060u)[idx] & 0x1fff;
             if ((cid & 0xffff) == data) {
                 p = self->unk2 & 1;
@@ -50,7 +50,7 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
         uint32_t p, i, count, found, found_i, card_found;
         uint32_t k, off;
 
-        if (GAME_VAR(uint8_t, 0xa55c8b) == 0) return 0x64;
+        if (GAME_VAR(uint8_t, Ask_RunCount) == 0) return 0x64;
 
         found = 0;
         found_i = 0;
@@ -62,7 +62,7 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
             do {
                 uint32_t card = *(uint16_t *)(Player_Hand + 4u * (i + 0x351u * p)) & 0xfff;
                 if (card != 0) {
-                    if (CALL(sub_599140, (uint32_t)self, p, 0xbu, i) != 0) {
+                    if (CALL(Ritual_CanPay, (uint32_t)self, p, 0xbu, i) != 0) {
                         found = 1;
                         found_i = i;
                         card_found = card;
@@ -77,12 +77,12 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
 
         if (found) {
             uint32_t u = CALL(Card_Level, card_found) & 0xffff;
-            uint32_t diff = (uint32_t)GAME_VAR(uint8_t, 0xa55c8b) - u;
+            uint32_t diff = (uint32_t)GAME_VAR(uint8_t, Ask_RunCount) - u;
             uint32_t clamp = ((int32_t)diff < 0) ? 0 : diff;
             uint32_t c_low = GAME_VAR(uint8_t, Ask_CostStep);
             uint32_t minv = ((int32_t)u < (int32_t)c_low) ? u : c_low;
             uint32_t res;
-            GAME_VAR(uint8_t, 0xa55c8b) = (uint8_t)clamp;
+            GAME_VAR(uint8_t, Ask_RunCount) = (uint8_t)clamp;
             GAME_VAR(uint8_t, Ask_CostStep) = (uint8_t)minv;
             p = self->unk2 & 1;
             res = CALL(Card_At, p, 0xbu, found_i);
@@ -96,13 +96,13 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
             uint32_t p2 = self->unk2 & 1;
             uint32_t card2 = *(uint16_t *)(Place_Card + off + 0xd44u * p2) & 0xfff;
             if (card2 != 0) {
-                if (CALL(sub_599140, (uint32_t)self, p2, 0u, k) != 0) {
+                if (CALL(Ritual_CanPay, (uint32_t)self, p2, 0u, k) != 0) {
                     uint32_t u = CALL(Card_Level, card2) & 0xffff;
-                    uint32_t diff = (uint32_t)GAME_VAR(uint8_t, 0xa55c8b) - u;
+                    uint32_t diff = (uint32_t)GAME_VAR(uint8_t, Ask_RunCount) - u;
                     uint32_t clamp = ((int32_t)diff < 0) ? 0 : diff;
                     uint32_t c_low = GAME_VAR(uint8_t, Ask_CostStep);
                     uint32_t minv = ((int32_t)u < (int32_t)c_low) ? u : c_low;
-                    GAME_VAR(uint8_t, 0xa55c8b) = (uint8_t)clamp;
+                    GAME_VAR(uint8_t, Ask_RunCount) = (uint8_t)clamp;
                     GAME_VAR(uint8_t, Ask_CostStep) = (uint8_t)minv;
                     CALL(Place_Tribute, self->unk2 & 1u, k);
                     return 0x78;
@@ -119,17 +119,17 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
         uint32_t player, cd, a, v, bit;
         uint8_t cl;
 
-        GAME_VAR(uint8_t, 0xa55c8b) = 0;
-        if (CALL(sub_599850, (uint32_t)self, 0u, 0u) == 0) return 0;
-        idx = (int32_t)CALL(Card_FindSlotById, (uint32_t)self->id);
+        GAME_VAR(uint8_t, Ask_RunCount) = 0;
+        if (CALL(CanUse_Ritual, (uint32_t)self, 0u, 0u) == 0) return 0;
+        idx = (int32_t)CALL(Ritual_Find, (uint32_t)self->id);
         if (idx < 0) return 0;
         player = self->unk2 & 1;
-        if (CALL(Side_HasMatchingCard, player, (uint32_t)idx) == 0) return 0;
+        if (CALL(Ritual_HasMonsterInHand, player, (uint32_t)idx) == 0) return 0;
 
         cd = ((uint32_t *)0x5ed060u)[idx];
         cl = (uint8_t)((cd >> 26) & 0x3f);
         GAME_VAR(uint8_t, Ask_CostStep) = 0xff;
-        GAME_VAR(uint8_t, 0xa55c8b) = cl;
+        GAME_VAR(uint8_t, Ask_RunCount) = cl;
 
         a = GAME_VAR(uint8_t, Duel_Seats);
         v = (a >> 1) & 3u;
@@ -137,7 +137,7 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, sub_5999d0, (Sub_5999d0_Arg *self)) {
         if (bit) return 0x78;
 
         CALL(Dialog_SetText, 0xcfu);
-        CALL(Dialog_SetKind, 9u, (uint32_t)GAME_VAR(uint8_t, 0xa55c8b));
+        CALL(Dialog_SetKind, 9u, (uint32_t)GAME_VAR(uint8_t, Ask_RunCount));
         return 0x64;
     }
     default:

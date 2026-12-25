@@ -20,11 +20,11 @@ GAME_FN(0x56f430, CDECLCALL, uint32_t, Monster_FindFieldSpell, (uint32_t a, int3
 
     for (i = 0; (int32_t)i < 2; i++) {
         uint32_t o = (i & 1) * 0xd44;
-        uint32_t c = GAME_VAR(uint16_t, 0xa56314 + o) & 0xfff;
+        uint32_t c = GAME_VAR(uint16_t, FieldPlace_Card + o) & 0xfff;
         uint32_t id;
         if ((uint16_t)c == 0) continue;
-        if (GAME_VAR(uint8_t, 0xa563a0 + o) & 0x20) continue;
-        if ((GAME_VAR(uint8_t, 0xa5631a + o) & 2) == 0) continue;
+        if (GAME_VAR(uint8_t, FieldPlace_State + o) & 0x20) continue;
+        if ((GAME_VAR(uint8_t, FieldPlace_Flags + o) & 2) == 0) continue;
 
         id = CALL(Card_Kind, c) & 0xffff;
         if ((int32_t)id > 0x42d) {

@@ -19,7 +19,7 @@ GAME_FN(0x591d10, CDECLCALL, uint32_t, Fusion_CanMake, (uint32_t side, uint32_t 
 
     found = 0;
     idx = 0;
-    p = 0x5ecf10u;
+    p = Fusion_Pairs;
     for (;;) {
         if (*(const uint16_t *)p == key) { found = 1; break; }
         p += 6;
@@ -53,7 +53,7 @@ GAME_FN(0x591d10, CDECLCALL, uint32_t, Fusion_CanMake, (uint32_t side, uint32_t 
     } else {
         uint32_t idx2, p2, w2, w4, w6, r1, r2, r3, t;
         idx2 = 0;
-        p2 = 0x5ed048u;
+        p2 = Fusion_Triples;
         for (;;) {
             if (*(const uint16_t *)p2 == key) break;
             p2 += 8;

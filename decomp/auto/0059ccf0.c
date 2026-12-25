@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* scans two groups of five entries and posts an event when a flagged entry maps to value 0x15 */
-GAME_FN(0x59ccf0, CDECLCALL, void, CheckFlags_PostEvent, (void)) {
+/* when Jinzo is summoned */
+GAME_FN(0x59ccf0, CDECLCALL, void, Field_NegateTraps, (void)) {
     uint32_t group;
 
     for (group = 0; group < 2; group++) {

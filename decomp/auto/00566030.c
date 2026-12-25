@@ -7,11 +7,11 @@ GAME_FN(0x566030, THISCALL, uint32_t, TimerSet_Next, (uint32_t *self)) {
 
     CALL(CritSec_Enter, &g1);
     node = *self;
-    nil = GAME_VAR(uint32_t, 0xa53744);
+    nil = GAME_VAR(uint32_t, TimerSet_Nil);
     esi = FIELD(uint32_t, node, 8);
     if (esi != nil) {
         CALL(CritSec_Enter, &g2);
-        nil = GAME_VAR(uint32_t, 0xa53744);
+        nil = GAME_VAR(uint32_t, TimerSet_Nil);
         while (FIELD(uint32_t, esi, 0) != nil) {
             esi = FIELD(uint32_t, esi, 0);
         }

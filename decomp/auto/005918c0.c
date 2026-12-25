@@ -9,7 +9,7 @@ GAME_FN(0x5918c0, CDECLCALL, uint16_t, Fusion_GetMaterial, (uint32_t param_1, ui
     uint32_t sel = param_2 & 0xffff;
 
     for (uint32_t esi = 0; esi < 52; esi++) {
-        uint32_t edx = 0x5ecf10 + esi * 6;
+        uint32_t edx = Fusion_Pairs + esi * 6;
         if ((uint16_t)v == *(uint16_t *)edx) {
             if (sel == 0) {
                 return CALL(Card_FromKind, (uint32_t)*(uint16_t *)(0x5ecf12 + esi * 6));
@@ -21,7 +21,7 @@ GAME_FN(0x5918c0, CDECLCALL, uint16_t, Fusion_GetMaterial, (uint32_t param_1, ui
     }
 
     for (uint32_t esi = 0; esi < 3; esi++) {
-        uint32_t edx = 0x5ed048 + esi * 8;
+        uint32_t edx = Fusion_Triples + esi * 8;
         if ((uint16_t)v == *(uint16_t *)edx) {
             if (sel == 0) {
                 return CALL(Card_FromKind, (uint32_t)*(uint16_t *)(0x5ed04a + esi * 8));

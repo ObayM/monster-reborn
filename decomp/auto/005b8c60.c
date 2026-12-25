@@ -21,11 +21,11 @@ GAME_FN(0x5b8c60, CDECLCALL, void, Menu_DoPicked, (void))
         return;
     case 4:
         if (place != 0xb) break;
-        if (TYPE(PICKED) < 0x15) CALL(Duel_StateStep, 0, 0, 1); else CALL(Menu_DoActivate, 0, 0, 0);
+        if (TYPE(PICKED) < 0x15) CALL(Menu_StepSummon, 0, 0, 1); else CALL(Menu_DoActivate, 0, 0, 0);
         return;
-    case 0: CALL(Duel_StateStep, 1, 0, 1); return;
-    case 10: CALL(Duel_StateStep, 1, 1, 0); return;
-    case 11: CALL(Duel_StateStep, 0, 1, 0); return;
+    case 0: CALL(Menu_StepSummon, 1, 0, 1); return;
+    case 10: CALL(Menu_StepSummon, 1, 1, 0); return;
+    case 11: CALL(Menu_StepSummon, 0, 1, 0); return;
     case 3:
         switch (place) {
         case 11:

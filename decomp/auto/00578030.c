@@ -66,7 +66,7 @@ GAME_FN(0x578030, CDECLCALL, uint32_t, Fighter_DestroyBy, (void *card, int32_t i
 
     if (bFlag != 0) {
         d2 = *(uint32_t *)base;
-        CALL(sub_59d6e0, (d2 >> 12) & 1, 1);
+        CALL(Field_CountCoffinSeller, (d2 >> 12) & 1, 1);
     }
 
     CALL(Card_QueueLeftField, u11, base);

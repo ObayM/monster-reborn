@@ -56,7 +56,7 @@ GAME_FN(0x56b7d0, CDECLCALL, uint32_t, Monster_MayAttack, (uint32_t p1, uint32_t
         if (r >= 0) {
             uint32_t w2 = GAME_VAR(uint32_t, Place_Card + idx * 4);
             uint32_t exp = ((w2 >> 12) & 1) + ((w2 >> 24) & 0x7f) * 2;
-            uint32_t got = GAME_VAR(uint8_t, 0xa563f1 + (uint32_t)r * 2 + pl * 0xd44);
+            uint32_t got = GAME_VAR(uint8_t, Player_MarkValue + (uint32_t)r * 2 + pl * 0xd44);
             if (got != exp) goto fail;
         }
     }

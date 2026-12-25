@@ -34,7 +34,7 @@ GAME_FN(0x4072b0, CDECLCALL, void, sub_4072b0, (void)) {
             CALL(Grave_TakeAt, side, bval - 1u, 0xa558b0u);
 
             uint32_t rem = (uint32_t)((int32_t)v5 % 5);
-            uint32_t a5 = GAME_VAR(uint32_t, Card_Moving) & 0xfffu;
+            uint32_t a5 = GAME_VAR(uint32_t, Moving_Card) & 0xfffu;
 
             uint16_t local_6 = (uint16_t)((side & 1u) | 0x805cu);
             uint16_t local_8 = (uint16_t)(((rem & 0xffu) << 6) | (local_4 & 1u) | 0x800au);

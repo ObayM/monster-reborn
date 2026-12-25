@@ -4,7 +4,7 @@
 struct pace { uint32_t rate, period, last, part, slept, unused; uint32_t at[32], waited[32]; uint32_t n, frames; uint8_t late; uint32_t late_before, lates; };
 GAME_FN(0x545780, THISCALL, void, Wait_545780, (struct pace *self))
 {
-    uint32_t now = CALL_STD(GAME_VAR(uint32_t, GAME_VAR(uint8_t, 0xa53738) ? 0x5da330 : 0x5da1e8));
+    uint32_t now = CALL_STD(GAME_VAR(uint32_t, GAME_VAR(uint8_t, Timer_UsesWinmm) ? 0x5da330 : 0x5da1e8));
     if (self->rate && self->frames % self->rate == 0) { self->late_before = self->lates; self->lates = 0; }
     self->at[self->n & 31] = now;
     if (++self->n == 64) self->n = 32;

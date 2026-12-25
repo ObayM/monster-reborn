@@ -2,7 +2,7 @@
 
 /* sets a global flag and registers a callback */
 GAME_FN(0x45e640, CDECLCALL, uint32_t, RegisterCallback_45e640, (void)) {
-    uint8_t *flag = &GAME_VAR(uint8_t, 0xa585a8);
+    uint8_t *flag = &GAME_VAR(uint8_t, StaticInit_Guard);
     if ((*flag & 1) == 0) {
         *flag |= 1;
     }

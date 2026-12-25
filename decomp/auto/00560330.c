@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 GAME_FN(0x560330, CDECLCALL, uint32_t, StaticInit_560330, (void)) {
-    uint8_t *flag = &GAME_VAR(uint8_t, 0xa585a8);
+    uint8_t *flag = &GAME_VAR(uint8_t, StaticInit_Guard);
     if ((*flag & 1) == 0) {
         *flag |= 1;
     }

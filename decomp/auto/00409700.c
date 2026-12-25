@@ -68,7 +68,7 @@ GAME_FN(0x409700, CDECLCALL, void, Command_PutOnField, (void)) {
                        (F << 8) | E,
                        0xa558b0);
 
-            uint32_t rec = GAME_VAR(uint32_t, Card_Moving) & 0xfff;
+            uint32_t rec = GAME_VAR(uint32_t, Moving_Card) & 0xfff;
             CALL(Command_ShowCardMove, rec, (uint32_t)&H, (uint32_t)&B);
 
             uint32_t old = GAME_VAR(uint32_t, Command_State);

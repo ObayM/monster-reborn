@@ -1,6 +1,7 @@
 #include "../decomp.h"
 
-GAME_FN(0x595690, CDECLCALL, uint32_t, sub_595690, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+/* where Tailor of the Fickle may move the equip */
+GAME_FN(0x595690, CDECLCALL, uint32_t, Target_NewEquipHolder, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint32_t low = param_3 & 0xff;
     uint32_t high = (param_3 >> 8) & 0xff;
 

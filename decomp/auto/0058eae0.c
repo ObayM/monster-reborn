@@ -19,7 +19,7 @@ GAME_FN(0x58eae0, CDECLCALL, uint32_t, Run_DesGardius, (uint8_t *param_1)) {
         return (r & 0xffff0000u) | 1u;
     }
     case 0x7e: {
-        uint32_t arg2 = (((uint32_t)GAME_VAR(uint8_t, 0xa55c8b) << 8) |
+        uint32_t arg2 = (((uint32_t)GAME_VAR(uint8_t, Ask_RunCount) << 8) |
                          (uint32_t)param_1[2]) & 0xff01u;
         uint32_t r = CALL(Place_LinkEquip, (uint32_t)(param_1[2] & 1), arg2, uVar2);
         return (r & 0xffff0000u) | 0x7du;

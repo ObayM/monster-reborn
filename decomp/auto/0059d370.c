@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans per-card tables for matching card ids and dispatches event records to callbacks */
-GAME_FN(0x59d370, CDECLCALL, void, Card_DispatchEvent, (uint32_t param_1, uint32_t param_2))
+GAME_FN(0x59d370, CDECLCALL, void, Field_RunProhibition, (uint32_t param_1, uint32_t param_2))
 {
     uint32_t a = param_1 & 1u;
     uint32_t idx = param_2 * 0x90u + a * 0xd44u;

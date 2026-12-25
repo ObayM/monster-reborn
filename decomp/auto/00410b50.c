@@ -93,14 +93,14 @@ GAME_FN(0x410b50, THISCALL, void, RunGame_410b50, (uint8_t *self))
     CALL(RefString_Release, cursor, 0);
     CALL(String_AssignN, cursor, 0x5eb6c0, __builtin_strlen((char *)0x5eb6c0));
     if (CALL_THIS(VIRTUAL(self + 0x2e4, 0), self + 0x2e4, W(cursor))) {
-        CALL(sub_566d00, CALL(ThreadTable_FindCurrent_494680) + 0x14, 0);
+        CALL(Window_HideCursor, CALL(ThreadTable_FindCurrent_494680) + 0x14, 0);
         CALL_STD(GAME_VAR(uint32_t, 0x5da2b8), FIELD(uint32_t, FIELD(uint32_t, self, 4), 0x1c), 0x5eb694, 0x5eb6a4, 0);
         return;
     }
     if (!GAME_VAR(uint8_t, 0x5f2fbc) && GAME_VAR(uint16_t, 0xa53cc6) && !CALL_THIS(AT_sub_4109b0, self)) {
-        CALL(sub_566d00, CALL(ThreadTable_FindCurrent_494680) + 0x14, 0);
+        CALL(Window_HideCursor, CALL(ThreadTable_FindCurrent_494680) + 0x14, 0);
         CALL_STD(GAME_VAR(uint32_t, 0x5da2b8), FIELD(uint32_t, FIELD(uint32_t, self, 4), 0x1c), 0x5eb684, 0x5eb6a4, 0);
-        CALL(sub_566d00, CALL(ThreadTable_FindCurrent_494680) + 0x14, 1);
+        CALL(Window_HideCursor, CALL(ThreadTable_FindCurrent_494680) + 0x14, 1);
     }
     CALL(sub_5c0390, GAME_VAR(uint16_t, 0xa53cc6) >> 4);
     CALL(Duel_CanViewAll, 0x80000100);

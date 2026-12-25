@@ -86,7 +86,7 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
         l8 = local8 & 1u;
         tableword = *(uint16_t *)(uintptr_t)(Place_Flags + u7 * 0x90u + l8 * 0xd44u);
         local4_w = (((((uint32_t)tableword << 13) & 0xffffu) | (u7 & 0x1fu)) << 1) | l8;
-        rec = GAME_VAR(uint32_t, Card_Moving);
+        rec = GAME_VAR(uint32_t, Moving_Card);
         lc_orig = ORIG_STACK(uint32_t, 0x0c);
         t = (((rec >> 12) ^ (lc_orig & 0xffu)) & 1u) ^ lc_orig;
         t &= 0xc041u;
@@ -111,7 +111,7 @@ GAME_FN(0x4074f0, CDECLCALL, void, sub_4074f0, (void)) {
         orig4 = ORIG_STACK(uint32_t, 0x14);
         local4_slot = (orig4 & 0xffff0000u) | l4;
 
-        (void)CALL(sub_40ce10, GAME_VAR(uint32_t, Card_Moving) & 0xfffu,
+        (void)CALL(sub_40ce10, GAME_VAR(uint32_t, Moving_Card) & 0xfffu,
                          &local4_slot, &lc);
 
         st = GAME_VAR(uint32_t, Command_State);

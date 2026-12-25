@@ -5,7 +5,7 @@ GAME_FN(0x565290, CDECLCALL, void, TimerList_Destroy, (void)) {
     GAME_VAR(uint8_t, 0xa53710) |= 1;
 
     uint32_t node, *slot = &node;
-    *slot = 0xa53718u;
+    *slot = Timer_Set;
 
     uint32_t p = GAME_VAR(uint32_t, 0xa5371c);
     uint32_t first = *(uint32_t *)p;
@@ -20,12 +20,12 @@ GAME_FN(0x565290, CDECLCALL, void, TimerList_Destroy, (void)) {
 
     CALL(CritSec_Enter, (uint32_t)slot);
 
-    uint32_t rc = GAME_VAR(uint32_t, 0xa53748) - 1;
-    GAME_VAR(uint32_t, 0xa53748) = rc;
+    uint32_t rc = GAME_VAR(uint32_t, TimerSet_NilRefs) - 1;
+    GAME_VAR(uint32_t, TimerSet_NilRefs) = rc;
     if (rc == 0) {
-        uint32_t q = GAME_VAR(uint32_t, 0xa53744);
+        uint32_t q = GAME_VAR(uint32_t, TimerSet_Nil);
         CALL(sub_54a2d0, q);
-        GAME_VAR(uint32_t, 0xa53744) = 0;
+        GAME_VAR(uint32_t, TimerSet_Nil) = 0;
     }
 
     CALL_THIS(AT_sub_5c1ec9, (uint32_t)slot);

@@ -52,7 +52,7 @@ GAME_FN(0x5ab820, CDECLCALL, uint32_t, Summon_Run, (void))
                     place = TARGET >> 1 & 0x1f;
                     id = CALL(Card_FromKind, 0x2ef, place);
                     CALL(Event_ShowEffect, TARGET & 1, id, place);
-                    CALL(CheckFlags_PostEvent);
+                    CALL(Field_NegateTraps);
             }
         }
         CALL(Trigger_Post, TURN_OF, how, what);

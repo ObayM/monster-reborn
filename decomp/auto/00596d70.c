@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* dispatches on a global state byte and advances a small state machine */
-GAME_FN(0x596d70, CDECLCALL, uint32_t, sub_596d70, (uint8_t *param_1)) {
+GAME_FN(0x596d70, CDECLCALL, uint32_t, Ask_GroundCollapse, (uint8_t *param_1)) {
     uint8_t buf[256];
     uint32_t state = GAME_VAR(uint8_t, Ask_TargetStep);
 
@@ -29,7 +28,7 @@ GAME_FN(0x596d70, CDECLCALL, uint32_t, sub_596d70, (uint8_t *param_1)) {
                     uint32_t low = (((uint32_t)FIELD(uint16_t, param_1, 2) << 15) & 0xffffu) | 8u;
                     uint32_t third = ((uint32_t)(uint8_t)inner) << 8;
                     CALL(Event_Post, (r & 0xffff0000u) | low, b, third, 1u);
-                    CALL(sub_592a50, (uint32_t)param_1, third | b);
+                    CALL(Effect_PushTarget, (uint32_t)param_1, third | b);
                     found = found + 1;
                     if (found > 1) {
                         return 1;
@@ -71,7 +70,7 @@ GAME_FN(0x596d70, CDECLCALL, uint32_t, sub_596d70, (uint8_t *param_1)) {
         uint32_t third = ((uint32_t)(uint8_t)idx) << 8;
         CALL(Event_Post, first, side, third, 1u);
         uint32_t packed = third | (side & 0xffu);
-        CALL(sub_592a50, (uint32_t)param_1, packed);
+        CALL(Effect_PushTarget, (uint32_t)param_1, packed);
 
         uint8_t cur = GAME_VAR(uint8_t, Ask_TargetStep);
         GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(cur + 1u);
@@ -114,7 +113,7 @@ GAME_FN(0x596d70, CDECLCALL, uint32_t, sub_596d70, (uint8_t *param_1)) {
 
         uint32_t low = (((uint32_t)FIELD(uint16_t, param_1, 2) << 15) & 0xffffu) | 8u;
         CALL(Event_Post, low, side, third, 1u);
-        CALL(sub_592a50, (uint32_t)param_1, packed);
+        CALL(Effect_PushTarget, (uint32_t)param_1, packed);
 
         uint8_t cur = GAME_VAR(uint8_t, Ask_TargetStep);
         GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(cur + 1u);

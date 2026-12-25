@@ -1,8 +1,6 @@
 #include "../decomp.h"
 
-/* 592a90 / 592b00 on two of the monsters 59dc50 allows: picked at once for the computer, asked for one after the other
- * from the player. The step is the low byte of a55c8e; returns 1 when done */
-GAME_FN(0x5961c0, CDECLCALL, uint32_t, Effect_5961c0, (uint8_t *card)) {
+GAME_FN(0x5961c0, CDECLCALL, uint32_t, Ask_Riryoku, (uint8_t *card)) {
 #define STEP GAME_VAR(uint16_t, Ask_TargetStep)
 #define SET_STEP(to) (STEP ^= ((to) ^ STEP) & 0xff)
     uint32_t player, place;
@@ -35,7 +33,7 @@ GAME_FN(0x5961c0, CDECLCALL, uint32_t, Effect_5961c0, (uint8_t *card)) {
         if (CALL(Pick_ClickedOn, 0xe000e0) == 0) return 0;
         player = GAME_VAR(uint32_t, Cursor_Player);
         place = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
-        if (CALL(Effect_IsTarget, card, player, place) != 0 && CALL(sub_592b00, card, player, place) != 0) SET_STEP(STEP + 1);
+        if (CALL(Effect_IsTarget, card, player, place) != 0 && CALL(Ask_ConfirmTarget, card, player, place) != 0) SET_STEP(STEP + 1);
         return 0;
     case 2:
         CALL(Dialog_SetText, 0x93);
@@ -52,7 +50,7 @@ GAME_FN(0x5961c0, CDECLCALL, uint32_t, Effect_5961c0, (uint8_t *card)) {
         place = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
         if (CALL(Effect_GetTarget, card, 0) == ((place & 0xff) << 8 | (player & 0xff))) return 0;
         if (CALL(Effect_IsTarget, card, player, place) == 0) return 0;
-        return CALL(sub_592b00, card, player, place) != 0;
+        return CALL(Ask_ConfirmTarget, card, player, place) != 0;
     }
     return 1;
 }

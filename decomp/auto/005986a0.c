@@ -19,7 +19,7 @@ GAME_FN(0x5986a0, CDECLCALL, uint32_t, Chain_Ask, (void))
             uint32_t text = TYPE(*card) < 0x15 ? 7 : 8;
             id = *card;
             CALL(Format_ExpandString, line, text, CALL(Card_Name, id), id);
-        } else CALL(sub_597b50, line);
+        } else CALL(Chain_DescribeTrigger, line);
         SHOW(line);
         CALL(Dialog_SetKind, 1, 0, line);
         break;
@@ -41,7 +41,7 @@ GAME_FN(0x5986a0, CDECLCALL, uint32_t, Chain_Ask, (void))
             uint16_t clicked = CALL(Cursor_GetCard);
             if (y >= 12 && y <= 15 || (!y || y == 5 || y == 10 || y == 11) && clicked && (uint16_t)CALL(Cursor_GetCard)) {
                 GAME_VAR(uint16_t, Menu_Cursor) &= 0xff00;
-                uint16_t can = TARGET_STEP & 0x80 ? CALL(Chain_GetActions, card, x, y, extra) : CALL(sub_5975c0, TARGET_CARD, x, y, extra);
+                uint16_t can = TARGET_STEP & 0x80 ? CALL(Chain_GetActions, card, x, y, extra) : CALL(Chain_CardActions, TARGET_CARD, x, y, extra);
                 GAME_VAR(uint16_t, Menu_Actions) = can;
                 MENU = (MENU & ~1) | (can != 0);
             }

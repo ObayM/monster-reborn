@@ -16,7 +16,7 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, Chain_AskTriggered, (void)) {
         CALL(MemZero, 0xa55d00, 0x14);
         t = (uint32_t)(GAME_VAR(uint16_t, 0xa55d02) & 0xfffe);
         GAME_VAR(uint16_t, 0xa55d02) = (uint16_t)(((ST32 >> 0xb) & 1u) | t);
-        r = CALL(sub_597a00, (ST32 >> 0xb) & 1u);
+        r = CALL(Chain_ShouldAsk, (ST32 >> 0xb) & 1u);
         if (r == 0) goto set640;
         t = ST32;
         ST16 ^= (uint16_t)((((t & 0xffe0u) + 0x20u) ^ t) & 0x7e0u);
@@ -41,7 +41,7 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, Chain_AskTriggered, (void)) {
             ST16 = (uint16_t)((edx & 0xfa9fu) | 0x280u);
             return 0;
         }
-        CALL(sub_597b50, (uint32_t)(uintptr_t)buf);
+        CALL(Chain_DescribeTrigger, (uint32_t)(uintptr_t)buf);
         CALL(Dialog_SetText, (uint32_t)(uintptr_t)buf);
         CALL(Dialog_SetKind, 1, 0);
         t = ST32;
@@ -82,7 +82,7 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, Chain_AskTriggered, (void)) {
             if (body) {
                 uint16_t ax;
                 GAME_VAR(uint16_t, Menu_Cursor) &= 0xff00;
-                ax = (uint16_t)CALL(sub_5975c0, 0xa55d00, edi, esi, ebp);
+                ax = (uint16_t)CALL(Chain_CardActions, 0xa55d00, edi, esi, ebp);
                 GAME_VAR(uint16_t, Menu_Actions) = ax;
                 t = (((ax != 0) ? 1u : 0u) ^ (uint32_t)GAME_VAR(uint8_t, Menu_State)) & 1u;
                 GAME_VAR(uint16_t, Menu_State) ^= (uint16_t)t;

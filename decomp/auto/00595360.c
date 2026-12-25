@@ -9,7 +9,7 @@ struct CardSlot {
 };
 _Static_assert(offsetof(CardSlot, id) == 0 && offsetof(CardSlot, flags) == 2 && offsetof(CardSlot, bits) == 4, "CardSlot");
 
-GAME_FN(0x595360, CDECLCALL, uint32_t, sub_595360, (CardSlot *a, CardSlot *b)) {
+GAME_FN(0x595360, CDECLCALL, uint32_t, Ask_FairysHandMirror, (CardSlot *a, CardSlot *b)) {
     if (GAME_VAR(uint8_t, Ask_TargetStep) == 0) {
         a->bits &= 0x1fff;
         uint32_t bit = (((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3) >> (a->flags & 1);
@@ -59,7 +59,7 @@ GAME_FN(0x595360, CDECLCALL, uint32_t, sub_595360, (CardSlot *a, CardSlot *b)) {
         uint32_t t2 = GAME_VAR(uint32_t, Cursor_Player);
         uint32_t sum = t1 + t0;
         if (CALL(Effect_CanRetarget, (uint32_t)b, t2, sum) != 0) {
-            if (CALL(sub_592b00, (uint32_t)a, t2, sum) != 0) {
+            if (CALL(Ask_ConfirmTarget, (uint32_t)a, t2, sum) != 0) {
                 return 1;
             }
         }

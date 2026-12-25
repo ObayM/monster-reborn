@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
-/* checks a card/condition against a type code (p3) for a given side (p1) */
-GAME_FN(0x5976f0, CDECLCALL, uint32_t, sub_5976f0, (uint32_t p1, uint32_t p2, uint32_t p3)) {
+/* is this card worth stopping for after what just happened? */
+GAME_FN(0x5976f0, CDECLCALL, uint32_t, Chain_FitsMoment, (uint32_t p1, uint32_t p2, uint32_t p3)) {
     uint32_t id;
     uint32_t bit;
     switch (p3) {

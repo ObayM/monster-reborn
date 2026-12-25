@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Sums lookup values from one of two tables, skipping the first entry whose low 12 bits match the target */
-GAME_FN(0x598ff0, CDECLCALL, uint32_t, Table_SumLookup, (uint32_t selector, uint32_t match)) {
+GAME_FN(0x598ff0, CDECLCALL, uint32_t, Ritual_HandLevels, (uint32_t selector, uint32_t match)) {
     uint32_t index = (selector & 1u) * 0xd44u;
     uint8_t *count_ptr = (uint8_t *)(Player_HandCount + index);
     uint8_t *entry_ptr = (uint8_t *)(Player_Hand + index);

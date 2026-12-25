@@ -28,7 +28,7 @@ GAME_FN(0x577cf0, CDECLCALL, uint32_t, Monster_DestroyInBattle, (uint32_t param_
         uint32_t p1 = (param_1 != 0) ? 0x807cu : 0x7cu;
         CALL(Event_Post, p1, (uint32_t)param_2, 0u, (uint32_t)(param_4 != 0));
     }
-    CALL(sub_59d6e0, ((*param_3) >> 12) & 1u, 1u);
+    CALL(Field_CountCoffinSeller, ((*param_3) >> 12) & 1u, 1u);
     id = (uint16_t)CALL(Card_Kind, (*param_3) & 0xfffu);
 
     if (id > 0x454u) goto L_e7f;

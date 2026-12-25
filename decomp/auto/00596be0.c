@@ -16,12 +16,11 @@ static uint32_t Card596be0_Finish(Card596be0 *card, uint32_t uVar2, uint32_t iVa
     uint32_t value = ((uint32_t)raw) & 0xfffu;
     uint32_t result = CALL(Card_Level, value);
     result = result + 1u;
-    CALL(sub_592a50, card, result);
+    CALL(Effect_PushTarget, card, result);
     return 1;
 }
 
-/* handles card state 0/1 selection and flag processing */
-GAME_FN(0x596be0, CDECLCALL, uint32_t, Card_ProcessState, (Card596be0 *card)) {
+GAME_FN(0x596be0, CDECLCALL, uint32_t, Ask_InsectImitation, (Card596be0 *card)) {
     uint8_t state = GAME_VAR(uint8_t, Ask_TargetStep);
 
     if (state == 0) {

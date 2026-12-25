@@ -73,7 +73,7 @@ GAME_FN(0x566850, THISCALL, uint32_t, Window_Create,
     uint32_t hInstance = GAME_VAR(uint32_t, 0x5f3484);
     uint32_t lim;
 
-    self->mode = GAME_VAR(uint8_t, 0xa5374c);
+    self->mode = GAME_VAR(uint8_t, Window_Fullscreen);
 
     lim = GAME_VAR(uint32_t, 0x5da354);
     CALL(String_AssignSub, (uint32_t)(uintptr_t)&self->strA,

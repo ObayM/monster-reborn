@@ -149,7 +149,7 @@ GAME_FN(0x578d00, CDECLCALL, void, Deck_SendKindToGrave,
         }
     }
 
-    CALL(sub_59d6e0, p1, count);
+    CALL(Field_CountCoffinSeller, p1, count);
     {
         uint32_t flag = GAME_VAR(uint8_t, Duel_Phase) & 1u;
         CALL(Trigger_Post, flag, 0x1du, 0, p1, count);

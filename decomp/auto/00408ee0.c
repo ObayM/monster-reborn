@@ -83,7 +83,7 @@ GAME_FN(0x408ee0, CDECLCALL, void, sub_408ee0, (void)) {
                 uint32_t t = (r << 15) | (l1c & 0x7fff);
                 l1c = (l1c & 0xffff0000) | (t & 0xffff);
             }
-            CALL(Command_ShowCardMove, GAME_VAR(uint32_t, Card_Moving) & 0xfff, &l18, &l1c);
+            CALL(Command_ShowCardMove, GAME_VAR(uint32_t, Moving_Card) & 0xfff, &l18, &l1c);
             {
                 uint32_t s = GAME_VAR(uint32_t, Command_State);
                 GAME_VAR(uint32_t, Command_State) = s ^ (((s + 1) ^ s) & 0x7f);

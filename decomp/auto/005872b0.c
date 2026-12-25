@@ -58,15 +58,15 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, Run_NegateOnTable, (uint16_t *param_1)) {
             return 0x7eu;
         }
 
-        uint32_t old = (uint32_t)GAME_VAR(uint8_t, 0xa55c8b);
+        uint32_t old = (uint32_t)GAME_VAR(uint8_t, Ask_RunCount);
         uint16_t tmp = (uint16_t)(old * 0x100u + 0x100u);
-        GAME_VAR(uint8_t, 0xa55c8b) = (uint8_t)(tmp >> 8);
+        GAME_VAR(uint8_t, Ask_RunCount) = (uint8_t)(tmp >> 8);
         return 0x78u + ((tmp < 0x200u) ? 7u : 0u);
     }
 
     case 6: {
         uint32_t chosen = parity;
-        if (GAME_VAR(uint8_t, 0xa55c8b) == 0) {
+        if (GAME_VAR(uint8_t, Ask_RunCount) == 0) {
             chosen = 1u - parity;
         }
 
@@ -119,7 +119,7 @@ GAME_FN(0x5872b0, CDECLCALL, uint16_t, Run_NegateOnTable, (uint16_t *param_1)) {
         return 0x7eu;
 
     case 8:
-        GAME_VAR(uint8_t, 0xa55c8b) = 0;
+        GAME_VAR(uint8_t, Ask_RunCount) = 0;
         return 0x7fu;
 
     default:

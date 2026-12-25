@@ -37,7 +37,7 @@ GAME_FN(0x598d70, CDECLCALL, uint32_t, Field_UpdateNegation, (void)) {
                     if (al & 0x20) {
                         CALL(Place_ChangeFlag, side, i, 5, 0);
                         local_8 = 1;
-                        CALL(Card_DispatchEvent, side, i);
+                        CALL(Field_RunProhibition, side, i);
                     }
                 } else if (!(al & 0x20)) {
                     CALL(Place_ChangeFlag, side, i, 5, 1);

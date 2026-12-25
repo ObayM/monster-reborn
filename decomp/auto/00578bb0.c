@@ -43,7 +43,7 @@ GAME_FN(0x578bb0, CDECLCALL, void, Deck_DiscardTop, (uint32_t param_1, uint32_t 
         } while (n != 0);
     }
     cnt -= moved;
-    CALL(sub_59d6e0, param_1, (uint32_t)cnt);
-    CALL(sub_59d6e0, 1 - param_1, (uint32_t)moved);
+    CALL(Field_CountCoffinSeller, param_1, (uint32_t)cnt);
+    CALL(Field_CountCoffinSeller, 1 - param_1, (uint32_t)moved);
     CALL(Trigger_Post, (uint32_t)(GAME_VAR(uint8_t, Duel_Phase) & 1), 0x1d, 0);
 }

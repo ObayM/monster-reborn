@@ -4,7 +4,7 @@
 GAME_FN(0x5920d0, CDECLCALL, void, Fusion_CrossOff, (uint32_t param)) {
     uint32_t count = (GAME_VAR(uint32_t, Discard_Left) >> 24) & 3;
     int32_t i = 0;
-    uint16_t *slot = (uint16_t *)0xa55d40;
+    uint16_t *slot = (uint16_t *)Fusion_Needed;
     if ((int8_t)count > 0) {
         do {
             uint16_t v = *slot;
@@ -27,7 +27,7 @@ GAME_FN(0x5920d0, CDECLCALL, void, Fusion_CrossOff, (uint32_t param)) {
     count = (GAME_VAR(uint32_t, Discard_Left) >> 24) & 3;
     if ((int8_t)count <= 0) return;
     int32_t j = 0;
-    uint16_t *slot2 = (uint16_t *)0xa55d40;
+    uint16_t *slot2 = (uint16_t *)Fusion_Needed;
     do {
         uint16_t v = *slot2;
         if (v != 0 && CALL(Card_IsFusionSubstitute, (uint32_t)v) != 0) {

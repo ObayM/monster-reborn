@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* advances a small global state machine through initialization and a scan loop */
-GAME_FN(0x595d60, CDECLCALL, uint32_t, StateMachine_Step_595d60, (uint8_t *param_1)) {
+GAME_FN(0x595d60, CDECLCALL, uint32_t, Ask_BackupSoldier, (uint8_t *param_1)) {
     uint32_t g = GAME_VAR(uint32_t, Ask_TargetStep);
     switch ((uint8_t)(g & 0xffu)) {
     case 0: {
@@ -53,7 +52,7 @@ GAME_FN(0x595d60, CDECLCALL, uint32_t, StateMachine_Step_595d60, (uint8_t *param
 
             uint32_t v2 = *pu32;
             uint32_t idx = ((v2 >> 12) & 1u) + (((v2 >> 24) & 0x7fu) * 2u);
-            CALL(sub_592a50, (uint32_t)(uintptr_t)param_1, idx);
+            CALL(Effect_PushTarget, (uint32_t)(uintptr_t)param_1, idx);
             return 0;
         }
 

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* card-slot update: fast bit-test path with a lookup table, otherwise a 4-state machine */
-GAME_FN(0x594200, CDECLCALL, int32_t, sub_594200, (uint16_t *param_1)) {
+GAME_FN(0x594200, CDECLCALL, int32_t, Ask_PenguinSoldier, (uint16_t *param_1)) {
     uint32_t sel = param_1[1] & 1;
     uint32_t v = GAME_VAR(uint8_t, Duel_Seats);
 
@@ -62,7 +61,7 @@ GAME_FN(0x594200, CDECLCALL, int32_t, sub_594200, (uint16_t *param_1)) {
             uint32_t iv = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
             if (CALL(Effect_IsTarget, param_1, u8, iv) == 0)
                 return 0;
-            if (CALL(sub_592b00, param_1, u8, iv) == 0)
+            if (CALL(Ask_ConfirmTarget, param_1, u8, iv) == 0)
                 return 0;
         }
         if (CALL(Effect_CountTargets, param_1) == 1)
@@ -90,7 +89,7 @@ GAME_FN(0x594200, CDECLCALL, int32_t, sub_594200, (uint16_t *param_1)) {
                 return 0;
             if (CALL(Effect_IsTarget, param_1, u8, iv) == 0)
                 return 0;
-            if (CALL(sub_592b00, param_1, u8, iv) == 0)
+            if (CALL(Ask_ConfirmTarget, param_1, u8, iv) == 0)
                 return 0;
         }
         return 1;

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Processes a 3-word entry: depending on mode flags it looks up a record, posts events, and updates the entry's fields */
-GAME_FN(0x593530, CDECLCALL, uint32_t, sub_593530, (uint16_t *p)) {
+GAME_FN(0x593530, CDECLCALL, uint32_t, Ask_GraveCard, (uint16_t *p)) {
     uint32_t g = (uint32_t)GAME_VAR(uint8_t, Duel_Seats);
     uint32_t d = (g >> 1) & 3u;
     uint32_t w1 = (uint32_t)p[1];
@@ -22,9 +21,9 @@ GAME_FN(0x593530, CDECLCALL, uint32_t, sub_593530, (uint16_t *p)) {
             esi |= 8u;
             CALL(Event_Post, esi, ebp, 0xeu, 0);
             uint32_t wlow = (uint32_t)(*(uint16_t *)(uintptr_t)(Selection_Cards + idx));
-            CALL(sub_592a50, (uint32_t)(uintptr_t)p, wlow);
+            CALL(Effect_PushTarget, (uint32_t)(uintptr_t)p, wlow);
             uint32_t ehigh = (*(uint32_t *)(uintptr_t)(Selection_Cards + idx)) >> 16;
-            CALL(sub_592a50, (uint32_t)(uintptr_t)p, ehigh);
+            CALL(Effect_PushTarget, (uint32_t)(uintptr_t)p, ehigh);
         }
         return 1;
     }
@@ -61,9 +60,9 @@ GAME_FN(0x593530, CDECLCALL, uint32_t, sub_593530, (uint16_t *p)) {
             CALL(Event_Post, ev2, bit5, 0xeu, 0);
             uint32_t t6 = CALL(Table_GetEntry);
             uint32_t w6 = (uint32_t)(*(uint16_t *)(uintptr_t)t6);
-            CALL(sub_592a50, (uint32_t)(uintptr_t)p, w6);
+            CALL(Effect_PushTarget, (uint32_t)(uintptr_t)p, w6);
             uint32_t h6 = (*(uint32_t *)(uintptr_t)t6) >> 16;
-            CALL(sub_592a50, (uint32_t)(uintptr_t)p, h6);
+            CALL(Effect_PushTarget, (uint32_t)(uintptr_t)p, h6);
             return 1;
         }
     }

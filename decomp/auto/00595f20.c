@@ -1,7 +1,6 @@
 #include "../cards.h"
 
-/* names a card: first monster, spell or trap, then which. The computer names one from the opponent's deck */
-GAME_FN(0x595f20, CDECLCALL, uint32_t, Ask_595f20, (uint8_t *card))
+GAME_FN(0x595f20, CDECLCALL, uint32_t, Ask_Prohibition, (uint8_t *card))
 {
     switch (ASKED) {
     case 0:
@@ -34,7 +33,7 @@ GAME_FN(0x595f20, CDECLCALL, uint32_t, Ask_595f20, (uint8_t *card))
         break;
     case 5:
         FIELD(uint16_t, card, 4) &= 0x1fff;
-        CALL(sub_592a50, card, ANSWER);
+        CALL(Effect_PushTarget, card, ANSWER);
         CALL(Event_AddLink, OWNER(card), FIELD(uint16_t, card, 6), (EFFECT_AT(card) >> 1 & 0x1f) << 8 | OWNER(card), 9);
         break;
     case 6: CALL(Question_YesNoAbout, 1 - OWNER(card), 0x48a, ANSWER);

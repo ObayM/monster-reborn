@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* step one state machine phase for an entity and update its selection/save data */
-GAME_FN(0x595ac0, CDECLCALL, uint32_t, sub_595ac0, (uint16_t *param_1)) {
+GAME_FN(0x595ac0, CDECLCALL, uint32_t, Ask_GraveCardForBoth, (uint16_t *param_1)) {
     uint16_t state = GAME_VAR(uint16_t, Ask_TargetStep);
     uint32_t uVar4 = ((((uint8_t *)param_1)[2] & 1u) ^ (uint32_t)(state >> 8));
     uint32_t phase = (uint32_t)(state & 0xffu);

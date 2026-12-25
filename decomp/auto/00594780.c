@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Dispatches based on flag bits at offset 2, updating related flags when selected. */
-GAME_FN(0x594780, CDECLCALL, uint32_t, sub_594780, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x594780, CDECLCALL, uint32_t, Ask_LevelUp, (uint8_t *param_1, uint32_t param_2)) {
     uint16_t word = *(uint16_t *)(param_1 + 2);
 
     if ((word & 0x3000) == 0x1000) {
@@ -15,5 +14,5 @@ GAME_FN(0x594780, CDECLCALL, uint32_t, sub_594780, (uint8_t *param_1, uint32_t p
         return 1;
     }
 
-    return CALL(Ask_593a20, (uint32_t)param_1, param_2);
+    return CALL(Ask_EquipTarget, (uint32_t)param_1, param_2);
 }

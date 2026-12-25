@@ -1449,6 +1449,7 @@ fn	00566850	Window_Create
 fn	00566c70	Screen_GetSize	
 fn	00566c90	Window_SetPos	
 fn	00566cd0	Window_SetSize	
+fn	00566d00	Window_HideCursor	
 fn	00566d50	Window_UpdateMode	
 fn	00566e80	Window_AdjustRect	
 fn	00566f00	Cursor_SetVisible	
@@ -1863,6 +1864,7 @@ fn	0057cb80	Cost_SkullArchfiend
 fn	0057cc80	Cost_JigenBakudan	
 fn	0057ccc0	Cost_ParasiteParacide	
 fn	0057cd40	Cost_AskIfWanted	
+fn	0057ce10	Cost_TakeBackFromGrave	
 fn	0057ce80	Cost_SkullLair	
 fn	0057d420	Cost_NeedleBall	
 fn	0057d510	Cost_MutantMindmaster	
@@ -2246,49 +2248,99 @@ fn	00591ca0	Fusion_MaterialId
 fn	00591d10	Fusion_CanMake	
 fn	00592040	Fusion_StillNeeds	
 fn	005920d0	Fusion_CrossOff	takes a chosen material off the list of what's still needed
-fn	005921c0	ScriptOpcode_5921c0	
+fn	005921c0	Run_Polymerization	Fusion Gate too
 fn	005929d0	Hint_WrongTarget	
+fn	005929f0	Effect_PushPlace	
+fn	00592a50	Effect_PushTarget	puts any word down as the next target
 fn	00592a90	Effect_AddTarget	
+fn	00592b00	Ask_ConfirmTarget	
 fn	00592b50	Effect_HasTarget	
 fn	00592bb0	Dialog_AskTarget	the line that asks for this card's target
-fn	005938d0	StateStep_5938d0	
-fn	00593a20	Ask_593a20	
-fn	005952c0	Effect_5952c0	
-fn	00595a90	Effect_595a90	
-fn	00595d60	StateMachine_Step_595d60	
-fn	00595f20	Ask_595f20	
-fn	005961c0	Effect_5961c0	
-fn	00596910	Ask_596910	
-fn	00596be0	Card_ProcessState	
-fn	00597030	Ask_597030	
-fn	00597270	Card_RunStateAction	
+fn	00593440	Ask_PickTarget	the usual question for one target
+fn	00593530	Ask_GraveCard	
+fn	00593740	Ask_Chimera	
+fn	005938d0	Ask_CatapultTurtle	
+fn	00593970	Ask_OpponentsMonster	the computer only looks at the opponent's side
+fn	00593a20	Ask_EquipTarget	
+fn	00593ba0	Ask_StopDefense	
+fn	00593bf0	Ask_MooyanCurry	
+fn	00593ca0	Ask_TargetOwner	no question, it's always the player who used it
+fn	00593cc0	Ask_TargetOpponent	no question, it's always the other player
+fn	00593cf0	Ask_BlastJuggler	
+fn	00593f80	Ask_TigerDragon	
+fn	00594200	Ask_PenguinSoldier	
+fn	005944d0	Ask_MonsterEitherSide	the computer tries the opponent's side first
+fn	00594520	Ask_KunaiWithChain	
+fn	00594780	Ask_LevelUp	
+fn	00594810	Ask_RingOfDestruction	
+fn	00594860	Ask_Copycat	
+fn	005948b0	Ask_SevenCompleted	
+fn	00594b70	Ask_AnyTarget	the computer takes a random one of the opponent's
+fn	00594bb0	Ask_RemoveTrap	
+fn	00594c00	Ask_TwoProngedAttack	
+fn	005952c0	Ask_TargetStats	
+fn	00595310	Ask_EnemyController	
+fn	00595360	Ask_FairysHandMirror	
+fn	00595530	Ask_Shift	
+fn	00595690	Target_NewEquipHolder	where Tailor of the Fickle may move the equip
+fn	00595780	Ask_TailorOfTheFickle	
+fn	00595a90	Ask_SpearCretin	
+fn	00595ac0	Ask_GraveCardForBoth	
+fn	00595ce0	Ask_DeclareType	
+fn	00595d60	Ask_BackupSoldier	
+fn	00595f20	Ask_Prohibition	
+fn	005961c0	Ask_Riryoku	
+fn	005965e0	Ask_BeastOfGilfer	
+fn	00596910	Ask_NewAttackTarget	
+fn	00596ba0	Ask_DesGardius	
+fn	00596be0	Ask_InsectImitation	
+fn	00596d70	Ask_GroundCollapse	
+fn	00597030	Ask_BrainCrusher	
+fn	005971a0	Ask_ScrollOfBewitchment	
+fn	00597270	Ask_TornadoBird	
+fn	005974d0	Ask_OwnTarget	the computer takes a random one of its own
+fn	00597520	Ask_DarkSpiritOfTheSilent	
+fn	00597570	Ask_SpellOrTrap	
+fn	005975c0	Chain_CardActions	what the menu offers on a card while the game waits for an answer
+fn	005976f0	Chain_FitsMoment	is this card worth stopping for after what just happened?
+fn	00597a00	Chain_ShouldAsk	
+fn	00597b50	Chain_DescribeTrigger	the text of what just happened
 fn	00597e90	Chain_AskTriggered	asks whether to use an effect that was just set off
 fn	00598590	Trigger_Post	something happened that cards may answer to
 fn	005986a0	Chain_Ask	asks whether to chain a card to the one just played, lets the player pick it and puts it on the chain. 1 when it's over
 fn	00598b50	Card_IsLasting	continuous and equip cards, they only work while they're out
 fn	00598c40	Card_IsNegated	
 fn	00598d70	Field_UpdateNegation	Jinzo, Sorcerer of Dark Magic, Imperial Order, The Emperor's Holiday and Harpie Lady 2
-fn	00598ed0	Card_FindSlotById	
-fn	00598f30	Side_HasMatchingCard	
-fn	00598ff0	Table_SumLookup	
-fn	00599570	SubsetSum_Check	
-fn	00599840	GetHighByte_a55c8a	
+fn	00598ed0	Ritual_Find	
+fn	00598f30	Ritual_HasMonsterInHand	
+fn	00598ff0	Ritual_HandLevels	
+fn	005990a0	Ritual_TableLevels	
+fn	00599140	Ritual_CanPay	can this card be given up, with the rest still able to make up the levels?
+fn	00599570	Ritual_LevelsAddUp	
+fn	005995e0	Ritual_ClickTribute	
+fn	00599840	Ritual_LevelsLeft	
+fn	00599850	CanUse_Ritual	
+fn	005999d0	Run_Ritual	
+fn	00599e00	Grave_CanRevive	
 fn	00599e30	Selection_Build	
-fn	0059c8d0	Tile_Setup	
+fn	0059c8d0	Standby_CastleOfDarkIllusions	
 fn	0059ca20	Field_RunCastleOfDarkIllusions	
 fn	0059cb10	Field_RunJenis	500 life for each one out when a monster is summoned
 fn	0059cbb0	Field_RunDragonCaptureJar	
-fn	0059ccf0	CheckFlags_PostEvent	
+fn	0059ccf0	Field_NegateTraps	when Jinzo is summoned
 fn	0059cd70	Field_RunCallOfTheDark	
 fn	0059ce90	Field_CountMagicThorn	
 fn	0059cf30	Field_RunMagicThorn	
 fn	0059d040	Player_PayChainEnergy	
 fn	0059d090	Field_RunOrichalcosShunoros	
 fn	0059d240	Field_RunForcedRequisition	
-fn	0059d370	Card_DispatchEvent	
+fn	0059d370	Field_RunProhibition	
+fn	0059d560	Field_CountSolemnWishes	
 fn	0059d5f0	Field_RunSolemnWishes	
+fn	0059d6e0	Field_CountCoffinSeller	
 fn	0059d790	Field_RunCoffinSeller	
 fn	0059d8f0	Field_RunCardOfSafeReturn	
+fn	0059da10	Field_CountRapidFireMagician	
 fn	0059dab0	Field_RunRapidFireMagician	
 fn	0059dbe0	Effect_Find	
 fn	0059dc50	Effect_IsTarget	
@@ -2299,7 +2351,7 @@ fn	0059de30	Effect_AskCost
 fn	0059de70	Effect_AskTarget	
 fn	0059deb0	Effect_Run	
 fn	0059def0	Card_GraveSummonCost	how many monsters from the graveyard this one takes to be summoned
-fn	0059df40	Duel_StateStep	
+fn	0059df40	Menu_StepSummon	asks for the tributes a hand card needs and summons it
 fn	0059fd30	Menu_DoFlipSummon	
 fn	0059fd60	Menu_DoActivate	
 fn	0059ff00	Menu_DoSwitchPosition	
@@ -2977,6 +3029,9 @@ var	005dd850	Cpu_PlayInBattle
 var	005dd858	Cpu_MonsterEffects	
 var	005dd8d0	Cpu_PlayLast	
 var	005dd980	Menu_ActionOrder	
+var	005ecf10	Fusion_Pairs	the fusion monster and its two materials
+var	005ed048	Fusion_Triples	the fusion monster and its three materials
+var	005ed060	Ritual_List	per spell the monster (13 bits), the spell (13 bits) and the levels
 var	005ed0a8	Effect_Kind	
 var	005ed0ac	Effect_RunFn	
 var	005ed0b0	Effect_TargetFn	
@@ -2999,6 +3054,12 @@ var	005f3294	Duel_Mode	0 a duel, 1 a match, 3 over the network
 var	005f33bc	Keys_Object	
 var	005f33e4	Pointer_Object	
 var	005f33f0	Phase_Buttons	
+var	00a53718	Timer_Set	
+var	00a53738	Timer_UsesWinmm	
+var	00a5373c	Timer_Count	
+var	00a53744	TimerSet_Nil	
+var	00a53748	TimerSet_NilRefs	
+var	00a5374c	Window_Fullscreen	
 var	00a53754	Duel_Pointer	
 var	00a53758	Dialog_Param	
 var	00a53760	Dialog_NextText	
@@ -3036,7 +3097,7 @@ var	00a550a6	Event_Arg3
 var	00a550a8	Event_List	
 var	00a558a8	Event_Count	
 var	00a558ac	Command_State	
-var	00a558b0	Card_Moving	
+var	00a558b0	Moving_Card	the card on its way while an event moves it
 var	00a558b4	Dialog_Answer	
 var	00a558c0	Waiting_Effects	
 var	00a55b40	Chain_Links	
@@ -3046,8 +3107,10 @@ var	00a55c84	Waiting_Count
 var	00a55c86	Chain_BuildState	
 var	00a55c88	Chain_ResolveState	
 var	00a55c8a	Ask_RunStep	
+var	00a55c8b	Ask_RunCount	upper half of Ask_RunStep, for steps that repeat
 var	00a55c8c	Ask_CostStep	
 var	00a55c8e	Ask_TargetStep	
+var	00a55c90	Run_Card	
 var	00a55c94	Trigger_State	
 var	00a55c96	Trigger_Kinds	
 var	00a55ca8	Trigger_Places	
@@ -3056,6 +3119,8 @@ var	00a55cea	Chain_AskStep
 var	00a55d14	Chain_AnswerCard	
 var	00a55d28	Chain_AnsweredCard	
 var	00a55d3c	Discard_Left	
+var	00a55d40	Fusion_Needed	
+var	00a55d46	Fusion_Chosen	0x4000 a place on the table, 0x8000 a card in the hand
 var	00a55d60	Place_NextStamp	counts the cards put down, so the later one of two can be told
 var	00a55d64	Player_LifePoints	
 var	00a55d68	Player_HandCount	
@@ -3077,9 +3142,13 @@ var	00a55e00	Place_State
 var	00a56044	SpellPlace_Card	
 var	00a5604a	SpellPlace_Flags	
 var	00a560d0	SpellPlace_State	
+var	00a56314	FieldPlace_Card	
+var	00a5631a	FieldPlace_Flags	
+var	00a563a0	FieldPlace_State	
 var	00a563ae	Player_MarkCount	
 var	00a563b0	Player_MarkFrom	
 var	00a563f0	Player_MarkKind	
+var	00a563f1	Player_MarkValue	
 var	00a56430	Player_State	
 var	00a56434	Player_Hand	
 var	00a56574	Player_Deck	
@@ -3136,4 +3205,6 @@ var	00a58297	Pending_RunStep
 var	00a58298	Pending_HasCause	
 var	00a582a2	Selection_Picked	
 var	00a582a4	Selection_Cards	
+var	00a584a4	Selection_Marks	per card: what it was offered for (low byte) and when it was picked (high byte)
 var	00a585a4	Selection_Count	
+var	00a585a8	StaticInit_Guard	

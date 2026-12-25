@@ -47,7 +47,7 @@ GAME_FN(0x4a8a70, THISCALL, void, sub_4a8a70, (uint8_t *self, uint32_t a, uint32
         uint8_t *p = self + 0xa0;
         CALL_THIS(((uint32_t *)FIELD(uint32_t *, self, 0xa0))[0xe0 / 4], p, a, b, 0, 1);
     }
-    GAME_VAR(uint8_t, 0xa5374c) = bl;
+    GAME_VAR(uint8_t, Window_Fullscreen) = bl;
     r = CALL(ThreadTable_FindCurrent_494680);
     CALL(Window_UpdateMode, r + 0x14);
     FIELD(uint8_t, self, 0x1c) = 0;

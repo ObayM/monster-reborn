@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks the tile at (param_2, param_1&1); if it's an open, harmless tile, updates it and re-checks all tiles */
-GAME_FN(0x59c8d0, CDECLCALL, void, Tile_Setup, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x59c8d0, CDECLCALL, void, Standby_CastleOfDarkIllusions, (uint32_t param_1, uint32_t param_2)) {
     const uint8_t *base0 = (const uint8_t *)Place_Flags;
     uint32_t u = param_1 & 1;
     uint32_t idx = param_2 * 0x90 + u * 0xd44;

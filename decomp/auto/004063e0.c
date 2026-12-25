@@ -156,7 +156,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, sub_4063e0, (void)) {
         CALL(Card_PutAt, l20 & 1u, (l20 >> 1) & 0x1fu,
                    packedAB, 0xa558b0u);
 
-        uint32_t rec = GAME_VAR(uint32_t, Card_Moving) & 0xfffu;
+        uint32_t rec = GAME_VAR(uint32_t, Moving_Card) & 0xfffu;
         CALL(sub_40ce10, rec, (uint32_t)(fr + 0x10),
                    (uint32_t)(fr + 0x20));
 

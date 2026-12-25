@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* checks the 5 cards/entries of the current player's table and posts an event for each matching card that fails validation */
-GAME_FN(0x59da10, CDECLCALL, void, sub_59da10, (uint32_t param_1)) {
+GAME_FN(0x59da10, CDECLCALL, void, Field_CountRapidFireMagician, (uint32_t param_1)) {
     uint32_t i;
     uint8_t *p = (uint8_t *)(Place_Card + (param_1 & 1) * 0xd44);
     for (i = 0; i < 5; i++, p += 0x90) {

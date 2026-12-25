@@ -7,13 +7,12 @@ static void State_Adjust(int32_t delta) {
     GAME_VAR(uint32_t, Ask_TargetStep) = v ^ (uint32_t)diff;
 }
 
-/* state-machine step for one game object, returning 1 when handled by the fast path */
-GAME_FN(0x5948b0, CDECLCALL, uint32_t, sub_5948b0, (uint8_t *param_1, uint32_t param_2)) {
+GAME_FN(0x5948b0, CDECLCALL, uint32_t, Ask_SevenCompleted, (uint8_t *param_1, uint32_t param_2)) {
     uint32_t probe = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3;
     probe = (probe >> (FIELD(uint8_t, param_1, 2) & 1)) & 1;
     if (probe != 0) {
         CALL(Cpu_AskTarget, param_1, param_2, 0x12c);
-        CALL(sub_592a50, param_1, 1);
+        CALL(Effect_PushTarget, param_1, 1);
         return 1;
     }
 
@@ -41,7 +40,7 @@ GAME_FN(0x5948b0, CDECLCALL, uint32_t, sub_5948b0, (uint8_t *param_1, uint32_t p
         if (CALL(Target_Equip, param_1, word) == 0) {
             return 0;
         }
-        if (CALL(sub_592b00, param_1, u, sum) == 0) {
+        if (CALL(Ask_ConfirmTarget, param_1, u, sum) == 0) {
             return 0;
         }
         State_Adjust(1);
@@ -53,7 +52,7 @@ GAME_FN(0x5948b0, CDECLCALL, uint32_t, sub_5948b0, (uint8_t *param_1, uint32_t p
         break;
     }
     case 3: {
-        CALL(sub_592a50, param_1, GAME_VAR(uint32_t, Dialog_Answer) + 1);
+        CALL(Effect_PushTarget, param_1, GAME_VAR(uint32_t, Dialog_Answer) + 1);
         return 1;
     }
     default:

@@ -47,12 +47,12 @@ GAME_FN(0x5aa180, CDECLCALL, uint32_t, Place_MatchesMask, (uint32_t param_1, int
         return 0;
     }
     case 10: {
-        uint32_t base = 0xa56314 + a * 0xd44;
+        uint32_t base = FieldPlace_Card + a * 0xd44;
         uint16_t f;
         int b1 = 0;
         uint8_t e = GAME_VAR(uint8_t, Duel_Seats);
         if ((*(uint32_t *)base & 0xfff) == 0) return 0;
-        f = (uint16_t)(*(uint16_t *)(0xa5631a + a * 0xd44) & 2);
+        f = (uint16_t)(*(uint16_t *)(FieldPlace_Flags + a * 0xd44) & 2);
         if (f) {
             sh = (param_1 == ((uint8_t)~e & 1)) << 4;
             if (param_4 & (4u << sh)) b1 = 1;

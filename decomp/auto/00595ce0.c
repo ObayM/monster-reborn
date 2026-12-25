@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* Handles a mode-dependent event post and advances the mode byte; returns 1 for an unknown mode. */
-GAME_FN(0x595ce0, CDECLCALL, uint32_t, sub_595ce0, (uint8_t *p))
+GAME_FN(0x595ce0, CDECLCALL, uint32_t, Ask_DeclareType, (uint8_t *p))
 {
     uint8_t mode = GAME_VAR(uint8_t, Ask_TargetStep);
 

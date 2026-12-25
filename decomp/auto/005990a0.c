@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* sums masked table values for active entries across two configurations */
-GAME_FN(0x5990a0, CDECLCALL, uint32_t, sub_5990a0, (uint32_t param_1)) {
+GAME_FN(0x5990a0, CDECLCALL, uint32_t, Ritual_TableLevels, (uint32_t param_1)) {
     uint32_t sum = 0;
 
     for (uint32_t outer = 0; outer < 2; outer++) {

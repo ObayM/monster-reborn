@@ -17,5 +17,5 @@ GAME_FN(0x592a90, CDECLCALL, uint32_t, Effect_AddTarget,
                     (((uint32_t)word << 15) & 0xffffu) | 8u;
 
     CALL(Event_Post, arg1, param_2, arg3, 0u);
-    return CALL(sub_5929f0, param_1, param_2, param_3);
+    return CALL(Effect_PushPlace, param_1, param_2, param_3);
 }

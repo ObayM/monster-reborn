@@ -2,7 +2,7 @@
 
 GAME_FN(0x573430, CDECLCALL, void, Command_HandToBanished, (void)) {
 #define STATE GAME_VAR(uint32_t, Command_State)
-#define CARD GAME_VAR(uint32_t, Card_Moving)
+#define CARD GAME_VAR(uint32_t, Moving_Card)
     uint32_t side = GAME_VAR(uint16_t, Event_Current) >> 15, place = GAME_VAR(uint16_t, Event_Arg1), flags = GAME_VAR(uint16_t, Event_Arg3);
     if (GAME_VAR(uint16_t, Event_Arg2) == 0) return;
     switch (STATE & 0x7f) {

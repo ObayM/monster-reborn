@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* state-machine step handling action/selection logic based on low byte of global state */
-GAME_FN(0x595780, CDECLCALL, uint32_t, sub_595780, (uint32_t param_1, uint32_t param_2))
+GAME_FN(0x595780, CDECLCALL, uint32_t, Ask_TailorOfTheFickle, (uint32_t param_1, uint32_t param_2))
 {
     uint32_t state = GAME_VAR(uint32_t, Ask_TargetStep);
     uint32_t uStack_104 = 0;
@@ -60,7 +59,7 @@ GAME_FN(0x595780, CDECLCALL, uint32_t, sub_595780, (uint32_t param_1, uint32_t p
             outer = (uint8_t)uStack_104;
             uVar6 = 0;
             do {
-                iVar4 = CALL(sub_595690, param_1, param_2,
+                iVar4 = CALL(Target_NewEquipHolder, param_1, param_2,
                                    ((uVar6 & 0xffu) << 8) | outer);
                 if (iVar4 != 0) {
                     iVar3 = iVar3 + 1;
@@ -84,7 +83,7 @@ GAME_FN(0x595780, CDECLCALL, uint32_t, sub_595780, (uint32_t param_1, uint32_t p
                 uStack_104 = uStack_104 ^ 1u;
                 uVar6 = 0;
                 do {
-                    iVar4 = CALL(sub_595690, param_1, param_2,
+                    iVar4 = CALL(Target_NewEquipHolder, param_1, param_2,
                                        ((uVar6 & 0xffu) << 8) | uStack_104);
                     if (iVar4 != 0) {
                         CALL(Effect_AddTarget, param_1, uStack_104, uVar6);
@@ -116,7 +115,7 @@ GAME_FN(0x595780, CDECLCALL, uint32_t, sub_595780, (uint32_t param_1, uint32_t p
             return 0;
         }
         iVar3 = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
-        iVar4 = CALL(sub_595690, param_1, param_2,
+        iVar4 = CALL(Target_NewEquipHolder, param_1, param_2,
                            ((uint32_t)(uint8_t)GAME_VAR(uint32_t, Cursor_Player)) |
                            ((iVar3 & 0xffu) << 8));
         break;
@@ -128,7 +127,7 @@ GAME_FN(0x595780, CDECLCALL, uint32_t, sub_595780, (uint32_t param_1, uint32_t p
     if (iVar4 == 0) {
         return 0;
     }
-    iVar3 = CALL(sub_592b00, param_1, uVar2, iVar3);
+    iVar3 = CALL(Ask_ConfirmTarget, param_1, uVar2, iVar3);
     if (iVar3 == 0) {
         return 0;
     }

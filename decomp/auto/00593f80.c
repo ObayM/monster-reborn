@@ -15,7 +15,7 @@ static void state_inc_593f80(void) {
     GAME_VAR(uint8_t, Ask_TargetStep) = (uint8_t)(a ^ d);
 }
 
-GAME_FN(0x593f80, CDECLCALL, uint32_t, sub_593f80, (Card593f80 *card, uint32_t param)) {
+GAME_FN(0x593f80, CDECLCALL, uint32_t, Ask_TigerDragon, (Card593f80 *card, uint32_t param)) {
     uint32_t v = ((uint32_t)GAME_VAR(uint8_t, Duel_Seats) >> 1) & 3u;
     if ((v >> (card->field_02 & 1u)) & 1u) {
         uint32_t count = 0;
@@ -72,7 +72,7 @@ GAME_FN(0x593f80, CDECLCALL, uint32_t, sub_593f80, (Card593f80 *card, uint32_t p
                 uint32_t ebx = GAME_VAR(uint32_t, Cursor_Index) + GAME_VAR(uint32_t, Cursor_Place);
                 if (CALL(Effect_IsTarget, (uint16_t *)card, edi, ebx) == 0)
                     return 0;
-                if (CALL(sub_592b00, (uint16_t *)card, edi, ebx) == 0)
+                if (CALL(Ask_ConfirmTarget, (uint16_t *)card, edi, ebx) == 0)
                     return 0;
             }
             state_inc_593f80();
@@ -93,7 +93,7 @@ GAME_FN(0x593f80, CDECLCALL, uint32_t, sub_593f80, (Card593f80 *card, uint32_t p
                     return 0;
                 if (CALL(Effect_IsTarget, (uint16_t *)card, ebx, sum) == 0)
                     return 0;
-                r = CALL(sub_592b00, (uint16_t *)card, ebx, sum);
+                r = CALL(Ask_ConfirmTarget, (uint16_t *)card, ebx, sum);
                 if (r != 0)
                     state_inc_593f80();
             }

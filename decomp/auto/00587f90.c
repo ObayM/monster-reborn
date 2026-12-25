@@ -71,7 +71,7 @@ GAME_FN(0x587f90, CDECLCALL, uint16_t, Run_FluteOfSummoningDragon, (uint8_t *par
     case 0x7f: {
         int32_t r = (int32_t)CALL(CanUse_FluteOfSummoningDragon, (uint32_t)(uintptr_t)param_1, 0u, 0u);
         if (r != 0) {
-            if (GAME_VAR(uint8_t, 0x00a55c8b) != 0) {
+            if (GAME_VAR(uint8_t, Ask_RunCount) != 0) {
                 (void)CALL(Dialog_SetText, 0x23u);
                 (void)CALL(Dialog_SetKind, 1u, 0u);
                 return 0x7e;

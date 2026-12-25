@@ -11,16 +11,16 @@ GAME_FN(0x565450, THISCALL, uint8_t *, TimerSet_Init, (uint8_t *self, uint8_t *a
     FIELD(uint8_t, self, 1) = *a;
     FIELD(uint8_t, self, 8) = 0;
     CALL(CritSec_Enter, guard);
-    if (GAME_VAR(uint32_t *, 0xa53744) == NULL) {
+    if (GAME_VAR(uint32_t *, TimerSet_Nil) == NULL) {
         head = (uint32_t *)CALL(new_54a1d0, 0x14);
         head[1] = 0;
         head[4] = 1;
-        GAME_VAR(uint32_t *, 0xa53744) = head;
+        GAME_VAR(uint32_t *, TimerSet_Nil) = head;
         head[0] = 0;
-        GAME_VAR(uint32_t *, 0xa53744)[2] = 0;
+        GAME_VAR(uint32_t *, TimerSet_Nil)[2] = 0;
     }
-    GAME_VAR(uint32_t, 0xa53748) = GAME_VAR(uint32_t, 0xa53748) + 1;
-    parent = GAME_VAR(uint32_t *, 0xa53744);
+    GAME_VAR(uint32_t, TimerSet_NilRefs) = GAME_VAR(uint32_t, TimerSet_NilRefs) + 1;
+    parent = GAME_VAR(uint32_t *, TimerSet_Nil);
     node = (uint32_t *)CALL(new_54a1d0, 0x14);
     node[1] = (uint32_t)parent;
     node[4] = 0;

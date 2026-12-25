@@ -51,8 +51,8 @@ static void Set80_B_59df40(void) {
     D55080 = (t << 19) | (e & 0xdfc7ffff);
 }
 
-/* Duel state machine step: handles the current action state (summon/set/attack/etc.) */
-GAME_FN(0x59df40, CDECLCALL, uint32_t, Duel_StateStep, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+/* asks for the tributes a hand card needs and summons it */
+GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     char buf100[256];
     char buf200[256];
     uint8_t sb[24];

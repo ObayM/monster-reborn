@@ -76,7 +76,7 @@ GAME_FN(0x578860, CDECLCALL, void, Player_DrawCards, (uint32_t p, int32_t count,
         } while ((int32_t)i < 10);
     }
     CALL(Trigger_Hold);
-    CALL(sub_59d560, p);
+    CALL(Field_CountSolemnWishes, p);
     if (!bv) {
         CALL(Trigger_Post, GAME_VAR(uint8_t, Duel_Phase) & 1, 0x1b, pk);
     }

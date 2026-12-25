@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* state machine step: dispatches on a global mode byte and an object state word, calling one of two handlers */
-GAME_FN(0x595530, CDECLCALL, uint32_t, sub_595530, (uint32_t param_1, uint32_t param_2)) {
+GAME_FN(0x595530, CDECLCALL, uint32_t, Ask_Shift, (uint32_t param_1, uint32_t param_2)) {
     uint8_t mode = GAME_VAR(uint8_t, Ask_TargetStep);
     uint16_t state;
 
@@ -54,8 +53,8 @@ GAME_FN(0x595530, CDECLCALL, uint32_t, sub_595530, (uint32_t param_1, uint32_t p
 
     state = *(uint16_t *)((uint8_t *)param_1 + 8);
     if (state == 1)
-        return CALL(sub_595360, param_1, param_2);
+        return CALL(Ask_FairysHandMirror, param_1, param_2);
     if (state == 2)
-        return CALL(Ask_596910, param_1, param_2);
+        return CALL(Ask_NewAttackTarget, param_1, param_2);
     return 1;
 }

@@ -38,7 +38,7 @@ GAME_FN(0x58c490, CDECLCALL, uint16_t, Run_MorphingJar2, (uint8_t *p)) {
             uint32_t mismatch;
 
             GAME_VAR(uint16_t, Ask_RunStep) = neww;
-            GAME_VAR(uint8_t, 0xa55c8b) = hb;
+            GAME_VAR(uint8_t, Ask_RunCount) = hb;
             mismatch = (uint32_t)(hb != (GAME_VAR(uint8_t, Duel_Phase) & 1));
             GAME_VAR(uint16_t, Ask_RunStep) = neww;
             return mismatch ? 0x7e : 0x78;
@@ -47,7 +47,7 @@ GAME_FN(0x58c490, CDECLCALL, uint16_t, Run_MorphingJar2, (uint8_t *p)) {
     }
 
     case 0x7d: {
-        uint32_t item = (uint32_t)GAME_VAR(uint16_t, 0xa55c90);
+        uint32_t item = (uint32_t)GAME_VAR(uint16_t, Run_Card);
         uint32_t idx = (item >> 12) & 1;
         uint32_t id = item & 0xfff;
         uint32_t hi = (uint32_t)(GAME_VAR(uint16_t, Ask_RunStep) >> 8);

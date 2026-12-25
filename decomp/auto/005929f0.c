@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-GAME_FN(0x5929f0, CDECLCALL, uint32_t, sub_5929f0, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
+GAME_FN(0x5929f0, CDECLCALL, uint32_t, Effect_PushPlace, (uint32_t param_1, uint32_t param_2, uint32_t param_3)) {
     uint32_t sel = param_2 & 1;
     uint32_t idx = sel + sel * 2;
     idx = idx + idx * 8;
@@ -20,5 +20,5 @@ GAME_FN(0x5929f0, CDECLCALL, uint32_t, sub_5929f0, (uint32_t param_1, uint32_t p
     hi = (uint8_t)(hi + (uint8_t)((value >> 12) & 1));
 
     uint32_t packed = ((uint32_t)hi << 8) | lo;
-    return CALL(sub_592a50, param_1, packed);
+    return CALL(Effect_PushTarget, param_1, packed);
 }

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* scans both players' 5 slots for card id 0x51a with the flag bits clear and fires Event_Post for each match */
-GAME_FN(0x59d6e0, CDECLCALL, void, sub_59d6e0, (uint32_t shiftSel, uint32_t value)) {
+GAME_FN(0x59d6e0, CDECLCALL, void, Field_CountCoffinSeller, (uint32_t shiftSel, uint32_t value)) {
     uint32_t side;
     for (side = 0; (int32_t)side < 2; side++) {
         uint32_t slot = 5;

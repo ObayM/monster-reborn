@@ -1,8 +1,7 @@
 #include "../decomp.h"
 
-/* two-phase state machine: phase 0 validates/initialises a target then advances state;
-   phase 1 tries to locate/match it and rolls state back when the game wants a retry */
-GAME_FN(0x593440, CDECLCALL, uint32_t, sub_593440, (uint32_t param1, uint32_t param2)) {
+/* the usual question for one target */
+GAME_FN(0x593440, CDECLCALL, uint32_t, Ask_PickTarget, (uint32_t param1, uint32_t param2)) {
     uint8_t state = GAME_VAR(uint8_t, Ask_TargetStep);
 
     if (state == 0) {
@@ -28,7 +27,7 @@ GAME_FN(0x593440, CDECLCALL, uint32_t, sub_593440, (uint32_t param1, uint32_t pa
             uint32_t esi = GAME_VAR(uint32_t, Cursor_Player);
             uint32_t edi = base + idx;
             if (CALL(Effect_IsTarget, param1, esi, edi) != 0) {
-                if (CALL(sub_592b00, param1, esi, edi) != 0)
+                if (CALL(Ask_ConfirmTarget, param1, esi, edi) != 0)
                     return 1;
             }
         }

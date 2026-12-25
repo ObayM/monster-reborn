@@ -31,7 +31,7 @@ GAME_FN(0x575af0, CDECLCALL, void, Hand_SendToGrave, (uint32_t p1, uint32_t *p2,
         CALL(Effect_Queue, a1, b, 0);
     }
 
-    CALL(sub_59d6e0, (*p2 >> 12) & 1, 1);
+    CALL(Field_CountCoffinSeller, (*p2 >> 12) & 1, 1);
 
     v = *p2;
     uint32_t e = (((v >> 12) & 1) + ((v >> 24) & 0x7f) * 2) & 0xffff;

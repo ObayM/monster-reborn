@@ -199,7 +199,7 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
         c = (c << 1) | (ebx_u & 1);
 
         uint8_t bl_a = slotA[0];
-        uint32_t dst = GAME_VAR(uint32_t, Card_Moving);
+        uint32_t dst = GAME_VAR(uint32_t, Moving_Card);
         uint32_t edx = dst >> 12;
         edx ^= (uint32_t)bl_a;
         edx &= 1;
@@ -250,7 +250,7 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
         uint32_t v4 = ((r4 & 1) << 15) | (a_before4 & 0x7fff);
         write16_405190(slotA, (uint16_t)v4);
 
-        uint32_t cardid = GAME_VAR(uint32_t, Card_Moving) & 0xfff;
+        uint32_t cardid = GAME_VAR(uint32_t, Moving_Card) & 0xfff;
         CALL(sub_40ce10, cardid, slotB, slotA);
 
         uint32_t s = GAME_VAR(uint32_t, Command_State);
@@ -262,7 +262,7 @@ GAME_FN(0x405190, CDECLCALL, void, sub_405190, (void)) {
     }
 
     case 3: {
-        uint32_t id = GAME_VAR(uint32_t, Card_Moving) & 0xfff;
+        uint32_t id = GAME_VAR(uint32_t, Moving_Card) & 0xfff;
         uint32_t cardid = CALL(Card_Kind, id) & 0xffff;
         CALL(sub_403cb0, ebx_u, cardid);
 

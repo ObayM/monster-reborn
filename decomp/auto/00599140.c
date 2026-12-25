@@ -6,14 +6,15 @@ typedef struct CardRef {
 } CardRef;
 _Static_assert(offsetof(CardRef, value) == 0 && offsetof(CardRef, side) == 2, "CardRef");
 
-GAME_FN(0x599140, CDECLCALL, uint32_t, sub_599140, (CardRef *p, uint32_t a, uint32_t b, uint32_t c)) {
+/* can this card be given up, with the rest still able to make up the levels? */
+GAME_FN(0x599140, CDECLCALL, uint32_t, Ritual_CanPay, (CardRef *p, uint32_t a, uint32_t b, uint32_t c)) {
     uint32_t local_b0 = GAME_VAR(uint32_t, Ask_CostStep) & 0xff;
     uint32_t uVar10 = (uint32_t)GAME_VAR(uint16_t, Ask_RunStep) >> 8;
     uint32_t card = 0;
     uint32_t idx;
 
-    idx = CALL(Card_FindSlotById, (uint32_t)p->value);
-    uint32_t named = FIELD(uint32_t, &GAME_VAR(uint32_t, 0x5ed060), idx * 4) & 0x1fff;
+    idx = CALL(Ritual_Find, (uint32_t)p->value);
+    uint32_t named = FIELD(uint32_t, &GAME_VAR(uint32_t, Ritual_List), idx * 4) & 0x1fff;
 
     if (b == 0) {
         uint32_t off = ((a & 1) * 0xd44) + c * 0x90;
@@ -138,6 +139,6 @@ GAME_FN(0x599140, CDECLCALL, uint32_t, sub_599140, (CardRef *p, uint32_t a, uint
         } while (rowOff < 0x2d0);
     }
 
-    return CALL(SubsetSum_Check, (uint32_t)(uintptr_t)local_a8,
+    return CALL(Ritual_LevelsAddUp, (uint32_t)(uintptr_t)local_a8,
                       outCount - 1, delta, local_b0);
 }

@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* conditionally dispatches to one of two handlers based on a global flag byte */
-GAME_FN(0x594860, CDECLCALL, uint32_t, sub_594860, (uint32_t obj, uint32_t arg)) {
+GAME_FN(0x594860, CDECLCALL, uint32_t, Ask_Copycat, (uint32_t obj, uint32_t arg)) {
     uint32_t g = GAME_VAR(uint8_t, Duel_Seats);
     uint32_t flag = (g >> 1) & 3;
     uint32_t bit = *(uint8_t *)(obj + 2) & 1;
@@ -9,5 +8,5 @@ GAME_FN(0x594860, CDECLCALL, uint32_t, sub_594860, (uint32_t obj, uint32_t arg))
     if ((flag >> (bit & 31)) & 1) {
         return CALL(Cpu_AskTarget, obj, arg, 0x4de);
     }
-    return CALL(sub_593440, obj, arg);
+    return CALL(Ask_PickTarget, obj, arg);
 }

@@ -13,7 +13,7 @@
 #define PLAYER (ARG(0) >> 15)
 #define STATE GAME_VAR(uint32_t, Command_State)
 #define STEP (STATE & 0x7f)
-#define MOVING GAME_VAR(uint32_t, Card_Moving)
+#define MOVING GAME_VAR(uint32_t, Moving_Card)
 #define END_COMMAND() (STATE &= ~0x4000u)
 #define GO_TO_STEP(n) (STATE = (STATE & ~0x7fu) | ((n) & 0x7f))
 #define NEXT_STEP() GO_TO_STEP(STATE + 1)

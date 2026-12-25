@@ -6,7 +6,7 @@ GAME_FN(0x40cd00, CDECLCALL, uint32_t, sub_40cd00, (uint32_t param_1)) {
     uint32_t index = 0;
 
     if ((int32_t)count > 0) {
-        uint16_t *table = &GAME_VAR(uint16_t, 0xa584a4);
+        uint16_t *table = &GAME_VAR(uint16_t, Selection_Marks);
         do {
             uint16_t entry = table[index];
             if (param_1 == (uint32_t)(entry >> 8))

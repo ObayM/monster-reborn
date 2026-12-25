@@ -50,7 +50,7 @@ GAME_FN(0x408d30, CDECLCALL, void, sub_408d30, (void)) {
             m1 = (uint16_t)((m1 & 0xc07f) | 0x8040);
         }
 
-        uint32_t a = GAME_VAR(uint32_t, Card_Moving) & 0xfff;
+        uint32_t a = GAME_VAR(uint32_t, Moving_Card) & 0xfff;
         CALL(Command_ShowCardMove, a, &w8, &m1);
 
         state = GAME_VAR(uint32_t, Command_State);

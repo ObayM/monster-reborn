@@ -10,7 +10,7 @@ static uint16_t PR16(const uint16_t *p, uint32_t off) { return *(const volatile 
 static uint8_t PR8(const uint16_t *p, uint32_t off) { return *(const volatile uint8_t *)((const uint8_t *)p + off); }
 static void PW16(uint16_t *p, uint32_t off, uint16_t v) { *(volatile uint16_t *)((uint8_t *)p + off) = v; }
 
-GAME_FN(0x5965e0, CDECLCALL, int32_t, sub_5965e0, (uint16_t *param_1)) {
+GAME_FN(0x5965e0, CDECLCALL, int32_t, Ask_BeastOfGilfer, (uint16_t *param_1)) {
     uint8_t buf[256] = {0};
     uint8_t state = (uint8_t)VR16(0xa55c8e);
 
@@ -91,7 +91,7 @@ GAME_FN(0x5965e0, CDECLCALL, int32_t, sub_5965e0, (uint16_t *param_1)) {
             uint32_t sum = VR32(0xa55048) + VR32(0xa5504c);
             uint32_t h = CALL(Effect_IsTarget, (uint32_t)(uintptr_t)param_1, a, sum);
             if (h != 0) {
-                h = CALL(sub_592b00, (uint32_t)(uintptr_t)param_1, a, sum);
+                h = CALL(Ask_ConfirmTarget, (uint32_t)(uintptr_t)param_1, a, sum);
                 if (h != 0) {
                     CALL(Sound_PlayMenu, 1);
                     return 1;
