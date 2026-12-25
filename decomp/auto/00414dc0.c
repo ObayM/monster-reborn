@@ -74,7 +74,7 @@ GAME_FN(0x414dc0, THISCALL, void, BustUpSummon_Draw, (uint8_t *self, uint8_t *ar
         uint32_t idx = (ua >> 3) & 3u;
 
         if (idx != 0 && t3 < 0x10000) {
-            uint32_t tblidx = FIELD(uint32_t, (uint8_t *)(uintptr_t)0x5da768, idx * 4u);
+            uint32_t tblidx = FIELD(uint32_t, (uint8_t *)(uintptr_t)ADDR(BustUpSummon_FrameTable), idx * 4u);
             FIELD(uint32_t, frame, 0x14) = tblidx;
 
             uint8_t *p3 = (uint8_t *)(uintptr_t)FIELD(uint32_t, self, 0x20);

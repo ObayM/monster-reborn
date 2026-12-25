@@ -17,7 +17,7 @@ GAME_FN(0x562ff0, THISCALL, uint32_t, TextStyle_Init, (uint32_t self)) {
     style->unknown_48.first = NULL;
     style->unknown_48.last = NULL;
     style->unknown_48.end = NULL;
-    style->vtbl = 0x5dccb8;
+    style->vtbl = ADDR(TextStyle_StaticVtable);
     style->font = 0;
     style->base_size = 0x1c;
     style->size = 0x1c;

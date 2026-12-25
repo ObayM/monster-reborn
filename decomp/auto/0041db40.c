@@ -1,19 +1,10 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    uint32_t *vptr;    /* 0x00 */
-    uint32_t obj;      /* 0x04 */
-    SharedRef *next;   /* 0x08 */
-    SharedRef *prev;   /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, vptr) == 0 && offsetof(SharedRef, obj) == 4 &&
-               offsetof(SharedRef, next) == 8 && offsetof(SharedRef, prev) == 0xc, "SharedRef");
-
-static void SharedRef_AssignLocal_41db40(SharedRef *dst, SharedRef *src) {
+/* releases dst's old reference, joins src's ring and takes over its object */
+static void SharedRef_AssignLocal(SharedRef *dst, SharedRef *src) {
     if (dst == src)
         return;
-    CALL_THIS(dst->vptr[1], dst);
+    CALL_THIS(FIELD(uint32_t *, dst, 0)[1], dst);
     if (src->next != NULL) {
         dst->next = src;
         dst->prev = src->prev;
@@ -23,131 +14,140 @@ static void SharedRef_AssignLocal_41db40(SharedRef *dst, SharedRef *src) {
     dst->obj = src->obj;
 }
 
-/* Processes two encoded slot ids, moving shared references between dynamic and fixed tables. */
-GAME_FN(0x41db40, THISCALL, uint32_t, CardViews_Swap, (uint8_t *self, uint16_t *p1, uint16_t *p2)) {
-    uint32_t byval[4];
-    uint8_t *base = (uint8_t *)guest_frame();
-    uint16_t *ids = (uint16_t *)(base + 0x14);
-    SharedRef *nodes = (SharedRef *)(base + 0x1c);
-    SharedRef *argref = (SharedRef *)((uint8_t *)byval);
-    uint16_t *pid;
-    SharedRef *node;
+/* Swaps the card views named by two encoded spots, taking each out of its place and putting it into the other's. */
+GAME_FN(0x41db40, THISCALL, uint32_t, CardViews_Swap, (uint8_t *self, uint16_t *first_spot, uint16_t *second_spot)) {
+    uint32_t push_storage[4];
+    uint8_t *frame = (uint8_t *)guest_frame();
+    uint16_t *spot_ids = (uint16_t *)(frame + 0x14);
+    SharedRef *taken = (SharedRef *)(frame + 0x1c);
+    SharedRef *push_ref = (SharedRef *)push_storage;
+    uint16_t *spot_id;
+    SharedRef *taken_ref;
     uint16_t id;
-    uint32_t idxValue;
+    uint32_t table_index;
     uint32_t i;
 
-    ids[0] = *p1;
-    ids[1] = *p2;
-    CALL(Array_ConstructEach, nodes, 0x10, 2, AT_SharedRef_InitEmptyCardView, AT_SharedRef_DestructCardView);
+    spot_ids[0] = *first_spot;
+    spot_ids[1] = *second_spot;
+    CALL(Array_ConstructEach, taken, 0x10, 2, AT_SharedRef_InitEmptyCardView, AT_SharedRef_DestructCardView);
 
+    /* take the card view out of both source spots */
     for (i = 0; i < 2; ++i) {
-        pid = &ids[i];
-        node = &nodes[i];
-        id = *pid;
+        spot_id = &spot_ids[i];
+        taken_ref = &taken[i];
+        id = *spot_id;
 
         if ((id & 0x3e) == 0x16) {
-            uint32_t sel = id & 1;
-            uint32_t idx = (id >> 6) & 0xff;
-            uint8_t *block = self + sel * 0x460;
-            uint8_t *begin = (uint8_t *)FIELD(uint32_t, block, 4);
-            SharedRef *target = (SharedRef *)(begin + idx * 0x10);
+            /* place 0x0b is the hand, whose references sit in a vector */
+            uint32_t player;
+            uint32_t hand_index;
+            uint8_t *side;
+            uint8_t *begin;
+            SharedRef *target;
 
-            SharedRef_AssignLocal_41db40(node, target);
+            player = id & 1;
+            hand_index = (id >> 6) & 0xff;
+            side = self + player * 0x460;
+            begin = (uint8_t *)FIELD(uint32_t, side, 4);
+            target = (SharedRef *)(begin + hand_index * 0x10);
 
-            id = *pid;
-            sel = id & 1;
-            idx = (id >> 6) & 0xff;
-            block = self + sel * 0x460;
-            begin = (uint8_t *)FIELD(uint32_t, block, 4);
+            SharedRef_AssignLocal(taken_ref, target);
+
+            id = *spot_id;
+            player = id & 1;
+            hand_index = (id >> 6) & 0xff;
+            side = self + player * 0x460;
+            begin = (uint8_t *)FIELD(uint32_t, side, 4);
             {
-                uint8_t *end = (uint8_t *)FIELD(uint32_t, block, 8);
-                uint8_t *cur = begin + idx * 0x10;
-                uint8_t *nxt = cur + 0x10;
-                while (nxt != end) {
-                    CALL(SharedRef_Assign, (SharedRef *)cur, (SharedRef *)nxt);
-                    cur += 0x10;
-                    nxt += 0x10;
+                uint8_t *end = (uint8_t *)FIELD(uint32_t, side, 8);
+                uint8_t *current = begin + hand_index * 0x10;
+                uint8_t *next = current + 0x10;
+                while (next != end) {
+                    CALL(SharedRef_Assign, (SharedRef *)current, (SharedRef *)next);
+                    current += 0x10;
+                    next += 0x10;
                 }
             }
             {
-                uint8_t *end = (uint8_t *)FIELD(uint32_t, block, 8);
+                uint8_t *end = (uint8_t *)FIELD(uint32_t, side, 8);
                 if (end - 0x10 != end) {
                     SharedRef *last = (SharedRef *)(end - 0x10);
-                    CALL_THIS(last->vptr[0], last, 0);
+                    CALL_THIS(FIELD(uint32_t *, last, 0)[0], last, 0);
                 }
             }
-            FIELD(uint32_t, block, 8) = FIELD(uint32_t, block, 8) - 0x10;
+            FIELD(uint32_t, side, 8) = FIELD(uint32_t, side, 8) - 0x10;
 
-            id = *pid;
+            id = *spot_id;
             CALL(Hand_RemoveCardPos, (uint32_t)(id & 1), (uint32_t)((id >> 6) & 0xff));
             CALL(CardViews_RenumberHands, self);
         } else {
             SharedRef *target;
-            uint32_t sel;
+            uint32_t player;
 
             if ((id & 0x3e) < 0x14)
-                idxValue = ((id >> 6) & 0xff) + ((id >> 1) & 0x1f);
+                table_index = ((id >> 6) & 0xff) + ((id >> 1) & 0x1f);
             else
-                idxValue = (id >> 1) & 0x1f;
-            sel = id & 1;
-            target = (SharedRef *)(self + (idxValue + 1 + sel * 0x46) * 0x10);
-            SharedRef_AssignLocal_41db40(node, target);
+                table_index = (id >> 1) & 0x1f;
+            player = id & 1;
+            target = (SharedRef *)(self + (table_index + 1 + player * 0x46) * 0x10);
+            SharedRef_AssignLocal(taken_ref, target);
 
-            id = *pid;
+            id = *spot_id;
             if ((id & 0x3e) < 0x14)
-                idxValue = ((id >> 6) & 0xff) + ((id >> 1) & 0x1f);
+                table_index = ((id >> 6) & 0xff) + ((id >> 1) & 0x1f);
             else
-                idxValue = (id >> 1) & 0x1f;
-            sel = id & 1;
-            target = (SharedRef *)(self + (idxValue + 1 + sel * 0x46) * 0x10);
-            CALL_THIS(target->vptr[1], target);
+                table_index = (id >> 1) & 0x1f;
+            player = id & 1;
+            target = (SharedRef *)(self + (table_index + 1 + player * 0x46) * 0x10);
+            CALL_THIS(FIELD(uint32_t *, target, 0)[1], target);
         }
     }
 
+    /* put each taken card view into the other spot */
     for (i = 0; i < 2; ++i) {
-        pid = &ids[1 - (int)i];
-        node = &nodes[i];
-        id = *pid;
+        spot_id = &spot_ids[1 - (int)i];
+        taken_ref = &taken[i];
+        id = *spot_id;
 
         if ((id & 0x3e) == 0x16) {
-            uint32_t sel;
-            uint8_t *block;
+            uint32_t player;
+            uint8_t *side;
 
-            argref->vptr = (uint32_t *)ADDR(CardViewRef_Vtable);
-            if (node->next != NULL) {
-                argref->next = node;
-                argref->prev = node->prev;
-                node->prev->next = argref;
-                node->prev = argref;
+            push_ref->vtbl = ADDR(CardViewRef_Vtable);
+            if (taken_ref->next != NULL) {
+                push_ref->next = taken_ref;
+                push_ref->prev = taken_ref->prev;
+                taken_ref->prev->next = push_ref;
+                taken_ref->prev = push_ref;
             } else {
-                argref->next = NULL;
-                argref->prev = NULL;
+                push_ref->next = NULL;
+                push_ref->prev = NULL;
             }
-            argref->obj = node->obj;
+            push_ref->obj = taken_ref->obj;
 
-            sel = id & 1;
-            block = self + sel * 0x460;
-            CALL(Vector_PushCardView, block, argref->vptr, argref->obj,
-                      argref->next, argref->prev);
+            player = id & 1;
+            side = self + player * 0x460;
+            CALL(Vector_PushCardView, side, push_ref->vtbl, push_ref->obj,
+                 push_ref->next, push_ref->prev);
 
-            id = *pid;
+            id = *spot_id;
             CALL(Hand_AddCardPos, (uint32_t)(id & 1));
             CALL(CardViews_RenumberHands, self);
         } else {
             SharedRef *target;
-            uint32_t sel;
+            uint32_t player;
 
             if ((id & 0x3e) < 0x14)
-                idxValue = ((id >> 6) & 0xff) + ((id >> 1) & 0x1f);
+                table_index = ((id >> 6) & 0xff) + ((id >> 1) & 0x1f);
             else
-                idxValue = (id >> 1) & 0x1f;
-            sel = id & 1;
-            target = (SharedRef *)(self + (idxValue + 1 + sel * 0x46) * 0x10);
-            SharedRef_AssignLocal_41db40(target, node);
+                table_index = (id >> 1) & 0x1f;
+            player = id & 1;
+            target = (SharedRef *)(self + (table_index + 1 + player * 0x46) * 0x10);
+            SharedRef_AssignLocal(target, taken_ref);
         }
 
-        CALL(CardView_MoveTo, node->obj, pid);
+        CALL(CardView_MoveTo, taken_ref->obj, spot_id);
     }
 
-    return CALL(Array_DestructEach, nodes, 0x10, 2, AT_SharedRef_DestructCardView);
+    return CALL(Array_DestructEach, taken, 0x10, 2, AT_SharedRef_DestructCardView);
 }

@@ -1,38 +1,36 @@
 #include "../decomp.h"
 
-/* builds a shared reference to a newly created object, appends it to a list,
-   then checks list entries until one of their virtual checks returns true */
+/* Tosses a coin, adds its effect to the duel field and waits until no effect reports itself running. */
 GAME_FN(0x40a7c0, CDECLCALL, void, Command_TossCoin, (void)) {
-    uint8_t *F = (uint8_t *)guest_frame();
-    uint8_t *color = F + 8;
-    uint8_t *ref = F + 0x0c;
+    uint8_t *frame = (uint8_t *)guest_frame();
+    uint8_t *color = frame + 8;
+    uint8_t *ref = frame + 0xc;
 
-    uint32_t flag_a2 = (Event_Arg1 == 0) ? 1u : 0u;
-    uint32_t flag_a4 = (GAME_VAR(uint16_t, ADDR(Event_Arg2)) == 0) ? 1u : 0u;
-    uint32_t g = Command_State;
+    uint32_t guess_zero = (Event_Arg1 == 0) ? 1u : 0u;
+    uint32_t fell_zero = (GAME_VAR(uint16_t, ADDR(Event_Arg2)) == 0) ? 1u : 0u;
+    uint32_t state = Command_State;
 
-    if ((g & 0x7f) == 0) {
-        uint32_t tmp = (g + 1) ^ g;
-        tmp &= 0x7f;
-        uint32_t newg = g ^ tmp;
-        Command_State = newg;
+    if ((state & 0x7f) == 0) {
+        uint32_t changed = (state + 1) ^ state;
+        changed &= 0x7f;
+        Command_State = state ^ changed;
 
-        uint32_t v = (uint32_t)GAME_VAR(uint8_t, ADDR(Event_Arg3)) & 0x1f;
-        v |= 0xc000;
-        v <<= 1;
-        v |= (uint32_t)(GAME_VAR(uint16_t, ADDR(Event_Current)) >> 15);
-        *(uint16_t *)color = (uint16_t)v;
+        uint32_t spot = (uint32_t)GAME_VAR(uint8_t, ADDR(Event_Arg3)) & 0x1f;
+        spot |= 0xc000;
+        spot <<= 1;
+        spot |= (uint32_t)(GAME_VAR(uint16_t, ADDR(Event_Current)) >> 15);
+        *(uint16_t *)color = (uint16_t)spot;
 
-        uint32_t res;
-        uint32_t alloc = CALL(Mem_Alloc, 0x134);
-        if (alloc != 0) {
-            res = CALL(CoinEffect_Construct, alloc, (uint32_t)color, flag_a4, flag_a2, 1u);
+        uint32_t effect;
+        uint32_t allocated = CALL(Mem_Alloc, 0x134);
+        if (allocated != 0) {
+            effect = CALL(CoinEffect_Construct, allocated, (uint32_t)color, fell_zero, guess_zero, 1u);
         } else {
-            res = 0;
+            effect = 0;
         }
 
         uint32_t base = (uint32_t)DuelField_Instance;
-        uint32_t vec = base + 0x1328;
+        uint32_t effects = base + 0x1328;
 
         *(uint32_t *)(ref + 4) = 0;
         *(uint32_t *)(ref + 0) = ADDR(EffectRef_Vtable);
@@ -40,34 +38,32 @@ GAME_FN(0x40a7c0, CDECLCALL, void, Command_TossCoin, (void)) {
         *(uint32_t *)(ref + 0x8) = 0;
         CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), (uint32_t)ref);
 
-        if (res != 0) {
-            *(uint32_t *)(ref + 4) = res;
+        if (effect != 0) {
+            *(uint32_t *)(ref + 4) = effect;
             *(uint32_t *)(ref + 0xc) = (uint32_t)ref;
             *(uint32_t *)(ref + 0x8) = (uint32_t)ref;
         }
 
-        uint32_t pos = *(uint32_t *)(vec + 8);
-        CALL(Vector_InsertEffectRef, vec, pos, (uint32_t)ref);
+        uint32_t pos = *(uint32_t *)(effects + 8);
+        CALL(Vector_InsertEffectRef, effects, pos, (uint32_t)ref);
 
         *(uint32_t *)(ref + 0) = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, (uint32_t)ref);
     }
 
-    uint32_t base2 = (uint32_t)DuelField_Instance;
-    uint32_t cur = *(uint32_t *)(base2 + 0x132c);
-    if (cur != *(uint32_t *)(base2 + 0x1330)) {
+    uint32_t base = (uint32_t)DuelField_Instance;
+    uint32_t current = *(uint32_t *)(base + 0x132c);
+    if (current != *(uint32_t *)(base + 0x1330)) {
         do {
-            uint32_t o = *(uint32_t *)(cur + 4);
-            uint32_t vt = *(uint32_t *)o;
-            uint32_t r = CALL_THIS(*(uint32_t *)(vt + 4), o);
-            if ((r & 0xff) != 0) {
+            uint32_t object = *(uint32_t *)(current + 4);
+            uint32_t vtable = *(uint32_t *)object;
+            uint32_t running = CALL_THIS(*(uint32_t *)(vtable + 4), object);
+            if ((running & 0xff) != 0) {
                 return;
             }
-            cur += 0x10;
-        } while (cur != *(uint32_t *)(base2 + 0x1330));
+            current += 0x10;
+        } while (current != *(uint32_t *)(base + 0x1330));
     }
 
-    uint32_t g2 = Command_State;
-    g2 &= ~0x4000u;
-    Command_State = g2;
+    Command_State &= ~0x4000u;
 }

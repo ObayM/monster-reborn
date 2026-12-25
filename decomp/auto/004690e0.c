@@ -380,9 +380,9 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (uint8_t *self))
         } else CALL(DeckTable_HideNewBadge, self, k);
         uint32_t big = FIELD(Item_4690e0 *, self, 0xa6c)[k].obj;
         if (big) {
-            GAME_VAR(uint32_t, 0x5ebf14) = FIELD(uint32_t, big, 0x38);
+            NewBadge_Picture = FIELD(uint32_t, big, 0x38);
             NewBadge_Frame = FIELD(uint32_t, big, 0x30);
-            GAME_VAR(uint32_t, 0x5ebf18) = FIELD(uint32_t, big, 0x44);
+            NewBadge_PictureInfo = FIELD(uint32_t, big, 0x44);
         }
     }
     FIELD(uint32_t, self, 0xbd0) = FIELD(uint32_t, self, 0x1b4);

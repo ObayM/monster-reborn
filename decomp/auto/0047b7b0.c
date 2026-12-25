@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* puts the line-breaking rules for a language (0 has its own) into the pointer at 5f33d0 */
+/* puts the line-breaking rules for a language (0 has its own) into TextLayout_FactoryRef */
 GAME_FN(0x47b7b0, CDECLCALL, void, TextLayoutFactory_SetLanguage, (int32_t language))
 {
     if (language < 0 || language > 5) return;
@@ -9,6 +9,6 @@ GAME_FN(0x47b7b0, CDECLCALL, void, TextLayoutFactory_SetLanguage, (int32_t langu
     CALL_THIS(FIELD(uint32_t, TextLayout_FactoryRef, 4), ADDR(TextLayout_FactoryRef));
     if (!style) return;
     GAME_VAR(uint32_t *, ADDR(TextLayout_Factory)) = style;
-    GAME_VAR(uint32_t, 0x5f33dc) = ADDR(TextLayout_FactoryRef);
-    GAME_VAR(uint32_t, 0x5f33d8) = ADDR(TextLayout_FactoryRef);
+    TextLayout_SelectedFactory = ADDR(TextLayout_FactoryRef);
+    TextLayout_ActiveFactory = ADDR(TextLayout_FactoryRef);
 }

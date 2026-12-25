@@ -53,7 +53,7 @@ GAME_FN(0x489d50, THISCALL, void, TitleScreen_DrawOptions, (uint8_t *self, uint3
         Draw_SelectedEntry(self, obj, &slot, value, 0xc);
     }
 
-    slot = (GAME_VAR(uint8_t, 0xa54db4) == 0) + 6;
+    slot = (Level_Stage == 0) + 6;
     Draw_SelectedEntry(self, obj, &slot, FIELD(int32_t, FIELD(uint32_t, self, 0xb8), 4 + slot * 8), 0x4c);
 
     if (Save_UseForbiddenList != 0) {

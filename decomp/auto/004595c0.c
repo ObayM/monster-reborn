@@ -1,6 +1,6 @@
 #include "../types/text_layout.h"
 
-/* Copies the style in effect while laying out over the starting style. */
+/* Makes the style reached while laying out the starting style. */
 GAME_FN(0x4595c0, THISCALL, uint32_t, TextLayout_KeepCurrentStyle, (TextLayout *self)) {
     TextStyle *start = &self->start;
     TextStyle *current = &self->current;

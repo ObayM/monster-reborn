@@ -12,7 +12,7 @@ GAME_FN(0x5c48ae, CDECLCALL, uint32_t, Locale_InstallCategory, (int32_t idx, uin
     uint32_t old;
     uint32_t pv;
     uint32_t slot = (uint32_t)idx * 12;
-    uint32_t ebx = 0xa539d4 + (uint32_t)idx * 4;
+    uint32_t ebx = ADDR(Locale_CategoryFlags) + (uint32_t)idx * 4;
 
     if (CALL(Locale_ResolveName, arg, buf, pk, &val, idx) == 0)
         return 0;
@@ -21,7 +21,7 @@ GAME_FN(0x5c48ae, CDECLCALL, uint32_t, Locale_InstallCategory, (int32_t idx, uin
         return 0;
     old = GAME_VAR(uint32_t, ADDR(Locale_Categories) + slot);
     saved = GAME_VAR(uint32_t, ebx);
-    local_c = 0xa53a14 + (uint32_t)idx * 6 * 1;
+    local_c = ADDR(Locale_CategoryInfo) + (uint32_t)idx * 6 * 1;
     CALL(Memory_MoveBlock, tmp, local_c, 6);
     saved_ec = Locale_CodePage;
     GAME_VAR(uint32_t, ADDR(Locale_Categories) + slot) = CALL(Crt_StrCopy, pv, buf);
@@ -30,7 +30,7 @@ GAME_FN(0x5c48ae, CDECLCALL, uint32_t, Locale_InstallCategory, (int32_t idx, uin
     if (idx == 2)
         Locale_CodePage = val;
     if (idx == 1)
-        GAME_VAR(uint32_t, 0xa539f0) = val;
+        Locale_CollateId = val;
     if (CALL_CDECL(GAME_VAR(uint32_t, 0x5f0d78 + slot)) != 0) {
         GAME_VAR(uint32_t, ADDR(Locale_Categories) + slot) = old;
         CALL(Crt_Free, pv);
@@ -38,7 +38,7 @@ GAME_FN(0x5c48ae, CDECLCALL, uint32_t, Locale_InstallCategory, (int32_t idx, uin
         Locale_CodePage = saved_ec;
         return 0;
     }
-    if (old != 0x5f0c64)
+    if (old != ADDR(Locale_DefaultName))
         CALL(Crt_Free, old);
     return GAME_VAR(uint32_t, ADDR(Locale_Categories) + slot);
 }

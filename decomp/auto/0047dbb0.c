@@ -24,7 +24,7 @@ GAME_FN(0x47dbb0, THISCALL, uint32_t, CardAlbum_BuildList, (CardAlbum *self)) {
             uint32_t cards = (uint32_t)self->cards;
             off += 4;
             FIELD(int32_t, cards, off - 4) = id;
-            self->owned_count = self->owned_count + (GAME_VAR(uint8_t, 0xa53cce + 2 * (id - 1)) != 0 ? 1 : 0);
+            self->owned_count = self->owned_count + (GAME_VAR(uint8_t, ADDR(Trunk_CardFlags) + 2 * (id - 1)) != 0 ? 1 : 0);
         }
     }
     return CALL(Qsort_Sort, self->cards, self->count, 4, AT_Card_CompareOrder);

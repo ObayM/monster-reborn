@@ -15,7 +15,7 @@ GAME_FN(0x54c0a0, THISCALL, uint32_t, Movie_CreateFrame, (Movie *self))
 {
     uint32_t video = self->video;
     uint32_t video_vtbl = FIELD(uint32_t, video, 0);
-    CALL_STD(FIELD(uint32_t, video_vtbl, 0), video, 0x5dea90, &self->ddraw_video);
+    CALL_STD(FIELD(uint32_t, video_vtbl, 0), video, ADDR(Movie_IidIDirectDrawMediaStream), &self->ddraw_video);
 
     /* a format description, its size goes first */
     uint32_t desc[27];

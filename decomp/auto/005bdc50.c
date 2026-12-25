@@ -8,7 +8,7 @@ GAME_FN(0x5bdc50, CDECLCALL, void, Deck_MakeStarter, (void)) {
 
     /* table cursor in 4-byte steps; the original also lets its high 16 bits ride along into Card_FromKind */
     uint32_t cursor = 1;
-    int32_t count = GAME_VAR(int32_t, 0x5dd9b4);
+    int32_t count = GAME_VAR(int32_t, ADDR(Deck_StarterRecipe));
     if (count > 0) {
         cursor = count + 1;
         uint32_t entry = 0x5dd9b8;
@@ -25,10 +25,10 @@ GAME_FN(0x5bdc50, CDECLCALL, void, Deck_MakeStarter, (void)) {
         cursor = count + 1;
     }
 
-    count = GAME_VAR(int32_t, 0x5dd9b4 + cursor * 4);
+    count = GAME_VAR(int32_t, ADDR(Deck_StarterRecipe) + cursor * 4);
     cursor++;
     if (count > 0) {
-        uint32_t entry = 0x5dd9b4 + cursor * 4;
+        uint32_t entry = ADDR(Deck_StarterRecipe) + cursor * 4;
         for (int32_t i = 0; i < count; i++) {
             uint32_t kind = (cursor & 0xffff0000u) | *(uint16_t *)entry;
             entry += 4;

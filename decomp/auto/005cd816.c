@@ -36,7 +36,7 @@ GAME_FN(0x5cd816, CDECLCALL, int32_t, Locale_ReadSetting, (int32_t mode, uint32_
     }
     if (mode != 0) return -1;
 
-    uint32_t p = 0xa53c6c;
+    uint32_t p = ADDR(Locale_SettingBuffer);
     uint32_t read = CALL(Locale_GetInfoW, lcid, lctype, (uint16_t *)p, 4, 0);
     if (read == 0) return -1;
     *out = 0;
@@ -51,6 +51,6 @@ GAME_FN(0x5cd816, CDECLCALL, int32_t, Locale_ReadSetting, (int32_t mode, uint32_
         if (type == 0) break;
         *out = (uint8_t)((uint8_t)(*out * 10) + c - 0x30);
         p += 2;
-    } while ((int32_t)p < 0xa53c74);
+    } while ((int32_t)p < ADDR(Locale_DefaultMonetaryStr));
     return 0;
 }

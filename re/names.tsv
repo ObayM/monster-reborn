@@ -5097,6 +5097,7 @@ fn	005cfe40	Crt_StrFindChar
 var	005da350	Session_Vtable		uint32_t[]
 var	005da354	String_NoPosition	std::string::npos, 0xffffffff	uint32_t
 var	005da358	DataFile_Vtable		uint32_t[]
+var	005da3c0	BustUp_LevelLines	Table indexed by duel level (element size 4) whose values are formatted into a string in BustUp_OnLifeLoss.	uint32_t[]
 var	005da3d8	Reaction_Table		uint32_t[]
 var	005da3fc	SoundCue_Vtable		uint32_t[]
 var	005da40c	String_Empty	an empty text	char
@@ -5132,8 +5133,13 @@ var	005da6a0	GameScreenRef_Vtable		uint32_t[]
 var	005da6ac	GameThread_Vtable		uint32_t[]
 var	005da6d8	App_Vtable		uint32_t[]
 var	005da700	LayerRef_Vtable		uint32_t[]
+var	005da708	Math_Pi	double constant pi (low dword 0x54442D18 of 0x400921FB54442D18); radians are converted to game turns by dividi	double
 var	005da710	AttackDisplay_Vtable		uint32_t[]
 var	005da720	NumberFont_Vtable		uint32_t[]
+var	005da728	Sprite_TurnBack	double constant -256.0: negative of a full turn in the game's 256-per-turn angle unit, used for mirrored/count	double
+var	005da730	Sprite_Turn	double constant 256.0: one full turn in the game's angle unit (ANGLE maps atan2 radians onto it)	double
+var	005da768	BustUpSummon_FrameTable	lookup table indexed by the summon choice; the picked entry is written into the bust-up frame's field 0x14	uint32_t[]
+var	005da798	BustUpStart_FrameTable	lookup table indexed by the start-screen selection; the picked entry selects what the bust-up start animation 	uint32_t[]
 var	005da7e0	BustUpResult_LampOrder		uint32_t[]
 var	005da7f0	BustUpSummon_Vtable		uint32_t[]
 var	005da800	BustUpStart_Vtable		uint32_t[]
@@ -5157,6 +5163,8 @@ var	005daa60	ScrollBar_Vtable		uint32_t[]
 var	005daa98	Control_Vtable		uint32_t[]
 var	005daac4	CardPicture_Vtable		uint32_t[]
 var	005daba8	ChainMark_Vtable		uint32_t[]
+var	005dabb8	LanScreen_RangeLowTable	lower bounds, one per LAN tier index, paired with the upper bounds  and compared against the frame's field 0x2	uint32_t[]
+var	005dabbc	LanScreen_RangeHighTable	upper bounds, one per LAN tier index, paired with the lower bounds ; entry 0 is 0x24	uint32_t[]
 var	005dabd0	LanGameRef_Vtable		uint32_t[]
 var	005dabd8	DuelList_Vtable		uint32_t[]
 var	005dac0c	DuelScrollBar_Vtable		uint32_t[]
@@ -5180,6 +5188,7 @@ var	005daf30	NetPeer_Vtable		uint32_t[]
 var	005daf34	SessionRef_Vtable		uint32_t[]
 var	005daf3c	PacketBase_Vtable		uint32_t[]
 var	005daf40	Packet_Vtable		uint32_t[]
+var	005daf64	Prize_StreakLimitTable	per-duel-count threshold table: the win streak must reach the table entry (indexed by duel number) for the res	int32_t[]
 var	005daf8c	Prize_Vtable		uint32_t[]
 var	005daf9c	Spark_Vtable		uint32_t[]
 var	005dafac	MatchBanner_Vtable		uint32_t[]
@@ -5192,6 +5201,8 @@ var	005db058	PanelRef_Vtable		uint32_t[]
 var	005db060	FieldView_Vtable		uint32_t[]
 var	005db070	TerrainFade_Vtable		uint32_t[]
 var	005db084	ReplayEventRef_Vtable		uint32_t[]
+var	005db0a8	Deck_CpuFileNameTable	table of pointers to CPU deck file names, 7 entries per opponent (idx-3), chosen by pick; entry 0 points to st	uint32_t[]
+var	005db158	Deck_CpuDeckNumberTable	table of deck IDs/numbers, 5 randomizable entries per CPU opponent, converted to digits to build the CPU deck 	int32_t[]
 var	005db1f8	DuelField_Vtable		uint32_t[]
 var	005db218	TutorialRef_Vtable		uint32_t[]
 var	005db220	PopupRef_Vtable		uint32_t[]
@@ -5201,6 +5212,9 @@ var	005db230	DuelPointer_Vtable		uint32_t[]
 var	005db234	DuelTransition_Vtable		uint32_t[]
 var	005db238	Screen_Vtable		uint32_t[]
 var	005db258	Screen_BaseVtable		uint32_t[]
+var	005db278	Screen_CentreX	x coordinate of the screen centre, 400 (centre of 800x600)	int32_t
+var	005db27c	Screen_CentreY	y coordinate of the screen centre, 300 (centre of 800x600)	int32_t
+var	005db280	Screen_SymbolPics	Table of 12 picture/resource IDs for the duel symbols; entry 0 is 3. Read as [ + (symbol % 12) * 4] while draw	uint32_t[]
 var	005db2b0	Exodia_EndingCards	every second entry is used	uint16_t[]
 var	005db2c4	SetEffect_Vtable		uint32_t[]
 var	005db2d4	SummonEffect_Vtable		uint32_t[]
@@ -5236,12 +5250,18 @@ var	005db5b0	Place_DeckPos		uint32_t[]
 var	005db5c0	Place_GravePos		uint32_t[]
 var	005db5d0	Place_FusionPos		uint32_t[]
 var	005db5e0	Place_FieldSpellPos		uint32_t[]
+var	005db5f0	Place_Zone15Pos	Base of an interleaved (x,y) point table for zone kind 15 in Place_GetZonePos: x  + sel*8 (first x = 0x2fa = 7	uint32_t[]
 var	005db608	Place_HandPos		uint32_t[]
 var	005db618	SharedBytes_Vtable		uint32_t[]
 var	005db620	ScreenObject_Vtable		uint32_t[]
 var	005db630	HelpTip_Vtable		uint32_t[]
+var	005db640	DashRect_Pi	The double constant pi (0x400921FB54442D18; 0x54442d18 is its high dword). DashRect_DrawSide converts atan2(dy	double
 var	005db648	DeckTable_RowLimits	Three rows for each mode.	int32_t[]
 var	005db660	DeckTable_RowRects		int32_t[]
+var	005db690	DeckTable_ListOriginX	X origin of the trunk card list, added to TrunkPanel_SlideX and half card width to position list tiles and bad	int32_t
+var	005db694	DeckTable_OriginY	Y (40) of the trunk card-grid origin; the X counterpart is . Row y is computed as this + row*55 (+0x1c).	int32_t
+var	005db698	TrunkPanel_ListOriginX	X (9) origin of the trunk card-list content: name/column/picture/icon x positions and the clip width are offse	int32_t
+var	005db69c	TrunkPanel_ListOriginY	Y (39) origin of the trunk card-list rows; label, picture and icon y positions are computed as row y + this + 	int32_t
 var	005db6a0	TrunkPanel_ButtonPositions		int32_t[]
 var	005db6e0	DeckTable_CountPositions		int32_t[]
 var	005db720	SortPanel_ButtonPositions		int32_t[]
@@ -5274,6 +5294,7 @@ var	005db998	DashRect_Vtable		uint32_t[]
 var	005db9a8	NumberRef_Vtable		uint32_t[]
 var	005db9b0	GameKeys_Vtable		uint32_t[]
 var	005db9b4	TextKeys_Vtable		uint32_t[]
+var	005db9b8	Keyboard_WaitKeyCodes	Key-code table indexed by the bit index of the keyboard waiting flag; entries are read as 16-bit values at a 4	uint16_t[]
 var	005db9cc	TextFactoryRef_Vtable		uint32_t[]
 var	005db9d4	TextLayoutFactory_Vtable		uint32_t[]
 var	005db9dc	TextBox_Vtable		uint32_t[]
@@ -5306,6 +5327,9 @@ var	005dbd20	IntArray_Vtable		uint32_t[]
 var	005dbd24	TributeMark_Vtable		uint32_t[]
 var	005dbd3c	PlaceMark_BaseVtable		uint32_t[]
 var	005dbd54	FusionMark_Vtable		uint32_t[]
+var	005dbd6c	IntroScreen_StepIds	Table of ids read by IntroScreen_Update (indexed by step) and passed to the intro sub-object's method / stored	uint32_t[]
+var	005dbd78	TitleScreen_SubMenuIds	Per-submenu base id table: TitleScreen_DrawSubMenu computes item id = entry[submenu] + k + 1 (submenu index 0.	uint32_t[]
+var	005dbda0	TitleScreen_MenuBaseIndex	Index base (10) into the title-menu x,y position-pair table, used by TitleScreen_MoveCursorToItem as positions	int32_t
 var	005dbda4	Balloon_Vtable		uint32_t[]
 var	005dbdb4	TutorialBustUp_Vtable		uint32_t[]
 var	005dbdc4	Spotlight_Vtable		uint32_t[]
@@ -5320,12 +5344,18 @@ var	005dbe48	AudioReaderFactory_Vtable		uint32_t[]
 var	005dbe58	Music_Vtable		uint32_t[]
 var	005dbea4	Music_ThreadVtable		uint32_t[]
 var	005dbed0	Music_BaseVtable		uint32_t[]
+var	005dbf1c	Music_Vbtable	Virtual-base offset table of the Music class (first entry -16); its address is stored at Music object +0x10 al	uint32_t[]
 var	005dbf24	AcmReader_Vtable		uint32_t[]
 var	005dbf58	AudioReader_BaseVtable		uint32_t[]
+var	005dbf8c	AcmReader_Vbtable	Small virtual-base table (first entry 0) stored at object+0 by AcmReader_Create; the vtable  immediately follo	uint32_t[]
+var	005dbf94	DShowReader_Vtable	Vtable written into the virtual-base subobject of DShowReader objects (subobject offset taken from the object'	uint32_t[]
+var	005dbfc8	DShowReader_Vbtable	Small virtual-base table (first entry 0) stored at object+0 by DShowReader_Create; PcmReader_Vtable follows .	uint32_t[]
 var	005dbfd0	PcmReader_Vtable		uint32_t[]
 var	005dc010	WavFile_Vtable		uint32_t[]
 var	005dc034	WavFile_BaseVtable		uint32_t[]
+var	005dc058	WavFile_Vbtable	second (virtual-base) dispatch table assigned as file->vbtable in WavFile_Create; first entry is 0, table is 2	uint32_t[]
 var	005dc060	Mp3File_Vtable		uint32_t[]
+var	005dc084	Mp3File_Vbtable	secondary dispatch table stored at obj+0 by Mp3File_Create (obj+0x3c gets WavFile_BaseVtable); starts with 0, 	uint32_t[]
 var	005dc08c	WinApp_ThreadVtable		uint32_t[]
 var	005dc0b8	WinApp_Vtable		uint32_t[]
 var	005dc0e0	ThreadObject_Vtable		uint32_t[]
@@ -5334,6 +5364,12 @@ var	005dc0ec	MusicPlayer_Vtable		uint32_t[]
 var	005dc13c	MovieBase_Vtable		uint32_t[]
 var	005dc180	MusicDataRef_Vtable		uint32_t[]
 var	005dc188	Lockable_Vtable		uint32_t[]
+var	005dc18c	Canvas_QuadKeyedCornerA	per-quad-vertex lookup column used by Canvas_DrawQuadKeyed: for corner index i gives corner a; entries at stri	int32_t[]
+var	005dc190	Canvas_QuadKeyedCornerB	second column of the same 4x3 keyed quad-corner table (t2 = base+4+ofs); entry 0 = 2	int32_t[]
+var	005dc194	Canvas_QuadKeyedCornerD	third column of the keyed quad-corner table (the corner across from the first); entry 0 = 3	int32_t[]
+var	005dc1bc	Canvas_QuadCornerA	per-quad-vertex lookup used by Canvas_DrawQuad: index of corner a adjacent to corner i; 4 entries at stride 12	int32_t[]
+var	005dc1c0	Canvas_QuadCornerB	second column of the 4x3 quad-corner table: the other adjacent corner of corner i; entry 0 = 2	int32_t[]
+var	005dc1c4	Canvas_QuadCornerD	third column of the quad-corner table: the corner diagonally across from corner i; entry 0 = 3	int32_t[]
 var	005dc1ec	Canvas_VtableLevel4		uint32_t[]
 var	005dc2d8	Canvas_VtableLevel3		uint32_t[]
 var	005dc3c4	Canvas_VtablePlain	C blitters, for processor levels 1 and 2.	uint32_t[]
@@ -5388,8 +5424,12 @@ var	005dcb38	NoMovie_Vtable		uint32_t[]
 var	005dcba0	MovieStream_Vtable		uint32_t[]
 var	005dcba4	Movie_HookVtable		uint32_t[]
 var	005dcbb8	Movie_Vtable		uint32_t[]
+var	005dcc88	Movie_DefaultWideString	static empty wide-string constant used in Movie_Open as the default when the caller passes a null string point	uint32_t[]
+var	005dcc8c	Movie_DefaultUseLimit	default limit constant 0xffffffff (unlimited) loaded in Movie_Open, stored right after the default empty wide-	uint32_t
 var	005dcc90	Mutex_Vtable		uint32_t[]
 var	005dcc94	SurfaceFactoryRef_Vtable		uint32_t[]
+var	005dcca0	Crt_DivideBugEpsilon	8-byte double constant (0.0) compared against the x87 remainder in Crt_HasDivideBug: rest > this value means t	double
+var	005dccb8	TextStyle_StaticVtable	Vtable assigned to TextStyle objects in TextStyle_Init and restored in TextStyle_Destroy; points to function p	uint32_t[]
 var	005dccbc	SceneStack_Vtable		uint32_t[]
 var	005dcd08	Sound_Vtable		uint32_t[]
 var	005dcd68	SoundList_Vtable		uint32_t[]
@@ -5397,45 +5437,140 @@ var	005dcdb4	Text_Vtable		uint32_t[]
 var	005dcdc8	Thread_Vtable		uint32_t[]
 var	005dcdf4	Timer_Vtable		uint32_t[]
 var	005dcdfc	Window_Vtable		uint32_t[]
+var	005dce18	Monster_FieldRaceBoosts	Field-spell lookup table indexed by monster race: entry = race + (fieldKind - KIND_FOREST) * 24; nonzero entri	uint16_t[]
+var	005dcf38	Monster_FieldAttributeBoosts	Field-spell lookup table indexed by monster attribute: entry = attribute + fieldKind * 8 - KIND_GAIA_POWER * 8	uint16_t[]
+var	005dcf98	Monster_FieldAttributeBoosts2	Second half (+0x60 up to , 6 more field spells x 8 attributes) of the field-spell attribute boost data, used a	uint16_t[]
+var	005dcff8	Duel_KeyCardKinds	Small table of special card kinds read with a 4-byte stride (GAME_VAR(uint16_t,  + i*4), first entry 0x2e1) an	uint16_t[]
 var	005dd010	EndPhase_List		uint32_t
 var	005dd038	StandbyPhase_List		uint32_t
 var	005dd0a4	Summon_Negators		uint32_t
 var	005dd0a8	Cpu_Responses		uint32_t
+var	005dd308	Cpu_ChainResponses	Second table of CPU chain-response candidates (8-byte entries, first value 0x3fb) iterated in Cpu_PickChain be	uint32_t[]
 var	005dd3c8	Cpu_PlayFirst		uint32_t
 var	005dd4c0	Cpu_PlayMain		uint16_t
 var	005dd850	Cpu_PlayInBattle		uint32_t
 var	005dd858	Cpu_MonsterEffects		uint32_t
 var	005dd8d0	Cpu_PlayLast		uint32_t
 var	005dd980	Menu_ActionOrder		uint32_t
+var	005dd9ac	Dialog_DigitStrings	Table of replacement strings indexed by digit character in Dialog_FormatText; each digit 0-9 in formatted dial	uint32_t[]
+var	005dd9b4	Deck_StarterRecipe	Data block used by Deck_MakeStarter to build the starter deck: an entry count (0x2a) followed by card kind/cou	int32_t[]
 var	005dda94	Sfx_CutFadeFrames		int32_t
+var	005dda98	Sfx_LengthScale	Float constant 1000.0f; Sfx_ReadLength multiplies sampleLength/rate by it to convert sound chunk lengths into 	float
+var	005ddaa0	Picture_IidIPicture	16-byte GUID {7BF80980-BF32-101A-8BBB-00AA00300CAB} = IID_IPicture, passed to the OLE helper (ord418) in Pictu	uint32_t[]
+var	005ddab0	Net_Dp8SpSerialGuid	16-byte DirectPlay 8 service provider GUID, first dword 0x995513af (DP8SP_SERIAL). Compared against enumerated	uint32_t[]
+var	005ddac0	Net_Dp8SpTcpipGuid	16-byte DirectPlay 8 service provider GUID, first dword 0xebfe7ba0 (DP8SP_TCPIP). Session_GetProviderCaps copi	uint32_t[]
+var	005ddad0	Net_Dp8SpModemGuid	16-byte DirectPlay 8 service provider GUID, first dword 0x743b5d60 (DP8SP_MODEM). Checked among the known prov	uint32_t[]
+var	005ddae0	Net_Dp8SpIpxGuid	16-byte DirectPlay 8 service provider GUID, first dword 0x6d4a3650 (DP8SP_IPX). Checked among the known provid	uint32_t[]
+var	005ddaf0	Net_IidDplay8Peer	Interface GUID, first dword 0x5102dacf (IID_IDirectPlay8Peer); passed as riid to CoCreateInstance in NetPeer_I	uint32_t[]
+var	005ddb00	Net_ClsidDplay8Peer	COM class GUID, first dword 0x286f484d (CLSID_DirectPlay8Peer); passed as rclsid to CoCreateInstance in NetPee	uint32_t[]
+var	005ddb10	Net_IidDplay8Address	Interface GUID, first dword 0x83783300 (IID_IDirectPlay8Address); riid for CoCreateInstance of the DirectPlay 	uint32_t[]
+var	005ddb20	Net_ClsidDplay8Address	COM class GUID, first dword 0x934a9523 (CLSID_DirectPlay8Address); rclsid for CoCreateInstance of the address 	uint32_t[]
+var	005ddb30	Sound_IidDirectSound	Interface GUID, first dword 0x279afa83 (IID_IDirectSound); riid for CoCreateInstance in DirectSound_Init, resu	uint32_t[]
+var	005ddb40	Sound_ClsidDirectSound	COM class GUID, first dword 0x47d4d946 (CLSID_DirectSound); rclsid for CoCreateInstance in DirectSound_Init.	uint32_t[]
+var	005ddb50	Input_GuidSysKeyboard	Device GUID, first dword 0x6f1d2b61 (GUID_SysKeyboard); passed as rguidInstance to IDirectInput8::CreateDevice	uint32_t[]
+var	005ddbf0	Input_IidDinputDevice2	Interface GUID, first dword 0x5944e682 (IID_IDirectInputDevice2A); riid for QueryInterface in DirectPad_Open, 	uint32_t[]
+var	005ddc00	Com_IidDirectInput	16-byte COM GUID IID_IDirectInput (89521360-AA8A-11CF-...) passed as the riid argument to CoCreateInstance whe	uint32_t[]
+var	005ddc10	Com_ClsidDirectInput8	16-byte COM GUID CLSID_DirectInput8 (25E609E0-B259-11CF-...) passed as the rclsid argument to CoCreateInstance	uint32_t[]
+var	005ddc20	Com_IidDirectDraw	16-byte COM GUID IID_IDirectDraw (6C14DB80-...) passed as the riid argument when creating the DirectDraw objec	uint32_t[]
+var	005ddc30	Com_ClsidDirectDraw	16-byte COM GUID CLSID_DirectDraw (D7B70EE0-4340-11CF-...) passed as the rclsid argument to CoCreateInstance.	uint32_t[]
 var	005ddc44	LengthError_Vtable		uint32_t[]
 var	005ddc64	LogicError_Vtable		uint32_t[]
 var	005ddc74	OutOfRange_Vtable		uint32_t[]
+var	005ddc98	Data_DIKbDataFormat	The c_dfDIKeyboard DIDATAFORMAT structure (magic 0x18) passed to IDirectInputDevice::SetDataFormat for the key	uint32_t[]
+var	005ddcb0	Data_DIJoyDataFormat	The c_dfDIJoystick DIDATAFORMAT structure (magic 0x18) passed to IDirectInputDevice::SetDataFormat for the joy	uint32_t[]
+var	005ddd34	Locale_SemicolonStr	The one-character string ";", used as the category separator when building the composite locale string and in 	char[]
+var	005ddd38	Locale_EqSemicolonStr	The two-character string "=;", used as the delimiter set for Crt_StrFindAny when parsing locale entries.	char[]
+var	005ddd3c	Locale_EqualsStr	The one-character string "=", used to join names and values when concatenating locale composite strings.	char[]
+var	005ddd44	Locale_UnderscoreStr	The one-character string "_", prepended to the alternate name field (record+0x40) in Locale_CombineNameRecord.	char[]
 var	005ddd4c	TypeInfo_Vtable		uint32_t[]
+var	005ddd50	Crt_MsvcExceptionRecord	Exception record template starting with the MSVC C++ exception code 0xE06D7363 ('msc'); read in Crt_ThrowExcep	uint32_t[]
 var	005ddd90	Exception_Vtable		uint32_t[]
+var	005dde28	Crt_DivideBugX	The double x in Crt_HasDivideBug's x - (x/y)*y remainder test used to detect the x87 divide bug; its divisor y	double
+var	005dde30	Crt_DivideTestDivisor	Constant 0x80000000-pattern double used by the CRT's divide-by-zero probe (_x87divide probe: rest = x - x/y*y;	double
+var	005dde38	Crt_ProcessorFeatureName	Text "IsProcessorFeaturePresent" , API name looked up via GetProcAddress during CRT init.	char[]
+var	005dde60	Crt_PositiveZero	+0.0 constant the CRT's _positive helper compares a double against (*value >= 0.0).	double
+var	005dde70	Crt_CharTypes	CRT character-classification table indexed by char (low nibble = char class) and also passed as the 1-char pro	uint8_t[]
+var	005dde90	Crt_PrintfStateTable	printf state-machine table in Output_PrintfCore: indexed by (char class * 8 + state), high nibble of the signe	uint8_t[]
+var	005de870	Runtime_NewlineCrLf	"\n\n" text appended between the program name and the error message when the runtime reports an error.	char[]
+var	005dea80	Movie_IidIMultiMediaStream	GUID {B502D1BC-9A6F-11D0-8FDE-00C04FD9189D} = IID_IMultiMediaStream; queried on the AM multi-media-stream obje	uint32_t[]
+var	005dea90	Movie_IidIDirectDrawMediaStream	GUID {F4104FCE-9A70-11D0-8FDE-00C04FD9189D}; queried on the video media stream in Movie_CreateFrame to obtain 	uint32_t[]
+var	005deaa0	DShow_Iid54C719C0	DirectShow multimedia-streaming GUID used as the riid of CoCreateInstance in DShowReader_Open when creating th	uint32_t[]
+var	005deab0	DShow_IidIAudioMediaStream	GUID {F7537560-...-00C04FD9189D}; queried in DShowReader_Open on the media stream at base+0x20 to obtain the a	uint32_t[]
+var	005deac0	Movie_ClsidAMultiMediaStream	GUID {49C47CE5-9A74-11D0-8FDE-00C04FD9189D} = CLSID_AMultiMediaStream; created via CoCreateInstance in DShowRe	uint32_t[]
+var	005dead0	Movie_IidIMediaStream	GUID {BEBE595C-9A6F-11D0-8FDE-00C04FD9189D} = IID_IMediaStream; used as riid when creating the CLSID_AMultiMed	uint32_t[]
+var	005deae0	Guid_IidIBaseFilter	16-byte DirectShow GUID whose first dword is 0x56A868B3 (the well-known IID_IBaseFilter). Passed as the riid a	uint32_t[]
+var	005deaf0	Guid_ClsidAudioData	16-byte DirectShow multimedia-streaming GUID (first dword 0xF2468580, the CLSID_AMAudioData / IAudioMediaStrea	uint32_t[]
+var	005deb00	Guid_IidDDrawStreamSample	16-byte DirectShow multimedia-streaming GUID (first dword 0xA35FF56B, companion of the IDirectDraw streaming i	uint32_t[]
+var	005deb10	Guid_IidDDrawMediaStream	16-byte DirectShow multimedia-streaming GUID (first dword 0xA35FF56A, the known IID_IDirectDrawMediaStream). U	uint32_t[]
+var	005e6b98	DShow_ThrowInfo	Throw-site descriptor passed as the second argument to Crt_ThrowException when DShowReader_Create reports 'Ini	uint32_t
+var	005e8f98	LengthError_ThrowInfo	Throw-site descriptor passed to Crt_ThrowException when raising std::length_error (String_ThrowLengthError and	uint32_t
+var	005e9008	LogicError_ThrowInfo	Throw-site descriptor passed to Crt_ThrowException when rethrowing a copied std::logic_error from LogicError_T	uint32_t
+var	005e90c0	OutOfRange_ThrowInfo	Throw-site descriptor passed to Crt_ThrowException when raising std::out_of_range (String_ThrowOutOfRange and 	uint32_t
+var	005eb000	Crt_InitializerTable	Start of the dynamic-initializer function-pointer table (MSVC-style __xi_a..__xi_z) walked by Crt_CallAllPtrs 	uint32_t[]
+var	005eb3e8	Crt_ConstructorTable	Start of the initial-constructor function-pointer table (MSVC-style __xc_a..__xc_z, static object constructors	uint32_t[]
+var	005eb400	Crt_ExitPtrsA	Start of the first table of function pointers walked by Crt_CallAllPtrs during exit (currently empty, all null	uint32_t[]
+var	005eb408	Crt_ExitPtrsAEnd	End sentinel (null) marking the end of the first exit-callback pointer table.	uint32_t
+var	005eb40c	Crt_ExitPtrsB	Start of the second table of function pointers walked by Crt_CallAllPtrs during exit (currently empty, all nul	uint32_t[]
+var	005eb414	Crt_ExitPtrsBEnd	End sentinel (null) marking the end of the second exit-callback pointer table.	uint32_t
 var	005eb420	Session_NextHostId		uint32_t
+var	005eb424	Session_HostAddress	Buffer holding the host address written into the DirectPlay session description when enumerating or hosting a 	uint32_t[]
+var	005eb430	Session_HostNameBuffer	Buffer holding the wide-character session name written into the session description during host enumeration/ho	uint32_t[]
 var	005eb444	DataFile_BaseNames		uint32_t[]
 var	005eb558	BustUp_LastTurn		int32_t
+var	005eb55c	Text_TxtSuffix	The string ".txt", appended after a number to build bust-up/replay file names.	char[]
 var	005eb600	Edition_Current	0 Yugi, 1 Kaiba, 2 Joey	uint32_t
 var	005eb604	Edition_Names		uint32_t[]
 var	005eb610	Config_DisplayMode		uint32_t
 var	005eb614	Config_Language	0 Japanese, 1 English, 2 German, 3 French, 4 Italian, 5 Spanish	uint32_t
+var	005eb618	Game_FrameTime	Frame time value given to the pace/clock (30 by default); the -speedy option changes it to 60.	uint32_t
+var	005eb634	Path_Separator	The string "/", appended between folder names and file names when building file paths (audio paths, list scree	char[]
+var	005eb7a0	App_OptHardware	Command-line option string "-h"; when present, display emulation is disabled (hardware rendering only).	char[]
+var	005eb7a4	App_OptEmulation	Command-line option string "-e"; when present, the display is forced to emulation-only mode.	char[]
+var	005eb89c	DiscardDialog_ListCardPath	File path text ("Mege/card/list_card.txt") used by the discard dialog to load the card list.	char[]
+var	005eb8d4	CardInfo_ColorTagSuffix	Text constant ">" appended after a formatted color hex value when building a color tag string in the card info	char[]
+var	005ebaa0	NetPeer_AppGuid	Application/GUID blob passed to WinApp_GetCurrentWindow and Session_Construct when initializing the network se	uint8_t[]
+var	005ebab0	Prize_YouGetPath	Relative path "duel/get/youget.txt" of the prize card list, combined with the game folder path in Prize_InitCa	char[]
+var	005ebb00	Shared_CurrentDirName	The "." string: used as a default window/list heading and title, as a store path, and in FileFinder_Next to sk	char[]
 var	005ebe58	TextLayout_HangingChars		uint8_t[]
+var	005ebe64	TextLayout_TagEndChar	The ">" character string used as the terminator when matching a markup tag in text layout/parsing.	char[]
+var	005ebe8c	WarningWindow_HrTag	The markup tag "<HR>" whose length is measured when filling the warning window text.	char[]
 var	005ebee4	Hint_Wanted	Help text the duel wants shown, -1 for none.	int32_t
+var	005ebee8	HelpTip_HelpFilePath	Relative path "duel/help/help.txt" of the help file, combined with the game folder in HelpTip_Construct.	char[]
 var	005ebf10	TrunkPanel_ScrollTop		int32_t
+var	005ebf14	NewBadge_Picture	Cached picture/id of the 'new card' badge (field 0x38 of the card record), 0xffffffff when no badge is set.	uint32_t
+var	005ebf18	NewBadge_PictureInfo	Cached picture-info value of the 'new card' badge (field 0x44 of the card record), 0xffffffff sentinel, copied	uint32_t
 var	005ebf20	TrunkPanel_ButtonFiles		uint32_t[]
 var	005ebf40	SortPanel_ButtonFiles	7 per page.	uint32_t[]
 var	005ebf78	QuestionWindow_ButtonFiles	2 per kind.	uint32_t[]
 var	005ebf88	NoticeWindow_Kinds	Layout file, button count, button file, default button.	uint32_t[]
+var	005ebf8c	NoticeWindow_ButtonCounts	Table of button counts per notice kind and page, indexed by (page + kind*4).	int32_t[]
+var	005ebf90	NoticeWindow_ButtonNames	Table of pointers to button resource-name strings, indexed by (page + kind*4 + i) when loading notice window b	uint32_t[]
+var	005ebf94	NoticeWindow_DefaultChoice	Table of default/chosen button indexes per notice kind (-1 meaning none), read in NoticeWindow_ShowButtons.	int32_t[]
+var	005ebfe8	WarningWindow_TextPointers	Array of string pointers indexed by the window's text id (self+0xBC) plus i, giving the message lines shown by	uint32_t[]
+var	005ec3c8	SideBalance_FontFile	Path literal "deck_c/font.txt", used to locate the deck-screen font file.	char[]
+var	005ec648	Path_Backslash	The "\" path-separator literal, concatenated between folder names and file names all over the file-handling co	char[]
+var	005ec678	WindowStack_StarText	The "*" literal: stored into a window-stack frame field on open and used as a dialog body on the title screen 	char[]
 var	005ec68c	Language_Names		uint32_t[]
+var	005ec6d8	JapaneseTextFactory_Punctuation	Shift-JIS Japanese punctuation text ("。、"...) measured when the Japanese text box is created.	char[]
+var	005ec804	Text_Newline	The "\n" literal, appended by GameFile_ReadQuoted and searched for by Dialog_FormatText to split lines.	char[]
+var	005ec910	WavFile_OpenErrorSuffix	Shift-JIS Japanese text appended after the file name in sound-open failure messages ("... のタ..."), also reused	char[]
 var	005ec964	Canvas_RemapLevel		uint32_t
+var	005ec968	Canvas_YgaExtension	The "yga" file-extension literal compared against image file endings in Canvas_Load and Surface_Load.	char[]
 var	005ec96c	Canvas_ScaleAlphaLevel		uint32_t
 var	005ec970	Canvas_CopyAlphaLevel		uint32_t
+var	005ec9e4	FileFinder_AllFilesPattern	The "*.*" wildcard pattern used as the default search pattern when constructing a file finder.	char[]
 var	005eca08	Display_ColorDepth	-1 until it is read	int32_t
+var	005eca0c	DirectInput_CreateProcName	The "DirectInputCreateA" proc name looked up in the DirectInput DLL via GetProcAddress.	char[]
 var	005eca2c	DirectSound_InitError		uint32_t
 var	005eca30	Display_EmulationOnly	DirectDraw is started without hardware.	uint8_t
+var	005eca74	GameFile_WriteMode	The "w" fopen mode string passed to Crt_FOpen when saving lines to a game file.	char[]
+var	005ecadc	Font_MSGothicFaceName	Shift-JIS font face name "ＭＳゴシック" (MS Gothic), selected as face index 3 in Font_SetFaceByIndex.	char[]
+var	005ecaec	Font_FaceMSName	Shift-JIS face-name string starting with 'ＭＳ' returned by Font_SetFaceByIndex for font index 2 (an MS Gothic /	char[]
 var	005ecb4c	Movie_Backend	0 the silent stand-in, 1 DirectShow	uint32_t
 var	005ece1c	Wipe_DitherOrder		int32_t[]
+var	005ece9c	Random_Mag01	Lookup table used by Random_Next (state[0x271] index) , the Mersenne-Twister-style mag01 pair {0, 0x9908b0df}.	uint32_t[]
+var	005ecea4	Sound_LoadLogText	Text constant 'CSound::Load ' concatenated by Sound_Load when building the load message for a sound.	char[]
+var	005eceb4	Int64_ZeroText	Text constant "0" returned by Int64_ToString when the value is zero.	char[]
 var	005eceb8	Window_NeedsClass	the window class is not registered yet	uint8_t
 var	005ecf10	Fusion_Pairs	the fusion monster and its two materials	uint32_t
 var	005ed048	Fusion_Triples	the fusion monster and its three materials	uint32_t
@@ -5451,15 +5586,20 @@ var	005efa30	Menu_TextOneTribute	number of a message	uint32_t
 var	005efa34	Menu_TextTwoTributes	number of a message	uint32_t
 var	005efa3c	Menu_TextSecondTribute	number of a message	uint32_t
 var	005efa44	EndPhase_SearchCards		uint16_t
+var	005efa48	EndPhase_SearchCardTable	6-byte-stride table scanned by EndPhase_AskSearchCards; the uint16 at offset 0 of each record (a card id / con	uint16_t[]
 var	005efa64	EndPhase_SearchCardCount		uint32_t
 var	005efa68	Battle_Steps		uint32_t
+var	005efaf4	Cpu_SelectionTable	Table of uint16 card ids (e.g. 0x150, 0x1f0, ...) scanned with stride 2 by Cpu_ChooseFromSelection when pickin	uint16_t[]
 var	005efb1c	Cpu_GoodCards		uint32_t
 var	005efb50	Cpu_MainSteps		uint32_t
 var	005efb78	Cpu_TurnSteps		uint32_t
 var	005efb94	Player_TurnSteps		uint32_t
 var	005efbb0	Duel_Steps		uint32_t
+var	005efbc0	Save_DefaultName	Built-in default profile name "YUGI"; Save_SetDefaultName copies up to 8 bytes of it into Save_Name.	char[]
 var	005efbc8	Language_Current		uint16_t
 var	005efbcc	Card_Limits		uint32_t
+var	005efd3c	Dialog_AtSign	Text constant "@" used by Dialog_FormatText when scanning dialog strings for '@' format markers.	char[]
+var	005efd40	Dialog_TextPrefix	Text constant "@0"; Dialog_FormatText strips this two-character prefix from the start of a dialog text before 	char[]
 var	005efd48	Sfx_Table		uint32_t[]
 var	005efd54	Sfx_TableVolumes	The volume column of Sfx_Table, one every 16 bytes.	int32_t
 var	005f09c0	Audio_VolumeSteps		uint32_t[]
@@ -5468,19 +5608,43 @@ var	005f0a24	Music_Volume		uint32_t
 var	005f0a28	Music_AudibleVolume	127, or 0 to silence the music.	uint32_t
 var	005f0a30	Music_Table		uint32_t[]
 var	005f0a3c	Music_TableVolumes		uint32_t
+var	005f0c58	Crt_InitHook	Function pointer (default ) that Crt_RunInitializers invokes at program startup if non-zero.	uint32_t
+var	005f0c5c	Crt_ThreadStartHook	Function pointer (default ) called cdecl by the CRT thread start routine as the thread body.	uint32_t
+var	005f0c60	Crt_ThreadEndHook	Function pointer (default ) that CRT_EndThread calls when a thread finishes, mirroring Crt_ThreadStartHook.	uint32_t
+var	005f0c64	Locale_DefaultName	Static built-in "C" locale name; Locale_InstallCategory skips Crt_Free when the previously installed pointer e	char[]
+var	005f0c68	Locale_CurrentName	Buffer holding the currently selected locale/category name, initialized to "C"; Locale_ResolveName compares ag	char[]
+var	005f0cec	Locale_RecordName	Buffer where Locale_ResolveName builds the combined name record via Locale_CombineNameRecord and which it retu	char[]
 var	005f0d74	Locale_Categories		uint32_t[]
+var	005f0d7c	Locale_CategoryRecords	Start of the locale category table walked by Locale_Configure: 12-byte records, five of them (, , , , ). This 	uint32_t[]
+var	005f0de0	Crt_MbcpGroupFlags	One flag byte per lead-byte range group (values 1, 2, 4, 8), sitting just before the codepage table and indexe	uint8_t[]
+var	005f0de8	Crt_MbcpTable	Multibyte codepage info table used by Crt_SetMbCp: five 0x30-byte records ending . Each record: codepage dword	uint32_t[]
+var	005f0ee0	Crt_ExitFn	Function pointer invoked as CALL_CDECL(ptr, 0xff) at the end of Crt_FatalExit, after Runtime_ErrorReport - the	uint32_t
 var	005f0ee4	Crt_AppType		uint32_t
 var	005f0ef0	Crt_Locks		uint32_t[]
+var	005f0f14	Crt_LockSection2	pointer to a CRITICAL_SECTION () initialized at startup	uint32_t
+var	005f0f24	Crt_LockSection1	pointer to a CRITICAL_SECTION () initialized at startup	uint32_t
+var	005f0f34	Crt_LockSection0	pointer to a CRITICAL_SECTION () initialized at startup	uint32_t
 var	005f0fc0	Thread_TlsSlot		uint32_t
 var	005f0fc4	Crt_InconsistencyHandler		uint32_t
 var	005f0fd0	Float_FormatHook		uint32_t
 var	005f0fd4	Float_CropZerosHook		uint32_t
 var	005f0fd8	Float_AssignHook		uint32_t
 var	005f0fdc	Float_ForcePointHook		uint32_t
+var	005f0fe0	Float_IsPositiveHook	function pointer to the float sign-check hook (AT_Crt_IsPositive) used by float formatting/parsing	uint32_t
+var	005f0fe4	Float_FormatFnHook	function pointer to the float formatting hook (AT_Crt_FormatFloat)	uint32_t
 var	005f0fe8	Ctype_Table		uint32_t
+var	005f0fec	Ctype_WideTable	pointer to the current wide-character classification table; defaults to the static table , or to a heap copy (	uint32_t
+var	005f0ff2	Ctype_DefaultWideTable	static default (C locale) wide-character classification table, indexed as uint16 per character	uint16_t[]
 var	005f11f4	Locale_MaxCharBytes		int32_t
 var	005f11f8	Locale_DecimalPoint		uint8_t
+var	005f11fc	Locale_UsesDotPoint	flag set to 1 when the locale decimal point is the standard '.'	uint32_t
 var	005f1200	Printf_NullText		uint32_t
+var	005f1204	Printf_DefaultNullText	pointer to the default '(null)' substitute string used by printf when a %s argument is NULL	uint32_t
+var	005f1208	Errno_OsErrorTable	static table of {OS error, errno} pairs scanned by Errno_MapOsError up to 	uint32_t[]
+var	005f1370	Locale_StringTable	static table of ~26 locale strings (accessed by Locale_GetTableString); it directly follows the end of the err	char[]
+var	005f1814	Locale_LangIds	Table of 10 uint16_t language IDs (0xc1a0c0c = little-endian words 0x0a0c,0x01c1,0x0000...), scanned by Locale	uint16_t[]
+var	005f1828	Locale_CountryTable	String table of 0x16 (22) country names searched by Locale_SearchStringTable to fill Locale_WantedCountry.	uint32_t[]
+var	005f18e0	Locale_LanguageTable	String table of 0x40 (64) language names searched to fill Locale_WantedLanguage.	uint32_t[]
 var	005f1af0	Time_ZoneSeconds		int32_t
 var	005f1af4	Time_UsesDaylight		int32_t
 var	005f1af8	Time_DaylightBias		uint32_t
@@ -5494,10 +5658,24 @@ var	005f1b9c	Time_DstEndDay		int32_t
 var	005f1ba0	Time_DstEndMs		uint32_t
 var	005f1bd4	Time_DaysBeforeMonth		int32_t[]
 var	005f1c14	Sbh_Threshold		uint32_t
+var	005f1c18	Stdio_Files	CRT _iob array: 20 FILE control blocks of 0x20 bytes each; Stdio_Init fills the FILES[] pointer table with the	uint8_t[]
+var	005f1e98	Stdio_ConsoleFile	Standalone FILE control block (first dword 0xffffffff = fd -1) substituted when a stream has no real file desc	uint8_t[]
+var	005f1ec4	Scanf_SetBuffer	256-byte scratch buffer used by the scanf engine to hold the characters of a %[...] scan set (initial fill 0x5	char[]
+var	005f1ec8	Crt_DefaultXcptCode	Static DWORD holding 0xc0000005 (STATUS_ACCESS_VIOLATION); serves as the default per-thread exception-info poi	uint32_t
 var	005f1f40	Except_FirstMathEntry		uint32_t
 var	005f1f44	Except_MathEntryCount		uint32_t
 var	005f1f4c	Except_TableCount		uint32_t
+var	005f1f50	Except_ActTable	Exception action table of 8-byte records (code, action), sized by Except_TableCount ; scanned by Runtime_Error	uint32_t[]
+var	005f1f54	Except_MessageTable	Table of runtime-error message strings, entries read with an 8-byte stride (idx*8) by Runtime_ErrorReport and 	uint32_t[]
+var	005f1fe0	ExtFloat_DoubleFlag	Constant selector (0x400) passed as third argument to ExtFloat_Convert when converting to a 64-bit double.	uint32_t
+var	005f1ff8	ExtFloat_FloatFlag	Constant selector (0x80) passed as third argument to ExtFloat_Convert when converting to a 32-bit float.	uint32_t
+var	005f2010	Locale_TimeStrings	Pointer to the active time-format string data; Locale_InitTime points it at the loaded data or falls back to t	uint32_t
+var	005f2018	Locale_DefaultTimeStrings	Holds a pointer () to the built-in default time-format strings used when no localized data is available.	uint32_t
+var	005f20c8	Locale_DefaultDecimalPoint	Static '.' string (bytes 2E 00); used as the built-in numeric-locale string and as the sentinel value to detec	char[]
+var	005f20d0	Locale_MonetaryStrings	Array of pointers to default monetary-locale strings; Locale_InitMonetary uses it as the destination/base tabl	uint32_t[]
 var	005f2100	Locale_Conventions		uint32_t
+var	005f2110	Float12_Pow10Positive	Table of positive powers of ten used by Float12_MultiplyPow10 (accessed as table =  - 0x60, 0x54 bytes per oct	uint8_t[]
+var	005f2270	Float12_Pow10Negative	Table of negative powers of ten (starts with 0.1 mantissa data, 0xcccdcccd) used by Float12_MultiplyPow10 when	uint8_t[]
 var	005f23d0	Session_Instance		Session *
 var	005f23d4	String_Blank	an empty text	uint8_t
 var	005f23d8	CardPack_File		uint32_t
@@ -5519,8 +5697,10 @@ var	005f25dc	Event_CardId1		uint32_t
 var	005f25e0	Event_CardId2		uint32_t
 var	005f25e8	Rand_Twister	the generator object, then its state	uint32_t[]
 var	005f2fac	Rand_TwisterIndex		int32_t
+var	005f2fb0	Cosines_State	Single dword block handed to Cosines_Init by Cosines_StaticInit; given only 4 bytes exist here (Game_FrameCoun	uint32_t
 var	005f2fb4	Game_FrameCount		uint32_t
 var	005f2fb8	Game_Instance		Game *
+var	005f2fbc	Audio_Disabled	Flag set to 1 when the '-nosound' command-line option is present; Game_RunLoop skips audio file initialization	uint8_t
 var	005f2fbd	Config_HasRegionFile		uint8_t
 var	005f2fbe	FPS_IsShown		uint8_t
 var	005f2fc0	DwordMap_Nil		uint32_t
@@ -5532,6 +5712,7 @@ var	005f2fd4	CardView_BackPictures		uint32_t
 var	005f2fd8	CardView_Icons	the list from duel/card/card.txt	Layout *
 var	005f2fdc	Cursor_CardObject		uint32_t
 var	005f2fe0	CardView_HoverGlow		uint8_t
+var	005f2fe4	Color_HexText	Small static text buffer that Color_FormatHex fills with wsprintfA("%x", rgb) and returns to the caller.	char[]
 var	005f2ff0	CardArt_Users		uint32_t
 var	005f2ff4	CardArt_MiniList		Layout *
 var	005f2ff8	CardArt_FullList		Layout *
@@ -5554,35 +5735,45 @@ var	005f3238	NetPeer_LocalId		uint32_t
 var	005f323c	NetPeer_HostId		uint32_t
 var	005f3244	FieldView_Instance		FieldView *
 var	005f3248	DeckStore_Instance		DeckStore *
+var	005f3250	Lan_NamesInit	one-shot flag guarding the destruction of the Lan_MyName string array	uint8_t
 var	005f3254	Match_Result	0 while the match goes on.	uint32_t
 var	005f3258	Match_DuelResults	Per duel of the match: 1 and 2 who won, 3 a draw.	uint8_t[]
 var	005f325b	Match_DuelCount		uint8_t
 var	005f3260	Lan_MyName	a String, its text, length and room follow	uint32_t
 var	005f3264	Lan_MyNameText		uint32_t
 var	005f3268	Lan_MyNameLength		uint32_t
+var	005f326c	Lan_MyRecordText	second text pointer (char*) for my side on the LAN screen, copied from screen field 0xb4 alongside Lan_MyNameL	uint32_t
 var	005f3270	Lan_TheirName	a String	uint32_t
 var	005f3274	Lan_TheirNameText		uint32_t
 var	005f3278	Lan_TheirNameLength		uint32_t
+var	005f327c	Lan_TheirRecordText	second text pointer (char*) for the opponent's side on the LAN screen, copied from field 0x3c alongside Lan_Th	uint32_t
 var	005f3280	DuelField_Instance	the duel screen: field, effects, dialogs	DuelField *
 var	005f3284	Duel_Version		uint32_t
 var	005f3288	Duel_SetupSeat	bit 0 goes into Duel_Seats bit 0	uint32_t
 var	005f328c	Duel_SetupOrder	bit 0 goes into Duel_Seats bit 3	uint32_t
 var	005f3290	Duel_Seed		uint32_t
 var	005f3294	Duel_Mode	0 a duel, 1 a match, 3 over the network	uint32_t
+var	005f3298	DeckTable_SearchText	NUL-terminated text typed by the user for the deck-card search; read by DeckTable_TypeToFind and appended to b	char[]
 var	005f329c	ClickEffect_Pictures		uint32_t
+var	005f32a0	Hand_PositionsInit	one-shot flag guarding the destruction of the Hand_Positions array	uint8_t
 var	005f32a8	Hand_Positions	two vectors of x, y pairs, one per player	uint32_t[]
 var	005f32ac	Hand_PositionsFirst		uint32_t[]
 var	005f32b0	Hand_PositionsLast		uint32_t[]
+var	005f32bc	Hand_PositionsStart	hand start position saved/restored as old_hand_start in DuelField_Init; part of the per-hand layout values eas	uint32_t
+var	005f32c0	Hand_PositionsEnd	hand end position saved/restored as old_hand_end in DuelField_Init; part of the per-hand layout values eased i	uint32_t
 var	005f32c8	Hand_CardCount		int32_t[]
 var	005f32d0	Hand_Width		int32_t[]
 var	005f32d8	Pile_DeckThickness		uint32_t[]
 var	005f32e0	Pile_GraveThickness		uint32_t[]
 var	005f32e8	Pile_FusionThickness		uint32_t[]
 var	005f32f0	RunStamp_Instance		uint32_t
+var	005f32f8	ObjectList_DestructGuard	One-shot guard flag for the ObjectList module: bit 0 is tested and set in ObjectList_DestructSet so the shared	uint8_t
+var	005f32f9	ScreenObject_SortListGuard	One-shot guard flag for the screen-object sort list: bit 0 is tested and set in ScreenObject_DestructSortList 	uint8_t
 var	005f3300	ScreenObject_SortList		uint8_t
 var	005f3304	ScreenObject_SortFirst		uint32_t
 var	005f3308	ScreenObject_SortLast		uint32_t
 var	005f330c	ScreenObject_SortEnd		uint32_t
+var	005f3310	ScreenObject_SetGuard	One-shot guard flag for the screen-object set: bit 0 is tested and set in ScreenObject_DestructSet to prevent 	uint8_t
 var	005f3318	ScreenObject_Set		uint8_t
 var	005f331c	ScreenObject_SetHead		uint32_t
 var	005f3324	ScreenObject_Count		uint32_t
@@ -5593,6 +5784,7 @@ var	005f3338	ObjectSet_Nil		uint32_t
 var	005f333c	ObjectSet_NilUsers		uint32_t
 var	005f3340	ObjectList_NilUsers		uint32_t
 var	005f3348	QuestionWindow_Layouts	Two strings.	uint8_t[]
+var	005f3364	QuestionWindow_LayoutIndex	Write index of the layout entry currently being built in QuestionWindow_ConstructLayouts; reset to 0 and bound	uint32_t
 var	005f337c	DialogList_Current		uint32_t
 var	005f3380	Label_Pictures		uint32_t
 var	005f3384	DeckEdit_Current		uint32_t
@@ -5616,6 +5808,8 @@ var	005f33c0	Keyboard_Object		DirectKeyboard *
 var	005f33c8	TextLayoutFactory_InitFlags		uint8_t
 var	005f33d0	TextLayout_FactoryRef		uint32_t
 var	005f33d4	TextLayout_Factory		uint32_t
+var	005f33d8	TextLayout_ActiveFactory	Pointer to the text layout factory object (TextLayout_FactoryRef), refreshed whenever TextLayoutFactory_SetLan	uint32_t
+var	005f33dc	TextLayout_SelectedFactory	Second pointer to the text layout factory object (TextLayout_FactoryRef), set to the same target as  in TextLa	uint32_t
 var	005f33e0	Mouse_Object		GameMouse *
 var	005f33e4	Pointer_Object		uint32_t
 var	005f33e8	NumberFont_Users		uint32_t
@@ -5665,9 +5859,15 @@ var	005f351c	Processor_Level		uint32_t
 var	005f3520	WinApp_MainExitGuard		uint8_t
 var	005f3528	WinApp_OwnsMain		uint8_t
 var	005f352c	WinApp_OwnedMain		uint32_t
+var	005f3531	Canvas_CosinesAReady	One-shot init flag for the first cosine table: checked in Canvas_DrawRotated, and bit 0 set right after Cosine	uint8_t
+var	005f3533	Canvas_CosinesBReady	One-shot init flag for the second cosine table: checked in Canvas_DrawRotatedKeyed, and bit 0 set right after 	uint8_t
 var	005f3534	Canvas_RemapTable		uint32_t[]
+var	005f5934	Canvas_AlphaMixTable2	Middle of the three 256-entry blend lookup tables (//) used together by Canvas_DrawAlphaMix to mix pixel compo	uint32_t[]
+var	005f5d34	Canvas_AlphaMixTable3	Last of the three 256-entry blend lookup tables used by Canvas_DrawAlphaMix for alpha-blended pixel compositio	uint32_t[]
 var	005f6134	Canvas_CopyAlphaTable		uint32_t[]
+var	005f6534	Canvas_MaskAlphaTable	256-entry alpha lookup table filled/used by Canvas_SetAlphaFromMask, mapping masked source pixels to alpha val	uint32_t[]
 var	005f6934	Canvas_ScaleAlphaTable		uint32_t[]
+var	005f6d38	Movie_MediaStreamObj	Global object/interface pointer passed to the movie stream object's method (vtbl+0x3c) when adding media strea	uint32_t
 var	005f6d40	DirectInput_HolderExitGuard		uint8_t
 var	005f6d48	DirectInput_Owned		uint8_t
 var	005f6d4c	DirectInput_Object		uint32_t
@@ -5677,6 +5877,7 @@ var	005f6d58	DirectSound_HolderExitGuard		uint8_t
 var	005f6d60	DirectSound_Owned		uint8_t
 var	005f6d64	DirectSound_Object		uint32_t
 var	005f6d68	DirectSound_Users		uint32_t
+var	005f6d6c	Sound_StringReleaser	Global ref-counted string helper object used as the `this` of AT_String_ReleaseRef to free temporary filename/	uint32_t
 var	005f6d70	Surface_RegistryFreed		uint8_t
 var	005f6d78	Surface_Registry	A set of every surface that exists.	uint8_t[]
 var	005f6d7c	Surface_RegistryHead		uint32_t
@@ -5696,9 +5897,13 @@ var	005f6dc0	GameFile_SearchPaths	shared list of directories tried after the pla
 var	005f6dc4	GameFile_SearchPathList		uint32_t
 var	005f6dc8	GameFile_SearchPathsNext		uint32_t
 var	005f6dcc	GameFile_SearchPathsPrev		uint32_t
+var	005f6dd0	SpareTree_Initialized	One-byte guard flag set (bit 0) in SpareTree_StaticDestruct so the static spare-tree teardown runs only once.	uint8_t
 var	005f6dd8	SpareTree_Global		uint8_t
+var	005f6ddc	SpareTree_Nodes	Pointer to the dynamically allocated spare-tree node pool; freed and cleared in SpareTree_StaticDestruct.	uint32_t
+var	005f6de4	SpareTree_NodeCount	Cleared to 0 together with SpareTree_Nodes in SpareTree_StaticDestruct; likely the node count (or secondary po	uint32_t
 var	005f6de8	SpareTree_Nil		uint32_t
 var	005f6dec	SpareTree_NilUsers		int32_t
+var	005f6df0	PictureFactory_Initialized	One-byte guard flag used by PictureFactory_StaticDestruct so the picture factory teardown runs only once.	uint8_t
 var	005f6df8	PictureFactory_Global		uint8_t
 var	005f6e00	Surface_DecoderFactory		uint32_t
 var	005f6e04	Pixel_InverseTable		uint8_t[]
@@ -5706,16 +5911,20 @@ var	00606e04	Palette_Nearest555	Nearest palette index for each 15-bit color.	uin
 var	0060ef03	Pixel_DiffTable		uint8_t[]
 var	0062ee04	Pixel_Scale565	Every 565 color at every level.	uint16_t[]
 var	0082ee04	Pixel_Scale555	Every 555 color at every level.	uint16_t[]
+var	0083ee04	Pixel_ColorTable	16-bit color lookup table filled by Blit_BuildColorTables, which walks it as an int16_t* base; sits right afte	uint16_t[]
 var	00a2ee04	Pixel_MulTable		uint8_t[]
 var	00a3ed04	Pixel_AlphaTable		uint8_t[]
 var	00a3ee04	Input_ImeState	1 on, 2 off	uint32_t
+var	00a3ee08	Pad_StaticInitFlags	Bitmask guard for module static destructors: bit0 = device vector released (DeviceVector_StaticDestruct), bit1	uint8_t
 var	00a3ee10	Pad_DeviceVector	The DirectInput devices found, 20 bytes each.	uint8_t
 var	00a3ee14	Pad_Devices		uint32_t
 var	00a3ee18	Pad_DevicesEnd		uint32_t
+var	00a3ee1c	Pad_VectorSize	Cleared to 0 whenever the global pad device vector is constructed (DeviceVector_ConstructGlobal) or torn down 	uint32_t
 var	00a3ee20	Pad_ListOwned		uint8_t
 var	00a3ee24	Pad_List		uint32_t
 var	00a3ee28	Pad_ListUsers		uint32_t
 var	00a3ee2c	Pad_DeviceCount		uint32_t
+var	00a3ee38	Mem_PoolState	Base of the fixed-slot memory pool: Mem_Alloc hands out 16-byte slots as  + slot*16.	uint8_t[]
 var	00a4ee38	Mem_Lock		uint8_t
 var	00a4ee54	Mem_LockFlags		uint8_t
 var	00a4ee58	Mem_FreeCount		uint32_t
@@ -5723,16 +5932,30 @@ var	00a4ee5c	Mem_FreeBlocks		uint32_t[]
 var	00a52e5c	Mem_Pool		uint32_t
 var	00a52e60	Mem_PoolReady		uint8_t
 var	00a52e64	Mem_LockPointer		uint32_t
+var	00a52e68	PoolTree_StaticGuard	Guard byte checked/set (bit0) by PoolTree_StaticDestruct before tearing down the global pool tree.	uint8_t
+var	00a52e70	PoolTree_Object	The global pool-tree instance itself: constructed in place by PoolTree_ConstructGlobal and passed as the tree 	uint8_t[]
 var	00a52e88	PoolTree_Nil		uint32_t
 var	00a52e8c	PoolTree_NilUsers		uint32_t
 var	00a52e90	Movie_HasDirectShow		uint8_t
+var	00a52e98	SurfaceFactory_StaticGuard	Guard byte (bit0) used by SurfaceFactory_StaticDestruct to release the surface factory only once.	uint8_t
 var	00a52ea0	Surface_FactoryRef		uint8_t
 var	00a52ea4	Surface_Factory	Overrides which surface class is made, 0 for none.	uint32_t
 var	00a52eb0	Wipe_NoiseReady		uint8_t
 var	00a52eb4	Wipe_Noise	256 random bytes.	uint32_t
+var	00a52eb8	Wipe_StaticInitFlags	Shared guard bitmask for wipe effects: bit0 = cosines tables released (WipeCosines_StaticDestruct), bit1 = noi	uint8_t
 var	00a52ec0	Wipe_CosinesReady		uint8_t
 var	00a52ec4	Wipe_CosinesObject		uint32_t
+var	00a52eca	Wipe_Cosines	In-place Cosines object for the sway-rows wipe: Wipe_SwayRows2 initializes it with Cosines_Init and registers 	uint8_t[]
+var	00a52ecb	Wipe_Cosines2Ready	Init-once guard flag for the second cosines wipe state: Wipe_SwayRows2 tests bit 0, and on first use sets it b	uint8_t
+var	00a52ecc	Wipe_Cosines1State	Base of the static cosines state used by Wipe_SwayRows1; it is passed to Cosines_Init, which manages the init-	uint8_t
+var	00a52ecd	Wipe_Cosines1Ready	Init-once guard byte (bit 0 = already initialized) for the cosines state ; Wipe_SwayRows1 checks it and sets i	uint8_t
+var	00a52ed4	SpareVector_Ready	Init/destruct guard flag (bit 0) for the global spare vector: SpareVector_StaticDestruct only runs the element	uint8_t
+var	00a52ed8	SpareVector_Object	Slot for the global spare-vector object set up by SpareVector_ConstructGlobal (the decompiler shows only its t	uint32_t
+var	00a52edc	SpareVector_Begin	Pointer to the first element (the heap block) of the global spare vector; read as 'first' by SpareVector_Stati	uint32_t
+var	00a52ee0	SpareVector_End	Pointer to the end (one past the last element) of the global spare vector; used as 'last' when SpareVector_Sta	uint32_t
+var	00a52ee4	SpareVector_CapEnd	End of the allocated capacity of the global spare vector; zeroed together with Begin and End when SpareVector_	uint32_t
 var	00a52ee8	Math_Cosines	1 is 0x10000, a full turn is 0x200 entries.	int32_t[]
+var	00a536f0	Sound_SetReady	Guard flag (bit 0) checked by SoundSet_StaticDestruct so the sound set's static teardown runs only once; set j	uint8_t
 var	00a536f8	Sound_Set	A set of every sound that exists.	uint8_t
 var	00a536fc	Sound_SetHead		uint32_t
 var	00a53704	Sound_SetCount		uint32_t
@@ -5743,6 +5966,7 @@ var	00a53718	Timer_Set		uint32_t
 var	00a5371c	Timer_SetHead		uint32_t
 var	00a53724	Timer_SetCount		uint32_t
 var	00a53728	Timer_Caps		uint8_t
+var	00a53729	Timer_CapsInfo	Base of the timer-capabilities record handed to TimerCaps_Init by TimerCaps_StaticInit (the queried wPeriodMin	uint8_t
 var	00a53730	Timer_MinPeriod	milliseconds, 1 without the exact timer	uint32_t
 var	00a53738	Timer_UsesWinmm		uint8_t
 var	00a5373c	Timer_Count		int32_t
@@ -5783,41 +6007,111 @@ var	00a538c4	Music_IsReady		uint8_t
 var	00a538c8	Music_Folder		uint32_t
 var	00a538d0	Lockit_CritSec		uint8_t[]
 var	00a538e8	Lockit_State		uint32_t
+var	00a538f8	Time_LocalCached	Cached result of the last local-time conversion in Time_GetLocal: reused as 'dst' when the cached SystemTime (	uint32_t
+var	00a53900	Time_LocalSystemTime	Cached copy of the system date/time used by Time_GetLocal: if day/month/year still match the current system ti	uint8_t[]
+var	00a53910	Locale_QualifiedName	Locale record filled in by Locale_GetQualified during Locale_ResolveName; its first 6 bytes (the resolved loca	char[]
+var	00a53914	Locale_LocaleId	16-bit id/code-page field of the resolved locale record; read and widened into Locale_CodePage ().	uint16_t
+var	00a53918	Locale_CurrentCodePage	Code page of the resolved locale: derived from the record's 16-bit id and copied (4 bytes) to callers of Local	uint32_t
+var	00a5391c	Crt_MbCodePage	Current CRT multibyte/locale code page; Crt_SetMbCp returns -1 when it is 0, and CRT_GetCodePage takes a point	uint32_t
 var	00a53920	Env_RawBlock		uint32_t
 var	00a53928	Crt_ErrorMode		uint32_t
+var	00a53990	Crt_Umask	File permission mask (umask value); in CRT_OpenFile the write bit of pmode masked off by it makes the created 	uint32_t
+var	00a53994	Crt_OsVersion	High word of GetVersion saved by the CRT startup (_osver: OS/build version info).	uint32_t
+var	00a53998	Crt_WinVersion	Low word of GetVersion saved by the CRT startup (_winver = major<<8 | minor).	uint32_t
+var	00a5399c	Crt_WinMajor	Windows major version number extracted from GetVersion in Crt_WinMainStartup (_winmajor).	uint32_t
+var	00a539a0	Crt_WinMinor	Windows minor version number extracted from GetVersion in Crt_WinMainStartup (_winminor).	uint32_t
+var	00a539a4	Crt_Argc	Number of command-line arguments minus one, stored by Crt_SetArgv (__argc).	uint32_t
+var	00a539a8	Crt_ArgvAnsi	Pointer to the argument vector buffer built by Crt_SetArgv/Crt_ParseCommandLine (__argv).	uint32_t
 var	00a539b0	Env_Table		uint32_t
+var	00a539b4	Env_InitTable	Saved pointer of the initial environment table; in Env_Set, if the current table still equals it, the table is	uint32_t
 var	00a539b8	Env_WideTable		uint32_t
+var	00a539c0	Crt_Argv	char* pointer to the parsed argv[0] / command-line path built by Crt_SetArgv	uint32_t
 var	00a539c8	Crt_ExitFlag		uint8_t
+var	00a539cc	Crt_Exiting	flag set to 1 while Crt_DoExit is running, marking that termination is in progress	uint32_t
+var	00a539d0	Crt_ExitDone	re-entrancy guard for Crt_DoExit: checked after locking exit, set to 1 before calling ExitProcess	uint32_t
+var	00a539d4	Locale_CategoryFlags	base of the per-locale-category flag/slot table indexed as  + category*4 (LC_COLLATE, LC_CTYPE, LC_MONETARY, L	uint32_t[]
 var	00a539dc	Locale_CtypeId		uint32_t
+var	00a539e0	Locale_MonetaryDirty	LC_MONETARY changed flag; when nonzero Locale_InitMonetary reallocates the 0x30-byte monetary lconv block	uint32_t
+var	00a539e4	Locale_NumericDirty	LC_NUMERIC changed flag; when nonzero Locale_InitNumeric re-reads decimal point, thousands sep and grouping	uint32_t
+var	00a539e8	Locale_TimeDirty	LC_TIME changed flag; when nonzero Locale_InitTime allocates a fresh 0xac-byte time locale data block	uint32_t
 var	00a539ec	Locale_CodePage		uint32_t
+var	00a539f0	Locale_CollateId	stored value when installing category 1 (LC_COLLATE), the collation locale identifier, mirroring Locale_CtypeI	uint32_t
+var	00a539f4	Locale_MapMode	mode flag read by Crt_MapLocaleString; 0 means the mapping method is not yet chosen / default conversion path	int32_t
+var	00a539f8	Locale_TimeData	OLD_TIME_DATA: pointer to the time locale data block (0xac bytes) used/freed by Locale_InitTime	uint32_t
+var	00a539fc	Locale_DecimalPointPtr	POINT: char* decimal-point string filled by Locale_ReadSetting (LC_NUMERIC, field 0xe)	uint32_t
+var	00a53a00	Locale_ThousandsSep	THOUSANDS: char* thousands-separator string filled by Locale_ReadSetting (LC_NUMERIC, field 0xf)	uint32_t
+var	00a53a04	Locale_Grouping	Digit grouping string read from the locale (LOCALE_SGROUPING), later normalized by Locale_FixGrouping.	uint32_t
+var	00a53a08	Locale_OldMonetaryPtr	Pointer to the previous (old) monetary string data, used as source when rebuilding the monetary lconv strings 	uint32_t
+var	00a53a0c	Locale_UpperTablePtr	Heap pointer to the locale's upper-case mapping table (tab14, used as Ctype_Table = tab14+1); freed and replac	uint32_t
+var	00a53a10	Locale_LowerTablePtr	Heap pointer to the locale's lower-case mapping table (tab10); freed and rebuilt alongside the upper table in 	uint32_t
+var	00a53a14	Locale_CategoryInfo	Start of a per-category table with 6-byte entries ( + idx*6) that Locale_InstallCategory saves and restores vi	uint8_t[]
+var	00a53a20	Locale_CodePageCountry	Country/locale id (uint16) used as the country argument when reading the code page setting in Locale_BuildCtyp	uint16_t
+var	00a53a28	Locale_MonetaryCountry	Country/locale id (uint16) passed to Locale_ReadSetting when loading the monetary fields.	uint16_t
+var	00a53a2e	Locale_NumericCountry	Country/locale id (uint16) used by Locale_InitNumeric when reading the numeric formatting settings.	uint16_t
+var	00a53a32	Locale_TimeCountryA	First locale id (uint16, 'a') used by Locale_LoadTimeStrings to fetch time/date strings.	uint16_t
+var	00a53a34	Locale_TimeCountryB	Second locale id (uint16, 'b') used by Locale_LoadTimeStrings alongside .	uint16_t
+var	00a53a38	Locale_PrimaryMatchId	Best-matching locale id found so far; set from the primary-language match (and also filled by the full match),	uint32_t
 var	00a53a3c	Locale_CountryIsShort		uint32_t
 var	00a53a40	Locale_PrimaryLength		uint32_t
 var	00a53a44	Locale_LanguageIsShort		uint32_t
 var	00a53a48	Locale_WantedLanguage		uint32_t
 var	00a53a4c	Locale_WantedCountry		uint32_t
 var	00a53a50	Locale_MatchState		uint32_t
+var	00a53a54	Locale_MatchedLocaleId	Locale id of the fully matched locale (language+country), set by the EnumSystemLocales callbacks and Locale_Se	uint32_t
+var	00a53a58	Locale_GetInfoProc	Function pointer for the locale-info getter: set to the GetLocaleInfoA import on Windows NT, otherwise to the 	uint32_t
 var	00a53a60	Time_UsesSystemZone		int32_t
 var	00a53a68	Time_ZoneInfo		int32_t
+var	00a53b06	Time_DstStartHour	One of the consecutive uint16_t fields of the DST start/end boundary time block that Time_CheckDstRange compar	uint16_t
+var	00a53b08	Time_DstStartMinute	Field of the DST boundary time block; compared with the neighbouring start fields and with the end-time fields	uint16_t
+var	00a53b0a	Time_DstEndMonth	First field of the DST end boundary time in the same transition-time block.	uint16_t
+var	00a53b0c	Time_DstEndDayRule	Field of the DST end boundary time, compared with the adjacent end fields in Time_CheckDstRange.	uint16_t
+var	00a53b0e	Time_DstEndHour	Field of the DST end boundary time used in the final comparisons of Time_CheckDstRange.	uint16_t
 var	00a53b14	Time_LastZoneText		uint32_t
 var	00a53b18	Time_ZoneIsSet		int32_t
 var	00a53b44	Crt_OldExceptionFilter		uint32_t
+var	00a53b48	Heap_NewHandler	Pointer to the operator-new failure handler; Heap_CallNewHandler reads it and calls it if non-null.	uint32_t
 var	00a53b4c	Heap_NewMode		uint32_t
+var	00a53b50	Crt_OpenStreamCount	Counter of open CRT streams/allocated stream buffers; incremented in Crt_OpenStream and CRT_GetBuf.	uint32_t
+var	00a53b54	Crt_CachedCodePage	Lazily computed and cached mode/code-page value used by Crt_GetStringTypeA (computed once when 0, then reused)	uint32_t
+var	00a53b60	Crt_ProgramPathBuffer	Static character buffer (~260 bytes, up to ) holding the executable path, used directly as the argv[0] source 	char[]
+var	00a53c64	Crt_EnvSourceType	Flag remembering how the cached environment block was obtained (1 = from wide API, 2 = from narrow API) so Get	uint32_t
+var	00a53c68	Crt_ErrorHandler	Pointer to a handler invoked by Crt_ErrorBanner after Runtime_ErrorReport, when non-null.	uint32_t
+var	00a53c6c	Locale_SettingBuffer	Small static wide-character buffer that Locale_ReadSetting passes to Locale_GetInfoW to receive the requested 	uint16_t[]
+var	00a53c74	Locale_DefaultMonetaryStr	Default/empty monetary string used as a sentinel; also marks the end of the locale settings array.	char[]
+var	00a53c78	CRT_StringTypeWMode	Cached mode flag for wide-character string type classification (GetStringTypeW).	uint32_t
+var	00a53c7c	Crt_StreamShareFlags	Default file sharing flags used when opening streams.	uint32_t
 var	00a53c80	Win_MessageBox		uint32_t
 var	00a53c84	Win_GetActiveWindow		uint32_t
 var	00a53c88	Win_GetLastActivePopup		uint32_t
+var	00a53c8c	Signal_SigintHandler	Registered handler slot for SIGINT (signal 2).	uint32_t
+var	00a53c90	Signal_SigbreakHandler	Registered handler slot for SIGBREAK (signal 21).	uint32_t
+var	00a53c94	Signal_SigabrtHandler	Registered handler slot for SIGABRT (signal 22).	uint32_t
+var	00a53c98	Signal_SigtermHandler	Registered handler slot for SIGTERM (signal 15).	uint32_t
+var	00a53ca0	Locale_GetInfoWMode	Cached mode flag for wide-character locale info retrieval.	uint32_t
+var	00a53ca4	Locale_GetInfoAMode	Cached mode flag for ANSI locale info retrieval.	int32_t
+var	00a53ca8	Crt_DefaultFileMode	Default file open mode (text/binary), analogous to _fmode; 0x8000 = _O_BINARY.	uint32_t
+var	00a53cac	String_CompareAMode	Cached mode flag for ANSI string comparison (strcoll-like).	int32_t
 var	00a53cc0	Save_Data		uint32_t
 var	00a53cc6	Save_Volume	16 times the slider position	uint16_t
+var	00a53cc8	Save_DisplayMode	Saved display mode setting (fullscreen/windowed); initialised to 0x10 on save reset.	uint16_t
 var	00a53cca	Trunk_AddedCount	counts the cards put into the trunk	uint16_t
 var	00a53ccc	Trunk_Cards		uint16_t
+var	00a53cce	Trunk_CardFlags	Per-card-type flag table running to , one 2-byte slot per card: the byte  + 2*(id-1) being non-zero means the 	uint8_t[]
+var	00a54582	Trunk_CardFlagsEnd	One-past-end address of the trunk per-card flag table (..); never read or written, only used as the exclusive 	uint8_t
+var	00a54ccc	Trunk_CardListEnd	Exclusive end bound of the card-list region that Deck_RemoveForbidden walks byte by byte before pruning Deck_M	uint8_t
 var	00a54dad	Prize_DryCount	Grows until a card not yet owned is guaranteed.	uint8_t
 var	00a54dae	Save_UseForbiddenList		uint8_t
 var	00a54daf	Streak_LastResult	1 won, 2 not won.	uint8_t
 var	00a54db0	Streak_Length		uint8_t
 var	00a54db1	Level_IsSet		uint8_t
+var	00a54db2	Level_Previous	Level value committed at the last save/duel start. TitleScreen_DrawSubMenu draws the range between it and Leve	uint8_t
+var	00a54db3	Level_Current	The player's current stage level. Raised or lowered by duel results in ResultScreen_RecordDuel (steps of 1 or 	uint8_t
+var	00a54db4	Level_Stage	0/1 stage flag set in Level_Init from Trunk_HasOlderCards. It doubles the effective level step (level + stage*	uint8_t
 var	00a54db8	Record_Results		uint32_t
 var	00a54e3a	Save_Name		uint8_t
 var	00a54e42	Save_Magic	0xfba5 in a save that was written	uint16_t
 var	00a54e44	Save_Checksum		uint16_t
+var	00a54e50	Duel_PrevInput	Dword cleared in Duel_Init immediately before Input_Pressed is zeroed. Only that reset is visible; sitting rig	uint32_t
 var	00a54e54	Input_Pressed		uint32_t
 var	00a54e58	Input_Held		uint32_t
 var	00a54e5c	Duel_Seats	bit 0 the player on the screen, bits 1 and 2 which players the computer plays	uint8_t
@@ -5828,7 +6122,11 @@ var	00a54f1e	Deck_Fusion		uint16_t
 var	00a54f3c	Deck_MainCount		uint16_t
 var	00a54f3e	Deck_SideCount		uint16_t
 var	00a54f40	Deck_FusionCount		uint16_t
+var	00a54f42	Deck_Opponent	Opponent's deck buffer: card ids filled by Stream_XferDeck from the deck store or by Net_Receive, pruned with 	uint16_t[]
+var	00a55000	Net_DeckBuffer	Buffer that Net_Receive fills with card ids taken from Net_Data, bounded by the count ; the list is later clea	uint16_t[]
+var	00a5501e	Net_DeckCount	Card count received over the network (Net_Receive stores the first byte count here) and used as the write boun	uint16_t
 var	00a55020	Net_SideCount	always 0, the side deck isn't sent	uint16_t
+var	00a55022	Deck_OpponentCount	Count word of the opponent deck ( + 0xE0, the value Duel_SetUp copies into Deck_Main's count). Net_Receive set	uint16_t
 var	00a55040	Cursor_WasMoved	bit 0 the keys moved it	uint16_t
 var	00a55044	Cursor_Player		uint32_t
 var	00a55048	Cursor_Place		uint32_t
@@ -5864,6 +6162,7 @@ var	00a558b0	Moving_Card	the card on its way while an event moves it	uint32_t
 var	00a558b4	Dialog_Answer		uint16_t
 var	00a558c0	Waiting_Effects		uint32_t
 var	00a558c2	Waiting_From		uint16_t
+var	00a55b18	Chain_LinkStack	Stack of 20-byte chain-link entries walked with Chain_Count (Chain_Resolve takes the 'cause' link here, Comman	uint8_t[]
 var	00a55b40	Chain_Links		uint32_t
 var	00a55b42	Chain_LinkFrom		uint16_t
 var	00a55c80	Chain_Count		uint16_t
@@ -5879,6 +6178,7 @@ var	00a55c90	Run_Card		uint16_t
 var	00a55c94	Trigger_State		uint32_t
 var	00a55c95	Trigger_Count	how many things happened, bit 7 nobody may answer	uint8_t
 var	00a55c96	Trigger_Kinds		uint8_t
+var	00a55ca4	Trigger_Values	Value dword read by Chain_DescribeTrigger for each pending trigger (parallel to the Trigger_Count/Trigger_Kind	uint32_t[]
 var	00a55ca8	Trigger_Places		uint32_t
 var	00a55ce8	Chain_AskState		uint16_t
 var	00a55ce9	Chain_AskStateHigh		uint8_t
@@ -5892,6 +6192,7 @@ var	00a55d40	Fusion_Needed		uint16_t
 var	00a55d46	Fusion_Chosen	0x4000 a place on the table, 0x8000 a card in the hand	uint16_t
 var	00a55d60	Place_NextStamp	counts the cards put down, so the later one of two can be told	uint16_t
 var	00a55d64	Player_LifePoints		uint16_t
+var	00a55d66	Player_SummonCount	Per-player counter (the other player's copy sits at +0xd44) incremented on every summon/placement in Command_S	uint16_t
 var	00a55d68	Player_HandCount		uint8_t
 var	00a55d69	Player_DeckCount		uint8_t
 var	00a55d6a	Player_GraveCount		uint16_t
@@ -5922,8 +6223,11 @@ var	00a563f1	Player_MarkValue		uint8_t
 var	00a56430	Player_State		uint32_t
 var	00a56434	Player_Hand		uint32_t
 var	00a56574	Player_Deck		uint32_t
+var	00a566b0	Player_FusionCards	Card-id list of the fusion-deck pile (&0xfff serials) synced into the pile view at view+0x9c; the named Player	uint32_t[]
 var	00a566b4	Player_Fusion		uint16_t
+var	00a566ec	Player_GraveCards	Card-id list of the graveyard pile synced into the pile view at view+0x15c; the named Player_Grave  is the sec	uint32_t[]
 var	00a566f0	Player_Grave		uint32_t
+var	00a56868	Player_BanishedCards	Card-id list of the banished pile synced into the pile view at view+0x21c; the named Player_Banished  is the s	uint32_t[]
 var	00a5686c	Player_Banished		uint32_t
 var	00a569e8	Player_BanishedHow		uint8_t
 var	00a569e9	Player_BanishedHowHigh		uint8_t
@@ -5968,8 +6272,12 @@ var	00a57844	Battle_Fighters		uint16_t
 var	00a57846	Fighter_Card		uint16_t
 var	00a57848	Fighter_Attack		int32_t
 var	00a5784c	Fighter_Defense		int32_t
+var	00a57850	Fighter_Damage	Per-fighter battle-damage dword living at offset 0x0a of the 16-byte fighter record (the other fighter's copy 	uint32_t
 var	00a57854	Fighter1_Flags		uint8_t
+var	00a57856	Fighter2_Card	Card id of the second 16-byte fighter record; BattleStep_Next reads either combatant's card as  - attacker*0x1	uint16_t
+var	00a57860	Battle_DamageRight	Damage value shown on the right side of the battle screen; Command_ShowBattleDamage displays it together with 	uint32_t
 var	00a57864	Battle_AttackerCard		uint32_t
+var	00a57868	Battle_CalcResults	First word of the battle-stat calculation work/results area that begins right after the per-fighter attack/def	int32_t
 var	00a578f4	Battle_TargetCard		uint32_t
 var	00a57984	Battle_TargetCount		uint16_t
 var	00a57985	Battle_PossibleTargets	how many of them can be attacked	uint8_t
@@ -5994,6 +6302,7 @@ var	00a57f64	Net_Data1		uint16_t
 var	00a57f66	Net_Data2		uint16_t
 var	00a57f68	Net_Data3		uint16_t
 var	00a57f6c	Net_Data5		uint16_t
+var	00a57f76	Net_ReceiveBuffer	20-byte receive staging buffer: Net_Receive copies these 0x14 bytes into the per-connection slot  + idx*20.	uint8_t[]
 var	00a58160	Net_Outgoing		uint16_t
 var	00a58162	Net_OutgoingData		uint16_t
 var	00a58164	Net_OutgoingData1		uint16_t
@@ -6017,7 +6326,9 @@ var	00a582a4	Selection_Cards		uint32_t
 var	00a584a4	Selection_Marks	per card: what it was offered for (low byte) and when it was picked (high byte)	uint16_t
 var	00a585a4	Selection_Count		uint16_t
 var	00a585a8	StaticInit_Guard		uint8_t
+var	00a585a9	StaticInit_Guard2	Second one-shot static-initialization flag: Crt_InitStatics tests bit 0 and sets it before registering the sta	uint8_t
 var	00a585c0	Lowio_Blocks		uint32_t
+var	00a585c4	Lowio_Handles	Low-level I/O handle slot table: Crt_IoInit starts its slot pointer here and fills entries while Lowio_HandleC	uint32_t[]
 var	00a586c0	Lowio_HandleCount		uint32_t
 var	00a586c4	Stdio_Streams		uint32_t
 var	00a596e0	Stdio_StreamCount		int32_t
@@ -6028,10 +6339,15 @@ var	00a596f0	Sbh_DeferredRegion		uint32_t
 var	00a596f4	Sbh_RegionCount		uint32_t
 var	00a596f8	Sbh_Regions		uint32_t
 var	00a596fc	Heap_Handle		uint32_t
+var	00a59700	Environ_Initialized	Environment-block initialized flag: Environ_Setup sets it to 1 after building the environment, and CRT_GetEnv 	uint32_t
+var	00a59704	Codepage_InitGuard	Multibyte codepage initialization guard: Crt_InitMbCp, CmdLine_SkipProgramName, Environ_Setup and Crt_SetArgv 	uint32_t
 var	00a59708	Exit_TableEnd		uint32_t
 var	00a5970c	Exit_TableStart		uint32_t
 var	00a59710	Crt_CommandLine		uint32_t
 var	00a59714	Codepage_Current		uint32_t
+var	00a59720	Codepage_MbTable1	First per-codepage multibyte table pointer, copied from the codepage info table +off by Crt_SetMbCp and zeroed	uint32_t
+var	00a59724	Codepage_MbTable2	Second per-codepage multibyte table pointer, copied from +off by Crt_SetMbCp and zeroed together with the othe	uint32_t
+var	00a59728	Codepage_MbTable3	Third per-codepage multibyte table pointer, copied from +off by Crt_SetMbCp (right before Crt_SetCtypeTables i	uint32_t
 var	00a5972c	Codepage_IsMultibyte		uint32_t
 var	00a59740	Codepage_CaseMap		uint8_t[]
 var	00a59840	Codepage_CharFlags		uint8_t[]

@@ -11,16 +11,16 @@ GAME_FN(0x5c8edb, CDECLCALL, uint32_t, Locale_BuildCtypeTables, (void)) {
     bytes = NULL;
     wide = NULL;
     if (Locale_CtypeId == 0) {
-        Ctype_Table = 0x5f0ff2;
-        GAME_VAR(uint32_t, 0x5f0fec) = 0x5f0ff2;
-        CALL(Crt_Free, GAME_VAR(uint32_t, 0xa53a0c));
-        CALL(Crt_Free, GAME_VAR(uint32_t, 0xa53a10));
-        GAME_VAR(uint32_t, 0xa53a0c) = 0;
-        GAME_VAR(uint32_t, 0xa53a10) = 0;
+        Ctype_Table = ADDR(Ctype_DefaultWideTable);
+        Ctype_WideTable = ADDR(Ctype_DefaultWideTable);
+        CALL(Crt_Free, Locale_UpperTablePtr);
+        CALL(Crt_Free, Locale_LowerTablePtr);
+        Locale_UpperTablePtr = 0;
+        Locale_LowerTablePtr = 0;
         return 0;
     }
     if (Locale_CodePage == 0) {
-        if (CALL(Locale_ReadSetting, 0, GAME_VAR(uint16_t, 0xa53a20), 0x1004, &Locale_CodePage) != 0) goto fail;
+        if (CALL(Locale_ReadSetting, 0, Locale_CodePageCountry, 0x1004, &Locale_CodePage) != 0) goto fail;
     }
     tab14 = (uint16_t *)CALL(Crt_Malloc, 0x202);
     tab10 = (uint16_t *)CALL(Crt_Malloc, 0x202);
@@ -67,12 +67,12 @@ GAME_FN(0x5c8edb, CDECLCALL, uint32_t, Locale_BuildCtypeTables, (void)) {
             if (p[-1] == 0) break;
         }
     }
-    GAME_VAR(uint32_t, 0x5f0fec) = (uint32_t)(tab10 + 1);
+    Ctype_WideTable = (uint32_t)(tab10 + 1);
     Ctype_Table = (uint32_t)(tab14 + 1);
-    if (GAME_VAR(uint32_t, 0xa53a0c) != 0) CALL(Crt_Free, GAME_VAR(uint32_t, 0xa53a0c));
-    GAME_VAR(uint32_t, 0xa53a0c) = (uint32_t)tab14;
-    if (GAME_VAR(uint32_t, 0xa53a10) != 0) CALL(Crt_Free, GAME_VAR(uint32_t, 0xa53a10));
-    GAME_VAR(uint32_t, 0xa53a10) = (uint32_t)tab10;
+    if (Locale_UpperTablePtr != 0) CALL(Crt_Free, Locale_UpperTablePtr);
+    Locale_UpperTablePtr = (uint32_t)tab14;
+    if (Locale_LowerTablePtr != 0) CALL(Crt_Free, Locale_LowerTablePtr);
+    Locale_LowerTablePtr = (uint32_t)tab10;
     CALL(Crt_Free, (uint32_t)bytes);
     CALL(Crt_Free, (uint32_t)wide);
     return 0;

@@ -3,7 +3,7 @@
 /* CRT getenv: look up an environment variable, return pointer to its value or NULL */
 GAME_FN(0x5cdcf1, CDECLCALL, uint32_t, CRT_GetEnv, (uint8_t *name)) {
     int32_t *env = GAME_VAR(int32_t *, ADDR(Env_Table));
-    if (GAME_VAR(int32_t, 0xa59700) == 0)
+    if (GAME_VAR(int32_t, ADDR(Environ_Initialized)) == 0)
         return 0;
     if (env == NULL) {
         if (GAME_VAR(int32_t, ADDR(Env_WideTable)) == 0)

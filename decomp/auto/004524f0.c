@@ -1,8 +1,8 @@
 #include "../pictures.h"
 
 #define SELF(off) FIELD(int, self, off)
-#define CENTRE_X GAME_VAR(int, 0x5db278)
-#define CENTRE_Y GAME_VAR(int, 0x5db27c)
+#define CENTRE_X GAME_VAR(int, ADDR(Screen_CentreX))
+#define CENTRE_Y GAME_VAR(int, ADDR(Screen_CentreY))
 #define BLIT(pic, spin, w, h, alpha) CALL(Sprite_DrawBlendedRotated, dst, pic, CENTRE_X, CENTRE_Y, spin, w, h, alpha)
 
 /* the fusion animation: a title zooms in, symbols swirl out, the materials circle into the middle and the new card appears */
@@ -53,7 +53,7 @@ GAME_FN(0x4524f0, THISCALL, void, FusionEffect_Draw, (uint8_t *self, uint32_t ds
         if (tick - step >= 0x80) continue;
         int symbol = tick / 4 - step + tick;
         for (int j = 0; j < 0x800; j += 0x200, symbol++) {
-            int symbol_pic = GAME_VAR(int, 0x5db280 + symbol % 12 * 4);
+            int symbol_pic = GAME_VAR(int, ADDR(Screen_SymbolPics) + symbol % 12 * 4);
             if (!symbol_pic) continue;
             int n = symbol_pic, angle = j / 4 + step * 2 - tick + SELF(0x18), radius = EASE(tick - step) >> 7, w, h;
             pic = picture(list, &n);

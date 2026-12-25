@@ -22,7 +22,7 @@ static uint32_t DeckPath_SaveOrLoad(ListScreen *screen, uint32_t load) {
     uint32_t path[4] = {0, 0, 0, 0};
     uint32_t folder, name, folder_and_name, deck_table, result;
 
-    folder = CALL(String_ConcatCStr, (uint32_t)folder_text, (uint32_t)&screen->folder, 0x5ec648);
+    folder = CALL(String_ConcatCStr, (uint32_t)folder_text, (uint32_t)&screen->folder, ADDR(Path_Backslash));
     name = CALL(TextInput_GetText, &screen->name);
     folder_and_name = CALL(String_ConcatCStr, (uint32_t)name_text, folder, name);
     CALL(String_ConcatCStr, (uint32_t)path, folder_and_name, STR(0x5ebc84, ".ydc"));

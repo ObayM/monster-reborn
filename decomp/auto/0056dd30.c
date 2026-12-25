@@ -210,14 +210,14 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
     fl = out->flags;
     if ((fl & 0xff00) != 0 && (fl & 0xff00) < 0x700 && v38 == 0) {
         int32_t edi = 0;
-        uint32_t esi = 0x5dcf98;
+        uint32_t esi = ADDR(Monster_FieldAttributeBoosts2);
         do {
             int32_t a = (int32_t)CALL(Field_CountActiveBoth, (uint32_t)(int32_t)DMS16(esi));
             esi += 0x10;
             uint32_t ix = ((uint32_t)out->flags >> 8) + (uint32_t)edi;
             edi += 8;
-            ebx += (int32_t)DMS16(0x5dcf98 + ix * 2) * a;
-        } while ((int32_t)esi < 0x5dcff8);
+            ebx += (int32_t)DMS16(ADDR(Monster_FieldAttributeBoosts2) + ix * 2) * a;
+        } while ((int32_t)esi < ADDR(Duel_KeyCardKinds));
         if ((out->flags & 0xff00) == 0x300) {
             int32_t a = (int32_t)CALL(Field_CountActiveBoth, 0x58e);
             ebx += a * -500;
@@ -257,10 +257,10 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
                         if (id >= 0x465 && id <= 0x46a && (f2 & 0xff00) != 0 && (f2 & 0xff00) < 0x700) {
                             uint32_t i1 = CALL(Card_Kind, c12) & 0xffff;
                             int32_t ix1 = (int32_t)(((uint32_t)out->flags >> 8) + i1 * 8) - 0x2328;
-                            v34 = (int32_t)DMS16(0x5dcf38 + (uint32_t)ix1 * 2) * 500;
+                            v34 = (int32_t)DMS16(ADDR(Monster_FieldAttributeBoosts) + (uint32_t)ix1 * 2) * 500;
                             uint32_t i2 = CALL(Card_Kind, c12) & 0xffff;
                             int32_t ix2 = (int32_t)(((uint32_t)out->flags >> 8) + i2 * 8) - 0x2328;
-                            edi = (int32_t)DMS16(0x5dcf38 + (uint32_t)ix2 * 2) * -400;
+                            edi = (int32_t)DMS16(ADDR(Monster_FieldAttributeBoosts) + (uint32_t)ix2 * 2) * -400;
                             v30 = edi;
                         }
                     } else if (id == 0x42d) {
@@ -270,9 +270,9 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
                         }
                     } else if (id >= 0x149 && id <= 0x14e && (f2 & 0xff) != 0 && (f2 & 0xff) < 0x15) {
                         uint32_t i1 = CALL(Card_Kind, c12) & 0xffff;
-                        v34 = (int32_t)DMS16(0x5dce18 + (((uint32_t)(out->flags & 0xff)) + (i1 - 0x149) * 24) * 2);
+                        v34 = (int32_t)DMS16(ADDR(Monster_FieldRaceBoosts) + (((uint32_t)(out->flags & 0xff)) + (i1 - 0x149) * 24) * 2);
                         uint32_t i2 = CALL(Card_Kind, c12) & 0xffff;
-                        edi = (int32_t)DMS16(0x5dce18 + (((uint32_t)(out->flags & 0xff)) + (i2 - 0x149) * 24) * 2);
+                        edi = (int32_t)DMS16(ADDR(Monster_FieldRaceBoosts) + (((uint32_t)(out->flags & 0xff)) + (i2 - 0x149) * 24) * 2);
                         v30 = edi;
                     }
                     {

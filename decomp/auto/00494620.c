@@ -1,6 +1,6 @@
 #include "../types/win_app.h"
 
-/* the canvas screen of the current thread's entry, or 0 */
+/* The screen whose surfaces are canvases, not DirectDraw surfaces. */
 GAME_FN(0x494620, CDECLCALL, uint32_t, ThreadTable_GetCanvasDisplay, (void)) {
     ThreadSlot *slot = (ThreadSlot *)(uintptr_t)ThreadTable_First;
     uint32_t tid = WIN32(GetCurrentThreadId);

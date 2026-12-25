@@ -11,7 +11,7 @@ GAME_FN(0x5c94fc, STDCALL, uint32_t, Locale_CheckLocale, (uint32_t arg)) {
     id = CALL(String_HexToInt, arg);
 
     code = (((0u - (uint32_t)(Locale_CountryIsShort != 0)) & 0xfffff005u) + 0x1002u);
-    r = CALL_STD(GAME_VAR(uint32_t, 0xa53a58), id, code, (uint32_t)buf, 0x78u);
+    r = CALL_STD(Locale_GetInfoProc, id, code, (uint32_t)buf, 0x78u);
     if (r == 0) {
         Locale_MatchState = 0;
         return 1;
@@ -19,15 +19,15 @@ GAME_FN(0x5c94fc, STDCALL, uint32_t, Locale_CheckLocale, (uint32_t arg)) {
 
     if (CALL(Crt_StrCompareNoCase, Locale_WantedCountry, (uint32_t)buf) == 0) {
         code = (((0u - (uint32_t)(Locale_LanguageIsShort != 0)) & 0xfffff002u) + 0x1001u);
-        r = CALL_STD(GAME_VAR(uint32_t, 0xa53a58), id, code, (uint32_t)buf, 0x78u);
+        r = CALL_STD(Locale_GetInfoProc, id, code, (uint32_t)buf, 0x78u);
         if (r == 0) {
             Locale_MatchState = 0;
             return 1;
         }
         if (CALL(Crt_StrCompareNoCase, Locale_WantedLanguage, (uint32_t)buf) == 0) {
             Locale_MatchState |= 0x304u;
-            GAME_VAR(uint32_t, 0xa53a54) = id;
-            GAME_VAR(uint32_t, 0xa53a38) = id;
+            Locale_MatchedLocaleId = id;
+            Locale_PrimaryMatchId = id;
         } else if ((Locale_MatchState & 2u) == 0) {
             limit = Locale_PrimaryLength;
             if (limit == 0 ||
@@ -35,14 +35,14 @@ GAME_FN(0x5c94fc, STDCALL, uint32_t, Locale_CheckLocale, (uint32_t arg)) {
                 if ((Locale_MatchState & 1u) == 0) {
                     if (CALL(Locale_IsNotInLangTable, id) != 0) {
                         Locale_MatchState |= 1u;
-                        GAME_VAR(uint32_t, 0xa53a54) = id;
+                        Locale_MatchedLocaleId = id;
                     }
                 }
             } else {
                 Locale_MatchState |= 2u;
-                GAME_VAR(uint32_t, 0xa53a54) = id;
+                Locale_MatchedLocaleId = id;
                 if (CALL(Crt_StrLen, Locale_WantedLanguage) == Locale_PrimaryLength)
-                    GAME_VAR(uint32_t, 0xa53a38) = id;
+                    Locale_PrimaryMatchId = id;
             }
         }
     }
@@ -51,7 +51,7 @@ GAME_FN(0x5c94fc, STDCALL, uint32_t, Locale_CheckLocale, (uint32_t arg)) {
         goto done;
 
     code = (((0u - (uint32_t)(Locale_LanguageIsShort != 0)) & 0xfffff002u) + 0x1001u);
-    r = CALL_STD(GAME_VAR(uint32_t, 0xa53a58), id, code, (uint32_t)buf, 0x78u);
+    r = CALL_STD(Locale_GetInfoProc, id, code, (uint32_t)buf, 0x78u);
     if (r == 0) {
         Locale_MatchState = 0;
         return 1;
@@ -72,8 +72,8 @@ GAME_FN(0x5c94fc, STDCALL, uint32_t, Locale_CheckLocale, (uint32_t arg)) {
 
 set100:
     Locale_MatchState |= 0x100u;
-    if (GAME_VAR(uint32_t, 0xa53a38) == 0)
-        GAME_VAR(uint32_t, 0xa53a38) = id;
+    if (Locale_PrimaryMatchId == 0)
+        Locale_PrimaryMatchId = id;
 
 done:
     return ((~Locale_MatchState) >> 2) & 1u;

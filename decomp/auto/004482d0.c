@@ -1,62 +1,60 @@
-#include "../decomp.h"
+#include "../types/duel_list.h"
 
-/* constructor for a game object; initializes many fields and nested sub-objects */
-GAME_FN(0x4482d0, THISCALL, uint32_t, ScrollBar_Construct, (uint8_t *self)) {
-    uint32_t tmp[4];
-    uint32_t r;
-    uint8_t b;
-    uint8_t *edi;
+/* constructs a scroll bar: its control base, measurements, mouse reference and picture layout */
+GAME_FN(0x4482d0, THISCALL, uint32_t, ScrollBar_Construct, (ScrollBar *self)) {
+    uint32_t mouse[4];
+    uint32_t mouse_obj;
+    uint8_t alloc;
+    Layout *pictures;
 
-    FIELD(uint32_t, self, 0x08) = 0;
-    FIELD(uint32_t, self, 0x04) = ADDR(MouseRef_Vtable);
-    FIELD(uint32_t, self, 0x10) = 0;
-    FIELD(uint32_t, self, 0x0c) = 0;
-    FIELD(uint32_t, self, 0x20) = 0;
-    FIELD(uint32_t, self, 0x18) = 0;
-    FIELD(uint32_t, self, 0x1c) = 0;
-    FIELD(uint32_t, self, 0x14) = 0;
-    FIELD(uint32_t, self, 0x2c) = 0xffffffffu;
-    FIELD(uint32_t, self, 0x34) = 0xffffffffu;
-    FIELD(uint32_t, self, 0x00) = ADDR(ScrollBar_Vtable);
-    FIELD(uint32_t, self, 0x28) = 0;
-    FIELD(uint8_t,  self, 0x3c) = 0;
-    FIELD(uint32_t, self, 0x40) = 0x10;
-    FIELD(uint32_t, self, 0x44) = 0x10;
-    FIELD(uint32_t, self, 0x48) = 0x10;
-    FIELD(uint32_t, self, 0x4c) = 0x80;
-    FIELD(uint8_t,  self, 0x50) = 0;
-    FIELD(uint32_t, self, 0x58) = 0;
-    FIELD(uint32_t, self, 0x5c) = 0x70;
-    FIELD(uint32_t, self, 0x54) = 0;
+    self->control.game.obj = NULL;
+    self->control.game.vtbl = ADDR(MouseRef_Vtable);
+    self->control.game.prev = NULL;
+    self->control.game.next = NULL;
+    self->control.y = 0;
+    self->control.x = 0;
+    self->control.origin_y = 0;
+    self->control.origin_x = 0;
+    self->drag_mode = -1;
+    self->unknown_34 = 0xffffffff;
+    self->control.vtbl = ADDR(ScrollBar_Vtable);
+    self->reported_part = 0;
+    self->shown = 0;
+    self->height = 16;
+    self->arrow_width = 16;
+    self->knob_width = 16;
+    self->track_width = 128;
+    FIELD(uint8_t, self, 0x50) = 0;
+    self->minimum = 0;
+    self->maximum = 112;
+    self->value = 0;
 
-    r = CALL(Mouse_Get);
+    mouse_obj = CALL(Mouse_Get);
+    mouse[0] = ADDR(MouseRef_Vtable);
+    mouse[1] = mouse_obj;
+    mouse[2] = 0;
+    mouse[3] = 0;
+    CALL(Control_SetMouse, self, mouse[0], mouse[1], mouse[2], mouse[3]);
 
-    tmp[0] = ADDR(MouseRef_Vtable);
-    tmp[1] = r;
-    tmp[2] = 0;
-    tmp[3] = 0;
-    CALL(Control_SetMouse, self, tmp[0], tmp[1], tmp[2], tmp[3]);
+    pictures = &self->pictures;
+    CALL(AssetList_Construct, pictures);
 
-    edi = self + 0x64;
-    CALL(AssetList_Construct, edi);
+    alloc = ORIG_STACK(uint8_t, 0x0f);
+    pictures->list.images.first = NULL;
+    pictures->list.images.alloc = alloc;
+    pictures->list.images.last = NULL;
+    pictures->list.images.end = NULL;
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    pictures->list.has_load_options = 0;
+    pictures->list.load_option_c = 0;
+    pictures->list.load_option_b = 0;
+    pictures->list.load_option_a = 0;
 
-    b = ORIG_STACK(uint8_t, 0x0f);
-    FIELD(uint32_t, edi, 0x60) = 0;
-    FIELD(uint8_t,  edi, 0x5c) = b;
-    FIELD(uint32_t, edi, 0x64) = 0;
-    FIELD(uint32_t, edi, 0x68) = 0;
-    FIELD(uint32_t, edi, 0x00) = ADDR(ImageList_Vtable);
-    FIELD(uint8_t,  edi, 0x6c) = 0;
-    FIELD(uint32_t, edi, 0x78) = 0;
-    FIELD(uint32_t, edi, 0x74) = 0;
-    FIELD(uint32_t, edi, 0x70) = 0;
+    alloc = ORIG_STACK(uint8_t, 0x0f);
+    pictures->name.alloc = alloc;
+    CALL(String_Tidy, &pictures->name, 0);
 
-    b = ORIG_STACK(uint8_t, 0x0f);
-    FIELD(uint8_t, edi, 0x7c) = b;
-    CALL(String_Tidy, edi + 0x7c, 0);
-
-    FIELD(uint32_t, edi, 0x00) = ADDR(Layout_Vtable);
-    FIELD(uint32_t, self, 0x00) = (ADDR(InputRef_Vtable) + 0x8);
-
+    pictures->list.vtbl = ADDR(Layout_Vtable);
+    self->control.vtbl = ADDR(InputRef_Vtable) + 0x8;
     return (uint32_t)self;
 }

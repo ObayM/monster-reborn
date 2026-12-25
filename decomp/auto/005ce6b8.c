@@ -7,10 +7,10 @@ GAME_FN(0x5ce6b8, CDECLCALL, int, Signal_Raise, (int signal)) {
     int locked = 1, error = 0;
 
     switch (signal) {
-    case 2:  slot = &GAME_VAR(uint32_t, 0xa53c8c); break;  /* SIGINT */
-    case 15: slot = &GAME_VAR(uint32_t, 0xa53c98); break;  /* SIGTERM */
-    case 21: slot = &GAME_VAR(uint32_t, 0xa53c90); break;  /* SIGBREAK */
-    case 22: slot = &GAME_VAR(uint32_t, 0xa53c94); break;  /* SIGABRT */
+    case 2:  slot = &Signal_SigintHandler; break;  /* SIGINT */
+    case 15: slot = &Signal_SigtermHandler; break;  /* SIGTERM */
+    case 21: slot = &Signal_SigbreakHandler; break;  /* SIGBREAK */
+    case 22: slot = &Signal_SigabrtHandler; break;  /* SIGABRT */
     case 4:  /* SIGILL, SIGFPE, SIGSEGV keep per-thread actions and pass extra state */
     case 8:
     case 11:

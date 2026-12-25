@@ -1,6 +1,6 @@
 #include "../types/events.h"
 
-/* Ameba, Griggle and Ekibyo Drakmord: what they do when a monster's control changes */
+/* Ameba, Griggle and Ekibyo Drakmord */
 GAME_FN(0x575570, CDECLCALL, void, Monster_ControlChanged, (uint32_t from, uint32_t to)) {
     uint32_t from_player = from & 0xff;
     uint32_t from_place = (from >> 8) & 0xff;

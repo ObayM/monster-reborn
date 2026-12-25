@@ -1,6 +1,6 @@
 #include "../cards.h"
 
-/* Graceful Dice and Skull Dice: roll a die and change every monster of one player */
+/* Graceful Dice and Skull Dice */
 GAME_FN(0x58ca70, CDECLCALL, uint32_t, Run_RollDice, (Effect *effect))
 {
     uint32_t roll = (uint32_t)CALL(Rand_Range, 6) + 1;

@@ -2,7 +2,7 @@
 
 /* Lets go of the three word lists and resets the vtable. */
 GAME_FN(0x563090, THISCALL, void, TextStyle_Destroy, (TextStyle *style)) {
-    style->vtbl = 0x5dccb8;
+    style->vtbl = ADDR(TextStyle_StaticVtable);
     CALL(Mem_Free, style->unknown_48.first);
     style->unknown_48.first = NULL;
     style->unknown_48.last = NULL;

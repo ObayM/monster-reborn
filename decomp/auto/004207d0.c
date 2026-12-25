@@ -674,7 +674,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (uint8_t *self))
                     }
                     Lan_MyNameText = ptr;
                     Lan_MyNameLength = FIELD(uint32_t, self, 0xb0);
-                    GAME_VAR(uint32_t, 0x5f326c) = FIELD(uint32_t, self, 0xb4);
+                    Lan_MyRecordText = FIELD(uint32_t, self, 0xb4);
                     *(uint8_t *)(ptr - 1) = (uint8_t)(*(uint8_t *)(ptr - 1) + 1);
                 }
                 else {
@@ -722,7 +722,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (uint8_t *self))
                     }
                     Lan_TheirNameText = ptr;
                     Lan_TheirNameLength = FIELD(uint32_t, g, 0x38);
-                    GAME_VAR(uint32_t, 0x5f327c) = FIELD(uint32_t, g, 0x3c);
+                    Lan_TheirRecordText = FIELD(uint32_t, g, 0x3c);
                     *(uint8_t *)(ptr - 1) = (uint8_t)(*(uint8_t *)(ptr - 1) + 1);
                 }
                 else {

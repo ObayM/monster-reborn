@@ -25,10 +25,10 @@ GAME_FN(0x44a690, THISCALL, uint32_t, DeckStore_ReadOpponentDeck, (DeckStore *se
         for (int i = 0; i < 8; i++)
             buf[i] = self->buffer.data[(*cursor)++];
     }
-    CALL(Stream_XferDeck, &self->buffer, 0xa54f42);
+    CALL(Stream_XferDeck, &self->buffer, ADDR(Deck_Opponent));
     if (FIELD(uint8_t, self, 0x28) == 0) {
-        PruneForbidden((uint16_t *)0xa54f42, &GAME_VAR(uint16_t, 0xa5501e));
-        PruneForbidden((uint16_t *)0xa55000, &GAME_VAR(uint16_t, 0xa55022));
+        PruneForbidden((uint16_t *)ADDR(Deck_Opponent), &Net_DeckCount);
+        PruneForbidden((uint16_t *)ADDR(Net_DeckBuffer), &Deck_OpponentCount);
     }
     return 0;
 }

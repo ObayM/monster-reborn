@@ -22,7 +22,7 @@ GAME_FN(0x5ce163, CDECLCALL, uint32_t, CRT_OpenFile, (const char *path, uint32_t
     }
     /* text mode unless _O_BINARY is asked for, or the default file mode already says binary */
     if (!(oflag & 0x8000)) {
-        if ((oflag & 0x4000) || GAME_VAR(uint32_t, 0xa53ca8) != 0x8000)
+        if ((oflag & 0x4000) || Crt_DefaultFileMode != 0x8000)
             flags |= 0x80;
     }
     mode = oflag & 3;
@@ -54,7 +54,7 @@ GAME_FN(0x5ce163, CDECLCALL, uint32_t, CRT_OpenFile, (const char *path, uint32_t
     attributes = 0x80;  /* FILE_ATTRIBUTE_NORMAL */
     if (oflag & 0x100) {  /* _O_CREAT */
         /* the write bit masked off by the umask: create the file read-only */
-        if (((~GAME_VAR(uint32_t, 0xa53990)) & pmode & 0x80) == 0)
+        if (((~Crt_Umask) & pmode & 0x80) == 0)
             attributes = 1;
     }
     if (oflag & 0x40) {  /* _O_TEMPORARY */

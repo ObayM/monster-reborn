@@ -1,211 +1,172 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
 
-/* searches a vector of objects for one whose generated token matches self.str (case-insensitive), returning its index or -1 */
-typedef struct StringObj StringObj;
-struct StringObj {
-    uint32_t tag;  /* 0x00 */
-    uint32_t ptr;  /* 0x04 */
-    uint32_t len;  /* 0x08 */
-    uint32_t cap;  /* 0x0c */
-};
-_Static_assert(offsetof(StringObj, ptr) == 4 && offsetof(StringObj, len) == 8 && offsetof(StringObj, cap) == 0xc, "StringObj");
-
-typedef struct MainObj MainObj;
-struct MainObj {
-    int32_t field0;      /* 0x00 */
-    StringObj str;       /* 0x04 */
-    uint32_t field14;    /* 0x14 */
-    uint32_t field18;    /* 0x18 */
-};
-_Static_assert(offsetof(MainObj, str) == 4 && offsetof(MainObj, field14) == 0x14 && offsetof(MainObj, field18) == 0x18, "MainObj");
-
-static void ReleaseRef32(uint32_t p) {
-    if (p != 0) {
-        uint8_t b = *(uint8_t *)(p - 1);
-        if (b != 0 && b != 0xff) {
-            *(uint8_t *)(p - 1) = (uint8_t)(b - 1);
+/* the string destructor: drops one user of a text, freeing it when the last one leaves */
+static void ReleaseRef32(uint32_t text) {
+    if (text != 0) {
+        uint8_t users = *(uint8_t *)(text - 1);
+        if (users != 0 && users != 0xff) {
+            *(uint8_t *)(text - 1) = (uint8_t)(users - 1);
         } else {
-            CALL(Mem_Free, p - 1);
+            CALL(Mem_Free, text - 1);
         }
     }
 }
 
+/* finds the first card in the row whose name starts with the text typed so far, wrapping back to the top once; -1 if none */
 GAME_FN(0x4630b0, THISCALL, int32_t, TypeAhead_FindMatch,
-        (MainObj *self, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, int32_t startIndex))
+        (TypeAhead *self, uint32_t str_alloc, uint32_t str_text, uint32_t str_length, uint32_t str_room,
+         int32_t startIndex))
 {
-    StringObj t1, t2, t3;
-    StringObj *temp1 = &t1, *temp2 = &t2, *temp3 = &t3;
-    StringObj *argStr = (StringObj *)STACK_ARGS(uint32_t, 0);   /* the by-value string */
+    String *argStr = STACK_ARGS(String, 0);   /* the text typed so far, passed by value, still on the stack */
 
+    if (self->typed.length == 0) {
+        CALL(String_AssignSub, &self->typed, argStr, 0, String_NoPosition);
+    } else {
+        uint32_t typed_end;
+        uint32_t arg_end;
+        uint8_t typed_last;
+        uint8_t arg_last;
+
+        CALL(String_Freeze, &self->typed);
+        typed_end = (uint32_t)self->typed.text;
+        if (typed_end != 0) {
+            typed_end += self->typed.length;
+        }
+
+        CALL(String_Freeze, argStr);
+        arg_end = (uint32_t)argStr->text;
+        if (arg_end != 0) {
+            arg_end += argStr->length;
+        }
+
+        typed_last = *(uint8_t *)(typed_end - 1);
+        arg_last = *(uint8_t *)(arg_end - 1);
+
+        if (typed_last == arg_last || (int32_t)self->unknown_00 >= 15) {
+            CALL(String_AssignSub, &self->typed, argStr, 0, String_NoPosition);
+        } else {
+            CALL(String_AppendSub, &self->typed, argStr, 0, String_NoPosition);
+        }
+    }
+
+    String name, scratch, match;
     int32_t count;
-    int32_t curIndex;
+    int32_t index;
     uint32_t offset;
 
-    if (self->str.len == 0) {
-        CALL(String_AssignSub, (uint32_t)&self->str, (uint32_t)argStr, 0, String_NoPosition);
+    name.alloc = (uint8_t)startIndex;
+    self->unknown_00 = 0;
+    CALL(String_Tidy, &name, 0);
+
+    if (self->cards->first == 0) {
+        count = 0;
     } else {
-        uint32_t thisEnd;
-        uint32_t argEnd;
-        uint8_t c1;
-        uint8_t c2;
-
-        CALL(String_Freeze, (uint32_t)&self->str);
-        thisEnd = self->str.ptr;
-        if (thisEnd != 0) {
-            thisEnd += self->str.len;
-        }
-
-        CALL(String_Freeze, (uint32_t)argStr);
-        argEnd = argStr->ptr;
-        if (argEnd != 0) {
-            argEnd += argStr->len;
-        }
-
-        c1 = *(uint8_t *)(thisEnd - 1);
-        c2 = *(uint8_t *)(argEnd - 1);
-
-        if (c1 == c2 || self->field0 >= 15) {
-            CALL(String_AssignSub, (uint32_t)&self->str, (uint32_t)argStr, 0, String_NoPosition);
-        } else {
-            CALL(String_AppendSub, (uint32_t)&self->str, (uint32_t)argStr, 0, String_NoPosition);
-        }
+        count = (int32_t)(self->cards->last - self->cards->first) >> 4;
     }
 
-    *(uint8_t *)temp1 = (uint8_t)startIndex;
-    self->field0 = 0;
-    CALL(String_Tidy, (uint32_t)temp1, 0);
-
-    {
-        uint32_t begin = *(uint32_t *)(self->field18 + 4);
-        if (begin == 0) {
-            count = 0;
-        } else {
-            uint32_t end = *(uint32_t *)(self->field18 + 8);
-            count = (int32_t)(end - begin) >> 4;
-        }
+restart:
+    index = startIndex;
+    if (index >= count) {
+        goto not_found;
     }
 
-scan_again:
-    curIndex = startIndex;
-    if (curIndex >= count) {
-        goto exhausted;
-    }
-
-    offset = (uint32_t)curIndex << 4;
+    offset = (uint32_t)index << 4;
     for (;;) {
-        uint32_t id;
-        uint32_t pStr;
-        uint32_t n;
-        uint32_t eaxLen;
-        uint32_t i;
-        uint32_t retPtr;
-        uint32_t tlen;
-        uint32_t tptr;
-        uint32_t cmpResult;
-
-        if (self->field14 != 0) {
-            uint32_t begin = *(uint32_t *)(self->field18 + 4);
-            uint32_t elem = *(uint32_t *)(begin + offset + 4);
-            id = *(uint32_t *)elem;
+        uint32_t tile = *(uint32_t *)(self->cards->first + offset + 4);
+        uint32_t card_id;
+        if (self->unknown_14 != 0) {
+            card_id = *(uint32_t *)tile;
         } else {
-            uint32_t begin = *(uint32_t *)(self->field18 + 4);
-            uint32_t elem = *(uint32_t *)(begin + offset + 4);
-            id = *(uint32_t *)(elem + 0x50);
+            card_id = *(uint32_t *)(tile + 0x50);
         }
 
-        pStr = CALL(Card_Name, id);
-        n = 0;
-        while (*(uint8_t *)(pStr + n) != 0) {
-            n++;
+        const uint8_t *card_name = (const uint8_t *)CALL(Card_Name, card_id);
+        uint32_t name_length = 0;
+        while (card_name[name_length] != 0) {
+            name_length++;
         }
-        CALL(String_AssignN, (uint32_t)temp1, pStr, n);
+        CALL(String_AssignN, &name, card_name, name_length);
 
-        CALL(String_StripAccents, (uint32_t)temp1);
+        CALL(String_StripAccents, &name);
 
-        eaxLen = temp1->len;
-        if ((int32_t)eaxLen > 0) {
-            i = 0;
+        uint32_t length = name.length;
+        if ((int32_t)length > 0) {
+            uint32_t i = 0;
             do {
-                uint32_t ecx = temp1->ptr;
-                uint8_t *src;
-                uint8_t *dst;
+                char *text = name.text;
+                uint8_t *from;
+                uint8_t *to;
 
-                if (eaxLen < i || ecx == 0) {
-                    src = (uint8_t *)ADDR(String_Empty);
+                if (length < i || text == 0) {
+                    from = (uint8_t *)ADDR(String_Empty);
                 } else {
-                    CALL(String_Freeze, (uint32_t)temp1);
-                    ecx = temp1->ptr;
-                    eaxLen = temp1->len;
-                    src = (uint8_t *)(ecx + i);
+                    CALL(String_Freeze, &name);
+                    text = name.text;
+                    length = name.length;
+                    from = (uint8_t *)(text + i);
                 }
 
-                if (eaxLen < i || ecx == 0) {
-                    dst = (uint8_t *)ADDR(String_Empty);
+                if (length < i || text == 0) {
+                    to = (uint8_t *)ADDR(String_Empty);
                 } else {
-                    CALL(String_Freeze, (uint32_t)temp1);
-                    dst = (uint8_t *)(temp1->ptr + i);
+                    CALL(String_Freeze, &name);
+                    to = (uint8_t *)(name.text + i);
                 }
 
-                {
-                    int8_t ch = (int8_t)*src;
-                    uint32_t lc = CALL(Crt_ToLower, (uint32_t)(int32_t)ch);
-                    *dst = (uint8_t)lc;
-                }
+                *to = (uint8_t)CALL(Crt_ToLower, (int32_t)(int8_t)*from);
 
-                eaxLen = temp1->len;
+                length = name.length;
                 i++;
-            } while ((int32_t)eaxLen > (int32_t)i);
+            } while ((int32_t)length > (int32_t)i);
         }
 
-        CALL(String_Substr, (uint32_t)temp1, (uint32_t)temp2, 0, self->str.len);
-        retPtr = CALL(String_Substr, (uint32_t)temp1, (uint32_t)temp3, 0, self->str.len);
-
-        tlen = *(uint32_t *)(retPtr + 8);
-        tptr = *(uint32_t *)(retPtr + 4);
-        if (tptr == 0) {
-            tptr = ADDR(String_Empty);
+        CALL(String_Substr, &name, &scratch, 0, self->typed.length);
+        String *copy = (String *)CALL(String_Substr, &name, &match, 0, self->typed.length);
+        uint32_t match_length = copy->length;
+        uint32_t match_text = (uint32_t)copy->text;
+        if (match_text == 0) {
+            match_text = ADDR(String_Empty);
         }
 
-        cmpResult = CALL(String_CompareSub, (uint32_t)&self->str, 0, self->str.len, tptr, tlen);
+        uint32_t compare = CALL(String_CompareSub, &self->typed, 0, self->typed.length,
+                                match_text, match_length);
+        CALL(String_Tidy, &match, 1);
 
-        CALL(String_Tidy, (uint32_t)temp3, 1);
-
-        if (cmpResult == 0) {
-            CALL(String_Tidy, (uint32_t)temp2, 1);
-            CALL(String_Tidy, (uint32_t)temp1, 1);
-            ReleaseRef32(argStr->ptr);
-            return curIndex;
+        if (compare == 0) {
+            CALL(String_Tidy, &scratch, 1);
+            CALL(String_Tidy, &name, 1);
+            ReleaseRef32((uint32_t)argStr->text);
+            return index;
         }
-
-        CALL(String_Tidy, (uint32_t)temp2, 1);
+        CALL(String_Tidy, &scratch, 1);
 
         {
-            int32_t newCur = (int32_t)((uint32_t)curIndex + 1);
-            uint32_t newOff = offset + 0x10;
-            int cond = (newCur < count);
-            curIndex = newCur;
-            offset = newOff;
-            if (!cond) {
+            int32_t next = (int32_t)((uint32_t)index + 1);
+            uint32_t next_offset = offset + 0x10;
+            int more = (next < count);
+            index = next;
+            offset = next_offset;
+            if (!more) {
                 break;
             }
         }
     }
 
-exhausted:
+not_found:
     {
-        int32_t s = startIndex;
-        if (s != 0) {
-            int32_t newCount = (int32_t)((uint32_t)s - 1);
+        int32_t start = startIndex;
+        if (start != 0) {
+            int32_t rest = (int32_t)((uint32_t)start - 1);
             startIndex = 0;
-            count = newCount;
-            goto scan_again;
+            count = rest;
+            goto restart;
         }
     }
 
-    ReleaseRef32(temp1->ptr);
-    temp1->ptr = 0;
-    temp1->len = 0;
-    temp1->cap = 0;
-    ReleaseRef32(argStr->ptr);
+    ReleaseRef32((uint32_t)name.text);
+    name.text = NULL;
+    name.length = 0;
+    name.room = 0;
+    ReleaseRef32((uint32_t)argStr->text);
     return -1;
 }

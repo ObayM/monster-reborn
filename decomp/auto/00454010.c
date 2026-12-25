@@ -1,3 +1,4 @@
+#include "../cards.h"
 #include "../pictures.h"
 
 #define SELF(off) FIELD(int, self, off)

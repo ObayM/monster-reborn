@@ -20,7 +20,7 @@ GAME_FN(0x5c6e1a, CDECLCALL, void, Crt_FreePtd, (void *ptd)) {
         v = FIELD(uint32_t, ptd, 0x44);
         if (v != 0) CALL(Crt_Free, v);
         v = FIELD(uint32_t, ptd, 0x50);
-        if (v != 0x5f1ec8) CALL(Crt_Free, v);
+        if (v != ADDR(Crt_DefaultXcptCode)) CALL(Crt_Free, v);
         CALL(Crt_Free, (uint32_t)ptd);
     }
     WIN32(TlsSetValue, Thread_TlsSlot, 0);

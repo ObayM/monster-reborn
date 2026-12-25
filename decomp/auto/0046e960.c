@@ -1,89 +1,80 @@
-#include "../decomp.h"
+#include "../types/duel_list.h"
 
-/* constructor for a deck detail bar UI object (sets vtable DetailBar_Vtable, builds "Mege/y/" + "deck_c/detail_bar.txt" string, sets layout fields) */
-GAME_FN(0x46e960, THISCALL, uint32_t, DetailBar_Construct, (uint8_t *self)) {
-    uint32_t tmp1[4];
-    uint32_t tmp2[4];
-    uint32_t obj1[4];
-    uint32_t obj2[4];
-    uint32_t c1 = 0, c2 = 0;
-    uint8_t b1 = ORIG_STACK(uint8_t, 0x11);
-    uint8_t b2 = ORIG_STACK(uint8_t, 0x12);
-    uint8_t b3 = ORIG_STACK(uint8_t, 0x13);
-    uint32_t A, B = 0, D = 0;
-    uint8_t *sub = self + 0x64;
-    uint32_t r1, r2, o;
-    uint32_t *vt;
+/* Builds the deck detail bar: a scroll bar whose pictures come from deck_c/detail_bar.txt. */
+GAME_FN(0x46e960, THISCALL, uint32_t, DetailBar_Construct, (ScrollBar *self)) {
+    uint32_t mouse_ref[4];
+    uint32_t path[4];
+    String file_name;
+    String directory;
+    uint32_t first_width = 0, entry_width = 0;
+    uint8_t name_alloc = ORIG_STACK(uint8_t, 0x11);
+    uint8_t file_alloc = ORIG_STACK(uint8_t, 0x12);
+    uint8_t directory_alloc = ORIG_STACK(uint8_t, 0x13);
+    uint32_t index, entry_height = 0, first_height = 0;
+    Layout *layout = (Layout *)((uint8_t *)self + 0x64);
+    uint32_t file_string, directory_string, object;
+    uint32_t *vtbl;
 
-    CALL(SharedRef_ConstructMouse, self + 4, 0, 0);
-    FIELD(uint32_t, self, 0x20) = 0;
-    FIELD(uint32_t, self, 0x18) = 0;
-    FIELD(uint32_t, self, 0x1c) = 0;
-    FIELD(uint32_t, self, 0x14) = 0;
-    FIELD(uint32_t, self, 0x2c) = 0xffffffff;
-    FIELD(uint32_t, self, 0x34) = 0xffffffff;
-    FIELD(uint32_t, self, 0x00) = ADDR(ScrollBar_Vtable);
-    FIELD(uint32_t, self, 0x28) = 0;
-    FIELD(uint8_t, self, 0x3c) = 0;
-    FIELD(uint32_t, self, 0x40) = 0x10;
-    FIELD(uint32_t, self, 0x44) = 0x10;
-    FIELD(uint32_t, self, 0x48) = 0x10;
-    FIELD(uint32_t, self, 0x4c) = 0x80;
+    CALL(SharedRef_ConstructMouse, &self->control.game, 0, 0);
+    self->control.y = 0;
+    self->control.x = 0;
+    self->control.origin_y = 0;
+    self->control.origin_x = 0;
+    self->drag_mode = -1;
+    self->unknown_34 = -1;
+    self->control.vtbl = ADDR(ScrollBar_Vtable);
+    self->reported_part = 0;
+    self->shown = 0;
+    self->height = 0x10;
+    self->arrow_width = 0x10;
+    self->knob_width = 0x10;
+    self->track_width = 0x80;
     FIELD(uint8_t, self, 0x50) = 0;
-    FIELD(uint32_t, self, 0x58) = 0;
-    FIELD(uint32_t, self, 0x5c) = 0x70;
-    FIELD(uint32_t, self, 0x54) = 0;
+    self->minimum = 0;
+    self->maximum = 0x70;
+    self->value = 0;
 
-    o = CALL(Mouse_Get);
-    CALL(SharedRef_ConstructMouse, (uint32_t)tmp1, o, 0);
-    CALL(Control_SetMouse, (uint32_t)self, tmp1[0], tmp1[1], tmp1[2], tmp1[3]);
+    object = CALL(Mouse_Get);
+    CALL(SharedRef_ConstructMouse, mouse_ref, object, 0);
+    CALL(Control_SetMouse, self, mouse_ref[0], mouse_ref[1], mouse_ref[2], mouse_ref[3]);
 
-    CALL(ImageList_ConstructBase, (uint32_t)sub);
-    CALL(Vector_Construct, (uint32_t)(sub + 0x5c));
-    FIELD(uint32_t, sub, 0x00) = ADDR(ImageList_Vtable);
-    FIELD(uint8_t, sub, 0x6c) = 0;
-    FIELD(uint32_t, sub, 0x78) = 0;
-    FIELD(uint32_t, sub, 0x74) = 0;
-    FIELD(uint32_t, sub, 0x70) = 0;
-    CALL(Vector_ConstructWithAlloc, (uint32_t)(sub + 0x7c), (uint32_t)&b1);
-    FIELD(uint32_t, sub, 0x00) = ADDR(Layout_Vtable);
-    FIELD(uint32_t, self, 0x00) = ADDR(DetailBar_Vtable);
+    CALL(ImageList_ConstructBase, layout);
+    CALL(Vector_Construct, &layout->list.images);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    layout->list.has_load_options = 0;
+    layout->list.load_option_c = 0;
+    layout->list.load_option_b = 0;
+    layout->list.load_option_a = 0;
+    CALL(Vector_ConstructWithAlloc, &layout->name, &name_alloc);
+    layout->list.vtbl = ADDR(Layout_Vtable);
+    self->control.vtbl = ADDR(DetailBar_Vtable);
 
-    r1 = CALL(String_Construct, (uint32_t)obj1, STR(0x5ec460, "deck_c/detail_bar.txt"), (uint32_t)&b2);
-    r2 = CALL(String_Construct, (uint32_t)obj2, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&b3);
-    CALL(String_Concat, (uint32_t)tmp2, r2, r1);
+    file_string = CALL(String_Construct, &file_name, STR(0x5ec460, "deck_c/detail_bar.txt"), &file_alloc);
+    directory_string = CALL(String_Construct, &directory, STR(0x5eb5e0, "Mege/y/"), &directory_alloc);
+    CALL(String_Concat, path, directory_string, file_string);
+    VCALL(layout, 0, path[0], path[1], path[2], path[3]);
+    CALL(String_Tidy, &directory, 1);
+    CALL(String_Tidy, &file_name, 1);
 
-    vt = (uint32_t *)FIELD(uint32_t, sub, 0x00);
-    CALL_THIS(vt[0], (uint32_t)sub, tmp2[0], tmp2[1], tmp2[2], tmp2[3]);
+    object = CALL(ImageList_Get, layout, 0);
+    VCALL(object, 0x38, &first_width, &first_height);
 
-    CALL(String_Tidy, (uint32_t)obj2, 1);
-    CALL(String_Tidy, (uint32_t)obj1, 1);
+    index = 2;
+    object = (uint32_t)layout->list.ref.obj;
+    VCALL(object, 0, &index);
+    VCALL(layout, 8, index, -1);
+    FIELD(uint32_t, FIELD(uint32_t, layout, 0x28), index * 4) = 0;
 
-    o = CALL(ImageList_Get, (uint32_t)sub, 0);
-    vt = (uint32_t *)*(uint32_t *)o;
-    CALL_THIS(vt[0x38 / 4], o, (uint32_t)&c1, (uint32_t)&D);
+    object = FIELD(uint32_t, FIELD(uint32_t, layout, 0x60), index * 8 + 4);
+    VCALL(object, 0x38, &entry_width, &entry_height);
 
-    A = 2;
-    o = FIELD(uint32_t, sub, 0x50);
-    vt = (uint32_t *)*(uint32_t *)o;
-    CALL_THIS(vt[0], o, (uint32_t)&A);
-
-    vt = (uint32_t *)FIELD(uint32_t, sub, 0x00);
-    CALL_THIS(vt[8 / 4], (uint32_t)sub, A, 0xffffffff);
-
-    FIELD(uint32_t, FIELD(uint32_t, sub, 0x28), A * 4) = 0;
-
-    o = FIELD(uint32_t, FIELD(uint32_t, sub, 0x60), A * 8 + 4);
-    vt = (uint32_t *)*(uint32_t *)o;
-    CALL_THIS(vt[0x38 / 4], o, (uint32_t)&c2, (uint32_t)&B);
-
-    FIELD(uint32_t, self, 0x40) = B;
-    FIELD(uint32_t, self, 0x44) = B;
-    FIELD(uint32_t, self, 0x48) = D;
-    FIELD(uint32_t, self, 0x4c) = 0x6e;
-    FIELD(uint32_t, self, 0x60) = 0x13;
+    self->height = entry_height;
+    self->arrow_width = entry_height;
+    self->knob_width = first_height;
+    self->track_width = 0x6e;
+    self->unknown_60 = 0x13;
     FIELD(uint8_t, self, 0x50) = 0;
-    FIELD(uint32_t, self, 0x14) = 0xbf;
-    FIELD(uint32_t, self, 0x1c) = 0x187;
+    self->control.origin_x = 0xbf;
+    self->control.origin_y = 0x187;
     return (uint32_t)self;
 }

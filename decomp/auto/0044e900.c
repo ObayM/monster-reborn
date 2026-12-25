@@ -71,13 +71,13 @@ GAME_FN(0x44e900, THISCALL, void, TextInput_HandleKeys, (uint8_t *self)) {
         if (FIELD(int32_t, (uint32_t)Keyboard_Object, 0x11c) == 2) {
             uint32_t src = (uint32_t)Keyboard_Object + 0x114;
             CALL(String_AssignN, &A, src, strlen_44e900((const char *)src));
-            CALL(String_AppendN, &A, 0x5f3298, strlen_44e900((const char *)0x5f3298));
+            CALL(String_AppendN, &A, ADDR(DeckTable_SearchText), strlen_44e900((const char *)ADDR(DeckTable_SearchText)));
         } else {
-            uint32_t n = strlen_44e900((const char *)0x5f3298);
+            uint32_t n = strlen_44e900((const char *)ADDR(DeckTable_SearchText));
             if ((uint8_t)CALL(String_Reserve, &A, n, 1)) {
                 uint32_t k;
                 char *d = A.ptr;
-                const char *s = (const char *)0x5f3298;
+                const char *s = (const char *)ADDR(DeckTable_SearchText);
                 for (k = 0; k < n; k++) d[k] = s[k];
                 CALL(String_SetLength, &A, n);
             }

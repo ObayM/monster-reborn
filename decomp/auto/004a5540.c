@@ -129,8 +129,8 @@ top:
     }
 
     if (FIELD(uint8_t, t, 0x30) == 0 && (FIELD(uint32_t, fd, 0) & 0x10)) {
-        len = sl_4a5540((const uint8_t *)0x5ebb00);
-        r = CALL(String_CompareSub, s, 0, FIELD(uint32_t, s, 8), 0x5ebb00, len);
+        len = sl_4a5540((const uint8_t *)ADDR(Shared_CurrentDirName));
+        r = CALL(String_CompareSub, s, 0, FIELD(uint32_t, s, 8), ADDR(Shared_CurrentDirName), len);
         if (r == 0) goto top;
         len = sl_4a5540((const uint8_t *)STR(0x5ec9fc, ".."));
         r = CALL(String_CompareSub, s, 0, FIELD(uint32_t, s, 8), STR(0x5ec9fc, ".."), len);
@@ -142,7 +142,7 @@ top:
         FIELD(uint8_t, p, 0x28) = FIELD(uint8_t, t, 0x28);
         FIELD(uint8_t, FIELD(uint32_t, t, 0x2c), 0x29) = FIELD(uint8_t, t, 0x29);
         CALL(FileFinder_SetPattern, FIELD(uint32_t, t, 0x2c), t + 4);
-        tmp = CALL(String_ConcatCStr, tA, t + 0x14, 0x5ec648);
+        tmp = CALL(String_ConcatCStr, tA, t + 0x14, ADDR(Path_Backslash));
         tmp = CALL(String_Concat, tB, tmp, s);
         CALL(FileFinder_SetFolder, FIELD(uint32_t, t, 0x2c), tmp);
         CALL(String_Tidy, tB, 1);
@@ -153,7 +153,7 @@ top:
     if ((int32_t)FIELD(uint32_t, t, 0x3c) >= 1 && FIELD(uint8_t, t, 0x28) != 0) {
         p = dflt_4a5540(FIELD(uint32_t, s, 4));
         if (CALL(String_WildcardMatch, p, STR(0x5ec9f4, "*.dat")) & 0xff) {
-            tmp = CALL(String_ConcatCStr, tA, t + 0x14, 0x5ec648);
+            tmp = CALL(String_ConcatCStr, tA, t + 0x14, ADDR(Path_Backslash));
             tmp = CALL(String_Concat, tB, tmp, s);
             p = dflt_4a5540(FIELD(uint32_t, tmp, 4));
             h = WIN32(CreateFileA, p, 0x80000000, 1, 0, 3, 0x80, 0);
@@ -204,9 +204,9 @@ top:
                             CALL(String_SetLength, s, n);
                         }
                     }
-                    tmp = CALL(String_ConcatCStr, tA, t + 0x14, 0x5ec648);
+                    tmp = CALL(String_ConcatCStr, tA, t + 0x14, ADDR(Path_Backslash));
                     tmp = CALL(String_Concat, tB, tmp, s);
-                    tmp = CALL(String_ConcatCStr, tC, tmp, 0x5ec648);
+                    tmp = CALL(String_ConcatCStr, tC, tmp, ADDR(Path_Backslash));
                     CALL(String_AssignSub, t + 0x40, tmp, 0, String_NoPosition);
                     tmprel_4a5540(tC, 1);
                     tmprel_4a5540(tB, 1);
@@ -224,7 +224,7 @@ top:
         if (!(CALL(String_WildcardMatch, b, a) & 0xff)) goto top;
     }
 
-    tmp = CALL(String_ConcatCStr, tA, t + 0x14, 0x5ec648);
+    tmp = CALL(String_ConcatCStr, tA, t + 0x14, ADDR(Path_Backslash));
     tmp = CALL(String_Concat, tB, tmp, s);
     {
         uint32_t tl = FIELD(uint32_t, tmp, 8);

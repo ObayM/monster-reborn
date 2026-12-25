@@ -30,7 +30,7 @@ GAME_FN(0x5c0f80, CDECLCALL, uint8_t, Sfx_ReadLength, (uint32_t *sound))
     int rate = chunk[4];
     while (*chunk != 0x61746164)   /* data */
         chunk = (const uint32_t *)((const uint8_t *)chunk + chunk[1] + 8);
-    ((uint32_t *)Sfx_Lengths)[*sound] = (int32_t)(int64_t)((x87)(int)chunk[1] / rate * GAME_VAR(float, 0x5dda98));
+    ((uint32_t *)Sfx_Lengths)[*sound] = (int32_t)(int64_t)((x87)(int)chunk[1] / rate * Sfx_LengthScale);
     CALL(GameFile_Destruct, &file);
     return 1;
 }

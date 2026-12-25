@@ -1,10 +1,12 @@
 #include "../decomp.h"
 
-/* Destructor-like teardown of a game object, releasing embedded containers and refcounted strings */
+/* Tears down the field view: lets go of the current picture's shared reference, the fade helper
+ * and the two embedded picture lists with their name strings */
 GAME_FN(0x449590, THISCALL, uint32_t, FieldView_Destruct, (uint32_t self)) {
     FIELD(uint32_t, self, 0x15c) = ADDR(LayerRef_Vtable);
 
     {
+        /* the current SharedRef at 0x15c: obj 0x160, next 0x164, prev 0x168 */
         uint32_t next = FIELD(uint32_t, self, 0x164);
         if (next != 0) {
             if (next == self + 0x15c) {
@@ -17,9 +19,7 @@ GAME_FN(0x449590, THISCALL, uint32_t, FieldView_Destruct, (uint32_t self)) {
             } else {
                 uint32_t prev = FIELD(uint32_t, self, 0x168);
                 FIELD(uint32_t, next, 0xc) = prev;
-                uint32_t prev2 = FIELD(uint32_t, self, 0x168);
-                uint32_t next2 = FIELD(uint32_t, self, 0x164);
-                FIELD(uint32_t, prev2, 0x8) = next2;
+                FIELD(uint32_t, prev, 0x8) = FIELD(uint32_t, self, 0x164);
             }
             FIELD(uint32_t, self, 0x168) = 0;
             FIELD(uint32_t, self, 0x164) = 0;
@@ -32,13 +32,14 @@ GAME_FN(0x449590, THISCALL, uint32_t, FieldView_Destruct, (uint32_t self)) {
     CALL(ScreenObject_Destruct, self + 0x140);
 
     {
-        uint32_t p = FIELD(uint32_t, self, 0x134);
-        if (p != 0) {
-            uint8_t c = *(uint8_t *)(p - 1);
-            if (c == 0 || c == 0xff) {
-                CALL(Mem_Free, p - 1);
+        /* the name string of the ground pictures (a Layout at 0xb4) */
+        uint32_t text = FIELD(uint32_t, self, 0x134);
+        if (text != 0) {
+            uint8_t users = *(uint8_t *)(text - 1);
+            if (users == 0 || users == 0xff) {
+                CALL(Mem_Free, text - 1);
             } else {
-                *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
+                *(uint8_t *)(text - 1) = (uint8_t)(users - 1);
             }
         }
     }
@@ -46,6 +47,7 @@ GAME_FN(0x449590, THISCALL, uint32_t, FieldView_Destruct, (uint32_t self)) {
     FIELD(uint32_t, self, 0x134) = 0;
     FIELD(uint32_t, self, 0x138) = 0;
     FIELD(uint32_t, self, 0x13c) = 0;
+
     FIELD(uint32_t, self, 0xb4) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0xb4, 0x7fffffff);
 
@@ -54,13 +56,14 @@ GAME_FN(0x449590, THISCALL, uint32_t, FieldView_Destruct, (uint32_t self)) {
     CALL(AssetList_Destruct, self + 0xb4);
 
     {
-        uint32_t p = FIELD(uint32_t, self, 0xa8);
-        if (p != 0) {
-            uint8_t c = *(uint8_t *)(p - 1);
-            if (c == 0 || c == 0xff) {
-                CALL(Mem_Free, p - 1);
+        /* the name string of the field pictures (a Layout at 0x28) */
+        uint32_t text = FIELD(uint32_t, self, 0xa8);
+        if (text != 0) {
+            uint8_t users = *(uint8_t *)(text - 1);
+            if (users == 0 || users == 0xff) {
+                CALL(Mem_Free, text - 1);
             } else {
-                *(uint8_t *)(p - 1) = (uint8_t)(c - 1);
+                *(uint8_t *)(text - 1) = (uint8_t)(users - 1);
             }
         }
     }
@@ -68,6 +71,7 @@ GAME_FN(0x449590, THISCALL, uint32_t, FieldView_Destruct, (uint32_t self)) {
     FIELD(uint32_t, self, 0xa8) = 0;
     FIELD(uint32_t, self, 0xac) = 0;
     FIELD(uint32_t, self, 0xb0) = 0;
+
     FIELD(uint32_t, self, 0x28) = ADDR(ImageList_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x28, 0x7fffffff);
 

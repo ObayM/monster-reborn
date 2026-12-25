@@ -1,6 +1,6 @@
 #include "../types/net_peer.h"
 
-/* Copies the next received packet into dst and returns its length, or 0 if there is none. */
+/* Copies the next received packet, returns its length or 0. */
 GAME_FN(0x444140, CDECLCALL, uint32_t, Net_ReadPacket, (uint32_t *dst)) {
     Packet local;
     CALL(NetPeer_PopPacket, Net_Object, &local);

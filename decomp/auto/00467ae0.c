@@ -241,8 +241,8 @@ top:
             return 0;
         }
         cur = R32(SELA(self));
-        x = (int32_t)(R32(ADDR(TrunkPanel_SlideX)) + R32(0x5db690) + 0x14);
-        y = (int32_t)(R32(0x5db694) + cur * 55 + 0x1c);
+        x = (int32_t)(R32(ADDR(TrunkPanel_SlideX)) + R32(ADDR(DeckTable_ListOriginX)) + 0x14);
+        y = (int32_t)(R32(ADDR(DeckTable_OriginY)) + cur * 55 + 0x1c);
         goto finish;
     }
     case 3: {

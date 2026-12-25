@@ -70,8 +70,8 @@ GAME_FN(0x466920, THISCALL, uint32_t, DeckTable_PickUpTrunkCard,
     int32_t width = ORIG_STACK(int32_t, 0x14);
     int32_t height = ORIG_STACK(int32_t, 0x10);
 
-    uint32_t y = (uint32_t)line * 55u + GAME_VAR(uint32_t, 0x5db694) + (uint32_t)(height / 2);
-    uint32_t x = (uint32_t)(width / 2) + GAME_VAR(uint32_t, 0x5db690);
+    uint32_t y = (uint32_t)line * 55u + GAME_VAR(uint32_t, ADDR(DeckTable_OriginY)) + (uint32_t)(height / 2);
+    uint32_t x = (uint32_t)(width / 2) + GAME_VAR(uint32_t, ADDR(DeckTable_ListOriginX));
 
     tile = self->trunk_card.obj;
     tile->motion = TILE_GLIDE;

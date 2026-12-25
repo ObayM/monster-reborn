@@ -3,16 +3,16 @@
 /* CRT _GetStringTypeA wrapper: picks the A or W API once, then converts and calls GetStringTypeW if needed */
 GAME_FN(0x5cb181, CDECLCALL, uint32_t, Crt_GetStringTypeA, (uint32_t dwInfoType, const char *str, int32_t len, uint16_t *charType, uint32_t codePage, uint32_t lcid, int32_t wide)) {
     uint16_t probe[2];
-    uint32_t mode = GAME_VAR(uint32_t, 0xa53b54);
+    uint32_t mode = Crt_CachedCodePage;
     if (mode == 0) {
-        if (WIN32(GetStringTypeW, 1, 0x5dde70, 1, probe)) {
+        if (WIN32(GetStringTypeW, 1, ADDR(Crt_CharTypes), 1, probe)) {
             mode = 1;
-        } else if (!WIN32(GetStringTypeA, 0, 1, 0x5f3298, 1, probe)) {
+        } else if (!WIN32(GetStringTypeA, 0, 1, ADDR(DeckTable_SearchText), 1, probe)) {
             return 0;
         } else {
             mode = 2;
         }
-        GAME_VAR(uint32_t, 0xa53b54) = mode;
+        Crt_CachedCodePage = mode;
     }
     if (mode == 2) {
         if (lcid == 0)

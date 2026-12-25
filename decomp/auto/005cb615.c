@@ -24,7 +24,7 @@ GAME_FN(0x5cb615, CDECLCALL, uint32_t, Crt_Filbuf, (uint32_t *fp)) {
         if ((fp[3] & 0x82) == 0) {
             uint32_t fd = fp[4];
             uint32_t saved_flags = fp[3];
-            uint8_t *entry = fd == 0xffffffffu ? (uint8_t *)0x5f1e98
+            uint8_t *entry = fd == 0xffffffffu ? (uint8_t *)ADDR(Stdio_ConsoleFile)
                 : (uint8_t *)(GAME_VAR(uint32_t, ADDR(Lowio_Blocks) + ((int32_t)fd >> 5) * 4) + (fd & 0x1f) * 0x24);
             if ((entry[4] & 0x82) == 0x82) {
                 fp[3] = saved_flags | 0x2000;

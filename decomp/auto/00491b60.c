@@ -8,13 +8,13 @@ GAME_FN(0x491b60, CDECLCALL, uint32_t, DShowReader_Create, (uint32_t unknown)) {
         return 0;
     }
 
-    *(volatile uint32_t *)(obj + 0x00) = 0x5dbfc8;
+    *(volatile uint32_t *)(obj + 0x00) = ADDR(DShowReader_Vbtable);
     *(volatile uint32_t *)(obj + 0x3c) = ADDR(AudioReader_BaseVtable);
 
     /* give the AudioReader base subobject its own vbtable entry and fix its back link to the whole object */
     uint32_t vptr = *(volatile uint32_t *)obj;
     uint32_t vb_off = *(volatile uint32_t *)(vptr + 4);
-    *(volatile uint32_t *)(obj + vb_off) = 0x5dbf94;
+    *(volatile uint32_t *)(obj + vb_off) = ADDR(DShowReader_Vtable);
 
     vptr = *(volatile uint32_t *)obj;
     vb_off = *(volatile uint32_t *)(vptr + 4);
@@ -37,11 +37,11 @@ GAME_FN(0x491b60, CDECLCALL, uint32_t, DShowReader_Create, (uint32_t unknown)) {
         /* original passes &[ebp-0x18] on the guest stack; esp after prologue is ebp-0x28 */
         uint8_t *slot = (uint8_t *)guest_frame() + 0x10;
         *(volatile uint32_t *)slot = STR(0x5ec8f8, "InitDirectShow Failed");
-        outptr = CALL(Crt_ThrowException, (uint32_t)slot, 0x5e6b98);
+        outptr = CALL(Crt_ThrowException, (uint32_t)slot, ADDR(DShow_ThrowInfo));
     }
 
     uint32_t vtbl = *(volatile uint32_t *)unknown;
-    CALL_STD(((uint32_t *)vtbl)[0], unknown, 0x5dead0, outptr);
+    CALL_STD(((uint32_t *)vtbl)[0], unknown, ADDR(Movie_IidIMediaStream), outptr);
     *(volatile uint32_t *)(obj + 0x1c) = unknown;
     vtbl = *(volatile uint32_t *)unknown;
     CALL_STD(((uint32_t *)vtbl)[1], unknown);

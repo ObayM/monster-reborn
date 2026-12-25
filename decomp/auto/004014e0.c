@@ -15,33 +15,33 @@ GAME_FN(0x4014e0, THISCALL, int32_t, Session_EnumHosts, (Session *self, uint32_t
 
     self->hosts_changed = 1;
 
-    hr = (int32_t)WIN32(CoCreateInstance, 0x5ddb20, 0, 7, 0x5ddb10, &address_device);
+    hr = (int32_t)WIN32(CoCreateInstance, ADDR(Net_ClsidDplay8Address), 0, 7, ADDR(Net_IidDplay8Address), &address_device);
     if (hr < 0) goto cleanup;
 
     hr = (int32_t)CALL_STD(*(uint32_t *)(*(uint32_t *)address_device + ADDRESS_SET_SP),
                            address_device, guid);
     if (hr < 0) goto cleanup;
 
-    hr = (int32_t)WIN32(CoCreateInstance, 0x5ddb20, 0, 7, 0x5ddb10, &address_host);
+    hr = (int32_t)WIN32(CoCreateInstance, ADDR(Net_ClsidDplay8Address), 0, 7, ADDR(Net_IidDplay8Address), &address_host);
     if (hr < 0) goto cleanup;
 
     hr = (int32_t)CALL_STD(*(uint32_t *)(*(uint32_t *)address_host + ADDRESS_SET_SP),
                            address_host, guid);
     if (hr < 0) goto cleanup;
 
-    if (!Guid_IsEqual(guid, 0x5ddae0) && !Guid_IsEqual(guid, 0x5ddad0) && !Guid_IsEqual(guid, 0x5ddab0)) {
+    if (!Guid_IsEqual(guid, ADDR(Net_Dp8SpIpxGuid)) && !Guid_IsEqual(guid, ADDR(Net_Dp8SpModemGuid)) && !Guid_IsEqual(guid, ADDR(Net_Dp8SpSerialGuid))) {
         if (CALL(Multibyte_CompareLocale, self->host_name, ADDR(String_Blank)) != 0) {
             uint16_t name_wide[0x104];
             uint32_t name_length;
             CALL(String_AnsiToWideChecked, name_wide, self->host_name, 0x104);
             name_length = CALL(WideStr_Len, name_wide);
             hr = (int32_t)CALL_STD(*(uint32_t *)(*(uint32_t *)address_host + ADDRESS_ADD_COMPONENT),
-                                   address_host, 0x5eb430, name_wide, name_length * 2 + 2, 1);
+                                   address_host, ADDR(Session_HostNameBuffer), name_wide, name_length * 2 + 2, 1);
             if (hr < 0) goto cleanup;
         }
         if (self->port != 0) {
             hr = (int32_t)CALL_STD(*(uint32_t *)(*(uint32_t *)address_host + ADDRESS_ADD_COMPONENT),
-                                   address_host, 0x5eb424, &self->port, 4, 2);
+                                   address_host, ADDR(Session_HostAddress), &self->port, 4, 2);
             if (hr < 0) goto cleanup;
         }
     }
@@ -58,7 +58,7 @@ GAME_FN(0x4014e0, THISCALL, int32_t, Session_EnumHosts, (Session *self, uint32_t
         desc[8] = self->app_guid[2];
         desc[9] = self->app_guid[3];
 
-        if (Guid_IsEqual(guid, 0x5ddae0) || Guid_IsEqual(guid, 0x5ddad0) || Guid_IsEqual(guid, 0x5ddab0)) {
+        if (Guid_IsEqual(guid, ADDR(Net_Dp8SpIpxGuid)) || Guid_IsEqual(guid, ADDR(Net_Dp8SpModemGuid)) || Guid_IsEqual(guid, ADDR(Net_Dp8SpSerialGuid))) {
             known_provider = 1;
         }
 

@@ -35,7 +35,7 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
             uint32_t e;
             int32_t id;
 
-            p = (const char *)CALL(Crt_StrFindAny, s, (const char *)0x5ddd38);
+            p = (const char *)CALL(Crt_StrFindAny, s, (const char *)ADDR(Locale_EqSemicolonStr));
             if (p == NULL)
                 break;
             len = (uint32_t)(p - s);
@@ -46,7 +46,7 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
 
             /* the category names: entry id-1 of Locale_Categories, 12 bytes each, name pointer at +8 */
             id = 1;
-            e = 0x5f0d7c;
+            e = ADDR(Locale_CategoryRecords);
             for (;;) {
                 if (CALL(Crt_StrNCompare, *(const uint32_t *)e, s, len) == 0 &&
                     CALL(Crt_StrLen, *(const uint32_t *)e) == len)
@@ -58,7 +58,7 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
             }
 
             t = p + 1;
-            n = CALL(Crt_StrSpanNotIn, t, (const char *)0x5ddd34);
+            n = CALL(Crt_StrSpanNotIn, t, (const char *)ADDR(Locale_SemicolonStr));
             if (n == 0 && (uint8_t)*t != ';')
                 break;
 

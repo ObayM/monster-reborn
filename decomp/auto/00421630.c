@@ -41,8 +41,8 @@ GAME_FN(0x421630, THISCALL, void, LanScreen_Draw, (uint8_t *self, uint8_t *arg1)
     } else {
         tidx = 0;
     }
-    uint32_t tlow = *(uint32_t *)(uint32_t)(0x5dabb8 + tidx * 4);
-    uint32_t thigh = *(uint32_t *)(uint32_t)(0x5dabbc + tidx * 4);
+    uint32_t tlow = *(uint32_t *)(uint32_t)(ADDR(LanScreen_RangeLowTable) + tidx * 4);
+    uint32_t thigh = *(uint32_t *)(uint32_t)(ADDR(LanScreen_RangeHighTable) + tidx * 4);
     uint32_t s24val = FIELD(uint32_t, frame, 0x24);
 
     FIELD(uint32_t, frame, 0x38) = tlow;

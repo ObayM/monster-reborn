@@ -108,8 +108,8 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
             check = Chain_Count;
             if (check > 1u) {
                 idx2 = (uint16_t)GAME_VAR(uint32_t, ADDR(Chain_Count));
-                CALL(MemCopy, 0xa55b18u + (uint32_t)idx2 * 20u,
-                           0xa57f76u, 0x14u);
+                CALL(MemCopy, ADDR(Chain_LinkStack) + (uint32_t)idx2 * 20u,
+                           ADDR(Net_ReceiveBuffer), 0x14u);
             }
             return 1u;
         }
@@ -205,15 +205,15 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
 
             c1 = (uint16_t)GAME_VAR(uint8_t, ADDR(Net_Data));
             c2 = (uint16_t)Net_DataByte1;
-            GAME_VAR(uint16_t, 0xa5501e) = c1;
-            GAME_VAR(uint16_t, 0xa55022) = c2;
+            Net_DeckCount = c1;
+            Deck_OpponentCount = c2;
             Net_SideCount = 0u;
             esi = 1u;
 
             if (c1 != 0u) {
                 uint32_t src, dst, idx;
                 src = ADDR(Net_Data1);
-                dst = 0xa54f42u;
+                dst = ADDR(Deck_Opponent);
                 idx = 0u;
                 do {
                     uint16_t val;
@@ -221,7 +221,7 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
                     val = FIELD(uint16_t, (uint8_t *)src, 0u);
                     ++esi;
                     FIELD(uint16_t, (uint8_t *)dst, 0u) = val;
-                    bound = (int32_t)(uint32_t)GAME_VAR(uint16_t, 0xa5501e);
+                    bound = (int32_t)(uint32_t)Net_DeckCount;
                     ++idx;
                     src += 2u;
                     dst += 2u;
@@ -231,10 +231,10 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
                 } while (1);
             }
 
-            if (GAME_VAR(uint16_t, 0xa55022) != 0u) {
+            if (Deck_OpponentCount != 0u) {
                 uint32_t src, dst, idx;
                 src = ADDR(Net_Data) + esi * 2u;
-                dst = 0xa55000u;
+                dst = ADDR(Net_DeckBuffer);
                 idx = 0u;
                 do {
                     uint16_t val;
@@ -242,7 +242,7 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
                     val = FIELD(uint16_t, (uint8_t *)src, 0u);
                     src += 2u;
                     FIELD(uint16_t, (uint8_t *)dst, 0u) = val;
-                    bound = (int32_t)(uint32_t)GAME_VAR(uint16_t, 0xa55022);
+                    bound = (int32_t)(uint32_t)Deck_OpponentCount;
                     ++idx;
                     dst += 2u;
                     if (!((int32_t)idx < bound)) {

@@ -5559,6 +5559,7 @@ typedef struct WinApp WinApp;
 #define Session_Vtable (*(uint32_t (*)[])0x5da350)
 #define String_NoPosition GAME_VAR(uint32_t, 0x5da354)   /* std::string::npos, 0xffffffff */
 #define DataFile_Vtable (*(uint32_t (*)[])0x5da358)
+#define BustUp_LevelLines (*(uint32_t (*)[])0x5da3c0)   /* Table indexed by duel level (element size 4) whose values are formatted into a string in BustUp_OnLifeLoss. */
 #define Reaction_Table (*(uint32_t (*)[])0x5da3d8)
 #define SoundCue_Vtable (*(uint32_t (*)[])0x5da3fc)
 #define String_Empty GAME_VAR(char, 0x5da40c)   /* an empty text */
@@ -5594,8 +5595,13 @@ typedef struct WinApp WinApp;
 #define GameThread_Vtable (*(uint32_t (*)[])0x5da6ac)
 #define App_Vtable (*(uint32_t (*)[])0x5da6d8)
 #define LayerRef_Vtable (*(uint32_t (*)[])0x5da700)
+#define Math_Pi GAME_VAR(double, 0x5da708)   /* double constant pi (low dword 0x54442D18 of 0x400921FB54442D18); radians are converted to game turns by dividi */
 #define AttackDisplay_Vtable (*(uint32_t (*)[])0x5da710)
 #define NumberFont_Vtable (*(uint32_t (*)[])0x5da720)
+#define Sprite_TurnBack GAME_VAR(double, 0x5da728)   /* double constant -256.0: negative of a full turn in the game's 256-per-turn angle unit, used for mirrored/count */
+#define Sprite_Turn GAME_VAR(double, 0x5da730)   /* double constant 256.0: one full turn in the game's angle unit (ANGLE maps atan2 radians onto it) */
+#define BustUpSummon_FrameTable (*(uint32_t (*)[])0x5da768)   /* lookup table indexed by the summon choice; the picked entry is written into the bust-up frame's field 0x14 */
+#define BustUpStart_FrameTable (*(uint32_t (*)[])0x5da798)   /* lookup table indexed by the start-screen selection; the picked entry selects what the bust-up start animation  */
 #define BustUpResult_LampOrder (*(uint32_t (*)[])0x5da7e0)
 #define BustUpSummon_Vtable (*(uint32_t (*)[])0x5da7f0)
 #define BustUpStart_Vtable (*(uint32_t (*)[])0x5da800)
@@ -5619,6 +5625,8 @@ typedef struct WinApp WinApp;
 #define Control_Vtable (*(uint32_t (*)[])0x5daa98)
 #define CardPicture_Vtable (*(uint32_t (*)[])0x5daac4)
 #define ChainMark_Vtable (*(uint32_t (*)[])0x5daba8)
+#define LanScreen_RangeLowTable (*(uint32_t (*)[])0x5dabb8)   /* lower bounds, one per LAN tier index, paired with the upper bounds  and compared against the frame's field 0x2 */
+#define LanScreen_RangeHighTable (*(uint32_t (*)[])0x5dabbc)   /* upper bounds, one per LAN tier index, paired with the lower bounds ; entry 0 is 0x24 */
 #define LanGameRef_Vtable (*(uint32_t (*)[])0x5dabd0)
 #define DuelList_Vtable (*(uint32_t (*)[])0x5dabd8)
 #define DuelScrollBar_Vtable (*(uint32_t (*)[])0x5dac0c)
@@ -5642,6 +5650,7 @@ typedef struct WinApp WinApp;
 #define SessionRef_Vtable (*(uint32_t (*)[])0x5daf34)
 #define PacketBase_Vtable (*(uint32_t (*)[])0x5daf3c)
 #define Packet_Vtable (*(uint32_t (*)[])0x5daf40)
+#define Prize_StreakLimitTable (*(int32_t (*)[])0x5daf64)   /* per-duel-count threshold table: the win streak must reach the table entry (indexed by duel number) for the res */
 #define Prize_Vtable (*(uint32_t (*)[])0x5daf8c)
 #define Spark_Vtable (*(uint32_t (*)[])0x5daf9c)
 #define MatchBanner_Vtable (*(uint32_t (*)[])0x5dafac)
@@ -5654,6 +5663,8 @@ typedef struct WinApp WinApp;
 #define FieldView_Vtable (*(uint32_t (*)[])0x5db060)
 #define TerrainFade_Vtable (*(uint32_t (*)[])0x5db070)
 #define ReplayEventRef_Vtable (*(uint32_t (*)[])0x5db084)
+#define Deck_CpuFileNameTable (*(uint32_t (*)[])0x5db0a8)   /* table of pointers to CPU deck file names, 7 entries per opponent (idx-3), chosen by pick; entry 0 points to st */
+#define Deck_CpuDeckNumberTable (*(int32_t (*)[])0x5db158)   /* table of deck IDs/numbers, 5 randomizable entries per CPU opponent, converted to digits to build the CPU deck  */
 #define DuelField_Vtable (*(uint32_t (*)[])0x5db1f8)
 #define TutorialRef_Vtable (*(uint32_t (*)[])0x5db218)
 #define PopupRef_Vtable (*(uint32_t (*)[])0x5db220)
@@ -5663,6 +5674,9 @@ typedef struct WinApp WinApp;
 #define DuelTransition_Vtable (*(uint32_t (*)[])0x5db234)
 #define Screen_Vtable (*(uint32_t (*)[])0x5db238)
 #define Screen_BaseVtable (*(uint32_t (*)[])0x5db258)
+#define Screen_CentreX GAME_VAR(int32_t, 0x5db278)   /* x coordinate of the screen centre, 400 (centre of 800x600) */
+#define Screen_CentreY GAME_VAR(int32_t, 0x5db27c)   /* y coordinate of the screen centre, 300 (centre of 800x600) */
+#define Screen_SymbolPics (*(uint32_t (*)[])0x5db280)   /* Table of 12 picture/resource IDs for the duel symbols; entry 0 is 3. Read as [ + (symbol % 12) * 4] while draw */
 #define Exodia_EndingCards (*(uint16_t (*)[])0x5db2b0)   /* every second entry is used */
 #define SetEffect_Vtable (*(uint32_t (*)[])0x5db2c4)
 #define SummonEffect_Vtable (*(uint32_t (*)[])0x5db2d4)
@@ -5698,12 +5712,18 @@ typedef struct WinApp WinApp;
 #define Place_GravePos (*(uint32_t (*)[])0x5db5c0)
 #define Place_FusionPos (*(uint32_t (*)[])0x5db5d0)
 #define Place_FieldSpellPos (*(uint32_t (*)[])0x5db5e0)
+#define Place_Zone15Pos (*(uint32_t (*)[])0x5db5f0)   /* Base of an interleaved (x,y) point table for zone kind 15 in Place_GetZonePos: x  + sel*8 (first x = 0x2fa = 7 */
 #define Place_HandPos (*(uint32_t (*)[])0x5db608)
 #define SharedBytes_Vtable (*(uint32_t (*)[])0x5db618)
 #define ScreenObject_Vtable (*(uint32_t (*)[])0x5db620)
 #define HelpTip_Vtable (*(uint32_t (*)[])0x5db630)
+#define DashRect_Pi GAME_VAR(double, 0x5db640)   /* The double constant pi (0x400921FB54442D18; 0x54442d18 is its high dword). DashRect_DrawSide converts atan2(dy */
 #define DeckTable_RowLimits (*(int32_t (*)[])0x5db648)   /* Three rows for each mode. */
 #define DeckTable_RowRects (*(int32_t (*)[])0x5db660)
+#define DeckTable_ListOriginX GAME_VAR(int32_t, 0x5db690)   /* X origin of the trunk card list, added to TrunkPanel_SlideX and half card width to position list tiles and bad */
+#define DeckTable_OriginY GAME_VAR(int32_t, 0x5db694)   /* Y (40) of the trunk card-grid origin; the X counterpart is . Row y is computed as this + row*55 (+0x1c). */
+#define TrunkPanel_ListOriginX GAME_VAR(int32_t, 0x5db698)   /* X (9) origin of the trunk card-list content: name/column/picture/icon x positions and the clip width are offse */
+#define TrunkPanel_ListOriginY GAME_VAR(int32_t, 0x5db69c)   /* Y (39) origin of the trunk card-list rows; label, picture and icon y positions are computed as row y + this +  */
 #define TrunkPanel_ButtonPositions (*(int32_t (*)[])0x5db6a0)
 #define DeckTable_CountPositions (*(int32_t (*)[])0x5db6e0)
 #define SortPanel_ButtonPositions (*(int32_t (*)[])0x5db720)
@@ -5736,6 +5756,7 @@ typedef struct WinApp WinApp;
 #define NumberRef_Vtable (*(uint32_t (*)[])0x5db9a8)
 #define GameKeys_Vtable (*(uint32_t (*)[])0x5db9b0)
 #define TextKeys_Vtable (*(uint32_t (*)[])0x5db9b4)
+#define Keyboard_WaitKeyCodes (*(uint16_t (*)[])0x5db9b8)   /* Key-code table indexed by the bit index of the keyboard waiting flag; entries are read as 16-bit values at a 4 */
 #define TextFactoryRef_Vtable (*(uint32_t (*)[])0x5db9cc)
 #define TextLayoutFactory_Vtable (*(uint32_t (*)[])0x5db9d4)
 #define TextBox_Vtable (*(uint32_t (*)[])0x5db9dc)
@@ -5768,6 +5789,9 @@ typedef struct WinApp WinApp;
 #define TributeMark_Vtable (*(uint32_t (*)[])0x5dbd24)
 #define PlaceMark_BaseVtable (*(uint32_t (*)[])0x5dbd3c)
 #define FusionMark_Vtable (*(uint32_t (*)[])0x5dbd54)
+#define IntroScreen_StepIds (*(uint32_t (*)[])0x5dbd6c)   /* Table of ids read by IntroScreen_Update (indexed by step) and passed to the intro sub-object's method / stored */
+#define TitleScreen_SubMenuIds (*(uint32_t (*)[])0x5dbd78)   /* Per-submenu base id table: TitleScreen_DrawSubMenu computes item id = entry[submenu] + k + 1 (submenu index 0. */
+#define TitleScreen_MenuBaseIndex GAME_VAR(int32_t, 0x5dbda0)   /* Index base (10) into the title-menu x,y position-pair table, used by TitleScreen_MoveCursorToItem as positions */
 #define Balloon_Vtable (*(uint32_t (*)[])0x5dbda4)
 #define TutorialBustUp_Vtable (*(uint32_t (*)[])0x5dbdb4)
 #define Spotlight_Vtable (*(uint32_t (*)[])0x5dbdc4)
@@ -5782,12 +5806,18 @@ typedef struct WinApp WinApp;
 #define Music_Vtable (*(uint32_t (*)[])0x5dbe58)
 #define Music_ThreadVtable (*(uint32_t (*)[])0x5dbea4)
 #define Music_BaseVtable (*(uint32_t (*)[])0x5dbed0)
+#define Music_Vbtable (*(uint32_t (*)[])0x5dbf1c)   /* Virtual-base offset table of the Music class (first entry -16); its address is stored at Music object +0x10 al */
 #define AcmReader_Vtable (*(uint32_t (*)[])0x5dbf24)
 #define AudioReader_BaseVtable (*(uint32_t (*)[])0x5dbf58)
+#define AcmReader_Vbtable (*(uint32_t (*)[])0x5dbf8c)   /* Small virtual-base table (first entry 0) stored at object+0 by AcmReader_Create; the vtable  immediately follo */
+#define DShowReader_Vtable (*(uint32_t (*)[])0x5dbf94)   /* Vtable written into the virtual-base subobject of DShowReader objects (subobject offset taken from the object' */
+#define DShowReader_Vbtable (*(uint32_t (*)[])0x5dbfc8)   /* Small virtual-base table (first entry 0) stored at object+0 by DShowReader_Create; PcmReader_Vtable follows . */
 #define PcmReader_Vtable (*(uint32_t (*)[])0x5dbfd0)
 #define WavFile_Vtable (*(uint32_t (*)[])0x5dc010)
 #define WavFile_BaseVtable (*(uint32_t (*)[])0x5dc034)
+#define WavFile_Vbtable (*(uint32_t (*)[])0x5dc058)   /* second (virtual-base) dispatch table assigned as file->vbtable in WavFile_Create; first entry is 0, table is 2 */
 #define Mp3File_Vtable (*(uint32_t (*)[])0x5dc060)
+#define Mp3File_Vbtable (*(uint32_t (*)[])0x5dc084)   /* secondary dispatch table stored at obj+0 by Mp3File_Create (obj+0x3c gets WavFile_BaseVtable); starts with 0,  */
 #define WinApp_ThreadVtable (*(uint32_t (*)[])0x5dc08c)
 #define WinApp_Vtable (*(uint32_t (*)[])0x5dc0b8)
 #define ThreadObject_Vtable (*(uint32_t (*)[])0x5dc0e0)
@@ -5796,6 +5826,12 @@ typedef struct WinApp WinApp;
 #define MovieBase_Vtable (*(uint32_t (*)[])0x5dc13c)
 #define MusicDataRef_Vtable (*(uint32_t (*)[])0x5dc180)
 #define Lockable_Vtable (*(uint32_t (*)[])0x5dc188)
+#define Canvas_QuadKeyedCornerA (*(int32_t (*)[])0x5dc18c)   /* per-quad-vertex lookup column used by Canvas_DrawQuadKeyed: for corner index i gives corner a; entries at stri */
+#define Canvas_QuadKeyedCornerB (*(int32_t (*)[])0x5dc190)   /* second column of the same 4x3 keyed quad-corner table (t2 = base+4+ofs); entry 0 = 2 */
+#define Canvas_QuadKeyedCornerD (*(int32_t (*)[])0x5dc194)   /* third column of the keyed quad-corner table (the corner across from the first); entry 0 = 3 */
+#define Canvas_QuadCornerA (*(int32_t (*)[])0x5dc1bc)   /* per-quad-vertex lookup used by Canvas_DrawQuad: index of corner a adjacent to corner i; 4 entries at stride 12 */
+#define Canvas_QuadCornerB (*(int32_t (*)[])0x5dc1c0)   /* second column of the 4x3 quad-corner table: the other adjacent corner of corner i; entry 0 = 2 */
+#define Canvas_QuadCornerD (*(int32_t (*)[])0x5dc1c4)   /* third column of the quad-corner table: the corner diagonally across from corner i; entry 0 = 3 */
 #define Canvas_VtableLevel4 (*(uint32_t (*)[])0x5dc1ec)
 #define Canvas_VtableLevel3 (*(uint32_t (*)[])0x5dc2d8)
 #define Canvas_VtablePlain (*(uint32_t (*)[])0x5dc3c4)   /* C blitters, for processor levels 1 and 2. */
@@ -5850,8 +5886,12 @@ typedef struct WinApp WinApp;
 #define MovieStream_Vtable (*(uint32_t (*)[])0x5dcba0)
 #define Movie_HookVtable (*(uint32_t (*)[])0x5dcba4)
 #define Movie_Vtable (*(uint32_t (*)[])0x5dcbb8)
+#define Movie_DefaultWideString (*(uint32_t (*)[])0x5dcc88)   /* static empty wide-string constant used in Movie_Open as the default when the caller passes a null string point */
+#define Movie_DefaultUseLimit GAME_VAR(uint32_t, 0x5dcc8c)   /* default limit constant 0xffffffff (unlimited) loaded in Movie_Open, stored right after the default empty wide- */
 #define Mutex_Vtable (*(uint32_t (*)[])0x5dcc90)
 #define SurfaceFactoryRef_Vtable (*(uint32_t (*)[])0x5dcc94)
+#define Crt_DivideBugEpsilon GAME_VAR(double, 0x5dcca0)   /* 8-byte double constant (0.0) compared against the x87 remainder in Crt_HasDivideBug: rest > this value means t */
+#define TextStyle_StaticVtable (*(uint32_t (*)[])0x5dccb8)   /* Vtable assigned to TextStyle objects in TextStyle_Init and restored in TextStyle_Destroy; points to function p */
 #define SceneStack_Vtable (*(uint32_t (*)[])0x5dccbc)
 #define Sound_Vtable (*(uint32_t (*)[])0x5dcd08)
 #define SoundList_Vtable (*(uint32_t (*)[])0x5dcd68)
@@ -5859,45 +5899,140 @@ typedef struct WinApp WinApp;
 #define Thread_Vtable (*(uint32_t (*)[])0x5dcdc8)
 #define Timer_Vtable (*(uint32_t (*)[])0x5dcdf4)
 #define Window_Vtable (*(uint32_t (*)[])0x5dcdfc)
+#define Monster_FieldRaceBoosts (*(uint16_t (*)[])0x5dce18)   /* Field-spell lookup table indexed by monster race: entry = race + (fieldKind - KIND_FOREST) * 24; nonzero entri */
+#define Monster_FieldAttributeBoosts (*(uint16_t (*)[])0x5dcf38)   /* Field-spell lookup table indexed by monster attribute: entry = attribute + fieldKind * 8 - KIND_GAIA_POWER * 8 */
+#define Monster_FieldAttributeBoosts2 (*(uint16_t (*)[])0x5dcf98)   /* Second half (+0x60 up to , 6 more field spells x 8 attributes) of the field-spell attribute boost data, used a */
+#define Duel_KeyCardKinds (*(uint16_t (*)[])0x5dcff8)   /* Small table of special card kinds read with a 4-byte stride (GAME_VAR(uint16_t,  + i*4), first entry 0x2e1) an */
 #define EndPhase_List GAME_VAR(uint32_t, 0x5dd010)
 #define StandbyPhase_List GAME_VAR(uint32_t, 0x5dd038)
 #define Summon_Negators GAME_VAR(uint32_t, 0x5dd0a4)
 #define Cpu_Responses GAME_VAR(uint32_t, 0x5dd0a8)
+#define Cpu_ChainResponses (*(uint32_t (*)[])0x5dd308)   /* Second table of CPU chain-response candidates (8-byte entries, first value 0x3fb) iterated in Cpu_PickChain be */
 #define Cpu_PlayFirst GAME_VAR(uint32_t, 0x5dd3c8)
 #define Cpu_PlayMain GAME_VAR(uint16_t, 0x5dd4c0)
 #define Cpu_PlayInBattle GAME_VAR(uint32_t, 0x5dd850)
 #define Cpu_MonsterEffects GAME_VAR(uint32_t, 0x5dd858)
 #define Cpu_PlayLast GAME_VAR(uint32_t, 0x5dd8d0)
 #define Menu_ActionOrder GAME_VAR(uint32_t, 0x5dd980)
+#define Dialog_DigitStrings (*(uint32_t (*)[])0x5dd9ac)   /* Table of replacement strings indexed by digit character in Dialog_FormatText; each digit 0-9 in formatted dial */
+#define Deck_StarterRecipe (*(int32_t (*)[])0x5dd9b4)   /* Data block used by Deck_MakeStarter to build the starter deck: an entry count (0x2a) followed by card kind/cou */
 #define Sfx_CutFadeFrames GAME_VAR(int32_t, 0x5dda94)
+#define Sfx_LengthScale GAME_VAR(float, 0x5dda98)   /* Float constant 1000.0f; Sfx_ReadLength multiplies sampleLength/rate by it to convert sound chunk lengths into  */
+#define Picture_IidIPicture (*(uint32_t (*)[])0x5ddaa0)   /* 16-byte GUID {7BF80980-BF32-101A-8BBB-00AA00300CAB} = IID_IPicture, passed to the OLE helper (ord418) in Pictu */
+#define Net_Dp8SpSerialGuid (*(uint32_t (*)[])0x5ddab0)   /* 16-byte DirectPlay 8 service provider GUID, first dword 0x995513af (DP8SP_SERIAL). Compared against enumerated */
+#define Net_Dp8SpTcpipGuid (*(uint32_t (*)[])0x5ddac0)   /* 16-byte DirectPlay 8 service provider GUID, first dword 0xebfe7ba0 (DP8SP_TCPIP). Session_GetProviderCaps copi */
+#define Net_Dp8SpModemGuid (*(uint32_t (*)[])0x5ddad0)   /* 16-byte DirectPlay 8 service provider GUID, first dword 0x743b5d60 (DP8SP_MODEM). Checked among the known prov */
+#define Net_Dp8SpIpxGuid (*(uint32_t (*)[])0x5ddae0)   /* 16-byte DirectPlay 8 service provider GUID, first dword 0x6d4a3650 (DP8SP_IPX). Checked among the known provid */
+#define Net_IidDplay8Peer (*(uint32_t (*)[])0x5ddaf0)   /* Interface GUID, first dword 0x5102dacf (IID_IDirectPlay8Peer); passed as riid to CoCreateInstance in NetPeer_I */
+#define Net_ClsidDplay8Peer (*(uint32_t (*)[])0x5ddb00)   /* COM class GUID, first dword 0x286f484d (CLSID_DirectPlay8Peer); passed as rclsid to CoCreateInstance in NetPee */
+#define Net_IidDplay8Address (*(uint32_t (*)[])0x5ddb10)   /* Interface GUID, first dword 0x83783300 (IID_IDirectPlay8Address); riid for CoCreateInstance of the DirectPlay  */
+#define Net_ClsidDplay8Address (*(uint32_t (*)[])0x5ddb20)   /* COM class GUID, first dword 0x934a9523 (CLSID_DirectPlay8Address); rclsid for CoCreateInstance of the address  */
+#define Sound_IidDirectSound (*(uint32_t (*)[])0x5ddb30)   /* Interface GUID, first dword 0x279afa83 (IID_IDirectSound); riid for CoCreateInstance in DirectSound_Init, resu */
+#define Sound_ClsidDirectSound (*(uint32_t (*)[])0x5ddb40)   /* COM class GUID, first dword 0x47d4d946 (CLSID_DirectSound); rclsid for CoCreateInstance in DirectSound_Init. */
+#define Input_GuidSysKeyboard (*(uint32_t (*)[])0x5ddb50)   /* Device GUID, first dword 0x6f1d2b61 (GUID_SysKeyboard); passed as rguidInstance to IDirectInput8::CreateDevice */
+#define Input_IidDinputDevice2 (*(uint32_t (*)[])0x5ddbf0)   /* Interface GUID, first dword 0x5944e682 (IID_IDirectInputDevice2A); riid for QueryInterface in DirectPad_Open,  */
+#define Com_IidDirectInput (*(uint32_t (*)[])0x5ddc00)   /* 16-byte COM GUID IID_IDirectInput (89521360-AA8A-11CF-...) passed as the riid argument to CoCreateInstance whe */
+#define Com_ClsidDirectInput8 (*(uint32_t (*)[])0x5ddc10)   /* 16-byte COM GUID CLSID_DirectInput8 (25E609E0-B259-11CF-...) passed as the rclsid argument to CoCreateInstance */
+#define Com_IidDirectDraw (*(uint32_t (*)[])0x5ddc20)   /* 16-byte COM GUID IID_IDirectDraw (6C14DB80-...) passed as the riid argument when creating the DirectDraw objec */
+#define Com_ClsidDirectDraw (*(uint32_t (*)[])0x5ddc30)   /* 16-byte COM GUID CLSID_DirectDraw (D7B70EE0-4340-11CF-...) passed as the rclsid argument to CoCreateInstance. */
 #define LengthError_Vtable (*(uint32_t (*)[])0x5ddc44)
 #define LogicError_Vtable (*(uint32_t (*)[])0x5ddc64)
 #define OutOfRange_Vtable (*(uint32_t (*)[])0x5ddc74)
+#define Data_DIKbDataFormat (*(uint32_t (*)[])0x5ddc98)   /* The c_dfDIKeyboard DIDATAFORMAT structure (magic 0x18) passed to IDirectInputDevice::SetDataFormat for the key */
+#define Data_DIJoyDataFormat (*(uint32_t (*)[])0x5ddcb0)   /* The c_dfDIJoystick DIDATAFORMAT structure (magic 0x18) passed to IDirectInputDevice::SetDataFormat for the joy */
+#define Locale_SemicolonStr (*(char (*)[])0x5ddd34)   /* The one-character string ";", used as the category separator when building the composite locale string and in  */
+#define Locale_EqSemicolonStr (*(char (*)[])0x5ddd38)   /* The two-character string "=;", used as the delimiter set for Crt_StrFindAny when parsing locale entries. */
+#define Locale_EqualsStr (*(char (*)[])0x5ddd3c)   /* The one-character string "=", used to join names and values when concatenating locale composite strings. */
+#define Locale_UnderscoreStr (*(char (*)[])0x5ddd44)   /* The one-character string "_", prepended to the alternate name field (record+0x40) in Locale_CombineNameRecord. */
 #define TypeInfo_Vtable (*(uint32_t (*)[])0x5ddd4c)
+#define Crt_MsvcExceptionRecord (*(uint32_t (*)[])0x5ddd50)   /* Exception record template starting with the MSVC C++ exception code 0xE06D7363 ('msc'); read in Crt_ThrowExcep */
 #define Exception_Vtable (*(uint32_t (*)[])0x5ddd90)
+#define Crt_DivideBugX GAME_VAR(double, 0x5dde28)   /* The double x in Crt_HasDivideBug's x - (x/y)*y remainder test used to detect the x87 divide bug; its divisor y */
+#define Crt_DivideTestDivisor GAME_VAR(double, 0x5dde30)   /* Constant 0x80000000-pattern double used by the CRT's divide-by-zero probe (_x87divide probe: rest = x - x/y*y; */
+#define Crt_ProcessorFeatureName (*(char (*)[])0x5dde38)   /* Text "IsProcessorFeaturePresent" , API name looked up via GetProcAddress during CRT init. */
+#define Crt_PositiveZero GAME_VAR(double, 0x5dde60)   /* +0.0 constant the CRT's _positive helper compares a double against (*value >= 0.0). */
+#define Crt_CharTypes (*(uint8_t (*)[])0x5dde70)   /* CRT character-classification table indexed by char (low nibble = char class) and also passed as the 1-char pro */
+#define Crt_PrintfStateTable (*(uint8_t (*)[])0x5dde90)   /* printf state-machine table in Output_PrintfCore: indexed by (char class * 8 + state), high nibble of the signe */
+#define Runtime_NewlineCrLf (*(char (*)[])0x5de870)   /* "\n\n" text appended between the program name and the error message when the runtime reports an error. */
+#define Movie_IidIMultiMediaStream (*(uint32_t (*)[])0x5dea80)   /* GUID {B502D1BC-9A6F-11D0-8FDE-00C04FD9189D} = IID_IMultiMediaStream; queried on the AM multi-media-stream obje */
+#define Movie_IidIDirectDrawMediaStream (*(uint32_t (*)[])0x5dea90)   /* GUID {F4104FCE-9A70-11D0-8FDE-00C04FD9189D}; queried on the video media stream in Movie_CreateFrame to obtain  */
+#define DShow_Iid54C719C0 (*(uint32_t (*)[])0x5deaa0)   /* DirectShow multimedia-streaming GUID used as the riid of CoCreateInstance in DShowReader_Open when creating th */
+#define DShow_IidIAudioMediaStream (*(uint32_t (*)[])0x5deab0)   /* GUID {F7537560-...-00C04FD9189D}; queried in DShowReader_Open on the media stream at base+0x20 to obtain the a */
+#define Movie_ClsidAMultiMediaStream (*(uint32_t (*)[])0x5deac0)   /* GUID {49C47CE5-9A74-11D0-8FDE-00C04FD9189D} = CLSID_AMultiMediaStream; created via CoCreateInstance in DShowRe */
+#define Movie_IidIMediaStream (*(uint32_t (*)[])0x5dead0)   /* GUID {BEBE595C-9A6F-11D0-8FDE-00C04FD9189D} = IID_IMediaStream; used as riid when creating the CLSID_AMultiMed */
+#define Guid_IidIBaseFilter (*(uint32_t (*)[])0x5deae0)   /* 16-byte DirectShow GUID whose first dword is 0x56A868B3 (the well-known IID_IBaseFilter). Passed as the riid a */
+#define Guid_ClsidAudioData (*(uint32_t (*)[])0x5deaf0)   /* 16-byte DirectShow multimedia-streaming GUID (first dword 0xF2468580, the CLSID_AMAudioData / IAudioMediaStrea */
+#define Guid_IidDDrawStreamSample (*(uint32_t (*)[])0x5deb00)   /* 16-byte DirectShow multimedia-streaming GUID (first dword 0xA35FF56B, companion of the IDirectDraw streaming i */
+#define Guid_IidDDrawMediaStream (*(uint32_t (*)[])0x5deb10)   /* 16-byte DirectShow multimedia-streaming GUID (first dword 0xA35FF56A, the known IID_IDirectDrawMediaStream). U */
+#define DShow_ThrowInfo GAME_VAR(uint32_t, 0x5e6b98)   /* Throw-site descriptor passed as the second argument to Crt_ThrowException when DShowReader_Create reports 'Ini */
+#define LengthError_ThrowInfo GAME_VAR(uint32_t, 0x5e8f98)   /* Throw-site descriptor passed to Crt_ThrowException when raising std::length_error (String_ThrowLengthError and */
+#define LogicError_ThrowInfo GAME_VAR(uint32_t, 0x5e9008)   /* Throw-site descriptor passed to Crt_ThrowException when rethrowing a copied std::logic_error from LogicError_T */
+#define OutOfRange_ThrowInfo GAME_VAR(uint32_t, 0x5e90c0)   /* Throw-site descriptor passed to Crt_ThrowException when raising std::out_of_range (String_ThrowOutOfRange and  */
+#define Crt_InitializerTable (*(uint32_t (*)[])0x5eb000)   /* Start of the dynamic-initializer function-pointer table (MSVC-style __xi_a..__xi_z) walked by Crt_CallAllPtrs  */
+#define Crt_ConstructorTable (*(uint32_t (*)[])0x5eb3e8)   /* Start of the initial-constructor function-pointer table (MSVC-style __xc_a..__xc_z, static object constructors */
+#define Crt_ExitPtrsA (*(uint32_t (*)[])0x5eb400)   /* Start of the first table of function pointers walked by Crt_CallAllPtrs during exit (currently empty, all null */
+#define Crt_ExitPtrsAEnd GAME_VAR(uint32_t, 0x5eb408)   /* End sentinel (null) marking the end of the first exit-callback pointer table. */
+#define Crt_ExitPtrsB (*(uint32_t (*)[])0x5eb40c)   /* Start of the second table of function pointers walked by Crt_CallAllPtrs during exit (currently empty, all nul */
+#define Crt_ExitPtrsBEnd GAME_VAR(uint32_t, 0x5eb414)   /* End sentinel (null) marking the end of the second exit-callback pointer table. */
 #define Session_NextHostId GAME_VAR(uint32_t, 0x5eb420)
+#define Session_HostAddress (*(uint32_t (*)[])0x5eb424)   /* Buffer holding the host address written into the DirectPlay session description when enumerating or hosting a  */
+#define Session_HostNameBuffer (*(uint32_t (*)[])0x5eb430)   /* Buffer holding the wide-character session name written into the session description during host enumeration/ho */
 #define DataFile_BaseNames (*(uint32_t (*)[])0x5eb444)
 #define BustUp_LastTurn GAME_VAR(int32_t, 0x5eb558)
+#define Text_TxtSuffix (*(char (*)[])0x5eb55c)   /* The string ".txt", appended after a number to build bust-up/replay file names. */
 #define Edition_Current GAME_VAR(uint32_t, 0x5eb600)   /* 0 Yugi, 1 Kaiba, 2 Joey */
 #define Edition_Names (*(uint32_t (*)[])0x5eb604)
 #define Config_DisplayMode GAME_VAR(uint32_t, 0x5eb610)
 #define Config_Language GAME_VAR(uint32_t, 0x5eb614)   /* 0 Japanese, 1 English, 2 German, 3 French, 4 Italian, 5 Spanish */
+#define Game_FrameTime GAME_VAR(uint32_t, 0x5eb618)   /* Frame time value given to the pace/clock (30 by default); the -speedy option changes it to 60. */
+#define Path_Separator (*(char (*)[])0x5eb634)   /* The string "/", appended between folder names and file names when building file paths (audio paths, list scree */
+#define App_OptHardware (*(char (*)[])0x5eb7a0)   /* Command-line option string "-h"; when present, display emulation is disabled (hardware rendering only). */
+#define App_OptEmulation (*(char (*)[])0x5eb7a4)   /* Command-line option string "-e"; when present, the display is forced to emulation-only mode. */
+#define DiscardDialog_ListCardPath (*(char (*)[])0x5eb89c)   /* File path text ("Mege/card/list_card.txt") used by the discard dialog to load the card list. */
+#define CardInfo_ColorTagSuffix (*(char (*)[])0x5eb8d4)   /* Text constant ">" appended after a formatted color hex value when building a color tag string in the card info */
+#define NetPeer_AppGuid (*(uint8_t (*)[])0x5ebaa0)   /* Application/GUID blob passed to WinApp_GetCurrentWindow and Session_Construct when initializing the network se */
+#define Prize_YouGetPath (*(char (*)[])0x5ebab0)   /* Relative path "duel/get/youget.txt" of the prize card list, combined with the game folder path in Prize_InitCa */
+#define Shared_CurrentDirName (*(char (*)[])0x5ebb00)   /* The "." string: used as a default window/list heading and title, as a store path, and in FileFinder_Next to sk */
 #define TextLayout_HangingChars (*(uint8_t (*)[])0x5ebe58)
+#define TextLayout_TagEndChar (*(char (*)[])0x5ebe64)   /* The ">" character string used as the terminator when matching a markup tag in text layout/parsing. */
+#define WarningWindow_HrTag (*(char (*)[])0x5ebe8c)   /* The markup tag "<HR>" whose length is measured when filling the warning window text. */
 #define Hint_Wanted GAME_VAR(int32_t, 0x5ebee4)   /* Help text the duel wants shown, -1 for none. */
+#define HelpTip_HelpFilePath (*(char (*)[])0x5ebee8)   /* Relative path "duel/help/help.txt" of the help file, combined with the game folder in HelpTip_Construct. */
 #define TrunkPanel_ScrollTop GAME_VAR(int32_t, 0x5ebf10)
+#define NewBadge_Picture GAME_VAR(uint32_t, 0x5ebf14)   /* Cached picture/id of the 'new card' badge (field 0x38 of the card record), 0xffffffff when no badge is set. */
+#define NewBadge_PictureInfo GAME_VAR(uint32_t, 0x5ebf18)   /* Cached picture-info value of the 'new card' badge (field 0x44 of the card record), 0xffffffff sentinel, copied */
 #define TrunkPanel_ButtonFiles (*(uint32_t (*)[])0x5ebf20)
 #define SortPanel_ButtonFiles (*(uint32_t (*)[])0x5ebf40)   /* 7 per page. */
 #define QuestionWindow_ButtonFiles (*(uint32_t (*)[])0x5ebf78)   /* 2 per kind. */
 #define NoticeWindow_Kinds (*(uint32_t (*)[])0x5ebf88)   /* Layout file, button count, button file, default button. */
+#define NoticeWindow_ButtonCounts (*(int32_t (*)[])0x5ebf8c)   /* Table of button counts per notice kind and page, indexed by (page + kind*4). */
+#define NoticeWindow_ButtonNames (*(uint32_t (*)[])0x5ebf90)   /* Table of pointers to button resource-name strings, indexed by (page + kind*4 + i) when loading notice window b */
+#define NoticeWindow_DefaultChoice (*(int32_t (*)[])0x5ebf94)   /* Table of default/chosen button indexes per notice kind (-1 meaning none), read in NoticeWindow_ShowButtons. */
+#define WarningWindow_TextPointers (*(uint32_t (*)[])0x5ebfe8)   /* Array of string pointers indexed by the window's text id (self+0xBC) plus i, giving the message lines shown by */
+#define SideBalance_FontFile (*(char (*)[])0x5ec3c8)   /* Path literal "deck_c/font.txt", used to locate the deck-screen font file. */
+#define Path_Backslash (*(char (*)[])0x5ec648)   /* The "\" path-separator literal, concatenated between folder names and file names all over the file-handling co */
+#define WindowStack_StarText (*(char (*)[])0x5ec678)   /* The "*" literal: stored into a window-stack frame field on open and used as a dialog body on the title screen  */
 #define Language_Names (*(uint32_t (*)[])0x5ec68c)
+#define JapaneseTextFactory_Punctuation (*(char (*)[])0x5ec6d8)   /* Shift-JIS Japanese punctuation text ("。、"...) measured when the Japanese text box is created. */
+#define Text_Newline (*(char (*)[])0x5ec804)   /* The "\n" literal, appended by GameFile_ReadQuoted and searched for by Dialog_FormatText to split lines. */
+#define WavFile_OpenErrorSuffix (*(char (*)[])0x5ec910)   /* Shift-JIS Japanese text appended after the file name in sound-open failure messages ("... のタ..."), also reused */
 #define Canvas_RemapLevel GAME_VAR(uint32_t, 0x5ec964)
+#define Canvas_YgaExtension (*(char (*)[])0x5ec968)   /* The "yga" file-extension literal compared against image file endings in Canvas_Load and Surface_Load. */
 #define Canvas_ScaleAlphaLevel GAME_VAR(uint32_t, 0x5ec96c)
 #define Canvas_CopyAlphaLevel GAME_VAR(uint32_t, 0x5ec970)
+#define FileFinder_AllFilesPattern (*(char (*)[])0x5ec9e4)   /* The "*.*" wildcard pattern used as the default search pattern when constructing a file finder. */
 #define Display_ColorDepth GAME_VAR(int32_t, 0x5eca08)   /* -1 until it is read */
+#define DirectInput_CreateProcName (*(char (*)[])0x5eca0c)   /* The "DirectInputCreateA" proc name looked up in the DirectInput DLL via GetProcAddress. */
 #define DirectSound_InitError GAME_VAR(uint32_t, 0x5eca2c)
 #define Display_EmulationOnly GAME_VAR(uint8_t, 0x5eca30)   /* DirectDraw is started without hardware. */
+#define GameFile_WriteMode (*(char (*)[])0x5eca74)   /* The "w" fopen mode string passed to Crt_FOpen when saving lines to a game file. */
+#define Font_MSGothicFaceName (*(char (*)[])0x5ecadc)   /* Shift-JIS font face name "ＭＳゴシック" (MS Gothic), selected as face index 3 in Font_SetFaceByIndex. */
+#define Font_FaceMSName (*(char (*)[])0x5ecaec)   /* Shift-JIS face-name string starting with 'ＭＳ' returned by Font_SetFaceByIndex for font index 2 (an MS Gothic / */
 #define Movie_Backend GAME_VAR(uint32_t, 0x5ecb4c)   /* 0 the silent stand-in, 1 DirectShow */
 #define Wipe_DitherOrder (*(int32_t (*)[])0x5ece1c)
+#define Random_Mag01 (*(uint32_t (*)[])0x5ece9c)   /* Lookup table used by Random_Next (state[0x271] index) , the Mersenne-Twister-style mag01 pair {0, 0x9908b0df}. */
+#define Sound_LoadLogText (*(char (*)[])0x5ecea4)   /* Text constant 'CSound::Load ' concatenated by Sound_Load when building the load message for a sound. */
+#define Int64_ZeroText (*(char (*)[])0x5eceb4)   /* Text constant "0" returned by Int64_ToString when the value is zero. */
 #define Window_NeedsClass GAME_VAR(uint8_t, 0x5eceb8)   /* the window class is not registered yet */
 #define Fusion_Pairs GAME_VAR(uint32_t, 0x5ecf10)   /* the fusion monster and its two materials */
 #define Fusion_Triples GAME_VAR(uint32_t, 0x5ed048)   /* the fusion monster and its three materials */
@@ -5913,15 +6048,20 @@ typedef struct WinApp WinApp;
 #define Menu_TextTwoTributes GAME_VAR(uint32_t, 0x5efa34)   /* number of a message */
 #define Menu_TextSecondTribute GAME_VAR(uint32_t, 0x5efa3c)   /* number of a message */
 #define EndPhase_SearchCards GAME_VAR(uint16_t, 0x5efa44)
+#define EndPhase_SearchCardTable (*(uint16_t (*)[])0x5efa48)   /* 6-byte-stride table scanned by EndPhase_AskSearchCards; the uint16 at offset 0 of each record (a card id / con */
 #define EndPhase_SearchCardCount GAME_VAR(uint32_t, 0x5efa64)
 #define Battle_Steps GAME_VAR(uint32_t, 0x5efa68)
+#define Cpu_SelectionTable (*(uint16_t (*)[])0x5efaf4)   /* Table of uint16 card ids (e.g. 0x150, 0x1f0, ...) scanned with stride 2 by Cpu_ChooseFromSelection when pickin */
 #define Cpu_GoodCards GAME_VAR(uint32_t, 0x5efb1c)
 #define Cpu_MainSteps GAME_VAR(uint32_t, 0x5efb50)
 #define Cpu_TurnSteps GAME_VAR(uint32_t, 0x5efb78)
 #define Player_TurnSteps GAME_VAR(uint32_t, 0x5efb94)
 #define Duel_Steps GAME_VAR(uint32_t, 0x5efbb0)
+#define Save_DefaultName (*(char (*)[])0x5efbc0)   /* Built-in default profile name "YUGI"; Save_SetDefaultName copies up to 8 bytes of it into Save_Name. */
 #define Language_Current GAME_VAR(uint16_t, 0x5efbc8)
 #define Card_Limits GAME_VAR(uint32_t, 0x5efbcc)
+#define Dialog_AtSign (*(char (*)[])0x5efd3c)   /* Text constant "@" used by Dialog_FormatText when scanning dialog strings for '@' format markers. */
+#define Dialog_TextPrefix (*(char (*)[])0x5efd40)   /* Text constant "@0"; Dialog_FormatText strips this two-character prefix from the start of a dialog text before  */
 #define Sfx_Table (*(uint32_t (*)[])0x5efd48)
 #define Sfx_TableVolumes GAME_VAR(int32_t, 0x5efd54)   /* The volume column of Sfx_Table, one every 16 bytes. */
 #define Audio_VolumeSteps (*(uint32_t (*)[])0x5f09c0)
@@ -5930,19 +6070,43 @@ typedef struct WinApp WinApp;
 #define Music_AudibleVolume GAME_VAR(uint32_t, 0x5f0a28)   /* 127, or 0 to silence the music. */
 #define Music_Table (*(uint32_t (*)[])0x5f0a30)
 #define Music_TableVolumes GAME_VAR(uint32_t, 0x5f0a3c)
+#define Crt_InitHook GAME_VAR(uint32_t, 0x5f0c58)   /* Function pointer (default ) that Crt_RunInitializers invokes at program startup if non-zero. */
+#define Crt_ThreadStartHook GAME_VAR(uint32_t, 0x5f0c5c)   /* Function pointer (default ) called cdecl by the CRT thread start routine as the thread body. */
+#define Crt_ThreadEndHook GAME_VAR(uint32_t, 0x5f0c60)   /* Function pointer (default ) that CRT_EndThread calls when a thread finishes, mirroring Crt_ThreadStartHook. */
+#define Locale_DefaultName (*(char (*)[])0x5f0c64)   /* Static built-in "C" locale name; Locale_InstallCategory skips Crt_Free when the previously installed pointer e */
+#define Locale_CurrentName (*(char (*)[])0x5f0c68)   /* Buffer holding the currently selected locale/category name, initialized to "C"; Locale_ResolveName compares ag */
+#define Locale_RecordName (*(char (*)[])0x5f0cec)   /* Buffer where Locale_ResolveName builds the combined name record via Locale_CombineNameRecord and which it retu */
 #define Locale_Categories (*(uint32_t (*)[])0x5f0d74)
+#define Locale_CategoryRecords (*(uint32_t (*)[])0x5f0d7c)   /* Start of the locale category table walked by Locale_Configure: 12-byte records, five of them (, , , , ). This  */
+#define Crt_MbcpGroupFlags (*(uint8_t (*)[])0x5f0de0)   /* One flag byte per lead-byte range group (values 1, 2, 4, 8), sitting just before the codepage table and indexe */
+#define Crt_MbcpTable (*(uint32_t (*)[])0x5f0de8)   /* Multibyte codepage info table used by Crt_SetMbCp: five 0x30-byte records ending . Each record: codepage dword */
+#define Crt_ExitFn GAME_VAR(uint32_t, 0x5f0ee0)   /* Function pointer invoked as CALL_CDECL(ptr, 0xff) at the end of Crt_FatalExit, after Runtime_ErrorReport - the */
 #define Crt_AppType GAME_VAR(uint32_t, 0x5f0ee4)
 #define Crt_Locks (*(uint32_t (*)[])0x5f0ef0)
+#define Crt_LockSection2 GAME_VAR(uint32_t, 0x5f0f14)   /* pointer to a CRITICAL_SECTION () initialized at startup */
+#define Crt_LockSection1 GAME_VAR(uint32_t, 0x5f0f24)   /* pointer to a CRITICAL_SECTION () initialized at startup */
+#define Crt_LockSection0 GAME_VAR(uint32_t, 0x5f0f34)   /* pointer to a CRITICAL_SECTION () initialized at startup */
 #define Thread_TlsSlot GAME_VAR(uint32_t, 0x5f0fc0)
 #define Crt_InconsistencyHandler GAME_VAR(uint32_t, 0x5f0fc4)
 #define Float_FormatHook GAME_VAR(uint32_t, 0x5f0fd0)
 #define Float_CropZerosHook GAME_VAR(uint32_t, 0x5f0fd4)
 #define Float_AssignHook GAME_VAR(uint32_t, 0x5f0fd8)
 #define Float_ForcePointHook GAME_VAR(uint32_t, 0x5f0fdc)
+#define Float_IsPositiveHook GAME_VAR(uint32_t, 0x5f0fe0)   /* function pointer to the float sign-check hook (AT_Crt_IsPositive) used by float formatting/parsing */
+#define Float_FormatFnHook GAME_VAR(uint32_t, 0x5f0fe4)   /* function pointer to the float formatting hook (AT_Crt_FormatFloat) */
 #define Ctype_Table GAME_VAR(uint32_t, 0x5f0fe8)
+#define Ctype_WideTable GAME_VAR(uint32_t, 0x5f0fec)   /* pointer to the current wide-character classification table; defaults to the static table , or to a heap copy ( */
+#define Ctype_DefaultWideTable (*(uint16_t (*)[])0x5f0ff2)   /* static default (C locale) wide-character classification table, indexed as uint16 per character */
 #define Locale_MaxCharBytes GAME_VAR(int32_t, 0x5f11f4)
 #define Locale_DecimalPoint GAME_VAR(uint8_t, 0x5f11f8)
+#define Locale_UsesDotPoint GAME_VAR(uint32_t, 0x5f11fc)   /* flag set to 1 when the locale decimal point is the standard '.' */
 #define Printf_NullText GAME_VAR(uint32_t, 0x5f1200)
+#define Printf_DefaultNullText GAME_VAR(uint32_t, 0x5f1204)   /* pointer to the default '(null)' substitute string used by printf when a %s argument is NULL */
+#define Errno_OsErrorTable (*(uint32_t (*)[])0x5f1208)   /* static table of {OS error, errno} pairs scanned by Errno_MapOsError up to  */
+#define Locale_StringTable (*(char (*)[])0x5f1370)   /* static table of ~26 locale strings (accessed by Locale_GetTableString); it directly follows the end of the err */
+#define Locale_LangIds (*(uint16_t (*)[])0x5f1814)   /* Table of 10 uint16_t language IDs (0xc1a0c0c = little-endian words 0x0a0c,0x01c1,0x0000...), scanned by Locale */
+#define Locale_CountryTable (*(uint32_t (*)[])0x5f1828)   /* String table of 0x16 (22) country names searched by Locale_SearchStringTable to fill Locale_WantedCountry. */
+#define Locale_LanguageTable (*(uint32_t (*)[])0x5f18e0)   /* String table of 0x40 (64) language names searched to fill Locale_WantedLanguage. */
 #define Time_ZoneSeconds GAME_VAR(int32_t, 0x5f1af0)
 #define Time_UsesDaylight GAME_VAR(int32_t, 0x5f1af4)
 #define Time_DaylightBias GAME_VAR(uint32_t, 0x5f1af8)
@@ -5956,10 +6120,24 @@ typedef struct WinApp WinApp;
 #define Time_DstEndMs GAME_VAR(uint32_t, 0x5f1ba0)
 #define Time_DaysBeforeMonth (*(int32_t (*)[])0x5f1bd4)
 #define Sbh_Threshold GAME_VAR(uint32_t, 0x5f1c14)
+#define Stdio_Files (*(uint8_t (*)[])0x5f1c18)   /* CRT _iob array: 20 FILE control blocks of 0x20 bytes each; Stdio_Init fills the FILES[] pointer table with the */
+#define Stdio_ConsoleFile (*(uint8_t (*)[])0x5f1e98)   /* Standalone FILE control block (first dword 0xffffffff = fd -1) substituted when a stream has no real file desc */
+#define Scanf_SetBuffer (*(char (*)[])0x5f1ec4)   /* 256-byte scratch buffer used by the scanf engine to hold the characters of a %[...] scan set (initial fill 0x5 */
+#define Crt_DefaultXcptCode GAME_VAR(uint32_t, 0x5f1ec8)   /* Static DWORD holding 0xc0000005 (STATUS_ACCESS_VIOLATION); serves as the default per-thread exception-info poi */
 #define Except_FirstMathEntry GAME_VAR(uint32_t, 0x5f1f40)
 #define Except_MathEntryCount GAME_VAR(uint32_t, 0x5f1f44)
 #define Except_TableCount GAME_VAR(uint32_t, 0x5f1f4c)
+#define Except_ActTable (*(uint32_t (*)[])0x5f1f50)   /* Exception action table of 8-byte records (code, action), sized by Except_TableCount ; scanned by Runtime_Error */
+#define Except_MessageTable (*(uint32_t (*)[])0x5f1f54)   /* Table of runtime-error message strings, entries read with an 8-byte stride (idx*8) by Runtime_ErrorReport and  */
+#define ExtFloat_DoubleFlag GAME_VAR(uint32_t, 0x5f1fe0)   /* Constant selector (0x400) passed as third argument to ExtFloat_Convert when converting to a 64-bit double. */
+#define ExtFloat_FloatFlag GAME_VAR(uint32_t, 0x5f1ff8)   /* Constant selector (0x80) passed as third argument to ExtFloat_Convert when converting to a 32-bit float. */
+#define Locale_TimeStrings GAME_VAR(uint32_t, 0x5f2010)   /* Pointer to the active time-format string data; Locale_InitTime points it at the loaded data or falls back to t */
+#define Locale_DefaultTimeStrings GAME_VAR(uint32_t, 0x5f2018)   /* Holds a pointer () to the built-in default time-format strings used when no localized data is available. */
+#define Locale_DefaultDecimalPoint (*(char (*)[])0x5f20c8)   /* Static '.' string (bytes 2E 00); used as the built-in numeric-locale string and as the sentinel value to detec */
+#define Locale_MonetaryStrings (*(uint32_t (*)[])0x5f20d0)   /* Array of pointers to default monetary-locale strings; Locale_InitMonetary uses it as the destination/base tabl */
 #define Locale_Conventions GAME_VAR(uint32_t, 0x5f2100)
+#define Float12_Pow10Positive (*(uint8_t (*)[])0x5f2110)   /* Table of positive powers of ten used by Float12_MultiplyPow10 (accessed as table =  - 0x60, 0x54 bytes per oct */
+#define Float12_Pow10Negative (*(uint8_t (*)[])0x5f2270)   /* Table of negative powers of ten (starts with 0.1 mantissa data, 0xcccdcccd) used by Float12_MultiplyPow10 when */
 #define Session_Instance GAME_VAR(Session *, 0x5f23d0)
 #define String_Blank GAME_VAR(uint8_t, 0x5f23d4)   /* an empty text */
 #define CardPack_File GAME_VAR(uint32_t, 0x5f23d8)
@@ -5981,8 +6159,10 @@ typedef struct WinApp WinApp;
 #define Event_CardId2 GAME_VAR(uint32_t, 0x5f25e0)
 #define Rand_Twister (*(uint32_t (*)[])0x5f25e8)   /* the generator object, then its state */
 #define Rand_TwisterIndex GAME_VAR(int32_t, 0x5f2fac)
+#define Cosines_State GAME_VAR(uint32_t, 0x5f2fb0)   /* Single dword block handed to Cosines_Init by Cosines_StaticInit; given only 4 bytes exist here (Game_FrameCoun */
 #define Game_FrameCount GAME_VAR(uint32_t, 0x5f2fb4)
 #define Game_Instance GAME_VAR(Game *, 0x5f2fb8)
+#define Audio_Disabled GAME_VAR(uint8_t, 0x5f2fbc)   /* Flag set to 1 when the '-nosound' command-line option is present; Game_RunLoop skips audio file initialization */
 #define Config_HasRegionFile GAME_VAR(uint8_t, 0x5f2fbd)
 #define FPS_IsShown GAME_VAR(uint8_t, 0x5f2fbe)
 #define DwordMap_Nil GAME_VAR(uint32_t, 0x5f2fc0)
@@ -5994,6 +6174,7 @@ typedef struct WinApp WinApp;
 #define CardView_Icons GAME_VAR(Layout *, 0x5f2fd8)   /* the list from duel/card/card.txt */
 #define Cursor_CardObject GAME_VAR(uint32_t, 0x5f2fdc)
 #define CardView_HoverGlow GAME_VAR(uint8_t, 0x5f2fe0)
+#define Color_HexText (*(char (*)[])0x5f2fe4)   /* Small static text buffer that Color_FormatHex fills with wsprintfA("%x", rgb) and returns to the caller. */
 #define CardArt_Users GAME_VAR(uint32_t, 0x5f2ff0)
 #define CardArt_MiniList GAME_VAR(Layout *, 0x5f2ff4)
 #define CardArt_FullList GAME_VAR(Layout *, 0x5f2ff8)
@@ -6016,35 +6197,45 @@ typedef struct WinApp WinApp;
 #define NetPeer_HostId GAME_VAR(uint32_t, 0x5f323c)
 #define FieldView_Instance GAME_VAR(FieldView *, 0x5f3244)
 #define DeckStore_Instance GAME_VAR(DeckStore *, 0x5f3248)
+#define Lan_NamesInit GAME_VAR(uint8_t, 0x5f3250)   /* one-shot flag guarding the destruction of the Lan_MyName string array */
 #define Match_Result GAME_VAR(uint32_t, 0x5f3254)   /* 0 while the match goes on. */
 #define Match_DuelResults (*(uint8_t (*)[])0x5f3258)   /* Per duel of the match: 1 and 2 who won, 3 a draw. */
 #define Match_DuelCount GAME_VAR(uint8_t, 0x5f325b)
 #define Lan_MyName GAME_VAR(uint32_t, 0x5f3260)   /* a String, its text, length and room follow */
 #define Lan_MyNameText GAME_VAR(uint32_t, 0x5f3264)
 #define Lan_MyNameLength GAME_VAR(uint32_t, 0x5f3268)
+#define Lan_MyRecordText GAME_VAR(uint32_t, 0x5f326c)   /* second text pointer (char*) for my side on the LAN screen, copied from screen field 0xb4 alongside Lan_MyNameL */
 #define Lan_TheirName GAME_VAR(uint32_t, 0x5f3270)   /* a String */
 #define Lan_TheirNameText GAME_VAR(uint32_t, 0x5f3274)
 #define Lan_TheirNameLength GAME_VAR(uint32_t, 0x5f3278)
+#define Lan_TheirRecordText GAME_VAR(uint32_t, 0x5f327c)   /* second text pointer (char*) for the opponent's side on the LAN screen, copied from field 0x3c alongside Lan_Th */
 #define DuelField_Instance GAME_VAR(DuelField *, 0x5f3280)   /* the duel screen: field, effects, dialogs */
 #define Duel_Version GAME_VAR(uint32_t, 0x5f3284)
 #define Duel_SetupSeat GAME_VAR(uint32_t, 0x5f3288)   /* bit 0 goes into Duel_Seats bit 0 */
 #define Duel_SetupOrder GAME_VAR(uint32_t, 0x5f328c)   /* bit 0 goes into Duel_Seats bit 3 */
 #define Duel_Seed GAME_VAR(uint32_t, 0x5f3290)
 #define Duel_Mode GAME_VAR(uint32_t, 0x5f3294)   /* 0 a duel, 1 a match, 3 over the network */
+#define DeckTable_SearchText (*(char (*)[])0x5f3298)   /* NUL-terminated text typed by the user for the deck-card search; read by DeckTable_TypeToFind and appended to b */
 #define ClickEffect_Pictures GAME_VAR(uint32_t, 0x5f329c)
+#define Hand_PositionsInit GAME_VAR(uint8_t, 0x5f32a0)   /* one-shot flag guarding the destruction of the Hand_Positions array */
 #define Hand_Positions (*(uint32_t (*)[])0x5f32a8)   /* two vectors of x, y pairs, one per player */
 #define Hand_PositionsFirst (*(uint32_t (*)[])0x5f32ac)
 #define Hand_PositionsLast (*(uint32_t (*)[])0x5f32b0)
+#define Hand_PositionsStart GAME_VAR(uint32_t, 0x5f32bc)   /* hand start position saved/restored as old_hand_start in DuelField_Init; part of the per-hand layout values eas */
+#define Hand_PositionsEnd GAME_VAR(uint32_t, 0x5f32c0)   /* hand end position saved/restored as old_hand_end in DuelField_Init; part of the per-hand layout values eased i */
 #define Hand_CardCount (*(int32_t (*)[])0x5f32c8)
 #define Hand_Width (*(int32_t (*)[])0x5f32d0)
 #define Pile_DeckThickness (*(uint32_t (*)[])0x5f32d8)
 #define Pile_GraveThickness (*(uint32_t (*)[])0x5f32e0)
 #define Pile_FusionThickness (*(uint32_t (*)[])0x5f32e8)
 #define RunStamp_Instance GAME_VAR(uint32_t, 0x5f32f0)
+#define ObjectList_DestructGuard GAME_VAR(uint8_t, 0x5f32f8)   /* One-shot guard flag for the ObjectList module: bit 0 is tested and set in ObjectList_DestructSet so the shared */
+#define ScreenObject_SortListGuard GAME_VAR(uint8_t, 0x5f32f9)   /* One-shot guard flag for the screen-object sort list: bit 0 is tested and set in ScreenObject_DestructSortList  */
 #define ScreenObject_SortList GAME_VAR(uint8_t, 0x5f3300)
 #define ScreenObject_SortFirst GAME_VAR(uint32_t, 0x5f3304)
 #define ScreenObject_SortLast GAME_VAR(uint32_t, 0x5f3308)
 #define ScreenObject_SortEnd GAME_VAR(uint32_t, 0x5f330c)
+#define ScreenObject_SetGuard GAME_VAR(uint8_t, 0x5f3310)   /* One-shot guard flag for the screen-object set: bit 0 is tested and set in ScreenObject_DestructSet to prevent  */
 #define ScreenObject_Set GAME_VAR(uint8_t, 0x5f3318)
 #define ScreenObject_SetHead GAME_VAR(uint32_t, 0x5f331c)
 #define ScreenObject_Count GAME_VAR(uint32_t, 0x5f3324)
@@ -6055,6 +6246,7 @@ typedef struct WinApp WinApp;
 #define ObjectSet_NilUsers GAME_VAR(uint32_t, 0x5f333c)
 #define ObjectList_NilUsers GAME_VAR(uint32_t, 0x5f3340)
 #define QuestionWindow_Layouts (*(uint8_t (*)[])0x5f3348)   /* Two strings. */
+#define QuestionWindow_LayoutIndex GAME_VAR(uint32_t, 0x5f3364)   /* Write index of the layout entry currently being built in QuestionWindow_ConstructLayouts; reset to 0 and bound */
 #define DialogList_Current GAME_VAR(uint32_t, 0x5f337c)
 #define Label_Pictures GAME_VAR(uint32_t, 0x5f3380)
 #define DeckEdit_Current GAME_VAR(uint32_t, 0x5f3384)
@@ -6078,6 +6270,8 @@ typedef struct WinApp WinApp;
 #define TextLayoutFactory_InitFlags GAME_VAR(uint8_t, 0x5f33c8)
 #define TextLayout_FactoryRef GAME_VAR(uint32_t, 0x5f33d0)
 #define TextLayout_Factory GAME_VAR(uint32_t, 0x5f33d4)
+#define TextLayout_ActiveFactory GAME_VAR(uint32_t, 0x5f33d8)   /* Pointer to the text layout factory object (TextLayout_FactoryRef), refreshed whenever TextLayoutFactory_SetLan */
+#define TextLayout_SelectedFactory GAME_VAR(uint32_t, 0x5f33dc)   /* Second pointer to the text layout factory object (TextLayout_FactoryRef), set to the same target as  in TextLa */
 #define Mouse_Object GAME_VAR(GameMouse *, 0x5f33e0)
 #define Pointer_Object GAME_VAR(uint32_t, 0x5f33e4)
 #define NumberFont_Users GAME_VAR(uint32_t, 0x5f33e8)
@@ -6127,9 +6321,15 @@ typedef struct WinApp WinApp;
 #define WinApp_MainExitGuard GAME_VAR(uint8_t, 0x5f3520)
 #define WinApp_OwnsMain GAME_VAR(uint8_t, 0x5f3528)
 #define WinApp_OwnedMain GAME_VAR(uint32_t, 0x5f352c)
+#define Canvas_CosinesAReady GAME_VAR(uint8_t, 0x5f3531)   /* One-shot init flag for the first cosine table: checked in Canvas_DrawRotated, and bit 0 set right after Cosine */
+#define Canvas_CosinesBReady GAME_VAR(uint8_t, 0x5f3533)   /* One-shot init flag for the second cosine table: checked in Canvas_DrawRotatedKeyed, and bit 0 set right after  */
 #define Canvas_RemapTable (*(uint32_t (*)[])0x5f3534)
+#define Canvas_AlphaMixTable2 (*(uint32_t (*)[])0x5f5934)   /* Middle of the three 256-entry blend lookup tables (//) used together by Canvas_DrawAlphaMix to mix pixel compo */
+#define Canvas_AlphaMixTable3 (*(uint32_t (*)[])0x5f5d34)   /* Last of the three 256-entry blend lookup tables used by Canvas_DrawAlphaMix for alpha-blended pixel compositio */
 #define Canvas_CopyAlphaTable (*(uint32_t (*)[])0x5f6134)
+#define Canvas_MaskAlphaTable (*(uint32_t (*)[])0x5f6534)   /* 256-entry alpha lookup table filled/used by Canvas_SetAlphaFromMask, mapping masked source pixels to alpha val */
 #define Canvas_ScaleAlphaTable (*(uint32_t (*)[])0x5f6934)
+#define Movie_MediaStreamObj GAME_VAR(uint32_t, 0x5f6d38)   /* Global object/interface pointer passed to the movie stream object's method (vtbl+0x3c) when adding media strea */
 #define DirectInput_HolderExitGuard GAME_VAR(uint8_t, 0x5f6d40)
 #define DirectInput_Owned GAME_VAR(uint8_t, 0x5f6d48)
 #define DirectInput_Object GAME_VAR(uint32_t, 0x5f6d4c)
@@ -6139,6 +6339,7 @@ typedef struct WinApp WinApp;
 #define DirectSound_Owned GAME_VAR(uint8_t, 0x5f6d60)
 #define DirectSound_Object GAME_VAR(uint32_t, 0x5f6d64)
 #define DirectSound_Users GAME_VAR(uint32_t, 0x5f6d68)
+#define Sound_StringReleaser GAME_VAR(uint32_t, 0x5f6d6c)   /* Global ref-counted string helper object used as the `this` of AT_String_ReleaseRef to free temporary filename/ */
 #define Surface_RegistryFreed GAME_VAR(uint8_t, 0x5f6d70)
 #define Surface_Registry (*(uint8_t (*)[])0x5f6d78)   /* A set of every surface that exists. */
 #define Surface_RegistryHead GAME_VAR(uint32_t, 0x5f6d7c)
@@ -6158,9 +6359,13 @@ typedef struct WinApp WinApp;
 #define GameFile_SearchPathList GAME_VAR(uint32_t, 0x5f6dc4)
 #define GameFile_SearchPathsNext GAME_VAR(uint32_t, 0x5f6dc8)
 #define GameFile_SearchPathsPrev GAME_VAR(uint32_t, 0x5f6dcc)
+#define SpareTree_Initialized GAME_VAR(uint8_t, 0x5f6dd0)   /* One-byte guard flag set (bit 0) in SpareTree_StaticDestruct so the static spare-tree teardown runs only once. */
 #define SpareTree_Global GAME_VAR(uint8_t, 0x5f6dd8)
+#define SpareTree_Nodes GAME_VAR(uint32_t, 0x5f6ddc)   /* Pointer to the dynamically allocated spare-tree node pool; freed and cleared in SpareTree_StaticDestruct. */
+#define SpareTree_NodeCount GAME_VAR(uint32_t, 0x5f6de4)   /* Cleared to 0 together with SpareTree_Nodes in SpareTree_StaticDestruct; likely the node count (or secondary po */
 #define SpareTree_Nil GAME_VAR(uint32_t, 0x5f6de8)
 #define SpareTree_NilUsers GAME_VAR(int32_t, 0x5f6dec)
+#define PictureFactory_Initialized GAME_VAR(uint8_t, 0x5f6df0)   /* One-byte guard flag used by PictureFactory_StaticDestruct so the picture factory teardown runs only once. */
 #define PictureFactory_Global GAME_VAR(uint8_t, 0x5f6df8)
 #define Surface_DecoderFactory GAME_VAR(uint32_t, 0x5f6e00)
 #define Pixel_InverseTable (*(uint8_t (*)[])0x5f6e04)
@@ -6168,16 +6373,20 @@ typedef struct WinApp WinApp;
 #define Pixel_DiffTable (*(uint8_t (*)[])0x60ef03)
 #define Pixel_Scale565 (*(uint16_t (*)[])0x62ee04)   /* Every 565 color at every level. */
 #define Pixel_Scale555 (*(uint16_t (*)[])0x82ee04)   /* Every 555 color at every level. */
+#define Pixel_ColorTable (*(uint16_t (*)[])0x83ee04)   /* 16-bit color lookup table filled by Blit_BuildColorTables, which walks it as an int16_t* base; sits right afte */
 #define Pixel_MulTable (*(uint8_t (*)[])0xa2ee04)
 #define Pixel_AlphaTable (*(uint8_t (*)[])0xa3ed04)
 #define Input_ImeState GAME_VAR(uint32_t, 0xa3ee04)   /* 1 on, 2 off */
+#define Pad_StaticInitFlags GAME_VAR(uint8_t, 0xa3ee08)   /* Bitmask guard for module static destructors: bit0 = device vector released (DeviceVector_StaticDestruct), bit1 */
 #define Pad_DeviceVector GAME_VAR(uint8_t, 0xa3ee10)   /* The DirectInput devices found, 20 bytes each. */
 #define Pad_Devices GAME_VAR(uint32_t, 0xa3ee14)
 #define Pad_DevicesEnd GAME_VAR(uint32_t, 0xa3ee18)
+#define Pad_VectorSize GAME_VAR(uint32_t, 0xa3ee1c)   /* Cleared to 0 whenever the global pad device vector is constructed (DeviceVector_ConstructGlobal) or torn down  */
 #define Pad_ListOwned GAME_VAR(uint8_t, 0xa3ee20)
 #define Pad_List GAME_VAR(uint32_t, 0xa3ee24)
 #define Pad_ListUsers GAME_VAR(uint32_t, 0xa3ee28)
 #define Pad_DeviceCount GAME_VAR(uint32_t, 0xa3ee2c)
+#define Mem_PoolState (*(uint8_t (*)[])0xa3ee38)   /* Base of the fixed-slot memory pool: Mem_Alloc hands out 16-byte slots as  + slot*16. */
 #define Mem_Lock GAME_VAR(uint8_t, 0xa4ee38)
 #define Mem_LockFlags GAME_VAR(uint8_t, 0xa4ee54)
 #define Mem_FreeCount GAME_VAR(uint32_t, 0xa4ee58)
@@ -6185,16 +6394,30 @@ typedef struct WinApp WinApp;
 #define Mem_Pool GAME_VAR(uint32_t, 0xa52e5c)
 #define Mem_PoolReady GAME_VAR(uint8_t, 0xa52e60)
 #define Mem_LockPointer GAME_VAR(uint32_t, 0xa52e64)
+#define PoolTree_StaticGuard GAME_VAR(uint8_t, 0xa52e68)   /* Guard byte checked/set (bit0) by PoolTree_StaticDestruct before tearing down the global pool tree. */
+#define PoolTree_Object (*(uint8_t (*)[])0xa52e70)   /* The global pool-tree instance itself: constructed in place by PoolTree_ConstructGlobal and passed as the tree  */
 #define PoolTree_Nil GAME_VAR(uint32_t, 0xa52e88)
 #define PoolTree_NilUsers GAME_VAR(uint32_t, 0xa52e8c)
 #define Movie_HasDirectShow GAME_VAR(uint8_t, 0xa52e90)
+#define SurfaceFactory_StaticGuard GAME_VAR(uint8_t, 0xa52e98)   /* Guard byte (bit0) used by SurfaceFactory_StaticDestruct to release the surface factory only once. */
 #define Surface_FactoryRef GAME_VAR(uint8_t, 0xa52ea0)
 #define Surface_Factory GAME_VAR(uint32_t, 0xa52ea4)   /* Overrides which surface class is made, 0 for none. */
 #define Wipe_NoiseReady GAME_VAR(uint8_t, 0xa52eb0)
 #define Wipe_Noise GAME_VAR(uint32_t, 0xa52eb4)   /* 256 random bytes. */
+#define Wipe_StaticInitFlags GAME_VAR(uint8_t, 0xa52eb8)   /* Shared guard bitmask for wipe effects: bit0 = cosines tables released (WipeCosines_StaticDestruct), bit1 = noi */
 #define Wipe_CosinesReady GAME_VAR(uint8_t, 0xa52ec0)
 #define Wipe_CosinesObject GAME_VAR(uint32_t, 0xa52ec4)
+#define Wipe_Cosines (*(uint8_t (*)[])0xa52eca)   /* In-place Cosines object for the sway-rows wipe: Wipe_SwayRows2 initializes it with Cosines_Init and registers  */
+#define Wipe_Cosines2Ready GAME_VAR(uint8_t, 0xa52ecb)   /* Init-once guard flag for the second cosines wipe state: Wipe_SwayRows2 tests bit 0, and on first use sets it b */
+#define Wipe_Cosines1State GAME_VAR(uint8_t, 0xa52ecc)   /* Base of the static cosines state used by Wipe_SwayRows1; it is passed to Cosines_Init, which manages the init- */
+#define Wipe_Cosines1Ready GAME_VAR(uint8_t, 0xa52ecd)   /* Init-once guard byte (bit 0 = already initialized) for the cosines state ; Wipe_SwayRows1 checks it and sets i */
+#define SpareVector_Ready GAME_VAR(uint8_t, 0xa52ed4)   /* Init/destruct guard flag (bit 0) for the global spare vector: SpareVector_StaticDestruct only runs the element */
+#define SpareVector_Object GAME_VAR(uint32_t, 0xa52ed8)   /* Slot for the global spare-vector object set up by SpareVector_ConstructGlobal (the decompiler shows only its t */
+#define SpareVector_Begin GAME_VAR(uint32_t, 0xa52edc)   /* Pointer to the first element (the heap block) of the global spare vector; read as 'first' by SpareVector_Stati */
+#define SpareVector_End GAME_VAR(uint32_t, 0xa52ee0)   /* Pointer to the end (one past the last element) of the global spare vector; used as 'last' when SpareVector_Sta */
+#define SpareVector_CapEnd GAME_VAR(uint32_t, 0xa52ee4)   /* End of the allocated capacity of the global spare vector; zeroed together with Begin and End when SpareVector_ */
 #define Math_Cosines (*(int32_t (*)[])0xa52ee8)   /* 1 is 0x10000, a full turn is 0x200 entries. */
+#define Sound_SetReady GAME_VAR(uint8_t, 0xa536f0)   /* Guard flag (bit 0) checked by SoundSet_StaticDestruct so the sound set's static teardown runs only once; set j */
 #define Sound_Set GAME_VAR(uint8_t, 0xa536f8)   /* A set of every sound that exists. */
 #define Sound_SetHead GAME_VAR(uint32_t, 0xa536fc)
 #define Sound_SetCount GAME_VAR(uint32_t, 0xa53704)
@@ -6205,6 +6428,7 @@ typedef struct WinApp WinApp;
 #define Timer_SetHead GAME_VAR(uint32_t, 0xa5371c)
 #define Timer_SetCount GAME_VAR(uint32_t, 0xa53724)
 #define Timer_Caps GAME_VAR(uint8_t, 0xa53728)
+#define Timer_CapsInfo GAME_VAR(uint8_t, 0xa53729)   /* Base of the timer-capabilities record handed to TimerCaps_Init by TimerCaps_StaticInit (the queried wPeriodMin */
 #define Timer_MinPeriod GAME_VAR(uint32_t, 0xa53730)   /* milliseconds, 1 without the exact timer */
 #define Timer_UsesWinmm GAME_VAR(uint8_t, 0xa53738)
 #define Timer_Count GAME_VAR(int32_t, 0xa5373c)
@@ -6245,41 +6469,111 @@ typedef struct WinApp WinApp;
 #define Music_Folder GAME_VAR(uint32_t, 0xa538c8)
 #define Lockit_CritSec (*(uint8_t (*)[])0xa538d0)
 #define Lockit_State GAME_VAR(uint32_t, 0xa538e8)
+#define Time_LocalCached GAME_VAR(uint32_t, 0xa538f8)   /* Cached result of the last local-time conversion in Time_GetLocal: reused as 'dst' when the cached SystemTime ( */
+#define Time_LocalSystemTime (*(uint8_t (*)[])0xa53900)   /* Cached copy of the system date/time used by Time_GetLocal: if day/month/year still match the current system ti */
+#define Locale_QualifiedName (*(char (*)[])0xa53910)   /* Locale record filled in by Locale_GetQualified during Locale_ResolveName; its first 6 bytes (the resolved loca */
+#define Locale_LocaleId GAME_VAR(uint16_t, 0xa53914)   /* 16-bit id/code-page field of the resolved locale record; read and widened into Locale_CodePage (). */
+#define Locale_CurrentCodePage GAME_VAR(uint32_t, 0xa53918)   /* Code page of the resolved locale: derived from the record's 16-bit id and copied (4 bytes) to callers of Local */
+#define Crt_MbCodePage GAME_VAR(uint32_t, 0xa5391c)   /* Current CRT multibyte/locale code page; Crt_SetMbCp returns -1 when it is 0, and CRT_GetCodePage takes a point */
 #define Env_RawBlock GAME_VAR(uint32_t, 0xa53920)
 #define Crt_ErrorMode GAME_VAR(uint32_t, 0xa53928)
+#define Crt_Umask GAME_VAR(uint32_t, 0xa53990)   /* File permission mask (umask value); in CRT_OpenFile the write bit of pmode masked off by it makes the created  */
+#define Crt_OsVersion GAME_VAR(uint32_t, 0xa53994)   /* High word of GetVersion saved by the CRT startup (_osver: OS/build version info). */
+#define Crt_WinVersion GAME_VAR(uint32_t, 0xa53998)   /* Low word of GetVersion saved by the CRT startup (_winver = major<<8 | minor). */
+#define Crt_WinMajor GAME_VAR(uint32_t, 0xa5399c)   /* Windows major version number extracted from GetVersion in Crt_WinMainStartup (_winmajor). */
+#define Crt_WinMinor GAME_VAR(uint32_t, 0xa539a0)   /* Windows minor version number extracted from GetVersion in Crt_WinMainStartup (_winminor). */
+#define Crt_Argc GAME_VAR(uint32_t, 0xa539a4)   /* Number of command-line arguments minus one, stored by Crt_SetArgv (__argc). */
+#define Crt_ArgvAnsi GAME_VAR(uint32_t, 0xa539a8)   /* Pointer to the argument vector buffer built by Crt_SetArgv/Crt_ParseCommandLine (__argv). */
 #define Env_Table GAME_VAR(uint32_t, 0xa539b0)
+#define Env_InitTable GAME_VAR(uint32_t, 0xa539b4)   /* Saved pointer of the initial environment table; in Env_Set, if the current table still equals it, the table is */
 #define Env_WideTable GAME_VAR(uint32_t, 0xa539b8)
+#define Crt_Argv GAME_VAR(uint32_t, 0xa539c0)   /* char* pointer to the parsed argv[0] / command-line path built by Crt_SetArgv */
 #define Crt_ExitFlag GAME_VAR(uint8_t, 0xa539c8)
+#define Crt_Exiting GAME_VAR(uint32_t, 0xa539cc)   /* flag set to 1 while Crt_DoExit is running, marking that termination is in progress */
+#define Crt_ExitDone GAME_VAR(uint32_t, 0xa539d0)   /* re-entrancy guard for Crt_DoExit: checked after locking exit, set to 1 before calling ExitProcess */
+#define Locale_CategoryFlags (*(uint32_t (*)[])0xa539d4)   /* base of the per-locale-category flag/slot table indexed as  + category*4 (LC_COLLATE, LC_CTYPE, LC_MONETARY, L */
 #define Locale_CtypeId GAME_VAR(uint32_t, 0xa539dc)
+#define Locale_MonetaryDirty GAME_VAR(uint32_t, 0xa539e0)   /* LC_MONETARY changed flag; when nonzero Locale_InitMonetary reallocates the 0x30-byte monetary lconv block */
+#define Locale_NumericDirty GAME_VAR(uint32_t, 0xa539e4)   /* LC_NUMERIC changed flag; when nonzero Locale_InitNumeric re-reads decimal point, thousands sep and grouping */
+#define Locale_TimeDirty GAME_VAR(uint32_t, 0xa539e8)   /* LC_TIME changed flag; when nonzero Locale_InitTime allocates a fresh 0xac-byte time locale data block */
 #define Locale_CodePage GAME_VAR(uint32_t, 0xa539ec)
+#define Locale_CollateId GAME_VAR(uint32_t, 0xa539f0)   /* stored value when installing category 1 (LC_COLLATE), the collation locale identifier, mirroring Locale_CtypeI */
+#define Locale_MapMode GAME_VAR(int32_t, 0xa539f4)   /* mode flag read by Crt_MapLocaleString; 0 means the mapping method is not yet chosen / default conversion path */
+#define Locale_TimeData GAME_VAR(uint32_t, 0xa539f8)   /* OLD_TIME_DATA: pointer to the time locale data block (0xac bytes) used/freed by Locale_InitTime */
+#define Locale_DecimalPointPtr GAME_VAR(uint32_t, 0xa539fc)   /* POINT: char* decimal-point string filled by Locale_ReadSetting (LC_NUMERIC, field 0xe) */
+#define Locale_ThousandsSep GAME_VAR(uint32_t, 0xa53a00)   /* THOUSANDS: char* thousands-separator string filled by Locale_ReadSetting (LC_NUMERIC, field 0xf) */
+#define Locale_Grouping GAME_VAR(uint32_t, 0xa53a04)   /* Digit grouping string read from the locale (LOCALE_SGROUPING), later normalized by Locale_FixGrouping. */
+#define Locale_OldMonetaryPtr GAME_VAR(uint32_t, 0xa53a08)   /* Pointer to the previous (old) monetary string data, used as source when rebuilding the monetary lconv strings  */
+#define Locale_UpperTablePtr GAME_VAR(uint32_t, 0xa53a0c)   /* Heap pointer to the locale's upper-case mapping table (tab14, used as Ctype_Table = tab14+1); freed and replac */
+#define Locale_LowerTablePtr GAME_VAR(uint32_t, 0xa53a10)   /* Heap pointer to the locale's lower-case mapping table (tab10); freed and rebuilt alongside the upper table in  */
+#define Locale_CategoryInfo (*(uint8_t (*)[])0xa53a14)   /* Start of a per-category table with 6-byte entries ( + idx*6) that Locale_InstallCategory saves and restores vi */
+#define Locale_CodePageCountry GAME_VAR(uint16_t, 0xa53a20)   /* Country/locale id (uint16) used as the country argument when reading the code page setting in Locale_BuildCtyp */
+#define Locale_MonetaryCountry GAME_VAR(uint16_t, 0xa53a28)   /* Country/locale id (uint16) passed to Locale_ReadSetting when loading the monetary fields. */
+#define Locale_NumericCountry GAME_VAR(uint16_t, 0xa53a2e)   /* Country/locale id (uint16) used by Locale_InitNumeric when reading the numeric formatting settings. */
+#define Locale_TimeCountryA GAME_VAR(uint16_t, 0xa53a32)   /* First locale id (uint16, 'a') used by Locale_LoadTimeStrings to fetch time/date strings. */
+#define Locale_TimeCountryB GAME_VAR(uint16_t, 0xa53a34)   /* Second locale id (uint16, 'b') used by Locale_LoadTimeStrings alongside . */
+#define Locale_PrimaryMatchId GAME_VAR(uint32_t, 0xa53a38)   /* Best-matching locale id found so far; set from the primary-language match (and also filled by the full match), */
 #define Locale_CountryIsShort GAME_VAR(uint32_t, 0xa53a3c)
 #define Locale_PrimaryLength GAME_VAR(uint32_t, 0xa53a40)
 #define Locale_LanguageIsShort GAME_VAR(uint32_t, 0xa53a44)
 #define Locale_WantedLanguage GAME_VAR(uint32_t, 0xa53a48)
 #define Locale_WantedCountry GAME_VAR(uint32_t, 0xa53a4c)
 #define Locale_MatchState GAME_VAR(uint32_t, 0xa53a50)
+#define Locale_MatchedLocaleId GAME_VAR(uint32_t, 0xa53a54)   /* Locale id of the fully matched locale (language+country), set by the EnumSystemLocales callbacks and Locale_Se */
+#define Locale_GetInfoProc GAME_VAR(uint32_t, 0xa53a58)   /* Function pointer for the locale-info getter: set to the GetLocaleInfoA import on Windows NT, otherwise to the  */
 #define Time_UsesSystemZone GAME_VAR(int32_t, 0xa53a60)
 #define Time_ZoneInfo GAME_VAR(int32_t, 0xa53a68)
+#define Time_DstStartHour GAME_VAR(uint16_t, 0xa53b06)   /* One of the consecutive uint16_t fields of the DST start/end boundary time block that Time_CheckDstRange compar */
+#define Time_DstStartMinute GAME_VAR(uint16_t, 0xa53b08)   /* Field of the DST boundary time block; compared with the neighbouring start fields and with the end-time fields */
+#define Time_DstEndMonth GAME_VAR(uint16_t, 0xa53b0a)   /* First field of the DST end boundary time in the same transition-time block. */
+#define Time_DstEndDayRule GAME_VAR(uint16_t, 0xa53b0c)   /* Field of the DST end boundary time, compared with the adjacent end fields in Time_CheckDstRange. */
+#define Time_DstEndHour GAME_VAR(uint16_t, 0xa53b0e)   /* Field of the DST end boundary time used in the final comparisons of Time_CheckDstRange. */
 #define Time_LastZoneText GAME_VAR(uint32_t, 0xa53b14)
 #define Time_ZoneIsSet GAME_VAR(int32_t, 0xa53b18)
 #define Crt_OldExceptionFilter GAME_VAR(uint32_t, 0xa53b44)
+#define Heap_NewHandler GAME_VAR(uint32_t, 0xa53b48)   /* Pointer to the operator-new failure handler; Heap_CallNewHandler reads it and calls it if non-null. */
 #define Heap_NewMode GAME_VAR(uint32_t, 0xa53b4c)
+#define Crt_OpenStreamCount GAME_VAR(uint32_t, 0xa53b50)   /* Counter of open CRT streams/allocated stream buffers; incremented in Crt_OpenStream and CRT_GetBuf. */
+#define Crt_CachedCodePage GAME_VAR(uint32_t, 0xa53b54)   /* Lazily computed and cached mode/code-page value used by Crt_GetStringTypeA (computed once when 0, then reused) */
+#define Crt_ProgramPathBuffer (*(char (*)[])0xa53b60)   /* Static character buffer (~260 bytes, up to ) holding the executable path, used directly as the argv[0] source  */
+#define Crt_EnvSourceType GAME_VAR(uint32_t, 0xa53c64)   /* Flag remembering how the cached environment block was obtained (1 = from wide API, 2 = from narrow API) so Get */
+#define Crt_ErrorHandler GAME_VAR(uint32_t, 0xa53c68)   /* Pointer to a handler invoked by Crt_ErrorBanner after Runtime_ErrorReport, when non-null. */
+#define Locale_SettingBuffer (*(uint16_t (*)[])0xa53c6c)   /* Small static wide-character buffer that Locale_ReadSetting passes to Locale_GetInfoW to receive the requested  */
+#define Locale_DefaultMonetaryStr (*(char (*)[])0xa53c74)   /* Default/empty monetary string used as a sentinel; also marks the end of the locale settings array. */
+#define CRT_StringTypeWMode GAME_VAR(uint32_t, 0xa53c78)   /* Cached mode flag for wide-character string type classification (GetStringTypeW). */
+#define Crt_StreamShareFlags GAME_VAR(uint32_t, 0xa53c7c)   /* Default file sharing flags used when opening streams. */
 #define Win_MessageBox GAME_VAR(uint32_t, 0xa53c80)
 #define Win_GetActiveWindow GAME_VAR(uint32_t, 0xa53c84)
 #define Win_GetLastActivePopup GAME_VAR(uint32_t, 0xa53c88)
+#define Signal_SigintHandler GAME_VAR(uint32_t, 0xa53c8c)   /* Registered handler slot for SIGINT (signal 2). */
+#define Signal_SigbreakHandler GAME_VAR(uint32_t, 0xa53c90)   /* Registered handler slot for SIGBREAK (signal 21). */
+#define Signal_SigabrtHandler GAME_VAR(uint32_t, 0xa53c94)   /* Registered handler slot for SIGABRT (signal 22). */
+#define Signal_SigtermHandler GAME_VAR(uint32_t, 0xa53c98)   /* Registered handler slot for SIGTERM (signal 15). */
+#define Locale_GetInfoWMode GAME_VAR(uint32_t, 0xa53ca0)   /* Cached mode flag for wide-character locale info retrieval. */
+#define Locale_GetInfoAMode GAME_VAR(int32_t, 0xa53ca4)   /* Cached mode flag for ANSI locale info retrieval. */
+#define Crt_DefaultFileMode GAME_VAR(uint32_t, 0xa53ca8)   /* Default file open mode (text/binary), analogous to _fmode; 0x8000 = _O_BINARY. */
+#define String_CompareAMode GAME_VAR(int32_t, 0xa53cac)   /* Cached mode flag for ANSI string comparison (strcoll-like). */
 #define Save_Data GAME_VAR(uint32_t, 0xa53cc0)
 #define Save_Volume GAME_VAR(uint16_t, 0xa53cc6)   /* 16 times the slider position */
+#define Save_DisplayMode GAME_VAR(uint16_t, 0xa53cc8)   /* Saved display mode setting (fullscreen/windowed); initialised to 0x10 on save reset. */
 #define Trunk_AddedCount GAME_VAR(uint16_t, 0xa53cca)   /* counts the cards put into the trunk */
 #define Trunk_Cards GAME_VAR(uint16_t, 0xa53ccc)
+#define Trunk_CardFlags (*(uint8_t (*)[])0xa53cce)   /* Per-card-type flag table running to , one 2-byte slot per card: the byte  + 2*(id-1) being non-zero means the  */
+#define Trunk_CardFlagsEnd GAME_VAR(uint8_t, 0xa54582)   /* One-past-end address of the trunk per-card flag table (..); never read or written, only used as the exclusive  */
+#define Trunk_CardListEnd GAME_VAR(uint8_t, 0xa54ccc)   /* Exclusive end bound of the card-list region that Deck_RemoveForbidden walks byte by byte before pruning Deck_M */
 #define Prize_DryCount GAME_VAR(uint8_t, 0xa54dad)   /* Grows until a card not yet owned is guaranteed. */
 #define Save_UseForbiddenList GAME_VAR(uint8_t, 0xa54dae)
 #define Streak_LastResult GAME_VAR(uint8_t, 0xa54daf)   /* 1 won, 2 not won. */
 #define Streak_Length GAME_VAR(uint8_t, 0xa54db0)
 #define Level_IsSet GAME_VAR(uint8_t, 0xa54db1)
+#define Level_Previous GAME_VAR(uint8_t, 0xa54db2)   /* Level value committed at the last save/duel start. TitleScreen_DrawSubMenu draws the range between it and Leve */
+#define Level_Current GAME_VAR(uint8_t, 0xa54db3)   /* The player's current stage level. Raised or lowered by duel results in ResultScreen_RecordDuel (steps of 1 or  */
+#define Level_Stage GAME_VAR(uint8_t, 0xa54db4)   /* 0/1 stage flag set in Level_Init from Trunk_HasOlderCards. It doubles the effective level step (level + stage* */
 #define Record_Results GAME_VAR(uint32_t, 0xa54db8)
 #define Save_Name GAME_VAR(uint8_t, 0xa54e3a)
 #define Save_Magic GAME_VAR(uint16_t, 0xa54e42)   /* 0xfba5 in a save that was written */
 #define Save_Checksum GAME_VAR(uint16_t, 0xa54e44)
+#define Duel_PrevInput GAME_VAR(uint32_t, 0xa54e50)   /* Dword cleared in Duel_Init immediately before Input_Pressed is zeroed. Only that reset is visible; sitting rig */
 #define Input_Pressed GAME_VAR(uint32_t, 0xa54e54)
 #define Input_Held GAME_VAR(uint32_t, 0xa54e58)
 #define Duel_Seats GAME_VAR(uint8_t, 0xa54e5c)   /* bit 0 the player on the screen, bits 1 and 2 which players the computer plays */
@@ -6290,7 +6584,11 @@ typedef struct WinApp WinApp;
 #define Deck_MainCount GAME_VAR(uint16_t, 0xa54f3c)
 #define Deck_SideCount GAME_VAR(uint16_t, 0xa54f3e)
 #define Deck_FusionCount GAME_VAR(uint16_t, 0xa54f40)
+#define Deck_Opponent (*(uint16_t (*)[])0xa54f42)   /* Opponent's deck buffer: card ids filled by Stream_XferDeck from the deck store or by Net_Receive, pruned with  */
+#define Net_DeckBuffer (*(uint16_t (*)[])0xa55000)   /* Buffer that Net_Receive fills with card ids taken from Net_Data, bounded by the count ; the list is later clea */
+#define Net_DeckCount GAME_VAR(uint16_t, 0xa5501e)   /* Card count received over the network (Net_Receive stores the first byte count here) and used as the write boun */
 #define Net_SideCount GAME_VAR(uint16_t, 0xa55020)   /* always 0, the side deck isn't sent */
+#define Deck_OpponentCount GAME_VAR(uint16_t, 0xa55022)   /* Count word of the opponent deck ( + 0xE0, the value Duel_SetUp copies into Deck_Main's count). Net_Receive set */
 #define Cursor_WasMoved GAME_VAR(uint16_t, 0xa55040)   /* bit 0 the keys moved it */
 #define Cursor_Player GAME_VAR(uint32_t, 0xa55044)
 #define Cursor_Place GAME_VAR(uint32_t, 0xa55048)
@@ -6326,6 +6624,7 @@ typedef struct WinApp WinApp;
 #define Dialog_Answer GAME_VAR(uint16_t, 0xa558b4)
 #define Waiting_Effects GAME_VAR(uint32_t, 0xa558c0)
 #define Waiting_From GAME_VAR(uint16_t, 0xa558c2)
+#define Chain_LinkStack (*(uint8_t (*)[])0xa55b18)   /* Stack of 20-byte chain-link entries walked with Chain_Count (Chain_Resolve takes the 'cause' link here, Comman */
 #define Chain_Links GAME_VAR(uint32_t, 0xa55b40)
 #define Chain_LinkFrom GAME_VAR(uint16_t, 0xa55b42)
 #define Chain_Count GAME_VAR(uint16_t, 0xa55c80)
@@ -6341,6 +6640,7 @@ typedef struct WinApp WinApp;
 #define Trigger_State GAME_VAR(uint32_t, 0xa55c94)
 #define Trigger_Count GAME_VAR(uint8_t, 0xa55c95)   /* how many things happened, bit 7 nobody may answer */
 #define Trigger_Kinds GAME_VAR(uint8_t, 0xa55c96)
+#define Trigger_Values (*(uint32_t (*)[])0xa55ca4)   /* Value dword read by Chain_DescribeTrigger for each pending trigger (parallel to the Trigger_Count/Trigger_Kind */
 #define Trigger_Places GAME_VAR(uint32_t, 0xa55ca8)
 #define Chain_AskState GAME_VAR(uint16_t, 0xa55ce8)
 #define Chain_AskStateHigh GAME_VAR(uint8_t, 0xa55ce9)
@@ -6354,6 +6654,7 @@ typedef struct WinApp WinApp;
 #define Fusion_Chosen GAME_VAR(uint16_t, 0xa55d46)   /* 0x4000 a place on the table, 0x8000 a card in the hand */
 #define Place_NextStamp GAME_VAR(uint16_t, 0xa55d60)   /* counts the cards put down, so the later one of two can be told */
 #define Player_LifePoints GAME_VAR(uint16_t, 0xa55d64)
+#define Player_SummonCount GAME_VAR(uint16_t, 0xa55d66)   /* Per-player counter (the other player's copy sits at +0xd44) incremented on every summon/placement in Command_S */
 #define Player_HandCount GAME_VAR(uint8_t, 0xa55d68)
 #define Player_DeckCount GAME_VAR(uint8_t, 0xa55d69)
 #define Player_GraveCount GAME_VAR(uint16_t, 0xa55d6a)
@@ -6384,8 +6685,11 @@ typedef struct WinApp WinApp;
 #define Player_State GAME_VAR(uint32_t, 0xa56430)
 #define Player_Hand GAME_VAR(uint32_t, 0xa56434)
 #define Player_Deck GAME_VAR(uint32_t, 0xa56574)
+#define Player_FusionCards (*(uint32_t (*)[])0xa566b0)   /* Card-id list of the fusion-deck pile (&0xfff serials) synced into the pile view at view+0x9c; the named Player */
 #define Player_Fusion GAME_VAR(uint16_t, 0xa566b4)
+#define Player_GraveCards (*(uint32_t (*)[])0xa566ec)   /* Card-id list of the graveyard pile synced into the pile view at view+0x15c; the named Player_Grave  is the sec */
 #define Player_Grave GAME_VAR(uint32_t, 0xa566f0)
+#define Player_BanishedCards (*(uint32_t (*)[])0xa56868)   /* Card-id list of the banished pile synced into the pile view at view+0x21c; the named Player_Banished  is the s */
 #define Player_Banished GAME_VAR(uint32_t, 0xa5686c)
 #define Player_BanishedHow GAME_VAR(uint8_t, 0xa569e8)
 #define Player_BanishedHowHigh GAME_VAR(uint8_t, 0xa569e9)
@@ -6430,8 +6734,12 @@ typedef struct WinApp WinApp;
 #define Fighter_Card GAME_VAR(uint16_t, 0xa57846)
 #define Fighter_Attack GAME_VAR(int32_t, 0xa57848)
 #define Fighter_Defense GAME_VAR(int32_t, 0xa5784c)
+#define Fighter_Damage GAME_VAR(uint32_t, 0xa57850)   /* Per-fighter battle-damage dword living at offset 0x0a of the 16-byte fighter record (the other fighter's copy  */
 #define Fighter1_Flags GAME_VAR(uint8_t, 0xa57854)
+#define Fighter2_Card GAME_VAR(uint16_t, 0xa57856)   /* Card id of the second 16-byte fighter record; BattleStep_Next reads either combatant's card as  - attacker*0x1 */
+#define Battle_DamageRight GAME_VAR(uint32_t, 0xa57860)   /* Damage value shown on the right side of the battle screen; Command_ShowBattleDamage displays it together with  */
 #define Battle_AttackerCard GAME_VAR(uint32_t, 0xa57864)
+#define Battle_CalcResults GAME_VAR(int32_t, 0xa57868)   /* First word of the battle-stat calculation work/results area that begins right after the per-fighter attack/def */
 #define Battle_TargetCard GAME_VAR(uint32_t, 0xa578f4)
 #define Battle_TargetCount GAME_VAR(uint16_t, 0xa57984)
 #define Battle_PossibleTargets GAME_VAR(uint8_t, 0xa57985)   /* how many of them can be attacked */
@@ -6456,6 +6764,7 @@ typedef struct WinApp WinApp;
 #define Net_Data2 GAME_VAR(uint16_t, 0xa57f66)
 #define Net_Data3 GAME_VAR(uint16_t, 0xa57f68)
 #define Net_Data5 GAME_VAR(uint16_t, 0xa57f6c)
+#define Net_ReceiveBuffer (*(uint8_t (*)[])0xa57f76)   /* 20-byte receive staging buffer: Net_Receive copies these 0x14 bytes into the per-connection slot  + idx*20. */
 #define Net_Outgoing GAME_VAR(uint16_t, 0xa58160)
 #define Net_OutgoingData GAME_VAR(uint16_t, 0xa58162)
 #define Net_OutgoingData1 GAME_VAR(uint16_t, 0xa58164)
@@ -6479,7 +6788,9 @@ typedef struct WinApp WinApp;
 #define Selection_Marks GAME_VAR(uint16_t, 0xa584a4)   /* per card: what it was offered for (low byte) and when it was picked (high byte) */
 #define Selection_Count GAME_VAR(uint16_t, 0xa585a4)
 #define StaticInit_Guard GAME_VAR(uint8_t, 0xa585a8)
+#define StaticInit_Guard2 GAME_VAR(uint8_t, 0xa585a9)   /* Second one-shot static-initialization flag: Crt_InitStatics tests bit 0 and sets it before registering the sta */
 #define Lowio_Blocks GAME_VAR(uint32_t, 0xa585c0)
+#define Lowio_Handles (*(uint32_t (*)[])0xa585c4)   /* Low-level I/O handle slot table: Crt_IoInit starts its slot pointer here and fills entries while Lowio_HandleC */
 #define Lowio_HandleCount GAME_VAR(uint32_t, 0xa586c0)
 #define Stdio_Streams GAME_VAR(uint32_t, 0xa586c4)
 #define Stdio_StreamCount GAME_VAR(int32_t, 0xa596e0)
@@ -6490,10 +6801,15 @@ typedef struct WinApp WinApp;
 #define Sbh_RegionCount GAME_VAR(uint32_t, 0xa596f4)
 #define Sbh_Regions GAME_VAR(uint32_t, 0xa596f8)
 #define Heap_Handle GAME_VAR(uint32_t, 0xa596fc)
+#define Environ_Initialized GAME_VAR(uint32_t, 0xa59700)   /* Environment-block initialized flag: Environ_Setup sets it to 1 after building the environment, and CRT_GetEnv  */
+#define Codepage_InitGuard GAME_VAR(uint32_t, 0xa59704)   /* Multibyte codepage initialization guard: Crt_InitMbCp, CmdLine_SkipProgramName, Environ_Setup and Crt_SetArgv  */
 #define Exit_TableEnd GAME_VAR(uint32_t, 0xa59708)
 #define Exit_TableStart GAME_VAR(uint32_t, 0xa5970c)
 #define Crt_CommandLine GAME_VAR(uint32_t, 0xa59710)
 #define Codepage_Current GAME_VAR(uint32_t, 0xa59714)
+#define Codepage_MbTable1 GAME_VAR(uint32_t, 0xa59720)   /* First per-codepage multibyte table pointer, copied from the codepage info table +off by Crt_SetMbCp and zeroed */
+#define Codepage_MbTable2 GAME_VAR(uint32_t, 0xa59724)   /* Second per-codepage multibyte table pointer, copied from +off by Crt_SetMbCp and zeroed together with the othe */
+#define Codepage_MbTable3 GAME_VAR(uint32_t, 0xa59728)   /* Third per-codepage multibyte table pointer, copied from +off by Crt_SetMbCp (right before Crt_SetCtypeTables i */
 #define Codepage_IsMultibyte GAME_VAR(uint32_t, 0xa5972c)
 #define Codepage_CaseMap (*(uint8_t (*)[])0xa59740)
 #define Codepage_CharFlags (*(uint8_t (*)[])0xa59840)

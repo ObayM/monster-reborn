@@ -13,7 +13,7 @@ GAME_FN(0x5c98ea, CDECLCALL, uint32_t, Locale_GetCodePage, (char *s)) {
         type = 0xb;
     }
 
-    if (CALL_STD(GAME_VAR(uint32_t, 0xa53a58), GAME_VAR(uint32_t, 0xa53a54), type, buf, 8) == 0) {
+    if (CALL_STD(Locale_GetInfoProc, Locale_MatchedLocaleId, type, buf, 8) == 0) {
         return 0;
     }
     return CALL(Atoi_Parse, buf);

@@ -1,6 +1,6 @@
 #include "../types/frame_hook.h"
 
-/* registers itself on the current thread's two hook lists */
+/* Joins the display's list drawn after the GDI text. */
 GAME_FN(0x5491a0, THISCALL, void *, OverHook_Construct, (void *self)) {
     CALL(Hook_Construct, self);
     ((Hook *)self)->vtbl = ADDR(OverHook_Vtable);

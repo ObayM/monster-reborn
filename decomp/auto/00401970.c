@@ -52,8 +52,8 @@ GAME_FN(0x401970, THISCALL, uint32_t, Session_HostGame, (Session *self))
     self->hosting = 1;
 
     hr = (int32_t)WIN32(CoCreateInstance,
-                           (uint32_t)0x5ddb20, (uint32_t)0, (uint32_t)7,
-                           (uint32_t)0x5ddb10, (uint32_t)&address);
+                           (uint32_t)ADDR(Net_ClsidDplay8Address), (uint32_t)0, (uint32_t)7,
+                           (uint32_t)ADDR(Net_IidDplay8Address), (uint32_t)&address);
     if (hr < 0) goto cleanup;
 
     obj = address;
@@ -63,10 +63,10 @@ GAME_FN(0x401970, THISCALL, uint32_t, Session_HostGame, (Session *self))
 
     if (self->port != 0) {
         const uint32_t *provider = self->provider;
-        if (!Guid_Equals(provider, 0x5ddae0) && !Guid_Equals(provider, 0x5ddad0) && !Guid_Equals(provider, 0x5ddab0)) {
+        if (!Guid_Equals(provider, ADDR(Net_Dp8SpIpxGuid)) && !Guid_Equals(provider, ADDR(Net_Dp8SpModemGuid)) && !Guid_Equals(provider, ADDR(Net_Dp8SpSerialGuid))) {
             obj = address;
             vtbl = *(uint32_t *)obj;
-            hr = (int32_t)CALL_STD(*(uint32_t *)(vtbl + ADDRESS_ADD_COMPONENT), obj, (uint32_t)0x5eb424,
+            hr = (int32_t)CALL_STD(*(uint32_t *)(vtbl + ADDRESS_ADD_COMPONENT), obj, (uint32_t)ADDR(Session_HostAddress),
                                    (uint32_t)&self->port, (uint32_t)4, (uint32_t)2);
             if (hr < 0) goto cleanup;
         }

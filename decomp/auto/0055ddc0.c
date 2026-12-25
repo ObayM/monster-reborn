@@ -2,11 +2,11 @@
 
 /* one-time teardown of the global sound set */
 GAME_FN(0x55ddc0, THISCALL, void, SoundSet_StaticDestruct, (uint32_t self)) {
-    uint8_t done = GAME_VAR(uint8_t, 0xa536f0);
+    uint8_t done = Sound_SetReady;
 
     if (done & 1)
         return;
-    GAME_VAR(uint8_t, 0xa536f0) = done | 1;
+    Sound_SetReady = done | 1;
 
     uint32_t scratch = ADDR(Sound_Set);
 

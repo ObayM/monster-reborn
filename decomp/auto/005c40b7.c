@@ -17,7 +17,7 @@ typedef struct {
 
 GAME_FN(0x5c40b7, CDECLCALL, uint32_t, Time_GetLocal, (uint32_t *out)) {
     SystemTime local, system;
-    SystemTime *cached = &GAME_VAR(SystemTime, 0xa53900);
+    SystemTime *cached = &GAME_VAR(SystemTime, ADDR(Time_LocalSystemTime));
     uint32_t dst;
     uint32_t result;
 
@@ -26,7 +26,7 @@ GAME_FN(0x5c40b7, CDECLCALL, uint32_t, Time_GetLocal, (uint32_t *out)) {
 
     if (system.minute == cached->minute && system.hour == cached->hour &&
         system.day == cached->day && system.month == cached->month && system.year == cached->year) {
-        dst = GAME_VAR(uint32_t, 0xa538f8);
+        dst = Time_LocalCached;
     } else {
         TimeZoneInformation zone;
         uint32_t kind = WIN32(GetTimeZoneInformation, &zone);
@@ -41,7 +41,7 @@ GAME_FN(0x5c40b7, CDECLCALL, uint32_t, Time_GetLocal, (uint32_t *out)) {
         ((uint32_t *)cached)[1] = ((uint32_t *)&system)[1];
         ((uint32_t *)cached)[2] = ((uint32_t *)&system)[2];
         ((uint32_t *)cached)[3] = ((uint32_t *)&system)[3];
-        GAME_VAR(uint32_t, 0xa538f8) = dst;
+        Time_LocalCached = dst;
     }
 
     result = CALL(Time_LocalToTimeT, local.year, local.month, local.day, local.hour, local.minute, local.second, dst);

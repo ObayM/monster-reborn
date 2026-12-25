@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* a second copy of the Dialog destructor */
+/* A second copy of the Dialog destructor. */
 GAME_FN(0x43f2a0, THISCALL, uint32_t, Dialog_DestructCopy, (uint8_t *self)) {
     CALL(String_Tidy, self + 0xd8, 1);
     *(uint32_t *)(self + 0x5c) = ADDR(ImageList_Vtable);

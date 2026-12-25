@@ -66,7 +66,7 @@ GAME_FN(0x40bbb0, CDECLCALL, uint32_t, Command_SetUpCard, (void)) {
     }
 
     if (placed) {
-        uint8_t *stamp_ptr = (uint8_t *)(0xa55d66u + player * 0xd44u);   /* the player's copy counter */
+        uint8_t *stamp_ptr = (uint8_t *)(ADDR(Player_SummonCount) + player * 0xd44u);   /* the player's copy counter */
         uint32_t stamp = *stamp_ptr;
         uint32_t on_table = *(uint32_t *)card_ptr;
         *(uint32_t *)card_ptr = (on_table & 0x80ffffffu) | ((stamp & 0x7fu) << 24);

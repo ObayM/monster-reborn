@@ -65,7 +65,7 @@ GAME_FN(0x45c280, CDECLCALL, uint64_t, Place_GetZonePos, (uint32_t a1, int32_t a
         return Pack64_45c280(lo, hi);
     }
     case 15: {
-        uint32_t lo = *(const uint32_t *)(0x5db5f0u + sel * 8u);
+        uint32_t lo = *(const uint32_t *)(ADDR(Place_Zone15Pos) + sel * 8u);
         uint32_t hi = *(const uint32_t *)(0x5db5f4u + sel * 8u);
         return Pack64_45c280(lo, hi);
     }

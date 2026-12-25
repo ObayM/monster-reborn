@@ -2,7 +2,7 @@
 
 /* Mersenne Twister genrand: returns the next tempered 32-bit value, regenerating the state when exhausted */
 GAME_FN(0x55c140, THISCALL, uint32_t, Random_Next, (uint32_t *state)) {
-    const uint32_t *matrix = (const uint32_t *)0x5ece9c;
+    const uint32_t *matrix = (const uint32_t *)ADDR(Random_Mag01);
     int32_t index = (int32_t)state[0x271];
 
     if (index >= 0x270) {

@@ -1,71 +1,69 @@
-#include "../decomp.h"
+#include "../types/text_input.h"
 
-/* Inserts one character at position `pos` into the copy-on-write string embedded at this+0x18,
-   then invokes the notification callback TextInput_SetText and bumps the counter at this+0x28. */
-GAME_FN(0x44e6f0, THISCALL, void, TextInput_InsertChar, (uint8_t *self, uint32_t ch, int32_t pos))
+/* Inserts one character at pos into the input text, then refreshes the box and moves the cursor on. */
+GAME_FN(0x44e6f0, THISCALL, void, TextInput_InsertChar, (TextInput *self, uint32_t ch, int32_t pos))
 {
-    uint32_t len;
-    uint32_t edi;
+    uint32_t length;
+    uint32_t new_length;
     uint8_t *buf;
 
     if (pos < 0) {
-        pos = (int32_t)FIELD(uint32_t, self, 0x20);
+        pos = (int32_t)self->text.length;
     }
-    if (pos > (int32_t)FIELD(uint32_t, self, 0x20)) {
+    if (pos > (int32_t)self->text.length) {
         return;
     }
-
-    if (FIELD(uint32_t, self, 0x20) < (uint32_t)pos) {
+    if (self->text.length < (uint32_t)pos) {
         CALL(String_ThrowOutOfRange);
     }
 
-    len = FIELD(uint32_t, self, 0x20);
-    if ((uint32_t)(String_NoPosition - len) <= 1u) {
+    length = self->text.length;
+    if ((uint32_t)(String_NoPosition - length) <= 1u) {
         CALL(String_ThrowLengthError);
     }
 
-    edi = FIELD(uint32_t, self, 0x20) + 1;
-    if (edi > 0xfffffffdu) {
+    new_length = self->text.length + 1;
+    if (new_length > 0xfffffffd) {
         CALL(String_ThrowLengthError);
     }
 
-    buf = FIELD(uint8_t *, self, 0x1c);
+    buf = (uint8_t *)self->text.text;
     if (buf != NULL && buf[-1] != 0 && buf[-1] != 0xff) {
-        /* shared/copy-on-write buffer: refcount byte precedes the data */
-        if (edi == 0) {
-            uint8_t rc = buf[-1];
-            buf[-1] = (uint8_t)(rc - 1);
-            CALL(String_Tidy, self + 0x18, edi);
+        /* The refcount byte in front of a shared buffer makes this string copy-on-write. */
+        if (new_length == 0) {
+            uint8_t refs = buf[-1];
+            buf[-1] = (uint8_t)(refs - 1);
+            CALL(String_Tidy, &self->text, new_length);
             goto done;
         }
-        CALL(String_Grow, self + 0x18, edi);
+        CALL(String_Grow, &self->text, new_length);
     } else {
-        if (edi == 0) {
+        if (new_length == 0) {
             if (buf != NULL) {
-                FIELD(uint32_t, self, 0x20) = 0;
+                self->text.length = 0;
                 buf[0] = 0;
             }
             goto done;
         }
-        if (FIELD(uint32_t, self, 0x24) < edi) {
-            CALL(String_Grow, self + 0x18, edi);
+        if (self->text.room < new_length) {
+            CALL(String_Grow, &self->text, new_length);
         }
     }
 
     {
-        uint8_t *b = FIELD(uint8_t *, self, 0x1c);
-        uint32_t l = FIELD(uint32_t, self, 0x20);
-        uint32_t idx = (uint32_t)pos;
-        CALL(Mem_MoveBytes, b + idx + 1, b + idx, l - idx);
+        uint8_t *dest = (uint8_t *)self->text.text;
+        uint32_t old_length = self->text.length;
+        uint32_t index = (uint32_t)pos;
+        CALL(Mem_MoveBytes, dest + index + 1, dest + index, old_length - index);
     }
     {
-        uint8_t *b = FIELD(uint8_t *, self, 0x1c);
-        b[(uint32_t)pos] = (uint8_t)ch;
-        FIELD(uint32_t, self, 0x20) = edi;
-        b[edi] = 0;
+        uint8_t *dest = (uint8_t *)self->text.text;
+        dest[(uint32_t)pos] = (uint8_t)ch;
+        self->text.length = new_length;
+        dest[new_length] = 0;
     }
 
 done:
-    CALL(TextInput_SetText, self, self + 0x18);
-    FIELD(uint32_t, self, 0x28) = FIELD(uint32_t, self, 0x28) + 1;
+    CALL(TextInput_SetText, self, &self->text);
+    self->cursor = self->cursor + 1;
 }

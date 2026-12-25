@@ -13,69 +13,74 @@ _Static_assert(offsetof(CmdRefNode, obj) == 4, "CmdRefNode.obj");
 _Static_assert(offsetof(CmdRefNode, next) == 8, "CmdRefNode.next");
 _Static_assert(offsetof(CmdRefNode, prev) == 0xc, "CmdRefNode.prev");
 
-GAME_FN(0x41d3f0, THISCALL, uint32_t, CardViews_Remove, (uint8_t *self, uint16_t *arg))
+/* each side takes 0x46 sixteen-byte nodes: node 0 is the hand vector, nodes 1 to 0x15 the table refs,
+ * the rest the piles. The spot word's bits 1 to 5 name a place, so the tag is the place doubled and
+ * 0xb (the hand) shows up as 0x16; bits 6 to 13 are the index within the place */
+GAME_FN(0x41d3f0, THISCALL, uint32_t, CardViews_Remove, (uint8_t *self, uint16_t *command))
 {
-    uint32_t v = *(volatile uint16_t *)arg;
-    uint32_t cls = v & 0x3e;
+    uint32_t word = *(volatile uint16_t *)command;
+    uint32_t tag = word & 0x3e;
     CmdRefNode *nodes = (CmdRefNode *)self;
 
-    if (cls == 0x16) {
-        CmdRefNode *bank = nodes + (v & 1) * 0x46;
-        CmdRefNode *arr = *(CmdRefNode **)((uint8_t *)bank + 4);
-        CmdRefNode *end = *(CmdRefNode **)((uint8_t *)bank + 8);
-        CmdRefNode *e = arr + ((v >> 6) & 0xff);
+    if (tag == 0x16) {  /* the hand: erase one ref from the vector, the later ones stepping into its ring slot */
+        CmdRefNode *side = nodes + (word & 1) * 0x46;
+        CmdRefNode *first = *(CmdRefNode **)((uint8_t *)side + 4);
+        CmdRefNode *last = *(CmdRefNode **)((uint8_t *)side + 8);
+        CmdRefNode *hole = first + ((word >> 6) & 0xff);
 
-        if (e + 1 != end) {
-            CmdRefNode *p = e;
+        if (hole + 1 != last) {
+            CmdRefNode *dest = hole;
             for (;;) {
-                CmdRefNode *q = p + 1;
-                CALL_THIS(p->vtbl[1], p);
-                if (q->next != NULL) {
-                    p->next = q;
-                    p->prev = q->prev;
-                    q->prev->next = p;
-                    q->prev = p;
+                CmdRefNode *src = dest + 1;
+                CALL_THIS(dest->vtbl[1], dest);
+                if (src->next != NULL) {
+                    dest->next = src;
+                    dest->prev = src->prev;
+                    src->prev->next = dest;
+                    src->prev = dest;
                 }
-                p->obj = q->obj;
-                p += 1;
-                if (p + 1 == end)
+                dest->obj = src->obj;
+                dest += 1;
+                if (dest + 1 == last)
                     break;
             }
         }
 
-        end = *(CmdRefNode **)((uint8_t *)bank + 8);
+        last = *(CmdRefNode **)((uint8_t *)side + 8);
         {
-            CmdRefNode *q = end - 1;
-            if (q != end) {
+            CmdRefNode *spare = last - 1;
+            if (spare != last) {
                 do {
-                    CALL_THIS(q->vtbl[0], q, 0);
-                    q += 1;
-                } while (q != end);
+                    CALL_THIS(spare->vtbl[0], spare, 0);
+                    spare += 1;
+                } while (spare != last);
             }
         }
         {
-            CmdRefNode *new_end = *(CmdRefNode **)((uint8_t *)bank + 8);
-            *(CmdRefNode **)((uint8_t *)bank + 8) = new_end - 1;
+            CmdRefNode *new_last = *(CmdRefNode **)((uint8_t *)side + 8);
+            *(CmdRefNode **)((uint8_t *)side + 8) = new_last - 1;
         }
 
-        v = *(volatile uint16_t *)arg;
-        CALL(Hand_RemoveCardPos, v & 1, (v >> 6) & 0xff);
+        word = *(volatile uint16_t *)command;
+        CALL(Hand_RemoveCardPos, word & 1, (word >> 6) & 0xff);
         return CALL(CardViews_RenumberHands, self);
     }
 
-    if (cls < 0xa && (v & 0x3fc0) >= 0x400) {
-        uint32_t idx = ((v >> 1) & 0x1f) + 0x11 + (v & 1) * 0x46;
-        CmdRefNode *node = nodes + idx;
+    /* index 0x10 and up at a place below 5: the second table row, which starts at table[0x10] */
+    if (tag < 0xa && (word & 0x3fc0) >= 0x400) {
+        uint32_t node_index = ((word >> 1) & 0x1f) + 0x11 + (word & 1) * 0x46;
+        CmdRefNode *node = nodes + node_index;
         return CALL_THIS(node->vtbl[1], node);
     }
 
-    {
-        uint32_t idxbase;
-        if (cls < 0x14)
-            idxbase = ((v >> 6) & 0xff) + ((v >> 1) & 0x1f);
+    {   /* the table refs start one node after the hand vector; places below 10 hold several
+         * cards, so the index adds on, the rest name their ref by the place alone */
+        uint32_t node_index;
+        if (tag < 0x14)
+            node_index = ((word >> 6) & 0xff) + ((word >> 1) & 0x1f);
         else
-            idxbase = (v >> 1) & 0x1f;
-        CmdRefNode *node = nodes + idxbase + (v & 1) * 0x46 + 1;
+            node_index = (word >> 1) & 0x1f;
+        CmdRefNode *node = nodes + node_index + (word & 1) * 0x46 + 1;
         return CALL_THIS(node->vtbl[1], node);
     }
 }

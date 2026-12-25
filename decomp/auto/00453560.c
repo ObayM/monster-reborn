@@ -1,177 +1,203 @@
 #include "../decomp.h"
 
-static int32_t sub_453560_half(int32_t v) { return v / 2; }
-static int32_t sub_453560_div256(int32_t v) { return v / 256; }
+typedef struct ShuffleEffectScratch {
+    uint8_t padding_00[0x10];
+    uint32_t selection;         /* 0x10 */
+    uint32_t screen_y;          /* 0x14 */
+    uint32_t height;            /* 0x18 */
+    uint32_t width;             /* 0x1c */
+    uint32_t second_width;      /* 0x20 */
+    union {
+        uint32_t object;
+        uint32_t factor;
+    } second;                   /* 0x24 */
+    uint32_t scale;             /* 0x28 */
+    uint32_t second_height;     /* 0x2c */
+    uint32_t draw_width;        /* 0x30 */
+    uint32_t draw_height;       /* 0x34 */
+} ShuffleEffectScratch;
 
-/* draws/positions two selected objects depending on the state field */
+static int32_t ShuffleEffect_Half(int32_t value)
+{
+    return value / 2;
+}
+
+static int32_t ShuffleEffect_Div256(int32_t value)
+{
+    return value / 256;
+}
+
+static uint32_t ShuffleEffect_ClearSelection(uint8_t *self, ShuffleEffectScratch *scratch)
+{
+    uint32_t object = FIELD(uint32_t, self, 0x68);
+    uint32_t vtable = FIELD(uint32_t, (void *)object, 0);
+    uint32_t fn = FIELD(uint32_t, (void *)vtable, 0);
+    uint32_t index;
+    uint32_t base;
+
+    CALL_THIS(fn, (void *)object, &scratch->selection);
+
+    index = scratch->selection;
+    vtable = FIELD(uint32_t, self + 0x18, 0);
+    fn = FIELD(uint32_t, (void *)vtable, 0x08);
+    CALL_THIS(fn, self + 0x18, index, 0xffffffff);
+
+    base = FIELD(uint32_t, self, 0x40);
+    index = scratch->selection;
+    FIELD(uint32_t, (void *)base, index * 4) = 0;
+    return index;
+}
+
+static uint32_t ShuffleEffect_ObjectAt(uint8_t *self, uint32_t index)
+{
+    uint32_t base = FIELD(uint32_t, self, 0x78);
+
+    return FIELD(uint32_t, (void *)base, index * 8 + 4);
+}
+
+static void ShuffleEffect_GetSize(uint32_t object, uint32_t *width, uint32_t *height)
+{
+    uint32_t vtable = FIELD(uint32_t, (void *)object, 0);
+    uint32_t fn = FIELD(uint32_t, (void *)vtable, 0x38);
+
+    CALL_THIS(fn, (void *)object, width, height);
+}
+
+static uint32_t ShuffleEffect_DrawObject(uint8_t *target, uint32_t object, uint32_t x, uint32_t y)
+{
+    uint32_t vtable = FIELD(uint32_t, target, 0);
+    uint32_t fn = FIELD(uint32_t, (void *)vtable, 0x4c);
+
+    return CALL_THIS(fn, target, (void *)object, x, y, 0, 0, 0);
+}
+
+static uint32_t ShuffleEffect_DrawScaled(uint8_t *target, uint32_t object, uint32_t x, uint32_t y,
+                                         uint32_t scale, uint32_t *size)
+{
+    uint32_t vtable = FIELD(uint32_t, target, 0);
+    uint32_t fn = FIELD(uint32_t, (void *)vtable, 0x48);
+
+    return CALL_THIS(fn, target, (void *)object, x, y, scale, 0, size, 0);
+}
+
+/* Draws the selected shuffle objects according to the effect state. */
 GAME_FN(0x453560, THISCALL, uint32_t, ShuffleEffect_Draw, (uint8_t *self, uint8_t *argObj))
 {
-    uint8_t *S = (uint8_t *)guest_frame();
-    uint32_t center = GAME_VAR(uint32_t, 0x5db570);
-    uint32_t vt, fn, obj, base, idx, vtE;
+    ShuffleEffectScratch *scratch = (ShuffleEffectScratch *)guest_frame();
+    uint32_t center_x = GAME_VAR(uint32_t, 0x5db570);
+    uint32_t index;
+    uint32_t object;
+    int32_t state;
 
-    FIELD(uint32_t, S, 0x10) = 0;
-    FIELD(uint32_t, S, 0x30) = center;
+    scratch->selection = 0;
+    scratch->draw_width = center_x;
 
-    obj = FIELD(uint32_t, self, 0x68);
-    vt = FIELD(uint32_t, (void *)obj, 0);
-    fn = FIELD(uint32_t, (void *)vt, 0);
-    CALL_THIS(fn, (void *)obj, (void *)(S + 0x10));
+    index = ShuffleEffect_ClearSelection(self, scratch);
+    object = ShuffleEffect_ObjectAt(self, index);
+    ShuffleEffect_GetSize(object, &scratch->width, &scratch->height);
 
-    idx = FIELD(uint32_t, S, 0x10);
-    vtE = FIELD(uint32_t, self + 0x18, 0);
-    fn = FIELD(uint32_t, (void *)vtE, 0x08);
-    CALL_THIS(fn, self + 0x18, idx, 0xffffffffu);
+    state = FIELD(int32_t, self, 0x14);
+    scratch->selection = (uint32_t)((state / 8) % 5 + 1);
 
-    base = FIELD(uint32_t, self, 0x40);
-    idx = FIELD(uint32_t, S, 0x10);
-    FIELD(uint32_t, (void *)base, idx * 4) = 0;
+    index = ShuffleEffect_ClearSelection(self, scratch);
+    object = ShuffleEffect_ObjectAt(self, index);
+    scratch->second.object = object;
+    ShuffleEffect_GetSize(object, &scratch->second_width, &scratch->second_height);
 
-    base = FIELD(uint32_t, self, 0x78);
-    obj = FIELD(uint32_t, (void *)base, idx * 8 + 4);
-    vt = FIELD(uint32_t, (void *)obj, 0);
-    fn = FIELD(uint32_t, (void *)vt, 0x38);
-    CALL_THIS(fn, (void *)obj, (void *)(S + 0x1c), (void *)(S + 0x18));
-
-    {
-        int32_t st = FIELD(int32_t, self, 0x14);
-        int32_t q = st / 8;
-        int32_t rem = q % 5;
-        FIELD(uint32_t, S, 0x10) = (uint32_t)(rem + 1);
-    }
-
-    obj = FIELD(uint32_t, self, 0x68);
-    vt = FIELD(uint32_t, (void *)obj, 0);
-    fn = FIELD(uint32_t, (void *)vt, 0);
-    CALL_THIS(fn, (void *)obj, (void *)(S + 0x10));
-
-    idx = FIELD(uint32_t, S, 0x10);
-    vtE = FIELD(uint32_t, self + 0x18, 0);
-    fn = FIELD(uint32_t, (void *)vtE, 0x08);
-    CALL_THIS(fn, self + 0x18, idx, 0xffffffffu);
-
-    base = FIELD(uint32_t, self, 0x40);
-    idx = FIELD(uint32_t, S, 0x10);
-    FIELD(uint32_t, (void *)base, idx * 4) = 0;
-
-    base = FIELD(uint32_t, self, 0x78);
-    obj = FIELD(uint32_t, (void *)base, idx * 8 + 4);
-    FIELD(uint32_t, S, 0x24) = obj;
-    vt = FIELD(uint32_t, (void *)obj, 0);
-    fn = FIELD(uint32_t, (void *)vt, 0x38);
-    CALL_THIS(fn, (void *)obj, (void *)(S + 0x20), (void *)(S + 0x2c));
-
-    {
-        int32_t state = FIELD(int32_t, self, 0x14);
-
-        if (state >= 0x40 && state <= 0x100) {
-            if ((state & 0x3f) == 0) {
-                CALL(Sound_Play, 0x1000000fu, 0);
-            }
-
-            FIELD(uint32_t, S, 0x10) = 0;
-            obj = FIELD(uint32_t, self, 0x68);
-            vt = FIELD(uint32_t, (void *)obj, 0);
-            fn = FIELD(uint32_t, (void *)vt, 0);
-            CALL_THIS(fn, (void *)obj, (void *)(S + 0x10));
-
-            idx = FIELD(uint32_t, S, 0x10);
-            vtE = FIELD(uint32_t, self + 0x18, 0);
-            fn = FIELD(uint32_t, (void *)vtE, 0x08);
-            CALL_THIS(fn, self + 0x18, idx, 0xffffffffu);
-
-            base = FIELD(uint32_t, self, 0x40);
-            idx = FIELD(uint32_t, S, 0x10);
-            FIELD(uint32_t, (void *)base, idx * 4) = 0;
-
-            {
-                int32_t v1c = FIELD(int32_t, S, 0x1c);
-                int32_t v18 = FIELD(int32_t, S, 0x18);
-                uint32_t x1 = center - (uint32_t)sub_453560_half(v1c);
-                uint32_t y1 = 0x12cu - (uint32_t)sub_453560_half(v18);
-                base = FIELD(uint32_t, self, 0x78);
-                idx = FIELD(uint32_t, S, 0x10);
-                obj = FIELD(uint32_t, (void *)base, idx * 8 + 4);
-                vt = FIELD(uint32_t, argObj, 0);
-                fn = FIELD(uint32_t, (void *)vt, 0x4c);
-                CALL_THIS(fn, argObj, (void *)obj, x1, y1, 0, 0, 0);
-            }
-
-            {
-                int32_t v20 = FIELD(int32_t, S, 0x20);
-                int32_t v18 = FIELD(int32_t, S, 0x18);
-                uint32_t x2 = center - (uint32_t)sub_453560_half(v20);
-                uint32_t y2 = 0x146u - (uint32_t)sub_453560_half(v18);
-                uint32_t obj2 = FIELD(uint32_t, S, 0x24);
-                vt = FIELD(uint32_t, argObj, 0);
-                fn = FIELD(uint32_t, (void *)vt, 0x4c);
-                return CALL_THIS(fn, argObj, (void *)obj2, x2, y2, 0, 0, 0);
-            }
-        } else {
-            uint64_t r = CALL64(Place_GetScreenPos, FIELD(uint32_t, self, 0x10), 0xd, 0);
-            int32_t state2 = FIELD(int32_t, self, 0x14);
-            uint32_t lo = (uint32_t)r;
-            uint32_t hi = (uint32_t)(r >> 32);
-            uint32_t e, scaled, factor, prod_lo, prod_hi;
-            uint32_t prod30, prod34, x_base, y_base, scaled2;
-            int32_t half_scaled, coeff, quot_lo, quot_hi, s30, s34;
-            uint32_t x, y;
-
-            FIELD(uint32_t, S, 0x10) = lo;
-            FIELD(uint32_t, S, 0x14) = hi;
-
-            e = (state2 > 0x100) ? (0x140u - (uint32_t)state2) : (uint32_t)state2;
-            scaled = e * 4u;
-            FIELD(uint32_t, S, 0x28) = scaled;
-
-            half_scaled = ((int32_t)scaled) / 2;
-            factor = 0x100u - scaled;
-
-            prod_lo = (lo - center) * factor;
-            FIELD(uint32_t, S, 0x24) = factor;
-            FIELD(uint32_t, S, 0x10) = 0;
-
-            quot_lo = sub_453560_div256((int32_t)prod_lo);
-            prod_hi = (hi - 0x12cu) * factor;
-            quot_hi = sub_453560_div256((int32_t)prod_hi);
-
-            y_base = 0x12cu + (uint32_t)quot_hi;
-            coeff = half_scaled + 0x80;
-
-            prod30 = (uint32_t)coeff * FIELD(uint32_t, S, 0x1c);
-            FIELD(uint32_t, S, 0x30) = (uint32_t)sub_453560_div256((int32_t)prod30);
-
-            prod34 = (uint32_t)coeff * FIELD(uint32_t, S, 0x18);
-            FIELD(uint32_t, S, 0x34) = (uint32_t)sub_453560_div256((int32_t)prod34);
-
-            x_base = center + (uint32_t)quot_lo;
-
-            obj = FIELD(uint32_t, self, 0x68);
-            vt = FIELD(uint32_t, (void *)obj, 0);
-            fn = FIELD(uint32_t, (void *)vt, 0);
-            CALL_THIS(fn, (void *)obj, (void *)(S + 0x10));
-
-            idx = FIELD(uint32_t, S, 0x10);
-            vtE = FIELD(uint32_t, self + 0x18, 0);
-            fn = FIELD(uint32_t, (void *)vtE, 0x08);
-            CALL_THIS(fn, self + 0x18, idx, 0xffffffffu);
-
-            base = FIELD(uint32_t, self, 0x40);
-            idx = FIELD(uint32_t, S, 0x10);
-            FIELD(uint32_t, (void *)base, idx * 4) = 0;
-
-            s30 = FIELD(int32_t, S, 0x30);
-            s34 = FIELD(int32_t, S, 0x34);
-            x = x_base - (uint32_t)sub_453560_half(s30);
-            y = y_base - (uint32_t)sub_453560_half(s34);
-            scaled2 = FIELD(uint32_t, S, 0x28);
-
-            base = FIELD(uint32_t, self, 0x78);
-            idx = FIELD(uint32_t, S, 0x10);
-            obj = FIELD(uint32_t, (void *)base, idx * 8 + 4);
-            vt = FIELD(uint32_t, argObj, 0);
-            fn = FIELD(uint32_t, (void *)vt, 0x48);
-            return CALL_THIS(fn, argObj, (void *)obj, x, y, scaled2, 0, (void *)(S + 0x30), 0);
+    state = FIELD(int32_t, self, 0x14);
+    if (state >= 0x40 && state <= 0x100) {
+        if ((state & 0x3f) == 0) {
+            CALL(Sound_Play, 0x1000000f, 0);
         }
+
+        scratch->selection = 0;
+        ShuffleEffect_ClearSelection(self, scratch);
+
+        {
+            int32_t width = (int32_t)scratch->width;
+            int32_t height = (int32_t)scratch->height;
+            uint32_t x = center_x - (uint32_t)ShuffleEffect_Half(width);
+            uint32_t y = 300 - (uint32_t)ShuffleEffect_Half(height);
+            uint32_t base = FIELD(uint32_t, self, 0x78);
+            uint32_t selected = scratch->selection;
+            uint32_t draw_object = FIELD(uint32_t, (void *)base, selected * 8 + 4);
+
+            ShuffleEffect_DrawObject(argObj, draw_object, x, y);
+        }
+
+        {
+            int32_t second_width = (int32_t)scratch->second_width;
+            int32_t height = (int32_t)scratch->height;
+            uint32_t x = center_x - (uint32_t)ShuffleEffect_Half(second_width);
+            uint32_t y = 326 - (uint32_t)ShuffleEffect_Half(height);
+            uint32_t draw_object = scratch->second.object;
+
+            return ShuffleEffect_DrawObject(argObj, draw_object, x, y);
+        }
+    } else {
+        uint64_t screen_pos = CALL64(Place_GetScreenPos, FIELD(uint32_t, self, 0x10), 0xd, 0);
+        int32_t current_state = FIELD(int32_t, self, 0x14);
+        uint32_t screen_x = (uint32_t)screen_pos;
+        uint32_t screen_y = (uint32_t)(screen_pos >> 32);
+        uint32_t state_value;
+        uint32_t scale;
+        int32_t half_scale;
+        uint32_t factor;
+        uint32_t product;
+        int32_t offset_x;
+        int32_t offset_y;
+        uint32_t base_y;
+        int32_t size_scale;
+        uint32_t base_x;
+        int32_t draw_width;
+        int32_t draw_height;
+        uint32_t x;
+        uint32_t y;
+        uint32_t base;
+        uint32_t selected;
+        uint32_t draw_object;
+
+        scratch->selection = screen_x;
+        scratch->screen_y = screen_y;
+
+        state_value = (current_state > 0x100) ? 0x140 - (uint32_t)current_state : (uint32_t)current_state;
+        scale = state_value * 4;
+        scratch->scale = scale;
+
+        half_scale = ShuffleEffect_Half((int32_t)scale);
+        factor = 0x100 - scale;
+
+        product = (screen_x - center_x) * factor;
+        scratch->second.factor = factor;
+        scratch->selection = 0;
+
+        offset_x = ShuffleEffect_Div256((int32_t)product);
+        product = (screen_y - 0x12c) * factor;
+        offset_y = ShuffleEffect_Div256((int32_t)product);
+
+        base_y = 0x12c + (uint32_t)offset_y;
+        size_scale = half_scale + 0x80;
+
+        product = (uint32_t)size_scale * scratch->width;
+        scratch->draw_width = (uint32_t)ShuffleEffect_Div256((int32_t)product);
+
+        product = (uint32_t)size_scale * scratch->height;
+        scratch->draw_height = (uint32_t)ShuffleEffect_Div256((int32_t)product);
+
+        base_x = center_x + (uint32_t)offset_x;
+
+        ShuffleEffect_ClearSelection(self, scratch);
+
+        draw_width = (int32_t)scratch->draw_width;
+        draw_height = (int32_t)scratch->draw_height;
+        x = base_x - (uint32_t)ShuffleEffect_Half(draw_width);
+        y = base_y - (uint32_t)ShuffleEffect_Half(draw_height);
+        scale = scratch->scale;
+
+        base = FIELD(uint32_t, self, 0x78);
+        selected = scratch->selection;
+        draw_object = FIELD(uint32_t, (void *)base, selected * 8 + 4);
+
+        return ShuffleEffect_DrawScaled(argObj, draw_object, x, y, scale, &scratch->draw_width);
     }
 }

@@ -69,7 +69,7 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, Movie_Open, (uint8_t *self, const char *pa
     }
     WIN32(MultiByteToWideChar, 0, 0, charBuf, 0xffffffffu, wideBuf, 0x104);
 
-    uint32_t limit = GAME_VAR(uint32_t, 0x5dcc8c);
+    uint32_t limit = Movie_DefaultUseLimit;
     CALL(WideString_Unshare, self + 0x160);
 
     uint32_t curLen = FIELD(uint32_t, self, 0x168);
@@ -101,7 +101,7 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, Movie_Open, (uint8_t *self, const char *pa
 
     uint32_t widePtr = FIELD(uint32_t, self, 0x164);
     if (widePtr == 0) {
-        widePtr = 0x5dcc88;
+        widePtr = ADDR(Movie_DefaultWideString);
     }
 
     uint32_t obj = FIELD(uint32_t, self, 0x1a8);
@@ -131,7 +131,7 @@ GAME_FN(0x54c1f0, THISCALL, uint32_t, Movie_Open, (uint8_t *self, const char *pa
 
     uint32_t ifaceObj = iface;
     uint32_t ifaceVtbl = *(uint32_t *)(uintptr_t)ifaceObj;
-    CALL_STD(*(uint32_t *)(uintptr_t)ifaceVtbl, ifaceObj, 0x5deae0, self + 0x1bc);
+    CALL_STD(*(uint32_t *)(uintptr_t)ifaceVtbl, ifaceObj, ADDR(Guid_IidIBaseFilter), self + 0x1bc);
 
     if (FIELD(uint32_t, self, 0x1bc) != 0) {
         FIELD(uint8_t, self, 0x195) = 1;

@@ -6,7 +6,7 @@ GAME_FN(0x5cc7e8, CDECLCALL, void, Environ_Setup, (void)) {
     uint32_t *out;
     int count = 0;
 
-    if (GAME_VAR(uint32_t, 0xa59704) == 0) {
+    if (Codepage_InitGuard == 0) {
         CALL(Crt_InitMbCp);
     }
     p = GAME_VAR(char *, ADDR(Env_RawBlock));
@@ -40,5 +40,5 @@ GAME_FN(0x5cc7e8, CDECLCALL, void, Environ_Setup, (void)) {
     CALL(Crt_Free, Env_RawBlock);
     GAME_VAR(char *, ADDR(Env_RawBlock)) = NULL;
     *out = 0;
-    GAME_VAR(uint32_t, 0xa59700) = 1;
+    Environ_Initialized = 1;
 }

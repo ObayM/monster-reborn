@@ -1,40 +1,43 @@
-#include "../decomp.h"
+#include "../types/registry.h"
 
-static void ReleaseStringRef(uint32_t p) {
-    if (p != 0) {
-        uint8_t b = *(uint8_t *)(p - 1);
-        if (b == 0 || b == 0xff) {
-            CALL(Mem_Free, p - 1);
+/* lets go of a string's text */
+static void ReleaseStringRef(uint32_t text) {
+    if (text != 0) {
+        uint8_t users = *(uint8_t *)(text - 1);
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, text - 1);
         } else {
-            *(uint8_t *)(p - 1) = (uint8_t)(b - 1);
+            *(uint8_t *)(text - 1) = (uint8_t)(users - 1);
         }
     }
 }
 
-/* sets a registry value and releases associated string references */
+/* opens the key named by the first string, writes the third string into the value named by the second, then lets go of all three strings */
 GAME_FN(0x482540, THISCALL, uint32_t, Registry_SetString, (
-    uint32_t self,
-    uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3,
-    uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7,
-    uint32_t arg8, uint32_t arg9, uint32_t arg10, uint32_t arg11)) {
+    Registry *self,
+    uint32_t pathAlloc, uint32_t pathText, uint32_t pathLength, uint32_t pathRoom,
+    uint32_t nameAlloc, uint32_t nameText, uint32_t nameLength, uint32_t nameRoom,
+    uint32_t dataAlloc, uint32_t dataText, uint32_t dataLength, uint32_t dataRoom)) {
 
-    uint32_t *str = STACK_ARGS(uint32_t, 0);
-    uint32_t tmp[4];
-    uint32_t slot = (uint32_t)(uintptr_t)tmp;
+    String *path = STACK_ARGS(String, 0);
+    uint32_t copy[4];
+    uint32_t hkey = (uint32_t)(uintptr_t)copy;
 
-    CALL(String_CopyConstruct, tmp, str);
-    CALL(Registry_OpenKey, self, tmp[0], tmp[1], tmp[2], tmp[3], &slot);
+    CALL(String_CopyConstruct, copy, path);
+    CALL(Registry_OpenKey, self, copy[0], copy[1], copy[2], copy[3], &hkey);
 
-    uint32_t name = arg5;
-    uint32_t data = arg9;
+    uint32_t name = nameText;
+    uint32_t data = dataText;
 
     uint32_t status = WIN32(RegSetValueExA,
-                               slot, name ? name : ADDR(String_Empty), 0, 1,
-                               data ? data : ADDR(String_Empty), arg10);
+        hkey, name ? name : ADDR(String_Empty), 0, 1,
+        data ? data : ADDR(String_Empty), dataLength);
 
-    ReleaseStringRef(arg1);
+    ReleaseStringRef(pathText);
 
-    str[1] = str[2] = str[3] = 0;
+    path->text = NULL;
+    path->length = 0;
+    path->room = 0;
 
     ReleaseStringRef(name);
     ReleaseStringRef(data);

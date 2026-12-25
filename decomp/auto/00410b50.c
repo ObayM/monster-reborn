@@ -97,7 +97,7 @@ GAME_FN(0x410b50, THISCALL, void, Game_RunLoop, (uint8_t *self))
         WIN32(MessageBoxA, FIELD(uint32_t, FIELD(uint32_t, self, 4), 0x1c), STR(0x5eb694, "Fatal Error!"), STR(0x5eb6a4, "Yu-Gi-Oh! Yugi Chaos Reborn"), 0);
         return;
     }
-    if (!GAME_VAR(uint8_t, 0x5f2fbc) && Save_Volume && !CALL_THIS(AT_Audio_InitFiles, self)) {
+    if (!Audio_Disabled && Save_Volume && !CALL_THIS(AT_Audio_InitFiles, self)) {
         CALL(Window_HideCursor, CALL(ThreadTable_GetApp) + 0x14, 0);
         WIN32(MessageBoxA, FIELD(uint32_t, FIELD(uint32_t, self, 4), 0x1c), STR(0x5eb684, "Sound Error!"), STR(0x5eb6a4, "Yu-Gi-Oh! Yugi Chaos Reborn"), 0);
         CALL(Window_HideCursor, CALL(ThreadTable_GetApp) + 0x14, 1);
@@ -106,10 +106,10 @@ GAME_FN(0x410b50, THISCALL, void, Game_RunLoop, (uint8_t *self))
     CALL(Duel_CanViewAll, 0x80000100);
     int full = GAME_VAR(int, ADDR(Config_DisplayMode));
     if (full < 0) {
-        full = GAME_VAR(uint32_t, 0xa53cc8) & 0xffff;
+        full = GAME_VAR(uint32_t, ADDR(Save_DisplayMode)) & 0xffff;
         GAME_VAR(int, ADDR(Config_DisplayMode)) = full;
     }
-    GAME_VAR(uint16_t, 0xa53cc8) = full;
+    Save_DisplayMode = full;
     CALL(Display_SetMode, self + 0xc, full != 0, 800, 600, full);
     CALL_THIS(AT_MainWindow_CheckDisplayMenu, self + 0x240, Config_DisplayMode);
     FIELD(uint8_t, FIELD(uint32_t, self, 4), 0x85) = 1;
@@ -131,7 +131,7 @@ GAME_FN(0x410b50, THISCALL, void, Game_RunLoop, (uint8_t *self))
     CALL(Stage_SetScript, CALL(Game_GetStage, self), ADDR(SceneStackRef_Vtable), stage, 0, 0);
     CALL(Wipe_EnsureTables);
     CALL(Pace_Construct, clock);
-    CALL(Pace_Init, clock, GAME_VAR(uint32_t, 0x5eb618));
+    CALL(Pace_Init, clock, Game_FrameTime);
 
     held->obj = 0;
     held->vt = ADDR(GameScreenRef_Vtable);

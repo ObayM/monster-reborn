@@ -2,7 +2,7 @@
 
 /* sets or clears a bit of a place's state (Event_Arg1 the place, Event_Arg2 the flag), and ends the command */
 GAME_FN(0x40b560, CDECLCALL, uint32_t, Command_ChangePlaceFlag, (void)) {
-    /* the states of all places form one grid of dwords at 0xa55e00: 0x24 dwords (0x90 bytes) per
+    /* the states of all places form one grid of dwords at Place_State: 0x24 dwords (0x90 bytes) per
      * place, 0x351 dwords (0xd44 bytes) per player, whose number is bit 15 of Event_Current */
     uint32_t word = Event_Current & 0xffffu;
     uint32_t place = Event_Arg1;

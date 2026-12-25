@@ -65,7 +65,7 @@ GAME_FN(0x489490, THISCALL, uint32_t, TitleScreen_DrawSubMenu, (uint8_t *self, u
     CALL_THIS(VT489490(obj, 0xc), obj, pic, val / 1000, val % 1000, 0u, 0u, 0u);
 
     if (sel >= 0 && sel < 5) {
-        uint32_t id = FIELD(uint32_t, 0x5dbd78, FIELD(uint32_t, self, 0x1c) / 3 % 10 * 4) + k + 1;
+        uint32_t id = FIELD(uint32_t, ADDR(TitleScreen_SubMenuIds), FIELD(uint32_t, self, 0x1c) / 3 % 10 * 4) + k + 1;
         if (FIELD(uint32_t, self, 0x10) == 9)
             id = ((~FIELD(uint32_t, self, 0x18) >> 4) & 1) + k + 5;
 
@@ -88,9 +88,9 @@ GAME_FN(0x489490, THISCALL, uint32_t, TitleScreen_DrawSubMenu, (uint8_t *self, u
     if (k != 0xe || FIELD(uint32_t, self, 0x10) == 5 || FIELD(uint32_t, self, 0x10) == 6)
         goto done;
 
-    int32_t A = GAME_VAR(uint8_t, 0xa54db4) * 2;
-    int32_t c3 = GAME_VAR(uint8_t, 0xa54db3) + A;
-    int32_t c2 = GAME_VAR(uint8_t, 0xa54db2) + A;
+    int32_t A = Level_Stage * 2;
+    int32_t c3 = Level_Current + A;
+    int32_t c2 = Level_Previous + A;
     int32_t n = (c3 >= 9 ? 9 : c3) - (c3 > c2);
 
     T = FIELD(uint8_t *, self, 0x2c);
@@ -108,9 +108,9 @@ GAME_FN(0x489490, THISCALL, uint32_t, TitleScreen_DrawSubMenu, (uint8_t *self, u
     int32_t s = (int32_t)(flags * 4);
     if (s > 0x100 || FIELD(uint32_t, self, 0x10) != 3) s = 0x100;
 
-    A = GAME_VAR(uint8_t, 0xa54db4) * 2;
-    c2 = GAME_VAR(uint8_t, 0xa54db2) + A;
-    c3 = GAME_VAR(uint8_t, 0xa54db3) + A;
+    A = Level_Stage * 2;
+    c2 = Level_Previous + A;
+    c3 = Level_Current + A;
 
     if (c3 < c2) {
         int32_t wave = FIELD(int32_t, ADDR(Math_Cosines), ((uint32_t)(s / 2) & 0x1ff) * 4);

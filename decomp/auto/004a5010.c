@@ -3,7 +3,7 @@
 /* constructor: initialises a path/filter object whose embedded string (at +4) is set to "*.*" */
 GAME_FN(0x4a5010, THISCALL, uint32_t, FileFinder_Construct, (uint32_t self)) {
     uint32_t ebx = self + 4;
-    const char *src = (const char *)0x5ec9e4;
+    const char *src = (const char *)ADDR(FileFinder_AllFilesPattern);
     uint32_t len, i;
     uint8_t junk = 0;
 

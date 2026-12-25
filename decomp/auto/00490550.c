@@ -11,7 +11,7 @@ GAME_FN(0x490550, CDECLCALL, uint32_t, Music_Create, (void)) {
     uint32_t edi;
     uint32_t ecx, eax, edx;
 
-    FIELD(uint32_t, esi, 0x10) = 0x5dbf1c;
+    FIELD(uint32_t, esi, 0x10) = ADDR(Music_Vbtable);
     FIELD(uint32_t, esi, 0x6c) = ADDR(Music_BaseVtable);
     CALL(Thread_Init, esi);
     edi = esi + 0x20;

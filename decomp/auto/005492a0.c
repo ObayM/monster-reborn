@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* registers itself on the current thread's two hook lists */
+/* Joins the display's list that draws with a device context. */
 GAME_FN(0x5492a0, THISCALL, uint32_t, GdiHook_Construct, (uint32_t *self)) {
     CALL(Hook_Construct, self);
     *(uint32_t *)self = ADDR(GdiHook_Vtable);

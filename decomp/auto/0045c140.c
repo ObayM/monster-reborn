@@ -1,66 +1,60 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-static uint64_t pair_45c140(uint32_t x, uint32_t y) { return (uint64_t)y << 32 | x; }
+/* Screen position of a card in the hand or one of the piles, with the pile thickness applied. */
+GAME_FN(0x45c140, CDECLCALL, uint64_t, Place_GetScreenPos, (uint32_t player, uint32_t place, int32_t index)) {
+    uint32_t viewer = GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1;
+    uint32_t other = viewer ^ 1;
+    uint32_t side = player == other;
+    uint32_t x, y;
 
-GAME_FN(0x45c140, CDECLCALL, uint64_t, Place_GetScreenPos, (uint32_t p1, uint32_t p2, uint32_t p3)) {
-    uint32_t g = GAME_VAR(uint32_t, ADDR(Duel_Seats));
-    uint32_t idx = (p1 == ((~g) & 1u)) ? 1u : 0u;
-    uint32_t lo, hi;
-
-    switch (p2) {
-    case 0x0b:
-        if ((int32_t)p3 < (int32_t)FIELD(uint32_t, (void *)ADDR(Hand_CardCount), p1 * 4)) {
-            uint32_t base = FIELD(uint32_t, (void *)ADDR(Hand_PositionsFirst), p1 * 16);
-            lo = FIELD(uint32_t, (void *)(uintptr_t)base, p3 * 8);
-            hi = FIELD(uint32_t, (void *)(uintptr_t)base, p3 * 8 + 4);
+    switch (place) {
+    case PLACE_HAND:
+        if (index < Hand_CardCount[player]) {
+            uint32_t *positions = (uint32_t *)(uintptr_t)FIELD(uint32_t, (void *)ADDR(Hand_PositionsFirst), player * 16);
+            x = positions[index * 2];
+            y = positions[index * 2 + 1];
         } else {
-            lo = FIELD(uint32_t, (void *)ADDR(Place_HandPos), idx * 8);
-            hi = FIELD(uint32_t, (void *)ADDR(Place_HandPos), idx * 8 + 4);
+            x = Place_HandPos[side * 2];
+            y = Place_HandPos[side * 2 + 1];
         }
         break;
 
-    case 0x0c:
-        if (p3 == 0) {
-            return CALL64(Place_GetZonePos, p1, p2, 0);
-        }
-        lo = FIELD(uint32_t, (void *)ADDR(Place_FusionPos), idx * 8);
-        hi = FIELD(uint32_t, (void *)ADDR(Place_FusionPos), idx * 8 + 4);
-        {
-            uint32_t v = FIELD(uint32_t, (void *)ADDR(Pile_FusionThickness), p1 * 4);
-            if (p1 == (g & 1u)) lo -= v; else lo += v;
-            hi -= v;
-        }
+    case PLACE_FUSION: {
+        if (index == 0)
+            return CALL64(Place_GetZonePos, player, place, 0);
+        x = Place_FusionPos[side * 2];
+        y = Place_FusionPos[side * 2 + 1];
+        uint32_t thickness = Pile_FusionThickness[player];
+        if (player == viewer) x -= thickness; else x += thickness;
+        y -= thickness;
         break;
-
-    case 0x0d:
-        if (p3 != 0) {
-            return CALL64(Place_GetZonePos, p1, p2, p3);
-        }
-        lo = FIELD(uint32_t, (void *)ADDR(Place_DeckPos), idx * 8);
-        hi = FIELD(uint32_t, (void *)ADDR(Place_DeckPos), idx * 8 + 4);
-        {
-            uint32_t v = FIELD(uint32_t, (void *)ADDR(Pile_DeckThickness), p1 * 4);
-            if (p1 == (g & 1u)) lo += v; else lo -= v;
-            hi -= v;
-        }
-        break;
-
-    case 0x0e:
-        if (p3 == 0) {
-            return CALL64(Place_GetZonePos, p1, p2, 0);
-        }
-        lo = FIELD(uint32_t, (void *)ADDR(Place_GravePos), idx * 8);
-        hi = FIELD(uint32_t, (void *)ADDR(Place_GravePos), idx * 8 + 4);
-        {
-            uint32_t v = FIELD(uint32_t, (void *)ADDR(Pile_GraveThickness), p1 * 4);
-            if (p1 == (g & 1u)) lo += v; else lo -= v;
-            hi -= v;
-        }
-        break;
-
-    default:
-        return CALL64(Place_GetZonePos, p1, p2, p3);
     }
 
-    return pair_45c140(lo, hi);
+    case PLACE_DECK: {
+        if (index != 0)
+            return CALL64(Place_GetZonePos, player, place, index);
+        x = Place_DeckPos[side * 2];
+        y = Place_DeckPos[side * 2 + 1];
+        uint32_t thickness = Pile_DeckThickness[player];
+        if (player == viewer) x += thickness; else x -= thickness;
+        y -= thickness;
+        break;
+    }
+
+    case PLACE_GRAVE: {
+        if (index == 0)
+            return CALL64(Place_GetZonePos, player, place, 0);
+        x = Place_GravePos[side * 2];
+        y = Place_GravePos[side * 2 + 1];
+        uint32_t thickness = Pile_GraveThickness[player];
+        if (player == viewer) x += thickness; else x -= thickness;
+        y -= thickness;
+        break;
+    }
+
+    default:
+        return CALL64(Place_GetZonePos, player, place, index);
+    }
+
+    return (uint64_t)y << 32 | x;
 }

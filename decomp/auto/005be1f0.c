@@ -6,8 +6,7 @@ static uint16_t Trunk_EntryOfKind(uint32_t kind) {
     return *(uint16_t *)(ADDR(Trunk_Cards) + (id & 0xffff) * 2);
 }
 
-/* counts the other pictures of the card too. Every trunk word holds the copies in the deck as
- * three 2-bit counts, at bits 8, 10 and 12 */
+/* counts the other pictures of the card too */
 GAME_FN(0x5be1f0, CDECLCALL, uint32_t, Deck_HasRoomForCopy, (uint32_t card)) {
     uint16_t entry = *(uint16_t *)(ADDR(Trunk_Cards) + (card & 0xffff) * 2);
     int32_t copies = ((entry >> 12) & 3) + ((entry >> 10) & 3) + ((entry >> 8) & 3);

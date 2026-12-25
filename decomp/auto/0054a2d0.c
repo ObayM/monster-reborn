@@ -1,6 +1,6 @@
 #include "../pixels.h"
 
-/* operator delete: pool blocks go back to the free list, others to Crt_Free */
+/* operator delete */
 GAME_FN(0x54a2d0, CDECLCALL, void, Mem_Free, (uint32_t pointer)) {
     uint32_t offset = pointer - Mem_Pool;
     uint32_t lock = Mem_LockPointer;

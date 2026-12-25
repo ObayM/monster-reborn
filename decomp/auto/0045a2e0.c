@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* A character that may stick out past the line end; the answer travels in bit 0 of the returned table address. */
+/* A character that may stick out past the line end. */
 GAME_FN(0x45a2e0, STDCALL, uint32_t, TextLayout_IsHangingChar, (uint32_t ch)) {
     const uint8_t *p = TextLayout_HangingChars;
     if (*p == 0) {

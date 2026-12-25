@@ -1,7 +1,7 @@
 #include "../types/card_info.h"
 #include "../pictures.h"
 
-/* Measures the picture and sets the track to its height. */
+/* Takes the pictures and sets the track to their height. */
 GAME_FN(0x41c920, THISCALL, uint32_t, DetailScrollBar_Attach, (DetailScrollBar *self, Surface *picture)) {
     /* the measuring call is handed pointers into this function's own frame: the slots that held this and the picture */
     uint8_t *frame = (uint8_t *)guest_frame();

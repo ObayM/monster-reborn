@@ -186,7 +186,7 @@ GAME_FN(0x415840, THISCALL, void, BustUpStart_Draw, (uint8_t *self, uint32_t arg
         uint32_t sel = (uint32_t)sar32_415840(rounded, 3) & 3u;
 
         if (sel != 0 && f14 < 0x10000) {
-            uint32_t tableIdx = FIELD(uint32_t, (uint8_t *)0x5da798, sel * 4u);
+            uint32_t tableIdx = FIELD(uint32_t, (uint8_t *)ADDR(BustUpStart_FrameTable), sel * 4u);
             uint8_t *p20 = (uint8_t *)FIELD(uint32_t, thisp, 0x20);
             uint32_t val;
             uint8_t *tr;

@@ -46,7 +46,7 @@ GAME_FN(0x402e00, CDECLCALL, void, BustUp_Play, (int32_t param_1, int32_t param_
     }
 
     r1 = CALL(String_FromInt64, (uint32_t)tmp10, (uint32_t)param_1, (uint32_t)(param_1 >> 31), 2);
-    r2 = CALL(String_ConcatCStr, (uint32_t)tmp20, r1, 0x5eb55c);
+    r2 = CALL(String_ConcatCStr, (uint32_t)tmp20, r1, ADDR(Text_TxtSuffix));
     CALL(String_AppendSub, (uint32_t)obj, r2, 0, String_NoPosition);
     CALL(String_Tidy, (uint32_t)tmp20, 1);
 

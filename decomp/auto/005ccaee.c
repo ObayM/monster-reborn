@@ -2,19 +2,19 @@
 
 /* CRT helper: returns a malloc'd ANSI copy of the process environment block (double-NUL terminated) */
 GAME_FN(0x5ccaee, CDECLCALL, char *, GetEnvironmentStringsA_Copy, (void)) {
-    uint32_t state = GAME_VAR(uint32_t, 0xa53c64);
+    uint32_t state = Crt_EnvSourceType;
     uint16_t *wide = 0;
     char *narrow = 0;
 
     if (state == 0) {
         wide = (uint16_t *)WIN32(GetEnvironmentStringsW);
         if (wide != 0) {
-            GAME_VAR(uint32_t, 0xa53c64) = 1;
+            Crt_EnvSourceType = 1;
             goto from_wide;
         }
         narrow = (char *)WIN32(GetEnvironmentStrings);
         if (narrow == 0) return 0;
-        GAME_VAR(uint32_t, 0xa53c64) = 2;
+        Crt_EnvSourceType = 2;
         goto from_narrow;
     }
     if (state == 1) goto from_wide;

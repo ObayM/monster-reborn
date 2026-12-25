@@ -1,6 +1,6 @@
 #include "../types/asset_list.h"
 
-/* Loads one slot if it isn't loaded yet, and notes its priority. */
+/* Loads one slot if it isn't, and notes its priority. */
 GAME_FN(0x549ba0, THISCALL, uint32_t, AssetList_Load, (AssetList *self, int32_t idx, int32_t val)) {
     if (val != -1) {
         ((int32_t *)self->priority.data)[idx] = val;

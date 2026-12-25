@@ -1,15 +1,16 @@
-#include "../decomp.h"
+#include "../types/duel.h"
+#include "../types/phase_buttons.h"
 
-/* sets state fields at +0x9c/+0xa0/+0xa4, then calls the vtable[2] method on the embedded object at +0x10 for slots 1,3,5,7,9 */
-GAME_FN(0x480bc0, THISCALL, void, PhaseName_ShowTurn, (uint32_t self, uint32_t param)) {
-    uint32_t i;
-    FIELD(uint32_t, self, 0x9c) = param;
-    FIELD(uint32_t, self, 0xa0) = 6;
-    FIELD(uint32_t, self, 0xa4) = 0;
-    for (i = 1; (int32_t)i < 10; i += 2) {
-        uint32_t sub = self + 0x10;
-        uint32_t cmp = (uint32_t)((uint8_t)~Duel_Seats & 1);
-        uint32_t c = (param == cmp) ? 1 : 0;
-        CALL_THIS(FIELD(uint32_t, sub, 0) + 8 ? FIELD(uint32_t, FIELD(uint32_t, sub, 0), 8) : 0, sub, i + c * 10 + 0x1a, 0xffffffff);
+/* shows the new-turn banner: records the player and runs the layout's animation for slots 1,3,5,7,9,
+ * offset by 10 when the turn goes to the player not on this screen */
+GAME_FN(0x480bc0, THISCALL, void, PhaseName_ShowTurn, (PhaseName *self, uint32_t player)) {
+    self->player = player;
+    self->phase = 6;
+    self->time = 0;
+    for (uint32_t index = 1; (int32_t)index < 10; index += 2) {
+        Layout *pictures = &self->pictures;
+        uint32_t variant = player == (SEATS.viewer ^ 1) ? 10 : 0;
+        uint32_t vtable = FIELD(uint32_t, pictures, 0);
+        CALL_THIS(vtable + 8 ? FIELD(uint32_t, vtable, SCREEN_OBJECT_UPDATE) : 0, pictures, index + variant + 0x1a, 0xffffffff);
     }
 }

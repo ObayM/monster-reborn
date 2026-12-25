@@ -2,9 +2,9 @@
 
 /* one-shot guarded cleanup of the global screen object set and its nil node */
 GAME_FN(0x45ce70, CDECLCALL, void, ScreenObject_DestructSet, (void)) {
-    uint8_t guard = GAME_VAR(uint8_t, 0x5f3310);
+    uint8_t guard = ScreenObject_SetGuard;
     if (guard & 1) return;
-    GAME_VAR(uint8_t, 0x5f3310) = guard | 1;
+    ScreenObject_SetGuard = guard | 1;
 
     /* the set's address sits on the original's stack frame, CritSec_Enter and Leave take it from there */
     uint32_t *set = (uint32_t *)((uint8_t *)guest_frame() - 4);

@@ -6,7 +6,7 @@ GAME_FN(0x5bed00, CDECLCALL, uint32_t, Deck_Clear, (void)) {
     do {
         *p = (uint16_t)(*p & 0xc0ffu);
         ++p;
-    } while ((uint32_t)p < 0xa54582u);
+    } while ((uint32_t)p < ADDR(Trunk_CardFlagsEnd));
 
     Deck_SideCount = 0;
     Deck_MainCount = 0;

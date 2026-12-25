@@ -5,7 +5,7 @@ GAME_FN(0x5c9756, STDCALL, uint32_t, Locale_CheckPrimaryCallback, (uint32_t loca
     uint8_t buf[0x78];
     uint32_t locale_id = CALL(String_HexToInt, locale_name);
     uint32_t code = (Locale_LanguageIsShort != 0) ? 3u : 0x1001u;
-    uint32_t r = CALL_STD(GAME_VAR(uint32_t, 0xa53a58), locale_id, code, buf, 0x78);
+    uint32_t r = CALL_STD(Locale_GetInfoProc, locale_id, code, buf, 0x78);
     if (r == 0) {
         Locale_MatchState = 0;
         return 1;
@@ -22,7 +22,7 @@ GAME_FN(0x5c9756, STDCALL, uint32_t, Locale_CheckPrimaryCallback, (uint32_t loca
     }
 
     Locale_MatchState |= 4;
-    GAME_VAR(uint32_t, 0xa53a54) = locale_id;
-    GAME_VAR(uint32_t, 0xa53a38) = locale_id;
+    Locale_MatchedLocaleId = locale_id;
+    Locale_PrimaryMatchId = locale_id;
     return (~Locale_MatchState >> 2) & 1;
 }

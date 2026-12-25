@@ -2,7 +2,7 @@
 
 /* destroys the global surface factory once, guarded by a flag byte */
 GAME_FN(0x54d740, THISCALL, uint8_t, SurfaceFactory_StaticDestruct, (void *self)) {
-    uint8_t *done = &GAME_VAR(uint8_t, 0xa52e98);
+    uint8_t *done = &SurfaceFactory_StaticGuard;
     if (*done & 1) {
         return 1;
     }

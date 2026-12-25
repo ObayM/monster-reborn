@@ -6,7 +6,7 @@ GAME_FN(0x5bfeb0, THISCALL, uint32_t, Duel_Init, (uint32_t self, uint32_t viewer
     uint16_t word;
     CALL(Rand_SetSeed, seed);
     GAME_VAR(uint32_t, ADDR(Duel_Seats)) = 0;
-    GAME_VAR(uint32_t, 0xa54e50) = 0;
+    Duel_PrevInput = 0;
     Input_Pressed = 0;
     Input_Held = 0;
     word = (uint16_t)((first & 1) << 3);

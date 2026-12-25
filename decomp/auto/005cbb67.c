@@ -213,7 +213,7 @@ GAME_FN(0x5cbb67, CDECLCALL, int, Scan_Input, (uint32_t file, const uint8_t *for
             case 'c':
                 if (!s.has_width) { s.width++; s.has_width = 1; }
                 s.wide_out = s.wide > 0;
-                if (!read_set(&s, kind, (uint8_t *)0x5f1ec4, 0xff)) goto end;
+                if (!read_set(&s, kind, (uint8_t *)ADDR(Scanf_SetBuffer), 0xff)) goto end;
                 if (!s.skip) stored++;
                 break;
             case 's':

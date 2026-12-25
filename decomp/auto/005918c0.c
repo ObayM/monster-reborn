@@ -1,5 +1,6 @@
 #include "../types/duel.h"
 
+/* material number index a fusion monster is made from */
 GAME_FN(0x5918c0, CDECLCALL, uint16_t, Fusion_GetMaterial, (uint32_t card_id, uint32_t material)) {
     uint32_t kind = CALL(Card_Kind, card_id);
     if ((uint16_t)kind >= KIND_BLUE_EYES_BABY_DRAGON) {

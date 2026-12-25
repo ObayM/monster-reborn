@@ -5,9 +5,9 @@ struct point { int x, y; };
 
 #define NOT_ON_SCREEN (~Duel_Seats & 1)
 /* where a line that goes (x, y) to the right and up points: 0x200 is a full turn */
-#define ANGLE(x, y, half_turn) (int)(int64_t)(atan2l(x, y) * GAME_VAR(double, half_turn) / GAME_VAR(double, 0x5da708))
-#define TURN 0x5da730        /* 256 */
-#define TURN_BACK 0x5da728   /* -256 */
+#define ANGLE(x, y, half_turn) (int)(int64_t)(atan2l(x, y) * GAME_VAR(double, half_turn) / Math_Pi)
+#define TURN ADDR(Sprite_Turn)        /* 256 */
+#define TURN_BACK ADDR(Sprite_TurnBack)   /* -256 */
 #define DRAW_TURNED(which, x, y, angle, size, alpha) CALL(Sprite_DrawBlendedRotated, dst, which, x, y, angle, size, size, alpha)
 
 static struct point screen_pos(int player, int place)

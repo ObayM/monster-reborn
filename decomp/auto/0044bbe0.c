@@ -2,9 +2,9 @@
 
 /* builds a "Mege/y/file/..." filename string (CPU_ or FUL_ variant) into the output object */
 GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, Deck_GetCpuFileName, (uint8_t *out)) {
-    if (GAME_VAR(uint8_t, 0xa54db4) != 0) {
-        int32_t idx = (int32_t)GAME_VAR(uint8_t, 0xa54db3) +
-                      (int32_t)GAME_VAR(uint8_t, 0xa54db4) * 2;
+    if (Level_Stage != 0) {
+        int32_t idx = (int32_t)Level_Current +
+                      (int32_t)Level_Stage * 2;
         String *name = (String *)((uint8_t *)guest_frame() + 0x20);
         const char *prefix, *file, *ext;
         uint32_t count, pick, len;
@@ -30,7 +30,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, Deck_GetCpuFileName, (uint8_t *out)) {
             pick = CALL(Random_Next, ADDR(Rand_Twister)) % count;
         }
 
-        file = (const char *)((uint32_t *)0x5db0a8)[(idx - 3) * 7 + (int32_t)pick];
+        file = (const char *)Deck_CpuFileNameTable[(idx - 3) * 7 + (int32_t)pick];
         for (len = 0; file[len] != 0; len++) {
         }
         CALL(String_AppendN, name, file, len);
@@ -47,7 +47,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, Deck_GetCpuFileName, (uint8_t *out)) {
         CALL(String_Tidy, name, 1);
         return out;
     } else {
-        int32_t idx = (int32_t)GAME_VAR(uint8_t, 0xa54db3);
+        int32_t idx = (int32_t)Level_Current;
         String *name = (String *)((uint8_t *)guest_frame() + 0x10);
         String *number = (String *)((uint8_t *)guest_frame() + 0x30);
         const char *prefix, *ext;
@@ -76,7 +76,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, Deck_GetCpuFileName, (uint8_t *out)) {
         }
 
         pick = CALL(Random_Next, ADDR(Rand_Twister)) % 5u;
-        value = ((int32_t *)0x5db158)[idx * 5 + (int32_t)pick];
+        value = Deck_CpuDeckNumberTable[idx * 5 + (int32_t)pick];
         digits = CALL(String_FromInt64, number, (uint32_t)value,
                       (value < 0) ? 0xffffffffu : 0u, 3);
         CALL(String_AppendSub, name, digits, 0, String_NoPosition);

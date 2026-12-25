@@ -1,90 +1,76 @@
-#include "../decomp.h"
+#include "../types/bust_up.h"
 
-/* constructor for a bust-up summon object; loads resource strings, initializes subobjects, and registers with global DuelTransition_Instance */
-GAME_FN(0x414a20, THISCALL, uint32_t, BustUpSummon_Construct, (uint8_t *self, uint32_t mode)) {
-    uint8_t *esi;
-    uint8_t *p;
-    uint8_t *q;
-    const char *path;
-    uint32_t vtbl;
-    uint32_t uVar2;
-    uint32_t uVar3;
-    uint32_t strPath[4];
-    uint32_t strMege[4];
-    uint32_t tmp[4];
-    uint8_t alloc1;
-    uint8_t alloc2;
-    int32_t i;
-    uint32_t count;
-
+/* constructor for a bust-up summon object; loads its layout and registers with global DuelTransition_Instance */
+GAME_FN(0x414a20, THISCALL, uint32_t, BustUpSummon_Construct, (BustUpSummon *self, uint32_t mode)) {
     CALL(ScreenObject_Construct, self, 2);
 
-    esi = self + 0x18;
-    FIELD(uint32_t, self, 0x14) = 0;
+    Layout *pictures = &self->pictures;
+    self->time = 0;
 
-    CALL(ImageList_ConstructBase, esi);
-    CALL(Vector_Construct, esi + 0x5c);
+    CALL(ImageList_ConstructBase, &pictures->list);
+    CALL(Vector_Construct, &pictures->list.images);
 
-    FIELD(uint32_t, esi, 0x00) = ADDR(ImageList_Vtable);
-    FIELD(uint8_t, esi, 0x6c) = 0;
-    FIELD(uint32_t, esi, 0x78) = 0;
-    FIELD(uint32_t, esi, 0x74) = 0;
-    FIELD(uint32_t, esi, 0x70) = 0;
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    pictures->list.has_load_options = 0;
+    pictures->list.load_option_c = 0;
+    pictures->list.load_option_b = 0;
+    pictures->list.load_option_a = 0;
 
-    FIELD(uint8_t, esi, 0x7c) = (uint8_t)mode;
-    CALL(String_Tidy, esi + 0x7c, 0);
+    pictures->name.alloc = (uint8_t)mode;
+    CALL(String_Tidy, &pictures->name, 0);
 
-    FIELD(uint32_t, esi, 0x00) = ADDR(Layout_Vtable);
-    FIELD(uint32_t, self, 0x00) = ADDR(BustUpSummon_Vtable);
+    pictures->list.vtbl = ADDR(Layout_Vtable);
+    self->vtbl = ADDR(BustUpSummon_Vtable);
 
-    path = (mode == 0) ? (const char *)STR(0x5eb7ec, "bust_up/summon.txt") : (const char *)STR(0x5eb800, "bust_up/summon2.txt");
+    const char *file = (mode == 0) ? (const char *)STR(0x5eb7ec, "bust_up/summon.txt") : (const char *)STR(0x5eb800, "bust_up/summon2.txt");
 
-    alloc1 = ORIG_STACK(uint8_t, 0x12);
-    alloc2 = ORIG_STACK(uint8_t, 0x13);
+    /* the allocator byte in front of each string, left over from the caller's frame */
+    uint8_t alloc_path = ORIG_STACK(uint8_t, 0x12);
+    uint8_t alloc_prefix = ORIG_STACK(uint8_t, 0x13);
 
-    uVar2 = CALL(String_Construct, strPath, path, &alloc1);
-    uVar3 = CALL(String_Construct, strMege, (const char *)STR(0x5eb5e0, "Mege/y/"), &alloc2);
+    String path_str;
+    String prefix_str;
+    uint32_t full[4];
+    uint8_t *path = (uint8_t *)CALL(String_Construct, &path_str, file, &alloc_path);
+    uint8_t *prefix = (uint8_t *)CALL(String_Construct, &prefix_str, (const char *)STR(0x5eb5e0, "Mege/y/"), &alloc_prefix);
+    CALL(String_Concat, full, prefix, path);
 
-    CALL(String_Concat, tmp, (uint8_t *)uVar3, (uint32_t *)uVar2);
+    uint32_t vtbl = pictures->list.vtbl;
+    CALL_THIS(((uint32_t *)vtbl)[0], pictures, full[0], full[1], full[2], full[3]);
 
-    vtbl = FIELD(uint32_t, esi, 0x00);
-    CALL_THIS(((uint32_t *)vtbl)[0], esi, tmp[0], tmp[1], tmp[2], tmp[3]);
+    CALL(String_Tidy, &prefix_str, 1);
+    CALL(String_Tidy, &path_str, 1);
 
-    CALL(String_Tidy, strMege, 1);
-    CALL(String_Tidy, strPath, 1);
-
-    vtbl = FIELD(uint32_t, esi, 0x00);
-    i = 0;
-    count = CALL_THIS(((uint32_t *)vtbl)[9], esi);
-    if ((int32_t)count > 0) {
-        do {
-            vtbl = FIELD(uint32_t, esi, 0x00);
-            CALL_THIS(((uint32_t *)vtbl)[2], esi, (uint32_t)i, 0xffffffffu);
-            vtbl = FIELD(uint32_t, esi, 0x00);
-            i++;
-            count = CALL_THIS(((uint32_t *)vtbl)[9], esi);
-        } while (i < (int32_t)count);
+    int32_t i = 0;
+    vtbl = pictures->list.vtbl;
+    int32_t count = (int32_t)CALL_THIS(((uint32_t *)vtbl)[9], pictures);
+    while (i < count) {
+        vtbl = pictures->list.vtbl;
+        CALL_THIS(((uint32_t *)vtbl)[2], pictures, i, -1);
+        vtbl = pictures->list.vtbl;
+        i++;
+        count = (int32_t)CALL_THIS(((uint32_t *)vtbl)[9], pictures);
     }
 
-    FIELD(uint32_t, self, 0x10) = mode;
+    self->mode = mode;
 
-    p = (uint8_t *)DuelTransition_Instance;
-    if (p != 0) {
-        if (FIELD(uint8_t, p, 4) == 0) {
-            FIELD(uint8_t, p, 5) = 1;
-            q = (uint8_t *)DuelTransition_Instance;
-            FIELD(uint32_t, q, 8) = 6;
-            q = (uint8_t *)DuelTransition_Instance;
-            FIELD(uint32_t, q, 0x10) = 0x20;
-            p = (uint8_t *)DuelTransition_Instance;
+    uint8_t *transition = (uint8_t *)DuelTransition_Instance;
+    if (transition != 0) {
+        if (FIELD(uint8_t, transition, 4) == 0) {
+            FIELD(uint8_t, transition, 5) = 1;
+            transition = (uint8_t *)DuelTransition_Instance;
+            FIELD(uint32_t, transition, 8) = 6;
+            transition = (uint8_t *)DuelTransition_Instance;
+            FIELD(uint32_t, transition, 0x10) = 0x20;
+            transition = (uint8_t *)DuelTransition_Instance;
         }
-        if (p != 0) {
-            FIELD(uint32_t, p, 0x28) = (uint32_t)esi;
+        if (transition != 0) {
+            FIELD(uint32_t, transition, 0x28) = (uint32_t)pictures;
         }
     }
 
     CALL(Audio_FadeOutMusic, 0);
-    CALL(Sound_Play, 0x2000000bu, 0);
+    CALL(Sound_Play, 0x2000000b, 0);
 
     return (uint32_t)self;
 }

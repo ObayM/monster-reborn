@@ -5,9 +5,9 @@ GAME_FN(0x47da30, CDECLCALL, uint32_t, CardAlbum_CountCards, (uint32_t *outFlagg
 {
     uint32_t matched = 0;
     uint32_t flagged = 0;
-    uint8_t *flag = (uint8_t *)0xa53cce;
+    uint8_t *flag = (uint8_t *)ADDR(Trunk_CardFlags);
 
-    for (int32_t kind = 1; flag < (uint8_t *)0xa54582; kind++, flag += 2) {
+    for (int32_t kind = 1; flag < (uint8_t *)ADDR(Trunk_CardFlagsEnd); kind++, flag += 2) {
         uint32_t entry = CALL(CardPack_GetEntry, kind);
         uint32_t mask = CALL(CardPack_GetMask);
 

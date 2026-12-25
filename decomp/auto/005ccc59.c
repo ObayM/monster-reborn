@@ -15,19 +15,19 @@ GAME_FN(0x5ccc59, CDECLCALL, void, Runtime_ErrorReport, (uint32_t code)) {
 
     /* look up the code in the table of runtime error messages (code, text pairs) */
     idx = 0;
-    entry = (uint32_t *)0x5f1f50;
+    entry = (uint32_t *)ADDR(Except_ActTable);
     do {
         if (code == *entry) break;
         entry += 2;
         idx++;
-    } while ((int32_t)(uint32_t)entry < 0x5f1fe0);
+    } while ((int32_t)(uint32_t)entry < ADDR(ExtFloat_DoubleFlag));
 
-    if (code != *(uint32_t *)(0x5f1f50 + idx * 8))
+    if (code != *(uint32_t *)(ADDR(Except_ActTable) + idx * 8))
         return;
 
     mode = Crt_ErrorMode;
     if (mode == 1 || (mode == 0 && Crt_AppType == 1)) {
-        text = *(const char **)(0x5f1f54 + idx * 8);
+        text = *(const char **)(ADDR(Except_MessageTable) + idx * 8);
         len = CALL(Crt_StrLen, text);
         handle = WIN32(GetStdHandle, 0xfffffff4u);
         WIN32(WriteFile, handle, text, len, &code, 0);
@@ -51,7 +51,7 @@ GAME_FN(0x5ccc59, CDECLCALL, void, Runtime_ErrorReport, (uint32_t code)) {
 
     CALL(Crt_StrCopy, msg, STR(0x5de874, "Runtime Error!\n\nProgram: "));
     CALL(Crt_StrAppend, msg, prog);
-    CALL(Crt_StrAppend, msg, 0x5de870);
-    CALL(Crt_StrAppend, msg, *(const char **)(0x5f1f54 + idx * 8));
+    CALL(Crt_StrAppend, msg, ADDR(Runtime_NewlineCrLf));
+    CALL(Crt_StrAppend, msg, *(const char **)(ADDR(Except_MessageTable) + idx * 8));
     CALL(Crt_ShowMessageBox, msg, STR(0x5de848, "Microsoft Visual C++ Runtime Library"), 0x12010);
 }

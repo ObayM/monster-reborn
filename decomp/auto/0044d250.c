@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-static void Release_Ref_44d250(uint32_t p) {
+static void Release_Ref(uint32_t p) {
     if (p != 0) {
         uint8_t *b = (uint8_t *)(p - 1);
         uint8_t c = *b;
@@ -19,7 +19,7 @@ GAME_FN(0x44d250, THISCALL, uint32_t, DuelPhase_DestructParts, (uint8_t *self)) 
     uint8_t *vec;
     uint32_t first, last, ptr;
 
-    Release_Ref_44d250(FIELD(uint32_t, self, 0x138));
+    Release_Ref(FIELD(uint32_t, self, 0x138));
     FIELD(uint32_t, base1, 0x80) = 0;
     FIELD(uint32_t, base1, 0x84) = 0;
     FIELD(uint32_t, base1, 0x88) = 0;
@@ -33,7 +33,7 @@ GAME_FN(0x44d250, THISCALL, uint32_t, DuelPhase_DestructParts, (uint8_t *self)) 
     CALL(OwnVec_Clear, (uint32_t)vec);
     CALL(AssetList_Destruct, (uint32_t)base1);
 
-    Release_Ref_44d250(FIELD(uint32_t, self, 0xa0));
+    Release_Ref(FIELD(uint32_t, self, 0xa0));
     FIELD(uint32_t, base2, 0x80) = 0;
     FIELD(uint32_t, base2, 0x84) = 0;
     FIELD(uint32_t, base2, 0x88) = 0;

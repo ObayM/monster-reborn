@@ -36,7 +36,7 @@ GAME_FN(0x4773d0, THISCALL, uint32_t, DashRect_DrawSide, (DashRect *self, uint32
     part.top = 0;
     part.right = (int)(int64_t)(sqrtl(dy * dy + dx * dx) + shift);
     part.bottom = height;
-    int angle = (int)(int64_t)(atan2l(dy, dx) * GAME_VAR(double, 0x5da730) / GAME_VAR(double, 0x5db640));
+    int angle = (int)(int64_t)(atan2l(dy, dx) * Sprite_Turn / DashRect_Pi);
     index = 0;
     pic = picture(list, &index);
     return CALL(Sprite_DrawRotatedScaled, dst, pic, x1, y1, angle, 0x10000, 0, &part, 0);

@@ -11,7 +11,7 @@ GAME_FN(0x5cfac3, CDECLCALL, uint32_t, Env_Set, (uint32_t nameval, uint32_t mirr
 
     /* the table still points at the startup environment: detach it into our own memory first */
     uint32_t table = Env_Table;
-    if (table == GAME_VAR(uint32_t, 0xa539b4)) {
+    if (table == Env_InitTable) {
         table = CALL(Array_ConvertCopy, table);
         Env_Table = table;
     }

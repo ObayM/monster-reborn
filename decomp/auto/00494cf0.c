@@ -1,6 +1,6 @@
 #include "../types/music_player.h"
 
-/* Reports the playing flag, pulling the stream back into place when it has drifted just past its end */
+/* Also wraps the position when the stream drifts past the end. */
 GAME_FN(0x494cf0, THISCALL, uint32_t, MusicPlayer_IsPlaying, (MusicPlayer *self)) {
     uint32_t looping = VCALL(self, MUSICPLAYER_IS_LOOPING);
     uint32_t playing = self->playing;

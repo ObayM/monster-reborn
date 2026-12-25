@@ -39,7 +39,7 @@ GAME_FN(0x481ff0, THISCALL, int32_t, Registry_CreateKey,
 
     sel = (arg2 != 0) ? (uint8_t *)arg2 : (uint8_t *)ADDR(String_Empty);
     if (*sel != 0) {
-        const uint8_t *lit = (const uint8_t *)0x5ec648;
+        const uint8_t *lit = (const uint8_t *)ADDR(Path_Backslash);
         uint32_t len = 0;
         while (lit[len] != 0) len++;
 

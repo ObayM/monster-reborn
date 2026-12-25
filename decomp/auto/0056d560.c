@@ -1,6 +1,6 @@
 #include "../types/duel.h"
 
-/* what Relinquished holds: the spot of the monster behind its LINK_ABSORBED link, 0xffff if there is none */
+/* what Relinquished holds */
 GAME_FN(0x56d560, CDECLCALL, uint32_t, Place_FindAbsorbed, (uint32_t player, uint32_t place)) {
     uint32_t owner = player & 1;
     uint32_t base = place * 0x90 + owner * 0xd44;

@@ -7,7 +7,7 @@ GAME_FN(0x5c9475, CDECLCALL, void, Locale_InitGlobals, (void)) {
     Locale_LanguageIsShort = (len == 3);
 
     len = CALL(Crt_StrLen, Locale_WantedCountry);
-    GAME_VAR(uint32_t, 0xa53a38) = 0;
+    Locale_PrimaryMatchId = 0;
     Locale_CountryIsShort = (len == 3);
 
     if (Locale_LanguageIsShort != 0)

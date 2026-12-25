@@ -1,8 +1,7 @@
 #include "../types/chain.h"
 #include "../types/summon.h"
 
-/* Call Of The Haunted and Premature Burial: special summon the monster this effect names from its
- * owner's graveyard, then tie the card to the summoned monster for as long as it stays out */
+/* Call Of The Haunted and Premature Burial */
 GAME_FN(0x58a4a0, CDECLCALL, uint16_t, Run_ReviveWithLink, (Effect *effect)) {
     uint32_t from = effect->from;
     uint32_t player = from & 1;

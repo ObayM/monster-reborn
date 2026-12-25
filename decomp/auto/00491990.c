@@ -10,7 +10,7 @@ _Static_assert(offsetof(ComInitTarget, iface) == 0x18 && offsetof(ComInitTarget,
 
 GAME_FN(0x491990, THISCALL, uint32_t, DShowReader_CreateStream, (ComInitTarget *self)) {
     uint32_t hr = WIN32(CoCreateInstance,
-                           0x5deac0, 0, 1, 0x5dead0, (uint32_t)&self->iface);
+                           ADDR(Movie_ClsidAMultiMediaStream), 0, 1, ADDR(Movie_IidIMediaStream), (uint32_t)&self->iface);
     if ((int32_t)hr < 0)
         return hr & 0xffffff00u;
 
@@ -22,12 +22,12 @@ GAME_FN(0x491990, THISCALL, uint32_t, DShowReader_CreateStream, (ComInitTarget *
 
     iface = self->iface;
     vtbl = *(uint32_t *)iface;
-    hr = CALL_STD(*(uint32_t *)(vtbl + 0x3c), iface, 0, 0x5deb00, 0, 0);
+    hr = CALL_STD(*(uint32_t *)(vtbl + 0x3c), iface, 0, ADDR(Guid_IidDDrawStreamSample), 0, 0);
     if ((int32_t)hr < 0)
         return hr & 0xffffff00u;
 
     iface = self->iface;
     vtbl = *(uint32_t *)iface;
-    hr = CALL_STD(*(uint32_t *)vtbl, iface, 0x5dea80, (uint32_t)&self->out_1c);
+    hr = CALL_STD(*(uint32_t *)vtbl, iface, ADDR(Movie_IidIMultiMediaStream), (uint32_t)&self->out_1c);
     return (hr & 0xffffff00u) | ((int32_t)hr >= 0 ? 1u : 0u);
 }

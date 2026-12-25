@@ -85,7 +85,7 @@ GAME_FN(0x45a610, THISCALL, uint32_t, TextLayout_NextToken, (uint8_t *self, uint
                         continue;
                     }
 
-                    if ((uint8_t)CALL_THIS(AT_TextLayout_MatchTag, self, cursor, 0x5ebe64)) break;
+                    if ((uint8_t)CALL_THIS(AT_TextLayout_MatchTag, self, cursor, ADDR(TextLayout_TagEndChar))) break;
                 }
                 continue;
             }

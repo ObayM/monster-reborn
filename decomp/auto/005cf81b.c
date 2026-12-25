@@ -11,10 +11,10 @@ static int is_lead_byte_first_half(const uint8_t *lead_bytes, const uint8_t *tex
 /* the C library's CompareStringA: goes through the wide version where the system has one.
  * Answers 1 for less, 2 for equal, 3 for greater, 0 for an error */
 GAME_FN(0x5cf81b, CDECLCALL, int, String_CompareA, (uint32_t locale, uint32_t flags, const uint8_t *a, int a_length, const uint8_t *b, int b_length, uint32_t codepage)) {
-    int *mode = &GAME_VAR(int, 0xa53cac);
+    int *mode = &GAME_VAR(int, ADDR(String_CompareAMode));
     if (*mode == 0) {
-        if (WIN32(CompareStringW, 0, 0, 0x5dde70, 1, 0x5dde70, 1)) *mode = 1;
-        else if (WIN32(CompareStringA, 0, 0, 0x5f3298, 1, 0x5f3298, 1)) *mode = 2;
+        if (WIN32(CompareStringW, 0, 0, ADDR(Crt_CharTypes), 1, ADDR(Crt_CharTypes), 1)) *mode = 1;
+        else if (WIN32(CompareStringA, 0, 0, ADDR(DeckTable_SearchText), 1, ADDR(DeckTable_SearchText), 1)) *mode = 2;
         else return 0;
     }
     if (a_length > 0) a_length = CALL(Crt_StrNLen, a, a_length);
@@ -34,7 +34,7 @@ GAME_FN(0x5cf81b, CDECLCALL, int, String_CompareA, (uint32_t locale, uint32_t fl
         if (b_length > 0) return cpinfo.max_char_size >= 2 && is_lead_byte_first_half(cpinfo.lead_bytes, b) ? 2 : 1;
     }
 
-    uint32_t to_wide = 0x5da1f4;
+    uint32_t to_wide = IMP_MultiByteToWideChar;
     int a_wide = CALL_STD(GAME_VAR(uint32_t, to_wide), codepage, 9, a, a_length, 0, 0);
     if (!a_wide) return 0;
     uint16_t *wide_a = __builtin_alloca((a_wide * 2 + 3) & ~3);

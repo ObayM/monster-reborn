@@ -19,7 +19,7 @@ GAME_FN(0x59cd70, CDECLCALL, uint32_t, Field_RunCallOfTheDark, (void)) {
     CALL(Event_Post, arg, KIND_CALL_OF_THE_DARK, 1, 0);
 
     for (uint32_t k = 0; k < 2; k++) {
-        uint32_t side = (GAME_VAR(uint8_t, ADDR(Duel_Phase)) & 1) ^ k;
+        uint32_t side = (Duel_Phase & 1) ^ k;
         uint32_t other = 1 - side;
         uint32_t flag = ((int32_t)CALL(Field_CountActive, other, KIND_CALL_OF_THE_DARK) > 0) ? 1 : 0;
         uint32_t idx = side << 4;

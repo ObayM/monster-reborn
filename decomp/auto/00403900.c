@@ -39,9 +39,9 @@ GAME_FN(0x403900, CDECLCALL, void, BustUp_OnLifeLoss, (uint32_t player, uint32_t
         name.text[len] = 0;
     }
 
-    value = (uint32_t)GAME_VAR(int32_t, 0x5da3c0 + level * 4);
+    value = (uint32_t)GAME_VAR(int32_t, ADDR(BustUp_LevelLines) + level * 4);
     result = CALL(String_FromInt64, &number, value, (uint32_t)((int32_t)value >> 31), 2);
-    result = CALL(String_ConcatCStr, &file, result, 0x5eb55c);
+    result = CALL(String_ConcatCStr, &file, result, ADDR(Text_TxtSuffix));
     CALL(String_AppendSub, &name, result, 0, String_NoPosition);
 
     text = file.text;

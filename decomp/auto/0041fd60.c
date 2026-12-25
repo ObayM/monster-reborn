@@ -1,89 +1,66 @@
-#include "../decomp.h"
+#include "../types/chain_mark.h"
 
-typedef struct SharedRef SharedRef;
-struct SharedRef {
-    void **vtbl;       /* 0x00 */
-    void **obj;        /* 0x04 */
-    SharedRef *next;   /* 0x08 */
-    SharedRef *prev;   /* 0x0c */
-};
-_Static_assert(offsetof(SharedRef, vtbl) == 0x00 &&
-               offsetof(SharedRef, obj) == 0x04 &&
-               offsetof(SharedRef, next) == 0x08 &&
-               offsetof(SharedRef, prev) == 0x0c, "SharedRef");
-
-typedef struct RefContainer {
-    uint32_t reserved0; /* 0x00 */
-    uint32_t reserved4; /* 0x04 */
-    SharedRef *begin;   /* 0x08 */
-    SharedRef *end;     /* 0x0c */
-} RefContainer;
-_Static_assert(offsetof(RefContainer, begin) == 0x08 &&
-               offsetof(RefContainer, end) == 0x0c, "RefContainer");
-
-/* If no existing entry matches the target, allocates one and inserts a shared reference */
+/* The chain mark with the given number over the given card, or a newly created one; bit 0 of the result says a new one was made */
 GAME_FN(0x41fd60, THISCALL, uint32_t, ChainMarks_Add,
-        (RefContainer *self, uint32_t param_2, uint32_t param_3, uint32_t param_4)) {
+        (ChainMarks *self, uint32_t player, uint32_t place, uint32_t number)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t target = param_4;
-    SharedRef *it = self->begin;
-    SharedRef *end = self->end;
 
-    while (it != end) {
-        if (FIELD(uint32_t, it->obj, 0x14) == target) {
-            return ((uint32_t)it) & 0xFFFFFF00u;
-        }
-        it = (SharedRef *)((uint8_t *)it + 0x10);
+    SharedRef *entry = (SharedRef *)self->marks.first;
+    SharedRef *end = (SharedRef *)self->marks.last;
+    while (entry != end) {
+        if (((ChainMark *)entry->obj)->number == number)
+            return (uint32_t)entry & 0xffffff00u;
+        entry++;
     }
 
-    uint32_t packed16 = ((((param_3 & 0x1Fu) | 0xC000u) << 1) | (param_2 & 1u)) & 0xFFFFu;
-    FIELD(uint16_t, frame, 0x34) = (uint16_t)packed16;
+    /* the spot of the new mark: face up, on the given player's place */
+    *(uint16_t *)(frame + 0x34) = (uint16_t)((((place & 0x1f) | 0xC000) << 1) | (player & 1));
 
-    uint32_t alloc = CALL(Mem_Alloc, 0x1c);
-    FIELD(uint32_t, frame, 0x30) = alloc;
+    uint32_t allocated = CALL(Mem_Alloc, 0x1c);
+    *(uint32_t *)(frame + 0x30) = allocated;
 
-    uint32_t new_obj = 0;
-    if (alloc != 0) {
-        new_obj = CALL(ChainMark_Construct, alloc, frame + 0x34, target);
+    ChainMark *created = NULL;
+    if (allocated)
+        created = (ChainMark *)CALL(ChainMark_Construct, allocated, frame + 0x34, number);
+
+    /* a temporary reference on the frame, to hand to the vector */
+    SharedRef *ref = (SharedRef *)(frame + 0x0c);
+    ref->obj = NULL;
+    ref->vtbl = ADDR(EffectRef_Vtable);
+    ref->prev = NULL;
+    ref->next = NULL;
+
+    CALL_THIS(EffectRef_Vtable[1], ref);
+
+    if (created) {
+        ref->obj = created;
+        ref->prev = ref;
+        ref->next = ref;
     }
 
-    SharedRef *local = (SharedRef *)(frame + 0x0c);
-    local->obj = (void **)0;
-    local->vtbl = (void **)ADDR(EffectRef_Vtable);
-    local->prev = (SharedRef *)0;
-    local->next = (SharedRef *)0;
+    CALL(Vector_InsertEffectRefs, &self->marks, self->marks.last, 1, ref);
 
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), local);
+    ref->vtbl = ADDR(EffectRef_Vtable);
 
-    if (new_obj != 0) {
-        local->obj = (void **)new_obj;
-        local->prev = local;
-        local->next = local;
-    }
-
-    CALL(Vector_InsertEffectRefs, (uint32_t)((uint8_t *)self + 4), self->end, 1, local);
-
-    local->vtbl = (void **)ADDR(EffectRef_Vtable);
-
-    uint32_t ret_eax;
-    SharedRef *next = local->next;
+    /* let go of the temporary reference again */
+    uint32_t released;
+    SharedRef *next = ref->next;
     if (next == NULL) {
-        ret_eax = 0;
-    } else if (next == local) {
-        void **obj = local->obj;
-        if (obj == NULL) {
-            ret_eax = (uint32_t)local;
-        } else {
-            ret_eax = CALL_THIS(((uint32_t *)*obj)[0], obj, 1);
-        }
+        released = 0;
+    } else if (next == ref) {
+        void *obj = ref->obj;
+        if (obj == NULL)
+            released = (uint32_t)ref;
+        else
+            released = VCALL((ChainMark *)obj, CHAINMARK_DELETE, 1);
     } else {
-        SharedRef *prev = local->prev;
+        SharedRef *prev = ref->prev;
         next->prev = prev;
-        prev = local->prev;
-        SharedRef *next2 = local->next;
-        prev->next = next2;
-        ret_eax = (uint32_t)prev;
+        prev = ref->prev;
+        SharedRef *following = ref->next;
+        prev->next = following;
+        released = (uint32_t)prev;
     }
 
-    return (ret_eax & 0xFFFFFF00u) | 1u;
+    return (released & 0xffffff00u) | 1u;
 }

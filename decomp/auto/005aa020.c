@@ -1,6 +1,6 @@
 #include "../types/cursor.h"
 
-/* Painful Choice and Chosen One. The computer answers at random, a player is asked step by step */
+/* Painful Choice and Chosen One */
 GAME_FN(0x5aa020, CDECLCALL, uint32_t, Ask_PickFromList, (uint32_t player, uint32_t card)) {
     if (IS_COMPUTER(player)) {
         uint32_t kind = (uint16_t)CALL(Card_Kind, card);

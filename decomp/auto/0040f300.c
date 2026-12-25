@@ -46,7 +46,7 @@ GAME_FN(0x40f300, CDECLCALL, char *, Audio_BuildPath, (char *out, int32_t idx)) 
 
     edition = CALL(Edition_Get);
     TempString_Append(&str, (const char *)GAME_VAR(uint32_t, ADDR(Edition_Names) + edition * 4));
-    TempString_Append(&str, (const char *)0x5eb634);
+    TempString_Append(&str, (const char *)ADDR(Path_Separator));
     TempString_Append(&str, (const char *)GAME_VAR(uint32_t, ADDR(Language_Names) + (uint32_t)idx * 4));
 
     *out = str.head;

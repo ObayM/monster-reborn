@@ -42,7 +42,7 @@ GAME_FN(0x5bea80, CDECLCALL, uint32_t, Deck_RemoveForbidden, (void)) {
     do {
         *p &= 0xc0ff;
         p++;
-    } while ((uint32_t)p < 0xa54ccc);
+    } while ((uint32_t)p < ADDR(Trunk_CardListEnd));
     ret |= sub_5bea80_pass(&Deck_Main, &Deck_MainCount, 0xff00, 8, 0x300);
     ret |= sub_5bea80_pass(&Deck_Fusion, &Deck_FusionCount, 0xf000, 12, 0x3000);
     ret |= sub_5bea80_pass(&Deck_Side, &Deck_SideCount, 0xfc00, 10, 0xc00);

@@ -43,8 +43,8 @@ GAME_FN(0x5c7c96, CDECLCALL, int32_t, Output_PrintfCore, (uint32_t stream, const
     for (;;) {
         if (charsout < 0) return charsout;
         if (ch < 0x20 || ch > 0x78) cls = 0;
-        else cls = GAME_VAR(uint8_t, 0x5dde70 + ch) & 0xf;
-        state = ((int32_t)(int8_t)GAME_VAR(uint8_t, 0x5dde90 + cls * 8 + state)) >> 4;
+        else cls = GAME_VAR(uint8_t, ADDR(Crt_CharTypes) + ch) & 0xf;
+        state = ((int32_t)(int8_t)GAME_VAR(uint8_t, ADDR(Crt_PrintfStateTable) + cls * 8 + state)) >> 4;
         if ((uint32_t)state > 7) goto next_char;
         switch (state) {
         case 0:
@@ -237,7 +237,7 @@ GAME_FN(0x5c7c96, CDECLCALL, int32_t, Output_PrintfCore, (uint32_t stream, const
             text = p;
             if (flags & 0x810) {
                 if (p == 0) {
-                    p = GAME_VAR(uint8_t *, 0x5f1204);
+                    p = GAME_VAR(uint8_t *, ADDR(Printf_DefaultNullText));
                     text = p;
                 }
                 bufwide = 1;

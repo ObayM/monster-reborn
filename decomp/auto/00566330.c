@@ -9,7 +9,7 @@ struct PtrArray {
 };
 _Static_assert(offsetof(PtrArray, count) == 4 && offsetof(PtrArray, items) == 8, "PtrArray");
 
-/* registers one more input device */
+/* The keyboard or a game pad. */
 GAME_FN(0x566330, THISCALL, void, KeyBindings_AddDevice, (PtrArray *self, uint32_t device)) {
     /* the store may land on count itself, which is then read again */
     self->items[self->count] = device;

@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../types/image_list.h"
 
 static uint32_t LoadU32_41eed0(uint32_t addr) {
     return *(volatile uint32_t *)(uintptr_t)addr;

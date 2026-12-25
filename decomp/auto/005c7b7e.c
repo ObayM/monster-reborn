@@ -86,7 +86,7 @@ GAME_FN(0x5c7b7e, CDECLCALL, uint32_t, CRT_Fputc, (uint32_t c, GameFile *file)) 
         } else {
             uint32_t eax;
             if (fd == 0xffffffff) {
-                eax = 0x5f1e98;
+                eax = ADDR(Stdio_ConsoleFile);
             } else {
                 int32_t idx = Sar32((int32_t)fd, 5);
                 uint32_t entry = GAME_VAR(uint32_t, ADDR(Lowio_Blocks) + (uint32_t)idx * 4u);

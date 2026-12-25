@@ -6,7 +6,7 @@ GAME_FN(0x493400, CDECLCALL, uint32_t, Mp3File_Create, (void)) {
     if (obj == 0) {
         return 0;
     }
-    *(uint32_t *)(obj + 0x00) = 0x5dc084;
+    *(uint32_t *)(obj + 0x00) = ADDR(Mp3File_Vbtable);
     *(uint32_t *)(obj + 0x3c) = ADDR(WavFile_BaseVtable);
     uint32_t vbtable = *(uint32_t *)(obj + 0x00);
     uint32_t sub_offset = *(uint32_t *)(vbtable + 0x04);

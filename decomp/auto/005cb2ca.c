@@ -7,7 +7,7 @@ GAME_FN(0x5cb2ca, CDECLCALL, uint32_t, Stream_Init, (CrtFile *file)) {
     if (file != (CrtFile *)0x5f1c38 && file != (CrtFile *)0x5f1c58)
         return 0;
     uint32_t idx = (file == (CrtFile *)0x5f1c38) ? 0 : 1;
-    GAME_VAR(uint32_t, 0x0a53b50)++;
+    Crt_OpenStreamCount++;
     if ((FIELD(uint16_t, file, 0x0c) & 0x10c) != 0)
         return 0;
     uint32_t *slot = &GAME_VAR(uint32_t, 0x0a53b58) + idx;

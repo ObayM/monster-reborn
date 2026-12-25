@@ -7,5 +7,5 @@ GAME_FN(0x5c1ad6, CDECLCALL, void, String_ThrowLengthError, (void)) {
     CALL(String_AssignN, text, STR(0x5ddc50, "string too long"), CALL(Crt_StrLen, STR(0x5ddc50, "string too long")));
     CALL(LogicError_Construct, error, text);
     error[0] = ADDR(LengthError_Vtable);
-    CALL(Crt_ThrowException, error, 0x5e8f98);
+    CALL(Crt_ThrowException, error, ADDR(LengthError_ThrowInfo));
 }

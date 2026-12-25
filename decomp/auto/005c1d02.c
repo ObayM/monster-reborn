@@ -9,5 +9,5 @@ GAME_FN(0x5c1d02, CDECLCALL, void, String_ThrowOutOfRange, (void)) {
     CALL(String_AssignN, &text, STR(0x5ddc80, "invalid string position"), CALL(Crt_StrLen, STR(0x5ddc80, "invalid string position")));
     CALL(LogicError_Construct, &error, &text);
     error.base.vtbl = ADDR(OutOfRange_Vtable);
-    CALL(Crt_ThrowException, &error, 0x5e90c0);
+    CALL(Crt_ThrowException, &error, ADDR(OutOfRange_ThrowInfo));
 }

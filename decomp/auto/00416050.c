@@ -1,5 +1,6 @@
 #include "../decomp.h"
 
+/* the compiler's division by 1000, which MSVC turned into a multiply */
 static uint32_t magic_div1000(uint32_t x)
 {
     int64_t prod = (int64_t)(int32_t)0x10624dd3 * (int64_t)(int32_t)x;
@@ -8,7 +9,7 @@ static uint32_t magic_div1000(uint32_t x)
     return sar6 + (sar6 >> 31);
 }
 
-/* updates the game's scripted event/timer state machine */
+/* advances the result cut-in and finishes once its sound has stopped */
 GAME_FN(0x416050, THISCALL, uint32_t, BustUpResult_Update, (uint8_t *self))
 {
     uint8_t *base = (uint8_t *)(uintptr_t)(uint32_t)Game_Instance + 0x38c;

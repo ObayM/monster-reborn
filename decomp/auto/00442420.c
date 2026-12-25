@@ -7,7 +7,7 @@ static uint32_t Vfn_442420(uint32_t obj, uint32_t off) {
     return Rd32_442420(Rd32_442420(obj) + off);
 }
 
-/* Updates the 20-cell grid and forwards the resulting geometry to the target object. */
+/* Draws the 20 type cells over the dialog, then the name of the selected type. */
 GAME_FN(0x442420, THISCALL, uint32_t, TypeDialog_Draw, (uint32_t self, uint32_t child)) {
     uint32_t gf = (uint32_t)guest_frame();
 

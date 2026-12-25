@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* The whole length in bytes of the stream, rounded up to whole blocks. */
+/* The whole length in bytes. */
 GAME_FN(0x491f80, THISCALL, uint32_t, DShowReader_GetSize, (uint8_t *self)) {
     uint32_t stream = *(uint32_t *)(self - 0x20); /* the multimedia stream, a trailing virtual base */
     if (stream == 0) {

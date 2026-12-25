@@ -4,7 +4,7 @@
 static int32_t NoticeWindow_ButtonCount(NoticeWindow *self)
 {
     uint32_t slot = self->panel.page + self->kind * 4u;
-    return *(int32_t *)(uintptr_t)(0x5ebf8c + slot * 4u);
+    return *(int32_t *)(uintptr_t)(ADDR(NoticeWindow_ButtonCounts) + slot * 4u);
 }
 
 /* per-frame update: refreshes timestamps, runs the "state 2" slot update pass, and invokes subsystem hooks */

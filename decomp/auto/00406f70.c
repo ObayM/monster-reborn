@@ -1,115 +1,93 @@
-#include "../decomp.h"
+#include "../cards.h"
+#include "../types/std.h"
 
-/* Processes the current card-event state: plays a card, queues a shared reference, or clears a flag. */
-typedef struct LocalSharedRef_406f70 {
-    uint32_t vtbl; /* 0x00 */
-    uint32_t obj;  /* 0x04 */
-    uint32_t next; /* 0x08 */
-    uint32_t prev; /* 0x0c */
-} LocalSharedRef_406f70;
-_Static_assert(offsetof(LocalSharedRef_406f70, vtbl) == 0x00 &&
-               offsetof(LocalSharedRef_406f70, obj) == 0x04 &&
-               offsetof(LocalSharedRef_406f70, next) == 0x08 &&
-               offsetof(LocalSharedRef_406f70, prev) == 0x0c,
-               "LocalSharedRef_406f70");
-
+/* Shows the card the current event played: reacts to it, queues the effect that puts its picture on the
+ * field, and ends the command once every shown effect says it is done. */
 GAME_FN(0x406f70, CDECLCALL, uint32_t, Command_ShowPlayedCard, (void)) {
-    uint32_t cardArg = (uint32_t)Event_Arg1;
-    uint32_t playerBit = ((uint32_t)GAME_VAR(uint16_t, ADDR(Event_Current))) >> 15;
-
-    uint32_t cardId = CALL(Card_FromKind, cardArg) & 0xffffu;
-    uint32_t state = Command_State & 0x7fu;
+    uint32_t kind = (uint32_t)Event_Arg1;
+    uint32_t player = PLAYER;
+    uint32_t card = CALL(Card_FromKind, kind) & 0xffffu;
+    uint32_t state = STEP;
 
     if (state == 0) {
-        if (CALL(Card_IsMonster, cardId) != 0) {
-            uint32_t playedId = CALL(Card_Kind, cardId) & 0xffffu;
-            CALL(Reaction_OnCardPlayed, playerBit, playedId, cardId);
+        if (CALL(Card_IsMonster, card) != 0) {
+            uint32_t known = CALL(Card_Kind, card) & 0xffffu;
+            CALL(Reaction_OnCardPlayed, player, known, card);
         }
 
-        uint32_t v = Command_State;
-        uint32_t t = ((v + 1) ^ v) & 0x7fu;
-        v ^= t;
-        Command_State = v;
-        return v;
+        uint32_t word = Command_State;
+        word ^= (word + 1 ^ word) & 0x7f;   /* NEXT_STEP() */
+        Command_State = word;
+        return word;
     }
 
     if (state == 1) {
-        uint32_t base = (uint32_t)DuelField_Instance;
-        uint32_t it = *(uint32_t *)(base + 0x132c);
-        uint32_t endAddr = base + 0x1330;
-        uint32_t end = *(uint32_t *)endAddr;
+        /* the effects already showing a card: each is asked whether it is done, one still busy keeps the command */
+        uint32_t fieldBase = (uint32_t)DuelField_Instance;
+        uint32_t entry = *(uint32_t *)(fieldBase + 0x132c);
+        uint32_t lastSlot = fieldBase + 0x1330;
+        uint32_t last = *(uint32_t *)lastSlot;
 
-        while (it != end) {
-            uint32_t obj = *(uint32_t *)(it + 4);
-            uint32_t vtbl = *(uint32_t *)obj;
-            uint32_t r = CALL_THIS(*(uint32_t *)(vtbl + 4), (void *)obj);
-            if ((r & 0xffu) != 0) {
-                return r;
-            }
-            end = *(uint32_t *)endAddr;
-            it += 0x10;
+        while (entry != last) {
+            void *object = (void *)*(uint32_t *)(entry + 4);
+            uint32_t done = CALL_THIS(*(uint32_t *)(*(uint32_t *)object + 4), object);
+            if ((done & 0xffu) != 0)
+                return done;
+            last = *(uint32_t *)lastSlot;
+            entry += 0x10;
         }
 
-        uint32_t allocated = CALL(Mem_Alloc, 0x134);
-        uint32_t newObj;
-        if (allocated == 0) {
-            newObj = 0;
-        } else {
-            newObj = CALL(ShowCardEffect_Construct, (void *)allocated, cardId);
+        uint32_t effect = 0;
+        uint8_t *memory = (uint8_t *)CALL(Mem_Alloc, 0x134);
+        if (memory != 0)
+            effect = CALL(ShowCardEffect_Construct, memory, card);
+
+        Vector *effects = &FIELD(Vector, DuelField_Instance, 0x1328);
+
+        /* a shared reference to the new effect, on the guest stack so the vector can copy it in */
+        volatile SharedRef *ref = (volatile SharedRef *)((uint8_t *)guest_frame() + 0xc);
+        ref->obj = NULL;
+        ref->vtbl = ADDR(EffectRef_Vtable);
+        ref->prev = NULL;
+        ref->next = NULL;
+        CALL_THIS(EffectRef_Vtable[1], ref);
+
+        if (effect != 0) {
+            ref->obj = (void *)effect;
+            ref->prev = (SharedRef *)ref;
+            ref->next = (SharedRef *)ref;
         }
 
-        uint32_t base2 = (uint32_t)DuelField_Instance;
-        uint32_t vecSelf = base2 + 0x1328;
-        uint8_t *slot = (uint8_t *)guest_frame() + 0xc;
-        volatile uint32_t *s = (volatile uint32_t *)slot;
+        uint32_t pos = (uint32_t)effects->last;
+        CALL(Vector_InsertEffectRef, effects, pos, (uint32_t)ref);
 
-        s[1] = 0;          /* [esp+0x10] obj */
-        s[0] = ADDR(EffectRef_Vtable);  /* [esp+0x0c] vtbl */
-        s[3] = 0;          /* [esp+0x18] prev */
-        s[2] = 0;          /* [esp+0x14] next */
+        ref->vtbl = ADDR(EffectRef_Vtable);
+        CALL(SharedRef_Release, (void *)ref);
 
-        uint32_t ctor = GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4);
-        CALL_THIS(ctor, (void *)slot);
-
-        if (newObj != 0) {
-            s[1] = newObj;
-            s[3] = (uint32_t)slot;
-            s[2] = (uint32_t)slot;
-        }
-
-        uint32_t pos = *(uint32_t *)(vecSelf + 8);
-        CALL(Vector_InsertEffectRef, (void *)vecSelf, pos, (uint32_t)slot);
-
-        s[0] = ADDR(EffectRef_Vtable);
-        CALL(SharedRef_Release, (void *)slot);
-
-        uint32_t v = Command_State;
-        uint32_t t = ((v + 1) ^ v) & 0x7fu;
-        v ^= t;
-        Command_State = v;
-        return v;
+        uint32_t word = Command_State;
+        word ^= (word + 1 ^ word) & 0x7f;   /* NEXT_STEP() */
+        Command_State = word;
+        return word;
     }
 
     if (state == 2) {
-        uint32_t base = (uint32_t)DuelField_Instance;
-        uint32_t it = *(uint32_t *)(base + 0x132c);
-        uint32_t endAddr = base + 0x1330;
-        uint32_t end = *(uint32_t *)endAddr;
+        uint32_t fieldBase = (uint32_t)DuelField_Instance;
+        uint32_t entry = *(uint32_t *)(fieldBase + 0x132c);
+        uint32_t lastSlot = fieldBase + 0x1330;
+        uint32_t last = *(uint32_t *)lastSlot;
 
-        while (it != end) {
-            uint32_t obj = *(uint32_t *)(it + 4);
-            uint32_t vtbl = *(uint32_t *)obj;
-            uint32_t r = CALL_THIS(*(uint32_t *)(vtbl + 4), (void *)obj);
-            if ((r & 0xffu) != 0) {
-                return r;
-            }
-            end = *(uint32_t *)endAddr;
-            it += 0x10;
+        while (entry != last) {
+            void *object = (void *)*(uint32_t *)(entry + 4);
+            uint32_t done = CALL_THIS(*(uint32_t *)(*(uint32_t *)object + 4), object);
+            if ((done & 0xffu) != 0)
+                return done;
+            last = *(uint32_t *)lastSlot;
+            entry += 0x10;
         }
 
-        uint32_t v = Command_State & 0xffffbfffu;
-        Command_State = v;
-        return v;
+        uint32_t word = Command_State & 0xffffbfffu;   /* END_COMMAND() */
+        Command_State = word;
+        return word;
     }
 
     return state - 2;

@@ -48,7 +48,7 @@ GAME_FN(0x5bb720, THISCALL, uint32_t, Chain_Resolve, (uint32_t self)) {
     uint32_t count = (uint32_t)Chain_Count;
     /* the effect being worked off is links[count - 1], the one it answers is links[count - 2] */
     uint32_t effect = 0xa55b2cu + count * 0x14u;
-    uint32_t cause = (count >= 2u) ? (0xa55b18u + count * 0x14u) : 0u;
+    uint32_t cause = (count >= 2u) ? (ADDR(Chain_LinkStack) + count * 0x14u) : 0u;
     uint32_t step = (GAME_VAR(uint32_t, ADDR(Chain_ResolveState)) >> 1) & 0x7fu;
 
     switch (step) {

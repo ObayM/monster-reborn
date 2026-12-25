@@ -2,7 +2,7 @@
 
 GAME_FN(0x5bedd0, CDECLCALL, uint32_t, Trunk_HasOlderCards, (void)) {
     uint32_t i = 1;
-    uint32_t p = 0xa53cce;
+    uint32_t p = ADDR(Trunk_CardFlags);
     do {
         if (GAME_VAR(uint8_t, p) != 0) {
             uint32_t a = CALL(CardPack_GetEntry, i);
@@ -17,6 +17,6 @@ GAME_FN(0x5bedd0, CDECLCALL, uint32_t, Trunk_HasOlderCards, (void)) {
         }
         p += 2;
         i++;
-    } while ((int32_t)p < 0xa54582);
+    } while ((int32_t)p < ADDR(Trunk_CardFlagsEnd));
     return 0;
 }

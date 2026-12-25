@@ -7,7 +7,7 @@ GAME_FN(0x5c9a07, STDCALL, int, Locale_GetTableString,
 {
     int lo = 0;
     int hi = 0x1a;
-    const uint8_t *table = (const uint8_t *)0x5f1370;
+    const uint8_t *table = (const uint8_t *)ADDR(Locale_StringTable);
 
     while (lo <= hi) {
         int mid = (lo + hi) / 2;

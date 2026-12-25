@@ -13,7 +13,7 @@ GAME_FN(0x4a6ae0, THISCALL, uint32_t, DirectSound_Init, (DirectSound *self)) {
     if (self->com_ready == 0) {
         return 1;
     }
-    if (WIN32(CoCreateInstance, 0x5ddb40, 0, 7, 0x5ddb30, &self->com) != 0) {
+    if (WIN32(CoCreateInstance, ADDR(Sound_ClsidDirectSound), 0, 7, ADDR(Sound_IidDirectSound), &self->com) != 0) {
         return 2;
     }
     void *com = (void *)(uintptr_t)self->com;

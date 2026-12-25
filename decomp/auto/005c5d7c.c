@@ -2,7 +2,7 @@
 
 /* the C library's thread exit: runs the optional hook, frees per-thread data, closes the thread handle, exits */
 GAME_FN(0x5c5d7c, CDECLCALL, uint32_t, CRT_EndThread, (void)) {
-    uint32_t hook = GAME_VAR(uint32_t, 0x5f0c60);
+    uint32_t hook = Crt_ThreadEndHook;
     if (hook) {
         CALL_CDECL(hook);
     }

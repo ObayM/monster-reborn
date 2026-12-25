@@ -86,7 +86,7 @@ GAME_FN(0x543960, THISCALL, uint32_t, GameFile_ReadQuoted, (GameFile *self, char
         }
 
         append = (uint32_t)IMPORT(lstrcatA);
-        CALL_STD(append, out, (const char *)0x5ec804);
+        CALL_STD(append, out, (const char *)ADDR(Text_Newline));
         piece = (uint32_t)buffer.data;
     }
 }

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* updates a UI/selection state and refreshes its shared object */
+/* moves the attribute selection with the arrow keys and redraws the name of the chosen attribute */
 GAME_FN(0x442c00, THISCALL, void, AttributeDialog_Update, (uint8_t *self)) {
     CALL(Dialog_Update, (uint32_t)(uintptr_t)self);
 

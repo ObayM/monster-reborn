@@ -16,7 +16,7 @@ GAME_FN(0x5463e0, THISCALL, uint32_t, Picture_LoadOle, (Picture *self, void *src
     uint32_t src_vtbl2 = FIELD(uint32_t, src, 0);
     uint32_t size = CALL_THIS(FIELD(uint32_t, (uint8_t *)(uintptr_t)src_vtbl2, 0x30), src);
 
-    hr = WIN32(ord418, stream, size, 1, 0x5ddaa0, &self->ole);
+    hr = WIN32(ord418, stream, size, 1, ADDR(Picture_IidIPicture), &self->ole);
 
     uint32_t stream_vtbl = FIELD(uint32_t, (uint8_t *)(uintptr_t)stream, 0);
     if ((int32_t)hr < 0) {

@@ -45,12 +45,12 @@ static uint32_t tint(uint8_t *self, uint32_t c, struct rect *area, const struct 
 
 GAME_FN(0x4ee1e0, THISCALL, uint32_t, Surface_Lighten, (uint8_t *self, uint32_t colour, struct rect *area))
 {
-    static const struct tint how = { 0x4f6960, 0x4f6bc0, 0x4f6ed0, 0 };
+    static const struct tint how = { AT_Surface_LightenRect555, AT_Surface_LightenRect24, AT_Surface_LightenRect32, 0 };
     return tint(self, colour, area, &how);
 }
 
 GAME_FN(0x4ee7e0, THISCALL, uint32_t, Surface_Darken, (uint8_t *self, uint32_t colour, struct rect *area))
 {
-    static const struct tint how = { 0x4f7140, 0x4f73a0, 0x4f76b0, 1 };
+    static const struct tint how = { AT_Surface_DarkenRect555, AT_Surface_DarkenRect24, AT_Surface_DarkenRect32, 1 };
     return tint(self, colour, area, &how);
 }

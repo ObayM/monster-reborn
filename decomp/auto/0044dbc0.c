@@ -19,7 +19,7 @@ GAME_FN(0x44dbc0, THISCALL, void, DuelField_UpdateHover, (uint32_t self)) {
             goto after;
     }
     CALL(CardViews_HitTest, self + 0x47c,
-              *(uint32_t *)(frame + 4), *(uint32_t *)(frame + 8));
+         *(uint32_t *)(frame + 4), *(uint32_t *)(frame + 8));
 after:
     edi = Cursor_CardObject;
     if (edi == 0) return;

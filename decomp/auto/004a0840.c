@@ -3,7 +3,7 @@
 /* sets the transparency of a picture part from another picture's lowest byte: up to low it's from_alpha, from high on it's to_alpha, and in between it goes from one to the other. 1 if their sizes differ */
 GAME_FN(0x4a0840, THISCALL, uint32_t, Canvas_SetAlphaFromMask, (uint8_t *self, uint8_t *mask, int low, int high, int from_alpha, int to_alpha, uint32_t part))
 {
-    uint32_t *table = (uint32_t *)0x5f6534;
+    uint32_t *table = (uint32_t *)ADDR(Canvas_MaskAlphaTable);
     uint8_t *a = (uint8_t *)CALL(Canvas_GetBounds, FIELD(uint32_t, mask, 8)), *b = (uint8_t *)CALL(Canvas_GetBounds, self);
     if (FIELD(int, a, 8) != FIELD(int, b, 8)) return 1;
     a = (uint8_t *)CALL(Canvas_GetBounds, FIELD(uint32_t, mask, 8)), b = (uint8_t *)CALL(Canvas_GetBounds, self);

@@ -47,8 +47,8 @@ GAME_FN(0x4926e0, THISCALL, uint8_t, WavFile_Open, (uint8_t *self, const char *n
     if (ok != 0) {
         uint32_t r;
         r = CALL(String_ConcatCStrString, out, STR(0x5ec930, "kmMmioFile::open "), str);
-        CALL(String_ConcatCStr, msg, r, 0x5ec910);
-        CALL_THIS(AT_String_ReleaseRef, 0x5f6d6c, msg[0], msg[1], msg[2], msg[3]);
+        CALL(String_ConcatCStr, msg, r, ADDR(WavFile_OpenErrorSuffix));
+        CALL_THIS(AT_String_ReleaseRef, ADDR(Sound_StringReleaser), msg[0], msg[1], msg[2], msg[3]);
         StrRelease_4926e0(FIELD(uint8_t *, out, 4));
         return 1;
     }

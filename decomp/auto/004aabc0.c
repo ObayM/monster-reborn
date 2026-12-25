@@ -75,7 +75,7 @@ GAME_FN(0x4aabc0, THISCALL, uint32_t, Surface_Load,
     CALL(String_Tidy, made, 1);
     CALL(String_MakeLower, ending);
 
-    if (!CALL(String_CompareCStr, ending, 0x5ec968)) {   /* yga */
+    if (!CALL(String_CompareCStr, ending, ADDR(Canvas_YgaExtension))) {   /* yga */
         uint32_t copy[4] = { name[0] & 0xff };
         guest_shift(-0x10);
         CALL(String_Tidy, copy, 0);

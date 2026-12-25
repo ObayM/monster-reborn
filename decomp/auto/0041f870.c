@@ -1,203 +1,203 @@
-#include "../decomp.h"
+#include "../types/chain_mark.h"
 
-static uint32_t rd32_41f870(uint32_t a) { return *(uint32_t *)(uintptr_t)a; }
-static void wr32_41f870(uint32_t a, uint32_t v) { *(uint32_t *)(uintptr_t)a = v; }
-static uint16_t rd16_41f870(uint32_t a) { return *(uint16_t *)(uintptr_t)a; }
-static uint32_t vfn_41f870(uint32_t obj, uint32_t off) {
-    return rd32_41f870(rd32_41f870(obj) + off);
+static uint32_t read32(uint32_t address)
+{
+    return *(uint32_t *)(uintptr_t)address;
 }
-static int32_t mul32_41f870(int32_t a, int32_t b) {
+
+static void write32(uint32_t address, uint32_t value)
+{
+    *(uint32_t *)(uintptr_t)address = value;
+}
+
+static int32_t mul32(int32_t a, int32_t b)
+{
     return (int32_t)((uint32_t)a * (uint32_t)b);
 }
 
-/* draws a numeric value with two different layouts depending on the input count */
-GAME_FN(0x41f870, THISCALL, void, ChainMark_Draw, (uint32_t self, uint32_t arg1)) {
+/* draws one chain mark: a frame picture that fades in or out, with the chain number written over it */
+GAME_FN(0x41f870, THISCALL, void, ChainMark_Draw, (ChainMark *mark, Surface *target)) {
     uint32_t frame = (uint32_t)(uintptr_t)guest_frame();
-    int32_t count = (int32_t)rd32_41f870(self + 0x10);
-    if (count == 0) return;
+    int32_t time = mark->time;
+    if (time == 0) return;
 
-    if (count <= 0x80) {
-        uint32_t w = (uint32_t)rd16_41f870(self + 0x1a);
-        uint64_t res = CALL64(Place_GetScreenPos, w & 1u, (w >> 1) & 0x1fu, (w >> 6) & 0xffu);
-        int32_t low = (int32_t)(uint32_t)res;
-        int32_t high = (int32_t)(uint32_t)(res >> 32);
-        wr32_41f870(frame + 0x28, (uint32_t)low);
-        wr32_41f870(frame + 0x2c, (uint32_t)high);
+    if (time <= 0x80) {
+        uint16_t spot = mark->spot.word;
+        uint64_t pos = CALL64(Place_GetScreenPos, spot & 1, (spot >> 1) & 0x1f, (spot >> 6) & 0xff);
+        int32_t x = (int32_t)(uint32_t)pos;
+        int32_t y = (int32_t)(uint32_t)(pos >> 32);
+        write32(frame + 0x28, (uint32_t)x);
+        write32(frame + 0x2c, (uint32_t)y);
 
-        int32_t qraw = count / 4;
-        wr32_41f870(frame + 0x20, (uint32_t)qraw);
-        int32_t qclamp = qraw;
-        if (qraw > 0x19) qclamp = 0x19;
-        wr32_41f870(frame + 0x10, (uint32_t)qclamp);
+        int32_t step = time / 4;
+        write32(frame + 0x20, (uint32_t)step);
+        int32_t key = step;
+        if (key > 0x19) key = 0x19;
+        write32(frame + 0x10, (uint32_t)key);
 
-        uint32_t g = ChainMark_Pictures;
+        ImageList *pictures = (ImageList *)(uintptr_t)ChainMark_Pictures;
+        void *mapper = pictures->ref.obj;
+        VCALL(mapper, 0, frame + 0x10);
+        uint32_t id = read32(frame + 0x10);
+        VCALL(pictures, 0x08, id, 0xffffffff);
+        FIELD(uint32_t *, pictures, 0x28)[id] = 0;
+        OwnedPtr *images = (OwnedPtr *)pictures->images.first;
+        Surface *frame_picture = (Surface *)images[id].ptr;
 
-        uint32_t obj50 = rd32_41f870(g + 0x50);
-        CALL_THIS(vfn_41f870(obj50, 0), obj50, frame + 0x10);
-        uint32_t id = rd32_41f870(frame + 0x10);
-        CALL_THIS(vfn_41f870(g, 0x08), g, id, 0xffffffffu);
-        uint32_t arr = rd32_41f870(g + 0x28);
-        wr32_41f870(arr + id * 4u, 0);
-        uint32_t table = rd32_41f870(g + 0x60);
-        uint32_t obj1 = rd32_41f870(table + id * 8u + 4u);
+        VCALL(frame_picture, SURFACE_GET_SIZE, frame + 0x14, frame + 0x1c);
+        int32_t frame_width = (int32_t)read32(frame + 0x14);
+        int32_t frame_height = (int32_t)read32(frame + 0x1c);
+        uint32_t target_vtbl = target->vtbl;
+        write32(frame + 0x10, target_vtbl);
+        int32_t frame_x = x - frame_width / 2;
+        int32_t frame_y = y - frame_height / 2 - 0x10;
+        CALL_THIS(read32(target_vtbl + SURFACE_COPY_KEYED), target, frame_picture,
+                  (uint32_t)frame_x, (uint32_t)frame_y, 0, 0, 0);
 
-        CALL_THIS(vfn_41f870(obj1, 0x38), obj1, frame + 0x14, frame + 0x1c);
-        int32_t v1 = (int32_t)rd32_41f870(frame + 0x14);
-        int32_t v2 = (int32_t)rd32_41f870(frame + 0x1c);
-        uint32_t pvt = rd32_41f870(arg1);
-        wr32_41f870(frame + 0x10, pvt);
-        int32_t x1 = low - v1 / 2;
-        int32_t y1 = high - v2 / 2 - 0x10;
-        CALL_THIS(rd32_41f870(pvt + 0x08), arg1, obj1, (uint32_t)x1, (uint32_t)y1, 0, 0, 0);
+        write32(frame + 0x10, 0);
+        mapper = pictures->ref.obj;
+        VCALL(mapper, 0, frame + 0x10);
+        id = read32(frame + 0x10);
+        VCALL(pictures, 0x08, id, 0xffffffff);
+        FIELD(uint32_t *, pictures, 0x28)[id] = 0;
+        images = (OwnedPtr *)pictures->images.first;
+        Surface *digits_picture = (Surface *)images[id].ptr;
+        write32(frame + 0x24, (uint32_t)(uintptr_t)digits_picture);
 
-        wr32_41f870(frame + 0x10, 0);
-        obj50 = rd32_41f870(g + 0x50);
-        CALL_THIS(vfn_41f870(obj50, 0), obj50, frame + 0x10);
-        id = rd32_41f870(frame + 0x10);
-        CALL_THIS(vfn_41f870(g, 0x08), g, id, 0xffffffffu);
-        arr = rd32_41f870(g + 0x28);
-        wr32_41f870(arr + id * 4u, 0);
-        table = rd32_41f870(g + 0x60);
-        uint32_t obj2 = rd32_41f870(table + id * 8u + 4u);
-        wr32_41f870(frame + 0x24, obj2);
+        VCALL(digits_picture, SURFACE_GET_SIZE, frame + 0x14, frame + 0x1c);
 
-        CALL_THIS(vfn_41f870(obj2, 0x38), obj2, frame + 0x14, frame + 0x1c);
+        int32_t number = mark->number;
+        if (number != 0) {
+            int32_t fade = (int32_t)read32(frame + 0x20) - 16;
+            write32(frame + 0x20, (uint32_t)fade);
 
-        int32_t num = (int32_t)rd32_41f870(self + 0x14);
-        if (num != 0) {
-            int32_t A = (int32_t)rd32_41f870(frame + 0x20) - 16;
-            wr32_41f870(frame + 0x20, (uint32_t)A);
-
-            int32_t cur_num = num;
+            int32_t rest = number;
             do {
-                int32_t digit = cur_num % 10;
-                int32_t v1_l = (int32_t)rd32_41f870(frame + 0x14);
-                int32_t v2_l = (int32_t)rd32_41f870(frame + 0x1c);
-                int32_t maxA = (A < 0) ? 0 : A;
-                int32_t scale = 0x20 - maxA;
+                int32_t digit = rest % 10;
+                int32_t width = (int32_t)read32(frame + 0x14);
+                int32_t height = (int32_t)read32(frame + 0x1c);
+                int32_t clamped_fade = fade < 0 ? 0 : fade;
+                int32_t scale = 0x20 - clamped_fade;
 
-                int32_t q1 = mul32_41f870(digit, v1_l) / 10;
-                int32_t q2 = mul32_41f870(digit + 1, v1_l) / 10;
-                int32_t base_div = v1_l / 10;
-                int32_t step = mul32_41f870(scale, base_div) / 16;
-                int32_t W = mul32_41f870(scale, v2_l) / 16;
+                int32_t src_left = mul32(digit, width) / 10;
+                int32_t src_right = mul32(digit + 1, width) / 10;
+                int32_t digit_width = width / 10;
+                int32_t dest_width = mul32(scale, digit_width) / 16;
+                int32_t dest_height = mul32(scale, height) / 16;
 
-                int32_t curLow = (int32_t)rd32_41f870(frame + 0x28);
-                int32_t curHigh = (int32_t)rd32_41f870(frame + 0x2c);
-                int32_t X = curLow - step / 2;
-                int32_t Y = curHigh - W / 2 + 0x16;
-                uint32_t arg4 = (uint32_t)maxA << 4;
+                int32_t cur_x = (int32_t)read32(frame + 0x28);
+                int32_t cur_y = (int32_t)read32(frame + 0x2c);
+                int32_t draw_x = cur_x - dest_width / 2;
+                int32_t draw_y = cur_y - dest_height / 2 + 0x16;
+                uint32_t opacity = (uint32_t)clamped_fade << 4;
 
-                uint32_t pvt2 = rd32_41f870(arg1);
-                wr32_41f870(frame + 0x3c, 0);
-                wr32_41f870(frame + 0x38, (uint32_t)q1);
-                wr32_41f870(frame + 0x44, (uint32_t)v2_l);
-                wr32_41f870(frame + 0x40, (uint32_t)q2);
-                wr32_41f870(frame + 0x34, (uint32_t)W);
-                wr32_41f870(frame + 0x10, pvt2);
-                wr32_41f870(frame + 0x30, (uint32_t)step);
+                uint32_t draw_vtbl = target->vtbl;
+                write32(frame + 0x3c, 0);
+                write32(frame + 0x38, (uint32_t)src_left);
+                write32(frame + 0x44, (uint32_t)height);
+                write32(frame + 0x40, (uint32_t)src_right);
+                write32(frame + 0x34, (uint32_t)dest_height);
+                write32(frame + 0x10, draw_vtbl);
+                write32(frame + 0x30, (uint32_t)dest_width);
 
-                CALL_THIS(rd32_41f870(pvt2 + 0x48), arg1, obj2,
-                          (uint32_t)X, (uint32_t)Y, arg4,
+                CALL_THIS(read32(draw_vtbl + SURFACE_DRAW_FADED), target, digits_picture,
+                          (uint32_t)draw_x, (uint32_t)draw_y, opacity,
                           frame + 0x38, frame + 0x30, 0);
 
-                cur_num = cur_num / 10;
-                int32_t next_v1 = (int32_t)rd32_41f870(frame + 0x14);
-                curLow -= next_v1 / 10;
-                wr32_41f870(frame + 0x28, (uint32_t)curLow);
-            } while (cur_num != 0);
+                rest = rest / 10;
+                int32_t next_width = (int32_t)read32(frame + 0x14);
+                cur_x -= next_width / 10;
+                write32(frame + 0x28, (uint32_t)cur_x);
+            } while (rest != 0);
         }
         return;
-    } else {
-        uint32_t w = (uint32_t)rd16_41f870(self + 0x1a);
-        uint64_t res = CALL64(Place_GetScreenPos, w & 1u, (w >> 1) & 0x1fu, (w >> 6) & 0xffu);
-        int32_t low = (int32_t)(uint32_t)res;
-        int32_t high = (int32_t)(uint32_t)(res >> 32);
-        wr32_41f870(frame + 0x30, (uint32_t)low);
-        wr32_41f870(frame + 0x34, (uint32_t)high);
+    }
 
-        int32_t k = (count - 0x80) / 4;
-        wr32_41f870(frame + 0x20, (uint32_t)k);
-        int32_t B = 0x0f - k;
-        if (B < 1) B = 1;
-        wr32_41f870(frame + 0x14, (uint32_t)B);
+    uint16_t spot = mark->spot.word;
+    uint64_t pos = CALL64(Place_GetScreenPos, spot & 1, (spot >> 1) & 0x1f, (spot >> 6) & 0xff);
+    int32_t x = (int32_t)(uint32_t)pos;
+    int32_t y = (int32_t)(uint32_t)(pos >> 32);
+    write32(frame + 0x30, (uint32_t)x);
+    write32(frame + 0x34, (uint32_t)y);
 
-        uint32_t g = ChainMark_Pictures;
+    int32_t step = (time - 0x80) / 4;
+    write32(frame + 0x20, (uint32_t)step);
+    int32_t key = 0x0f - step;
+    if (key < 1) key = 1;
+    write32(frame + 0x14, (uint32_t)key);
 
-        uint32_t obj50 = rd32_41f870(g + 0x50);
-        CALL_THIS(vfn_41f870(obj50, 0), obj50, frame + 0x14);
-        uint32_t id = rd32_41f870(frame + 0x14);
-        CALL_THIS(vfn_41f870(g, 0x08), g, id, 0xffffffffu);
-        uint32_t arr = rd32_41f870(g + 0x28);
-        wr32_41f870(arr + id * 4u, 0);
-        uint32_t table = rd32_41f870(g + 0x60);
-        uint32_t obj1 = rd32_41f870(table + id * 8u + 4u);
+    ImageList *pictures = (ImageList *)(uintptr_t)ChainMark_Pictures;
+    void *mapper = pictures->ref.obj;
+    VCALL(mapper, 0, frame + 0x14);
+    uint32_t id = read32(frame + 0x14);
+    VCALL(pictures, 0x08, id, 0xffffffff);
+    FIELD(uint32_t *, pictures, 0x28)[id] = 0;
+    OwnedPtr *images = (OwnedPtr *)pictures->images.first;
+    Surface *frame_picture = (Surface *)images[id].ptr;
 
-        CALL_THIS(vfn_41f870(obj1, 0x38), obj1, frame + 0x10, frame + 0x1c);
-        int32_t v1 = (int32_t)rd32_41f870(frame + 0x10);
-        int32_t v2 = (int32_t)rd32_41f870(frame + 0x1c);
-        uint32_t pvt = rd32_41f870(arg1);
-        wr32_41f870(frame + 0x24, pvt);
-        int32_t x1 = low - v1 / 2;
-        int32_t y1 = high - v2 / 2 - 0x10;
-        CALL_THIS(rd32_41f870(pvt + 0x08), arg1, obj1, (uint32_t)x1, (uint32_t)y1, 0, 0, 0);
+    VCALL(frame_picture, SURFACE_GET_SIZE, frame + 0x10, frame + 0x1c);
+    int32_t frame_width = (int32_t)read32(frame + 0x10);
+    int32_t frame_height = (int32_t)read32(frame + 0x1c);
+    uint32_t target_vtbl = target->vtbl;
+    write32(frame + 0x24, target_vtbl);
+    int32_t frame_x = x - frame_width / 2;
+    int32_t frame_y = y - frame_height / 2 - 0x10;
+    CALL_THIS(read32(target_vtbl + SURFACE_COPY_KEYED), target, frame_picture,
+              (uint32_t)frame_x, (uint32_t)frame_y, 0, 0, 0);
 
-        wr32_41f870(frame + 0x14, 0);
-        obj50 = rd32_41f870(g + 0x50);
-        CALL_THIS(vfn_41f870(obj50, 0), obj50, frame + 0x14);
-        id = rd32_41f870(frame + 0x14);
-        CALL_THIS(vfn_41f870(g, 0x08), g, id, 0xffffffffu);
-        arr = rd32_41f870(g + 0x28);
-        wr32_41f870(arr + id * 4u, 0);
-        table = rd32_41f870(g + 0x60);
-        uint32_t obj2 = rd32_41f870(table + id * 8u + 4u);
-        wr32_41f870(frame + 0x28, obj2);
+    write32(frame + 0x14, 0);
+    mapper = pictures->ref.obj;
+    VCALL(mapper, 0, frame + 0x14);
+    id = read32(frame + 0x14);
+    VCALL(pictures, 0x08, id, 0xffffffff);
+    FIELD(uint32_t *, pictures, 0x28)[id] = 0;
+    images = (OwnedPtr *)pictures->images.first;
+    Surface *digits_picture = (Surface *)images[id].ptr;
+    write32(frame + 0x28, (uint32_t)(uintptr_t)digits_picture);
 
-        CALL_THIS(vfn_41f870(obj2, 0x38), obj2, frame + 0x10, frame + 0x1c);
+    VCALL(digits_picture, SURFACE_GET_SIZE, frame + 0x10, frame + 0x1c);
 
-        int32_t num = (int32_t)rd32_41f870(self + 0x14);
-        if (num != 0) {
-            int32_t kk = (int32_t)rd32_41f870(frame + 0x20);
-            int32_t D = 0x10 - kk;
-            int32_t E = 0x20 - D;
-            uint32_t F = (uint32_t)D << 4;
-            wr32_41f870(frame + 0x24, (uint32_t)E);
-            wr32_41f870(frame + 0x20, F);
+    int32_t number = mark->number;
+    if (number != 0) {
+        int32_t fade = 0x10 - (int32_t)read32(frame + 0x20);
+        int32_t scale = 0x20 - fade;
+        uint32_t opacity = (uint32_t)fade << 4;
+        write32(frame + 0x24, (uint32_t)scale);
+        write32(frame + 0x20, opacity);
 
-            int32_t cur_num = num;
-            do {
-                int32_t digit = cur_num % 10;
-                int32_t v1_l = (int32_t)rd32_41f870(frame + 0x10);
-                int32_t v2_l = (int32_t)rd32_41f870(frame + 0x1c);
-                int32_t curLow = (int32_t)rd32_41f870(frame + 0x30);
+        int32_t rest = number;
+        do {
+            int32_t digit = rest % 10;
+            int32_t width = (int32_t)read32(frame + 0x10);
+            int32_t height = (int32_t)read32(frame + 0x1c);
+            int32_t cur_x = (int32_t)read32(frame + 0x30);
 
-                int32_t q1 = mul32_41f870(digit, v1_l) / 10;
-                int32_t q2 = mul32_41f870(digit + 1, v1_l) / 10;
-                int32_t base_div = v1_l / 10;
-                int32_t step = mul32_41f870(base_div, E) / 16;
-                int32_t W = mul32_41f870(E, v2_l) / 16;
+            int32_t src_left = mul32(digit, width) / 10;
+            int32_t src_right = mul32(digit + 1, width) / 10;
+            int32_t digit_width = width / 10;
+            int32_t dest_width = mul32(digit_width, scale) / 16;
+            int32_t dest_height = mul32(scale, height) / 16;
 
-                int32_t curHigh = (int32_t)rd32_41f870(frame + 0x34);
-                int32_t X = curLow - step / 2;
-                int32_t Y = curHigh - W / 2 + 0x16;
+            int32_t cur_y = (int32_t)read32(frame + 0x34);
+            int32_t draw_x = cur_x - dest_width / 2;
+            int32_t draw_y = cur_y - dest_height / 2 + 0x16;
 
-                uint32_t pvt2 = rd32_41f870(arg1);
-                wr32_41f870(frame + 0x3c, 0);
-                wr32_41f870(frame + 0x38, (uint32_t)q1);
-                wr32_41f870(frame + 0x44, (uint32_t)v2_l);
-                wr32_41f870(frame + 0x40, (uint32_t)q2);
-                wr32_41f870(frame + 0x18, (uint32_t)W);
-                wr32_41f870(frame + 0x14, (uint32_t)step);
+            uint32_t draw_vtbl = target->vtbl;
+            write32(frame + 0x3c, 0);
+            write32(frame + 0x38, (uint32_t)src_left);
+            write32(frame + 0x44, (uint32_t)height);
+            write32(frame + 0x40, (uint32_t)src_right);
+            write32(frame + 0x18, (uint32_t)dest_height);
+            write32(frame + 0x14, (uint32_t)dest_width);
 
-                CALL_THIS(rd32_41f870(pvt2 + 0x48), arg1, obj2,
-                          (uint32_t)X, (uint32_t)Y, F,
-                          frame + 0x38, frame + 0x14, 0);
+            CALL_THIS(read32(draw_vtbl + SURFACE_DRAW_FADED), target, digits_picture,
+                      (uint32_t)draw_x, (uint32_t)draw_y, opacity,
+                      frame + 0x38, frame + 0x14, 0);
 
-                cur_num = cur_num / 10;
-                int32_t next_v1 = (int32_t)rd32_41f870(frame + 0x10);
-                curLow -= next_v1 / 10;
-                wr32_41f870(frame + 0x30, (uint32_t)curLow);
-            } while (cur_num != 0);
-        }
+            rest = rest / 10;
+            int32_t next_width = (int32_t)read32(frame + 0x10);
+            cur_x -= next_width / 10;
+            write32(frame + 0x30, (uint32_t)cur_x);
+        } while (rest != 0);
     }
 }

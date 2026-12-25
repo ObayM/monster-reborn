@@ -80,7 +80,7 @@ GAME_FN(0x447000, THISCALL, void, ResultScreen_Update, (uint8_t *self, uint32_t 
             CALL(String_Tidy, &name, 0);
             CALL(String_AssignN, &name, STR(0x5ebb04, "*.ydr"), __builtin_strlen((char *)STR(0x5ebb04, "*.ydr")));
             guest_shift(-0x18);
-            CALL(String_Construct, base - 0x18, 0x5ebb00, &unused[0]);
+            CALL(String_Construct, base - 0x18, ADDR(Shared_CurrentDirName), &unused[0]);
             guest_shift(-0x10);
             CALL(String_CopyConstruct, base - 0x28, &name);
             guest_shift(-4);

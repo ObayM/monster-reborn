@@ -59,7 +59,7 @@ GAME_FN(0x47a790, THISCALL, void, Keyboard_TypeKey, (uint8_t *self))
     if (accent) out[1] = out[0];
     else if (WAITING && alone) {
         out[1] = out[0];
-        out[0] = GAME_VAR(uint16_t, 0x5db9b8 + CALL_THIS(AT_Bit_CountTrailingZeros, self, WAITING) * 4);
+        out[0] = GAME_VAR(uint16_t, ADDR(Keyboard_WaitKeyCodes) + CALL_THIS(AT_Bit_CountTrailingZeros, self, WAITING) * 4);
     } else out[1] = 0;
     CALL(String_WcstombsThreadSafe, TYPED, out, 3);
     FIELD(uint32_t, self, 0x11c) = 2;

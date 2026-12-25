@@ -10,7 +10,7 @@ GAME_FN(0x5caddf, CDECLCALL, void, Stdio_Init, (void)) {
         NSTREAM = 20;
         if ((FILES = (uint32_t *)CALL(Crt_Calloc, 20, 4)) == NULL) CALL(Crt_FatalExit, 0x1a);
     }
-    for (int i = 0; i < 20; i++) FILES[i] = 0x5f1c18 + i * 0x20;
+    for (int i = 0; i < 20; i++) FILES[i] = ADDR(Stdio_Files) + i * 0x20;
     for (int i = 0; i < 3; i++) {
         int handle = FIELD(int, GAME_VAR(uint32_t, ADDR(Lowio_Blocks) + (i >> 5) * 4), (i & 0x1f) * 0x24);
         if (handle == -1 || handle == 0) GAME_VAR(int, 0x5f1c28 + i * 0x20) = -1;

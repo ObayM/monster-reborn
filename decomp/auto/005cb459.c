@@ -32,7 +32,7 @@ GAME_FN(0x5cb459, CDECLCALL, uint32_t, Crt_IoInit, (void)) {
         hptr = (uint32_t)flags + count;
         if (count >= 0x800) count = 0x800;
         if (GAME_VAR(int32_t, ADDR(Lowio_HandleCount)) < count) {
-            slot = (uint32_t *)0xa585c4;
+            slot = (uint32_t *)ADDR(Lowio_Handles);
             for (;;) {
                 q = CALL(Crt_Malloc, 0x480);
                 if (q == 0) {

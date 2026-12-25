@@ -447,8 +447,8 @@ GAME_FN(0x54dc50, CDECLCALL, uint32_t, Wipe_Run,
     (int kind, uint32_t dst, uint32_t src, int x, int y, int t, uint32_t mode, uint32_t level, uint32_t clip))
 {
     if (kind < 0) {
-        uint32_t list = GAME_VAR(uint32_t, 0xa52edc);
-        int count = list ? (int)(GAME_VAR(uint32_t, 0xa52ee0) - list) >> 4 : 0;
+        uint32_t list = SpareVector_Begin;
+        int count = list ? (int)(SpareVector_End - list) >> 4 : 0;
         if (-1 - kind >= count) return 1;
         uint32_t own = GAME_VAR(uint32_t, list + (-1 - kind) * 16 + 4);
         return CALL_THIS(METHOD(own, 0), own, dst, src, x, y, t, mode, level, clip);

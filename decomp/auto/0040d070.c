@@ -1,176 +1,177 @@
-#include "../decomp.h"
+#include "../types/card_pile.h"
+#include "../types/duel.h"
 
-static uint16_t AdvanceStateWord_40d070(uint16_t v)
+/* one step of the card-move animation: the high byte of CardAnim_State says which step runs next */
+
+/* the step counter in the state word's high byte goes one on */
+static uint16_t AdvanceStateWord(uint16_t state)
 {
-    return (uint16_t)((((uint32_t)v & 0xff00u) + 0x100u) ^ ((uint32_t)v & 0xffu));
+    return (uint16_t)((((uint32_t)state & 0xff00u) + 0x100u) ^ ((uint32_t)state & 0xffu));
 }
 
-static uint16_t FrameTransform_40d070(uint16_t *p, uint16_t g, int store_final)
+/* mixes a spot word into the two-word spot at pair, and returns the mixed word */
+static uint16_t MixSpotPair(uint16_t *pair, uint16_t spot, int store)
 {
-    uint8_t gl = (uint8_t)g;
-    uint32_t d, eax, ebx, ecx;
-    uint16_t ax, t, mix;
+    uint8_t spot_low = (uint8_t)spot;
+    uint32_t pair_word, flipped, bits, more_bits;
+    uint16_t word, mixed;
 
-    d = (uint32_t)p[0] | ((uint32_t)p[1] << 16);
-    eax = (((uint32_t)g ^ d) & 0x7fffu) ^ (uint32_t)g;
-    p[0] = (uint16_t)eax;
+    pair_word = (uint32_t)pair[0] | ((uint32_t)pair[1] << 16);
+    flipped = (((uint32_t)spot ^ pair_word) & 0x7fffu) ^ (uint32_t)spot;
+    pair[0] = (uint16_t)flipped;
 
-    ebx = (uint32_t)(uint8_t)(gl ^ (uint8_t)p[0]) & 1u;
-    ax = (uint16_t)((uint16_t)eax ^ (uint16_t)ebx);
-    p[0] = ax;
+    bits = (uint32_t)(uint8_t)(spot_low ^ (uint8_t)pair[0]) & 1u;
+    word = (uint16_t)((uint16_t)flipped ^ (uint16_t)bits);
+    pair[0] = word;
 
-    d = (uint32_t)p[0] | ((uint32_t)p[1] << 16);
-    ebx = ((uint32_t)g ^ d) & 0x4000u;
-    ax = (uint16_t)(ax ^ (uint16_t)ebx);
-    p[0] = ax;
+    pair_word = (uint32_t)pair[0] | ((uint32_t)pair[1] << 16);
+    bits = ((uint32_t)spot ^ pair_word) & 0x4000u;
+    word = (uint16_t)(word ^ (uint16_t)bits);
+    pair[0] = word;
 
-    d = (uint32_t)p[0] | ((uint32_t)p[1] << 16);
-    ecx = ((uint32_t)g ^ d) & 0x3fc0u;
-    ax = (uint16_t)(ax ^ (uint16_t)ecx);
-    p[0] = ax;
+    pair_word = (uint32_t)pair[0] | ((uint32_t)pair[1] << 16);
+    more_bits = ((uint32_t)spot ^ pair_word) & 0x3fc0u;
+    word = (uint16_t)(word ^ (uint16_t)more_bits);
+    pair[0] = word;
 
-    t = ax;
-    mix = (uint16_t)((((uint16_t)(uint8_t)(gl ^ (uint8_t)t)) & 0x3e) ^ t);
-    if (store_final) {
-        p[0] = mix;
+    mixed = (uint16_t)((((uint16_t)(uint8_t)(spot_low ^ (uint8_t)word)) & 0x3e) ^ word);
+    if (store) {
+        pair[0] = mixed;
     }
-    return mix;
+    return mixed;
 }
 
-/* state-machine step driven by the high byte of the word at CardAnim_State */
 GAME_FN(0x40d070, CDECLCALL, void, CardAnim_StepMove, (void)) {
-    uint32_t saved_g6c = CardAnim_Arg;
-    uint32_t obj = Duel_CardViews;
-    uint16_t w[8];
-    uint16_t st;
-    uint32_t state, e, a, kind, bad, rec, cur, res, idx;
+    uint32_t card = CardAnim_Arg;
+    uint32_t views = Duel_CardViews;
+    uint16_t words[8];
+    uint16_t state_word;
+    uint32_t step, from_word, player, place, mismatch, pile, top_card, view, idx;
 
-    w[0] = ORIG_STACK(uint16_t, 0x0c);
-    w[1] = ORIG_STACK(uint16_t, 0x0e);
-    w[2] = ORIG_STACK(uint16_t, 0x10);
-    w[3] = ORIG_STACK(uint16_t, 0x12);
-    w[4] = ORIG_STACK(uint16_t, 0x14);
-    w[5] = ORIG_STACK(uint16_t, 0x16);
-    w[6] = ORIG_STACK(uint16_t, 0x18);
-    w[7] = ORIG_STACK(uint16_t, 0x1a);
+    words[0] = ORIG_STACK(uint16_t, 0x0c);
+    words[1] = ORIG_STACK(uint16_t, 0x0e);
+    words[2] = ORIG_STACK(uint16_t, 0x10);
+    words[3] = ORIG_STACK(uint16_t, 0x12);
+    words[4] = ORIG_STACK(uint16_t, 0x14);
+    words[5] = ORIG_STACK(uint16_t, 0x16);
+    words[6] = ORIG_STACK(uint16_t, 0x18);
+    words[7] = ORIG_STACK(uint16_t, 0x1a);
 
-    st = CardAnim_State;
-    state = (uint32_t)(st >> 8);
+    state_word = CardAnim_State;
+    step = (uint32_t)(state_word >> 8);
 
-    if (state == 0) {
+    if (step == 0) {
         if ((GAME_VAR(uint8_t, ADDR(CardAnim_From)) & 0x3e) == 0x1c) {
-            int32_t n = (int32_t)CALL(Duel_GetVersion);
-            bad = 0;
-            if (n > 0x3e8) {
-                e = CardAnim_From;
-                a = e & 1u;
-                kind = (e >> 6) & 0xffu;
+            int32_t version = (int32_t)CALL(Duel_GetVersion);
+            mismatch = 0;
+            if (version > 1000) {
+                from_word = CardAnim_From;
+                player = from_word & 1u;
+                place = (from_word >> 6) & 0xffu;   /* the graveyard index here */
                 {
-                    uint8_t bv = GAME_VAR(uint8_t, ADDR(Player_GraveCount) + 3396u * a);
-                    bad = (((uint32_t)bv ^ kind) & 0xffffu) != 0;
+                    uint8_t grave_count = GAME_VAR(uint8_t, ADDR(Player_GraveCount) + 0xd44u * player);
+                    mismatch = (((uint32_t)grave_count ^ place) & 0xffffu) != 0;
                 }
             } else {
-                e = CardAnim_From & 0xffffu;
-                a = e & 1u;
-                kind = (e >> 1) & 0x1fu;
-                rec = CALL(CardViews_GetPile, a, kind);
-                bad = *(uint32_t *)(rec + 0x10) != CardAnim_Arg;
+                from_word = CardAnim_From & 0xffffu;
+                player = from_word & 1u;
+                place = (from_word >> 1) & 0x1fu;
+                pile = CALL(CardViews_GetPile, player, place);
+                mismatch = ((Pile *)pile)->card != CardAnim_Arg;
             }
 
-            if (bad) {
+            if (mismatch) {
                 CALL(Sound_PlayMenu, 7);
-                e = CardAnim_From & 0xffffu;
-                a = e & 1u;
-                kind = (e >> 1) & 0x1fu;
-                cur = CardAnim_Arg;
-                rec = CALL(CardViews_GetPile, a, kind);
-                CALL(Pile_StartNewTop, rec, cur);
-                st = CardAnim_State;
-                CardAnim_State = AdvanceStateWord_40d070(st);
+                from_word = CardAnim_From & 0xffffu;
+                player = from_word & 1u;
+                place = (from_word >> 1) & 0x1fu;
+                top_card = CardAnim_Arg;
+                pile = CALL(CardViews_GetPile, player, place);
+                CALL(Pile_StartNewTop, pile, top_card);
+                state_word = CardAnim_State;
+                CardAnim_State = AdvanceStateWord(state_word);
                 return;
             }
         }
 
-        st = CardAnim_State;
-        CardAnim_State = (uint16_t)((st & 0x00ffu) | 0x1000u);
+        state_word = CardAnim_State;
+        CardAnim_State = (uint16_t)((state_word & 0x00ffu) | 0x1000u);
         goto state_10;
     }
 
-    if (state == 0x11) {
-        if ((uint8_t)CALL(CardViews_AnyCardMoving, obj) != 0) {
+    if (step == 0x11) {
+        if ((uint8_t)CALL(CardViews_AnyCardMoving, views) != 0) {
             return;
         }
-        st = CardAnim_To;
-        kind = ((uint32_t)st >> 1) & 0x1fu;
+        state_word = CardAnim_To;
+        place = ((uint32_t)state_word >> 1) & 0x1fu;
         {
-            uint32_t flag = 0;
-            if (kind == 0xc) {
-                flag = (CardAnim_To & 0x3fc0u) == 0;
-            } else if (kind == 0xd) {
-                flag = (CardAnim_To & 0x3fc0u) != 0;
+            uint32_t set_layer = 0;
+            if (place == 0xc) {
+                set_layer = (CardAnim_To & 0x3fc0u) == 0;
+            } else if (place == 0xd) {
+                set_layer = (CardAnim_To & 0x3fc0u) != 0;
             }
-            if (flag) {
-                rec = CALL(CardViews_GetPile, (uint32_t)st & 1u, kind);
-                *(uint32_t *)(rec + 0x0c) = 0x100u;
+            if (set_layer) {
+                pile = CALL(CardViews_GetPile, (uint32_t)state_word & 1u, place);
+                ((Pile *)pile)->layer = 0x100u;
             }
         }
-        CardAnim_State =
-            (uint16_t)(CardAnim_State & 0xfffeu);
+        CardAnim_State = (uint16_t)(CardAnim_State & 0xfffeu);
         return;
     }
 
-    if (state != 0x10) {
-        st = CardAnim_State;
-        CardAnim_State = AdvanceStateWord_40d070(st);
+    if (step != 0x10) {
+        state_word = CardAnim_State;
+        CardAnim_State = AdvanceStateWord(state_word);
         return;
     }
 
 state_10:
-    if ((uint8_t)CALL(CardViews_AnyCardMoving, obj) != 0) {
+    if ((uint8_t)CALL(CardViews_AnyCardMoving, views) != 0) {
         return;
     }
 
-    st = CardAnim_To;
-    kind = ((uint32_t)st >> 1) & 0x1fu;
+    state_word = CardAnim_To;
+    place = ((uint32_t)state_word >> 1) & 0x1fu;
     {
-        uint32_t flag = 0;
-        if (kind == 0xc) {
-            flag = (CardAnim_To & 0x3fc0u) == 0;
-        } else if (kind == 0xd) {
-            flag = (CardAnim_To & 0x3fc0u) != 0;
+        uint32_t set_layer = 0;
+        if (place == 0xc) {
+            set_layer = (CardAnim_To & 0x3fc0u) == 0;
+        } else if (place == 0xd) {
+            set_layer = (CardAnim_To & 0x3fc0u) != 0;
         }
-        if (flag) {
-            rec = CALL(CardViews_GetPile, (uint32_t)st & 1u, kind);
-            *(uint32_t *)(rec + 0x0c) = 0x810u;
+        if (set_layer) {
+            pile = CALL(CardViews_GetPile, (uint32_t)state_word & 1u, place);
+            ((Pile *)pile)->layer = 0x810u;
         }
     }
 
-    e = CardAnim_From;
-    a = e & 0xffffu;
-    kind = ((a >> 1) & 0x1fu);
+    from_word = CardAnim_From;
+    player = from_word & 0xffffu;   /* the whole from spot, not just its player */
+    place = (player >> 1) & 0x1fu;
 
-    if (kind < 0xc || kind > 0xf) {
-        res = CALL(CardViews_Get, (uint32_t)(a & 1u), kind, (a >> 6) & 0xffu);
-        if (res == 0) {
-            CardAnim_State =
-                (uint16_t)(CardAnim_State & 0xfffeu);
+    if (place < 0xc || place > 0xf) {
+        view = CALL(CardViews_Get, (uint32_t)(player & 1u), place, (player >> 6) & 0xffu);
+        if (view == 0) {
+            CardAnim_State = (uint16_t)(CardAnim_State & 0xfffeu);
             return;
         }
     } else {
-        FrameTransform_40d070(&w[0], (uint16_t)a, 1);
-        CALL(CardViews_Create, obj, CardAnim_Arg, (uint32_t)&w[0]);
+        MixSpotPair(&words[0], (uint16_t)player, 1);
+        CALL(CardViews_Create, views, CardAnim_Arg, (uint32_t)&words[0]);
     }
 
     {
-        uint16_t cid = (uint16_t)CALL(Card_Kind, saved_g6c);
-        if (cid >= 0x780) {
-            cid = (uint16_t)CALL(Card_Kind, saved_g6c);
-            if (cid <= 0x783) {
-                uint32_t k = ((uint32_t)GAME_VAR(uint8_t, ADDR(CardAnim_To)) >> 1) & 0x1fu;
-                if (k >= 0xc && k <= 0xf) {
-                    e = CardAnim_From;
-                    FrameTransform_40d070(&w[2], (uint16_t)e, 1);
-                    CALL(CardViews_Remove, obj, (uint32_t)&w[2]);
+        uint16_t card_kind = (uint16_t)CALL(Card_Kind, card);
+        if (card_kind >= KIND_INSECT_MONSTER_TOKEN) {
+            card_kind = (uint16_t)CALL(Card_Kind, card);
+            if (card_kind <= KIND_SLIME_TOKEN) {
+                uint32_t to_place = ((uint32_t)GAME_VAR(uint8_t, ADDR(CardAnim_To)) >> 1) & 0x1fu;
+                if (to_place >= 0xc && to_place <= 0xf) {
+                    from_word = CardAnim_From;
+                    MixSpotPair(&words[2], (uint16_t)from_word, 1);
+                    CALL(CardViews_Remove, views, (uint32_t)&words[2]);
                     return;
                 }
             }
@@ -179,13 +180,13 @@ state_10:
 
     CALL(Sound_PlayMenu, 7);
     {
-        uint16_t g72w = CardAnim_To;
-        uint16_t mix1 = FrameTransform_40d070(&w[6], g72w, 0);
-        w[5] = mix1;
-        e = CardAnim_From;
-        FrameTransform_40d070(&w[6], (uint16_t)e, 1);
+        uint16_t to_spot = CardAnim_To;
+        uint16_t mixed = MixSpotPair(&words[6], to_spot, 0);
+        words[5] = mixed;
+        from_word = CardAnim_From;
+        MixSpotPair(&words[6], (uint16_t)from_word, 1);
     }
-    CALL(CardViews_Move, obj, (uint32_t)&w[6], (uint32_t)&w[5]);
-    st = CardAnim_State;
-    CardAnim_State = AdvanceStateWord_40d070(st);
+    CALL(CardViews_Move, views, (uint32_t)&words[6], (uint32_t)&words[5]);
+    state_word = CardAnim_State;
+    CardAnim_State = AdvanceStateWord(state_word);
 }

@@ -8,7 +8,7 @@ GAME_FN(0x448220, THISCALL, uint32_t, ListScreen_GetFilePath, (ListScreen *self,
     FIELD(uint32_t, frame, 4) = 0;
     if (!suffix) suffix = (const char *)ADDR(String_Empty);
 
-    uint32_t temp = CALL(String_ConcatCStr, frame + 8, &self->folder, (const char *)0x5eb634);
+    uint32_t temp = CALL(String_ConcatCStr, frame + 8, &self->folder, (const char *)ADDR(Path_Separator));
     CALL(String_ConcatCStr, dst, temp, suffix);
 
     /* let go of the temporary string's text, written out so it compiles like the original */

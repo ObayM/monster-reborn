@@ -1,6 +1,6 @@
 #include "../types/duel.h"
 
-/* the index of a card with this serial number in a player's graveyard, or -1 */
+/* finds a card by its number among the cards of the duel */
 GAME_FN(0x568ad0, CDECLCALL, int, Grave_FindCopy, (uint32_t player, int32_t serial)) {
     Player *self = PLAYER_OF(player);
     uint8_t count = self->grave_count;

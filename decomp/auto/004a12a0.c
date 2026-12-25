@@ -51,8 +51,8 @@ GAME_FN(0x4a12a0, THISCALL, uint32_t, Canvas_DrawAlphaMix,
                            + iv1_8
                            + FIELD(uint32_t, self, 0x68) * 4u;
 
-    uint32_t *tbl_5d34 = (uint32_t *)(uintptr_t)0x5f5d34u;
-    uint32_t *tbl_5934 = (uint32_t *)(uintptr_t)0x5f5934u;
+    uint32_t *tbl_5d34 = (uint32_t *)(uintptr_t)ADDR(Canvas_AlphaMixTable3);
+    uint32_t *tbl_5934 = (uint32_t *)(uintptr_t)ADDR(Canvas_AlphaMixTable2);
     uint32_t *tbl_5534 = (uint32_t *)(uintptr_t)0x5f5534u;
 
     uint32_t iVar14 = 0xffu - (p5 >> 16);

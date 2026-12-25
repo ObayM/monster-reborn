@@ -6,7 +6,7 @@ GAME_FN(0x4a64b0, THISCALL, uint32_t, DirectInput_CreateVersion, (DirectInput *s
     if (self->com_ready == 0) {
         return 1;
     }
-    if (WIN32(CoCreateInstance, 0x5ddc10, 0, 1, 0x5ddc00, ppOut) == 0) {
+    if (WIN32(CoCreateInstance, ADDR(Com_ClsidDirectInput8), 0, 1, ADDR(Com_IidDirectInput), ppOut) == 0) {
         uint32_t *obj = (uint32_t *)*ppOut;
         if (obj == NULL) {
             return 2;
@@ -22,7 +22,7 @@ GAME_FN(0x4a64b0, THISCALL, uint32_t, DirectInput_CreateVersion, (DirectInput *s
                 return 4;
             }
         }
-        create = WIN32(GetProcAddress, DirectInput_Dll, 0x5eca0c);
+        create = WIN32(GetProcAddress, DirectInput_Dll, ADDR(DirectInput_CreateProcName));
         if (create == 0) {
             return 5;
         }

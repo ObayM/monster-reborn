@@ -4,7 +4,7 @@
 GAME_FN(0x5c73d4, CDECLCALL, uint32_t, CRT_IsProcessorFeaturePresent, (void)) {
     uint32_t module = WIN32(GetModuleHandleA, (uint32_t)STR(0x5dde54, "KERNEL32"));
     if (module != 0) {
-        uint32_t fn = WIN32(GetProcAddress, module, 0x5dde38);
+        uint32_t fn = WIN32(GetProcAddress, module, ADDR(Crt_ProcessorFeatureName));
         if (fn != 0) return CALL_STD(fn, 0);
     }
     return CALL(Crt_HasDivideBug);

@@ -1,29 +1,23 @@
-#include "../decomp.h"
+#include "../types/audio_reader.h"
 
-/* Adjusts the object pointer, resets vtables, invokes a virtual method, and optionally frees the object */
-GAME_FN(0x4934d0, THISCALL, uint32_t, Mp3File_Delete, (uint32_t self, uint32_t param_2)) {
-    uint32_t ecx = self - *(uint32_t *)(self - 4);
-    uint32_t esi = ecx - 0x3c;
-    uint32_t vbptr, offset, obj, vftbl, fn;
+/* The delete of an Mp3File: walks back through the virtual-base table to the whole object,
+ * restores the vtable pointers, runs the destructor and frees the memory when asked */
+GAME_FN(0x4934d0, THISCALL, uint32_t, Mp3File_Delete, (uint32_t self, uint32_t flags)) {
+    uint8_t *base = (uint8_t *)(uintptr_t)(self - *(uint32_t *)(self - 4) - 0x3c);
 
-    vbptr = *(uint32_t *)esi;
-    offset = *(uint32_t *)(vbptr + 4);
-    *(uint32_t *)(esi + offset) = ADDR(Mp3File_Vtable);
+    uint32_t offset = *(uint32_t *)(*(uint32_t *)base + 4);
+    *(uint32_t *)(base + offset) = ADDR(Mp3File_Vtable);
 
-    vbptr = *(uint32_t *)esi;
-    offset = *(uint32_t *)(vbptr + 4);
-    *(uint32_t *)(esi + offset - 4) = offset - 0x3c;
+    offset = *(uint32_t *)(*(uint32_t *)base + 4);
+    *(uint32_t *)(base + offset - 4) = offset - 0x3c;
 
-    vbptr = *(uint32_t *)esi;
-    offset = *(uint32_t *)(vbptr + 4);
-    obj = esi + offset;
-    vftbl = *(uint32_t *)obj;
-    fn = *(uint32_t *)vftbl;
-    CALL_THIS(fn, obj);
+    offset = *(uint32_t *)(*(uint32_t *)base + 4);
+    uint8_t *reader = base + offset;
+    VCALL(reader, READER_DELETE);
 
-    *(uint32_t *)(esi + 0x3c) = ADDR(WavFile_BaseVtable);
-    if ((param_2 & 1) != 0) {
-        CALL(Mem_Free, esi);
+    *(uint32_t *)(base + 0x3c) = ADDR(WavFile_BaseVtable);
+    if (flags & 1) {
+        CALL(Mem_Free, base);
     }
-    return esi;
+    return (uint32_t)base;
 }

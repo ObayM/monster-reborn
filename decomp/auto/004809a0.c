@@ -1,50 +1,52 @@
-#include "../decomp.h"
+#include "../types/phase_buttons.h"
 
-static void StrRelease_480a(uint8_t *p) {
-    if (p) {
-        uint8_t c = p[-1];
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, p - 1);
+/* lets go of a string's text: the byte in front counts who else uses it (Text_Release, written out here) */
+static void ReleaseText(uint8_t *text) {
+    if (text) {
+        uint8_t users = text[-1];
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, text - 1);
         } else {
-            p[-1] = (uint8_t)(c - 1);
+            text[-1] = (uint8_t)(users - 1);
         }
     }
 }
 
-/* duel phase-name object constructor: sets up base/sub-objects, builds "Mege/y/" + "duel/phase_name/phase_name.txt" and passes it to vtable[0] of the sub-object */
-GAME_FN(0x4809a0, THISCALL, uint32_t, PhaseName_Construct, (uint8_t *self)) {
-    uint8_t dummy[2] = {0, 0};
-    uint32_t s1[4];
-    uint32_t s2[4];
-    uint32_t tmp[4];
-    uint8_t *sub = self + 0x10;
-    uint32_t r1, r2;
+/* phase-name banner constructor: sets up the base and the layout, then passes "Mege/y/" +
+ * "duel/phase_name/phase_name.txt" to the layout's vtable[0] */
+GAME_FN(0x4809a0, THISCALL, uint32_t, PhaseName_Construct, (PhaseName *self)) {
+    uint8_t allocator[2] = {0, 0};
+    uint32_t file[4];           /* the String "duel/phase_name/phase_name.txt" */
+    uint32_t folder[4];         /* the String "Mege/y/" */
+    uint32_t full[4];           /* the two joined, handed to the layout */
+    Layout *pictures = &self->pictures;
+    uint32_t file_text, folder_text;
 
     CALL(ScreenObject_Construct, self, 1);
-    CALL(AssetList_Construct, sub);
-    FIELD(uint32_t, sub, 0) = ADDR(ImageList_BaseVtable);
-    CALL(Vector_Construct, sub + 0x5c);
-    FIELD(uint32_t, sub, 0) = ADDR(ImageList_Vtable);
-    FIELD(uint8_t, sub, 0x6c) = 0;
-    FIELD(uint32_t, sub, 0x78) = 0;
-    FIELD(uint32_t, sub, 0x74) = 0;
-    FIELD(uint32_t, sub, 0x70) = 0;
-    FIELD(uint8_t, sub, 0x7c) = ORIG_STACK(uint8_t, 0x12);
-    CALL(String_Tidy, sub + 0x7c, 0);
-    FIELD(uint32_t, sub, 0) = ADDR(Layout_Vtable);
-    FIELD(uint32_t, self, 0xa0) = 0xffffffff;
-    FIELD(uint32_t, self, 0xa4) = 0;
-    FIELD(uint32_t, self, 0) = ADDR(PhaseName_Vtable);
-    FIELD(uint32_t, self, 0xc) = 0x700;
-    r1 = CALL(String_Construct, s1, (uint32_t)STR(0x5ec768, "duel/phase_name/phase_name.txt"), (uint32_t)&dummy[0]);
-    r2 = CALL(String_Construct, s2, (uint32_t)STR(0x5eb5e0, "Mege/y/"), (uint32_t)&dummy[1]);
-    CALL(String_Concat, (uint32_t)tmp, r2, r1);
-    CALL_THIS(((uint32_t *)FIELD(uint32_t, sub, 0))[0], sub, tmp[0], tmp[1], tmp[2], tmp[3]);
+    CALL(AssetList_Construct, &pictures->list);
+    pictures->list.vtbl = ADDR(ImageList_BaseVtable);
+    CALL(Vector_Construct, &pictures->list.images);
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    pictures->list.has_load_options = 0;
+    pictures->list.load_option_c = 0;
+    pictures->list.load_option_b = 0;
+    pictures->list.load_option_a = 0;
+    pictures->name.alloc = ORIG_STACK(uint8_t, 0x12);
+    CALL(String_Tidy, &pictures->name, 0);
+    pictures->list.vtbl = ADDR(Layout_Vtable);
+    self->phase = -1;
+    self->time = 0;
+    self->base.vtbl = ADDR(PhaseName_Vtable);
+    self->base.layer = 0x700;
+    file_text = CALL(String_Construct, file, STR(0x5ec768, "duel/phase_name/phase_name.txt"), &allocator[0]);
+    folder_text = CALL(String_Construct, folder, STR(0x5eb5e0, "Mege/y/"), &allocator[1]);
+    CALL(String_Concat, full, folder_text, file_text);
+    VCALL(pictures, 0, full[0], full[1], full[2], full[3]);
 
-    StrRelease_480a((uint8_t *)s2[1]);
-    s2[1] = 0;
-    s2[2] = 0;
-    s2[3] = 0;
-    StrRelease_480a((uint8_t *)s1[1]);
+    ReleaseText((uint8_t *)folder[1]);
+    folder[1] = 0;
+    folder[2] = 0;
+    folder[3] = 0;
+    ReleaseText((uint8_t *)file[1]);
     return (uint32_t)self;
 }

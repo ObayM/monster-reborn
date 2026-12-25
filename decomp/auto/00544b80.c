@@ -16,8 +16,8 @@ GAME_FN(0x544b80, THISCALL, void, Font_SetFaceByIndex, (uint32_t self, uint32_t 
     switch (idx) {
     case 0: s = (const char *)STR(0x5ecb04, "Courier New"); break;
     case 1: s = (const char *)STR(0x5ecafc, "Arial"); break;
-    case 2: s = (const char *)0x5ecaec; break;
-    case 3: s = (const char *)0x5ecadc; break;
+    case 2: s = (const char *)ADDR(Font_FaceMSName); break;
+    case 3: s = (const char *)ADDR(Font_MSGothicFaceName); break;
     case 4: s = (const char *)STR(0x5ecad0, "MS Mincho"); break;
     case 5: s = (const char *)STR(0x5ecac4, "MS PMincho"); break;
     default: s = (const char *)ADDR(String_Blank); break;

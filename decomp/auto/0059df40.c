@@ -325,7 +325,7 @@ GAME_FN(0x59df40, CDECLCALL, uint32_t, Menu_StepSummon, (uint32_t param_1, uint3
 
     case 0x28:
         if (!Side_Bit_59df40()) {
-            w = GAME_VAR(uint16_t, (0x5dcff8 + (uint32_t)B80A * 4));
+            w = GAME_VAR(uint16_t, (ADDR(Duel_KeyCardKinds) + (uint32_t)B80A * 4));
             b = CALL(Card_FromKind, w);
             c = CALL(Card_Name, b & 0xffff);
             CALL(Format_ExpandString, buf200, 0xd3, c);

@@ -110,10 +110,10 @@ GAME_FN(0x55e340, THISCALL, uint32_t, Sound_Load, (uint32_t self, uint32_t p2, u
     snd = CALL_THIS(VT(obj, 4), obj, locp);
     CALL(String_Tidy, locp, 1);
     if (snd == 0) {
-        r = CALL(String_ConcatCStrString, locp, 0x5ecea4, pstr);
+        r = CALL(String_ConcatCStrString, locp, ADDR(Sound_LoadLogText), pstr);
         blk[0] = 0; blk[1] = 0; blk[2] = 0; blk[3] = 0;
-        CALL(String_ConcatCStr, (uint32_t)blk, r, 0x5ec910);
-        CALL_THIS(AT_String_ReleaseRef, 0x5f6d6c, blk[0], blk[1], blk[2], blk[3]);
+        CALL(String_ConcatCStr, (uint32_t)blk, r, ADDR(WavFile_OpenErrorSuffix));
+        CALL_THIS(AT_String_ReleaseRef, ADDR(Sound_StringReleaser), blk[0], blk[1], blk[2], blk[3]);
         CALL(String_Tidy, locp, 1);
         goto fail;
     }

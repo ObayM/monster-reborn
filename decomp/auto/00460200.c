@@ -1,197 +1,178 @@
-#include "../decomp.h"
+#include "../types/janken.h"
 
 /* draw/update handler: updates state counter and issues renderer draw calls */
-GAME_FN(0x460200, THISCALL, void, Janken_DrawTurnChoice, (uint32_t self, uint32_t rd)) {
-    uint32_t obj = rd;
-    uint32_t flag;
-    uint32_t *tmp_slot = (uint32_t *)((uint8_t *)guest_frame() + 0x30);
+GAME_FN(0x460200, THISCALL, void, Janken_DrawTurnChoice, (Janken *self, uint32_t *device)) {
+    /* slot the callee writes the picked image index back through, and the rectangle buffer */
+    uint32_t *slot = (uint32_t *)((uint8_t *)guest_frame() + 0x30);
     uint32_t *rect = (uint32_t *)((uint8_t *)guest_frame() + 0x1c);
-    int32_t v = FIELD(int32_t, self, 0xd8);
+    uint32_t *pictures = (uint32_t *)&self->pictures;
+
+    /* which hand belongs to the coming turn, or nothing chosen yet */
+    int32_t choice = self->turn_choice;
+    uint32_t turn;
     int32_t state;
-    uint32_t sub = self + 0x10;
 
-    if (v < 0) flag = 0xffffffffu;
-    else flag = (uint32_t)v ^ Duel_SetupSeat;
+    if (choice < 0) turn = 0xffffffffu;
+    else turn = (uint32_t)choice ^ Duel_SetupSeat;
 
-    state = FIELD(int32_t, self, 0xa0);
+    state = self->state;
 
     if (state == 5) {
-        int32_t ebp;
-        int32_t a8;
-        int32_t clamp;
-        uint32_t idx;
-        uint32_t idx2;
-        uint32_t objptr;
-        uint32_t tval;
+        int32_t rise;
+        int32_t timer;
+        int32_t fade;
+        uint32_t wanted;
+        uint32_t image;
+        uint32_t surface;
+        uint32_t upper_y;
 
-        FIELD(int32_t, self, 0x9c) = 400;
-        a8 = FIELD(int32_t, self, 0xa8);
-        if (a8 < 0x80) {
-            ebp = 0;
+        self->unknown_9c = 400;
+        timer = self->timer;
+        if (timer < 0x80) {
+            rise = 0;
         } else {
-            uint32_t ti = (uint32_t)(a8 - 0x100) & 0x1ffu;
-            ebp = (int32_t)((uint32_t)GAME_VAR(int32_t, ADDR(Math_Cosines) + (int32_t)(ti * 4)) *
-                            (uint32_t)FIELD(int32_t, self, 0xe4));
-            ebp >>= 16;
+            uint32_t angle = (uint32_t)(timer - 0x100) & 0x1ffu;
+            rise = (int32_t)((uint32_t)GAME_VAR(int32_t, ADDR(Math_Cosines) + (int32_t)(angle * 4)) *
+                             (uint32_t)self->card_height);
+            rise >>= 16;
         }
 
-        tval = (uint32_t)FIELD(int32_t, self, 0xf4) -
-               (uint32_t)FIELD(int32_t, self, 0xe4) + (uint32_t)ebp;
-        CALL(Janken_DrawTurnFrame, self, obj, 0, FIELD(uint32_t, self, 0xec), tval, 0x100);
+        upper_y = (uint32_t)self->upper_top - (uint32_t)self->card_height + (uint32_t)rise;
+        CALL(Janken_DrawTurnFrame, self, device, 0, self->left, upper_y, 0x100);
 
-        clamp = 0xff;
-        a8 = FIELD(int32_t, self, 0xa8);
-        if (a8 <= 0xff) clamp = a8;
+        fade = 0xff;
+        timer = self->timer;
+        if (timer <= 0xff) fade = timer;
 
-        *tmp_slot = 7;
-        CALL_THIS(((uint32_t *)*(uint32_t *)FIELD(uint32_t, self, 0x60))[0],
-                  FIELD(uint32_t, self, 0x60), tmp_slot);
+        *slot = 7;
+        VCALL(FIELD(uint32_t, self, 0x60), 0, slot);
 
-        idx = *tmp_slot;
-        CALL_THIS(((uint32_t *)*(uint32_t *)sub)[2], sub, idx, 0xffffffffu);
+        wanted = *slot;
+        VCALL(pictures, 8, wanted, 0xffffffffu);
 
-        idx2 = *tmp_slot;
-        FIELD(uint32_t, FIELD(uint32_t, self, 0x38), idx2 * 4) = 0;
-        objptr = FIELD(uint32_t, FIELD(uint32_t, self, 0x70), idx2 * 8 + 4);
+        image = *slot;
+        FIELD(uint32_t, FIELD(uint32_t, self, 0x38), image * 4) = 0;
+        surface = FIELD(uint32_t, FIELD(uint32_t, self, 0x70), image * 8 + 4);
 
-        CALL_THIS(((uint32_t *)*(uint32_t *)obj)[6], obj, objptr,
-                  FIELD(uint32_t, self, 0xec), FIELD(uint32_t, self, 0xf8),
-                  (uint32_t)clamp, 0, 0, 0);
+        VCALL(device, 0x18, surface, self->left, self->upper_bottom, fade, 0, 0, 0);
 
-        CALL(Janken_DrawTurnFrame, self, obj, 1, FIELD(uint32_t, self, 0xec),
-                  (uint32_t)FIELD(int32_t, self, 0x100) - (uint32_t)ebp, 0x100);
+        CALL(Janken_DrawTurnFrame, self, device, 1, self->left,
+             (uint32_t)self->lower_bottom - (uint32_t)rise, 0x100);
         return;
     }
 
     if (state == 6) {
-        uint32_t idx;
-        uint32_t idx2;
-        uint32_t objptr;
+        uint32_t wanted;
+        uint32_t image;
+        uint32_t surface;
 
-        FIELD(int32_t, self, 0x9c) +=
-            (int32_t)((uint32_t)(flag == 1) - (uint32_t)(flag == 0));
+        self->unknown_9c += (int32_t)((uint32_t)(turn == 1) - (uint32_t)(turn == 0));
 
-        CALL(Janken_DrawTurnFrame, self, obj, 0, FIELD(uint32_t, self, 0xec),
-                  FIELD(uint32_t, self, 0xf4), 0x100);
+        CALL(Janken_DrawTurnFrame, self, device, 0, self->left, self->upper_top, 0x100);
 
-        *tmp_slot = 7;
-        CALL_THIS(((uint32_t *)*(uint32_t *)FIELD(uint32_t, self, 0x60))[0],
-                  FIELD(uint32_t, self, 0x60), tmp_slot);
+        *slot = 7;
+        VCALL(FIELD(uint32_t, self, 0x60), 0, slot);
 
-        idx = *tmp_slot;
-        CALL_THIS(((uint32_t *)*(uint32_t *)sub)[2], sub, idx, 0xffffffffu);
+        wanted = *slot;
+        VCALL(pictures, 8, wanted, 0xffffffffu);
 
-        idx2 = *tmp_slot;
-        FIELD(uint32_t, FIELD(uint32_t, self, 0x38), idx2 * 4) = 0;
-        objptr = FIELD(uint32_t, FIELD(uint32_t, self, 0x70), idx2 * 8 + 4);
+        image = *slot;
+        FIELD(uint32_t, FIELD(uint32_t, self, 0x38), image * 4) = 0;
+        surface = FIELD(uint32_t, FIELD(uint32_t, self, 0x70), image * 8 + 4);
 
-        CALL_THIS(((uint32_t *)*(uint32_t *)obj)[3], obj, objptr,
-                  FIELD(uint32_t, self, 0xec), FIELD(uint32_t, self, 0xf8),
-                  0, 0, 0);
+        VCALL(device, 0xc, surface, self->left, self->upper_bottom, 0, 0, 0);
 
-        CALL(Janken_DrawTurnFrame, self, obj, 1, FIELD(uint32_t, self, 0xec),
-                  FIELD(uint32_t, self, 0xfc), 0x100);
+        CALL(Janken_DrawTurnFrame, self, device, 1, self->left, self->lower_top, 0x100);
         return;
     }
 
     if (state != 7) return;
 
     {
-        uint32_t zeroF = (flag == 0);
-        int32_t a8;
-        int32_t d;
-        int32_t clamp;
-        uint32_t idx;
-        uint32_t idx2;
-        uint32_t objptr;
-        uint32_t p;
-        uint32_t alpha;
-        int32_t c;
-        int32_t h;
-        int32_t t;
+        uint32_t fading = (turn == 0);
+        int32_t timer;
+        int32_t slide;
+        int32_t slid;
+        uint32_t wanted;
+        uint32_t image;
+        uint32_t surface;
+        uint32_t slide_y;
+        uint32_t fade;
+        int32_t rest_top;
+        int32_t half_height;
+        int32_t meet;
 
-        FIELD(int32_t, self, 0x9c) +=
-            (int32_t)((uint32_t)(flag == 1) - zeroF);
+        self->unknown_9c += (int32_t)((uint32_t)(turn == 1) - fading);
 
-        a8 = FIELD(int32_t, self, 0xa8);
-        d = (int32_t)((uint32_t)a8 - 0x80u);
-        if (d < 0) clamp = 0;
-        else if (d > 0x80) clamp = 0x80;
-        else clamp = d;
+        timer = self->timer;
+        slide = (int32_t)((uint32_t)timer - 0x80u);
+        if (slide < 0) slid = 0;
+        else if (slide > 0x80) slid = 0x80;
+        else slid = slide;
 
-        rect[1] = FIELD(uint32_t, self, 0xf4);
-        rect[0] = FIELD(uint32_t, self, 0xec);
-        rect[3] = FIELD(uint32_t, self, 0x100);
-        rect[2] = FIELD(uint32_t, self, 0xf0);
+        rect[1] = self->upper_top;
+        rect[0] = self->left;
+        rect[3] = self->lower_bottom;
+        rect[2] = self->right;
 
-        CALL_THIS(((uint32_t *)*(uint32_t *)obj)[0x44 / 4], obj, rect);
+        VCALL(device, 0x44, rect);
 
-        if (FIELD(int32_t, self, 0xa0) >= 6) {
-            *tmp_slot = 0x29;
-            CALL_THIS(((uint32_t *)*(uint32_t *)FIELD(uint32_t, self, 0x60))[0],
-                      FIELD(uint32_t, self, 0x60), tmp_slot);
+        if (self->state >= 6) {
+            *slot = 0x29;
+            VCALL(FIELD(uint32_t, self, 0x60), 0, slot);
 
-            idx = *tmp_slot;
-            CALL_THIS(((uint32_t *)*(uint32_t *)sub)[2], sub, idx, 0xffffffffu);
+            wanted = *slot;
+            VCALL(pictures, 8, wanted, 0xffffffffu);
 
-            idx2 = *tmp_slot;
-            FIELD(uint32_t, FIELD(uint32_t, self, 0x38), idx2 * 4) = 0;
-            objptr = FIELD(uint32_t, FIELD(uint32_t, self, 0x70), idx2 * 8 + 4);
+            image = *slot;
+            FIELD(uint32_t, FIELD(uint32_t, self, 0x38), image * 4) = 0;
+            surface = FIELD(uint32_t, FIELD(uint32_t, self, 0x70), image * 8 + 4);
 
-            CALL_THIS(((uint32_t *)*(uint32_t *)obj)[3], obj, objptr, 0xc8,
-                      FIELD(uint32_t, self, 0xf8), 0, 0, 0);
+            VCALL(device, 0xc, surface, 0xc8, self->upper_bottom, 0, 0, 0);
 
-            *tmp_slot = 0x2a;
-            CALL_THIS(((uint32_t *)*(uint32_t *)FIELD(uint32_t, self, 0x60))[0],
-                      FIELD(uint32_t, self, 0x60), tmp_slot);
+            *slot = 0x2a;
+            VCALL(FIELD(uint32_t, self, 0x60), 0, slot);
 
-            idx = *tmp_slot;
-            CALL_THIS(((uint32_t *)*(uint32_t *)sub)[2], sub, idx, 0xffffffffu);
+            wanted = *slot;
+            VCALL(pictures, 8, wanted, 0xffffffffu);
 
-            idx2 = *tmp_slot;
-            FIELD(uint32_t, FIELD(uint32_t, self, 0x38), idx2 * 4) = 0;
-            objptr = FIELD(uint32_t, FIELD(uint32_t, self, 0x70), idx2 * 8 + 4);
+            image = *slot;
+            FIELD(uint32_t, FIELD(uint32_t, self, 0x38), image * 4) = 0;
+            surface = FIELD(uint32_t, FIELD(uint32_t, self, 0x70), image * 8 + 4);
 
-            CALL_THIS(((uint32_t *)*(uint32_t *)obj)[3], obj, objptr, 0x226,
-                      FIELD(uint32_t, self, 0xf8), 0, 0, 0);
+            VCALL(device, 0xc, surface, 0x226, self->upper_bottom, 0, 0, 0);
         }
 
-        a8 = FIELD(int32_t, self, 0xa8);
-        if (a8 < 0x80) {
-            uint32_t e = ((uint32_t)0x80 - (uint32_t)a8) << 1;
+        timer = self->timer;
+        if (timer < 0x80) {
+            uint32_t fade = ((uint32_t)0x80 - (uint32_t)timer) << 1;
 
-            *tmp_slot = 7;
-            CALL_THIS(((uint32_t *)*(uint32_t *)FIELD(uint32_t, self, 0x60))[0],
-                      FIELD(uint32_t, self, 0x60), tmp_slot);
+            *slot = 7;
+            VCALL(FIELD(uint32_t, self, 0x60), 0, slot);
 
-            idx = *tmp_slot;
-            CALL_THIS(((uint32_t *)*(uint32_t *)sub)[2], sub, idx, 0xffffffffu);
+            wanted = *slot;
+            VCALL(pictures, 8, wanted, 0xffffffffu);
 
-            idx2 = *tmp_slot;
-            FIELD(uint32_t, FIELD(uint32_t, self, 0x38), idx2 * 4) = 0;
-            objptr = FIELD(uint32_t, FIELD(uint32_t, self, 0x70), idx2 * 8 + 4);
+            image = *slot;
+            FIELD(uint32_t, FIELD(uint32_t, self, 0x38), image * 4) = 0;
+            surface = FIELD(uint32_t, FIELD(uint32_t, self, 0x70), image * 8 + 4);
 
-            CALL_THIS(((uint32_t *)*(uint32_t *)obj)[6], obj, objptr,
-                      FIELD(uint32_t, self, 0xec), FIELD(uint32_t, self, 0xf8),
-                      e, 0, 0, 0);
+            VCALL(device, 0x18, surface, self->left, self->upper_bottom, fade, 0, 0, 0);
         }
 
-        a8 = FIELD(int32_t, self, 0xa8);
-        p = flag ? FIELD(uint32_t, self, 0xf4) : FIELD(uint32_t, self, 0xfc);
-        alpha = ((uint32_t)0x80 - (uint32_t)a8) << 1;
+        timer = self->timer;
+        slide_y = turn ? (uint32_t)self->upper_top : (uint32_t)self->lower_top;
+        fade = ((uint32_t)0x80 - (uint32_t)timer) << 1;
 
-        CALL(Janken_DrawTurnFrame, self, obj, zeroF, FIELD(uint32_t, self, 0xec),
-                  p, alpha);
+        CALL(Janken_DrawTurnFrame, self, device, fading, self->left, slide_y, fade);
 
-        c = flag ? FIELD(int32_t, self, 0xfc) : FIELD(int32_t, self, 0xf4);
-        h = FIELD(int32_t, self, 0xe4);
-        h = h / 2;
+        rest_top = turn ? self->lower_top : self->upper_top;
+        half_height = self->card_height / 2;
 
-        t = (int32_t)(((uint32_t)300 - (uint32_t)h - (uint32_t)c) *
-                      (uint32_t)clamp);
-        t = t / 128;
+        meet = (int32_t)(((uint32_t)300 - (uint32_t)half_height - (uint32_t)rest_top) * (uint32_t)slid);
+        meet = meet / 128;
 
-        CALL(Janken_DrawTurnFrame, self, obj, flag, FIELD(uint32_t, self, 0xec),
-                  (uint32_t)t + (uint32_t)c, 0x100);
+        CALL(Janken_DrawTurnFrame, self, device, turn, self->left,
+             (uint32_t)meet + (uint32_t)rest_top, 0x100);
     }
 }

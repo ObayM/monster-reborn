@@ -9,7 +9,7 @@ _Static_assert(offsetof(EvalOut_5b3d80, f0) == 0, "f0");
 _Static_assert(offsetof(EvalOut_5b3d80, f1) == 4, "f1");
 _Static_assert(offsetof(EvalOut_5b3d80, f2) == 8, "f2");
 
-/* the player's monster with the highest or lowest attack or defense, by the signs */
+/* highest or lowest attack/defense, by the sign */
 GAME_FN(0x5b3d80, CDECLCALL, int32_t, Cpu_PickTarget,
         (uint16_t *card, uint32_t player, int32_t attack, int32_t defense, int32_t skipPlace)) {
     int32_t effectIndex = (int32_t)CALL(Effect_Find, *card);

@@ -2,12 +2,12 @@
 
 /* __multtenpow12: scales the 12-byte long double at out by 10^power, one octal digit of the power at a time */
 GAME_FN(0x5cf79f, CDECLCALL, void, Float12_MultiplyPow10, (uint16_t *out, int32_t power, int32_t keep)) {
-    uint32_t table = 0x5f2110 - 0x60;   /* 10^(1..7), then 10^(8..56) and so on, 0x54 bytes per octal digit */
+    uint32_t table = ADDR(Float12_Pow10Positive) - 0x60;   /* 10^(1..7), then 10^(8..56) and so on, 0x54 bytes per octal digit */
 
     if (power == 0) return;
     if (power < 0) {
         power = (int32_t)(0u - (uint32_t)power);
-        table = 0x5f2270 - 0x60;
+        table = ADDR(Float12_Pow10Negative) - 0x60;
     }
     if (keep == 0) *out = 0;
 

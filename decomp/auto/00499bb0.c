@@ -1,130 +1,99 @@
-#include "../decomp.h"
+#include "../types/canvas.h"
 
-static uint32_t sub_Load32_499bb0(uint32_t addr)
+/* the per-pixel step of the blitter: a rounded (dst - src) blend of two 32-bit pixels */
+static uint32_t BlendPixels(uint32_t src_pixel, uint32_t dst_pixel)
 {
-    return *(uint32_t *)addr;
-}
-
-static void sub_Store32_499bb0(uint32_t addr, uint32_t value)
-{
-    *(uint32_t *)addr = value;
-}
-
-static uint32_t sub_BlendPixel_499bb0(uint32_t src, uint32_t dst)
-{
-    uint32_t m;
-    m = ((src & ~dst) << 1) + ((src ^ ~dst) & 0x00fefefeu);
-    m = (m & 0x01010100u) >> 8;
-    m = (m + 0x007f7f7fu) ^ 0x007f7f7fu;
-    return (dst | m) - (src | m);
+    uint32_t m = ((src_pixel & ~dst_pixel) << 1) + ((src_pixel ^ ~dst_pixel) & 0x00fefefe);
+    m = (m & 0x01010100) >> 8;
+    m = (m + 0x007f7f7f) ^ 0x007f7f7f;
+    return (dst_pixel | m) - (src_pixel | m);
 }
 
 /* blends a scaled rectangular surface region into the destination buffer */
 GAME_FN(0x499bb0, THISCALL, uint32_t, Canvas_DrawSub,
-        (uint8_t *self, uint8_t *param2, uint32_t param3, uint32_t param4,
-         uint32_t param5, uint32_t param6, uint32_t param7))
+        (Canvas *self, CanvasRef *source_ref, uint32_t dst_x, uint32_t dst_y,
+         uint32_t src_rect, uint32_t dst_size, uint32_t clip_rect))
 {
-    uint32_t A_addr;
-    uint32_t v;
-    uint32_t w, h;
-    uint32_t f68, f6c, f70, f78, f7c, f80, f84;
-    uint32_t row_stride, dest_base, src_base, dest_stride, src_stride;
-    uint32_t mode;
-
-    A_addr = FIELD(uint32_t, param2, 8);
-    if (CALL(Canvas_ClipBlit, self, param2, param3, param4, param5, param6, param7) != 0)
+    Canvas *source = source_ref->canvas;
+    if (CALL(Canvas_ClipBlit, self, source_ref, dst_x, dst_y, src_rect, dst_size, clip_rect) != 0)
         return 0;
 
-    v = sub_Load32_499bb0(A_addr + 0x28);
+    uint32_t source_pitch = source->pitch;
+    uint32_t dst_left = self->dst_left;
+    uint32_t dst_right = self->dst_right;
+    uint32_t dst_top = self->dst_top;
+    uint32_t dst_bottom = self->dst_bottom;
+    uint32_t width = dst_right - dst_left;
+    uint32_t height = dst_bottom - dst_top;
 
-    f78 = FIELD(uint32_t, self, 0x78);
-    f80 = FIELD(uint32_t, self, 0x80);
-    f7c = FIELD(uint32_t, self, 0x7c);
-    f84 = FIELD(uint32_t, self, 0x84);
-    w = f80 - f78;
-    h = f84 - f7c;
+    uint32_t src_left = self->src_left;
+    uint32_t src_right = self->src_right;
+    uint32_t src_top = self->src_top;
+    uint32_t dest_pitch = self->pitch;
 
-    f68 = FIELD(uint32_t, self, 0x68);
-    f70 = FIELD(uint32_t, self, 0x70);
-    f6c = FIELD(uint32_t, self, 0x6c);
-    row_stride = FIELD(uint32_t, self, 0x28);
+    uint32_t src_stride = source_pitch - (src_right << 2) + (src_left << 2);
+    uint32_t dest_stride = dest_pitch - (width << 2);
+    uint32_t src = src_top * source_pitch + (uint32_t)source->pixels + (src_left << 2);
+    uint32_t dst = dest_pitch * dst_top + (dst_left << 2) + (uint32_t)self->pixels;
 
-    src_stride = v - (f70 << 2) + (f68 << 2);
-    dest_stride = row_stride - (w << 2);
-
-    src_base = f6c * v + sub_Load32_499bb0(A_addr + 8) + (f68 << 2);
-    dest_base = row_stride * f7c + (f78 << 2) + FIELD(uint32_t, self, 8);
-
-    mode = FIELD(uint8_t, self, 0x89);
-    if (mode == 1) {
-        uint32_t src = src_base;
-        uint32_t dst = dest_base;
-        uint32_t inner = w;
-        uint32_t outer = h;
+    if (self->unscaled == 1) {
+        uint32_t x = width;
+        uint32_t y = height;
         do {
             do {
-                uint32_t s = sub_Load32_499bb0(src);
-                uint32_t d = sub_Load32_499bb0(dst);
+                uint32_t source_pixel = *(uint32_t *)src;
+                uint32_t dest_pixel = *(uint32_t *)dst;
                 src += 4;
-                sub_Store32_499bb0(dst, sub_BlendPixel_499bb0(s, d));
+                *(uint32_t *)dst = BlendPixels(source_pixel, dest_pixel);
                 dst += 4;
-            } while (--inner != 0);
+            } while (--x != 0);
             dst += dest_stride;
             src += src_stride;
-            inner = w;
-        } while (--outer != 0);
+            x = width;
+        } while (--y != 0);
         return 0;
     }
 
-    {
-        uint32_t f8c = FIELD(uint32_t, self, 0x8c);
-        uint32_t f90 = FIELD(uint32_t, self, 0x90);
-        uint32_t f94 = FIELD(uint32_t, self, 0x94);
-        uint32_t f98 = FIELD(uint32_t, self, 0x98);
-        uint32_t f9c = FIELD(uint32_t, self, 0x9c);
-        uint32_t fa0 = FIELD(uint32_t, self, 0xa0);
-        uint32_t fa4 = FIELD(uint32_t, self, 0xa4);
-        uint32_t fa8 = FIELD(uint32_t, self, 0xa8);
-        uint32_t inner_step = f98 << 2;
-        uint32_t row_step = fa8 * v;
-        uint32_t src = src_base;
-        uint32_t dst = dest_base;
-        uint32_t inner = w;
-        uint32_t outer = h;
-        uint32_t row_acc = f9c;
-        uint32_t base_src;
-        uint32_t col_acc;
+    uint32_t x_error = self->x_error;
+    uint32_t x_add = self->x_add;
+    uint32_t x_wrap = self->x_wrap;
+    uint32_t x_step = self->x_step;
+    uint32_t y_error = self->y_error;
+    uint32_t y_add = self->y_add;
+    uint32_t y_wrap = self->y_wrap;
+    uint32_t y_step = self->y_step;
+    uint32_t inner_step = x_step << 2;
+    uint32_t row_step = y_step * source_pitch;
+    uint32_t row_error = y_error;
+    uint32_t x = width;
+    uint32_t y = height;
 
+    do {
+        uint32_t row_start = src;
+        uint32_t col_error = x_error;
+        uint32_t previous;
         do {
-            base_src = src;
-            col_acc = f8c;
-            do {
-                uint32_t s = sub_Load32_499bb0(src);
-                uint32_t d = sub_Load32_499bb0(dst);
-                sub_Store32_499bb0(dst, sub_BlendPixel_499bb0(s, d));
-                src += inner_step;
-                dst += 4;
-                {
-                    uint32_t old_col = col_acc;
-                    col_acc = old_col + f90;
-                    if (col_acc < old_col) {
-                        src += 4;
-                        col_acc -= f94;
-                    }
-                }
-            } while (--inner != 0);
-            src = base_src + row_step;
-            dst += dest_stride;
-            inner = w;
-            {
-                uint32_t old_row = row_acc;
-                row_acc = old_row + fa0;
-                if (row_acc < old_row) {
-                    src += v;
-                    row_acc -= fa4;
-                }
+            uint32_t source_pixel = *(uint32_t *)src;
+            uint32_t dest_pixel = *(uint32_t *)dst;
+            *(uint32_t *)dst = BlendPixels(source_pixel, dest_pixel);
+            src += inner_step;
+            dst += 4;
+            previous = col_error;
+            col_error += x_add;
+            if (col_error < previous) {
+                src += 4;
+                col_error -= x_wrap;
             }
-        } while (--outer != 0);
-    }
+        } while (--x != 0);
+        src = row_start + row_step;
+        dst += dest_stride;
+        x = width;
+        previous = row_error;
+        row_error += y_add;
+        if (row_error < previous) {
+            src += source_pitch;
+            row_error -= y_wrap;
+        }
+    } while (--y != 0);
     return 0;
 }

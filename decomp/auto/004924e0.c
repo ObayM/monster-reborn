@@ -10,7 +10,7 @@ static uint32_t open_with_or_delete(uint32_t reader, uint32_t path)
     return 0;
 }
 
-/* Opens a path with the first raw file reader that accepts it: WavFile, then Mp3File. */
+/* Opens a path with the first raw file reader that accepts it. */
 GAME_FN(0x4924e0, CDECLCALL, uint32_t, WavFile_OpenAny, (uint32_t path)) {
     uint32_t reader = open_with_or_delete(CALL(WavFile_Create), path);
     if (reader != 0)

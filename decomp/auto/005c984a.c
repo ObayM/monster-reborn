@@ -6,15 +6,15 @@ GAME_FN(0x5c984a, STDCALL, uint32_t, Locale_CheckSecondaryCallback, (const char 
     uint32_t type = Locale_CountryIsShort ? 7 : 0x1002;
     uint8_t buf[0x78];
 
-    if (CALL_STD(GAME_VAR(uint32_t, 0xa53a58), id, type, buf, 0x78) == 0) {
+    if (CALL_STD(Locale_GetInfoProc, id, type, buf, 0x78) == 0) {
         Locale_MatchState = 0;
         return 1;
     }
 
     if (CALL(Crt_StrCompareNoCase, Locale_WantedCountry, buf) == 0 && CALL(Locale_IsNotInLangTable, id) != 0) {
         Locale_MatchState |= 4;
-        GAME_VAR(uint32_t, 0xa53a54) = id;
-        GAME_VAR(uint32_t, 0xa53a38) = id;
+        Locale_MatchedLocaleId = id;
+        Locale_PrimaryMatchId = id;
     }
 
     return (Locale_MatchState & 4) == 0;

@@ -40,10 +40,10 @@ GAME_FN(0x4667c0, THISCALL, void, DeckTable_LayoutRow, (uint32_t self, int32_t m
         }
         {
             uint32_t tile = FIELD(uint32_t, FIELD(uint32_t, self, 0x54) + offset, 4);
-            int32_t ny = height / 2 + y + GAME_VAR(int32_t, 0x5db694);
+            int32_t ny = height / 2 + y + DeckTable_OriginY;
             int32_t nx;
             y += 0x37;
-            nx = width / 2 + GAME_VAR(int32_t, 0x5db690);
+            nx = width / 2 + DeckTable_ListOriginX;
             FIELD(uint32_t, tile, 0x20) = 0;
             FIELD(uint8_t, tile, 0x84) = 1;
             FIELD(int32_t, tile, 0x5c) = nx;

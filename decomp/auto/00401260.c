@@ -7,7 +7,7 @@ GAME_FN(0x401260, THISCALL, int32_t, Session_GetProviderCaps, (Session *self)) {
     int i;
 
     for (i = 0; i < 4; i++)
-        self->provider[i] = GAME_VAR(uint32_t, 0x5ddac0 + 4 * i);
+        self->provider[i] = GAME_VAR(uint32_t, ADDR(Net_Dp8SpTcpipGuid) + 4 * i);
 
     for (i = 0; i < 9; i++)
         caps[i] = 0;

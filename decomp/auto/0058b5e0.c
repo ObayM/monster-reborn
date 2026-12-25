@@ -10,8 +10,7 @@ _Static_assert(offsetof(CardCheckArg_58b5e0, id) == 0 &&
                offsetof(CardCheckArg_58b5e0, player) == 2 &&
                offsetof(CardCheckArg_58b5e0, flags) == 4, "CardCheckArg_58b5e0");
 
-/* equips, field spells, lasting spells or lasting traps: against the god cards sets the matching
- * today-flag, otherwise negates every fitting face-up card on the table */
+/* equips, field spells, lasting spells or lasting traps */
 GAME_FN(0x58b5e0, CDECLCALL, uint16_t, Run_NegateByIcon, (CardCheckArg_58b5e0 *param)) {
     if (param->flags & 4) return 0;
 

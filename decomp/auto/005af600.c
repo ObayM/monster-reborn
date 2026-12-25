@@ -118,7 +118,7 @@ main_filter:
     goto filter_select;
 
 table_scan:
-    for (j = 0x5efaf4; j < ADDR(Cpu_GoodCards); j += 2) {
+    for (j = ADDR(Cpu_SelectionTable); j < ADDR(Cpu_GoodCards); j += 2) {
         for (i = 0; i < count; i++) {
             if (CALL(Selection_IsTaken, i) == 0) {
                 cid = cards[i] & 0xfff;

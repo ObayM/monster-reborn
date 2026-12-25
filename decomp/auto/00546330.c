@@ -2,7 +2,7 @@
 
 /* one-time flag setter that then destructs the global factory */
 GAME_FN(0x546330, THISCALL, void, PictureFactory_StaticDestruct, (void *self)) {
-    uint8_t *guard = &GAME_VAR(uint8_t, 0x5f6df0);
+    uint8_t *guard = &PictureFactory_Initialized;
     (void)self;
 
     if ((*guard & 1) == 0) {

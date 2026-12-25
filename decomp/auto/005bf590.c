@@ -22,7 +22,7 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, Dialog_FormatText, (uint8_t *out, uint32
 
     if ((arg & 0xfffe0000) == 0)
         s = (char *)CALL(Dialog_Text, arg);
-    if (CALL(Crt_StrNCompare, s, 0x5efd40, 2) == 0)
+    if (CALL(Crt_StrNCompare, s, ADDR(Dialog_TextPrefix), 2) == 0)
         s += 2;
 
     loc.c = (uint8_t)arg;
@@ -36,7 +36,7 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, Dialog_FormatText, (uint8_t *out, uint32
 
     pos = String_NoPosition;
     for (;;) {
-        pos = CALL(String_RFind, &loc, 0x5efd3c, pos, slen_5bf590((const char *)0x5efd3c));
+        pos = CALL(String_RFind, &loc, ADDR(Dialog_AtSign), pos, slen_5bf590((const char *)ADDR(Dialog_AtSign)));
         if (pos == String_NoPosition) break;
         if (loc.len < pos + 1 || loc.ptr == 0) {
             p = (const char *)ADDR(String_Empty);
@@ -47,7 +47,7 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, Dialog_FormatText, (uint8_t *out, uint32
         {
             int32_t c = (int32_t)(int8_t)*p;
             if (c >= 0x30 && c <= 0x39) {
-                char *s2 = GAME_VAR(char *, 0x5dd9ac + c * 4);
+                char *s2 = GAME_VAR(char *, ADDR(Dialog_DigitStrings) + c * 4);
                 CALL(String_Replace, &loc, pos, 2, s2, slen_5bf590(s2));
             }
         }
@@ -55,7 +55,7 @@ GAME_FN(0x5bf590, CDECLCALL, uint8_t *, Dialog_FormatText, (uint8_t *out, uint32
     }
 
     for (;;) {
-        pos = CALL(String_RFind, &loc, 0x5ec804, pos, slen_5bf590((const char *)0x5ec804));
+        pos = CALL(String_RFind, &loc, ADDR(Text_Newline), pos, slen_5bf590((const char *)ADDR(Text_Newline)));
         if (pos == String_NoPosition) break;
         {
             int doRep = 1;

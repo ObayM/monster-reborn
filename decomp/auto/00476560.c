@@ -156,7 +156,7 @@ GAME_FN(0x476560, THISCALL, uint8_t *, SideBalance_Construct, (uint8_t *self)) {
     CALL(String_Tidy, text, 0);
 
     font_length = 0;
-    while (*(const uint8_t *)(0x5ec3c8u + font_length) != 0) {
+    while (*(const uint8_t *)(ADDR(SideBalance_FontFile) + font_length) != 0) {
         font_length++;
     }
     CALL(String_AssignN, text, (const uint8_t *)STR(0x5ec3c8, "deck_c/font.txt"), font_length);
@@ -176,7 +176,7 @@ GAME_FN(0x476560, THISCALL, uint8_t *, SideBalance_Construct, (uint8_t *self)) {
     CALL(String_Tidy, text, 0);
 
     font_length = 0;
-    while (*(const uint8_t *)(0x5ec3c8u + font_length) != 0) {
+    while (*(const uint8_t *)(ADDR(SideBalance_FontFile) + font_length) != 0) {
         font_length++;
     }
     CALL(String_AssignN, text, (const uint8_t *)STR(0x5ec3c8, "deck_c/font.txt"), font_length);

@@ -16,7 +16,7 @@ GAME_FN(0x468c30, THISCALL, void, DeckTable_TypeToFind, (uint8_t *self))
 {
 #define POINTER Pointer_Object
     struct str start;
-    const char *typed = (const char *)0x5f3298;
+    const char *typed = (const char *)ADDR(DeckTable_SearchText);
     int which, at, w, h, i;
     start.alloc = ORIG_STACK(uint8_t, 0x13);
     CALL(String_Tidy, &start, 0);
@@ -53,7 +53,7 @@ GAME_FN(0x468c30, THISCALL, void, DeckTable_TypeToFind, (uint8_t *self))
         else at -= top;
         if (scroll != -1) FIELD(int, (uint32_t)TrunkPanel_Current, 0x64) = scroll;
         PICTURE_SIZE(CALL(ImageList_Get, PICTURES, FIELD(int, card, 0x74) > 0x7f ? FIELD(uint32_t, card, 0x14) : 0), &w, &h);
-        CALL(PointerGlide_Start, POINTER, GAME_VAR(int, ADDR(TrunkPanel_SlideX)) + GAME_VAR(int, 0x5db690) + 20, GAME_VAR(int, 0x5db694) + at * 55 + 28);
+        CALL(PointerGlide_Start, POINTER, GAME_VAR(int, ADDR(TrunkPanel_SlideX)) + GAME_VAR(int, ADDR(DeckTable_ListOriginX)) + 20, GAME_VAR(int, ADDR(DeckTable_OriginY)) + at * 55 + 28);
     }
     if (which == 3) { FIELD(int, self, 4) = 2; FIELD(int, self, 0x10) = at; }
     else { FIELD(int, self, 4) = 1; FIELD(int, self, 0xc) = at; FIELD(int, self, 0x1c) = which; }

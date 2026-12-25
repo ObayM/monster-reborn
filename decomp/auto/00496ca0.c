@@ -35,11 +35,11 @@ GAME_FN(0x496ca0, THISCALL, uint32_t, Canvas_Load, (uint8_t *self, uint32_t a0, 
     CALL(String_Tidy, buf, 1);
     CALL(String_MakeLower, A);
 
-    s = (const char *)0x5ec968;
+    s = (const char *)ADDR(Canvas_YgaExtension);
     len = 0;
     while (s[len] != 0) len++;
 
-    r = CALL(String_CompareSub, A, 0, A[2], 0x5ec968, len);
+    r = CALL(String_CompareSub, A, 0, A[2], ADDR(Canvas_YgaExtension), len);
 
     if (r == 0) {
         T[0] = (uint8_t)P[0]; T[1] = 0; T[2] = 0; T[3] = 0;

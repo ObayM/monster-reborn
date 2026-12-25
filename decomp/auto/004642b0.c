@@ -43,19 +43,19 @@ GAME_FN(0x4642b0, THISCALL, uint32_t, DeckTable_ShowNewBadge, (DeckTable *self, 
     FIELD(uint32_t, badge, 0x20) = (uint32_t)((char *)self + 0x114);
     CALL(NewBadge_SetAnimation, badge, 0x13, 5, 5, 4, 0, 0);
 
-    uint32_t origin_y = GAME_VAR(uint32_t, 0x5db694);
-    uint32_t origin_x = GAME_VAR(uint32_t, 0x5db690);
+    uint32_t origin_y = GAME_VAR(uint32_t, ADDR(DeckTable_OriginY));
+    uint32_t origin_x = GAME_VAR(uint32_t, ADDR(DeckTable_ListOriginX));
     FIELD(uint32_t, badge, 0x0c) = 0x835;
     FIELD(uint32_t, badge, 0xd4) = origin_x - 3;
     FIELD(uint32_t, badge, 0xd8) = origin_y + (uint32_t)slot * 55 + 0xf;
     FIELD(uint32_t, badge, 0xdc) = slot;
 
-    uint32_t picture = GAME_VAR(uint32_t, 0x5ebf14);
+    uint32_t picture = NewBadge_Picture;
     if (picture == 0xffffffff)
         return picture;
     FIELD(uint32_t, badge, 0x38) = picture;
     FIELD(uint32_t, badge, 0x30) = NewBadge_Frame;
-    uint32_t picture_info = GAME_VAR(uint32_t, 0x5ebf18);
+    uint32_t picture_info = NewBadge_PictureInfo;
     FIELD(uint32_t, badge, 0x44) = picture_info;
     return picture_info;
 }

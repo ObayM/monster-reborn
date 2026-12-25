@@ -20,7 +20,7 @@ GAME_FN(0x5b7c50, CDECLCALL, void, Battle_CalcStats, (uint32_t param)) {
     p0 = Battle_State & 1;
     eaddr1 = ADDR(Fighter1_Flags) - 16 * p0;
 
-    for (i = 0; (int32_t)(ADDR(Fighter_Attack) + 16 * i) < 0xa57868; i++) {
+    for (i = 0; (int32_t)(ADDR(Fighter_Attack) + 16 * i) < ADDR(Battle_CalcResults); i++) {
         uint32_t st = Battle_State;
         uint32_t side, idx, d, v, e, dx;
         uint8_t *A;

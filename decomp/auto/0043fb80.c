@@ -1,82 +1,68 @@
-#include "../decomp.h"
+#include "../types/dialogs.h"
+#include "../types/keys.h"
 
-GAME_FN(0x43fb80, THISCALL, void, YesNoDialog_Update, (uint8_t *self)) {
-    uint32_t fn;
-    uint32_t x;
-    uint32_t y;
-    uint32_t *low;
-    uint32_t *high;
+/* places both buttons with the popup once it has faded in, and turns the left and right keys into a pointer glide onto them */
+GAME_FN(0x43fb80, THISCALL, void, YesNoDialog_Update, (YesNoDialog *self)) {
+    Popup *popup = &self->dialog.popup;
 
     CALL(Dialog_Update, self);
 
-    if (FIELD(uint8_t, self, 0x19) != 0) {
+    if (popup->done != 0) {
         return;
     }
-    if (FIELD(uint32_t, self, 0x14) != 0) {
+    if (popup->fade != 0) {
         return;
     }
 
-    fn = *(uint32_t *)(FIELD(uint32_t, self, 0xe8) + 4);
-    CALL_THIS(fn, (void *)(self + 0xe8),
-              FIELD(uint32_t, self, 0x1c),
-              FIELD(uint32_t, self, 0x20));
+    VCALL(&self->yes, CONTROL_SET_ORIGIN, popup->x, popup->y);
+    VCALL(&self->no, CONTROL_SET_ORIGIN, popup->x, popup->y);
 
-    fn = *(uint32_t *)(FIELD(uint32_t, self, 0x120) + 4);
-    CALL_THIS(fn, (void *)(self + 0x120),
-              FIELD(uint32_t, self, 0x1c),
-              FIELD(uint32_t, self, 0x20));
+    if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_LEFT) != 0) {
+        uint32_t *offset_x = (uint32_t *)((uint8_t *)guest_frame() + 4);
+        uint32_t *offset_y = (uint32_t *)((uint8_t *)guest_frame() + 8);
 
-    if ((uint8_t)CALL(Keys_IsPressed,
-                           (uint8_t *)(uint32_t)Keys_Object, 3) != 0) {
-        low = (uint32_t *)((uint8_t *)guest_frame() + 4);
-        high = (uint32_t *)((uint8_t *)guest_frame() + 8);
+        VCALL(&self->yes, CONTROL_GET_POSITION, offset_x, offset_y);
 
-        fn = *(uint32_t *)(FIELD(uint32_t, self, 0xe8) + 0x10);
-        CALL_THIS(fn, (void *)(self + 0xe8), low, high);
-
-        x = FIELD(uint32_t, self, 0x1c) + *low;
-        y = *high + FIELD(uint32_t, self, 0x20);
+        uint32_t x = popup->x + *offset_x;
+        uint32_t y = *offset_y + popup->y;
 
         CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, 0, x, y);
         CALL(Sound_PlayMenu, 0);
-    } else if ((uint8_t)CALL(Keys_IsPressed,
-                                  (uint8_t *)(uint32_t)Keys_Object, 4) != 0) {
-        low = (uint32_t *)((uint8_t *)guest_frame() + 4);
-        high = (uint32_t *)((uint8_t *)guest_frame() + 8);
+    } else if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_RIGHT) != 0) {
+        uint32_t *offset_x = (uint32_t *)((uint8_t *)guest_frame() + 4);
+        uint32_t *offset_y = (uint32_t *)((uint8_t *)guest_frame() + 8);
 
-        fn = *(uint32_t *)(FIELD(uint32_t, self, 0x120) + 0x10);
-        CALL_THIS(fn, (void *)(self + 0x120), high, low);
+        VCALL(&self->no, CONTROL_GET_POSITION, offset_y, offset_x);
 
-        x = FIELD(uint32_t, self, 0x1c) + *high;
-        y = *low + FIELD(uint32_t, self, 0x20);
+        uint32_t x = popup->x + *offset_y;
+        uint32_t y = *offset_x + popup->y;
 
         CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, 0, x, y);
         CALL(Sound_PlayMenu, 0);
     }
 
-    if (FIELD(uint32_t, self, 0x148) == 0) {
-        if ((uint8_t)CALL(Keys_IsPressed,
-                               (uint8_t *)(uint32_t)Keys_Object, 6) != 0) {
-            CALL(DialogButton_Press, self + 0xe8);
+    /* the button the pointer rests on takes the confirm key, yes otherwise */
+    if (self->no.hover_time == 0) {
+        if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_CONFIRM) != 0) {
+            CALL(DialogButton_Press, &self->yes);
         }
     }
-    if (FIELD(uint32_t, self, 0x148) != 0) {
-        if ((uint8_t)CALL(Keys_IsPressed,
-                               (uint8_t *)(uint32_t)Keys_Object, 6) != 0) {
-            CALL(DialogButton_Press, self + 0x120);
+    if (self->no.hover_time != 0) {
+        if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, KEY_CONFIRM) != 0) {
+            CALL(DialogButton_Press, &self->no);
         }
     }
 
-    if (FIELD(uint8_t, self, 0x10e) != 0) {
-        FIELD(uint8_t, self, 0x19) = 1;
-        FIELD(uint32_t, self, 0x10) = 1;
+    if (self->yes.pressed != 0) {
+        popup->done = 1;
+        popup->answer = 1;
         CALL(Sound_PlayMenu, 1);
         return;
     }
 
-    if (FIELD(uint8_t, self, 0x146) != 0) {
-        FIELD(uint32_t, self, 0x10) = 0;
-        FIELD(uint8_t, self, 0x19) = 1;
+    if (self->no.pressed != 0) {
+        popup->answer = 0;
+        popup->done = 1;
         CALL(Sound_PlayMenu, 1);
     }
 }

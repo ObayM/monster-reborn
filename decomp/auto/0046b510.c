@@ -55,7 +55,7 @@ GAME_FN(0x46b510, THISCALL, void, CardTile_Draw, (CardTile *self, Surface *dst))
         }
         if (DeckTable_PointedTile == self && DeckTable_ShowPointed)
             CALL_THIS(VIRTUAL(dst, 0xac), dst, pic, x - w / 2, y - h / 2, SURFACE_DRAW_ALIGNED, 0, 0, 0);
-        if (GAME_VAR(uint32_t, ADDR(DeckTable_SelectedTile)) == (uint32_t)self)
+        if (DeckTable_SelectedTile == (uint32_t)self)
             CALL(CardTile_DrawCursor, self, dst, x, y, 0, 1);
         return;
     }
@@ -67,7 +67,7 @@ GAME_FN(0x46b510, THISCALL, void, CardTile_Draw, (CardTile *self, Surface *dst))
         CALL(Surface_BlitConvert, dst, pic, x - w / 2, y - h / 2, 0, small, 0);
         if (DeckTable_PointedTile == self && DeckTable_ShowPointed)
             CALL_THIS(VIRTUAL(dst, 0xac), dst, pic, x - w / 2, y - h / 2, SURFACE_DRAW_ALIGNED, 0, small, 0);
-        if (GAME_VAR(uint32_t, ADDR(DeckTable_SelectedTile)) == (uint32_t)self)
+        if (DeckTable_SelectedTile == (uint32_t)self)
             CALL(CardTile_DrawCursor, self, dst, x, y, 8, 1);
         return;
     }

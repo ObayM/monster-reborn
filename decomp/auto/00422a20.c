@@ -1,55 +1,50 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
 /* draws a rotated, scaled quad: builds dest/src quads and calls the blit routine at Surface_BlitQuad */
-GAME_FN(0x422a20, CDECLCALL, uint32_t, Surface_DrawRotated, (void *target, void *obj, int32_t x, int32_t y, uint32_t angle, int32_t sw, int32_t sh, uint32_t a8)) {
-    int32_t out[2] = {0, 0};
-    int32_t dst[8];
-    int32_t src[8];
-    int32_t w, h, c, s;
-    uint32_t vt = FIELD(uint32_t, obj, 0);
-
-    CALL_THIS(FIELD(uint32_t, vt, 0x38), obj, &out[0], &out[1]);
-    if (sw == 0 || sh == 0) {
-        return 0;
-    }
-    w = (int32_t)WIN32(MulDiv, out[0] - 1, sw, 0x10000);
-    h = (int32_t)WIN32(MulDiv, out[1] - 1, sh, 0x10000);
-    *(int32_t *)((uint8_t *)guest_frame() + 0x70) = h;
-    if (w == 0 || h == 0) {
+GAME_FN(0x422a20, CDECLCALL, uint32_t, Surface_DrawRotated,
+        (void *target, Surface *surface, int32_t x, int32_t y, uint32_t angle, int32_t scale_x, int32_t scale_y, uint32_t alpha)) {
+    int32_t size[2] = {0, 0};
+    VCALL(surface, SURFACE_GET_SIZE, size, &size[1]);
+    if (scale_x == 0 || scale_y == 0) {
         return 0;
     }
 
-    {
-        int32_t o6 = FIELD(int32_t, obj, 0x18);
-        int32_t o7 = FIELD(int32_t, obj, 0x1c);
-        int32_t o8 = FIELD(int32_t, obj, 0x20);
-        int32_t o9 = FIELD(int32_t, obj, 0x24);
-        src[0] = o6;      src[1] = o7;
-        src[2] = o8 - 1;  src[3] = o7;
-        src[4] = o8 - 1;  src[5] = o9 - 1;
-        src[6] = o6;      src[7] = o9 - 1;
+    int32_t width = (int32_t)WIN32(MulDiv, size[0] - 1, scale_x, 0x10000);
+    int32_t height = (int32_t)WIN32(MulDiv, size[1] - 1, scale_y, 0x10000);
+    *(int32_t *)((uint8_t *)guest_frame() + 0x70) = height;
+    if (width == 0 || height == 0) {
+        return 0;
     }
 
-    c = GAME_VAR(int32_t, ADDR(Math_Cosines) + ((angle & 0x1ff) * 4));
-    s = GAME_VAR(int32_t, ADDR(Math_Cosines) + (((angle - 0x80) & 0x1ff) * 4));
+    int32_t left = surface->clip_left;
+    int32_t top = surface->clip_top;
+    int32_t right = surface->clip_right;
+    int32_t bottom = surface->clip_bottom;
+    int32_t src[8] = {
+        left, top,
+        right - 1, top,
+        right - 1, bottom - 1,
+        left, bottom - 1,
+    };
 
-    {
-        int32_t nx = -(w / 2);
-        int32_t ny = -(h / 2);
-        int32_t px = (w + 1) / 2;
-        int32_t py = (h + 1) / 2;
+    int32_t c = Math_Cosines[angle & 0x1ff];
+    int32_t s = Math_Cosines[(angle - 0x80) & 0x1ff];
+    int32_t nx = -(width / 2);
+    int32_t ny = -(height / 2);
+    int32_t px = (width + 1) / 2;
+    int32_t py = (height + 1) / 2;
 
 #define MUL(p, q) ((uint32_t)(p) * (uint32_t)(q))
-        dst[0] = ((int32_t)(MUL(nx, c) - MUL(ny, s)) >> 16) + x;
-        dst[1] = ((int32_t)(MUL(ny, c) + MUL(nx, s)) >> 16) + y;
-        dst[2] = ((int32_t)(MUL(px, c) - MUL(ny, s)) >> 16) + x;
-        dst[3] = ((int32_t)(MUL(ny, c) + MUL(px, s)) >> 16) + y;
-        dst[4] = ((int32_t)(MUL(px, c) - MUL(py, s)) >> 16) + x;
-        dst[5] = ((int32_t)(MUL(py, c) + MUL(px, s)) >> 16) + y;
-        dst[6] = ((int32_t)(MUL(nx, c) - MUL(py, s)) >> 16) + x;
-        dst[7] = ((int32_t)(MUL(py, c) + MUL(nx, s)) >> 16) + y;
+    int32_t dst[8];
+    dst[0] = ((int32_t)(MUL(nx, c) - MUL(ny, s)) >> 16) + x;
+    dst[1] = ((int32_t)(MUL(ny, c) + MUL(nx, s)) >> 16) + y;
+    dst[2] = ((int32_t)(MUL(px, c) - MUL(ny, s)) >> 16) + x;
+    dst[3] = ((int32_t)(MUL(ny, c) + MUL(px, s)) >> 16) + y;
+    dst[4] = ((int32_t)(MUL(px, c) - MUL(py, s)) >> 16) + x;
+    dst[5] = ((int32_t)(MUL(py, c) + MUL(px, s)) >> 16) + y;
+    dst[6] = ((int32_t)(MUL(nx, c) - MUL(py, s)) >> 16) + x;
+    dst[7] = ((int32_t)(MUL(py, c) + MUL(nx, s)) >> 16) + y;
 #undef MUL
-    }
 
-    return CALL(Surface_BlitQuad, target, obj, src, dst, a8, 0, 4);
+    return CALL(Surface_BlitQuad, target, surface, src, dst, alpha, 0, 4);
 }

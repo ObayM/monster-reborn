@@ -38,7 +38,7 @@ GAME_FN(0x5a4f00, CDECLCALL, uint32_t, EndPhase_AskSearchCards, (uint32_t param_
         if (r != 0) {
             uint8_t b = Duel_Seats;
             uint32_t s = ((((uint32_t)b >> 1) & 3u) >> (param_1 & 0x1fu)) & 1u;
-            if (s != 0 || *(uint16_t *)(uintptr_t)(0x5efa48u + idx * 6u) == 0) {
+            if (s != 0 || *(uint16_t *)(uintptr_t)(ADDR(EndPhase_SearchCardTable) + idx * 6u) == 0) {
                 Dialog_Answer = 1;
             } else {
                 uint32_t a = CALL(Card_Name, id);

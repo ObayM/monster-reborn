@@ -6,7 +6,7 @@
 /* how many buttons page `page` of kind `kind` has, from the original's table */
 static int32_t NoticeWindow_ButtonCount(NoticeWindow *self)
 {
-    return *(int32_t *)(uintptr_t)(0x5ebf8cu + (self->panel.page + self->kind * 4u) * 4u);
+    return *(int32_t *)(uintptr_t)(ADDR(NoticeWindow_ButtonCounts) + (self->panel.page + self->kind * 4u) * 4u);
 }
 
 GAME_FN(0x4744a0, THISCALL, void, NoticeWindow_Draw, (NoticeWindow *self, Surface *target)) {

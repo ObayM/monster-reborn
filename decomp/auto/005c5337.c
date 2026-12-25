@@ -24,7 +24,7 @@ GAME_FN(0x5c5337, CDECLCALL, int32_t, Crt_SetMbCp, (uint32_t cp_in)) {
     {
         /* the CRT's table of known codepages: five entries of twelve words, the id first,
          * then three values and four lead-byte range groups; one flag byte per group sits just before it */
-        uint32_t *entry = (uint32_t *)0x5f0de8;
+        uint32_t *entry = (uint32_t *)ADDR(Crt_MbcpTable);
         uint32_t idx = 0;
         int found = 0;
         do {
@@ -46,7 +46,7 @@ GAME_FN(0x5c5337, CDECLCALL, int32_t, Crt_SetMbCp, (uint32_t cp_in)) {
                     while (hi != 0) {
                         uint32_t c = pair[0];
                         if (c <= hi) {
-                            uint8_t bit = GAME_VAR(uint8_t, 0x5f0de0 + k);
+                            uint8_t bit = GAME_VAR(uint8_t, ADDR(Crt_MbcpGroupFlags) + k);
                             do {
                                 charflags[c + 1] |= bit;
                                 c++;
@@ -63,9 +63,9 @@ GAME_FN(0x5c5337, CDECLCALL, int32_t, Crt_SetMbCp, (uint32_t cp_in)) {
             Codepage_IsMultibyte = 1;
             Codepage_Current = cp;
             Codepage_Lcid = CALL(Crt_CodePageToLcid, cp);
-            GAME_VAR(uint32_t, 0xa59720) = GAME_VAR(uint32_t, 0x5f0dec + off);
-            GAME_VAR(uint32_t, 0xa59724) = GAME_VAR(uint32_t, 0x5f0df0 + off);
-            GAME_VAR(uint32_t, 0xa59728) = GAME_VAR(uint32_t, 0x5f0df4 + off);
+            Codepage_MbTable1 = GAME_VAR(uint32_t, 0x5f0dec + off);
+            Codepage_MbTable2 = GAME_VAR(uint32_t, 0x5f0df0 + off);
+            Codepage_MbTable3 = GAME_VAR(uint32_t, 0x5f0df4 + off);
             CALL(Crt_SetCtypeTables);
             ret = 0;
             goto done;
@@ -76,7 +76,7 @@ GAME_FN(0x5c5337, CDECLCALL, int32_t, Crt_SetMbCp, (uint32_t cp_in)) {
         /* not one of the known codepages: ask Windows for its lead-byte ranges */
         uint32_t ok = WIN32(GetCPInfo, cp, &info);
         if (ok != 1) {
-            if (GAME_VAR(uint32_t, 0xa5391c) == 0) {
+            if (Crt_MbCodePage == 0) {
                 ret = -1;
                 goto done;
             }
@@ -117,9 +117,9 @@ GAME_FN(0x5c5337, CDECLCALL, int32_t, Crt_SetMbCp, (uint32_t cp_in)) {
             Codepage_Lcid = CALL(Crt_CodePageToLcid, cp);
             Codepage_IsMultibyte = 1;
         }
-        GAME_VAR(uint32_t, 0xa59720) = 0;
-        GAME_VAR(uint32_t, 0xa59724) = 0;
-        GAME_VAR(uint32_t, 0xa59728) = 0;
+        Codepage_MbTable1 = 0;
+        Codepage_MbTable2 = 0;
+        Codepage_MbTable3 = 0;
         CALL(Crt_SetCtypeTables);
         ret = 0;
     }

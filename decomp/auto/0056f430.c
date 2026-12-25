@@ -32,7 +32,7 @@ GAME_FN(0x56f430, CDECLCALL, uint32_t, Monster_FindFieldSpell, (uint32_t player,
             if (attribute == 0 || (int32_t)attribute >= 7) continue;
             uint32_t kind2 = CALL(Card_Kind, field_card) & 0xffff;
             uint32_t entry = attribute + kind2 * 8 - KIND_GAIA_POWER * 8;
-            if (GAME_VAR(uint16_t, 0x5dcf38 + entry * 2) != 0)
+            if (GAME_VAR(uint16_t, ADDR(Monster_FieldAttributeBoosts) + entry * 2) != 0)
                 return other;
         } else if (kind == KIND_CHORUS_OF_SANCTUARY) {
             if (GAME_VAR(uint8_t, ADDR(Place_Flags) + monster_offset) & 1)
@@ -42,7 +42,7 @@ GAME_FN(0x56f430, CDECLCALL, uint32_t, Monster_FindFieldSpell, (uint32_t player,
             if (race == 0 || (int32_t)race >= 0x15) continue;
             uint32_t kind2 = CALL(Card_Kind, field_card) & 0xffff;
             uint32_t entry = race + (kind2 - KIND_FOREST) * 24;
-            if (GAME_VAR(uint16_t, 0x5dce18 + entry * 2) != 0)
+            if (GAME_VAR(uint16_t, ADDR(Monster_FieldRaceBoosts) + entry * 2) != 0)
                 return other;
         }
     }

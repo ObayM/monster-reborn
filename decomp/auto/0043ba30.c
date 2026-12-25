@@ -1,137 +1,107 @@
-#include "../decomp.h"
+#include "../types/duel_list.h"
 
-typedef struct StrObj16_43ba30 {
-    uint8_t alloc;      /* 0x00 */
-    uint8_t pad[3];     /* 0x01 */
-    uint32_t data;      /* 0x04 */
-    uint32_t len;       /* 0x08 */
-    uint32_t cap;       /* 0x0c */
-} StrObj16_43ba30;
-_Static_assert(offsetof(StrObj16_43ba30, alloc) == 0 &&
-               offsetof(StrObj16_43ba30, data) == 4 &&
-               offsetof(StrObj16_43ba30, len) == 8 &&
-               offsetof(StrObj16_43ba30, cap) == 0xc &&
-               sizeof(StrObj16_43ba30) == 16, "StrObj16_43ba30");
-
-static void ZeroStr_43ba30(StrObj16_43ba30 *s) {
+/* clears a stack string completely, including the allocator byte's padding */
+static void String_Clear(String *s) {
     s->alloc = 0;
-    s->pad[0] = 0;
-    s->pad[1] = 0;
-    s->pad[2] = 0;
-    s->data = 0;
-    s->len = 0;
-    s->cap = 0;
+    ((uint8_t *)s)[1] = 0;
+    ((uint8_t *)s)[2] = 0;
+    ((uint8_t *)s)[3] = 0;
+    String_Reset(s);
 }
 
-static uint32_t StrLen_43ba30(const uint8_t *p) {
-    uint32_t n = 0;
-    while (p[n] != 0) n++;
-    return n;
+static uint32_t Text_Length(const char *text) {
+    uint32_t count = 0;
+    while (text[count] != 0) count++;
+    return count;
 }
 
-static void RepCopy_43ba30(uint8_t *dst, const uint8_t *src, uint32_t n) {
-    while (n != 0) {
+static void Copy_Chars(char *dst, const char *src, uint32_t count) {
+    while (count != 0) {
         *dst++ = *src++;
-        n--;
+        count--;
     }
 }
 
-/* builds the duel/list path string, submits it through this+0x64, and initializes duel timing fields */
+/* builds the duel/list path, passes it to the pictures layout, and unpacks the bar's sizes */
 GAME_FN(0x43ba30, THISCALL, uint32_t, ScrollBar_LoadLayout,
-        (uint8_t *self, const uint8_t *param1, uint32_t param2)) {
-    StrObj16_43ba30 mainObj;
-    StrObj16_43ba30 temp2;
-    StrObj16_43ba30 temp1;
-    uint32_t buf[4] = {0, 0, 0, 0};
-    uint32_t prefixLen;
-    uint32_t len1;
-    uint32_t remaining;
-    uint32_t newLen;
-    uint32_t r1;
-    uint32_t r2;
-    uint32_t vtable;
-    uint32_t fn;
-    uint32_t ret;
+        (ScrollBar *self, const char *name, uint32_t style)) {
+    String path;
+    String literal_copy;
+    String path_copy;
+    uint32_t joined[4] = {0, 0, 0, 0};
 
-    ZeroStr_43ba30(&mainObj);
-    ZeroStr_43ba30(&temp2);
-    ZeroStr_43ba30(&temp1);
+    String_Clear(&path);
+    String_Clear(&literal_copy);
+    String_Clear(&path_copy);
 
-    mainObj.alloc = (uint8_t)(uint32_t)param1;
-    CALL(String_Tidy, &mainObj, 0);
+    path.alloc = (uint8_t)(uint32_t)name;
+    CALL(String_Tidy, &path, 0);
 
-    prefixLen = StrLen_43ba30((const uint8_t *)STR(0x5eb9f4, "duel/list/"));
-    if ((CALL(String_Reserve, &mainObj, prefixLen, 1) & 0xff) != 0) {
-        uint8_t *data = (uint8_t *)(uint32_t)mainObj.data;
-        RepCopy_43ba30(data, (const uint8_t *)STR(0x5eb9f4, "duel/list/"), prefixLen);
-        mainObj.len = prefixLen;
-        data[prefixLen] = 0;
+    const char *prefix = (const char *)STR(0x5eb9f4, "duel/list/");
+    uint32_t prefix_len = Text_Length(prefix);
+    if ((CALL(String_Reserve, &path, prefix_len, 1) & 0xff) != 0) {
+        char *text = path.text;
+        Copy_Chars(text, prefix, prefix_len);
+        path.length = prefix_len;
+        text[prefix_len] = 0;
     }
 
-    len1 = StrLen_43ba30(param1);
-    remaining = String_NoPosition - mainObj.len;
-    if (remaining <= len1) {
+    uint32_t name_len = Text_Length(name);
+    if (String_NoPosition - path.length <= name_len) {
         CALL(String_ThrowLengthError);
     }
 
-    if (len1 != 0) {
-        newLen = mainObj.len + len1;
-        if ((CALL(String_Reserve, &mainObj, newLen, 0) & 0xff) != 0) {
-            uint8_t *data = (uint8_t *)(uint32_t)mainObj.data;
-            RepCopy_43ba30(data + mainObj.len, param1, len1);
-            CALL(String_SetLength, &mainObj, newLen);
+    if (name_len != 0) {
+        uint32_t new_length = path.length + name_len;
+        if ((CALL(String_Reserve, &path, new_length, 0) & 0xff) != 0) {
+            char *text = path.text;
+            Copy_Chars(text + path.length, name, name_len);
+            CALL(String_SetLength, &path, new_length);
         }
     }
 
-    {
-        uint8_t *src = (uint8_t *)(uint32_t)mainObj.data;
-        if (src == 0) {
-            src = (uint8_t *)ADDR(String_Empty);
-        }
-
-        r1 = CALL(String_Construct, &temp1, src, (uint8_t *)guest_frame() + 0x58);
-        r2 = CALL(String_Construct, &temp2, (const uint8_t *)STR(0x5eb5e0, "Mege/y/"),
-                       (uint8_t *)guest_frame() + 0x13);
-
-        CALL(String_Concat, buf, r2, r1);
-
-        vtable = FIELD(uint32_t, self, 0x64);
-        fn = *(uint32_t *)(uint32_t)vtable;
-        CALL_THIS(fn, self + 0x64, buf[0], buf[1], buf[2], buf[3]);
-
-        CALL(String_Tidy, &temp2, 1);
-        CALL(String_Tidy, &temp1, 1);
+    const char *source = path.text;
+    if (source == NULL) {
+        source = (const char *)ADDR(String_Empty);
     }
 
-    FIELD(uint32_t, self, 0xf0) = param2;
-    {
-        uint32_t p = FIELD(uint32_t, self, 0x6c);
-        int32_t v = *(int32_t *)(p + 4);
+    /* MSVC's empty allocator bytes, one slot per temporary string */
+    uint32_t path_arg = CALL(String_Construct, &path_copy, source,
+                             (uint8_t *)guest_frame() + 0x58);
+    uint32_t literal_arg = CALL(String_Construct, &literal_copy,
+                                (const char *)STR(0x5eb5e0, "Mege/y/"),
+                                (uint8_t *)guest_frame() + 0x13);
+    CALL(String_Concat, joined, literal_arg, path_arg);
 
-        FIELD(uint32_t, self, 0x60) = 5;
-        FIELD(uint8_t, self, 0x50) = 1;
+    VCALL(&self->pictures, 0, joined[0], joined[1], joined[2], joined[3]);
 
-        FIELD(int32_t, self, 0x40) = v / 10000000;
-        FIELD(int32_t, self, 0x44) = (v / 100000) % 100;
-        FIELD(int32_t, self, 0x48) = (v / 1000) % 100;
-        FIELD(int32_t, self, 0x4c) = v % 1000;
+    CALL(String_Tidy, &literal_copy, 1);
+    CALL(String_Tidy, &path_copy, 1);
+
+    self->style = style;
+
+    uint32_t size_data = FIELD(uint32_t, self, 0x6c);
+    int32_t sizes = FIELD(int32_t, size_data, 4);
+
+    self->unknown_60 = 5;
+    FIELD(uint8_t, self, 0x50) = 1;
+
+    self->height = sizes / 10000000;
+    self->arrow_width = (sizes / 100000) % 100;
+    self->knob_width = (sizes / 1000) % 100;
+    self->track_width = sizes % 1000;
+
+    char *text = path.text;
+    if (text == NULL) {
+        return 0;
     }
 
-    {
-        uint32_t data = mainObj.data;
-        if (data == 0) {
-            ret = 0;
-        } else {
-            uint8_t *ref = (uint8_t *)(data - 1);
-            uint8_t c = *ref;
-            if (c == 0 || c == 0xff) {
-                ret = CALL(Mem_Free, ref);
-            } else {
-                *ref = (uint8_t)(c - 1);
-                ret = data;
-            }
-        }
+    uint8_t *users = (uint8_t *)text - 1;
+    uint8_t count = *users;
+    if (count == 0 || count == 0xff) {
+        return CALL(Mem_Free, users);
     }
 
-    return ret;
+    *users = (uint8_t)(count - 1);
+    return (uint32_t)text;
 }

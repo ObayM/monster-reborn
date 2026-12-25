@@ -73,7 +73,7 @@ GAME_FN(0x488d10, THISCALL, uint32_t, TitleScreen_MoveCursorToItem,
             int32_t anchor, picked;
             uint32_t x, y, edx_arg;
 
-            base = GAME_VAR(int32_t, 0x5dbda0);
+            base = TitleScreen_MenuBaseIndex;
             anchor = FIELD(int32_t, positions, (uint32_t)base * 8u + 0x14u);
             picked = FIELD(int32_t, positions, ((uint32_t)item_value + (uint32_t)base) * 8u + 4u);
             x = (uint32_t)(picked / 1000) + (uint32_t)((anchor / 1000) / 2);

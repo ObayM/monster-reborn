@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* destructor for a large composite object (sets vtables, tears down members in reverse order) */
+/* destructor: resets each member's vtable, then tears every member down in reverse order */
 GAME_FN(0x410640, THISCALL, uint32_t, Game_Destruct, (uint8_t *self)) {
     uint8_t *esi = self;
     uint8_t *edi, *ebx;

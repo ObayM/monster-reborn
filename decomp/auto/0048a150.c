@@ -252,15 +252,15 @@ GAME_FN(0x48a150, THISCALL, void, TitleScreen_Update, (uint8_t *self, uint32_t d
         if (CHOICE != 7 && CHOICE >= 0 && (pressed_48a150(self, 6) || key_48a150(self, 0x2c))) {
             sound_48a150(0x10000001);
             enter_48a150(self, 9, 0);
-            uint32_t high = GAME_VAR(uint8_t, 0xa54db4);
-            if (GAME_VAR(uint8_t, 0xa54db3) + high * 2 != GAME_VAR(uint8_t, 0xa54db2) + high * 2) {
+            uint32_t high = Level_Stage;
+            if (Level_Current + high * 2 != Level_Previous + high * 2) {
                 uint32_t file[5];
                 Arg_48a150 name;
                 CALL(Mutex_Construct, file);
                 text_48a150(&name.s, ORIG_STACK(uint8_t, 0x13), (const char *)STR(0x5ebac4, "Yu-Gi-Oh! Power of Chaos!!"));
                 CALL(Mutex_CreateAndWait, file, WORDS(name));
                 CALL(Save_Reload);
-                GAME_VAR(uint8_t, 0xa54db2) = GAME_VAR(uint8_t, 0xa54db3);
+                Level_Previous = Level_Current;
                 CALL_CDECL(0x5be090);
                 CALL_THIS(0x54d660, file);
                 CALL(Mutex_Destruct, file);
@@ -346,7 +346,7 @@ GAME_FN(0x48a150, THISCALL, void, TitleScreen_Update, (uint8_t *self, uint32_t d
             case 5: CALL(Game_ApplyDisplayMode, APP, 0x18); break;
             case 6: CALL(Game_ApplyDisplayMode, APP, 0x20); break;
             case 7:
-            case 8: GAME_VAR(uint8_t, 0xa54db4) = choice == 7; break;
+            case 8: Level_Stage = choice == 7; break;
             case 9: Save_UseForbiddenList = !Save_UseForbiddenList; break;
             }
         }
@@ -365,7 +365,7 @@ GAME_FN(0x48a150, THISCALL, void, TitleScreen_Update, (uint8_t *self, uint32_t d
             uint32_t file[5];
             Arg_48a150 name;
             Save_Volume = CALL_THIS(VIRTUAL(slider, 0x2c), slider) << 4;
-            GAME_VAR(uint16_t, 0xa53cc8) = GAME_VAR(uint16_t, ADDR(Config_DisplayMode));
+            Save_DisplayMode = GAME_VAR(uint16_t, ADDR(Config_DisplayMode));
             CALL(Mutex_Construct, file);
             text_48a150(&name.s, moved, (const char *)STR(0x5ebac4, "Yu-Gi-Oh! Power of Chaos!!"));
             CALL(Mutex_CreateAndWait, file, WORDS(name));
@@ -447,7 +447,7 @@ GAME_FN(0x48a150, THISCALL, void, TitleScreen_Update, (uint8_t *self, uint32_t d
                 for (uint32_t i = 0; i < n; i++) extra.ptr[i] = line[i];
                 CALL(String_SetLength, &extra, n);
             }
-            CALL(String_Construct, &title, 0x5ebb00, &t_alloc);
+            CALL(String_Construct, &title, ADDR(Shared_CurrentDirName), &t_alloc);
             CALL(String_CopyConstruct, &body, &extra);
             uint32_t target = CALL(SharedRef_GetObject, DIALOG);
             CALL(ListScreen_Open, target, 3, WORDS(body), WORDS(title), 0x190, 0x12c);
@@ -494,8 +494,8 @@ GAME_FN(0x48a150, THISCALL, void, TitleScreen_Update, (uint8_t *self, uint32_t d
             hold_48a150(DIALOG, (uint32_t)win);
             FIELD(uint32_t, FIELD(uint8_t *, DIALOG, 4), 0xc) = 0xbba;
             Arg_48a150 title, body;
-            CALL(String_Construct, &title, 0x5ebb00, &t_alloc);
-            CALL(String_Construct, &body, 0x5ec678, &b_alloc);
+            CALL(String_Construct, &title, ADDR(Shared_CurrentDirName), &t_alloc);
+            CALL(String_Construct, &body, ADDR(WindowStack_StarText), &b_alloc);
             uint32_t target = CALL(SharedRef_GetObject, DIALOG);
             CALL(ListScreen_Open, target, 5, WORDS(body), WORDS(title), 0x190, 0x12c);
             uint8_t *box = FIELD(uint8_t *, DIALOG, 4);

@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* a free monster zone, or a tribute that makes one */
+/* a free place, or a tribute that makes one */
 GAME_FN(0x5aab30, CDECLCALL, uint32_t, Summon_HasRoom, (uint32_t player, int32_t any_tribute)) {
     if ((int32_t)CALL(Field_FindFreeZone, player) >= 0) return 1;
     for (int32_t place = 0; place <= 4; place++) {

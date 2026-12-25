@@ -2,7 +2,7 @@
 
 /* CRT __crtGetLocaleInfoA: GetLocaleInfoA with a W-API fallback converted via WideCharToMultiByte */
 GAME_FN(0x5cf28f, CDECLCALL, int32_t, Locale_GetInfoA, (uint32_t lcid, uint32_t lctype, char *buf, int32_t cch, uint32_t codepage)) {
-    int32_t mode = GAME_VAR(int32_t, 0xa53ca4);
+    int32_t mode = Locale_GetInfoAMode;
     if (mode == 0) {
         if (WIN32(GetLocaleInfoW, 0, 1, 0, 0) != 0) {
             mode = 1;
@@ -11,7 +11,7 @@ GAME_FN(0x5cf28f, CDECLCALL, int32_t, Locale_GetInfoA, (uint32_t lcid, uint32_t 
                 return 0;
             mode = 2;
         }
-        GAME_VAR(int32_t, 0xa53ca4) = mode;
+        Locale_GetInfoAMode = mode;
     }
     if (mode == 2)
         return (int32_t)WIN32(GetLocaleInfoA, lcid, lctype, buf, cch);

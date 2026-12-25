@@ -1,7 +1,6 @@
 #include "../decomp.h"
 
-/* active cards of this kind that have counted fewer than limit turns: the five spell zones and the
- * field card, face up, not negated and not in use on the chain */
+/* active cards of this kind that have counted fewer than limit turns */
 GAME_FN(0x569b30, CDECLCALL, int32_t, Field_CountActiveBelow, (uint32_t player, int32_t id, int32_t limit)) {
     int32_t count = 0;
     uint8_t *place = (uint8_t *)(ADDR(SpellPlace_Card) + (player & 1) * 0xd44);

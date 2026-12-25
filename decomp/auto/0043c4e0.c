@@ -1,6 +1,6 @@
 #include "../types/std.h"
 
-/* vector<uint32_t>::erase(dest, src): moves [src, last) down over the erased part and shrinks the vector */
+/* Moves the rest of the vector down over the erased part. */
 GAME_FN(0x43c4e0, THISCALL, uint32_t *, Vector_EraseTail32, (Vector *self, uint32_t *dest, uint32_t *src)) {
     uint32_t *last = (uint32_t *)self->last;
     uint32_t *d = dest;

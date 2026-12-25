@@ -112,7 +112,7 @@ def main():
         t = re.sub(r"\bCALL(64)?\((\w+)", lambda m: f"CALL{m[1] or ''}({new_fn.get(m[2], m[2])}", t)
         t = re.sub(r"\bAT_(\w+)", lambda m: "AT_" + new_fn.get(m[1], m[1]), t)
         t = re.sub(r"^(GAME_DELETE\(0x[0-9a-fA-F]+, \w+, )(\w+)", lambda m: m[1] + new_fn.get(m[2], m[2]), t, flags=re.M)
-        if pointers: t = re.sub(r"(?<!GAME_FN\()(?<!GAME_DELETE\()(?<!GAME_EMPTY_INIT\()\b0x0*[45][0-9a-fA-F]{5}[uU]?\b", named, t)
+        if pointers: t = re.sub(r"(?<!GAME_FN\()(?<!GAME_DELETE\()(?<!GAME_EMPTY_INIT\()(?<!GAME_REF_DESTRUCT\()(?<!GAME_REF_RELEASE\()(?<!GAME_REF_CONSTRUCT\()(?<!GAME_REF_COPY\()(?<!GAME_REF_COPY_TO\()(?<!GAME_REF_COPY_NEW\()\b0x0*[45][0-9a-fA-F]{5}[uU]?\b", named, t)
         if here: t = re.sub(r"\b\w+\b", lambda m: here.get(m[0], m[0]), t)
         for where in READ, COUNTED: t = where.sub(lambda m: use(m, var), t)
         t = PLAIN.sub(lambda m: m[2] if types.get(m[2]) == m[1] else m[0], t)

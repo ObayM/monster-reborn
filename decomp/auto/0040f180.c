@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* Reads the generator's whole state from a stream: 0x270 words, byte by byte. */
+/* Reads the generator's whole state from a stream. */
 GAME_FN(0x40f180, THISCALL, uint32_t, Rand_Load, (uint8_t *self, uint8_t *src)) {
     uint8_t *out = self + 4;
     uint32_t words = 0x270;

@@ -1,76 +1,55 @@
-#include "../decomp.h"
+#include "../types/list_screen.h"
 
-/* Initializes a large game object and its contained subobjects. */
-GAME_FN(0x448400, THISCALL, uint32_t, ListScreen_Destruct, (uint8_t *self)) {
-    uint8_t *p;
-    uint32_t v;
+static void ReleaseRef(SharedRef *ref, uint32_t vtable)
+{
+    ref->vtbl = vtable;
+    CALL(SharedRef_Release, ref);
+    ref->vtbl = ADDR(BaseRef_Vtable);
+}
 
-    FIELD(uint32_t, self, 0x000) = ADDR(ListScreen_Vtable);
+/* Destroys the list screen and everything it holds. */
+GAME_FN(0x448400, THISCALL, uint32_t, ListScreen_Destruct, (ListScreen *self)) {
+    self->panel.base.vtbl = ADDR(ListScreen_Vtable);
 
-    p = self + 0xfd4;
-    FIELD(uint32_t, p, 0) = ADDR(PanelRef_Vtable);
-    CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
+    ReleaseRef(&self->warning, ADDR(PanelRef_Vtable));
+    ReleaseRef(&self->notice, ADDR(NoticeWindowRef_Vtable));
+    ReleaseRef(&self->question, ADDR(QuestionWindowRef_Vtable));
 
-    p = self + 0xfc4;
-    FIELD(uint32_t, p, 0) = ADDR(NoticeWindowRef_Vtable);
-    CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
+    ReleaseRef(&self->unknown_f98.layout, ADDR(SharedRef_TextLayoutVtable));
+    self->unknown_f98.vtbl = ADDR(TextLayoutRef_BaseVtable);
+    ReleaseRef(&self->list_text.layout, ADDR(SharedRef_TextLayoutVtable));
+    self->list_text.vtbl = ADDR(TextLayoutRef_BaseVtable);
 
-    p = self + 0xfb4;
-    FIELD(uint32_t, p, 0) = ADDR(QuestionWindowRef_Vtable);
-    CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
+    CALL(SharedRef_DestructInput, &self->cancel.input);
+    CALL(Layout_Destruct, &self->cancel.pictures);
+    CALL(ScreenObject_Destruct, (uint32_t *)&self->cancel);
 
-    p = self + 0xf9c;
-    FIELD(uint32_t, p, 0) = ADDR(SharedRef_TextLayoutVtable);
-    CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
-    FIELD(uint32_t, self, 0xf98) = ADDR(TextLayoutRef_BaseVtable);
+    CALL(SharedRef_DestructInput, &self->ok.input);
+    CALL(Layout_Destruct, &self->ok.pictures);
+    CALL(ScreenObject_Destruct, (uint32_t *)&self->ok);
 
-    p = self + 0xf88;
-    FIELD(uint32_t, p, 0) = ADDR(SharedRef_TextLayoutVtable);
-    CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
-    FIELD(uint32_t, self, 0xf84) = ADDR(TextLayoutRef_BaseVtable);
+    ReleaseRef(&self->unknown_de4, ADDR(TextLayoutRef_BaseVtable) + 0x28);
+    ReleaseRef(&self->style, ADDR(TextLayoutRef_BaseVtable) + 0x28);
 
-    CALL(SharedRef_DestructInput, self + 0xf58);
-    CALL(Layout_Destruct, self + 0xecc);
-    CALL(ScreenObject_Destruct, self + 0xebc);
+    CALL(Vector_DestroyAll, &self->names);
 
-    CALL(SharedRef_DestructInput, self + 0xe90);
-    CALL(Layout_Destruct, self + 0xe04);
-    CALL(ScreenObject_Destruct, self + 0xdf4);
+    CALL(TextInput_Destruct, &self->name.keyboard);
+    CALL(TextSprite_Destruct, (uint32_t *)&self->name.sprite);
+    CALL(Vector_Free, &self->name.cursor_x);
+    CALL(String_Tidy, &self->name.text, 1);
+    CALL(String_Tidy, &self->unknown_298, 1);
+    CALL(String_Tidy, &self->folder, 1);
 
-    p = self + 0xde4;
-    FIELD(uint32_t, p, 0) = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
-    CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
+    CALL(Mem_Free, self->widths.first);
+    self->widths.first = NULL;
+    self->widths.last = NULL;
+    self->widths.end = NULL;
+    CALL(Surface_Destruct, &self->sheet);
 
-    p = self + 0xdd4;
-    FIELD(uint32_t, p, 0) = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
-    CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
+    Control *scroll = (Control *)self->scroll;
+    CALL(Layout_Destruct, (Layout *)((uint8_t *)scroll + 0x64));
+    scroll->vtbl = ADDR(Control_Vtable);
+    CALL(SharedRef_DestructMouse, &scroll->game);
 
-    CALL(Vector_DestroyAll, self + 0xdc4);
-
-    CALL(TextInput_Destruct, self + 0x3c4);
-    CALL(TextSprite_Destruct, self + 0x2e8);
-    CALL(Vector_Free, self + 0x2d8);
-    CALL(String_Tidy, self + 0x2c0, 1);
-    CALL(String_Tidy, self + 0x298, 1);
-    CALL(String_Tidy, self + 0x288, 1);
-
-    v = FIELD(uint32_t, self, 0x278);
-    CALL(Mem_Free, v);
-    FIELD(uint32_t, self, 0x278) = 0;
-    FIELD(uint32_t, self, 0x27c) = 0;
-    FIELD(uint32_t, self, 0x280) = 0;
-    CALL(Surface_Destruct, self + 0x1e0);
-
-    CALL(Layout_Destruct, self + 0x154);
-    FIELD(uint32_t, self, 0xf0) = ADDR(Control_Vtable);
-    CALL(SharedRef_DestructMouse, self + 0xf4);
-
-    return CALL(UiObject_Destruct, self);
+    return CALL(UiObject_Destruct, (uint8_t *)self);
 }

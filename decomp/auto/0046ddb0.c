@@ -92,16 +92,16 @@ GAME_FN(0x46ddb0, THISCALL, uint32_t, TrunkPanel_Draw, (uint8_t *self, uint32_t 
             if ((int32_t)row >= rows)
                 break;
             {
-                uint32_t column_y = *(volatile uint32_t *)(uintptr_t)0x5db694;
-                uint32_t column_x = *(volatile uint32_t *)(uintptr_t)0x5db690;
+                uint32_t column_y = *(volatile uint32_t *)(uintptr_t)ADDR(DeckTable_OriginY);
+                uint32_t column_x = *(volatile uint32_t *)(uintptr_t)ADDR(DeckTable_ListOriginX);
                 uint32_t open_slide = *(volatile uint32_t *)(uintptr_t)ADDR(TrunkPanel_SlideX);
                 uint32_t limit_y;
                 uint32_t limit_x;
                 row++;
                 *(volatile uint32_t *)(uintptr_t)labels = row_y + column_y + 0x23;
                 *(volatile uint32_t *)(uintptr_t)(labels - 4) = column_x + open_slide + 0xf;
-                column_y = *(volatile uint32_t *)(uintptr_t)0x5db694;
-                column_x = *(volatile uint32_t *)(uintptr_t)0x5db690;
+                column_y = *(volatile uint32_t *)(uintptr_t)ADDR(DeckTable_OriginY);
+                column_x = *(volatile uint32_t *)(uintptr_t)ADDR(DeckTable_ListOriginX);
                 open_slide = *(volatile uint32_t *)(uintptr_t)ADDR(TrunkPanel_SlideX);
                 limit_y = row_y + column_y - 2;
                 row_y += 0x37;

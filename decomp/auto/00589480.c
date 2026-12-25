@@ -25,7 +25,7 @@ GAME_FN(0x589480, CDECLCALL, uint32_t, Run_PeekAtFaceDown, (Effect *effect)) {
             *mark = 0;
             int16_t kind = (int16_t)CALL(Card_Kind, (uint32_t)card_id);
             uint32_t offset = step + side * 0xD44u;
-            /* 0xa55d74 and 0xa55d7a: the card word and the flags of PLAYERS[side].places[place] */
+            /* Place_Card and Place_Flags: the card word and the flags of PLAYERS[side].places[place] */
             if (((kind != KIND_SEAL_OF_THE_ANCIENTS) || (side != (FIELD(uint8_t, effect, 2) & 1u)))
                 && ((*(const uint32_t *)(uintptr_t)(ADDR(Place_Card) + offset) & 0xFFFu) != 0u)
                 && ((*(const uint8_t *)(uintptr_t)(ADDR(Place_Flags) + offset) & 2u) == 0u)) {

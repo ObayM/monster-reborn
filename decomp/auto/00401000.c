@@ -12,6 +12,7 @@ static void Clear_Host(SessionHost *host) {
     host->next = NULL;
 }
 
+/* The DirectPlay session, searching for, hosting and joining games. */
 GAME_FN(0x401000, THISCALL, uint32_t, Session_Construct,
         (Session *self, uint32_t unknown_38, uint32_t unknown_3c, uint32_t *guid)) {
     Clear_Host(&self->hosts);

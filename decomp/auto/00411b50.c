@@ -69,20 +69,20 @@ GAME_FN(0x411b50, STDCALL, uint32_t, App_Main,
 
         CALL(String_AssignN, options, cmd_line, text_length(cmd_line));
 
-        if (find_option(options, 0x5eb7a4) != String_NoPosition) {
+        if (find_option(options, ADDR(App_OptEmulation)) != String_NoPosition) {
             CALL(Display_SetEmulationOnly, 1);
         }
-        if (find_option(options, 0x5eb7a0) != String_NoPosition) {
+        if (find_option(options, ADDR(App_OptHardware)) != String_NoPosition) {
             CALL(Display_SetEmulationOnly, 0);
         }
         if (find_option(options, STR(0x5eb794, "-nosound")) != String_NoPosition) {
-            GAME_VAR(uint8_t, 0x5f2fbc) = 1;
+            Audio_Disabled = 1;
         }
         if (find_option(options, STR(0x5eb78c, "-fps")) != String_NoPosition) {
             FPS_IsShown = 1;
         }
         if (find_option(options, STR(0x5eb784, "-speedy")) != String_NoPosition) {
-            GAME_VAR(uint32_t, 0x5eb618) = 0x3c;
+            Game_FrameTime = 0x3c;
         }
         if (find_option(options, STR(0x5eb77c, "-win")) != String_NoPosition) {
             Config_DisplayMode = 0;

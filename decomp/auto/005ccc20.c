@@ -5,7 +5,7 @@ GAME_FN(0x5ccc20, CDECLCALL, uint32_t, Crt_ErrorBanner, (void)) {
     uint32_t result = Crt_ErrorMode;
     if (result == 1 || (result == 0 && Crt_AppType == 1)) {
         CALL(Runtime_ErrorReport, 0xfc);
-        uint32_t handler = GAME_VAR(uint32_t, 0xa53c68);
+        uint32_t handler = Crt_ErrorHandler;
         if (handler != 0) {
             CALL_CDECL(handler);
         }

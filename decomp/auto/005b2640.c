@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* whether the computer turns up one of its face-down traps against the attack that was just declared */
+/* everything it can answer an attack with */
 GAME_FN(0x5b2640, CDECLCALL, uint32_t, Cpu_WantsAttackTrap, (uint8_t *effect)) {
     uint16_t from = *(uint16_t *)(effect + 2);
     if ((from & 0xfc0) != 0x480) return 0;      /* only an effect answering an attack */

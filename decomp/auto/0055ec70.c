@@ -1,6 +1,6 @@
 #include "../types/sound.h"
 
-/* counts a pending delay toward zero and, once it runs out while the buffer plays, stops it */
+/* Stops a playing sound so the next tick starts it again. */
 GAME_FN(0x55ec70, THISCALL, uint32_t, Sound_Restart, (Sound *self)) {
     int32_t delay = self->delay;
     self->delay = delay + (delay > 0 ? 1 : delay < 0 ? -1 : 0);

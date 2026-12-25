@@ -5,7 +5,7 @@ GAME_FN(0x5cc790, CDECLCALL, uint8_t *, CmdLine_SkipProgramName, (void)) {
     uint8_t *p;
     uint8_t c;
 
-    if (GAME_VAR(uint32_t, 0xa59704) == 0) {
+    if (Codepage_InitGuard == 0) {
         CALL(Crt_InitMbCp);
     }
 

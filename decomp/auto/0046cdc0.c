@@ -1,26 +1,27 @@
-#include "../decomp.h"
+#include "../types/trunk_panel.h"
 
-static int32_t SubAndSar4_46cdc0(uint32_t end, uint32_t start) {
-    uint32_t d = end - start;
-    if (d & 0x80000000u) {
-        return (int32_t)((d >> 4) | 0xF0000000u);
+/* the count of 16 byte entries between two pointers of the table's list, as a sign extending shift */
+static int32_t EntryCount(uint32_t last, uint32_t first) {
+    uint32_t diff = last - first;
+    if (diff & 0x80000000u) {
+        return (int32_t)((diff >> 4) | 0xF0000000u);
     }
-    return (int32_t)(d >> 4);
+    return (int32_t)(diff >> 4);
 }
 
-/* updates selection state from the object list and notifies the associated subsystem when needed */
-GAME_FN(0x46cdc0, THISCALL, void, TrunkPanel_ScrollToSelection, (uint8_t *self, uint32_t flag)) {
-    uint8_t *obj = (uint8_t *)(uint32_t)FIELD(uint32_t, self, 0x228);
+/* scrolls the trunk table to its selected entry and refreshes the panel's pointed card */
+GAME_FN(0x46cdc0, THISCALL, void, TrunkPanel_ScrollToSelection, (TrunkPanel *self, uint32_t flag)) {
+    uint8_t *table = (uint8_t *)(uint32_t)self->table;
 
-    if (FIELD(uint32_t, obj, 0x54) == 0) {
+    if (FIELD(uint32_t, table, 0x54) == 0) {
         return;
     }
-    if ((FIELD(uint32_t, obj, 0x58) - FIELD(uint32_t, obj, 0x54) & 0xfffffff0u) == 0) {
+    if ((FIELD(uint32_t, table, 0x58) - FIELD(uint32_t, table, 0x54) & 0xfffffff0u) == 0) {
         return;
     }
 
     if ((flag & 0xffu) != 0) {
-        uint32_t target = FIELD(uint32_t, obj, 0x1a4);
+        uint32_t target = FIELD(uint32_t, table, 0x1a4);
         uint32_t found = 0;
         int32_t i = 0;
         uint32_t offset = 0;
@@ -29,24 +30,24 @@ GAME_FN(0x46cdc0, THISCALL, void, TrunkPanel_ScrollToSelection, (uint8_t *self, 
             int32_t count;
             uint32_t start;
 
-            obj = (uint8_t *)(uint32_t)FIELD(uint32_t, self, 0x228);
-            start = FIELD(uint32_t, obj, 0xe4);
+            table = (uint8_t *)(uint32_t)self->table;
+            start = FIELD(uint32_t, table, 0xe4);
             if (start == 0) {
                 count = 0;
             } else {
-                count = SubAndSar4_46cdc0(FIELD(uint32_t, obj, 0xe8), start);
+                count = EntryCount(FIELD(uint32_t, table, 0xe8), start);
             }
 
             if (i >= count) {
                 break;
             }
 
-            uint32_t array = FIELD(uint32_t, obj, 0xe4);
+            uint32_t array = FIELD(uint32_t, table, 0xe4);
             uint32_t entry = FIELD(uint32_t, (uint8_t *)(uint32_t)array, offset + 4);
 
             if (FIELD(uint32_t, (uint8_t *)(uint32_t)entry, 0) == target) {
-                FIELD(uint32_t, obj, 0x1a0) = (uint32_t)i;
-                FIELD(uint32_t, obj, 0x1a8) = 3;
+                FIELD(uint32_t, table, 0x1a0) = (uint32_t)i;
+                FIELD(uint32_t, table, 0x1a8) = 3;
                 found = 1;
             }
 
@@ -55,22 +56,21 @@ GAME_FN(0x46cdc0, THISCALL, void, TrunkPanel_ScrollToSelection, (uint8_t *self, 
         }
 
         if (!found) {
-            obj = (uint8_t *)(uint32_t)FIELD(uint32_t, self, 0x228);
-            FIELD(uint32_t, obj, 0x1a8) = 0xffffffffu;
-            FIELD(uint32_t, obj, 0x1a0) = 0xffffffffu;
+            table = (uint8_t *)(uint32_t)self->table;
+            FIELD(uint32_t, table, 0x1a8) = 0xffffffffu;
+            FIELD(uint32_t, table, 0x1a0) = 0xffffffffu;
         }
     }
 
-    uint8_t *global = (uint8_t *)(uint32_t)DeckTable_PointedTile;
-    if (global != 0) {
-        if (FIELD(uint32_t, global, 0x18) == 3) {
+    if (DeckTable_PointedTile != NULL) {
+        if (FIELD(uint32_t, DeckTable_PointedTile, 0x18) == 3) {
             CALL(TrunkPanel_UpdatePointedCard, self);
         }
         return;
     }
 
-    obj = (uint8_t *)(uint32_t)FIELD(uint32_t, self, 0x228);
-    if (FIELD(uint32_t, obj, 0x1a0) == 0xffffffffu) {
+    table = (uint8_t *)(uint32_t)self->table;
+    if (FIELD(uint32_t, table, 0x1a0) == 0xffffffffu) {
         return;
     }
     CALL(TrunkPanel_UpdatePointedCard, self);

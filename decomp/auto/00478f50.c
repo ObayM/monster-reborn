@@ -1,88 +1,79 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-typedef struct Elem Elem;
-typedef struct Container Container;
+/* a std::vector whose elements are SharedRef tile nodes */
+typedef struct RefVec {
+    uint32_t alloc;    /* 0x00  the empty allocator */
+    SharedRef *first;  /* 0x04 */
+    SharedRef *last;   /* 0x08  one past the last element */
+    SharedRef *end;    /* 0x0c  one past the room there is */
+} RefVec;
+_Static_assert(offsetof(RefVec, first) == 0x04 && offsetof(RefVec, last) == 0x08 && offsetof(RefVec, end) == 0x0c, "RefVec fields");
 
-struct Elem {
-    uint32_t *vtbl;   /* 0x00 */
-    uint32_t value;   /* 0x04 */
-    Elem *next;       /* 0x08 */
-    Elem *prev;       /* 0x0c */
-};
-_Static_assert(sizeof(Elem) == 0x10, "Elem");
-_Static_assert(offsetof(Elem, value) == 0x04 && offsetof(Elem, next) == 0x08 && offsetof(Elem, prev) == 0x0c, "Elem fields");
-
-struct Container {
-    uint32_t field0;  /* 0x00 */
-    Elem *begin;      /* 0x04 */
-    Elem *finish;     /* 0x08 */
-    Elem *endcap;     /* 0x0c */
-};
-_Static_assert(offsetof(Container, begin) == 0x04 && offsetof(Container, finish) == 0x08 && offsetof(Container, endcap) == 0x0c, "Container fields");
-
-static int32_t Elem_CountBetween(const Elem *a, const Elem *b) {
+/* how many 16-byte nodes lie between two element pointers, as the vector measures distances */
+static int32_t RefVec_CountBetween(const SharedRef *a, const SharedRef *b) {
     return ((int32_t)((uint32_t)a - (uint32_t)b)) >> 4;
 }
 
-static void Elem_AssignInline(Elem *dst, Elem *src) {
-    CALL_THIS(dst->vtbl[1], dst);
+/* the element assign the compiler wrote out in place: let go of what dst holds, then take over src's node */
+static void SharedRef_AssignValue(SharedRef *dst, SharedRef *src) {
+    CALL_THIS(*(uint32_t *)(dst->vtbl + 4), dst);
     if (src->next != 0) {
         dst->next = src;
         dst->prev = src->prev;
-        Elem *p = src->prev;
-        p->next = dst;
+        SharedRef *before = src->prev;
+        before->next = dst;
         src->prev = dst;
     }
-    dst->value = src->value;
+    dst->obj = src->obj;
 }
 
 /* inserts count copies of value at pos into a vector of 16-byte reference nodes */
 GAME_FN(0x478f50, THISCALL, void, Vector_InsertTileRefs,
-        (Container *self, Elem *pos, uint32_t count, Elem *value))
+        (RefVec *self, SharedRef *pos, uint32_t count, SharedRef *value))
 {
-    Elem *finish = self->finish;
-    uint32_t freeCount = (uint32_t)Elem_CountBetween(self->endcap, finish);
+    SharedRef *last = self->last;
+    uint32_t freeCount = (uint32_t)RefVec_CountBetween(self->end, last);
 
     if (freeCount >= count) {
-        uint32_t tailCount = (uint32_t)Elem_CountBetween(finish, pos);
+        uint32_t tailCount = (uint32_t)RefVec_CountBetween(last, pos);
 
         if (tailCount < count) {
             uint32_t bytes = count << 4;
-            Elem *src = pos;
-            Elem *dst = (Elem *)((uint32_t)pos + bytes);
+            SharedRef *src = pos;
+            SharedRef *dst = (SharedRef *)((uint32_t)pos + bytes);
 
-            if (pos != finish) {
+            if (pos != last) {
                 do {
                     CALL(SharedRef_CopyTile, dst, src);
                     src += 1;
                     dst += 1;
-                } while (src != finish);
+                } while (src != last);
             }
 
-            Elem *curFinish = self->finish;
-            Elem *val = value;
-            uint32_t tail = (uint32_t)Elem_CountBetween(curFinish, pos);
+            SharedRef *lastNow = self->last;
+            SharedRef *newValue = value;
+            uint32_t tail = (uint32_t)RefVec_CountBetween(lastNow, pos);
             uint32_t remaining = count - tail;
-            Elem *p = curFinish;
+            SharedRef *fill = lastNow;
 
             if (remaining != 0) {
                 do {
-                    CALL(SharedRef_CopyTile, p, val);
-                    p += 1;
+                    CALL(SharedRef_CopyTile, fill, newValue);
+                    fill += 1;
                     remaining--;
                 } while (remaining != 0);
             }
 
-            Elem *assignEnd = self->finish;
-            Elem *q = pos;
-            if (q != assignEnd) {
+            SharedRef *assignEnd = self->last;
+            SharedRef *assign = pos;
+            if (assign != assignEnd) {
                 do {
-                    CALL(SharedRef_Assign, q, val);
-                    q += 1;
-                } while (q != assignEnd);
+                    CALL(SharedRef_Assign, assign, newValue);
+                    assign += 1;
+                } while (assign != assignEnd);
             }
 
-            self->finish = (Elem *)((uint32_t)self->finish + bytes);
+            self->last = (SharedRef *)((uint32_t)self->last + bytes);
             return;
         } else {
             if (count == 0) {
@@ -90,67 +81,67 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertTileRefs,
             }
 
             uint32_t bytes = count << 4;
-            Elem *copySrc = (Elem *)((uint32_t)finish - bytes);
-            Elem *copyDst = finish;
+            SharedRef *copySrc = (SharedRef *)((uint32_t)last - bytes);
+            SharedRef *copyDst = last;
 
-            if (copySrc != finish) {
+            if (copySrc != last) {
                 do {
                     CALL(SharedRef_CopyTile, copyDst, copySrc);
                     copySrc += 1;
                     copyDst += 1;
-                } while (copySrc != finish);
+                } while (copySrc != last);
             }
 
-            Elem *finishNow = self->finish;
-            Elem *shiftSrc = (Elem *)((uint32_t)finishNow - bytes);
+            SharedRef *lastNow = self->last;
+            SharedRef *shiftFrom = (SharedRef *)((uint32_t)lastNow - bytes);
 
-            if (pos != shiftSrc) {
-                Elem *d = finishNow;
-                Elem *s = shiftSrc;
+            if (pos != shiftFrom) {
+                SharedRef *shiftTo = lastNow;
+                SharedRef *from = shiftFrom;
                 do {
-                    d -= 1;
-                    s -= 1;
-                    if (d != s) {
-                        Elem_AssignInline(d, s);
+                    shiftTo -= 1;
+                    from -= 1;
+                    if (shiftTo != from) {
+                        SharedRef_AssignValue(shiftTo, from);
                     }
-                } while (s != pos);
+                } while (from != pos);
             }
 
-            Elem *slot = pos;
-            Elem *endSlot = (Elem *)((uint32_t)pos + bytes);
+            SharedRef *slot = pos;
+            SharedRef *endSlot = (SharedRef *)((uint32_t)pos + bytes);
             if (slot != endSlot) {
-                Elem *val = value;
+                SharedRef *newValue = value;
                 do {
-                    if (slot != val) {
-                        Elem_AssignInline(slot, val);
+                    if (slot != newValue) {
+                        SharedRef_AssignValue(slot, newValue);
                     }
                     slot += 1;
                 } while (slot != endSlot);
             }
 
-            self->finish = (Elem *)((uint32_t)self->finish + bytes);
+            self->last = (SharedRef *)((uint32_t)self->last + bytes);
             return;
         }
     } else {
-        Elem *oldBegin = self->begin;
+        SharedRef *oldFirst = self->first;
         uint32_t maxCandidate;
 
-        if (oldBegin == 0) {
+        if (oldFirst == 0) {
             maxCandidate = count;
         } else {
-            uint32_t oldSize = (uint32_t)Elem_CountBetween(finish, oldBegin);
+            uint32_t oldSize = (uint32_t)RefVec_CountBetween(last, oldFirst);
             maxCandidate = (count < oldSize) ? oldSize : count;
         }
 
-        uint32_t oldSizeOrZero = (oldBegin != 0) ? (uint32_t)Elem_CountBetween(finish, oldBegin) : 0;
+        uint32_t oldSizeOrZero = (oldFirst != 0) ? (uint32_t)RefVec_CountBetween(last, oldFirst) : 0;
         uint32_t rawTotal = maxCandidate + oldSizeOrZero;
         int32_t totalSigned = (int32_t)rawTotal;
         uint32_t allocCount = (totalSigned < 0) ? 0 : (uint32_t)totalSigned;
 
-        Elem *newBuf = (Elem *)CALL(Mem_Alloc, allocCount << 4);
+        SharedRef *newFirst = (SharedRef *)CALL(Mem_Alloc, allocCount << 4);
 
-        Elem *dst = newBuf;
-        Elem *src = self->begin;
+        SharedRef *dst = newFirst;
+        SharedRef *src = self->first;
         while (src != pos) {
             CALL(SharedRef_CopyTile, dst, src);
             src += 1;
@@ -158,7 +149,7 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertTileRefs,
         }
 
         if (count != 0) {
-            Elem *fill = dst;
+            SharedRef *fill = dst;
             uint32_t n = count;
             do {
                 CALL(SharedRef_CopyTile, fill, value);
@@ -168,40 +159,40 @@ GAME_FN(0x478f50, THISCALL, void, Vector_InsertTileRefs,
         }
 
         uint32_t bytes = count << 4;
-        Elem *tailDest = (Elem *)((uint32_t)dst + bytes);
-        Elem *oldFinish = self->finish;
-        Elem *tailSrc = pos;
+        SharedRef *tailDest = (SharedRef *)((uint32_t)dst + bytes);
+        SharedRef *oldLast = self->last;
+        SharedRef *tailSrc = pos;
 
-        if (tailSrc != oldFinish) {
-            Elem *write = tailDest;
+        if (tailSrc != oldLast) {
+            SharedRef *write = tailDest;
             do {
                 CALL(SharedRef_CopyTile, write, tailSrc);
                 tailSrc += 1;
                 write += 1;
-            } while (tailSrc != oldFinish);
+            } while (tailSrc != oldLast);
         }
 
-        Elem *destroyEnd = self->finish;
-        Elem *destroy = self->begin;
+        SharedRef *destroyEnd = self->last;
+        SharedRef *destroy = self->first;
         while (destroy != destroyEnd) {
-            CALL_THIS(destroy->vtbl[0], destroy, 0);
+            CALL_THIS(*(uint32_t *)(uintptr_t)destroy->vtbl, destroy, 0);
             destroy += 1;
         }
 
-        oldBegin = self->begin;
-        CALL(Mem_Free, oldBegin);
+        oldFirst = self->first;
+        CALL(Mem_Free, oldFirst);
 
-        self->endcap = (Elem *)((uint32_t)newBuf + (rawTotal << 4));
+        self->end = (SharedRef *)((uint32_t)newFirst + (rawTotal << 4));
 
-        if (oldBegin == 0) {
-            self->begin = newBuf;
-            self->finish = (Elem *)((uint32_t)newBuf + bytes);
+        if (oldFirst == 0) {
+            self->first = newFirst;
+            self->last = (SharedRef *)((uint32_t)newFirst + bytes);
         } else {
-            Elem *previousFinish = self->finish;
-            self->begin = newBuf;
-            uint32_t oldSize = (uint32_t)Elem_CountBetween(previousFinish, oldBegin);
-            uint32_t newFinish = (uint32_t)newBuf + ((oldSize + count) << 4);
-            self->finish = (Elem *)newFinish;
+            SharedRef *previousLast = self->last;
+            self->first = newFirst;
+            uint32_t oldSize = (uint32_t)RefVec_CountBetween(previousLast, oldFirst);
+            uint32_t newLast = (uint32_t)newFirst + ((oldSize + count) << 4);
+            self->last = (SharedRef *)newLast;
         }
         return;
     }

@@ -70,10 +70,10 @@ GAME_FN(0x44d960, THISCALL, uint32_t, DuelField_Init, (uint8_t *self)) {
     GAME_VAR(uint32_t, 0x5f32cc) = 0;
     FIELD(uint32_t, frame, 0x10) = old_hand_last;
 
-    uint32_t old_hand_end = GAME_VAR(uint32_t, 0x5f32c0);
+    uint32_t old_hand_end = Hand_PositionsEnd;
     GAME_VAR(uint32_t, ADDR(Hand_PositionsLast)) = old_hand_first;
-    uint32_t old_hand_start = GAME_VAR(uint32_t, 0x5f32bc);
-    GAME_VAR(uint32_t, 0x5f32c0) = old_hand_start;
+    uint32_t old_hand_start = Hand_PositionsStart;
+    Hand_PositionsEnd = old_hand_start;
     FIELD(uint32_t, frame, 0x10) = old_hand_end;
 
     GAME_VAR(uint32_t, 0x5f32dc) = 0;

@@ -2,7 +2,7 @@
 
 /* CRT _getbuf: give a FILE a 4096-byte buffer, or fall back to its 2-byte internal one */
 GAME_FN(0x5cd6e7, CDECLCALL, void, CRT_GetBuf, (uint32_t *fp)) {
-    GAME_VAR(uint32_t, 0xa53b50) += 1;
+    Crt_OpenStreamCount += 1;
     void *buf = (void *)CALL(Crt_Malloc, 0x1000);
     fp[2] = (uint32_t)buf;
     if (buf) {

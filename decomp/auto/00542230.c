@@ -1,6 +1,6 @@
 #include "../types/game_file.h"
 
-/* Wraps the file's data in the scrambled YPK1 form unless it already is. */
+/* Wraps the data in the scrambled YPK1 form. */
 GAME_FN(0x542230, THISCALL, uint32_t, GameFile_Encode, (GameFile *self)) {
     if (*(uint32_t *)self->data == 0x314b5059) {
         return 1;

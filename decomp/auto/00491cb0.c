@@ -19,7 +19,7 @@ GAME_FN(0x491cb0, THISCALL, uint32_t, DShowReader_Delete, (uint8_t *self, uint32
 
     uint32_t vbptr = *(uint32_t *)obj;
     uint32_t vbase_off = *(uint32_t *)(vbptr + 4);
-    *(uint32_t *)(obj + vbase_off) = 0x5dbf94;
+    *(uint32_t *)(obj + vbase_off) = ADDR(DShowReader_Vtable);
     vbptr = *(uint32_t *)obj;
     vbase_off = *(uint32_t *)(vbptr + 4);
     *(uint32_t *)(obj + vbase_off - 4) = vbase_off - 0x3c;

@@ -10,7 +10,7 @@ GAME_FN(0x560890, CDECLCALL, void, Int64_ToString, (uint32_t lo, uint32_t hi, ui
     uint8_t *text;
 
     if (lo == 0 && hi == 0) {
-        const uint8_t *zero_text = (const uint8_t *)0x5eceb4;
+        const uint8_t *zero_text = (const uint8_t *)ADDR(Int64_ZeroText);
         uint32_t zero_len = 0, i;
         while (zero_text[zero_len]) zero_len++;
         if ((uint8_t)CALL(String_Reserve, str, zero_len, 1) != 0) {

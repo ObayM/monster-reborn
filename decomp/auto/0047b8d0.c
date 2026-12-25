@@ -22,7 +22,7 @@ GAME_FN(0x47b8d0, STDCALL, uint32_t, JapaneseTextFactory_CreateBox, (uint8_t *ou
         chars[2] = 0;
         chars[3] = 0;
 
-        const uint8_t *literal = (const uint8_t *)0x5ec6d8;
+        const uint8_t *literal = (const uint8_t *)ADDR(JapaneseTextFactory_Punctuation);
         uint32_t len = 0;
         while (literal[len] != 0) {
             ++len;

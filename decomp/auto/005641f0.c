@@ -93,7 +93,7 @@ main_loop:
                     return 3;
                 continue;
             }
-            if ((CALL(TextLayout_MatchTag, cursor, (const char *)0x5ebe64) & 0xff) != 0)
+            if ((CALL(TextLayout_MatchTag, cursor, (const char *)ADDR(TextLayout_TagEndChar)) & 0xff) != 0)
                 break;
         }
         goto main_loop;

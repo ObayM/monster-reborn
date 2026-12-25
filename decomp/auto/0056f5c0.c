@@ -14,8 +14,8 @@ GAME_FN(0x56f5c0, CDECLCALL, uint32_t, Monster_IsBoostedBy, (uint32_t player, in
         return 0;
     if ((GAME_VAR(uint8_t, ADDR(Place_Flags) + (player & 1) * 0xd44 + place * 0x90) & 2) == 0)
         return 0;
-    uint32_t entry = 0x5dcf98;
-    uint32_t boost = 0x5dcf98 + attribute * 2;
+    uint32_t entry = ADDR(Monster_FieldAttributeBoosts2);
+    uint32_t boost = ADDR(Monster_FieldAttributeBoosts2) + attribute * 2;
     do {
         int32_t spell_id = (int32_t)GAME_VAR(int16_t, entry);
         uint32_t active = CALL(Place_HasActive, other_player, other_place, spell_id);
@@ -23,6 +23,6 @@ GAME_FN(0x56f5c0, CDECLCALL, uint32_t, Monster_IsBoostedBy, (uint32_t player, in
             return 1;
         entry += 0x10;
         boost += 0x10;
-    } while ((int32_t)entry < 0x5dcff8);
+    } while ((int32_t)entry < ADDR(Duel_KeyCardKinds));
     return 0;
 }

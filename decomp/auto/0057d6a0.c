@@ -10,7 +10,7 @@ GAME_FN(0x57d6a0, CDECLCALL, uint32_t, Cost_UltimateOffering, (Effect *effect, u
         } else if (CALL(CanUse_UltimateOffering, effect, unused, 0) != 2) {
             Dialog_Answer = 0;
         } else {
-            uint8_t seats = GAME_VAR(uint8_t, ADDR(Duel_Seats));
+            uint8_t seats = Duel_Seats;
             if (((seats >> 1) & 3) >> (effect->player & 31) & 1) {
                 Dialog_Answer = 0;
             } else {

@@ -13,7 +13,7 @@ GAME_FN(0x443650, THISCALL, uint32_t, NetPeer_Initialize, (NetPeer *self)) {
         return 0x80004005;
     }
 
-    uint32_t hr = WIN32(CoCreateInstance, 0x5ddb00, 0, 1, 0x5ddaf0, &self->peer);
+    uint32_t hr = WIN32(CoCreateInstance, ADDR(Net_ClsidDplay8Peer), 0, 1, ADDR(Net_IidDplay8Peer), &self->peer);
     if ((int32_t)hr < 0) {
         return hr;
     }
@@ -29,8 +29,8 @@ GAME_FN(0x443650, THISCALL, uint32_t, NetPeer_Initialize, (NetPeer *self)) {
     Session *session = NULL;
     if (memory != NULL) {
         uint32_t instance = WinApp_Instance;
-        uint32_t window = CALL(WinApp_GetCurrentWindow, 0x5ebaa0);
-        session = (Session *)CALL(Session_Construct, memory, instance, window, 0x5ebaa0);
+        uint32_t window = CALL(WinApp_GetCurrentWindow, ADDR(NetPeer_AppGuid));
+        session = (Session *)CALL(Session_Construct, memory, instance, window, ADDR(NetPeer_AppGuid));
     }
 
     SharedRef *session_ref = &self->session;

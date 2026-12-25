@@ -6,7 +6,7 @@ GAME_FN(0x492570, CDECLCALL, uint32_t, WavFile_Create, (void)) {
     if (file == NULL) {
         return 0;
     }
-    file->vbtable = 0x5dc058;
+    file->vbtable = ADDR(WavFile_Vbtable);
     file->base_vtbl = ADDR(WavFile_BaseVtable);
     file->name.alloc = 0;
     String_Reset(&file->name);

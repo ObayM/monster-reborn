@@ -22,7 +22,7 @@ GAME_FN(0x4059c0, CDECLCALL, void, Command_NormalSummon, (void)) {
         uint32_t hand_pos = hand_card + player_bit * 0x351;
         uint32_t spot, from_spot, to_flags;
         uint16_t from, to_spot;
-        CALL(Card_Copy, ADDR(Moving_Card), ADDR(Player_Hand) + hand_pos * 4);    /* 0xa558b0: the game's scratch card */
+        CALL(Card_Copy, ADDR(Moving_Card), ADDR(Player_Hand) + hand_pos * 4);    /* Moving_Card: the game's scratch card */
         spot = ((hand_card | (face_up << 9)) << 6) | player_bit;
         spot |= PLACE_HAND << 1;
         from = (uint16_t)spot;

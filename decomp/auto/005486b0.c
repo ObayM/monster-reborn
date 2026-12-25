@@ -62,7 +62,7 @@ GAME_FN(0x5486b0, THISCALL, uint32_t, DirectPad_Open, (uint8_t *self)) {
 
     {
         uint32_t obj = local_out;
-        uint32_t r = CALL_STD(VTableGet(obj, 0), obj, 0x5ddbf0, self + 0x22c);
+        uint32_t r = CALL_STD(VTableGet(obj, 0), obj, ADDR(Input_IidDinputDevice2), self + 0x22c);
         CALL_STD(VTableGet(obj, 8), obj);
         if ((int32_t)r < 0)
             return 2;
@@ -80,7 +80,7 @@ GAME_FN(0x5486b0, THISCALL, uint32_t, DirectPad_Open, (uint8_t *self)) {
 
     {
         uint32_t o = FIELD(uint32_t, self, 0x22c);
-        if (CALL_STD(VTableGet(o, 0x2c), o, 0x5ddcb0) != 0) {
+        if (CALL_STD(VTableGet(o, 0x2c), o, ADDR(Data_DIJoyDataFormat)) != 0) {
             uint32_t chk = FIELD(uint32_t, self, 0x22c);
             if (chk != 0) {
                 CALL_STD(VTableGet(chk, 8), chk);

@@ -60,7 +60,7 @@ GAME_FN(0x546d70, CDECLCALL, void, Blit_BuildColorTables, (void)) {
     }
 
     {
-        int16_t *base = (int16_t *)0x83ee04;
+        int16_t *base = (int16_t *)ADDR(Pixel_ColorTable);
         int j = 0;
         do {
             int16_t *p = base;

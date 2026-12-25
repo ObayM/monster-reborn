@@ -1,73 +1,73 @@
-#include "../decomp.h"
+#include "../types/bust_up.h"
+#include "../pictures.h"
 
-/* constructs an object, initializing its bases, local strings, and global config */
+/* Builds "Mege/y/" + file_name, loads the layout with it, and with blocking set arms the duel transition */
 GAME_FN(0x416a00, THISCALL, uint32_t, BustUpReaction_ConstructTwoSounds,
-        (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)) {
-    uint32_t slot_arg4;
-    uint32_t slot_arg2 = arg2;
-    uint32_t str1[4];
-    uint32_t str2[4];
-    uint32_t str3[4];
-    uint32_t initArg = ((uint8_t)arg4 != 0) ? 2u : 1u;
-    uint32_t u1;
-    uint32_t u3;
-    uint8_t *edi;
+        (BustUpReaction *self, uint32_t file_name, uint32_t sound, uint32_t next_sound, uint32_t blocking)) {
+    /* the empty allocator only keeps the low byte of the owning object's address */
+    uint32_t layout_name_alloc;
+    uint32_t prefix_alloc = sound;
+    uint32_t file[4];       /* the strings as raw dwords, as the original keeps them */
+    uint32_t prefix[4];
+    uint32_t joined[4];
+    uint32_t groups = ((uint8_t)blocking != 0) ? 2u : 1u;
+    uint32_t file_text;
+    uint32_t prefix_text;
+    Layout *pictures;
 
-    CALL(ScreenObject_Construct, self, initArg);
+    CALL(ScreenObject_Construct, self, groups);
 
-    FIELD(uint32_t, self, 0x14) = arg2;
-    FIELD(uint32_t, self, 0x10) = 0;
-    FIELD(uint32_t, self, 0x18) = arg3;
-    FIELD(uint8_t, self, 0x1c) = (uint8_t)arg4;
+    self->sound = sound;
+    self->time = 0;
+    self->next_sound = next_sound;
+    self->blocking = (uint8_t)blocking;
 
-    edi = self + 0x20;
-    slot_arg4 = (uint32_t)edi;
+    pictures = &self->pictures;
+    layout_name_alloc = (uint32_t)pictures;
 
-    CALL(ImageList_ConstructBase, edi);
-    CALL(Vector_Construct, edi + 0x5c);
+    CALL(ImageList_ConstructBase, pictures);
+    CALL(Vector_Construct, &pictures->list.images);
 
-    FIELD(uint32_t, edi, 0x00) = ADDR(ImageList_Vtable);
-    FIELD(uint8_t, edi, 0x6c) = 0;
-    FIELD(uint32_t, edi, 0x78) = 0;
-    FIELD(uint32_t, edi, 0x74) = 0;
-    FIELD(uint32_t, edi, 0x70) = 0;
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    pictures->list.has_load_options = 0;
+    pictures->list.load_option_c = 0;
+    pictures->list.load_option_b = 0;
+    pictures->list.load_option_a = 0;
 
-    FIELD(uint8_t, edi, 0x7c) = (uint8_t)slot_arg4;
-    CALL(String_Tidy, edi + 0x7c, 0u);
+    pictures->name.alloc = (uint8_t)layout_name_alloc;
+    CALL(String_Tidy, &pictures->name, 0u);
 
-    FIELD(uint32_t, edi, 0x00) = ADDR(Layout_Vtable);
-    FIELD(uint32_t, self, 0xb0) = 0;
-    FIELD(uint32_t, self, 0xac) = ADDR(BustUpPictureRef_Vtable);
-    FIELD(uint32_t, self, 0xb8) = 0;
-    FIELD(uint32_t, self, 0xb4) = 0;
-    FIELD(uint32_t, self, 0x00) = ADDR(BustUpReaction_Vtable);
+    pictures->list.vtbl = ADDR(Layout_Vtable);
 
-    u1 = CALL(String_Construct, str1, arg1, (uint32_t)&slot_arg4);
-    u3 = CALL(String_Construct, str2, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&slot_arg2);
+    self->picture.obj = 0;
+    self->picture.vtbl = ADDR(BustUpPictureRef_Vtable);
+    self->picture.prev = 0;
+    self->picture.next = 0;
+    self->vtbl = ADDR(BustUpReaction_Vtable);
 
-    CALL(String_Concat, (uint32_t)str3, u3, u1);
+    file_text = CALL(String_Construct, file, file_name, (uint32_t)&layout_name_alloc);
+    prefix_text = CALL(String_Construct, prefix, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&prefix_alloc);
+    CALL(String_Concat, joined, prefix_text, file_text);
 
     {
-        uint32_t vtbl = FIELD(uint32_t, edi, 0x00);
-        uint32_t vfn = FIELD(uint32_t, (uint8_t *)vtbl, 0x00);
-        CALL_THIS(vfn, edi, str3[0], str3[1], str3[2], str3[3]);
+        uint32_t vtable = pictures->list.vtbl;
+        uint32_t load = FIELD(uint32_t, (uint8_t *)vtable, 0x00);
+        CALL_THIS(load, pictures, joined[0], joined[1], joined[2], joined[3]);
     }
 
-    CALL(String_Tidy, str2, 1u);
-    CALL(String_Tidy, str1, 1u);
+    CALL(String_Tidy, prefix, 1u);
+    CALL(String_Tidy, file, 1u);
 
-    {
-        uint8_t flag = FIELD(uint8_t, self, 0x1c);
-        FIELD(uint32_t, self, 0x0c) = 0xf01u;
-        if (flag != 0) {
-            uint8_t *p = (uint8_t *)DuelTransition_Instance;
-            if (p != 0 && FIELD(uint8_t, p, 4) == 0) {
-                FIELD(uint8_t, p, 5) = 1;
-                p = (uint8_t *)DuelTransition_Instance;
-                FIELD(uint32_t, p, 0x08) = 3;
-                p = (uint8_t *)DuelTransition_Instance;
-                FIELD(uint32_t, p, 0x10) = 0x20;
-            }
+    uint8_t blocked = self->blocking;
+    self->layer = 0xf01;
+    if (blocked != 0) {
+        uint8_t *transition = (uint8_t *)DuelTransition_Instance;
+        if (transition != 0 && FIELD(uint8_t, transition, 4) == 0) {
+            FIELD(uint8_t, transition, 5) = 1;
+            transition = (uint8_t *)DuelTransition_Instance;
+            FIELD(uint32_t, transition, 0x08) = 3;
+            transition = (uint8_t *)DuelTransition_Instance;
+            FIELD(uint32_t, transition, 0x10) = 0x20;
         }
     }
 

@@ -128,7 +128,7 @@ GAME_FN(0x470010, THISCALL, void, ListScreen_Open, (uint8_t *self, uint32_t kind
     }
 
     uint8_t *heading = self + 0x288;
-    if (CALL(String_CompareSub, head_text, 0, FIELD(uint32_t, head_text, 8), 0x5ebb00, __builtin_strlen((char *)0x5ebb00))) {
+    if (CALL(String_CompareSub, head_text, 0, FIELD(uint32_t, head_text, 8), ADDR(Shared_CurrentDirName), __builtin_strlen((char *)ADDR(Shared_CurrentDirName)))) {
         COPY(heading, head_text);
     } else {
         uint32_t found[4], key[4], section[4];

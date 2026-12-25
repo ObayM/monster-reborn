@@ -6,7 +6,7 @@ GAME_FN(0x4915c0, CDECLCALL, uint32_t, AcmReader_Create, (void)) {
     if (p == 0) {
         return 0;
     }
-    *(uint32_t *)(p + 0x00) = 0x5dbf8c;
+    *(uint32_t *)(p + 0x00) = ADDR(AcmReader_Vbtable);
     *(uint32_t *)(p + 0x40) = ADDR(AudioReader_BaseVtable);
     {
         uint32_t v = *(uint32_t *)(p + 0x00);

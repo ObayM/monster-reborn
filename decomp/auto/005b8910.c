@@ -28,7 +28,7 @@ GAME_FN(0x5b8910, CDECLCALL, uint32_t, Menu_Step, (void)) {
                 if (((uint32_t)mask & (1u << (*p & 31))) != 0) { found = 1; break; }
                 p++;
                 esi++;
-            } while ((uint32_t)p < 0x5dd9b4);
+            } while ((uint32_t)p < ADDR(Deck_StarterRecipe));
             if (found) {
                 uint32_t c = G_A4;
                 Menu_State = (uint16_t)((((uint8_t)tbl[esi] & 0xf) << 3) | (c & 0xff87));
@@ -69,7 +69,7 @@ GAME_FN(0x5b8910, CDECLCALL, uint32_t, Menu_Step, (void)) {
                 if (cur == *p) break;
                 p++;
                 esi++;
-            } while ((uint32_t)p < 0x5dd9b4);
+            } while ((uint32_t)p < ADDR(Deck_StarterRecipe));
             esi++;
             if (esi < 0x1a) {
                 do {

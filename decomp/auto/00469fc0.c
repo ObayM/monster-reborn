@@ -1,97 +1,99 @@
 #include "../decomp.h"
 
-static int32_t Cnt_469fc0(uint32_t self, int i) {
-    uint32_t b = *(uint32_t *)(self + 0x24 + i * 0x10);
-    uint32_t e = *(uint32_t *)(self + 0x28 + i * 0x10);
-    if (b == 0) return 0;
-    return (int32_t)(e - b) >> 4;
+/* one step of the row animation, a state machine kept in DeckTable.anim_state */
+/* number of tiles in one of the first three rows of the table */
+static int32_t Row_Count(uint32_t self, int row) {
+    uint32_t first = *(uint32_t *)(self + 0x24 + row * 0x10);
+    uint32_t last = *(uint32_t *)(self + 0x28 + row * 0x10);
+    if (first == 0) return 0;
+    return (int32_t)(last - first) >> 4;
 }
 
-static uint32_t Item_469fc0(uint32_t self, int i, int32_t idx) {
-    uint32_t b = *(uint32_t *)(self + 0x24 + i * 0x10);
-    return *(uint32_t *)(b + idx * 16 + 4);
+static uint32_t Row_Tile(uint32_t self, int row, int32_t slot) {
+    uint32_t first = *(uint32_t *)(self + 0x24 + row * 0x10);
+    return *(uint32_t *)(first + slot * 16 + 4);
 }
 
-static void Prelude_469fc0(uint32_t self) {
-    uint32_t g = (uint32_t)TrunkPanel_Current;
-    int32_t cnt;
-    uint32_t d;
+/* reload the table, re-sort the trunk list and hide trunk tiles beyond the shown count */
+static void ReloadTrunkTiles(uint32_t self) {
+    uint32_t trunk = (uint32_t)TrunkPanel_Current;
+    int32_t shown;
+    uint32_t deck;
     CALL(DeckTable_Load, self, 0, 1);
-    CALL(TrunkPanel_SortBy, g, *(uint32_t *)(g + 0x114), 0);
-    d = (uint32_t)DeckTable_Current;
-    if (*(uint32_t *)(d + 0xe4) == 0) cnt = 0;
-    else cnt = (int32_t)(*(uint32_t *)(d + 0xe8) - *(uint32_t *)(d + 0xe4)) >> 4;
-    if (cnt < 10) {
-        int32_t o = cnt << 4;
+    CALL(TrunkPanel_SortBy, trunk, *(uint32_t *)(trunk + 0x114), 0);
+    deck = (uint32_t)DeckTable_Current;
+    if (*(uint32_t *)(deck + 0xe4) == 0) shown = 0;
+    else shown = (int32_t)(*(uint32_t *)(deck + 0xe8) - *(uint32_t *)(deck + 0xe4)) >> 4;
+    if (shown < 10) {
+        int32_t offset = shown << 4;
         do {
-            uint32_t b = *(uint32_t *)((uint32_t)DeckTable_Current + 0x54);
-            uint32_t p;
-            o += 0x10;
-            p = *(uint32_t *)(b + o - 0xc);
-            *(uint8_t *)(p + 4) = 0;
-        } while (o < 0xa0);
+            uint32_t first = *(uint32_t *)((uint32_t)DeckTable_Current + 0x54);
+            uint32_t tile;
+            offset += 0x10;
+            tile = *(uint32_t *)(first + offset - 0xc);
+            *(uint8_t *)(tile + 4) = 0;
+        } while (offset < 0xa0);
     }
 }
 
-static int AllIdle_469fc0(uint32_t self) {
-    int ok = 1;
-    int i, j;
-    for (i = 0; i < 3; i++) {
-        for (j = 0; j < Cnt_469fc0(self, i); j++) {
-            uint32_t obj = Item_469fc0(self, i, j);
-            uint32_t fn = *(uint32_t *)(*(uint32_t *)obj + 4);
-            if ((uint8_t)CALL_THIS(fn, obj) != 0) ok = 0;
+static int AllTilesIdle(uint32_t self) {
+    int idle = 1;
+    int row, slot;
+    for (row = 0; row < 3; row++) {
+        for (slot = 0; slot < Row_Count(self, row); slot++) {
+            uint32_t tile = Row_Tile(self, row, slot);
+            uint32_t fn = *(uint32_t *)(*(uint32_t *)tile + 4);
+            if ((uint8_t)CALL_THIS(fn, tile) != 0) idle = 0;
         }
     }
-    return ok;
+    return idle;
 }
 
-/* state machine step for a three-row card layout animation (state at +0x1ac) */
 GAME_FN(0x469fc0, THISCALL, void, DeckTable_StepAnimation, (uint32_t self)) {
     int32_t state = *(int32_t *)(self + 0x1ac);
-    int32_t i, j;
+    int32_t row, slot;
     switch (state) {
     case 1:
-        for (i = 0; i < 3; i++) {
-            int32_t l = GAME_VAR(int32_t, ADDR(DeckTable_RowRects) + i * 0x10);
-            int32_t t = GAME_VAR(int32_t, 0x5db664 + i * 0x10);
-            int32_t r = GAME_VAR(int32_t, 0x5db668 + i * 0x10);
-            int32_t b = GAME_VAR(int32_t, 0x5db66c + i * 0x10);
-            for (j = 0; j < Cnt_469fc0(self, i); j++) {
-                uint32_t item = Item_469fc0(self, i, j);
-                int32_t x = ((TrunkPanel_SlideX - l) + r) / 2 + l;
-                int32_t y = (b - t) / 2 + t;
-                CALL(CardTile_SpiralTo, item, x, y, 0x800);
+        for (row = 0; row < 3; row++) {
+            int32_t left = GAME_VAR(int32_t, ADDR(DeckTable_RowRects) + row * 0x10);
+            int32_t top = GAME_VAR(int32_t, 0x5db664 + row * 0x10);
+            int32_t right = GAME_VAR(int32_t, 0x5db668 + row * 0x10);
+            int32_t bottom = GAME_VAR(int32_t, 0x5db66c + row * 0x10);
+            for (slot = 0; slot < Row_Count(self, row); slot++) {
+                uint32_t tile = Row_Tile(self, row, slot);
+                int32_t x = ((TrunkPanel_SlideX - left) + right) / 2 + left;
+                int32_t y = (bottom - top) / 2 + top;
+                CALL(CardTile_SpiralTo, tile, x, y, 0x800);
             }
         }
         *(int32_t *)(self + 0x1ac) = *(int32_t *)(self + 0x1ac) + 1;
         return;
     case 2:
-        if (AllIdle_469fc0(self)) {
+        if (AllTilesIdle(self)) {
             *(int32_t *)(self + 0x1ac) = *(int32_t *)(self + 0x1ac) + 1;
         }
         return;
     case 3:
-        Prelude_469fc0(self);
-        for (i = 0; i < 3; i++) {
-            int32_t l = GAME_VAR(int32_t, ADDR(DeckTable_RowRects) + i * 0x10);
-            int32_t t = GAME_VAR(int32_t, 0x5db664 + i * 0x10);
-            int32_t r = GAME_VAR(int32_t, 0x5db668 + i * 0x10);
-            int32_t b = GAME_VAR(int32_t, 0x5db66c + i * 0x10);
-            for (j = 0; j < Cnt_469fc0(self, i); j++) {
-                uint32_t item = Item_469fc0(self, i, j);
-                int32_t x = ((TrunkPanel_SlideX - l) + r) / 2 + l;
+        ReloadTrunkTiles(self);
+        for (row = 0; row < 3; row++) {
+            int32_t left = GAME_VAR(int32_t, ADDR(DeckTable_RowRects) + row * 0x10);
+            int32_t top = GAME_VAR(int32_t, 0x5db664 + row * 0x10);
+            int32_t right = GAME_VAR(int32_t, 0x5db668 + row * 0x10);
+            int32_t bottom = GAME_VAR(int32_t, 0x5db66c + row * 0x10);
+            for (slot = 0; slot < Row_Count(self, row); slot++) {
+                uint32_t tile = Row_Tile(self, row, slot);
+                int32_t x = ((TrunkPanel_SlideX - left) + right) / 2 + left;
                 int32_t y;
-                *(uint32_t *)(item + 0x80) = 0x100;
-                *(int32_t *)(item + 0x54) = x;
-                y = (b - t) / 2 + t;
-                *(int32_t *)(item + 0x58) = y;
-                CALL(CardTile_Bounce, Item_469fc0(self, i, j));
+                *(uint32_t *)(tile + 0x80) = 0x100;
+                *(int32_t *)(tile + 0x54) = x;
+                y = (bottom - top) / 2 + top;
+                *(int32_t *)(tile + 0x58) = y;
+                CALL(CardTile_Bounce, Row_Tile(self, row, slot));
             }
         }
         TrunkPanel_ListStale = 1;
         TrunkPanel_ScrollPending = 0;
-        DeckTable_PointedTile = (CardTile *)(0);
+        DeckTable_PointedTile = NULL;
         DeckTable_ShowPointed = 0;
         *(int32_t *)(self + 0x1ac) = 0;
         return;
@@ -102,75 +104,75 @@ GAME_FN(0x469fc0, THISCALL, void, DeckTable_StepAnimation, (uint32_t self)) {
     case 0xb:
     case 0xe: {
         int32_t done = 0;
-        uint32_t n = (uint32_t)Cnt_469fc0(self, 0);
-        uint32_t stride = *(uint32_t *)(self + 0x1b4);
-        uint32_t u4 = (n + stride - 1) / stride;
-        uint32_t v = *(uint32_t *)(self + 0x1b0) + 1;
-        *(uint32_t *)(self + 0x1b0) = v;
-        if (v & 1) {
-            for (i = 0; i < 3; i++) {
+        uint32_t count = (uint32_t)Row_Count(self, 0);
+        uint32_t columns = *(uint32_t *)(self + 0x1b4);
+        uint32_t across = (count + columns - 1) / columns;
+        uint32_t step = *(uint32_t *)(self + 0x1b0) + 1;
+        *(uint32_t *)(self + 0x1b0) = step;
+        if (step & 1) {
+            for (row = 0; row < 3; row++) {
                 if (state == 0xb) {
-                    if (i == 0) {
-                        int32_t h = *(int32_t *)(self + 0x1b0) >> 1;
-                        for (j = 0; j < (int32_t)u4; j++) {
-                            int32_t cnt = Cnt_469fc0(self, 0);
-                            int32_t st = *(int32_t *)(self + 0x1b4);
-                            int32_t idx = st * j + h;
-                            if (idx < cnt && h < st) {
-                                uint32_t it = Item_469fc0(self, 0, idx);
-                                *(uint16_t *)(it + 0x6e) &= 0x7fff;
-                                *(uint32_t *)(it + 0x20) = 0;
-                                *(uint32_t *)(it + 0x80) = 0;
-                                *(uint8_t *)(it + 0x84) = 1;
-                                it = Item_469fc0(self, 0, idx);
-                                *(uint32_t *)(it + 0x70) = 0x80;
+                    if (row == 0) {
+                        int32_t half = *(int32_t *)(self + 0x1b0) >> 1;
+                        for (slot = 0; slot < (int32_t)across; slot++) {
+                            int32_t shown = Row_Count(self, 0);
+                            int32_t cols = *(int32_t *)(self + 0x1b4);
+                            int32_t index = cols * slot + half;
+                            if (index < shown && half < cols) {
+                                uint32_t tile = Row_Tile(self, 0, index);
+                                *(uint16_t *)(tile + 0x6e) &= 0x7fff;
+                                *(uint32_t *)(tile + 0x20) = 0;
+                                *(uint32_t *)(tile + 0x80) = 0;
+                                *(uint8_t *)(tile + 0x84) = 1;
+                                tile = Row_Tile(self, 0, index);
+                                *(uint32_t *)(tile + 0x70) = 0x80;
                             } else {
                                 done++;
                             }
                         }
                     } else {
-                        int32_t h = *(int32_t *)(self + 0x1b0) >> 1;
-                        int32_t cnt = Cnt_469fc0(self, i);
-                        if (h < cnt) {
-                            uint32_t it = Item_469fc0(self, i, h);
-                            *(uint16_t *)(it + 0x6e) &= 0x7fff;
-                            *(uint32_t *)(it + 0x20) = 0;
-                            *(uint32_t *)(it + 0x80) = 0;
-                            *(uint8_t *)(it + 0x84) = 1;
-                            it = Item_469fc0(self, i, h);
-                            *(uint32_t *)(it + 0x70) = 0x80;
+                        int32_t half = *(int32_t *)(self + 0x1b0) >> 1;
+                        int32_t shown = Row_Count(self, row);
+                        if (half < shown) {
+                            uint32_t tile = Row_Tile(self, row, half);
+                            *(uint16_t *)(tile + 0x6e) &= 0x7fff;
+                            *(uint32_t *)(tile + 0x20) = 0;
+                            *(uint32_t *)(tile + 0x80) = 0;
+                            *(uint8_t *)(tile + 0x84) = 1;
+                            tile = Row_Tile(self, row, half);
+                            *(uint32_t *)(tile + 0x70) = 0x80;
                         } else {
                             done++;
                         }
                     }
                 } else {
-                    int32_t cnt = Cnt_469fc0(self, i);
-                    int32_t m = *(int32_t *)(self + 0x1b4);
-                    if (m > cnt) m = cnt;
-                    if (i == 0) {
-                        int32_t h = *(int32_t *)(self + 0x1b0) >> 1;
-                        for (j = 0; j < (int32_t)u4; j++) {
-                            int32_t idx = (j * *(int32_t *)(self + 0x1b4) - h) - 1 + m;
-                            if (idx < Cnt_469fc0(self, 0) && h < m) {
-                                uint32_t it = Item_469fc0(self, 0, idx);
-                                *(uint16_t *)(it + 0x6c) &= 0x7fff;
-                                *(uint8_t *)(it + 0x6f) |= 0x80;
-                                *(uint32_t *)(it + 0x20) = 0;
-                                *(uint8_t *)(it + 0x84) = 1;
-                                *(uint32_t *)(it + 0x80) = 0x80;
+                    int32_t shown = Row_Count(self, row);
+                    int32_t cols = *(int32_t *)(self + 0x1b4);
+                    if (cols > shown) cols = shown;
+                    if (row == 0) {
+                        int32_t half = *(int32_t *)(self + 0x1b0) >> 1;
+                        for (slot = 0; slot < (int32_t)across; slot++) {
+                            int32_t index = (slot * *(int32_t *)(self + 0x1b4) - half) - 1 + cols;
+                            if (index < Row_Count(self, 0) && half < cols) {
+                                uint32_t tile = Row_Tile(self, 0, index);
+                                *(uint16_t *)(tile + 0x6c) &= 0x7fff;
+                                *(uint8_t *)(tile + 0x6f) |= 0x80;
+                                *(uint32_t *)(tile + 0x20) = 0;
+                                *(uint8_t *)(tile + 0x84) = 1;
+                                *(uint32_t *)(tile + 0x80) = 0x80;
                             } else {
                                 done++;
                             }
                         }
                     } else {
-                        int32_t h = *(int32_t *)(self + 0x1b0) >> 1;
-                        if (h < cnt) {
-                            uint32_t it = Item_469fc0(self, i, cnt - h - 1);
-                            *(uint16_t *)(it + 0x6c) &= 0x7fff;
-                            *(uint8_t *)(it + 0x6f) |= 0x80;
-                            *(uint32_t *)(it + 0x20) = 0;
-                            *(uint8_t *)(it + 0x84) = 1;
-                            *(uint32_t *)(it + 0x80) = 0x80;
+                        int32_t half = *(int32_t *)(self + 0x1b0) >> 1;
+                        if (half < shown) {
+                            uint32_t tile = Row_Tile(self, row, shown - half - 1);
+                            *(uint16_t *)(tile + 0x6c) &= 0x7fff;
+                            *(uint8_t *)(tile + 0x6f) |= 0x80;
+                            *(uint32_t *)(tile + 0x20) = 0;
+                            *(uint8_t *)(tile + 0x84) = 1;
+                            *(uint32_t *)(tile + 0x80) = 0x80;
                         } else {
                             done++;
                         }
@@ -178,50 +180,50 @@ GAME_FN(0x469fc0, THISCALL, void, DeckTable_StepAnimation, (uint32_t self)) {
                 }
             }
         }
-        if (done == (int32_t)(u4 + 2)) {
+        if (done == (int32_t)(across + 2)) {
             *(int32_t *)(self + 0x1ac) = *(int32_t *)(self + 0x1ac) + 1;
         }
         return;
     }
     case 0xc: {
-        int ok = 1;
-        for (i = 0; i < 3; i++) {
-            for (j = 0; j < Cnt_469fc0(self, i); j++) {
-                uint32_t it = Item_469fc0(self, i, j);
-                if (*(int32_t *)(it + 0x20) != 4) ok = 0;
+        int settled = 1;
+        for (row = 0; row < 3; row++) {
+            for (slot = 0; slot < Row_Count(self, row); slot++) {
+                uint32_t tile = Row_Tile(self, row, slot);
+                if (*(int32_t *)(tile + 0x20) != 4) settled = 0;
             }
         }
-        if (ok) {
-            int32_t s = *(int32_t *)(self + 0x1ac);
+        if (settled) {
+            int32_t current = *(int32_t *)(self + 0x1ac);
             *(int32_t *)(self + 0x1b0) = -1;
-            *(int32_t *)(self + 0x1ac) = s + 1;
+            *(int32_t *)(self + 0x1ac) = current + 1;
         }
         return;
     }
     case 0xd:
-        Prelude_469fc0(self);
+        ReloadTrunkTiles(self);
         TrunkPanel_ListStale = 1;
         TrunkPanel_ScrollPending = 0;
-        DeckTable_PointedTile = (CardTile *)(0);
+        DeckTable_PointedTile = NULL;
         DeckTable_ShowPointed = 0;
-        for (i = 0; i < 3; i++) {
-            for (j = 0; j < Cnt_469fc0(self, i); j++) {
-                uint32_t it = Item_469fc0(self, i, j);
-                *(uint16_t *)(it + 0x6c) &= 0x7fff;
-                *(uint8_t *)(it + 0x6f) |= 0x80;
-                *(uint32_t *)(it + 0x20) = 0;
-                *(uint8_t *)(it + 0x84) = 1;
-                *(uint32_t *)(it + 0x80) = 0x80;
-                it = Item_469fc0(self, i, j);
-                *(uint32_t *)(it + 0x80) = 0x60;
-                it = Item_469fc0(self, i, j);
-                *(uint32_t *)(it + 0x70) = 0x80;
+        for (row = 0; row < 3; row++) {
+            for (slot = 0; slot < Row_Count(self, row); slot++) {
+                uint32_t tile = Row_Tile(self, row, slot);
+                *(uint16_t *)(tile + 0x6c) &= 0x7fff;
+                *(uint8_t *)(tile + 0x6f) |= 0x80;
+                *(uint32_t *)(tile + 0x20) = 0;
+                *(uint8_t *)(tile + 0x84) = 1;
+                *(uint32_t *)(tile + 0x80) = 0x80;
+                tile = Row_Tile(self, row, slot);
+                *(uint32_t *)(tile + 0x80) = 0x60;
+                tile = Row_Tile(self, row, slot);
+                *(uint32_t *)(tile + 0x70) = 0x80;
             }
         }
         *(int32_t *)(self + 0x1ac) = *(int32_t *)(self + 0x1ac) + 1;
         return;
     case 0xf:
-        if (AllIdle_469fc0(self)) {
+        if (AllTilesIdle(self)) {
             *(int32_t *)(self + 0x1ac) = 0;
         }
         return;

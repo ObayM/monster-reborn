@@ -14,7 +14,7 @@ static int32_t TrunkPanel_RowCount(uint8_t *table) {
 
 /* draws the trunk list's rows: mode 0 the full rows with a monster's pictures, mode 1 only two of the labels */
 GAME_FN(0x46da60, THISCALL, void, TrunkPanel_DrawRows, (TrunkPanel *self, uint8_t *dev, int32_t mode)) {
-    uint32_t clip[4] = {0, 0, GAME_VAR(uint32_t, 0x5db698) + 0xb5, 600};
+    uint32_t clip[4] = {0, 0, GAME_VAR(uint32_t, ADDR(TrunkPanel_ListOriginX)) + 0xb5, 600};
 
     if (mode == 0) {
         for (int32_t i = 0;; i++) {
@@ -24,21 +24,21 @@ GAME_FN(0x46da60, THISCALL, void, TrunkPanel_DrawRows, (TrunkPanel *self, uint8_
             int32_t y = i * 0x37;
             uint8_t *card = FIELD(uint8_t *, FIELD(uint8_t *, table, 0x54), i * 0x10 + 4);
             uint32_t id = FIELD(uint32_t, card, 0x50);
-            uint32_t name_x = GAME_VAR(uint32_t, 0x5db698) + 0x2b;
-            uint32_t name_y = y + GAME_VAR(uint32_t, 0x5db69c) + 9;
+            uint32_t name_x = GAME_VAR(uint32_t, ADDR(TrunkPanel_ListOriginX)) + 0x2b;
+            uint32_t name_y = y + GAME_VAR(uint32_t, ADDR(TrunkPanel_ListOriginY)) + 9;
             VCALL(dev, 0x4c, self->names[i], name_x, name_y, 0, 0, clip);
             if ((uint16_t)CALL(Card_Frame, id) < 7) {
                 Label *col0 = &self->columns[0][i];
                 Label *col1 = &self->columns[1][i];
-                col0->x = GAME_VAR(uint32_t, 0x5db698) + 0x2a;
-                col0->y = y + GAME_VAR(uint32_t, 0x5db69c) + 0x1c;
-                col1->x = GAME_VAR(uint32_t, 0x5db698) + 0x48;
-                col1->y = y + GAME_VAR(uint32_t, 0x5db69c) + 0x1c;
+                col0->x = GAME_VAR(uint32_t, ADDR(TrunkPanel_ListOriginX)) + 0x2a;
+                col0->y = y + GAME_VAR(uint32_t, ADDR(TrunkPanel_ListOriginY)) + 0x1c;
+                col1->x = GAME_VAR(uint32_t, ADDR(TrunkPanel_ListOriginX)) + 0x48;
+                col1->y = y + GAME_VAR(uint32_t, ADDR(TrunkPanel_ListOriginY)) + 0x1c;
                 VCALL(col0, LABEL_DRAW, dev);
                 VCALL(col1, LABEL_DRAW, dev);
                 uint32_t picture = CALL(ImageList_Get, &self->pictures, 4);
-                uint32_t picture_x = GAME_VAR(uint32_t, 0x5db698) + 0x42;
-                uint32_t picture_y = y + GAME_VAR(uint32_t, 0x5db69c) + 0x1c;
+                uint32_t picture_x = GAME_VAR(uint32_t, ADDR(TrunkPanel_ListOriginX)) + 0x42;
+                uint32_t picture_y = y + GAME_VAR(uint32_t, ADDR(TrunkPanel_ListOriginY)) + 0x1c;
                 VCALL(dev, 0x08, picture, picture_x, picture_y, 0, 0, 0);
                 VCALL(&self->columns[4][i], LABEL_DRAW, dev);
                 uint32_t index = 5;
@@ -46,8 +46,8 @@ GAME_FN(0x46da60, THISCALL, void, TrunkPanel_DrawRows, (TrunkPanel *self, uint8_
                 VCALL(shared, 0x00, &index);
                 VCALL(&self->pictures, 0x08, index, 0xffffffff);
                 FIELD(uint32_t *, &self->pictures, 0x28)[index] = 0;
-                uint32_t icon_x = GAME_VAR(uint32_t, 0x5db698) + 0x8e;
-                uint32_t icon_y = y + GAME_VAR(uint32_t, 0x5db69c) + 0x1b;
+                uint32_t icon_x = GAME_VAR(uint32_t, ADDR(TrunkPanel_ListOriginX)) + 0x8e;
+                uint32_t icon_y = y + GAME_VAR(uint32_t, ADDR(TrunkPanel_ListOriginY)) + 0x1b;
                 OwnedPtr *images = (OwnedPtr *)self->pictures.list.images.first;
                 VCALL(dev, 0x08, images[index].ptr, icon_x, icon_y, 0, 0, 0);
             }
@@ -64,10 +64,10 @@ GAME_FN(0x46da60, THISCALL, void, TrunkPanel_DrawRows, (TrunkPanel *self, uint8_
             if ((uint16_t)CALL(Card_Frame, FIELD(uint32_t, card, 0x50)) < 7) {
                 Label *col0 = &self->columns[0][i];
                 Label *col1 = &self->columns[1][i];
-                col0->x = GAME_VAR(uint32_t, 0x5db698) + 0x2d;
-                col0->y = i * 0x37 + GAME_VAR(uint32_t, 0x5db69c) + 0xc;
-                col1->x = GAME_VAR(uint32_t, 0x5db698) + 0x2d;
-                col1->y = i * 0x37 + GAME_VAR(uint32_t, 0x5db69c) + 0x1c;
+                col0->x = GAME_VAR(uint32_t, ADDR(TrunkPanel_ListOriginX)) + 0x2d;
+                col0->y = i * 0x37 + GAME_VAR(uint32_t, ADDR(TrunkPanel_ListOriginY)) + 0xc;
+                col1->x = GAME_VAR(uint32_t, ADDR(TrunkPanel_ListOriginX)) + 0x2d;
+                col1->y = i * 0x37 + GAME_VAR(uint32_t, ADDR(TrunkPanel_ListOriginY)) + 0x1c;
                 VCALL(col0, LABEL_DRAW, dev);
                 VCALL(col1, LABEL_DRAW, dev);
             }

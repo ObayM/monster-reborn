@@ -92,15 +92,15 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, WindowStack_Open,
         FIELD(uint8_t, fr, 0x18) = file_alloc;
         CALL(String_Tidy, fr + 0x18, 0);
 
-        length = CStrLen_4757c0((const uint8_t *)0x5ec678);
-        CALL(String_AssignN, fr + 0x18, (const uint8_t *)0x5ec678, length);
+        length = CStrLen_4757c0((const uint8_t *)ADDR(WindowStack_StarText));
+        CALL(String_AssignN, fr + 0x18, (const uint8_t *)ADDR(WindowStack_StarText), length);
 
         length = CStrLen_4757c0((const uint8_t *)STR(0x5ebc84, ".ydc"));
         CALL(String_AppendN, fr + 0x18, (const uint8_t *)STR(0x5ebc84, ".ydc"), length);
 
         read_only = CALL(Save_IsReadOnly);
         if (read_only == 0) {
-            store_path = 0x5ebb00;
+            store_path = ADDR(Shared_CurrentDirName);
         } else {
             deck_store = (uint32_t)DeckStore_Instance;
             store_text = FIELD(uint32_t, (uint8_t *)deck_store, 0x7c);

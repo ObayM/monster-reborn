@@ -1,6 +1,6 @@
 #include "../types/duel.h"
 
-/* a mark is an effect that stays after its card is gone; find the one on a place naming the given kind */
+/* a mark is an effect that stays after its card is gone */
 GAME_FN(0x56da10, CDECLCALL, int32_t, Place_FindMark, (uint32_t side, int32_t idx, int32_t kind))
 {
     Place *place = PLACE_OF(side, idx);

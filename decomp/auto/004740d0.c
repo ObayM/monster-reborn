@@ -10,12 +10,12 @@ GAME_FN(0x4740d0, THISCALL, void, NoticeWindow_ShowButtons, (NoticeWindow *self)
     buttons->last = (uint8_t *)new_end;
 
     uint32_t index = panel->page + self->kind * 4u;
-    int32_t count = *(int32_t *)(0x5ebf8c + index * 4u);
+    int32_t count = *(int32_t *)(ADDR(NoticeWindow_ButtonCounts) + index * 4u);
     for (int32_t i = 0; i < count; i++) {
         Button *button = &self->ok + i;
         uint32_t mouse = CALL(Panel_GetMouse, panel);
         index = panel->page + self->kind * 4u;
-        const char *name = (const char *)*(uint32_t *)(0x5ebf90 + (index + i) * 4u);
+        const char *name = (const char *)*(uint32_t *)(ADDR(NoticeWindow_ButtonNames) + (index + i) * 4u);
         CALL(Button_Load, button, name, ADDR(InputRef_Vtable), mouse, 0u, 0u);
 
         int32_t packed = *(int32_t *)((uint32_t *)button->pictures.list.names + 1);
@@ -27,10 +27,10 @@ GAME_FN(0x4740d0, THISCALL, void, NoticeWindow_ShowButtons, (NoticeWindow *self)
         button->active = 0;
 
         index = panel->page + self->kind * 4u;
-        count = *(int32_t *)(0x5ebf8c + index * 4u);
+        count = *(int32_t *)(ADDR(NoticeWindow_ButtonCounts) + index * 4u);
     }
 
-    int32_t chosen = *(int32_t *)(0x5ebf94 + self->kind * 16u);
+    int32_t chosen = *(int32_t *)(ADDR(NoticeWindow_DefaultChoice) + self->kind * 16u);
     if (chosen == -1)
         return;
 

@@ -4,8 +4,8 @@
 /* EVENT_SHUFFLE_HAND: wait until every listener agrees, shuffle the hand with the given seed and send its
    card views to their new places; when the views have stopped moving, the command is done */
 GAME_FN(0x406060, CDECLCALL, void, Command_ShuffleHand, (void)) {
-    uint32_t current = GAME_VAR(uint32_t, ADDR(Event_Current));
-    uint32_t arg2 = GAME_VAR(uint32_t, ADDR(Event_Arg2));
+    uint32_t current = Event_Current;
+    uint32_t arg2 = Event_Arg2;
     uint32_t player = (current & 0xffff) >> 15;
     uint32_t seed = (arg2 & 0xffff) << 16 | current >> 16;
 

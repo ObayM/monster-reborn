@@ -3,7 +3,7 @@
 /* keeps the frame rate: sleeps until the next frame is due (0 frames a second: no limit) and counts the late ones */
 GAME_FN(0x545780, THISCALL, void, Pace_Wait, (Pace *self))
 {
-    uint32_t now = CALL_STD(GAME_VAR(uint32_t, Timer_UsesWinmm ? 0x5da330 : 0x5da1e8));
+    uint32_t now = CALL_STD(GAME_VAR(uint32_t, Timer_UsesWinmm ? IMP_timeGetTime : IMP_GetTickCount));
     if (self->rate && self->frames % self->rate == 0) {
         self->late_before = self->lates;
         self->lates = 0;

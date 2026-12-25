@@ -1,44 +1,49 @@
-#include "../decomp.h"
+#include "../types/asset_list.h"
+#include "../types/lan_screen.h"
+#include "../types/screen.h"
 
-/* constructs the object and initializes its embedded subobjects and vtables */
-GAME_FN(0x484620, THISCALL, uint32_t, LanScreen_Construct, (uint8_t *self)) {
-    uint8_t *p;
+/* Constructs the network screen, its layout and name fields. */
+GAME_FN(0x484620, THISCALL, uint32_t, LanScreen_Construct, (LanScreen *self)) {
+    Screen *screen = (Screen *)self;
+    Layout *pictures = &self->pictures;
+    String *player_name = &self->player_name;
+    String *host_name = &self->host_name;
 
-    FIELD(uint8_t, self, 0x08) = 0;
-    FIELD(uint32_t, self, 0x0c) = 0;
-    FIELD(uint32_t, self, 0x00) = ADDR(Screen_Vtable);
+    screen->unknown_08 = 0;
+    screen->game = 0;
+    screen->vtbl = ADDR(Screen_Vtable);
 
-    p = self + 0x10;
-    CALL(AssetList_Construct, p);
-    FIELD(uint32_t, p, 0x00) = ADDR(ImageList_BaseVtable);
+    CALL(AssetList_Construct, (AssetList *)pictures);
+    pictures->list.vtbl = ADDR(ImageList_BaseVtable);
 
-    CALL(Vector_Construct, p + 0x5c);
-    FIELD(uint32_t, p, 0x00) = ADDR(ImageList_Vtable);
-    FIELD(uint8_t, p, 0x6c) = 0;
-    FIELD(uint32_t, p, 0x78) = 0;
-    FIELD(uint32_t, p, 0x74) = 0;
-    FIELD(uint32_t, p, 0x70) = 0;
+    CALL(Vector_Construct, &pictures->list.images);
+    pictures->list.vtbl = ADDR(ImageList_Vtable);
+    pictures->list.has_load_options = 0;
+    pictures->list.load_option_c = 0;
+    pictures->list.load_option_b = 0;
+    pictures->list.load_option_a = 0;
 
-    FIELD(uint8_t, p, 0x7c) = ORIG_STACK(uint8_t, 0x0f);
-    CALL(String_Tidy, p + 0x7c, 0);
-    FIELD(uint32_t, p, 0x00) = ADDR(Layout_Vtable);
+    pictures->name.alloc = ORIG_STACK(uint8_t, 0x0f);
+    CALL(String_Tidy, &pictures->name, 0);
+    pictures->list.vtbl = ADDR(Layout_Vtable);
 
-    FIELD(uint32_t, self, 0xac) = 0;
-    FIELD(uint8_t, self, 0xa8) = ORIG_STACK(uint8_t, 0x0f);
-    FIELD(uint32_t, self, 0xb0) = 0;
-    FIELD(uint32_t, self, 0xb4) = 0;
-    FIELD(uint32_t, self, 0xc0) = 0;
-    FIELD(uint8_t, self, 0xbc) = ORIG_STACK(uint8_t, 0x0f);
-    FIELD(uint32_t, self, 0xc4) = 0;
-    FIELD(uint32_t, self, 0xc8) = 0;
+    player_name->text = 0;
+    player_name->alloc = ORIG_STACK(uint8_t, 0x0f);
+    player_name->length = 0;
+    player_name->room = 0;
 
-    CALL(TextInput_Construct, self + 0xdc);
+    host_name->text = 0;
+    host_name->alloc = ORIG_STACK(uint8_t, 0x0f);
+    host_name->length = 0;
+    host_name->room = 0;
 
-    FIELD(uint8_t, self, 0xbf8) = ORIG_STACK(uint8_t, 0x0f);
-    FIELD(uint32_t, self, 0xbfc) = 0;
-    FIELD(uint32_t, self, 0xc00) = 0;
-    FIELD(uint32_t, self, 0xc04) = 0;
-    FIELD(uint32_t, self, 0x00) = ADDR(LanScreen_Vtable);
+    CALL(TextInput_Construct, &self->name_input);
 
+    self->games.alloc = ORIG_STACK(uint8_t, 0x0f);
+    self->games.first = 0;
+    self->games.last = 0;
+    self->games.end = 0;
+
+    self->vtbl = ADDR(LanScreen_Vtable);
     return (uint32_t)(uintptr_t)self;
 }

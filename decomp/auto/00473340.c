@@ -1,62 +1,59 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-static void copy_bytes_473340(char *dst, const char *src, uint32_t n) {
+static void copy_bytes(char *dst, const char *src, uint32_t n) {
     while (n) { *dst++ = *src++; n--; }
 }
 
 /* builds the two global strings deck_c/overwrite.txt and deck_c/replay_quest.txt (ref-counted string objects) */
 GAME_FN(0x473340, THISCALL, void, QuestionWindow_ConstructLayouts, (uint32_t self)) {
-    uint8_t hi = (uint8_t)(self >> 24);
-    const char *s1 = (const char *)STR(0x5ebecc, "deck_c/overwrite.txt");
-    const char *s2 = (const char *)STR(0x5ec64c, "deck_c/replay_quest.txt");
-    uint32_t len1 = 0, len2 = 0, cap;
-    char *p;
-    uint32_t r;
+    uint8_t alloc_byte = (uint8_t)(self >> 24);
+    String *layouts = (String *)ADDR(QuestionWindow_Layouts);
+    String *overwrite = &layouts[0];
+    String *replay = &layouts[1];
+    const char *overwrite_path = (const char *)STR(0x5ebecc, "deck_c/overwrite.txt");
+    const char *replay_path = (const char *)STR(0x5ec64c, "deck_c/replay_quest.txt");
 
-    GAME_VAR(uint8_t, ADDR(QuestionWindow_Layouts)) = hi;
-    while (s1[len1]) len1++;
-    GAME_VAR(uint32_t, 0x5f334c) = 0;
-    GAME_VAR(uint32_t, 0x5f3350) = 0;
-    GAME_VAR(uint32_t, 0x5f3354) = 0;
-    r = CALL(String_Reserve, ADDR(QuestionWindow_Layouts), len1, 1);
-    if (r & 0xff) {
-        copy_bytes_473340(GAME_VAR(char *, 0x5f334c), s1, len1);
-        GAME_VAR(uint32_t, 0x5f3350) = len1;
-        GAME_VAR(char *, 0x5f334c)[len1] = 0;
+    overwrite->alloc = alloc_byte;
+    uint32_t overwrite_len = 0;
+    while (overwrite_path[overwrite_len]) overwrite_len++;
+    String_Reset(overwrite);
+    if (CALL(String_Reserve, overwrite, overwrite_len, 1) & 0xff) {
+        copy_bytes(overwrite->text, overwrite_path, overwrite_len);
+        overwrite->length = overwrite_len;
+        overwrite->text[overwrite_len] = 0;
     }
 
-    GAME_VAR(uint8_t, 0x5f3358) = hi;
-    while (s2[len2]) len2++;
-    GAME_VAR(uint32_t, 0x5f335c) = 0;
-    GAME_VAR(uint32_t, 0x5f3360) = 0;
-    GAME_VAR(uint32_t, 0x5f3364) = 0;
-    cap = CALL_THIS(AT_String_MaxSize, 0x5f3358);
-    if (cap < len2) {
+    replay->alloc = alloc_byte;
+    uint32_t replay_len = 0;
+    while (replay_path[replay_len]) replay_len++;
+    String_Reset(replay);
+    uint32_t max_size = CALL_THIS(AT_String_MaxSize, replay);
+    if (max_size < replay_len) {
         CALL(String_ThrowLengthError);
     }
-    p = GAME_VAR(char *, 0x5f335c);
-    if (p != 0 && (uint8_t)p[-1] != 0 && (uint8_t)p[-1] != 0xff) {
-        if (len2 == 0) {
-            p[-1] = (char)(p[-1] - 1);
-            CALL(String_Tidy, 0x5f3358, 0);
+    char *text = replay->text;
+    if (text != NULL && (uint8_t)text[-1] != 0 && (uint8_t)text[-1] != 0xff) {
+        if (replay_len == 0) {
+            text[-1]--;
+            CALL(String_Tidy, replay, 0);
             return;
         }
-        CALL(String_Grow, 0x5f3358, len2);
-        p = GAME_VAR(char *, 0x5f335c);
+        CALL(String_Grow, replay, replay_len);
+        text = replay->text;
     } else {
-        if (len2 == 0) {
-            CALL(String_Tidy, 0x5f3358, 1);
+        if (replay_len == 0) {
+            CALL(String_Tidy, replay, 1);
             return;
         }
-        r = GAME_VAR(uint32_t, 0x5f3364);
-        if (!(r <= 0x1f && r >= len2)) {
-            CALL(String_Tidy, 0x5f3358, 1);
-            CALL(String_Grow, 0x5f3358, len2);
-            p = GAME_VAR(char *, 0x5f335c);
+        uint32_t room = replay->room;
+        if (!(room <= 0x1f && room >= replay_len)) {
+            CALL(String_Tidy, replay, 1);
+            CALL(String_Grow, replay, replay_len);
+            text = replay->text;
         }
     }
-    copy_bytes_473340(p, s2, len2);
-    p = GAME_VAR(char *, 0x5f335c);
-    GAME_VAR(uint32_t, 0x5f3360) = len2;
-    p[len2] = 0;
+    copy_bytes(text, replay_path, replay_len);
+    text = replay->text;
+    replay->length = replay_len;
+    text[replay_len] = 0;
 }

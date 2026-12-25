@@ -1,6 +1,6 @@
 #include "../types/duel.h"
 
-/* what may be done with a card in hand: 1 summon it, 0x10 set it */
+/* 1 may be summoned, 0x10 may be set */
 GAME_FN(0x5aab90, CDECLCALL, uint32_t, Summon_CheckNormal, (uint32_t player, uint32_t card)) {
     uint32_t may_summon = 1;
     uint32_t may_set = 0x10;

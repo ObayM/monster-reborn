@@ -1,42 +1,43 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
 /* basic_string-style constructor: copies a C string into the string object, taking the allocator byte from the second argument */
-GAME_FN(0x40e960, THISCALL, uint8_t *, String_Construct, (uint8_t *self, const char *src, uint8_t *alloc)) {
+GAME_FN(0x40e960, THISCALL, uint8_t *, String_Construct, (String *self, const char *src, uint8_t *alloc)) {
     uint32_t len;
-    const char *p;
-    uint32_t cap;
+    const char *scan;
+    uint32_t room;
     uint8_t *dst;
     uint32_t i;
-    uint32_t rc;
+    uint32_t users;
 
-    FIELD(uint8_t, self, 0) = *alloc;
-    FIELD(uint32_t, self, 4) = 0;
-    FIELD(uint32_t, self, 8) = 0;
-    FIELD(uint32_t, self, 0xc) = 0;
-    p = src;
+    self->alloc = *alloc;
+    String_Reset(self);
+
+    scan = src;
     len = 0;
-    while (*p++ != 0) len++;
+    while (*scan++ != 0) len++;
     if (len > 0xfffffffd) {
         CALL(String_ThrowLengthError);
     }
+
     {
-        uint8_t *buf = FIELD(uint8_t *, self, 4);
+        uint8_t *text = (uint8_t *)self->text;
         int needAlloc = 0;
-        if (buf == 0 || (rc = buf[-1]) == 0 || rc == 0xff) {
+        if (text == NULL || (users = text[-1]) == 0 || users == 0xff) {
+            /* not holding a shared buffer: keep it only if it is small and long enough */
             if (len == 0) {
                 CALL(String_Tidy, self, 1);
-                return self;
+                return (uint8_t *)self;
             }
-            cap = FIELD(uint32_t, self, 0xc);
-            if (!(cap <= 0x1f && cap >= len)) {
+            room = self->room;
+            if (!(room <= 0x1f && room >= len)) {
                 CALL(String_Tidy, self, 1);
                 needAlloc = 1;
             }
         } else {
             if (len == 0) {
-                buf[-1] = (uint8_t)(rc - 1);
+                text[-1] = (uint8_t)(users - 1);
                 CALL(String_Tidy, self, 0);
-                return self;
+                return (uint8_t *)self;
             }
             needAlloc = 1;
         }
@@ -44,11 +45,12 @@ GAME_FN(0x40e960, THISCALL, uint8_t *, String_Construct, (uint8_t *self, const c
             CALL(String_Grow, self, len);
         }
     }
-    dst = FIELD(uint8_t *, self, 4);
+
+    dst = (uint8_t *)self->text;
     for (i = 0; i < len; i++) {
         dst[i] = (uint8_t)src[i];
     }
-    FIELD(uint32_t, self, 8) = len;
-    FIELD(uint8_t *, self, 4)[len] = 0;
-    return self;
+    self->length = len;
+    self->text[len] = 0;
+    return (uint8_t *)self;
 }

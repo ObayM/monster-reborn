@@ -182,8 +182,8 @@ GAME_FN(0x49eab0, THISCALL, uint32_t, Canvas_DrawQuadKeyed,
     uint32_t mc8 = y3 - y2;
 
     uint32_t ofs = (idx0 + idx0 * 2u) << 2;
-    uint32_t t1 = Rd32(0x5dc18c + ofs);
-    uint32_t t2 = Rd32(0x5dc190 + ofs);
+    uint32_t t1 = Rd32(ADDR(Canvas_QuadKeyedCornerA) + ofs);
+    uint32_t t2 = Rd32(ADDR(Canvas_QuadKeyedCornerB) + ofs);
 
     uint32_t p0x = Rd32(posPtr + idx0 * 8u);
     uint32_t p0y = Rd32(posPtr + idx0 * 8u + 4u);
@@ -203,7 +203,7 @@ GAME_FN(0x49eab0, THISCALL, uint32_t, Canvas_DrawQuadKeyed,
         other = t1;
     }
 
-    uint32_t third = Rd32(0x5dc194 + ofs);
+    uint32_t third = Rd32(ADDR(Canvas_QuadKeyedCornerD) + ofs);
 
     uint32_t posOtherY = Rd32(posPtr + other * 8u + 4u);
     uint32_t m5c = posOtherY - y0;

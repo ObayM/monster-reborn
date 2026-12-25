@@ -11,10 +11,10 @@ GAME_FN(0x4a6720, THISCALL, uint32_t, DirectKeyboard_Open, (DirectKeyboard *self
     uint32_t *device_slot = &self->device;
     DirectInput *input = (DirectInput *)(uintptr_t)DirectInput_Object;
     uint32_t *com = (uint32_t *)input->version3;
-    if (CALL_STD(((uint32_t *)*com)[3], com, 0x5ddb50, device_slot, 0) != 0) return 7;
+    if (CALL_STD(((uint32_t *)*com)[3], com, ADDR(Input_GuidSysKeyboard), device_slot, 0) != 0) return 7;
 
     uint32_t *device = (uint32_t *)*device_slot;
-    if (CALL_STD(((uint32_t *)*device)[0x2c / 4], device, 0x5ddc98) != 0) {
+    if (CALL_STD(((uint32_t *)*device)[0x2c / 4], device, ADDR(Data_DIKbDataFormat)) != 0) {
         device = (uint32_t *)*device_slot;
         if (device) {
             CALL_STD(((uint32_t *)*device)[2], device);

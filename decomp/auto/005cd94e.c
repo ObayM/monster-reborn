@@ -2,11 +2,11 @@
 
 /* the C library's GetStringTypeW: goes through the byte version where the system has no wide one */
 GAME_FN(0x5cd94e, CDECLCALL, uint32_t, CRT_GetStringTypeW, (uint32_t info, const uint16_t *text, int length, uint16_t *types, uint32_t codepage, uint32_t locale)) {
-    uint32_t *mode = &GAME_VAR(uint32_t, 0xa53c78);
+    uint32_t *mode = &CRT_StringTypeWMode;
     uint16_t probe[2];
     if (*mode == 0) {
-        if (WIN32(GetStringTypeW, 1, 0x5dde70, 1, probe)) *mode = 1;
-        else if (WIN32(GetStringTypeA, 0, 1, 0x5f3298, 1, probe)) *mode = 2;
+        if (WIN32(GetStringTypeW, 1, ADDR(Crt_CharTypes), 1, probe)) *mode = 1;
+        else if (WIN32(GetStringTypeA, 0, 1, ADDR(DeckTable_SearchText), 1, probe)) *mode = 2;
         else return 0;
     }
     if (*mode == 1) return WIN32(GetStringTypeW, info, text, length, types);

@@ -1,40 +1,43 @@
-#include "../decomp.h"
+#include "../pixels.h"
 
-/* map/tree iterator decrement: moves *it to the in-order predecessor node */
+/* std::map/set iterator decrement (_Dec): move *it to the in-order predecessor, under the container lock.
+ * The flag at +0x10 marks the head node, whose parent is the root and whose right child is the largest entry. */
 GAME_FN(0x45e0b0, THISCALL, uint32_t, ObjectSet_PrevNode, (uint32_t **it)) {
     uint32_t lock;
-    uint32_t *node;
-    uint32_t nil;
+
     CALL(CritSec_Enter, &lock);
-    node = *it;
-    if (node[4] == 0 && ((uint32_t *)((uint32_t *)node[1])[1]) == node) {
-        *it = (uint32_t *)node[2];
+    uint32_t *node = *it;
+    if (FIELD(uint32_t, node, 0x10) == 0
+        && (uint32_t *)FIELD(uint32_t, FIELD(uint32_t, node, 4), 4) == node) {
+        /* the head node: step back to the largest entry */
+        *it = (uint32_t *)FIELD(uint32_t, node, 8);
     } else {
-        uint32_t *left = (uint32_t *)node[0];
-        nil = ObjectSet_Nil;
-        if ((uint32_t)left != nil) {
-            uint32_t *esi = left;
-            uint32_t *r;
+        uint32_t *left = (uint32_t *)FIELD(uint32_t, node, 0);
+        uint32_t *nil = (uint32_t *)ObjectSet_Nil;
+        if (left != nil) {
+            /* the largest entry of the left subtree */
+            uint32_t *max = left;
             CALL(CritSec_Enter, &lock);
-            r = (uint32_t *)esi[2];
-            if ((uint32_t)r != ObjectSet_Nil) {
-                uint32_t n2 = ObjectSet_Nil;
+            uint32_t *right = (uint32_t *)FIELD(uint32_t, max, 8);
+            if (right != (uint32_t *)ObjectSet_Nil) {
+                nil = (uint32_t *)ObjectSet_Nil;
                 do {
-                    esi = r;
-                    r = (uint32_t *)esi[2];
-                } while ((uint32_t)r != n2);
+                    max = right;
+                    right = (uint32_t *)FIELD(uint32_t, right, 8);
+                } while (right != nil);
             }
             CALL_THIS(AT_CritSec_Leave, &lock);
-            *it = esi;
+            *it = max;
         } else {
-            uint32_t *p = (uint32_t *)node[1];
-            if (*it == (uint32_t *)p[0]) {
+            /* no left child: climb up while the node is a left child itself */
+            uint32_t *parent = (uint32_t *)FIELD(uint32_t, node, 4);
+            if (node == (uint32_t *)FIELD(uint32_t, parent, 0)) {
                 do {
-                    *it = p;
-                    p = (uint32_t *)p[1];
-                } while (*it == (uint32_t *)p[0]);
+                    *it = parent;
+                    parent = (uint32_t *)FIELD(uint32_t, parent, 4);
+                } while (*it == (uint32_t *)FIELD(uint32_t, parent, 0));
             }
-            *it = p;
+            *it = parent;
         }
     }
     return CALL_THIS(AT_CritSec_Leave, &lock);

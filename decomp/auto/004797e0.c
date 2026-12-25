@@ -1,7 +1,7 @@
 #include "../types/direct_input.h"
 #include "../types/keys.h"
 
-/* The key bindings of every action: keyboard at +0x5cc, the pad at +0x7e0. */
+/* The key bindings of every action. */
 GAME_FN(0x4797e0, THISCALL, uint32_t, GameKeys_Construct, (GameKeys *self)) {
     DirectKeyboard *keyboard = (DirectKeyboard *)((uint8_t *)self + 0x5cc);
     Pad *pad = (Pad *)((uint8_t *)self + 0x7e0);

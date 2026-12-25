@@ -1,7 +1,6 @@
 #include "../types/win_app.h"
 
-/* Creates the window, runs the program and tears the window down. Runs as the thread body,
- * with the Thread base of the program as this. */
+/* Creates the window, runs the program and tears the window down. */
 GAME_FN(0x493ab0, THISCALL, void, WinApp_ThreadMain, (uint8_t *self))
 {
     uint8_t *frame = (uint8_t *)guest_frame();

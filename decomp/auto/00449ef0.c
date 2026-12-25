@@ -38,7 +38,7 @@ static void ZeroTail_449ef0(uint8_t *base, uint32_t from, uint32_t total) {
     }
 }
 
-/* Reads or writes a deck record: 80 main cards and two lists of 15, each with a 16-bit count. */
+/* Reads or writes a deck record. */
 GAME_FN(0x449ef0, CDECLCALL, uint32_t, Stream_XferDeck, (uint8_t *stream, uint8_t *deck)) {
     /* the card kind travels through this scratch slot of the original frame, its address is handed to the stream */
     uint8_t *frame = (uint8_t *)guest_frame();

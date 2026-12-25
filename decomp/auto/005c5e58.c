@@ -4,10 +4,10 @@
 GAME_FN(0x5c5e58, CDECLCALL, uint32_t, Crt_WinMainStartup, (void)) {
     uint32_t version = WIN32(GetVersion);
     uint32_t minor = version >> 8 & 0xff, major = version & 0xff;
-    GAME_VAR(uint32_t, 0xa539a0) = minor;
-    GAME_VAR(uint32_t, 0xa5399c) = major;
-    GAME_VAR(uint32_t, 0xa53998) = major << 8 | minor;
-    GAME_VAR(uint32_t, 0xa53994) = version >> 16;
+    Crt_WinMinor = minor;
+    Crt_WinMajor = major;
+    Crt_WinVersion = major << 8 | minor;
+    Crt_OsVersion = version >> 16;
 
     if (!CALL(Crt_HeapInit, 1)) CALL(Crt_FastErrorExit, 0x1c);
     if (!CALL(Crt_InitThreadData)) CALL(Crt_FastErrorExit, 0x10);

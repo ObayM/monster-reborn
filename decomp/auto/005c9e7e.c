@@ -22,22 +22,22 @@ GAME_FN(0x5c9e7e, CDECLCALL, uint32_t, Time_CheckDstRange, (uint8_t *time_fields
             if (GAME_VAR(uint16_t, 0xa53b00) == 0) {
                 Call5ca02a(1, 1, year,
                            GAME_VAR(uint16_t, 0xa53b02),
-                           GAME_VAR(uint16_t, 0xa53b06),
+                           Time_DstStartHour,
                            GAME_VAR(uint16_t, 0xa53b04),
                            0,
-                           GAME_VAR(uint16_t, 0xa53b08),
-                           GAME_VAR(uint16_t, 0xa53b0a),
-                           GAME_VAR(uint16_t, 0xa53b0c),
-                           GAME_VAR(uint16_t, 0xa53b0e));
+                           Time_DstStartMinute,
+                           Time_DstEndMonth,
+                           Time_DstEndDayRule,
+                           Time_DstEndHour);
             } else {
                 Call5ca02a(1, 0, year,
                            GAME_VAR(uint16_t, 0xa53b02),
                            0, 0,
-                           GAME_VAR(uint16_t, 0xa53b06),
-                           GAME_VAR(uint16_t, 0xa53b08),
-                           GAME_VAR(uint16_t, 0xa53b0a),
-                           GAME_VAR(uint16_t, 0xa53b0c),
-                           GAME_VAR(uint16_t, 0xa53b0e));
+                           Time_DstStartHour,
+                           Time_DstStartMinute,
+                           Time_DstEndMonth,
+                           Time_DstEndDayRule,
+                           Time_DstEndHour);
             }
             if (GAME_VAR(uint16_t, 0xa53aac) == 0) {
                 Call5ca02a(0, 1, FIELD(uint32_t, time_fields, 0x14),

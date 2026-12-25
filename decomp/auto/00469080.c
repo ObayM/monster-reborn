@@ -1,43 +1,53 @@
-#include "../decomp.h"
+#include "../types/deck_table.h"
+
+/* one entry of a row table: the card number sits at +4 */
+typedef struct CursorRowEntry {
+    uint8_t  pad00[4];
+    uint32_t card;         /* 0x04 */
+    uint8_t  pad08[8];
+} CursorRowEntry;
+_Static_assert(sizeof(CursorRowEntry) == 0x10, "CursorRowEntry");
+
+/* one 0x10-stride slot per deck row, pointing at that row's entry table */
+typedef struct CursorRowSlot {
+    CursorRowEntry *entries; /* 0x00 */
+    uint8_t  pad04[0x0c];
+} CursorRowSlot;
+_Static_assert(sizeof(CursorRowSlot) == 0x10, "CursorRowSlot");
 
 typedef struct Unk469080 {
-    uint8_t  pad00[4];     /* 0x00 */
-    uint32_t mode;         /* 0x04 */
-    uint8_t  pad08[4];     /* 0x08 */
-    uint32_t idx0c;        /* 0x0c */
-    uint32_t idx10;        /* 0x10 */
-    uint8_t  pad14[8];     /* 0x14 */
-    int32_t  idx1c;        /* 0x1c */
-    uint8_t  pad20[4];     /* 0x20 */
-    uint8_t  slot24[0x30]; /* 0x24 inline 0x10-stride slots, each holding a table pointer */
-    uint8_t *tbl54;        /* 0x54 pointer to a 0x10-stride table */
+    uint8_t  pad00[4];
+    uint32_t mode;         /* 0x04  1: take the row the cursor is on, 2: always the trunk */
+    uint8_t  pad08[4];
+    uint32_t index;        /* 0x0c  entry in the row's table */
+    uint32_t trunk_index;  /* 0x10  entry in the trunk's table */
+    uint8_t  pad14[8];
+    int32_t  row;          /* 0x1c  the row the cursor is on */
+    uint8_t  pad20[4];
+    CursorRowSlot rows[4]; /* 0x24  main, side, fusion and trunk */
 } Unk469080;
-_Static_assert(offsetof(Unk469080, mode) == 0x04 && offsetof(Unk469080, idx0c) == 0x0c &&
-               offsetof(Unk469080, idx10) == 0x10 && offsetof(Unk469080, idx1c) == 0x1c &&
-               offsetof(Unk469080, slot24) == 0x24 && offsetof(Unk469080, tbl54) == 0x54, "Unk469080");
+_Static_assert(offsetof(Unk469080, mode) == 0x04 && offsetof(Unk469080, index) == 0x0c &&
+               offsetof(Unk469080, trunk_index) == 0x10 && offsetof(Unk469080, row) == 0x1c &&
+               offsetof(Unk469080, rows) == 0x24, "Unk469080");
 
-/* looks up an entry value (field at +4 of a 0x10-stride table) selected by a mode and indices */
+/* the card number under the cursor, reporting the row and the entry in it */
 GAME_FN(0x469080, THISCALL, uint32_t, DeckTable_GetCursorCard,
-        (Unk469080 *self, uint32_t *outA, uint32_t *outB)) {
-    uint32_t ret = 0;
-    int32_t idx = self->idx1c;
-    if (idx < 0) {
-        return ret;
-    }
+        (Unk469080 *self, uint32_t *out_row, uint32_t *out_index)) {
+    int32_t row = self->row;
+    if (row < 0)
+        return 0;
     uint32_t mode = self->mode;
     if (mode == 1) {
-        uint32_t idxu = (uint32_t)idx;
-        *outA = idxu;
-        uint32_t i2 = self->idx0c;
-        *outB = i2;
-        const uint8_t *slot = *(const uint8_t **)(self->slot24 + (idxu << 4));
-        ret = *(const uint32_t *)(slot + (i2 << 4) + 4);
-    } else if (mode == 2) {
-        *outA = 3;
-        uint32_t i2 = self->idx10;
-        *outB = i2;
-        const uint8_t *tbl = self->tbl54;
-        ret = *(const uint32_t *)(tbl + (i2 << 4) + 4);
+        *out_row = (uint32_t)row;
+        uint32_t index = self->index;
+        *out_index = index;
+        return self->rows[row].entries[index].card;
     }
-    return ret;
+    if (mode == 2) {
+        *out_row = DECK_ROW_TRUNK;
+        uint32_t index = self->trunk_index;
+        *out_index = index;
+        return self->rows[DECK_ROW_TRUNK].entries[index].card;
+    }
+    return 0;
 }

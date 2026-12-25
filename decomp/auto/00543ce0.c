@@ -10,7 +10,7 @@ GAME_FN(0x543ce0, STDCALL, uint32_t, GameFile_SaveLines, (String *path, Vector *
     else
         count = (int32_t)(lines->last - entry) >> 4;
 
-    uint32_t handle = CALL(Crt_FOpen, String_Text(path), 0x5eca74);
+    uint32_t handle = CALL(Crt_FOpen, String_Text(path), ADDR(GameFile_WriteMode));
     if (handle == 0)
         return 1;
 

@@ -9,105 +9,108 @@ struct ShElem {
 };
 _Static_assert(offsetof(ShElem, obj) == 4 && offsetof(ShElem, next) == 8 && offsetof(ShElem, prev) == 0xc, "ShElem");
 
-static void ShElem_AssignInl_478670(ShElem *d, ShElem *s) {
-    CALL_THIS(((uint32_t *)d->vtbl)[1], d);
-    if (s->next) {
-        d->next = s;
-        d->prev = s->prev;
-        s->prev->next = d;
-        s->prev = d;
+static void ShElem_AssignInl_478670(ShElem *dst, ShElem *src) {
+    CALL_THIS(((uint32_t *)dst->vtbl)[1], dst);
+    if (src->next) {
+        dst->next = src;
+        dst->prev = src->prev;
+        src->prev->next = dst;
+        src->prev = dst;
     }
-    d->obj = s->obj;
+    dst->obj = src->obj;
 }
 
-/* vector<ShElem>::insert(pos, n, value) with 16-byte elements */
-GAME_FN(0x478670, THISCALL, void, Vector8_InsertCopies, (uint32_t *self, ShElem *pos, uint32_t n, ShElem *val)) {
-    ShElem *end = (ShElem *)self[2];
-    if ((uint32_t)(((int32_t)((char *)self[3] - (char *)end)) >> 4) < n) {
-        ShElem *begin = (ShElem *)self[1];
+/* vector<ShElem>::insert(pos, count, value) with 16-byte elements */
+GAME_FN(0x478670, THISCALL, void, Vector8_InsertCopies, (uint32_t *self, ShElem *pos, uint32_t count, ShElem *value)) {
+    ShElem *last = (ShElem *)self[2];
+    if ((uint32_t)(((int32_t)((char *)self[3] - (char *)last)) >> 4) < count) {
+        /* not enough room: allocate a bigger array and rebuild it around the inserted copies */
+        ShElem *first = (ShElem *)self[1];
         uint32_t grow;
         int32_t size, total, alloc;
-        ShElem *buf, *d, *s, *e;
-        if (begin == 0) {
-            grow = n;
+        ShElem *buf, *dst, *src, *end;
+        if (first == 0) {
+            grow = count;
         } else {
-            uint32_t sz = (uint32_t)(((int32_t)((char *)end - (char *)begin)) >> 4);
-            grow = (n < sz) ? sz : n;
+            uint32_t old_size = (uint32_t)(((int32_t)((char *)last - (char *)first)) >> 4);
+            grow = (count < old_size) ? old_size : count;
         }
-        if (begin == 0) size = 0;
-        else size = ((int32_t)((char *)end - (char *)begin)) >> 4;
+        if (first == 0) size = 0;
+        else size = ((int32_t)((char *)last - (char *)first)) >> 4;
         total = (int32_t)grow + size;
         alloc = total < 0 ? 0 : total;
         buf = (ShElem *)CALL(Mem_Alloc, (uint32_t)alloc << 4);
-        d = buf;
-        for (s = (ShElem *)self[1]; s != pos; s++) {
-            CALL(SharedRef_CopyArray, d, s);
-            d++;
+        dst = buf;
+        for (src = (ShElem *)self[1]; src != pos; src++) {
+            CALL(SharedRef_CopyArray, dst, src);
+            dst++;
         }
         {
-            ShElem *f = d;
-            uint32_t c = n;
-            if (c != 0) {
-                while (c != 0) {
-                    CALL(SharedRef_CopyArray, f, val);
-                    f++;
-                    c--;
+            ShElem *fill = dst;
+            uint32_t left = count;
+            if (left != 0) {
+                while (left != 0) {
+                    CALL(SharedRef_CopyArray, fill, value);
+                    fill++;
+                    left--;
                 }
             }
         }
-        d = d + n;
-        e = (ShElem *)self[2];
-        for (s = pos; s != e; s++) {
-            CALL(SharedRef_CopyArray, d, s);
-            d++;
+        dst = dst + count;
+        end = (ShElem *)self[2];
+        for (src = pos; src != end; src++) {
+            CALL(SharedRef_CopyArray, dst, src);
+            dst++;
         }
-        e = (ShElem *)self[2];
-        for (s = (ShElem *)self[1]; s != e; s++) {
-            CALL_THIS(((uint32_t *)s->vtbl)[0], s, 0);
+        end = (ShElem *)self[2];
+        for (src = (ShElem *)self[1]; src != end; src++) {
+            CALL_THIS(((uint32_t *)src->vtbl)[0], src, 0);
         }
         CALL(Mem_Free, self[1]);
         {
-            uint32_t old = self[1];
+            uint32_t old_first = self[1];
             self[3] = ((uint32_t)total << 4) + (uint32_t)buf;
-            if (old == 0) {
+            if (old_first == 0) {
                 self[1] = (uint32_t)buf;
-                self[2] = (n << 4) + (uint32_t)buf;
+                self[2] = (count << 4) + (uint32_t)buf;
             } else {
                 self[1] = (uint32_t)buf;
-                self[2] = ((uint32_t)((((int32_t)(self[2] - old)) >> 4) + (int32_t)n) << 4) + (uint32_t)buf;
+                self[2] = ((uint32_t)((((int32_t)(self[2] - old_first)) >> 4) + (int32_t)count) << 4) + (uint32_t)buf;
             }
         }
         return;
     }
-    if ((uint32_t)(((int32_t)((char *)end - (char *)pos)) >> 4) < n) {
-        uint32_t bytes = n << 4;
-        ShElem *p, *dst, *e2;
-        uint32_t cnt;
+    if ((uint32_t)(((int32_t)((char *)last - (char *)pos)) >> 4) < count) {
+        /* the inserted copies reach past the end: copy the tail up, fill the rest with value */
+        uint32_t bytes = count << 4;
+        ShElem *src, *dst, *end;
+        uint32_t left;
         dst = (ShElem *)((char *)pos + bytes);
-        for (p = pos; p != end; p++) {
-            CALL(SharedRef_CopyArray, dst, p);
+        for (src = pos; src != last; src++) {
+            CALL(SharedRef_CopyArray, dst, src);
             dst++;
         }
-        e2 = (ShElem *)self[2];
-        cnt = n - (uint32_t)(((int32_t)((char *)e2 - (char *)pos)) >> 4);
-        while (cnt != 0) {
-            CALL(SharedRef_CopyArray, e2, val);
-            e2++;
-            cnt--;
+        end = (ShElem *)self[2];
+        left = count - (uint32_t)(((int32_t)((char *)end - (char *)pos)) >> 4);
+        while (left != 0) {
+            CALL(SharedRef_CopyArray, end, value);
+            end++;
+            left--;
         }
-        e2 = (ShElem *)self[2];
-        for (p = pos; p != e2; p++) {
-            CALL(SharedRef_Assign, p, val);
+        end = (ShElem *)self[2];
+        for (src = pos; src != end; src++) {
+            CALL(SharedRef_Assign, src, value);
         }
         self[2] = self[2] + bytes;
         return;
     }
-    if (n != 0) {
-        uint32_t bytes = n << 4;
-        ShElem *src = (ShElem *)((char *)end - bytes);
-        ShElem *dst = end;
-        ShElem *p, *lim;
-        for (p = src; p != end; p++) {
+    if (count != 0) {
+        /* everything fits: shift the tail up from the end, then write value into the gap */
+        uint32_t bytes = count << 4;
+        ShElem *src = (ShElem *)((char *)last - bytes);
+        ShElem *dst = last;
+        ShElem *p, *limit;
+        for (p = src; p != last; p++) {
             CALL(SharedRef_CopyArray, dst, p);
             dst++;
         }
@@ -118,9 +121,9 @@ GAME_FN(0x478670, THISCALL, void, Vector8_InsertCopies, (uint32_t *self, ShElem 
             dst--;
             if (dst != src) ShElem_AssignInl_478670(dst, src);
         }
-        lim = (ShElem *)((char *)pos + bytes);
-        for (p = pos; p != lim; p++) {
-            if (p != val) ShElem_AssignInl_478670(p, val);
+        limit = (ShElem *)((char *)pos + bytes);
+        for (p = pos; p != limit; p++) {
+            if (p != value) ShElem_AssignInl_478670(p, value);
         }
         self[2] = self[2] + bytes;
     }

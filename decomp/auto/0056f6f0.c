@@ -1,6 +1,6 @@
 #include "../types/duel.h"
 
-/* the race of the monster in this place, as if the card put down as number without_stamp weren't there */
+/* its race if the card put down as number param_3 weren't there */
 GAME_FN(0x56f6f0, CDECLCALL, uint32_t, Monster_RaceWithout, (uint32_t player, int32_t place, uint32_t without_stamp)) {
     uint8_t *table = (uint8_t *)ADDR(Place_Card);
     uint32_t side = player & 1;

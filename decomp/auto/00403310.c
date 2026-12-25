@@ -150,7 +150,7 @@ build_reaction:
             }
 
             digits = CALL(String_FromInt64, &number, bust_up, (uint32_t)((int32_t)bust_up >> 31), 2);
-            suffix_text = CALL(String_ConcatCStr, &suffix, digits, 0x5eb55c);
+            suffix_text = CALL(String_ConcatCStr, &suffix, digits, ADDR(Text_TxtSuffix));
             CALL(String_AppendSub, &file_name, suffix_text, 0, String_NoPosition);
 
             if (suffix.text != 0) Release_String_Text((uint8_t *)suffix.text);

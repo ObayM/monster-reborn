@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* in a player's hand, limited cards first, then the cards the computer likes */
+/* in a player's hand, limited cards first */
 GAME_FN(0x5b0420, CDECLCALL, int32_t, Cpu_FindGoodCard, (uint32_t player))
 {
     uint32_t side = player & 1u;

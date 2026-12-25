@@ -83,7 +83,7 @@ GAME_FN(0x4a02f0, THISCALL, uint32_t, Canvas_DrawRotatedKeyed, (uint32_t self, u
             x2 = scaledW + baseX;
             FIELD(uint32_t, fr, 0x2c) = baseX;
 
-            initFlag = GAME_VAR(uint8_t, 0x5f3533);
+            initFlag = Canvas_CosinesBReady;
             FIELD(uint32_t, fr, 0x30) = y2;
             FIELD(uint32_t, fr, 0x38) = y2;
             centerY = yoff + baseY;
@@ -93,7 +93,7 @@ GAME_FN(0x4a02f0, THISCALL, uint32_t, Canvas_DrawRotatedKeyed, (uint32_t self, u
             FIELD(uint32_t, fr, 0x34) = x2;
 
             if ((initFlag & 1u) == 0) {
-                GAME_VAR(uint8_t, 0x5f3533) = (uint8_t)(initFlag | 1u);
+                Canvas_CosinesBReady = (uint8_t)(initFlag | 1u);
                 CALL(Cosines_Init, 0x5f3532);
                 CALL(Exit_Register, AT_Canvas_DoNothing1);
             }

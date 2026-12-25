@@ -47,10 +47,10 @@ GAME_FN(0x5571f0, CDECLCALL, uint32_t, Wipe_SwayRows2,
               (uint32_t)(uintptr_t)(frame + 0x08),
               (uint32_t)(uintptr_t)frame);
 
-    uint8_t flags = GAME_VAR(uint8_t, 0xa52ecb);
+    uint8_t flags = Wipe_Cosines2Ready;
     if ((flags & 1u) == 0) {
-        GAME_VAR(uint8_t, 0xa52ecb) = (uint8_t)(flags | 1u);
-        CALL(Cosines_Init, (void *)(uintptr_t)0xa52eca);
+        Wipe_Cosines2Ready = (uint8_t)(flags | 1u);
+        CALL(Cosines_Init, (void *)(uintptr_t)ADDR(Wipe_Cosines));
         CALL(Exit_Register, (const char *)AT_Cosines_Destruct3);
     }
 

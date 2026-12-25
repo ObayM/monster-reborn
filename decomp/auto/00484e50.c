@@ -1,43 +1,44 @@
-#include "../decomp.h"
+#include "../types/screen.h"
 
-/* destructor for a large object: releases two shared refs, then tears down embedded sub-objects */
-static void SharedRefDtor_484e50(uint32_t *p, uint32_t vt) {
-    uint32_t *nx;
-    p[0] = vt;
-    nx = (uint32_t *)p[2];
-    if (nx) {
-        if (nx == p) {
-            if (p[1]) {
-                CALL_THIS(*(uint32_t *)FIELD(uint32_t, p[1], 0), p[1], 1);
-            }
+/* lets a SharedRef go: removes it from its ring, deleting the object when it was the only holder */
+static void SharedRef_Destruct(SharedRef *ref, uint32_t vtable)
+{
+    ref->vtbl = vtable;
+    SharedRef *next = ref->next;
+    if (next) {
+        if (next == ref) {
+            if (ref->obj)
+                CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, ref->obj, 0), 0), ref->obj, 1);
         } else {
-            nx[3] = p[3];
-            FIELD(uint32_t, p[3], 8) = p[2];
+            next->prev = ref->prev;
+            ((SharedRef *)ref->prev)->next = ref->next;
         }
-        p[3] = 0;
-        p[2] = 0;
+        ref->prev = NULL;
+        ref->next = NULL;
     }
-    p[1] = 0;
-    p[0] = ADDR(BaseRef_Vtable);
+    ref->obj = NULL;
+    ref->vtbl = ADDR(BaseRef_Vtable);
 }
 
-static void SubObjDtor_484e50(uint32_t esi) {
-    CALL(String_Tidy, esi + 0x7c, 1);
-    FIELD(uint32_t, esi, 0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), esi, 0x7fffffff);
-    CALL(OwnVec_DeleteAll, esi + 0x5c);
-    CALL(OwnVec_Clear, esi + 0x5c);
-    CALL(AssetList_Destruct, esi);
+/* frees a layout's name and its pictures, then tears down the image list */
+static void Layout_Destruct(Layout *layout)
+{
+    CALL(String_Tidy, &layout->name, 1);
+    layout->list.vtbl = ADDR(ImageList_Vtable);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), layout, 0x7fffffff);
+    CALL(OwnVec_DeleteAll, &layout->list.images);
+    CALL(OwnVec_Clear, &layout->list.images);
+    CALL(AssetList_Destruct, layout);
 }
 
-GAME_FN(0x484e50, THISCALL, void, TitleScreen_Destruct, (uint32_t self)) {
-    SharedRefDtor_484e50((uint32_t *)(self + 0x1b4), ADDR(MessageBoxRef_Vtable));
-    SharedRefDtor_484e50((uint32_t *)(self + 0x1a4), ADDR(FileWindowRef_Vtable));
-    FIELD(uint32_t, self, 0x13c) = ADDR(Control_Vtable);
-    FIELD(uint32_t, self, 0x140) = ADDR(MouseRef_Vtable);
-    CALL(SharedRef_Unlink, self + 0x140);
-    FIELD(uint32_t, self, 0x140) = ADDR(BaseRef_Vtable);
-    SubObjDtor_484e50(self + 0xb0);
-    SubObjDtor_484e50(self + 0x24);
-    FIELD(uint32_t, self, 0) = ADDR(Screen_BaseVtable);
+GAME_FN(0x484e50, THISCALL, void, TitleScreen_Destruct, (TitleScreen *self)) {
+    SharedRef_Destruct(&self->message_box, ADDR(MessageBoxRef_Vtable));
+    SharedRef_Destruct(&self->file_window, ADDR(FileWindowRef_Vtable));
+    self->volume.vtbl = ADDR(Control_Vtable);
+    self->volume.game.vtbl = ADDR(MouseRef_Vtable);
+    CALL(SharedRef_Unlink, &self->volume.game);
+    self->volume.game.vtbl = ADDR(BaseRef_Vtable);
+    Layout_Destruct(&self->options);
+    Layout_Destruct(&self->pictures);
+    self->screen.vtbl = ADDR(Screen_BaseVtable);
 }

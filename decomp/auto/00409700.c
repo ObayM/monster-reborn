@@ -28,7 +28,7 @@ GAME_FN(0x409700, CDECLCALL, void, Command_PutOnField, (void)) {
             uint32_t word = *(uint32_t *)card;
             word &= 0xff1fffff;
             *(uint32_t *)card = word;
-            CALL(Card_Copy, ADDR(Moving_Card), card);        /* 0xa558b0: &Moving_Card */
+            CALL(Card_Copy, ADDR(Moving_Card), card);        /* Moving_Card: &Moving_Card */
 
             uint32_t base = ((((to & 0xff) << 5) | (zone & 0x1f)) << 1);
             uint32_t player_bit = player;

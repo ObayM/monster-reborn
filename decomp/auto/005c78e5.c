@@ -2,10 +2,10 @@
 
 /* the C library's LCMapStringA: goes through the wide version where the system has one */
 GAME_FN(0x5c78e5, CDECLCALL, int, Crt_MapLocaleString, (uint32_t locale, uint32_t flags, const char *text, int length, char *out, int out_length, uint32_t codepage, int strict)) {
-    int *mode = &GAME_VAR(int, 0xa539f4);
+    int *mode = &GAME_VAR(int, ADDR(Locale_MapMode));
     if (*mode == 0) {
-        if (WIN32(LCMapStringW, 0, 0x100, 0x5dde70, 1, 0, 0)) *mode = 1;
-        else if (WIN32(LCMapStringA, 0, 0x100, 0x5f3298, 1, 0, 0)) *mode = 2;
+        if (WIN32(LCMapStringW, 0, 0x100, ADDR(Crt_CharTypes), 1, 0, 0)) *mode = 1;
+        else if (WIN32(LCMapStringA, 0, 0x100, ADDR(DeckTable_SearchText), 1, 0, 0)) *mode = 2;
         else return 0;
     }
     if (length > 0) length = CALL(Crt_StrNLen, text, length);

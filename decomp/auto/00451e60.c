@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../types/surface.h"
 
 typedef struct GfxSub {
     uint32_t vtbl;    /* 0x00 */
@@ -38,8 +38,7 @@ _Static_assert(offsetof(Obj, flag04) == 0x04 && offsetof(Obj, field10) == 0x10 &
 /* lazily creates the display device, prepares the render target for this object and blits an entry */
 GAME_FN(0x451e60, THISCALL, uint32_t, DuelEndEffect_Draw, (Obj *self, void *iface))
 {
-    uint32_t g = (uint32_t)Game_Instance;
-    GfxRoot *root = (GfxRoot *)g;
+    GfxRoot *root = (GfxRoot *)Game_Instance;
 
     if (root->sub.device == 0) {
         uint32_t created = CALL(Surface_MakeNew);
@@ -50,27 +49,25 @@ GAME_FN(0x451e60, THISCALL, uint32_t, DuelEndEffect_Draw, (Obj *self, void *ifac
             root->sub.prev = (uint32_t)&root->sub;
             root->sub.next = (uint32_t)&root->sub;
         }
-        uint32_t dev = root->sub.device;
-        CALL_THIS(((uint32_t *)(*(uint32_t *)dev))[0x1a], (void *)dev, 800, 600, 0);
-        uint32_t dev2 = root->sub.device;
-        *(uint8_t *)(dev2 + 0x7a) = 1;
+        Surface *device = (Surface *)root->sub.device;
+        VCALL(device, SURFACE_CREATE_CLEARED, 800, 600, 0);
+        device = (Surface *)root->sub.device;
+        device->keep_pixels = 1;
     }
 
-    uint32_t dev = root->sub.device;
-    CALL_THIS(((uint32_t *)(*(uint32_t *)iface))[3], iface, dev, 0, 0, 0, 0, 0);
+    Surface *device = (Surface *)root->sub.device;
+    VCALL(iface, SURFACE_DRAW, device, 0, 0, 0, 0, 0);
 
-    int32_t edi_val;
-    int32_t v = (int32_t)self->field10;
-    if (v < 0x80) {
-        uint32_t idx = ((uint32_t)v - 0x80u) & 0x1ffu;
-        edi_val = Math_Cosines[idx] >> 8;
-    } else if (v <= 0x200) {
-        edi_val = 0xff;
-    } else if (v < 0x280) {
-        uint32_t idx = (uint32_t)v & 0x1ffu;
-        edi_val = Math_Cosines[idx] >> 8;
+    int32_t progress = (int32_t)self->field10;
+    int32_t fade;
+    if (progress < 0x80) {
+        fade = Math_Cosines[((uint32_t)progress - 0x80u) & 0x1ffu] >> 8;
+    } else if (progress <= 0x200) {
+        fade = 0xff;
+    } else if (progress < 0x280) {
+        fade = Math_Cosines[(uint32_t)progress & 0x1ffu] >> 8;
     } else {
-        edi_val = 0;
+        fade = 0;
         self->flag04 = 0;
     }
 
@@ -88,5 +85,5 @@ GAME_FN(0x451e60, THISCALL, uint32_t, DuelEndEffect_Draw, (Obj *self, void *ifac
 
     r = *(uint32_t *)slot_addr;
     uint32_t surf = *(uint32_t *)(self->arr7c + r * 8 + 4);
-    return CALL_THIS(((uint32_t *)(*(uint32_t *)iface))[0x50 / 4], iface, surf, 400, 300, 0, (uint32_t)edi_val);
+    return VCALL(iface, SURFACE_DRAW_ALIGNED, surf, 400, 300, 0, (uint32_t)fade);
 }

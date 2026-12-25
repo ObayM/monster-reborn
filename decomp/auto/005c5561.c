@@ -10,7 +10,7 @@ GAME_FN(0x5c5561, CDECLCALL, void, Crt_ClearMbTables, (void)) {
     Codepage_Current = 0;
     Codepage_IsMultibyte = 0;
     Codepage_Lcid = 0;
-    GAME_VAR(uint32_t, 0xa59720) = 0;
-    GAME_VAR(uint32_t, 0xa59724) = 0;
-    GAME_VAR(uint32_t, 0xa59728) = 0;
+    Codepage_MbTable1 = 0;
+    Codepage_MbTable2 = 0;
+    Codepage_MbTable3 = 0;
 }

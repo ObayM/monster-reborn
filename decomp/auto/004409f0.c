@@ -1,96 +1,96 @@
-#include "../decomp.h"
+#include "../types/dialogs.h"
 
-/* constructs a coin-effect object with its nested subobjects and strings */
-GAME_FN(0x4409f0, THISCALL, uint32_t, CoinDialog_Construct, (void *self_, uint32_t arg)) {
-    uint8_t *s = (uint8_t *)self_;
-    uint8_t *f = (uint8_t *)guest_frame();
-    uint8_t *edi;
+/* builds the coin dialog: the base popup, its text and pictures, and the coin layout it shows */
+GAME_FN(0x4409f0, THISCALL, uint32_t, CoinDialog_Construct, (CoinDialog *self, uint32_t text_id)) {
+    uint8_t *s = (uint8_t *)self;
+    uint8_t *frame = (uint8_t *)guest_frame();
+    Layout *coins;
     uint8_t *stale;
-    uint32_t v[4];
-    uint32_t first_ret, second_ret;
-    uint32_t a1, a2;
+    uint32_t path[4];
+    uint32_t coin_file, prefix;
+    uint32_t width, height;
     uint32_t vtbl, fn;
-    uint32_t p;
-    uint8_t c, dl;
+    uint32_t text;
+    uint8_t users, alloc;
 
-    FIELD(uint32_t, f, 0x14) = (uint32_t)(uintptr_t)s;
+    FIELD(uint32_t, frame, 0x14) = (uint32_t)(uintptr_t)s;
     CALL(ScreenObject_Construct, s, 1u);
 
-    FIELD(uint32_t, s, 0x00) = ADDR(Popup_Vtable);
-    FIELD(uint32_t, s, 0x10) = 0u;
-    FIELD(uint8_t, s, 0x18) = 0;
-    FIELD(uint8_t, s, 0x19) = 0;
-    FIELD(uint32_t, s, 0x0c) = 0x700u;
-    FIELD(uint32_t, s, 0x14) = 0x100u;
+    self->dialog.popup.vtbl = ADDR(Popup_Vtable);
+    self->dialog.popup.answer = 0;
+    self->dialog.popup.dragging = 0;
+    self->dialog.popup.done = 0;
+    self->dialog.popup.layer = 0x700;
+    self->dialog.popup.fade = 0x100;
 
-    FIELD(uint8_t, s, 0x34) = (uint8_t)arg;
-    CALL(String_Tidy, (void *)(s + 0x34), 0u);
+    self->dialog.text.alloc = (uint8_t)text_id;
+    CALL(String_Tidy, &self->dialog.text, 0u);
     CALL(TextStyle_ConstructHolder, (void *)(s + 0x48));
     CALL(Layout_Construct, (void *)(s + 0x5c));
 
-    FIELD(uint32_t, s, 0x00) = ADDR(Dialog_Vtable);
-    CALL(Dialog_LoadText, s, arg, 0u);
+    self->dialog.popup.vtbl = ADDR(Dialog_Vtable);
+    CALL(Dialog_LoadText, s, text_id, 0u);
 
-    edi = s + 0xe8;
-    FIELD(uint32_t, f, 0x4c) = (uint32_t)(uintptr_t)edi;
-    CALL(AssetList_Construct, edi);
+    coins = (Layout *)(s + 0xe8);
+    FIELD(uint32_t, frame, 0x4c) = (uint32_t)(uintptr_t)coins;
+    CALL(AssetList_Construct, coins);
 
-    FIELD(uint32_t, edi, 0x00) = ADDR(ImageList_BaseVtable);
-    CALL(Vector_Construct, (void *)(edi + 0x5c));
+    coins->list.vtbl = ADDR(ImageList_BaseVtable);
+    CALL(Vector_Construct, &coins->list.images);
 
-    FIELD(uint32_t, edi, 0x00) = ADDR(ImageList_Vtable);
-    FIELD(uint8_t, edi, 0x6c) = 0;
-    FIELD(uint32_t, edi, 0x78) = 0u;
-    FIELD(uint32_t, edi, 0x74) = 0u;
-    FIELD(uint32_t, edi, 0x70) = 0u;
+    coins->list.vtbl = ADDR(ImageList_Vtable);
+    coins->list.has_load_options = 0;
+    coins->list.load_option_c = 0;
+    coins->list.load_option_b = 0;
+    coins->list.load_option_a = 0;
 
-    dl = FIELD(uint8_t, f, 0x4c);
-    FIELD(uint8_t, edi, 0x7c) = dl;
-    CALL(String_Tidy, (void *)(edi + 0x7c), 0u);
+    alloc = FIELD(uint8_t, frame, 0x4c);
+    coins->name.alloc = alloc;
+    CALL(String_Tidy, &coins->name, 0u);
 
-    FIELD(uint32_t, edi, 0x00) = ADDR(Layout_Vtable);
+    coins->list.vtbl = ADDR(Layout_Vtable);
 
-    a1 = FIELD(uint32_t, s, 0x2c);
-    FIELD(uint32_t, s, 0x00) = ADDR(CoinDialog_Vtable);
-    if ((int32_t)a1 <= 0xc8) {
-        a1 = 0xc8u;
+    width = self->dialog.popup.width;
+    self->dialog.popup.vtbl = ADDR(CoinDialog_Vtable);
+    if ((int32_t)width <= 0xc8) {
+        width = 0xc8;
     }
-    a2 = FIELD(uint32_t, s, 0x30) + 0x32u;
-    CALL(Dialog_FitSize, s, a1, a2);
+    height = self->dialog.popup.height + 0x32u;
+    CALL(Dialog_FitSize, s, width, height);
 
-    first_ret = CALL(String_Construct, (void *)(f + 0x2c),
-                          (const char *)STR(0x5eba6c, "duel/effect/coin.txt"), (void *)(f + 0x4c));
-    second_ret = CALL(String_Construct, (void *)(f + 0x1c),
-                           (const char *)STR(0x5eb5e0, "Mege/y/"), (void *)(f + 0x13));
+    coin_file = CALL(String_Construct, (void *)(frame + 0x2c),
+                     (const char *)STR(0x5eba6c, "duel/effect/coin.txt"), (void *)(frame + 0x4c));
+    prefix = CALL(String_Construct, (void *)(frame + 0x1c),
+                  (const char *)STR(0x5eb5e0, "Mege/y/"), (void *)(frame + 0x13));
 
-    stale = f - 0x10;
-    v[0] = FIELD(uint32_t, stale, 0x0);
-    v[1] = 0x440b2eu;
-    v[2] = STR(0x5eb5e0, "Mege/y/");
-    v[3] = (uint32_t)(uintptr_t)(f + 0x13);
+    stale = frame - 0x10;
+    path[0] = FIELD(uint32_t, stale, 0);
+    path[1] = 0x440b2e;
+    path[2] = STR(0x5eb5e0, "Mege/y/");
+    path[3] = (uint32_t)(uintptr_t)(frame + 0x13);
 
-    FIELD(uint32_t, f, 0x18) = (uint32_t)(uintptr_t)stale;
-    CALL(String_Concat, (void *)v, second_ret, first_ret);
+    FIELD(uint32_t, frame, 0x18) = (uint32_t)(uintptr_t)stale;
+    CALL(String_Concat, (void *)path, prefix, coin_file);
 
-    vtbl = FIELD(uint32_t, edi, 0x00);
-    fn = FIELD(uint32_t, (void *)(uintptr_t)vtbl, 0x00);
-    CALL_THIS(fn, edi, v[0], v[1], v[2], v[3]);
+    vtbl = FIELD(uint32_t, coins, 0);
+    fn = FIELD(uint32_t, (void *)(uintptr_t)vtbl, 0);
+    CALL_THIS(fn, coins, path[0], path[1], path[2], path[3]);
 
-    CALL(String_Tidy, (void *)(f + 0x1c), 1u);
+    CALL(String_Tidy, (void *)(frame + 0x1c), 1u);
 
-    p = FIELD(uint32_t, f, 0x30);
-    if (p != 0) {
-        uint8_t *ref = (uint8_t *)(uintptr_t)(p - 1);
-        c = *ref;
-        if (c == 0 || c == 0xff) {
+    text = FIELD(uint32_t, frame, 0x30);
+    if (text != 0) {
+        uint8_t *ref = (uint8_t *)(uintptr_t)(text - 1);
+        users = *ref;
+        if (users == 0 || users == 0xff) {
             CALL(Mem_Free, ref);
         } else {
-            *ref = (uint8_t)(c - 1);
+            *ref = (uint8_t)(users - 1);
         }
     }
 
-    FIELD(uint32_t, s, 0x178) = 0u;
-    FIELD(uint32_t, s, 0x174) = 0xffffffffu;
+    self->chosen_time = 0;
+    self->highlighted = -1;
 
     return (uint32_t)(uintptr_t)s;
 }

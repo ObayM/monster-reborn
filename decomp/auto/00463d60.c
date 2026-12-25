@@ -92,15 +92,15 @@ GAME_FN(0x463d60, THISCALL, void, DeckTable_Load, (uint8_t *b, uint32_t mode, ui
                 CALL(DeckTable_ResetSort, b, 2);
             } else {
                 int32_t cnt = 0;
-                uint32_t p = 0xa53cce;
+                uint32_t p = ADDR(Trunk_CardFlags);
                 do {
                     if (GAME_VAR(uint8_t, p) != 0) cnt++;
                     p += 2;
-                } while ((int32_t)p < 0xa54582);
+                } while ((int32_t)p < ADDR(Trunk_CardFlagsEnd));
                 CALL(DeckTable_ReserveLists, b, 3, (uint32_t)cnt);
 
                 uint32_t idx = 1;
-                p = 0xa53cce;
+                p = ADDR(Trunk_CardFlags);
                 do {
                     if (GAME_VAR(uint8_t, p) != 0) {
                         uint16_t a = (uint16_t)CALL(CardPack_GetEntry, (int32_t)idx);
@@ -113,7 +113,7 @@ GAME_FN(0x463d60, THISCALL, void, DeckTable_Load, (uint8_t *b, uint32_t mode, ui
                     }
                     p += 2;
                     idx++;
-                } while ((int32_t)p < 0xa54582);
+                } while ((int32_t)p < ADDR(Trunk_CardFlagsEnd));
 
                 if ((uint8_t)flag8 != 0) {
                     CALL(DeckTable_SortListSimple, b, (uint32_t)(*p_idx), 7, 1, 0);

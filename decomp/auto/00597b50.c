@@ -26,7 +26,7 @@ GAME_FN(0x597b50, CDECLCALL, uint32_t, Chain_DescribeTrigger, (uint8_t *param_1)
 
     idx = (sel >> 8) & 0x7fu;
     type = *(const uint8_t *)(ADDR(Trigger_Count) + idx);
-    value = *(const uint32_t *)(0xa55ca4u + idx * 4u);
+    value = *(const uint32_t *)(ADDR(Trigger_Values) + idx * 4u);
 
     if (type - 1u > 0x1du)
         goto br;
