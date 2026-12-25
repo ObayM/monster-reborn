@@ -64,17 +64,17 @@ GAME_FN(0x485580, THISCALL, void, DeckEdit_Destruct, (uint8_t *self)) {
         uint32_t count = CardArt_Users - 1;
         CardArt_Users = count;
         if (count == 0) {
-            void *obj = (void *)CardArt_FullList;
+            void *obj = (void *)(uint32_t)CardArt_FullList;
             if (obj != 0) {
                 uint32_t *vt = (uint32_t *)*(uint32_t *)obj;
                 CALL_THIS(vt[13], obj, 1);
-                CardArt_FullList = 0;
+                CardArt_FullList = (Layout *)(0);
             }
-            obj = (void *)CardArt_MiniList;
+            obj = (void *)(uint32_t)CardArt_MiniList;
             if (obj != 0) {
                 uint32_t *vt = (uint32_t *)*(uint32_t *)obj;
                 CALL_THIS(vt[13], obj, 1);
-                CardArt_MiniList = 0;
+                CardArt_MiniList = (Layout *)(0);
             }
         }
     }

@@ -50,7 +50,7 @@ GAME_FN(0x484330, THISCALL, uint32_t *, SideDeckScreen_Construct, (uint8_t *self
             FIELD(uint32_t, obj1, 0x00) = ADDR(Layout_Vtable);
         }
 
-        CardArt_FullList = (uint32_t)obj1;
+        CardArt_FullList = (Layout *)((uint32_t)obj1);
 
         obj2 = (uint8_t *)(uint32_t)CALL(Mem_Alloc, 0x8c);
         if (obj2 != 0) {
@@ -58,7 +58,7 @@ GAME_FN(0x484330, THISCALL, uint32_t *, SideDeckScreen_Construct, (uint8_t *self
         } else {
             res = 0;
         }
-        CardArt_MiniList = res;
+        CardArt_MiniList = (Layout *)(res);
 
         CALL(String_Construct, tmp.b, STR(0x5eb89c, "Mege/card/list_card.txt"), &slotE);
         o1 = (uint8_t *)(uint32_t)CardArt_FullList;

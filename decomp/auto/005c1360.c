@@ -13,7 +13,7 @@ GAME_FN(0x5c1360, CDECLCALL, uint32_t, Audio_SetMusicVolume, (int32_t *p)) {
     if (obj == NULL) {
         return ((uint32_t)v & 0xffffff00u) | 1u;
     }
-    idx = (Music_Current & 0xfffffffu) << 4;
+    idx = ((uint32_t)Music_Current & 0xfffffffu) << 4;
     t = (int32_t)((uint32_t)FIELD(int32_t, (uint8_t *)ADDR(Music_TableVolumes), idx) * (uint32_t)v);
     t = t / 127;
     t = (int32_t)((uint32_t)t * (uint32_t)GAME_VAR(int32_t, ADDR(Music_AudibleVolume)));

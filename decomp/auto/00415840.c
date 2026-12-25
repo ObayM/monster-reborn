@@ -15,7 +15,7 @@ static int32_t sar32_415840(int32_t x, unsigned n)
 GAME_FN(0x415840, THISCALL, void, BustUpStart_Draw, (uint8_t *self, uint32_t arg2))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *g = (uint8_t *)Game_Instance;
+    uint8_t *g = (uint8_t *)(uint32_t)Game_Instance;
     uint8_t *thisp = self;
     uint8_t *p2 = (uint8_t *)arg2;
     int32_t baseOff;

@@ -14,7 +14,7 @@ GAME_FN(0x48d260, THISCALL, void, Spotlight_Draw, (uint8_t *self, uint32_t *arg)
         if (*(uint32_t *)(p + 0xc) != 0x100) { self[0x10] = self[0x11]; return; }
     }
 
-    g = Game_Instance;
+    g = (uint32_t)Game_Instance;
 
     if (*(uint32_t *)(g + 0x3b4) == 0) {
         uint32_t res = CALL(Surface_MakeNew);

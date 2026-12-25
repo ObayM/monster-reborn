@@ -21,7 +21,7 @@ GAME_FN(0x444140, CDECLCALL, uint32_t, Net_ReadPacket, (uint32_t *dst)) {
     uint32_t count;
     uint32_t i, n;
 
-    CALL(NetPeer_PopPacket, Net_Object, &local);
+    CALL(NetPeer_PopPacket, (uint32_t)Net_Object, &local);
 
     count = local.len;
     if (count == 0) {

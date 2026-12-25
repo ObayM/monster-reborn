@@ -36,7 +36,7 @@ GAME_FN(0x413bc0, THISCALL, uint8_t *, AttackDisplay_Construct, (uint8_t *self))
             CALL(Vector_ConstructWithAlloc, obj + 0x7c, &alloc_11);
             FIELD(uint32_t, obj, 0) = ADDR(Layout_Vtable);
         }
-        NumberFont_Pictures = (uint32_t)obj;
+        NumberFont_Pictures = (Layout *)((uint32_t)obj);
         CALL(ImageList_LoadGameFile, obj, (const char *)STR(0x5eb7d4, "duel/font/number.txt"));
     }
 
@@ -44,7 +44,7 @@ GAME_FN(0x413bc0, THISCALL, uint8_t *, AttackDisplay_Construct, (uint8_t *self))
     FIELD(uint32_t, self, 0xcc) = 10;
     FIELD(uint32_t, self, 0) = ADDR(AttackDisplay_Vtable);
     FIELD(uint32_t, self, 0xc) = 0x108;
-    AttackDisplay_Instance = (uint32_t)self;
+    AttackDisplay_Instance = (AttackDisplay *)((uint32_t)self);
 
     b = CALL(String_Construct, strAttack, (const char *)STR(0x5eb7bc, "duel/effect/attack.txt"), &alloc_12);
     a = CALL(String_Construct, strMege, (const char *)STR(0x5eb5e0, "Mege/y/"), &alloc_13);

@@ -21,7 +21,7 @@ static void DeckInit_helper_44c730(uint8_t *edi, uint8_t alloc_byte) {
             } else {
                 ecx = NULL;
             }
-            Pile_Pictures = (uint32_t)ecx;
+            Pile_Pictures = (Layout *)((uint32_t)ecx);
             CALL(ImageList_LoadGameFile, ecx, (const char *)STR(0x5eba20, "duel/card/deck.txt"));
         }
     }

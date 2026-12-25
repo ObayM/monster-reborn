@@ -31,7 +31,7 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, Command_DisableCard, (void)) {
     hi = (uint32_t)Event_Arg3;
     FIELD(uint32_t, base, 0x14) = hi;
 
-    P = DuelField_Instance;
+    P = (uint32_t)DuelField_Instance;
     p = FIELD(uint32_t, P, 0x132c);
     if (p != FIELD(uint32_t, P, 0x1330)) {
         do {
@@ -126,7 +126,7 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, Command_DisableCard, (void)) {
         objref = CALL(DisableEffect_Construct, mem, (uint32_t)(base + 0x14));
     }
 
-    P2 = DuelField_Instance;
+    P2 = (uint32_t)DuelField_Instance;
     FIELD(uint32_t, base, 0x1c) = 0;
     FIELD(uint32_t, base, 0x18) = ADDR(EffectRef_Vtable);
     FIELD(uint32_t, base, 0x24) = 0;

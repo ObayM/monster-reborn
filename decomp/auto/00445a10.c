@@ -3,8 +3,8 @@
 #define CELL_W GAME_VAR(int, ADDR(CardArt_FullWidth))
 #define CELL_H GAME_VAR(int, ADDR(CardArt_FullHeight))
 #define WORDS GAME_VAR(uint8_t *, ADDR(CardArt_FullList))
-#define PAD Keys_Object
-#define INPUT Mouse_Object
+#define PAD (uint32_t)Keys_Object
+#define INPUT (uint32_t)Mouse_Object
 
 static uint32_t picture_445a10(uint8_t *list, int frame)
 {

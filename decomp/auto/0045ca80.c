@@ -3,7 +3,7 @@
 /* reads the encrypted "system"/"flcrc" value from the registry; if there is none, makes one from the current time and saves it */
 GAME_FN(0x45ca80, THISCALL, uint32_t, Registry_CheckConfig, (uint8_t *self))
 {
-    uint32_t registry = Registry_Instance, cipher;
+    uint32_t registry = (uint32_t)Registry_Instance, cipher;
     uint32_t section[4], name[4];
     uint32_t plain[2] = { 0 };   /* used flag, time */
     uint8_t stored[16] = { 0 };

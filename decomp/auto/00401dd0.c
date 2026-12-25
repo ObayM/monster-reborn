@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* tail-calls the method at GameFile_Destruct with `this` = CardName_File */
+/* tail-calls GameFile_Destruct on the global card name file */
 GAME_FN(0x401dd0, CDECLCALL, uint32_t, CardNameFile_Destroy, (void)) {
-    return CALL(GameFile_Destruct, (void *)0x5f25a8);
+    return CALL(GameFile_Destruct, &CardName_File);
 }

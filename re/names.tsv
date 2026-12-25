@@ -5498,7 +5498,7 @@ var	005f1f40	Except_FirstMathEntry		uint32_t
 var	005f1f44	Except_MathEntryCount		uint32_t
 var	005f1f4c	Except_TableCount		uint32_t
 var	005f2100	Locale_Conventions		uint32_t
-var	005f23d0	Session_Instance		uint32_t
+var	005f23d0	Session_Instance		Session *
 var	005f23d4	String_Blank	an empty text	uint8_t
 var	005f23d8	CardPack_File		uint32_t
 var	005f2408	CardPack_FileMade		uint8_t
@@ -5520,21 +5520,21 @@ var	005f25e0	Event_CardId2		uint32_t
 var	005f25e8	Rand_Twister	the generator object, then its state	uint32_t[]
 var	005f2fac	Rand_TwisterIndex		int32_t
 var	005f2fb4	Game_FrameCount		uint32_t
-var	005f2fb8	Game_Instance		uint32_t
+var	005f2fb8	Game_Instance		Game *
 var	005f2fbd	Config_HasRegionFile		uint8_t
 var	005f2fbe	FPS_IsShown		uint8_t
 var	005f2fc0	DwordMap_Nil		uint32_t
-var	005f2fc4	AttackDisplay_Instance		uint32_t
+var	005f2fc4	AttackDisplay_Instance		AttackDisplay *
 var	005f2fc8	BustUpScreen_NextScene		uint32_t
 var	005f2fcc	BustUpScreen_Kind	0 duel start, 1 duel result, 2 trial panel	uint32_t
 var	005f2fd0	CardView_Refs		uint32_t
 var	005f2fd4	CardView_BackPictures		uint32_t
-var	005f2fd8	CardView_Icons	the list from duel/card/card.txt	uint32_t
+var	005f2fd8	CardView_Icons	the list from duel/card/card.txt	Layout *
 var	005f2fdc	Cursor_CardObject		uint32_t
 var	005f2fe0	CardView_HoverGlow		uint8_t
 var	005f2ff0	CardArt_Users		uint32_t
-var	005f2ff4	CardArt_MiniList		uint32_t
-var	005f2ff8	CardArt_FullList		uint32_t
+var	005f2ff4	CardArt_MiniList		Layout *
+var	005f2ff8	CardArt_FullList		Layout *
 var	005f2ffc	CardArt_FullWidth		int32_t
 var	005f3000	CardArt_FullHeight		int32_t
 var	005f3004	CardArt_MiniWidth		int32_t
@@ -5542,18 +5542,18 @@ var	005f3008	CardArt_MiniHeight		int32_t
 var	005f300c	Duel_CardViews		uint32_t
 var	005f3010	ChainMark_Refs		uint32_t
 var	005f3014	ChainMark_Pictures		uint32_t
-var	005f3018	ChainMarks_Instance		uint32_t
+var	005f3018	ChainMarks_Instance		ChainMarks *
 var	005f301c	Cipher_Object		uint32_t
 var	005f3020	Pile_PictureRefs		uint32_t
-var	005f3024	Pile_Pictures		uint32_t
+var	005f3024	Pile_Pictures		Layout *
 var	005f3028	DialogButton_PictureRefs		uint32_t
 var	005f302c	DialogButton_Pictures		uint32_t
 var	005f3230	NetPeer_Error		uint32_t
-var	005f3234	Net_Object		uint32_t
+var	005f3234	Net_Object		NetPeer *
 var	005f3238	NetPeer_LocalId		uint32_t
 var	005f323c	NetPeer_HostId		uint32_t
-var	005f3244	FieldView_Instance		uint32_t
-var	005f3248	DeckStore_Instance		uint32_t
+var	005f3244	FieldView_Instance		FieldView *
+var	005f3248	DeckStore_Instance		DeckStore *
 var	005f3254	Match_Result	0 while the match goes on.	uint32_t
 var	005f3258	Match_DuelResults	Per duel of the match: 1 and 2 who won, 3 a draw.	uint8_t[]
 var	005f325b	Match_DuelCount		uint8_t
@@ -5563,7 +5563,7 @@ var	005f3268	Lan_MyNameLength		uint32_t
 var	005f3270	Lan_TheirName	a String	uint32_t
 var	005f3274	Lan_TheirNameText		uint32_t
 var	005f3278	Lan_TheirNameLength		uint32_t
-var	005f3280	DuelField_Instance	the duel screen: field, effects, dialogs	uint32_t
+var	005f3280	DuelField_Instance	the duel screen: field, effects, dialogs	DuelField *
 var	005f3284	Duel_Version		uint32_t
 var	005f3288	Duel_SetupSeat	bit 0 goes into Duel_Seats bit 0	uint32_t
 var	005f328c	Duel_SetupOrder	bit 0 goes into Duel_Seats bit 3	uint32_t
@@ -5596,11 +5596,11 @@ var	005f3348	QuestionWindow_Layouts	Two strings.	uint8_t[]
 var	005f337c	DialogList_Current		uint32_t
 var	005f3380	Label_Pictures		uint32_t
 var	005f3384	DeckEdit_Current		uint32_t
-var	005f3388	SideDeck_Current	The screen for changing the side deck between duels.	uint32_t
-var	005f3390	DeckTable_Current		uint32_t
+var	005f3388	SideDeck_Current	The screen for changing the side deck between duels.	SideDeck *
+var	005f3390	DeckTable_Current		DeckTable *
 var	005f3394	DeckTable_CardsMoving		uint8_t
 var	005f3395	DeckTable_Dragging		uint8_t
-var	005f3398	DeckTable_PointedTile		uint32_t
+var	005f3398	DeckTable_PointedTile		CardTile *
 var	005f339c	DeckTable_ShowPointed		uint8_t
 var	005f33a0	DeckTable_SelectedTile		uint32_t
 var	005f33a4	Label_Users		uint32_t
@@ -5609,24 +5609,24 @@ var	005f33ac	DeckTable_TrunkChanged		uint8_t
 var	005f33ad	TrunkPanel_ListStale		uint8_t
 var	005f33ae	TrunkPanel_ScrollPending		uint8_t
 var	005f33b0	NewBadge_Frame		uint32_t
-var	005f33b4	TrunkPanel_Current		uint32_t
+var	005f33b4	TrunkPanel_Current		TrunkPanel *
 var	005f33b8	DeckEdit_NextScene		uint32_t
-var	005f33bc	Keys_Object		uint32_t
-var	005f33c0	Keyboard_Object		uint32_t
+var	005f33bc	Keys_Object		GameKeys *
+var	005f33c0	Keyboard_Object		DirectKeyboard *
 var	005f33c8	TextLayoutFactory_InitFlags		uint8_t
 var	005f33d0	TextLayout_FactoryRef		uint32_t
 var	005f33d4	TextLayout_Factory		uint32_t
-var	005f33e0	Mouse_Object		uint32_t
+var	005f33e0	Mouse_Object		GameMouse *
 var	005f33e4	Pointer_Object		uint32_t
 var	005f33e8	NumberFont_Users		uint32_t
-var	005f33ec	NumberFont_Pictures		uint32_t
+var	005f33ec	NumberFont_Pictures		Layout *
 var	005f33f0	Phase_Buttons		uint32_t
 var	005f33f4	Language_FallbackLetter		uint8_t
 var	005f33f5	Language_Letter		uint8_t
-var	005f33f8	Registry_Instance		uint32_t
-var	005f33fc	SaveFile_Instance		uint32_t
+var	005f33f8	Registry_Instance		Registry *
+var	005f33fc	SaveFile_Instance		SaveFile *
 var	005f3400	DuelTransition_Instance		uint32_t
-var	005f3404	PlaceMarks_Instance		uint32_t
+var	005f3404	PlaceMarks_Instance		PlaceMarks *
 var	005f340c	Chat_Instance		uint32_t
 var	005f3410	PluginLock_Destroyed		uint8_t
 var	005f3418	PluginLock		uint8_t[]
@@ -5638,7 +5638,7 @@ var	005f3448	PluginSet_Nil		uint32_t
 var	005f344c	PluginSet_NilUsers		uint32_t
 var	005f3450	MusicLock_Destroyed		uint8_t
 var	005f3458	MusicLock		uint8_t[]
-var	005f3474	WinApp_Main	the first program, its window closing quits	uint32_t
+var	005f3474	WinApp_Main	the first program, its window closing quits	WinApp *
 var	005f3478	WinApp_ShowCommand		uint32_t
 var	005f347c	WinApp_CommandLine		uint32_t
 var	005f3480	WinApp_PrevInstance		uint32_t
@@ -5772,7 +5772,7 @@ var	00a53898	Sfx_IsReady		uint8_t
 var	00a5389c	Sfx_Folder		uint32_t
 var	00a538a0	Music_Count		int32_t
 var	00a538a4	Music_Tag		uint32_t
-var	00a538a8	Music_Current		uint32_t
+var	00a538a8	Music_Current		Music *
 var	00a538ac	Music_Stream		uint32_t
 var	00a538b0	Music_Group		uint32_t
 var	00a538b4	Music_FadeFrames		uint32_t

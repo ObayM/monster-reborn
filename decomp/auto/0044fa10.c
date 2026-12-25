@@ -22,7 +22,7 @@ GAME_FN(0x44fa10, THISCALL, uint32_t, SummonEffect_Draw, (uint32_t self, uint32_
     if (size <= 0x8000) {
         int32_t scale = GAME_VAR(int32_t, ADDR(Math_Cosines) + ((a + 0x38u) & 0x1ffu) * 4u) >> 8;
         slot = FIELD(int32_t, self, 0x20);
-        uint32_t sprite = PickSprite_44fa10(CardArt_FullList, &slot);
+        uint32_t sprite = PickSprite_44fa10((uint32_t)CardArt_FullList, &slot);
 
         return CALL(Sprite_DrawBlendedRotated, target, sprite, FIELD(uint32_t, self, 0x14),
                           FIELD(uint32_t, self, 0x18), angle, size, size, scale);

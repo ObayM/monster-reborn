@@ -40,7 +40,7 @@ GAME_FN(0x43d4d0, THISCALL, uint32_t, BanishedPile_PointAt, (uint8_t *self, uint
     flags_now = *(uint16_t *)(self + 0x24);
     key = ((global_bit ^ ((~(uint32_t)flags_now) & 1)) + 1) * 3;
 
-    mgr = (uint8_t *)Pile_Pictures;
+    mgr = (uint8_t *)(uint32_t)Pile_Pictures;
 
     entries = *(uint8_t **)(mgr + 0x8);
     raw = *(int32_t *)(entries + key * 8 + 4);
@@ -63,7 +63,7 @@ GAME_FN(0x43d4d0, THISCALL, uint32_t, BanishedPile_PointAt, (uint8_t *self, uint
         ovt = *(uint32_t **)obj;
         CALL_THIS(ovt[14], obj, (uint32_t)&a, (uint32_t)&b);
 
-        mgr = (uint8_t *)Pile_Pictures;
+        mgr = (uint8_t *)(uint32_t)Pile_Pictures;
         a = a / 2;
         b = b / 2;
     }

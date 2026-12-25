@@ -1,8 +1,9 @@
-#include "../decomp.h"
+#include "../pixels.h"
+#include "../types/session.h"
 
-/* initializes a lock/object and enters its critical section, returning pointer to member at 0x254 */
-GAME_FN(0x401340, THISCALL, uint32_t, Session_LockHosts, (uint32_t self)) {
+/* Drops old hosts, then locks the host list and returns its sentinel. */
+GAME_FN(0x401340, THISCALL, uint32_t, Session_LockHosts, (Session *self)) {
     CALL(Session_DropOldHosts, self);
-    WIN32(EnterCriticalSection, self + 0x8);
-    return self + 0x254;
+    WIN32(EnterCriticalSection, &self->lock);
+    return (uint32_t)(uintptr_t)&self->hosts;
 }

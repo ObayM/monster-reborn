@@ -12,8 +12,8 @@ typedef struct { uint32_t pad; Item_4690e0 *first, *end, *cap; } Row_4690e0;
 #define LAST GAME_VAR(uint8_t *, ADDR(DeckTable_PointedTile))
 #define CHOSEN DeckTable_Dragging
 #define BUSY DeckTable_CardsMoving
-#define KEY(k) CALL(Keys_IsHeld, Keys_Object, k)
-#define PRESSED(b) CALL(Keys_IsPressed, Keys_Object, b)
+#define KEY(k) CALL(Keys_IsHeld, (uint32_t)Keys_Object, k)
+#define PRESSED(b) CALL(Keys_IsPressed, (uint32_t)Keys_Object, b)
 
 static int count_4690e0(Row_4690e0 *row)
 {
@@ -36,7 +36,7 @@ static void mark_seen_4690e0(uint8_t *card)
 GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (uint8_t *self))
 {
     if (FIELD(uint32_t, self, 0xa4c)) return 0;
-    uint32_t input = Mouse_Object;
+    uint32_t input = (uint32_t)Mouse_Object;
     uint32_t state = 0;
     uint8_t click, cancel, second, other, found = 0, on_selected = 0, was_chosen = 0;
     int x, y;
@@ -49,12 +49,12 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (uint8_t *self))
     if (!HELD) LAST = 0;
 
     if (!BUSY && (uint8_t)KEY(0x16)) {
-        uint32_t pad = CALL(KeyBindings_GetDevice, Keys_Object, 0);
+        uint32_t pad = CALL(KeyBindings_GetDevice, (uint32_t)Keys_Object, 0);
         if ((uint8_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, pad, 0), 0xc), pad, 0x2c)) {
             uint32_t way = KEY(0x15);
             CALL(DeckTable_UndoOrRedo, self, way);
         } else {
-            pad = CALL(KeyBindings_GetDevice, Keys_Object, 0);
+            pad = CALL(KeyBindings_GetDevice, (uint32_t)Keys_Object, 0);
             if ((uint8_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, pad, 0), 0xc), pad, 0x15))
                 CALL(DeckTable_UndoOrRedo, self, 1);
         }
@@ -185,7 +185,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (uint8_t *self))
                         uint32_t card = FIELD(uint32_t, item->obj, 0x50);
                         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, sound, 0), 0x24), sound, card);
                     } else if (kind == 1) {
-                        uint32_t sound = SideDeck_Current + 0xa0;
+                        uint32_t sound = (uint32_t)SideDeck_Current + 0xa0;
                         uint32_t card = FIELD(uint32_t, item->obj, 0x50);
                         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, sound, 0), 0x24), sound, card);
                     }
@@ -281,7 +281,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (uint8_t *self))
         }
     }
 
-    if (FIELD(uint32_t, Keyboard_Object, 0x11c) == 2 && !second && !other && !click && !cancel)
+    if (FIELD(uint32_t, (uint32_t)Keyboard_Object, 0x11c) == 2 && !second && !other && !click && !cancel)
         CALL(DeckTable_TypeToFind, self);
 
     /* the four labels get their text back after 15 frames */
@@ -333,7 +333,7 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (uint8_t *self))
 
     if (!cancel && !click && !other) {
         if (!second && !BUSY && !FIELD(uint32_t, self, 0x1ac) && HELD && key16) {
-            uint32_t pad = CALL(KeyBindings_GetDevice, Keys_Object, 0);
+            uint32_t pad = CALL(KeyBindings_GetDevice, (uint32_t)Keys_Object, 0);
             if ((uint8_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, pad, 0), 0xc), pad, 0x1e)) {
                 Row_4690e0 *r = ROW(FIELD(uint32_t, self, 0x1a8));
                 for (int k = 0; k < count_4690e0(r); k++) FIELD(uint32_t, r->first[k].obj, 0x44) = 1;

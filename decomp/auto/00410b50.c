@@ -56,14 +56,14 @@ GAME_FN(0x410b50, THISCALL, void, Game_RunLoop, (uint8_t *self))
         name.alloc = byte12;
         CALL(String_Tidy, &name, 0);
         CALL(String_AssignN, &name, text, __builtin_strlen(text));
-        uint8_t *config = (uint8_t *)SaveFile_Instance;
+        uint8_t *config = (uint8_t *)(uint32_t)SaveFile_Instance;
         if (CALL(String_CompareCStr, &name, 0x5f23d4)) {
             CALL(String_AssignSub, config + 0x34, &name, 0, String_NoPosition);
             if (CALL(SaveFile_Load, config)) config[0x30] = 1;
         }
         CALL(String_Tidy, &name, 1);
 
-        if (FIELD(uint8_t, SaveFile_Instance, 0x30) || !CALL(Save_IsValid)) {
+        if (FIELD(uint8_t, (uint32_t)SaveFile_Instance, 0x30) || !CALL(Save_IsValid)) {
             WIN32(CreateDirectoryA, dir.ptr ? dir.ptr : (char *)0x5da40c, 0);
             CALL(Save_Reset);
             CALL(Deck_MakeStarter);

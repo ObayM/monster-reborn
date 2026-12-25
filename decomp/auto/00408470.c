@@ -11,7 +11,7 @@ GAME_FN(0x408470, CDECLCALL, void, Command_ChangeLife, (int32_t param)) {
     v = Command_State;
     switch (v & 0x7f) {
     case 0:
-        g = DuelField_Instance;
+        g = (uint32_t)DuelField_Instance;
         if (((*(uint8_t *)(g + 0xed8)) | (*(uint8_t *)(g + 0xe98))) == 0) {
             CALL(LifeDisplay_Change, (side << 6) + g + 0xe68, amt, 0xffffffff, 1);
             v = Command_State;
@@ -20,7 +20,7 @@ GAME_FN(0x408470, CDECLCALL, void, Command_ChangeLife, (int32_t param)) {
         return;
     case 1: {
         uint32_t base, a, b;
-        g = DuelField_Instance;
+        g = (uint32_t)DuelField_Instance;
         base = g + 0xe68;
         a = CALL_THIS(((uint32_t *)*(uint32_t *)(base + 0x40))[1], base + 0x40) & 0xff;
         b = CALL_THIS(((uint32_t *)*(uint32_t *)base)[1], base) & 0xff;
@@ -34,7 +34,7 @@ GAME_FN(0x408470, CDECLCALL, void, Command_ChangeLife, (int32_t param)) {
     }
     case 2: {
         uint32_t it, end;
-        g = DuelField_Instance;
+        g = (uint32_t)DuelField_Instance;
         it = *(uint32_t *)(g + 0x132c);
         if (it != *(uint32_t *)(g + 0x1330)) {
             do {
@@ -53,14 +53,14 @@ GAME_FN(0x408470, CDECLCALL, void, Command_ChangeLife, (int32_t param)) {
         return;
     }
     case 3:
-        g = DuelField_Instance;
+        g = (uint32_t)DuelField_Instance;
         CALL(LifeDisplay_Change, (side << 6) + g + 0xe68, amt, 0xffffffff, 0);
         v = Command_State;
         Command_State = v ^ (((v + 1) ^ v) & 0x7f);
         return;
     case 4: {
         uint32_t base, a, b;
-        g = DuelField_Instance;
+        g = (uint32_t)DuelField_Instance;
         base = g + 0xe68;
         a = CALL_THIS(((uint32_t *)*(uint32_t *)base)[1], base) & 0xff;
         b = CALL_THIS(((uint32_t *)*(uint32_t *)(base + 0x40))[1], base + 0x40) & 0xff;

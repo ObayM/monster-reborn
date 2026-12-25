@@ -43,7 +43,7 @@ GAME_FN(0x43f740, THISCALL, uint32_t, YesNoDialog_Construct, (void *self, uint32
         CALL_THIS(FIELD(uint32_t, vt, 0xc), (uint8_t *)self + 0x120, 0, (uint32_t)(n / 2));
     }
     {
-        uint8_t *g = (uint8_t *)(uintptr_t)Mouse_Object;
+        uint8_t *g = (uint8_t *)(uintptr_t)(uint32_t)Mouse_Object;
         uint8_t *vt = (uint8_t *)(uintptr_t)FIELD(uint32_t, g, 0);
         uint8_t ok = (uint8_t)CALL_THIS(FIELD(uint32_t, vt, 8), g);
         if (ok != 0) {

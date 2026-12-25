@@ -19,7 +19,7 @@ GAME_FN(0x443460, THISCALL, uint32_t *, NetPeer_Construct, (uint32_t *self)) {
     CALL(Lockable_Construct, (uint8_t *)self + 0x24);
     CALL(Array_ConstructEach, (uint8_t *)self + 0x50, 0x10, 2, AT_Vector_ConstructElement, AT_RefString_Tidy);
     FIELD(uint32_t, self, 0x00) = ADDR(NetPeer_Vtable);
-    Net_Object = (uint32_t)self;
+    Net_Object = (NetPeer *)((uint32_t)self);
     FIELD(uint32_t, self, 0x04) = 0;
     FIELD(uint8_t, self, 0x41) = 0;
     r = CALL(Com_InitThread);

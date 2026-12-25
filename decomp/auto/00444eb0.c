@@ -27,7 +27,7 @@ GAME_FN(0x444eb0, THISCALL, uint32_t, Prize_Construct, (uint8_t *self)) {
             obj1 = NULL;
         }
 
-        CardArt_FullList = (uint32_t)obj1;
+        CardArt_FullList = (Layout *)((uint32_t)obj1);
 
         uint8_t *obj2 = (uint8_t *)CALL(Mem_Alloc, 0x8c);
         if (obj2 != NULL) {
@@ -38,14 +38,14 @@ GAME_FN(0x444eb0, THISCALL, uint32_t, Prize_Construct, (uint8_t *self)) {
             obj2 = NULL;
         }
 
-        CardArt_MiniList = (uint32_t)obj2;
+        CardArt_MiniList = (Layout *)((uint32_t)obj2);
 
         uint32_t temp1[4] = {0, 0, 0, 0};
         ((uint8_t *)temp1)[0] = unk;
         CALL(String_Tidy, temp1, 0);
         CALL(String_AssignN, temp1, STR(0x5eb89c, "Mege/card/list_card.txt"), __builtin_strlen((char *)STR(0x5eb89c, "Mege/card/list_card.txt")));
 
-        uint8_t *g1 = (uint8_t *)CardArt_FullList;
+        uint8_t *g1 = (uint8_t *)(uint32_t)CardArt_FullList;
         uint32_t *vt1 = *(uint32_t **)g1;
         CALL_THIS(vt1[0], g1, temp1[0], temp1[1], temp1[2], temp1[3]);
 
@@ -54,7 +54,7 @@ GAME_FN(0x444eb0, THISCALL, uint32_t, Prize_Construct, (uint8_t *self)) {
         CALL(String_Tidy, temp2, 0);
         CALL(String_AssignN, temp2, STR(0x5eb884, "Mege/mini/list_card.txt"), __builtin_strlen((char *)STR(0x5eb884, "Mege/mini/list_card.txt")));
 
-        uint8_t *g2 = (uint8_t *)CardArt_MiniList;
+        uint8_t *g2 = (uint8_t *)(uint32_t)CardArt_MiniList;
         uint32_t *vt2 = *(uint32_t **)g2;
         CALL_THIS(vt2[0], g2, temp2[0], temp2[1], temp2[2], temp2[3]);
 

@@ -2,7 +2,7 @@
 
 /* opens the waiting window, 1 while one is open */
 GAME_FN(0x5bf9c0, CDECLCALL, uint32_t, Dialog_Run, (void)) {
-    uint32_t g = DuelField_Instance;
+    uint32_t g = (uint32_t)DuelField_Instance;
     uint32_t cur = FIELD(uint32_t, g, 0x1308);
     uint32_t obj, name, v, flag;
 
@@ -102,7 +102,7 @@ GAME_FN(0x5bf9c0, CDECLCALL, uint32_t, Dialog_Run, (void)) {
         break;
     }
 
-    g = DuelField_Instance;
+    g = (uint32_t)DuelField_Instance;
     {
         uint32_t holder = g + 0x1304;
         uint32_t vt = FIELD(uint32_t, g, 0x1304);

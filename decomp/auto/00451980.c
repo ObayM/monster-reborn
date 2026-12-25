@@ -19,7 +19,7 @@ static int32_t sub_451980_div2(int32_t x)
 GAME_FN(0x451980, THISCALL, void, DuelStartEffect_Draw, (uint32_t self, uint32_t arg))
 {
     uint8_t *gf = (uint8_t *)guest_frame();
-    uint32_t P = Game_Instance;
+    uint32_t P = (uint32_t)Game_Instance;
     uint32_t base = P + 0x38c;
 
     uint32_t init0 = sub_451980_rd32(base + 0x28);

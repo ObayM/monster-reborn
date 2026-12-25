@@ -17,7 +17,7 @@ GAME_FN(0x40c940, CDECLCALL, void, Selection_Open, (uint32_t param_1, int32_t pa
             item = CALL(DuelList_Construct, alloc, param_1, (uint32_t)param_2);
         }
 
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         uint32_t objaddr = base + 0x1304u;
         uint32_t *objp = (uint32_t *)objaddr;
         uint32_t vtbl = objp[0];

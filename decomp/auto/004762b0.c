@@ -14,16 +14,16 @@ GAME_FN(0x4762b0, THISCALL, void, SideDeck_Update, (uint8_t *self, uint8_t *arg)
     CALL_THIS(*(uint32_t *)(uintptr_t)(vt248 + 4), obj248,
               (uint32_t)(uintptr_t)&out[0], (uint32_t)(uintptr_t)&out[1]);
 
-    g = DeckTable_Current;
+    g = (uint32_t)DeckTable_Current;
     if (*(uint32_t *)(uintptr_t)(g + 0x1ac) == 0 &&
         *(uint32_t *)(self + 0x50c) == out[0] &&
         *(uint32_t *)(self + 0x510) == out[1]) {
         uint32_t old = *(uint32_t *)(self + 0x514);
         *(uint32_t *)(self + 0x514) = old + 1;
-        if (old == 3 || DeckTable_PointedTile != 0) {
+        if (old == 3 || (uint32_t)DeckTable_PointedTile != 0) {
             int32_t r = (int32_t)CALL(SideDeck_GetPointedCard, (uint32_t)(uintptr_t)self);
             if (r > 0 && r < 0x45b) {
-                uint32_t g3398 = DeckTable_PointedTile;
+                uint32_t g3398 = (uint32_t)DeckTable_PointedTile;
                 if (*(uint8_t *)(uintptr_t)(g3398 + 4) != 0) {
                     uint32_t vt;
                     if (r > 0x459) {
@@ -88,11 +88,11 @@ GAME_FN(0x4762b0, THISCALL, void, SideDeck_Update, (uint8_t *self, uint8_t *arg)
         int32_t r2;
 
         *(uint8_t *)(self + 0x120c) = 0;
-        g2 = DeckTable_Current;
+        g2 = (uint32_t)DeckTable_Current;
         r2 = (int32_t)CALL(DeckTable_HasBadSize, g2);
 
         if (r2 == 0) {
-            uint32_t g3 = DeckTable_Current;
+            uint32_t g3 = (uint32_t)DeckTable_Current;
             uint32_t base;
             uint32_t ob, vto, ob2, ob3, vto3;
             uint32_t base2, app, vapp, g4;
@@ -126,7 +126,7 @@ GAME_FN(0x4762b0, THISCALL, void, SideDeck_Update, (uint8_t *self, uint8_t *arg)
             vapp = *(uint32_t *)(uintptr_t)app;
             CALL_THIS(*(uint32_t *)(uintptr_t)vapp, app, 7);
 
-            g4 = Game_Instance;
+            g4 = (uint32_t)Game_Instance;
             *(uint8_t *)(uintptr_t)(g4 + 0x389) = 1;
 
             CALL(Sound_Play, 0x10000001, 0);

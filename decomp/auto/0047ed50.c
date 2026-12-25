@@ -74,7 +74,7 @@ GAME_FN(0x47ed50, THISCALL, uint32_t, CardAlbum_DrawDecorations, (uint8_t *self,
 
     if (FIELD(int32_t, self, 0x42c) == 0x32 && FIELD(int32_t, self, 0x424) > 0) {
         int32_t ev = FIELD(int32_t, FIELD(uint8_t *, self, 0x384), 0x2c);
-        uint32_t g = Mouse_Object;
+        uint32_t g = (uint32_t)Mouse_Object;
         s[1] = ev;
         r = CALL_THIS(((uint32_t *)*(uint32_t *)g)[3], g);
         s[0] = (int32_t)((r & 0xff) + 5);
@@ -93,7 +93,7 @@ GAME_FN(0x47ed50, THISCALL, uint32_t, CardAlbum_DrawDecorations, (uint8_t *self,
     if (FIELD(int32_t, self, 0x42c) == 0x33 &&
         FIELD(int32_t, self, 0x424) < FIELD(int32_t, self, 0x438) - 1) {
         int32_t ev = FIELD(int32_t, FIELD(uint8_t *, self, 0x384), 0x3c);
-        uint32_t g = Mouse_Object;
+        uint32_t g = (uint32_t)Mouse_Object;
         s[1] = ev;
         r = CALL_THIS(((uint32_t *)*(uint32_t *)g)[3], g);
         s[0] = (int32_t)((r & 0xff) + 7);

@@ -6,7 +6,7 @@ GAME_FN(0x43faf0, THISCALL, uint32_t, YesNoDialog_HandleInput, (uint8_t *self, u
 
     ok = (uint8_t)CALL_THIS(*(uint32_t *)(*(uint32_t *)param + 0x34), param);
     if (ok == 0) {
-        ok = (uint8_t)CALL(Keys_IsPressed, Keys_Object, 0x14);
+        ok = (uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 0x14);
     }
     if (ok != 0) {
         CALL_THIS(*(uint32_t *)(*(uint32_t *)param + 0x18), param);

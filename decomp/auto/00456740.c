@@ -41,7 +41,7 @@ GAME_FN(0x456740, THISCALL, uint32_t, LinkEffect_Draw, (uint8_t *self, uint32_t 
     uint32_t y = (uint32_t)q2 + hi2;
 
     uint32_t v14 = *(uint32_t *)(self + 0x14);
-    uint8_t *gs = (uint8_t *)CardArt_FullList;
+    uint8_t *gs = (uint8_t *)(uint32_t)CardArt_FullList;
 
     uint32_t obj = FIELD(uint32_t, gs, 0x50);
     uint32_t vt1 = *(uint32_t *)obj;

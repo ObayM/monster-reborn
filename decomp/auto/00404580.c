@@ -10,7 +10,7 @@ GAME_FN(0x404580, CDECLCALL, void, Command_StartDuel, (void)) {
     if ((GAME_VAR(uint8_t, ADDR(Command_State)) & 0x7f) == 0) {
         obj = CALL(Mem_Alloc, 0xa0);
         if (obj != 0) obj = CALL(DuelStartEffect_Construct, obj);
-        ctx = DuelField_Instance;
+        ctx = (uint32_t)DuelField_Instance;
         list = ctx + 0x1328;
         CALL(SharedRef_InitEffect, (uint32_t)loc, 0, 0);
         CALL_THIS(((uint32_t *)loc[0])[1], (uint32_t)loc);
@@ -25,7 +25,7 @@ GAME_FN(0x404580, CDECLCALL, void, Command_StartDuel, (void)) {
         if (CALL(Duel_IsMode5Or7) != 0) {
             obj = CALL(Mem_Alloc, 0xa0);
             if (obj != 0) obj = CALL(SpinLabel_Construct, obj);
-            ctx = DuelField_Instance;
+            ctx = (uint32_t)DuelField_Instance;
             list = ctx + 0x1328;
             CALL(SharedRef_InitEffect, (uint32_t)loc, 0, 0);
             CALL_THIS(((uint32_t *)loc[0])[1], (uint32_t)loc);
@@ -41,7 +41,7 @@ GAME_FN(0x404580, CDECLCALL, void, Command_StartDuel, (void)) {
         if (CALL(Duel_IsNetGame) != 0) {
             obj = CALL(Mem_Alloc, 0xa4);
             if (obj != 0) obj = CALL(LayerLabel_Construct, obj);
-            ctx = DuelField_Instance;
+            ctx = (uint32_t)DuelField_Instance;
             loc[1] = 0;
             loc[0] = ADDR(EffectRef_Vtable);
             loc[3] = 0;
@@ -65,7 +65,7 @@ GAME_FN(0x404580, CDECLCALL, void, Command_StartDuel, (void)) {
     }
 
     {
-        uint32_t c = DuelField_Instance;
+        uint32_t c = (uint32_t)DuelField_Instance;
         uint32_t it = FIELD(uint32_t, c, 0x132c);
         uint32_t endp = c + 0x1330;
         if (it != FIELD(uint32_t, c, 0x1330)) {

@@ -13,7 +13,7 @@ GAME_FN(0x41f130, THISCALL, uint32_t, CardArt_GetHandPicture, (uint8_t *self, in
             obj = (uint8_t *)CALL(Mem_Alloc, 0x94);
             if (obj != NULL) {
                 uint32_t owner = FIELD(uint32_t, self, 0x4);
-                uint32_t g = CardArt_FullList;
+                uint32_t g = (uint32_t)CardArt_FullList;
                 CALL(Surface_Construct, obj);
                 FIELD(uint32_t, obj, 0x80) = 0xb4;
                 FIELD(uint32_t, obj, 0x84) = 0x8000;
@@ -38,7 +38,7 @@ GAME_FN(0x41f130, THISCALL, uint32_t, CardArt_GetHandPicture, (uint8_t *self, in
             obj = (uint8_t *)CALL(Mem_Alloc, 0x94);
             if (obj != NULL) {
                 uint32_t owner = FIELD(uint32_t, self, 0x4);
-                uint32_t g = CardArt_FullList;
+                uint32_t g = (uint32_t)CardArt_FullList;
                 CALL(Surface_Construct, obj);
                 FIELD(uint32_t, obj, 0x80) = 0;
                 FIELD(uint32_t, obj, 0x84) = 0x8000;

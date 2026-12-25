@@ -39,7 +39,7 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Command_ShuffleDeck, (void)) {
         } else {
             ebx = CALL(ShuffleEffect_Construct, (void *)p, esi);
         }
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         Ref408b90 local;
         local.obj = 0;
         local.vtbl = ADDR(EffectRef_Vtable);
@@ -66,7 +66,7 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Command_ShuffleDeck, (void)) {
         return v;
     }
     if (state == 1) {
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         uint32_t cur = *(uint32_t *)(base + 0x132c);
         uint32_t end = *(uint32_t *)(base + 0x1330);
         if (cur != end) {

@@ -10,11 +10,11 @@ GAME_FN(0x43d330, THISCALL, uint32_t, Pile_Destruct, (uint32_t *self)) {
     v = Pile_PictureRefs - 1;
     Pile_PictureRefs = v;
     if (v == 0) {
-        obj = Pile_Pictures;
+        obj = (uint32_t)Pile_Pictures;
         if (obj != 0) {
             pObj = (uint32_t *)obj;
             CALL_THIS(((uint32_t *)pObj[0])[0x34 / 4], pObj, 1);
-            Pile_Pictures = 0;
+            Pile_Pictures = (Layout *)(0);
         }
     }
 
@@ -28,11 +28,11 @@ GAME_FN(0x43d330, THISCALL, uint32_t, Pile_Destruct, (uint32_t *self)) {
             CALL(Mem_Free, obj);
             CardView_BackPictures = 0;
         }
-        obj = CardView_Icons;
+        obj = (uint32_t)CardView_Icons;
         if (obj != 0) {
             pObj = (uint32_t *)obj;
             CALL_THIS(((uint32_t *)pObj[0])[0x34 / 4], pObj, 1);
-            CardView_Icons = 0;
+            CardView_Icons = (Layout *)(0);
         }
     }
 
@@ -40,11 +40,11 @@ GAME_FN(0x43d330, THISCALL, uint32_t, Pile_Destruct, (uint32_t *self)) {
     v = NumberFont_Users - 1;
     NumberFont_Users = v;
     if (v == 0) {
-        obj = NumberFont_Pictures;
+        obj = (uint32_t)NumberFont_Pictures;
         if (obj != 0) {
             pObj = (uint32_t *)obj;
             CALL_THIS(((uint32_t *)pObj[0])[0x34 / 4], pObj, 1);
-            NumberFont_Pictures = 0;
+            NumberFont_Pictures = (Layout *)(0);
         }
     }
 

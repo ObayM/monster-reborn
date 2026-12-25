@@ -36,18 +36,18 @@ GAME_FN(0x445260, THISCALL, uint32_t, Prize_Destruct, (uint8_t *self)) {
     CardArt_Users = remaining;
 
     if (remaining == 0) {
-        uint32_t *obj = (uint32_t *)CardArt_FullList;
+        uint32_t *obj = (uint32_t *)(uint32_t)CardArt_FullList;
         if (obj != 0) {
             uint32_t *vtbl = (uint32_t *)*obj;
             CALL_THIS(vtbl[0x34 / 4], obj, 1);
-            CardArt_FullList = 0;
+            CardArt_FullList = (Layout *)(0);
         }
 
-        obj = (uint32_t *)CardArt_MiniList;
+        obj = (uint32_t *)(uint32_t)CardArt_MiniList;
         if (obj != 0) {
             uint32_t *vtbl = (uint32_t *)*obj;
             CALL_THIS(vtbl[0x34 / 4], obj, 1);
-            CardArt_MiniList = 0;
+            CardArt_MiniList = (Layout *)(0);
         }
     }
 

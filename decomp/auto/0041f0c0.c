@@ -5,9 +5,9 @@ GAME_FN(0x41f0c0, THISCALL, void, CardArt_SetCard, (uint32_t self, int32_t value
     int32_t cur = FIELD(int32_t, self, 4);
     if (cur != value) {
         if (cur >= 0) {
-            uint32_t a = CardArt_FullList;
+            uint32_t a = (uint32_t)CardArt_FullList;
             CALL_THIS(((uint32_t *)FIELD(uint32_t, a, 0))[3], a, cur);
-            uint32_t b = CardArt_MiniList;
+            uint32_t b = (uint32_t)CardArt_MiniList;
             CALL_THIS(((uint32_t *)FIELD(uint32_t, b, 0))[3], b, FIELD(int32_t, self, 4));
         }
         uint32_t vt = FIELD(uint32_t, self, 8);

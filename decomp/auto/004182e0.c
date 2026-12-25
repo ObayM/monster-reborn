@@ -37,7 +37,7 @@ GAME_FN(0x4182e0, THISCALL, uint32_t, CardView_Construct, (uint8_t *self, int32_
         } else {
             ecx = NULL;
         }
-        NumberFont_Pictures = (uint32_t)ecx;
+        NumberFont_Pictures = (Layout *)((uint32_t)ecx);
         CALL(ImageList_LoadGameFile, ecx, STR(0x5eb7d4, "duel/font/number.txt"));
     }
     FIELD(uint32_t, edi, 0xb0) = 0;
@@ -75,7 +75,7 @@ GAME_FN(0x4182e0, THISCALL, uint32_t, CardView_Construct, (uint8_t *self, int32_
         } else {
             ecx = NULL;
         }
-        CardView_Icons = (uint32_t)ecx;
+        CardView_Icons = (Layout *)((uint32_t)ecx);
         CALL(ImageList_LoadGameFile, ecx, STR(0x5eb870, "duel/card/card.txt"));
     }
 

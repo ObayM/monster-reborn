@@ -8,7 +8,7 @@ static uint32_t ReadVtMethod(uint8_t *obj, uint32_t off) {
 /* advances a state machine and performs its indexed object updates */
 GAME_FN(0x415580, THISCALL, uint32_t, BustUpStart_Update, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *gbase = (uint8_t *)(uintptr_t)Game_Instance;
+    uint8_t *gbase = (uint8_t *)(uintptr_t)(uint32_t)Game_Instance;
     uint8_t *mgr = gbase + 0x38c;
     uint8_t *globalObj;
 

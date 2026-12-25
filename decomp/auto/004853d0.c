@@ -27,11 +27,11 @@ GAME_FN(0x4853d0, THISCALL, void, TrunkScreen_Destruct, (uint8_t *self)) {
     eax = NumberFont_Users - 1;
     NumberFont_Users = eax;
     if (eax == 0) {
-        obj = NumberFont_Pictures;
+        obj = (uint32_t)NumberFont_Pictures;
         if (obj != 0) {
             vtbl = *(uint32_t *)obj;
             CALL_THIS(*(uint32_t *)(vtbl + 0x34), (void *)obj, 1);
-            NumberFont_Pictures = 0;
+            NumberFont_Pictures = (Layout *)(0);
         }
     }
 
@@ -49,17 +49,17 @@ GAME_FN(0x4853d0, THISCALL, void, TrunkScreen_Destruct, (uint8_t *self)) {
     eax = CardArt_Users - 1;
     CardArt_Users = eax;
     if (eax == 0) {
-        obj = CardArt_FullList;
+        obj = (uint32_t)CardArt_FullList;
         if (obj != 0) {
             vtbl = *(uint32_t *)obj;
             CALL_THIS(*(uint32_t *)(vtbl + 0x34), (void *)obj, 1);
-            CardArt_FullList = 0;
+            CardArt_FullList = (Layout *)(0);
         }
-        obj = CardArt_MiniList;
+        obj = (uint32_t)CardArt_MiniList;
         if (obj != 0) {
             vtbl = *(uint32_t *)obj;
             CALL_THIS(*(uint32_t *)(vtbl + 0x34), (void *)obj, 1);
-            CardArt_MiniList = 0;
+            CardArt_MiniList = (Layout *)(0);
         }
     }
 

@@ -154,7 +154,7 @@ GAME_FN(0x418ef0, THISCALL, void, CardView_Draw, (uint8_t *self, uint32_t param_
                 f = (((~FIELD(uint32_t, (uint8_t *)p, 0)) >> 12) & 1) ^
                     (((uint8_t)~Duel_Seats) & 1);
             }
-            g = CardView_Icons;
+            g = (uint32_t)CardView_Icons;
             o50 = FIELD(uint32_t, (uint8_t *)g, 0x50);
             idx = (int32_t)((((FIELD(uint8_t, self, 0x24) & 0x3e) == 0x16) ? 1u : 0u) + f * 2);
             CALL_THIS(vfn_418ef0(o50, 0), o50, (uint32_t)&idx);

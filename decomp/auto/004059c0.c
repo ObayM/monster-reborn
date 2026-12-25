@@ -56,7 +56,7 @@ GAME_FN(0x4059c0, CDECLCALL, void, Command_NormalSummon, (void)) {
             } else {
                 esi = 0;
             }
-            g = DuelField_Instance;
+            g = (uint32_t)DuelField_Instance;
             o.obj = 0;
             o.vtbl = ADDR(EffectRef_Vtable);
             o.prev = 0;
@@ -78,7 +78,7 @@ GAME_FN(0x4059c0, CDECLCALL, void, Command_NormalSummon, (void)) {
         Command_State = state ^ (((state + 1) ^ state) & 0x7f);
         return;
     case 3: {
-        uint32_t g = DuelField_Instance;
+        uint32_t g = (uint32_t)DuelField_Instance;
         uint32_t it = FIELD(uint32_t, g, 0x132c);
         while (it != FIELD(uint32_t, g, 0x1330)) {
             uint32_t obj = FIELD(uint32_t, it, 4);

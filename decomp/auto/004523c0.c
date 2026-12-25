@@ -32,17 +32,17 @@ GAME_FN(0x4523c0, THISCALL, uint32_t, FusionEffect_Destruct, (void *self)) {
     uint32_t count = CardArt_Users - 1;
     CardArt_Users = count;
     if (count == 0) {
-        uint8_t *obj = (uint8_t *)CardArt_FullList;
+        uint8_t *obj = (uint8_t *)(uint32_t)CardArt_FullList;
         if (obj != 0) {
             uint32_t *vtable = *(uint32_t **)obj;
             CALL_THIS(vtable[0x0d], obj, 1);
-            CardArt_FullList = 0;
+            CardArt_FullList = (Layout *)(0);
         }
-        obj = (uint8_t *)CardArt_MiniList;
+        obj = (uint8_t *)(uint32_t)CardArt_MiniList;
         if (obj != 0) {
             uint32_t *vtable = *(uint32_t **)obj;
             CALL_THIS(vtable[0x0d], obj, 1);
-            CardArt_MiniList = 0;
+            CardArt_MiniList = (Layout *)(0);
         }
     }
 

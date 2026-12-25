@@ -6,14 +6,14 @@ GAME_FN(0x46f230, THISCALL, uint32_t, DeckCardInfo_Update, (uint8_t *self)) {
     uint32_t vt1 = *(uint32_t *)obj1;
     CALL_THIS(*(uint32_t *)(vt1 + 0x34), obj1);
 
-    uint32_t *gobj = (uint32_t *)Mouse_Object;
+    uint32_t *gobj = (uint32_t *)(uint32_t)Mouse_Object;
     int32_t slots[2] = {0, 0};
     uint32_t vt2 = *gobj;
     CALL_THIS(*(uint32_t *)(vt2 + 4), gobj, &slots[0], &slots[1]);
 
     if ((int32_t)slots[0] < 0xe0 ||
-        *(uint32_t *)(DeckTable_Current + 0xbf4) != 0) {
-        uint32_t *obj = (uint32_t *)Mouse_Object;
+        *(uint32_t *)((uint32_t)DeckTable_Current + 0xbf4) != 0) {
+        uint32_t *obj = (uint32_t *)(uint32_t)Mouse_Object;
         uint32_t vt = *obj;
         int32_t d = (int32_t)CALL_THIS(*(uint32_t *)(vt + 0x44), obj);
         if (d > 0) {

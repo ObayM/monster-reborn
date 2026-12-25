@@ -46,7 +46,7 @@ GAME_FN(0x420310, THISCALL, uint32_t, LanScreen_Open, (uint8_t *self))
 
     if (CALL(Save_IsReadOnly) != 0) {
         const char *path = (const char *)ADDR(String_Empty);
-        uint32_t g = DeckStore_Instance;
+        uint32_t g = (uint32_t)DeckStore_Instance;
         uint32_t p2 = FIELD(uint32_t, (void *)g, 0x7c);
         if (p2 != 0) path = (const char *)p2;
 

@@ -11,16 +11,16 @@ GAME_FN(0x418840, THISCALL, uint32_t *, CardArt_DeleteBase, (uint32_t *self, uin
     CardArt_Users = count;
 
     if (count == 0) {
-        obj = (uint32_t *)CardArt_FullList;
+        obj = (uint32_t *)(uint32_t)CardArt_FullList;
         if (obj != 0) {
             CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 0x34), obj, 1);
-            CardArt_FullList = 0;
+            CardArt_FullList = (Layout *)(0);
         }
 
-        obj = (uint32_t *)CardArt_MiniList;
+        obj = (uint32_t *)(uint32_t)CardArt_MiniList;
         if (obj != 0) {
             CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 0x34), obj, 1);
-            CardArt_MiniList = 0;
+            CardArt_MiniList = (Layout *)(0);
         }
     }
 

@@ -27,7 +27,7 @@ GAME_FN(0x408270, CDECLCALL, uint32_t, Command_ShowThreeCards, (void)) {
         return s;
     }
 
-    vp = DuelField_Instance;
+    vp = (uint32_t)DuelField_Instance;
 
     if (st != 1) {
         i = *(uint32_t *)(vp + 0x132c);
@@ -66,7 +66,7 @@ GAME_FN(0x408270, CDECLCALL, uint32_t, Command_ShowThreeCards, (void)) {
         newobj = CALL(FusionEffect_Construct, p, uVar5, uVar4, a3, a4, a5);
     }
 
-    ptr2 = DuelField_Instance;
+    ptr2 = (uint32_t)DuelField_Instance;
     vecbase = ptr2 + 0x1328;
 
     {

@@ -34,7 +34,7 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, Command_ShowPlayedCard, (void)) {
     }
 
     if (state == 1) {
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         uint32_t it = *(uint32_t *)(base + 0x132c);
         uint32_t endAddr = base + 0x1330;
         uint32_t end = *(uint32_t *)endAddr;
@@ -58,7 +58,7 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, Command_ShowPlayedCard, (void)) {
             newObj = CALL(ShowCardEffect_Construct, (void *)allocated, cardId);
         }
 
-        uint32_t base2 = DuelField_Instance;
+        uint32_t base2 = (uint32_t)DuelField_Instance;
         uint32_t vecSelf = base2 + 0x1328;
         uint8_t *slot = (uint8_t *)guest_frame() + 0xc;
         volatile uint32_t *s = (volatile uint32_t *)slot;
@@ -91,7 +91,7 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, Command_ShowPlayedCard, (void)) {
     }
 
     if (state == 2) {
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         uint32_t it = *(uint32_t *)(base + 0x132c);
         uint32_t endAddr = base + 0x1330;
         uint32_t end = *(uint32_t *)endAddr;

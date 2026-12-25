@@ -11,7 +11,7 @@ GAME_FN(0x40c090, CDECLCALL, uint32_t, Command_OpenSelection, (void)) {
     uint32_t eax = (v1 >> 16) & 0xffffu;
 
     if ((edx & 0x7fu) != 0) {
-        uint32_t p = DuelField_Instance;
+        uint32_t p = (uint32_t)DuelField_Instance;
         uint32_t obj = *(uint32_t *)(p + 0x1308);
         eax = p;
         if (obj != 0) {

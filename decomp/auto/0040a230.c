@@ -43,7 +43,7 @@ GAME_FN(0x40a230, CDECLCALL, void, Command_LinkCard, (void)) {
         }
 
         LocalSharedRef_40a230 ref;
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         uint32_t vecBase = base + 0x1328u;
 
         ref.obj = 0;
@@ -65,7 +65,7 @@ GAME_FN(0x40a230, CDECLCALL, void, Command_LinkCard, (void)) {
     }
 
     {
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         uint32_t endAddr = base + 0x1330u;
         uint32_t it = *(uint32_t *)(uintptr_t)(base + 0x132cu);
         uint32_t end = *(uint32_t *)(uintptr_t)endAddr;

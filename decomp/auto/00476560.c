@@ -66,7 +66,7 @@ GAME_FN(0x476560, THISCALL, uint8_t *, SideBalance_Construct, (uint8_t *self)) {
         Label_Pictures = r;
     }
 
-    v = Mouse_Object;
+    v = (uint32_t)Mouse_Object;
     FIELD(uint8_t, self, 0x306) = 0;
     FIELD(uint32_t, self, 0x300) = v;
 
@@ -107,7 +107,7 @@ GAME_FN(0x476560, THISCALL, uint8_t *, SideBalance_Construct, (uint8_t *self)) {
         Label_Pictures = r;
     }
 
-    v = Mouse_Object;
+    v = (uint32_t)Mouse_Object;
     FIELD(uint8_t, self, 0x3de) = 0;
     FIELD(uint32_t, self, 0x3d8) = v;
 

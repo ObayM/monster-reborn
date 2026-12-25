@@ -11,11 +11,11 @@ GAME_FN(0x413f50, THISCALL, uint32_t, AttackDisplay_Destruct, (uint8_t *self)) {
     v = NumberFont_Users - 1;
     NumberFont_Users = v;
     if (v == 0) {
-        p = NumberFont_Pictures;
+        p = (uint32_t)NumberFont_Pictures;
         if (p != 0) {
             uint32_t vt = *(uint32_t *)p;
             CALL_THIS(*(uint32_t *)(vt + 0x34), (void *)p, 1);
-            NumberFont_Pictures = 0;
+            NumberFont_Pictures = (Layout *)(0);
         }
     }
 

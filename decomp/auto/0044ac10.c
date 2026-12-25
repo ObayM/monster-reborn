@@ -43,10 +43,10 @@ GAME_FN(0x44ac10, THISCALL, int32_t, DeckStore_OpenTrunk, (uint8_t *self, PathSt
         }
     }
 
-    handle = (int32_t)CALL(SaveFile_LoadFrom, (void *)SaveFile_Instance, &local);
+    handle = (int32_t)CALL(SaveFile_LoadFrom, (void *)(uint32_t)SaveFile_Instance, &local);
     if (handle == 0) {
         CALL(String_AssignSub, self + 0x78, src, 0, String_NoPosition);
-        CALL_FAST(AT_DeckStore_LoadTrunkDeck, (void *)DeckStore_Instance, 0, &local);
+        CALL_FAST(AT_DeckStore_LoadTrunkDeck, (void *)(uint32_t)DeckStore_Instance, 0, &local);
     }
 
     if (local.data != (char *)0) {

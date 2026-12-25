@@ -64,7 +64,7 @@ GAME_FN(0x404b40, CDECLCALL, void, Command_DestroyCard, (void)) {
                 objptr = CALL(BreakEffect_Construct, alloc, s16, (uint32_t *)(f + 0x10));
             }
 
-            uint32_t mgr = DuelField_Instance;
+            uint32_t mgr = (uint32_t)DuelField_Instance;
             SharedRef *sh = (SharedRef *)(f + 0x20);
 
             sh->obj = NULL;
@@ -245,7 +245,7 @@ GAME_FN(0x404b40, CDECLCALL, void, Command_DestroyCard, (void)) {
     }
 
     case 4: {
-        uint32_t mgr = DuelField_Instance;
+        uint32_t mgr = (uint32_t)DuelField_Instance;
         uint32_t cur = *(uint32_t *)(mgr + 0x132cu);
 
         if (cur != *(uint32_t *)(mgr + 0x1330u)) {

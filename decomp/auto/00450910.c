@@ -12,15 +12,15 @@ GAME_FN(0x450910, THISCALL, uint32_t, ShowCardEffect_Destruct, (uint8_t *self)) 
     count = CardArt_Users - 1;
     CardArt_Users = count;
     if (count == 0) {
-        obj = CardArt_FullList;
+        obj = (uint32_t)CardArt_FullList;
         if (obj != 0) {
             CALL_THIS(((uint32_t *)*(uint32_t *)obj)[0x34 / 4], (uint32_t *)obj, 1);
-            CardArt_FullList = 0;
+            CardArt_FullList = (Layout *)(0);
         }
-        obj = CardArt_MiniList;
+        obj = (uint32_t)CardArt_MiniList;
         if (obj != 0) {
             CALL_THIS(((uint32_t *)*(uint32_t *)obj)[0x34 / 4], (uint32_t *)obj, 1);
-            CardArt_MiniList = 0;
+            CardArt_MiniList = (Layout *)(0);
         }
     }
 

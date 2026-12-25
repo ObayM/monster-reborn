@@ -1,6 +1,6 @@
 #include "../pictures.h"
 
-#define KEYS Keys_Object
+#define KEYS (uint32_t)Keys_Object
 #define PRESSED(key) (uint8_t)CALL(Keys_IsPressed, KEYS, key)
 #define HELD(key) (uint8_t)CALL(Keys_IsHeld, KEYS, key)
 #define INT(off) FIELD(int, self, off)

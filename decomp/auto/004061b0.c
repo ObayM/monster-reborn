@@ -22,7 +22,7 @@ GAME_FN(0x4061b0, CDECLCALL, void, Command_ShowSummonEffect, (void)) {
         Command_State = c;
     } else if (state != 1) {
         if (state != 2) return;
-        base = DuelField_Instance;
+        base = (uint32_t)DuelField_Instance;
         p = FIELD(uint32_t, base, 0x132c);
         if (p != FIELD(uint32_t, base, 0x1330)) {
             do {
@@ -36,7 +36,7 @@ GAME_FN(0x4061b0, CDECLCALL, void, Command_ShowSummonEffect, (void)) {
         return;
     }
 
-    base = DuelField_Instance;
+    base = (uint32_t)DuelField_Instance;
     p = FIELD(uint32_t, base, 0x132c);
     *(volatile uint32_t *)(frame + 0x10) = base + 0x1330;
     if (p != FIELD(uint32_t, base, 0x1330)) {
@@ -59,7 +59,7 @@ GAME_FN(0x4061b0, CDECLCALL, void, Command_ShowSummonEffect, (void)) {
         } else {
             v = 0;
         }
-        base = DuelField_Instance;
+        base = (uint32_t)DuelField_Instance;
         lst = base + 0x1328;
         CALL(SharedRef_InitEffect, node, 0, 0);
         CALL(SharedRef_Set, node, v);
@@ -73,7 +73,7 @@ GAME_FN(0x4061b0, CDECLCALL, void, Command_ShowSummonEffect, (void)) {
         } else {
             v = 0;
         }
-        base = DuelField_Instance;
+        base = (uint32_t)DuelField_Instance;
         lst = base + 0x1328;
         CALL(SharedRef_InitEffect, node, 0, 0);
         {
@@ -90,7 +90,7 @@ GAME_FN(0x4061b0, CDECLCALL, void, Command_ShowSummonEffect, (void)) {
     }
 
     {
-        uint32_t g = DuelField_Instance + 0x3c;
+        uint32_t g = (uint32_t)DuelField_Instance + 0x3c;
         uint32_t vtbl = FIELD(uint32_t, g, 0);
         CALL_THIS(FIELD(uint32_t, vtbl, 0x24), g, local14);
     }

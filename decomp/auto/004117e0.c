@@ -4,7 +4,7 @@
 GAME_FN(0x4117e0, THISCALL, void, FPS_Draw, (uint8_t *self, uint32_t param_2)) {
     char text[64]; /* 0x40 bytes on the stack */
 
-    uint32_t enabled = CALL(Keys_IsPressed, Keys_Object, 0x15);
+    uint32_t enabled = CALL(Keys_IsPressed, (uint32_t)Keys_Object, 0x15);
     if ((uint8_t)enabled != 0) {
         FPS_IsShown = (FPS_IsShown == 0);
     }

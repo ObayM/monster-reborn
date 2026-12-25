@@ -30,7 +30,7 @@ GAME_FN(0x40a0d0, CDECLCALL, uint32_t, Command_ShowCardList, (void)) {
     cardid = CALL(Card_FromKind, (uint32_t)Event_Arg3) & 0xffffu;
     g = Command_State;
     if ((g & 0x7fu) != 0) {
-        heap = DuelField_Instance;
+        heap = (uint32_t)DuelField_Instance;
         p = FIELD(uint32_t, (void *)heap, 0x132c);
         end = FIELD(uint32_t, (void *)heap, 0x1330);
         if (p != end) {
@@ -71,7 +71,7 @@ GAME_FN(0x40a0d0, CDECLCALL, uint32_t, Command_ShowCardList, (void)) {
         payload = 0;
     }
 
-    heap = DuelField_Instance;
+    heap = (uint32_t)DuelField_Instance;
     local.payload = 0;
     local.vptr = ADDR(EffectRef_Vtable);
     local.prev = 0;

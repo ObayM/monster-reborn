@@ -2,7 +2,7 @@
 
 /* True if any overlay on the duel screen says so. */
 GAME_FN(0x44ba10, CDECLCALL, uint32_t, DuelField_IsBusy, (void)) {
-    uint32_t base = DuelField_Instance;
+    uint32_t base = (uint32_t)DuelField_Instance;
     uint32_t cur = *(uint32_t *)(base + 0x132c);
 
     while (cur != *(uint32_t *)(base + 0x1330)) {

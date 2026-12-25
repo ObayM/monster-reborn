@@ -49,7 +49,7 @@ GAME_FN(0x4142c0, THISCALL, void, AttackDisplay_Draw, (uint8_t *self, uint32_t d
     case 3: {
         int x, y;
         from = screen_pos(ATTACKER, PLACE_OF(ATTACKER));
-        CALL_THIS(VIRTUAL(Mouse_Object, 4), Mouse_Object, &x, &y);
+        CALL_THIS(VIRTUAL((uint32_t)Mouse_Object, 4), (uint32_t)Mouse_Object, &x, &y);
         draw_sword(self, dst, from.x, from.y, ANGLE(x - from.x, from.y - y, TURN) * (TIME > 0x80 ? 0x80 : TIME) / 0x80);
         return;
     }

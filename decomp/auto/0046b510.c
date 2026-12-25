@@ -21,7 +21,7 @@ GAME_FN(0x46b510, THISCALL, void, CardTile_Draw, (uint8_t *self, uint32_t dst))
         return;
     }
     if ((GAME_VAR(uint8_t *, ADDR(DeckTable_PointedTile)) == self || FIELD(uint32_t, self, 0x44)) && DeckTable_Dragging) {
-        uint32_t mouse = Mouse_Object;
+        uint32_t mouse = (uint32_t)Mouse_Object;
         char pressed, released, unused[2];
         int mx, my;
         CALL_THIS(VIRTUAL(mouse, 0x14), mouse, &pressed, &unused[0]);

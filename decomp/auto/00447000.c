@@ -61,7 +61,7 @@ GAME_FN(0x447000, THISCALL, void, ResultScreen_Update, (uint8_t *self, uint32_t 
         window = self + 0xd0;
         if (!TIME++) {
             p = CALL(Mem_Alloc, 0x288);
-            made = p ? CALL(QuestionWindow_Construct, p, 1, Mouse_Object, 0x190, 0x1cc) : 0;
+            made = p ? CALL(QuestionWindow_Construct, p, 1, (uint32_t)Mouse_Object, 0x190, 0x1cc) : 0;
             HOLD(window, made);
         }
         p = FIELD(uint32_t, window, 4);
@@ -73,7 +73,7 @@ GAME_FN(0x447000, THISCALL, void, ResultScreen_Update, (uint8_t *self, uint32_t 
     case 3:
         window = self + 0xf0;
         if (!TIME++) {
-            made = new_room(Mouse_Object);
+            made = new_room((uint32_t)Mouse_Object);
             HOLD(window, made);
             struct string name;
             FIELD(uint8_t, &name, 0) = (uint8_t)dst;
@@ -186,15 +186,15 @@ GAME_FN(0x447000, THISCALL, void, ResultScreen_Update, (uint8_t *self, uint32_t 
         TIME = 0;
         break;
     case 7:
-        p = Mouse_Object;
-        if (!(uint8_t)CALL_THIS(VIRTUAL(p, 0x2c), p) && !(uint8_t)CALL(Keys_IsPressed, Keys_Object, 6)) break;
+        p = (uint32_t)Mouse_Object;
+        if (!(uint8_t)CALL_THIS(VIRTUAL(p, 0x2c), p) && !(uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 6)) break;
         STATE = 8;
         TIME = 0;
         break;
     }
 draw:
     CALL(ScreenObject_UpdateAll, 1);
-    uint32_t screen = whole_screen((uint8_t *)(uintptr_t)(Game_Instance + 0x3b0));
+    uint32_t screen = whole_screen((uint8_t *)(uintptr_t)((uint32_t)Game_Instance + 0x3b0));
     DRAW_PART(dst, screen, 0, 0, 0, 0);
     CALL(ScreenObject_DrawAll, dst, 1);
     if (STATE != 8) return;

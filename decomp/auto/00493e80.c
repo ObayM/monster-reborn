@@ -4,7 +4,7 @@
 GAME_FN(0x493e80, THISCALL, uint32_t, WinApp_WndProc,
         (uint8_t *self, uint32_t hwnd, uint32_t msg, uint32_t wParam, uint32_t lParam)) {
     if (msg == 2) {
-        if ((uint32_t)(uintptr_t)self == WinApp_Main) {
+        if ((uint32_t)(uintptr_t)self == (uint32_t)WinApp_Main) {
             WIN32(PostQuitMessage, 0);
         }
     } else if (msg == 0x10) {

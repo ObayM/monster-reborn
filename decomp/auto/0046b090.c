@@ -62,7 +62,7 @@ GAME_FN(0x46b090, THISCALL, uint32_t, CardTile_Update, (uint8_t *self))
     }
     if (GAME_VAR(uint8_t *, ADDR(DeckTable_PointedTile)) == self || FIELD(int, self, 0x44)) {
         if (DeckTable_Dragging) FIELD(int, self, 0xc) += 3000;
-        else if (FIELD(int, self, 0x18) != 3 && FIELD(uint32_t, DeckTable_Current, 0xbf4)) FIELD(int, self, 0xc) = 1999;
+        else if (FIELD(int, self, 0x18) != 3 && FIELD(uint32_t, (uint32_t)DeckTable_Current, 0xbf4)) FIELD(int, self, 0xc) = 1999;
     }
     uint32_t r = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 4), self);
     if ((uint8_t)r) DeckTable_CardsMoving = 1;

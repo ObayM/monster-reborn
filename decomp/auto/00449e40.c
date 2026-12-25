@@ -52,7 +52,7 @@ GAME_FN(0x449e40, CDECLCALL, uint32_t, DeckStore_OpenTrunkIn, (char *str)) {
         }
     }
 
-    result = CALL(DeckStore_OpenTrunk, DeckStore_Instance, &local);
+    result = CALL(DeckStore_OpenTrunk, (uint32_t)DeckStore_Instance, &local);
 
     if (local.data != (char *)0) {
         uint8_t ref = ((uint8_t *)local.data)[-1];

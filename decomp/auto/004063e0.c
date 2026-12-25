@@ -20,7 +20,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, Command_SpecialSummonBySerial, (void)) {
 
     switch (sw) {
     case 0: {
-        uint8_t *base = (uint8_t *)DuelField_Instance;
+        uint8_t *base = (uint8_t *)(uint32_t)DuelField_Instance;
         uint32_t idx = FIELD(uint32_t, base, 0x132c);
         uint32_t endv = FIELD(uint32_t, base, 0x1330);
 
@@ -54,7 +54,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, Command_SpecialSummonBySerial, (void)) {
                              (uint32_t)(fr + 0x24));
         }
 
-        base = (uint8_t *)DuelField_Instance;
+        base = (uint8_t *)(uint32_t)DuelField_Instance;
 
         FIELD(uint32_t, fr, 0x34) = 0u;
         FIELD(uint32_t, fr, 0x30) = ADDR(EffectRef_Vtable);
@@ -74,7 +74,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, Command_SpecialSummonBySerial, (void)) {
                   (uint32_t)(fr + 0x30));
         CALL(SharedRef_DestructEffect, (void *)(fr + 0x30));
 
-        uint8_t *base3 = (uint8_t *)DuelField_Instance;
+        uint8_t *base3 = (uint8_t *)(uint32_t)DuelField_Instance;
         uint32_t vtbl3 = FIELD(uint32_t, base3, 0x3c);
         uint32_t fn3 = FIELD(uint32_t, (void *)vtbl3, 0x24);
         CALL_THIS(fn3, (void *)(base3 + 0x3c), locres);
@@ -170,7 +170,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, Command_SpecialSummonBySerial, (void)) {
     }
 
     case 3: {
-        uint8_t *base = (uint8_t *)DuelField_Instance;
+        uint8_t *base = (uint8_t *)(uint32_t)DuelField_Instance;
         uint32_t idx = FIELD(uint32_t, base, 0x132c);
         uint32_t endv = FIELD(uint32_t, base, 0x1330);
 

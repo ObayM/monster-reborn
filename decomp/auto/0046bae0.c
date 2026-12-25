@@ -117,7 +117,7 @@ GAME_FN(0x46bae0, THISCALL, uint32_t, TrunkPanel_Construct, (uint32_t self)) {
             Label_Pictures = p;
         }
     }
-    v = Mouse_Object;
+    v = (uint32_t)Mouse_Object;
     FIELD(uint8_t, base, 0x3c0a) = 0;
     FIELD(uint32_t, base, 0x3c04) = v;
 
@@ -156,7 +156,7 @@ GAME_FN(0x46bae0, THISCALL, uint32_t, TrunkPanel_Construct, (uint32_t self)) {
             Label_Pictures = p;
         }
     }
-    v = Mouse_Object;
+    v = (uint32_t)Mouse_Object;
     FIELD(uint8_t, base, 0x3ce2) = 0;
     FIELD(uint32_t, base, 0x3cdc) = v;
 
@@ -165,7 +165,7 @@ GAME_FN(0x46bae0, THISCALL, uint32_t, TrunkPanel_Construct, (uint32_t self)) {
     CALL(Array_ConstructEach, self + 0x4558, 0xd8, 0xa, AT_Label_Construct, AT_Label_Destruct);
 
     FIELD(uint32_t, base, 0) = ADDR(TrunkPanel_Vtable);
-    TrunkPanel_Current = self;
+    TrunkPanel_Current = (TrunkPanel *)(self);
     GAME_VAR(uint32_t, ADDR(TrunkPanel_SlideX)) = 0;
     TrunkPanel_ScrollPending = 0;
     TrunkPanel_ListStale = 0;

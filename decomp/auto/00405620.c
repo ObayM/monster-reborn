@@ -68,7 +68,7 @@ GAME_FN(0x405620, CDECLCALL, void, Command_BlowUpCard, (void)) {
         if (pool != 0) {
             edi1 = CALL(ExplosionEffect_Construct, pool, Event_CardId0, frame + 0x10);
         }
-        uint32_t vec = DuelField_Instance;
+        uint32_t vec = (uint32_t)DuelField_Instance;
         *(uint32_t *)(frame + 0x18) = 0;
         *(uint32_t *)(frame + 0x14) = ADDR(EffectRef_Vtable);
         *(uint32_t *)(frame + 0x20) = 0;
@@ -144,7 +144,7 @@ GAME_FN(0x405620, CDECLCALL, void, Command_BlowUpCard, (void)) {
         return;
     }
     case 5: {
-        uint32_t vec = DuelField_Instance;
+        uint32_t vec = (uint32_t)DuelField_Instance;
         uint32_t it = *(uint32_t *)(vec + 0x132c);
         uint32_t end = *(uint32_t *)(vec + 0x1330);
         if (it == end) {

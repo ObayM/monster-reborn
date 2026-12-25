@@ -11,7 +11,7 @@ GAME_FN(0x407be0, CDECLCALL, void, Command_ReactToCardResult, (void)) {
         v ^= ((v + 1) ^ v) & 0x7f;
         Command_State = v;
     }
-    uint32_t g = DuelField_Instance;
+    uint32_t g = (uint32_t)DuelField_Instance;
     uint32_t it = FIELD(uint32_t, g, 0x132c);
     uint32_t endp = g + 0x1330;
     uint32_t end = FIELD(uint32_t, g, 0x1330);

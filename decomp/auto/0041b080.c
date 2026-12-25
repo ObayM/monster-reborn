@@ -63,15 +63,15 @@ GAME_FN(0x41b080, THISCALL, uint32_t, CardInfo_Destruct, (uint8_t *self)) {
 
     CardArt_Users = CardArt_Users - 1;
     if (CardArt_Users == 0) {
-        uint32_t o = CardArt_FullList;
+        uint32_t o = (uint32_t)CardArt_FullList;
         if (o != 0) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o, 0), 0x34), o, 1);
-            CardArt_FullList = 0;
+            CardArt_FullList = (Layout *)(0);
         }
-        o = CardArt_MiniList;
+        o = (uint32_t)CardArt_MiniList;
         if (o != 0) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o, 0), 0x34), o, 1);
-            CardArt_MiniList = 0;
+            CardArt_MiniList = (Layout *)(0);
         }
     }
 

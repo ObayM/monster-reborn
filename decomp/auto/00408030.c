@@ -30,7 +30,7 @@ GAME_FN(0x408030, CDECLCALL, void, Command_ActivateOnField, (void)) {
     }
 
     if (state == 1u) {
-        uint8_t *base = (uint8_t *)DuelField_Instance;
+        uint8_t *base = (uint8_t *)(uint32_t)DuelField_Instance;
         uint32_t cur = FIELD(uint32_t, base, 0x132c);
         uint8_t *endp = base + 0x1330;
 
@@ -82,7 +82,7 @@ GAME_FN(0x408030, CDECLCALL, void, Command_ActivateOnField, (void)) {
     }
 
     {
-        uint8_t *base = (uint8_t *)DuelField_Instance;
+        uint8_t *base = (uint8_t *)(uint32_t)DuelField_Instance;
         uint32_t cur = FIELD(uint32_t, base, 0x132c);
         uint8_t *endp = base + 0x1330;
 

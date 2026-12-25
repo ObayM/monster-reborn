@@ -2,7 +2,7 @@
 
 GAME_FN(0x5bf230, THISCALL, uint32_t, Pointer_MoveTo, (uint32_t self, uint32_t p1, uint32_t p2, uint32_t p3)) {
     uint32_t loc[7];
-    uint32_t obj = Mouse_Object;
+    uint32_t obj = (uint32_t)Mouse_Object;
     uint32_t fn = *(uint32_t *)(*(uint32_t *)obj + 4);
     uint64_t r;
     uint32_t lo, hi;

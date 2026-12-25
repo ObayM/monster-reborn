@@ -16,7 +16,7 @@ GAME_FN(0x481a20, THISCALL, int32_t, PhaseButtons_GetClicked, (uint8_t *self)) {
         FIELD(int32_t, self, 0x154) = r;
     }
     {
-        uint32_t obj = Mouse_Object;
+        uint32_t obj = (uint32_t)Mouse_Object;
         uint32_t fn = FIELD(uint32_t, (uint8_t *)FIELD(uint32_t, (uint8_t *)obj, 0), 0x2c);
         uint32_t res = CALL_THIS(fn, obj);
         if ((res & 0xff) != 0) {

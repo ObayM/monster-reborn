@@ -135,7 +135,7 @@ GAME_FN(0x41b3e0, THISCALL, void, CardInfo_Refresh, (void *self)) {
     }
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, me, 0), 0x10), me);
     if ((int32_t)local80 > 0) {
-        uint32_t o = CardArt_FullList;
+        uint32_t o = (uint32_t)CardArt_FullList;
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o, 0), 0xc), o, local80);
     }
 }

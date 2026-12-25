@@ -115,7 +115,7 @@ GAME_FN(0x4717f0, THISCALL, void, ListScreen_UpdateAnswer, (uint8_t *self)) {
         case 1:
             r = CALL(ListScreen_FindName, self);
             if (r == 0) {
-                CALL(DeckTable_StoreDeck, DeckTable_Current);
+                CALL(DeckTable_StoreDeck, (uint32_t)DeckTable_Current);
                 Ydc_Load_4717f0(self, 0);
                 Obj1c0_Make_4717f0(self, 0xfc4);
                 FIELD(uint32_t, self, 0x264) = FIELD(uint32_t, self, 0x264) + 2;
@@ -153,7 +153,7 @@ GAME_FN(0x4717f0, THISCALL, void, ListScreen_UpdateAnswer, (uint8_t *self)) {
             if (obj == 0) return;
             if (FIELD(uint32_t, obj, 0xc4) != 4) return;
             if (FIELD(uint32_t, obj, 0x280) == 0) {
-                CALL(DeckTable_StoreDeck, DeckTable_Current);
+                CALL(DeckTable_StoreDeck, (uint32_t)DeckTable_Current);
                 res = Ydc_Load_4717f0(self, 0);
                 if (res == 0) {
                     Obj1c0_Make_4717f0(self, 0xfc4);

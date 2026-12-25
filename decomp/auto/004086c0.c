@@ -12,10 +12,10 @@ GAME_FN(0x4086c0, THISCALL, uint32_t, Command_SetTerrain, (void *self)) {
         uint32_t edx = ((state + 1) ^ state) & 0x7f;
         state ^= edx;
         Command_State = state;
-        uint32_t obj = DuelField_Instance;
+        uint32_t obj = (uint32_t)DuelField_Instance;
         return CALL(FieldView_SetTerrain, (void *)(obj + 0x310), (uint32_t)cx);
     } else {
-        uint32_t obj = DuelField_Instance;
+        uint32_t obj = (uint32_t)DuelField_Instance;
         uint32_t thisPtr = obj + 0x310;
         uint32_t vtbl = FIELD(uint32_t, (void *)obj, 0x310);
         uint32_t fn = FIELD(uint32_t, (void *)vtbl, 4);

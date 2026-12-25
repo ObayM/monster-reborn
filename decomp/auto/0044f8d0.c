@@ -28,15 +28,15 @@ GAME_FN(0x44f8d0, THISCALL, uint32_t, SummonEffect_Destruct, (uint32_t this_)) {
     FIELD(uint32_t, this_, 0x24) = ADDR(CardArt_Vtable);
     CardArt_Users = CardArt_Users - 1;
     if (CardArt_Users == 0) {
-        uint32_t o = CardArt_FullList;
+        uint32_t o = (uint32_t)CardArt_FullList;
         if (o != 0) {
             CALL_THIS(((uint32_t *)*(uint32_t *)o)[0x34 / 4], o, 1);
-            CardArt_FullList = 0;
+            CardArt_FullList = (Layout *)(0);
         }
-        o = CardArt_MiniList;
+        o = (uint32_t)CardArt_MiniList;
         if (o != 0) {
             CALL_THIS(((uint32_t *)*(uint32_t *)o)[0x34 / 4], o, 1);
-            CardArt_MiniList = 0;
+            CardArt_MiniList = (Layout *)(0);
         }
     }
     return CALL(ScreenObject_Destruct, this_);

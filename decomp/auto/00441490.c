@@ -8,15 +8,15 @@ GAME_FN(0x441490, THISCALL, uint32_t, DiscardDialog_Destruct, (uint32_t self)) {
     FIELD(uint32_t, self, 0xe8) = ADDR(CardArt_Vtable);
     GAME_VAR(int32_t, ADDR(CardArt_Users)) = GAME_VAR(int32_t, ADDR(CardArt_Users)) - 1;
     if (GAME_VAR(int32_t, ADDR(CardArt_Users)) == 0) {
-        p = CardArt_FullList;
+        p = (uint32_t)CardArt_FullList;
         if (p != 0) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, p, 0), 0x34), p, 1);
-            CardArt_FullList = 0;
+            CardArt_FullList = (Layout *)(0);
         }
-        p = CardArt_MiniList;
+        p = (uint32_t)CardArt_MiniList;
         if (p != 0) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, p, 0), 0x34), p, 1);
-            CardArt_MiniList = 0;
+            CardArt_MiniList = (Layout *)(0);
         }
     }
 

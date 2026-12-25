@@ -24,7 +24,7 @@ GAME_FN(0x450ad0, THISCALL, uint32_t, ShowCardEffect_Draw, (uint8_t *self, uint8
         h = Lookup_450ad0(((uint32_t)field10 - 0x100) & 0x1ff) >> 8;
     }
 
-    uint8_t *ctx = (uint8_t *)(uintptr_t)CardArt_FullList;
+    uint8_t *ctx = (uint8_t *)(uintptr_t)(uint32_t)CardArt_FullList;
 
     FIELD(uint32_t, frame, 0x10) = FIELD(uint32_t, self, 0x12c);
     {
@@ -57,7 +57,7 @@ GAME_FN(0x450ad0, THISCALL, uint32_t, ShowCardEffect_Draw, (uint8_t *self, uint8
     FIELD(int32_t, frame, 0x1c) = A;
     FIELD(int32_t, frame, 0x20) = B;
 
-    ctx = (uint8_t *)(uintptr_t)CardArt_FullList;
+    ctx = (uint8_t *)(uintptr_t)(uint32_t)CardArt_FullList;
     FIELD(uint32_t, frame, 0x10) = FIELD(uint32_t, self, 0x12c);
     {
         uint8_t *obj = (uint8_t *)(uintptr_t)FIELD(uint32_t, ctx, 0x50);

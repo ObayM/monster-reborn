@@ -6,7 +6,7 @@ GAME_FN(0x414dc0, THISCALL, void, BustUpSummon_Draw, (uint8_t *self, uint8_t *ar
     if (FIELD(int32_t, self, 0x14) == 4) return;
 
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint8_t *g = (uint8_t *)(uintptr_t)Game_Instance;
+    uint8_t *g = (uint8_t *)(uintptr_t)(uint32_t)Game_Instance;
 
     if (FIELD(uint32_t, g, 0x3b4) == 0) {
         uint32_t r = CALL(Surface_MakeNew);

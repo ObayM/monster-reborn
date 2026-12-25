@@ -39,7 +39,7 @@ GAME_FN(0x407c70, CDECLCALL, void, Command_FlipCard, (void)) {
     }
 
     if (sel == 1) {
-        uint32_t base  = DuelField_Instance;
+        uint32_t base  = (uint32_t)DuelField_Instance;
         uint32_t entry = *(uint32_t *)(base + 0x132c);
         while (entry != *(uint32_t *)(base + 0x1330)) {
             uint32_t thisptr = *(uint32_t *)(entry + 4);

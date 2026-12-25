@@ -67,7 +67,7 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, Command_SpecialSummon, (void)) {
                             (uint32_t *)(fr + 0x18));
         }
 
-        uint32_t g = DuelField_Instance;
+        uint32_t g = (uint32_t)DuelField_Instance;
 
         volatile uint32_t *sr = (volatile uint32_t *)(fr + 0x1c);
         sr[1] = 0;
@@ -83,7 +83,7 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, Command_SpecialSummon, (void)) {
 
         CALL(SharedRef_DestructEffect, (void *)(fr + 0x1c));
 
-        uint32_t g2 = DuelField_Instance;
+        uint32_t g2 = (uint32_t)DuelField_Instance;
         uint32_t vtbl = GAME_VAR(uint32_t, g2 + 0x3cu);
         uint32_t fn = GAME_VAR(uint32_t, vtbl + 0x24u);
         CALL_THIS(fn, (void *)(g2 + 0x3cu), edi);
@@ -121,7 +121,7 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, Command_SpecialSummon, (void)) {
         return eax;
     }
     default: { /* case 3 */
-        uint32_t g = DuelField_Instance;
+        uint32_t g = (uint32_t)DuelField_Instance;
         uint32_t p = GAME_VAR(uint32_t, g + 0x132cu);
         uint32_t end = GAME_VAR(uint32_t, g + 0x1330u);
         if (p == end) {

@@ -14,7 +14,7 @@ static void Advance_405cb0(void) {
 }
 
 static int RunObjs_405cb0(void) {
-    uint32_t base = DuelField_Instance;
+    uint32_t base = (uint32_t)DuelField_Instance;
     uint32_t p = FIELD(uint32_t, base, 0x132c);
     uint32_t end = base + 0x1330;
     if (p != FIELD(uint32_t, base, 0x1330)) {
@@ -75,7 +75,7 @@ GAME_FN(0x405cb0, CDECLCALL, void, Command_PlaySpell, (void)) {
             if (obj != 0) {
                 obj = CALL(SetEffect_Construct, obj, pa & 0xffff, (uint32_t)&l14);
             }
-            base = DuelField_Instance;
+            base = (uint32_t)DuelField_Instance;
             s.obj = 0;
             s.vtbl = ADDR(EffectRef_Vtable);
             s.prev = 0;

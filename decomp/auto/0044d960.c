@@ -13,7 +13,7 @@ GAME_FN(0x44d960, THISCALL, uint32_t, DuelField_Init, (uint8_t *self)) {
     uint32_t vfn = FIELD(uint32_t, (void *)(uintptr_t)vtbl, 0x18);
     CALL_THIS(vfn, (void *)(uintptr_t)obj_addr);
 
-    DuelField_Instance = (uint32_t)(uintptr_t)self;
+    DuelField_Instance = (DuelField *)((uint32_t)(uintptr_t)self);
     FIELD(uint32_t, self, 0x1314) = 1;
     Match_Result = 0;
 

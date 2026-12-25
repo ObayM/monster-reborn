@@ -23,38 +23,38 @@ GAME_FN(0x41a800, THISCALL, uint32_t, CardInfo_Construct, (uint8_t *self))
         if (a != 0) {
             r = CALL(Layout_Construct, a);
         }
-        CardArt_FullList = r;
+        CardArt_FullList = (Layout *)(r);
 
         b = CALL(Mem_Alloc, 0x8c);
         s = 0;
         if (b != 0) {
             s = CALL(Layout_Construct, b);
         }
-        CardArt_MiniList = s;
+        CardArt_MiniList = (Layout *)(s);
 
         ((uint8_t *)temp1)[0] = stack13;
         CALL(String_Tidy, temp1, 0);
         CALL(String_AssignN, temp1, STR(0x5eb89c, "Mege/card/list_card.txt"), __builtin_strlen((char *)STR(0x5eb89c, "Mege/card/list_card.txt")));
 
-        obj = CardArt_FullList;
+        obj = (uint32_t)CardArt_FullList;
         vt = FIELD(uint32_t, (void *)obj, 0);
         fn = FIELD(uint32_t, (void *)vt, 0);
         CALL_THIS(fn, obj, temp1[0], temp1[1], temp1[2], temp1[3]);
 
         CALL(String_Construct, temp2, (uint32_t)STR(0x5eb884, "Mege/mini/list_card.txt"), (uint32_t)&stack13);
 
-        obj = CardArt_MiniList;
+        obj = (uint32_t)CardArt_MiniList;
         vt = FIELD(uint32_t, (void *)obj, 0);
         fn = FIELD(uint32_t, (void *)vt, 0);
         CALL_THIS(fn, obj, temp2[0], temp2[1], temp2[2], temp2[3]);
 
-        obj = CardArt_FullList;
+        obj = (uint32_t)CardArt_FullList;
         p1 = CALL(ImageList_Get, obj, 0);
         vt = FIELD(uint32_t, (void *)p1, 0);
         fn = FIELD(uint32_t, (void *)vt, 0x38);
         CALL_THIS(fn, p1, 0x5f2ffc, 0x5f3000);
 
-        obj = CardArt_MiniList;
+        obj = (uint32_t)CardArt_MiniList;
         p2 = CALL(ImageList_Get, obj, 0);
         vt = FIELD(uint32_t, (void *)p2, 0);
         fn = FIELD(uint32_t, (void *)vt, 0x38);

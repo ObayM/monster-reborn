@@ -14,7 +14,7 @@ GAME_FN(0x5c15e0, CDECLCALL, uint32_t, Music_IsStopped, (uint32_t *param)) {
         return eax & 0xffffff00u;
     }
 
-    if (Music_Current == eax) {
+    if ((uint32_t)Music_Current == eax) {
         uint32_t ecx = Music_Stream;
         if (ecx != 0) {
             uint32_t vtbl = *(uint32_t *)ecx;

@@ -10,7 +10,7 @@ GAME_FN(0x46aef0, THISCALL, uint8_t, CardTile_HitTest, (uint32_t *self, int32_t 
     r = CALL_THIS(((uint32_t *)self[0])[1], self);
     if ((r & 0xff) != 0) return 0;
 
-    mgr = CardArt_MiniList;
+    mgr = (uint32_t)CardArt_MiniList;
     if ((int32_t)FIELD(int32_t, self, 0x74) > 0x7f) {
         idx = FIELD(int32_t, self, 0x14);
         {

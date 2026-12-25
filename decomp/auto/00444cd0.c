@@ -13,12 +13,12 @@ static void AdvanceStage_444cd0(uint8_t *self) {
 }
 
 static int Predicate_444cd0(void) {
-    uint32_t obj = Mouse_Object;
+    uint32_t obj = (uint32_t)Mouse_Object;
     uint32_t vtbl = *(uint32_t *)obj;
     uint32_t r = CALL_THIS(*(uint32_t *)(vtbl + 0x2c), obj);
     if ((r & 0xffu) != 0) return 1;
 
-    obj = Keys_Object;
+    obj = (uint32_t)Keys_Object;
     r = CALL(Keys_IsPressed, obj, 6);
     return (r & 0xffu) != 0;
 }

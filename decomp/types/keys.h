@@ -2,18 +2,18 @@
 #pragma once
 #include "std.h"
 
-typedef struct Keys {
+typedef struct GameKeys {
     uint32_t vtbl;              /* 0x000 */
     uint8_t unknown_04[0x5c4];  /* 0x004  per action a list of (device, key) pairs, 16 bytes each from 0x4c */
     uint8_t disabled;           /* 0x5c8 */
     uint8_t unknown_5c9[0x42f]; /* 0x5c9  the keyboard at 0x5cc, the pad at 0x7e0 */
     uint32_t idle_frames;       /* 0x9f8  TextKeys keeps a pointer to itself here */
-} Keys;
-_Static_assert(sizeof(Keys) == 0x9fc, "Keys");
-_Static_assert(offsetof(Keys, disabled) == 0x5c8, "Keys.disabled");
+} GameKeys;
+_Static_assert(sizeof(GameKeys) == 0x9fc, "Keys");
+_Static_assert(offsetof(GameKeys, disabled) == 0x5c8, "Keys.disabled");
 
 typedef struct TextKeys {
-    Keys keys;                  /* 0x000 */
+    GameKeys keys;                  /* 0x000 */
     uint32_t idle_frames;       /* 0x9fc  up to 0xff */
 } TextKeys;
 _Static_assert(sizeof(TextKeys) == 0xa00, "TextKeys");

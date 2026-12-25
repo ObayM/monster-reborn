@@ -11,11 +11,11 @@ GAME_FN(0x47f790, THISCALL, uint32_t, CardAlbum_Update, (uint32_t this_, uint32_
     CALL(CardAlbum_HandleKeys, this_);
     CALL(ScreenObject_UpdateAll, 1);
     bl = 0;
-    r = CALL(Keys_IsPressed, Keys_Object, 6);
+    r = CALL(Keys_IsPressed, (uint32_t)Keys_Object, 6);
     if ((r & 0xff) != 0) {
         bl = CALL(CardAlbum_Click, this_) & 0xff;
     } else {
-        uint32_t o = Mouse_Object;
+        uint32_t o = (uint32_t)Mouse_Object;
         r = CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o, 0), 0x38), o);
         if ((r & 0xff) != 0) {
             bl = CALL(CardAlbum_Click, this_) & 0xff;

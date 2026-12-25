@@ -51,7 +51,7 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, WindowStack_Open,
         FIELD(uint32_t, fr, 0x14) = alloc;
 
         if (alloc != 0) {
-            g = Mouse_Object;
+            g = (uint32_t)Mouse_Object;
 
             CALL(Panel_Construct, obj);
             CALL(ScrollBar_Construct, obj + 0xf0);
@@ -100,7 +100,7 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, WindowStack_Open,
         if (r == 0) {
             chosen = 0x5ebb00;
         } else {
-            edx2 = DeckStore_Instance;
+            edx2 = (uint32_t)DeckStore_Instance;
             eax2 = FIELD(uint32_t, (uint8_t *)edx2, 0x7c);
             if (eax2 != 0) {
                 chosen = eax2;
@@ -161,7 +161,7 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, WindowStack_Open,
 
         if (alloc != 0) {
             edi = CALL(NoticeWindow_Construct, (uint8_t *)alloc,
-                            Mouse_Object, n, arg2, arg3);
+                            (uint32_t)Mouse_Object, n, arg2, arg3);
         }
 
         CALL(SharedRef_ConstructPanel, fr + 0x48, 0, 0);
@@ -183,7 +183,7 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, WindowStack_Open,
 
         if (alloc != 0) {
             edi = CALL(SortPanel_Construct, (uint8_t *)alloc,
-                            Mouse_Object, arg2, arg3);
+                            (uint32_t)Mouse_Object, arg2, arg3);
         }
 
         CALL(SharedRef_ConstructPanel, fr + 0x38, 0, 0);
@@ -209,14 +209,14 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, WindowStack_Open,
             FIELD(uint32_t, fr, 0x68) = alloc;
             if (alloc != 0) {
                 edi = CALL(QuestionWindow_Construct, (uint8_t *)alloc,
-                                1, Mouse_Object, arg2, arg3);
+                                1, (uint32_t)Mouse_Object, arg2, arg3);
             }
         } else {
             alloc = CALL(Mem_Alloc, 0x1c0);
             FIELD(uint32_t, fr, 0x68) = alloc;
             if (alloc != 0) {
                 edi = CALL(NoticeWindow_Construct, (uint8_t *)alloc,
-                                Mouse_Object, 4, arg2, arg3);
+                                (uint32_t)Mouse_Object, 4, arg2, arg3);
             }
         }
 
@@ -249,7 +249,7 @@ GAME_FN(0x4757c0, THISCALL, uint32_t, WindowStack_Open,
 
         if (alloc != 0) {
             ctor = CALL(NoticeWindow_Construct, (uint8_t *)alloc,
-                             Mouse_Object, 5, arg2, arg3);
+                             (uint32_t)Mouse_Object, 5, arg2, arg3);
         }
 
         FIELD(uint32_t, fr, 0x2c) = 0;

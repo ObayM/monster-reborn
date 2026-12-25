@@ -43,7 +43,7 @@ GAME_FN(0x47d160, THISCALL, uint32_t, AlbumCardInfo_Scroll, (uint8_t *self)) {
     entry = *(uint8_t **)(arr + idx * 8 + 4);
     *(uint8_t *)(entry + 0x7a) = 1;
 
-    edi = (uint8_t *)CardArt_FullList;
+    edi = (uint8_t *)(uint32_t)CardArt_FullList;
     v10 = *(uint32_t *)(self + 0x10);
     p1e8 = *(uint32_t *)(self + 0x1e8);
     *slotA = v10;

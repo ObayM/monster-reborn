@@ -49,7 +49,7 @@ GAME_FN(0x41a070, THISCALL, void, CardView_DrawTurnCounter, (char *self, uint32_
               esi, edi - (d + 1) / 2, (uint32_t)rect, 0, 0);
 
     esi += b;
-    FIELD(uint32_t, self, 0xb0) = CALL(ImageList_Get, NumberFont_Pictures, 8);
+    FIELD(uint32_t, self, 0xb0) = CALL(ImageList_Get, (uint32_t)NumberFont_Pictures, 8);
     {
         uint32_t t = FIELD(uint32_t, FIELD(char *, GAME_VAR(char *, ADDR(NumberFont_Pictures)), 8), 0x44);
         FIELD(uint32_t, self, 0xb4) = t;

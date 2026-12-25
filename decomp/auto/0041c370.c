@@ -2,5 +2,5 @@
 
 /* returns the global value at Mouse_Object */
 GAME_FN(0x41c370, CDECLCALL, uint32_t, Mouse_Get, (void)) {
-    return Mouse_Object;
+    return (uint32_t)Mouse_Object;
 }

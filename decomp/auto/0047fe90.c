@@ -18,14 +18,14 @@ GAME_FN(0x47fe90, THISCALL, void, Pointer_Draw, (uint8_t *self, uint32_t param_2
         return;
 
     {
-        uint8_t *g = (uint8_t *)(uintptr_t)Mouse_Object;
+        uint8_t *g = (uint8_t *)(uintptr_t)(uint32_t)Mouse_Object;
         uint32_t vtbl = *(uint32_t *)g;
         CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 4), g,
                   (uint32_t)(uintptr_t)(gf + 0x14),
                   (uint32_t)(uintptr_t)(gf + 0x10));
     }
     {
-        uint8_t *g = (uint8_t *)(uintptr_t)Mouse_Object;
+        uint8_t *g = (uint8_t *)(uintptr_t)(uint32_t)Mouse_Object;
         uint32_t vtbl = *(uint32_t *)g;
         uint32_t r = CALL_THIS(*(uint32_t *)(uintptr_t)(vtbl + 0xc), g);
         *(uint8_t *)(gf + 0x18) = (uint8_t)r;
@@ -49,7 +49,7 @@ GAME_FN(0x47fe90, THISCALL, void, Pointer_Draw, (uint8_t *self, uint32_t param_2
     CALL(SoftCursor_SetPicture, self, buf[0], buf[1], buf[2], buf[3], quo, rem);
 
     {
-        uint8_t *g = (uint8_t *)(uintptr_t)Mouse_Object;
+        uint8_t *g = (uint8_t *)(uintptr_t)(uint32_t)Mouse_Object;
         uint32_t r = CALL(MouseState_IsLeftClicked, g);
         if ((uint8_t)r != 0) {
             ClickEffect_Pictures = (uint32_t)(uintptr_t)(self + 0x68);

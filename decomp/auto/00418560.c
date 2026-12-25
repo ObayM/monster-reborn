@@ -54,7 +54,7 @@ GAME_FN(0x418560, THISCALL, uint8_t *, CardArt_ConstructBase, (uint8_t *self)) {
         } else {
             objA = 0;
         }
-        CardArt_FullList = (uint32_t)objA;
+        CardArt_FullList = (Layout *)((uint32_t)objA);
 
         objB = (uint8_t *)CALL(Mem_Alloc, 0x8c);
         if (objB != 0) {
@@ -73,7 +73,7 @@ GAME_FN(0x418560, THISCALL, uint8_t *, CardArt_ConstructBase, (uint8_t *self)) {
         }
 
         alloc8 = (uint8_t)ORIG_STACK(uint8_t, 0x13);
-        CardArt_MiniList = (uint32_t)objB;
+        CardArt_MiniList = (Layout *)((uint32_t)objB);
 
         sbuf[0] = 0;
         sbuf[1] = 0;
@@ -91,7 +91,7 @@ GAME_FN(0x418560, THISCALL, uint8_t *, CardArt_ConstructBase, (uint8_t *self)) {
             sbuf[2] = len;
         }
 
-        objA = (uint8_t *)CardArt_FullList;
+        objA = (uint8_t *)(uint32_t)CardArt_FullList;
         vtbl = FIELD(uint32_t, objA, 0);
         fn = FIELD(uint32_t, (void *)vtbl, 0);
         CALL_THIS(fn, objA, sbuf[0], sbuf[1], sbuf[2], sbuf[3]);
@@ -109,12 +109,12 @@ GAME_FN(0x418560, THISCALL, uint8_t *, CardArt_ConstructBase, (uint8_t *self)) {
             sbuf[2] = len;
         }
 
-        objB = (uint8_t *)CardArt_MiniList;
+        objB = (uint8_t *)(uint32_t)CardArt_MiniList;
         vtbl = FIELD(uint32_t, objB, 0);
         fn = FIELD(uint32_t, (void *)vtbl, 0);
         CALL_THIS(fn, objB, sbuf[0], sbuf[1], sbuf[2], sbuf[3]);
 
-        objA = (uint8_t *)CardArt_FullList;
+        objA = (uint8_t *)(uint32_t)CardArt_FullList;
         idx1 = 0;
         subptr = FIELD(uint32_t, objA, 0x50);
         vtbl = FIELD(uint32_t, (void *)subptr, 0);
@@ -134,7 +134,7 @@ GAME_FN(0x418560, THISCALL, uint8_t *, CardArt_ConstructBase, (uint8_t *self)) {
         fn = FIELD(uint32_t, (void *)vtbl, 0x38);
         CALL_THIS(fn, (void *)subptr, 0x5f2ffc, 0x5f3000);
 
-        objB = (uint8_t *)CardArt_MiniList;
+        objB = (uint8_t *)(uint32_t)CardArt_MiniList;
         idx2 = 0;
         subptr = FIELD(uint32_t, objB, 0x50);
         vtbl = FIELD(uint32_t, (void *)subptr, 0);

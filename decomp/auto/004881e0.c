@@ -37,7 +37,7 @@ GAME_FN(0x4881e0, THISCALL, int32_t, Dialog_HitTest, (Obj4881e0 *self)) {
     uint32_t *slot20 = (uint32_t *)(frame + 0x20);
     uint32_t *slot24 = (uint32_t *)(frame + 0x24);
 
-    uint32_t globalObj = Mouse_Object;
+    uint32_t globalObj = (uint32_t)Mouse_Object;
     uint32_t globalVt = *(uint32_t *)(uintptr_t)globalObj;
     CALL_THIS(*(uint32_t *)(uintptr_t)(globalVt + 4), globalObj,
               (uint32_t)(uintptr_t)slot1c,

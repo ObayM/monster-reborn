@@ -74,8 +74,8 @@ static void fade_48a150(uint8_t *self, uint32_t speed)
 
 static uint32_t idle_48a150(void)
 {
-    uint32_t a = FIELD(uint32_t, Keys_Object, 0x9f8);
-    uint32_t b = FIELD(uint32_t, Mouse_Object, 0x30);
+    uint32_t a = FIELD(uint32_t, (uint32_t)Keys_Object, 0x9f8);
+    uint32_t b = FIELD(uint32_t, (uint32_t)Mouse_Object, 0x30);
     return a < b ? a : b;
 }
 
@@ -107,7 +107,7 @@ static void drop_48a150(uint8_t *link)
  * set up in place */
 static uint8_t *window_48a150(uint8_t *w, uint8_t *a1, uint8_t first, uint8_t *a2, uint8_t *a3)
 {
-    uint32_t input = Mouse_Object;
+    uint32_t input = (uint32_t)Mouse_Object;
     CALL(Panel_Construct, w);
     CALL(ScrollBar_ConstructBase, w + 0xf0);
     CALL(Layout_Construct, w + 0x154);

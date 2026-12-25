@@ -13,18 +13,18 @@ static uint32_t Item_469fc0(uint32_t self, int i, int32_t idx) {
 }
 
 static void Prelude_469fc0(uint32_t self) {
-    uint32_t g = TrunkPanel_Current;
+    uint32_t g = (uint32_t)TrunkPanel_Current;
     int32_t cnt;
     uint32_t d;
     CALL(DeckTable_Load, self, 0, 1);
     CALL(TrunkPanel_SortBy, g, *(uint32_t *)(g + 0x114), 0);
-    d = DeckTable_Current;
+    d = (uint32_t)DeckTable_Current;
     if (*(uint32_t *)(d + 0xe4) == 0) cnt = 0;
     else cnt = (int32_t)(*(uint32_t *)(d + 0xe8) - *(uint32_t *)(d + 0xe4)) >> 4;
     if (cnt < 10) {
         int32_t o = cnt << 4;
         do {
-            uint32_t b = *(uint32_t *)(DeckTable_Current + 0x54);
+            uint32_t b = *(uint32_t *)((uint32_t)DeckTable_Current + 0x54);
             uint32_t p;
             o += 0x10;
             p = *(uint32_t *)(b + o - 0xc);
@@ -91,7 +91,7 @@ GAME_FN(0x469fc0, THISCALL, void, DeckTable_StepAnimation, (uint32_t self)) {
         }
         TrunkPanel_ListStale = 1;
         TrunkPanel_ScrollPending = 0;
-        DeckTable_PointedTile = 0;
+        DeckTable_PointedTile = (CardTile *)(0);
         DeckTable_ShowPointed = 0;
         *(int32_t *)(self + 0x1ac) = 0;
         return;
@@ -202,7 +202,7 @@ GAME_FN(0x469fc0, THISCALL, void, DeckTable_StepAnimation, (uint32_t self)) {
         Prelude_469fc0(self);
         TrunkPanel_ListStale = 1;
         TrunkPanel_ScrollPending = 0;
-        DeckTable_PointedTile = 0;
+        DeckTable_PointedTile = (CardTile *)(0);
         DeckTable_ShowPointed = 0;
         for (i = 0; i < 3; i++) {
             for (j = 0; j < Cnt_469fc0(self, i); j++) {

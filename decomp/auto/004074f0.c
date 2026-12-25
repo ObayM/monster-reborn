@@ -14,7 +14,7 @@ GAME_FN(0x4074f0, CDECLCALL, void, Command_MoveAcrossField, (void)) {
     }
 
     if (mode == 0u || mode == 2u) {
-        uint32_t base = PlaceMarks_Instance;
+        uint32_t base = (uint32_t)PlaceMarks_Instance;
         uint32_t cur = *(uint32_t *)(uintptr_t)(base + 8);
         uint32_t end = *(uint32_t *)(uintptr_t)(base + 0x0c);
         uint32_t st = state;

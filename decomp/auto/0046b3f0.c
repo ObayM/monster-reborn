@@ -10,11 +10,11 @@ GAME_FN(0x46b3f0, THISCALL, void, CardTile_DrawCursor, (uint32_t self, uint32_t 
 
     if (DeckTable_SelectedTile == self) {
         if ((a5 & 0xff) != 0) {
-            obj = DeckTable_Current;
+            obj = (uint32_t)DeckTable_Current;
             FIELD(int32_t, obj, 0x110) = FIELD(int32_t, obj, 0x110) + 0x19;
             edx += 4;
         }
-        obj = DeckTable_Current;
+        obj = (uint32_t)DeckTable_Current;
         int32_t c = (int32_t)((uint32_t)FIELD(int32_t, obj, 0x110) & 0x800000ffu);
         if (c < 0) {
             c = (int32_t)((((uint32_t)c - 1u) | 0xffffff00u) + 1u);
@@ -28,7 +28,7 @@ GAME_FN(0x46b3f0, THISCALL, void, CardTile_DrawCursor, (uint32_t self, uint32_t 
         }
         eax += edx;
     }
-    obj = DeckTable_Current;
+    obj = (uint32_t)DeckTable_Current;
     v = eax + 2;
     esi = obj + 0x114;
     {

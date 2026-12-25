@@ -37,7 +37,7 @@ GAME_FN(0x46cee0, THISCALL, void, TrunkPanel_Update, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
 
     if (DeckTable_CardsMoving == 0) {
-        uint32_t p3390 = DeckTable_Current;
+        uint32_t p3390 = (uint32_t)DeckTable_Current;
         if (FIELD(uint32_t, (void *)p3390, 0x1ac) == 0) {
             uint32_t p337c = DialogList_Current;
             uint32_t start = FIELD(uint32_t, (void *)p337c, 0x14);
@@ -200,7 +200,7 @@ GAME_FN(0x46cee0, THISCALL, void, TrunkPanel_Update, (uint8_t *self)) {
     }
 
     {
-        uint32_t gobj = Mouse_Object;
+        uint32_t gobj = (uint32_t)Mouse_Object;
         uint32_t vt = FIELD(uint32_t, (void *)gobj, 0);
         uint32_t fn = FIELD(uint32_t, (void *)vt, 4);
         CALL_THIS(fn, (void *)gobj, (void *)(frame + 0x24), (void *)(frame + 0x20));

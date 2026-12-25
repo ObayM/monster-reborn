@@ -5535,6 +5535,27 @@ F(Crt_StrFindChar, 0x5cfe40, CDECL)
 #undef C
 
 /* the globals. A type with [] in names.tsv makes an array */
+typedef struct AttackDisplay AttackDisplay;
+typedef struct CardTile CardTile;
+typedef struct ChainMarks ChainMarks;
+typedef struct DeckStore DeckStore;
+typedef struct DeckTable DeckTable;
+typedef struct DirectKeyboard DirectKeyboard;
+typedef struct DuelField DuelField;
+typedef struct FieldView FieldView;
+typedef struct Game Game;
+typedef struct GameKeys GameKeys;
+typedef struct GameMouse GameMouse;
+typedef struct Layout Layout;
+typedef struct Music Music;
+typedef struct NetPeer NetPeer;
+typedef struct PlaceMarks PlaceMarks;
+typedef struct Registry Registry;
+typedef struct SaveFile SaveFile;
+typedef struct Session Session;
+typedef struct SideDeck SideDeck;
+typedef struct TrunkPanel TrunkPanel;
+typedef struct WinApp WinApp;
 #define Session_Vtable (*(uint32_t (*)[])0x5da350)
 #define String_NoPosition GAME_VAR(uint32_t, 0x5da354)   /* std::string::npos, 0xffffffff */
 #define DataFile_Vtable (*(uint32_t (*)[])0x5da358)
@@ -5939,7 +5960,7 @@ F(Crt_StrFindChar, 0x5cfe40, CDECL)
 #define Except_MathEntryCount GAME_VAR(uint32_t, 0x5f1f44)
 #define Except_TableCount GAME_VAR(uint32_t, 0x5f1f4c)
 #define Locale_Conventions GAME_VAR(uint32_t, 0x5f2100)
-#define Session_Instance GAME_VAR(uint32_t, 0x5f23d0)
+#define Session_Instance GAME_VAR(Session *, 0x5f23d0)
 #define String_Blank GAME_VAR(uint8_t, 0x5f23d4)   /* an empty text */
 #define CardPack_File GAME_VAR(uint32_t, 0x5f23d8)
 #define CardPack_FileMade GAME_VAR(uint8_t, 0x5f2408)
@@ -5961,21 +5982,21 @@ F(Crt_StrFindChar, 0x5cfe40, CDECL)
 #define Rand_Twister (*(uint32_t (*)[])0x5f25e8)   /* the generator object, then its state */
 #define Rand_TwisterIndex GAME_VAR(int32_t, 0x5f2fac)
 #define Game_FrameCount GAME_VAR(uint32_t, 0x5f2fb4)
-#define Game_Instance GAME_VAR(uint32_t, 0x5f2fb8)
+#define Game_Instance GAME_VAR(Game *, 0x5f2fb8)
 #define Config_HasRegionFile GAME_VAR(uint8_t, 0x5f2fbd)
 #define FPS_IsShown GAME_VAR(uint8_t, 0x5f2fbe)
 #define DwordMap_Nil GAME_VAR(uint32_t, 0x5f2fc0)
-#define AttackDisplay_Instance GAME_VAR(uint32_t, 0x5f2fc4)
+#define AttackDisplay_Instance GAME_VAR(AttackDisplay *, 0x5f2fc4)
 #define BustUpScreen_NextScene GAME_VAR(uint32_t, 0x5f2fc8)
 #define BustUpScreen_Kind GAME_VAR(uint32_t, 0x5f2fcc)   /* 0 duel start, 1 duel result, 2 trial panel */
 #define CardView_Refs GAME_VAR(uint32_t, 0x5f2fd0)
 #define CardView_BackPictures GAME_VAR(uint32_t, 0x5f2fd4)
-#define CardView_Icons GAME_VAR(uint32_t, 0x5f2fd8)   /* the list from duel/card/card.txt */
+#define CardView_Icons GAME_VAR(Layout *, 0x5f2fd8)   /* the list from duel/card/card.txt */
 #define Cursor_CardObject GAME_VAR(uint32_t, 0x5f2fdc)
 #define CardView_HoverGlow GAME_VAR(uint8_t, 0x5f2fe0)
 #define CardArt_Users GAME_VAR(uint32_t, 0x5f2ff0)
-#define CardArt_MiniList GAME_VAR(uint32_t, 0x5f2ff4)
-#define CardArt_FullList GAME_VAR(uint32_t, 0x5f2ff8)
+#define CardArt_MiniList GAME_VAR(Layout *, 0x5f2ff4)
+#define CardArt_FullList GAME_VAR(Layout *, 0x5f2ff8)
 #define CardArt_FullWidth GAME_VAR(int32_t, 0x5f2ffc)
 #define CardArt_FullHeight GAME_VAR(int32_t, 0x5f3000)
 #define CardArt_MiniWidth GAME_VAR(int32_t, 0x5f3004)
@@ -5983,18 +6004,18 @@ F(Crt_StrFindChar, 0x5cfe40, CDECL)
 #define Duel_CardViews GAME_VAR(uint32_t, 0x5f300c)
 #define ChainMark_Refs GAME_VAR(uint32_t, 0x5f3010)
 #define ChainMark_Pictures GAME_VAR(uint32_t, 0x5f3014)
-#define ChainMarks_Instance GAME_VAR(uint32_t, 0x5f3018)
+#define ChainMarks_Instance GAME_VAR(ChainMarks *, 0x5f3018)
 #define Cipher_Object GAME_VAR(uint32_t, 0x5f301c)
 #define Pile_PictureRefs GAME_VAR(uint32_t, 0x5f3020)
-#define Pile_Pictures GAME_VAR(uint32_t, 0x5f3024)
+#define Pile_Pictures GAME_VAR(Layout *, 0x5f3024)
 #define DialogButton_PictureRefs GAME_VAR(uint32_t, 0x5f3028)
 #define DialogButton_Pictures GAME_VAR(uint32_t, 0x5f302c)
 #define NetPeer_Error GAME_VAR(uint32_t, 0x5f3230)
-#define Net_Object GAME_VAR(uint32_t, 0x5f3234)
+#define Net_Object GAME_VAR(NetPeer *, 0x5f3234)
 #define NetPeer_LocalId GAME_VAR(uint32_t, 0x5f3238)
 #define NetPeer_HostId GAME_VAR(uint32_t, 0x5f323c)
-#define FieldView_Instance GAME_VAR(uint32_t, 0x5f3244)
-#define DeckStore_Instance GAME_VAR(uint32_t, 0x5f3248)
+#define FieldView_Instance GAME_VAR(FieldView *, 0x5f3244)
+#define DeckStore_Instance GAME_VAR(DeckStore *, 0x5f3248)
 #define Match_Result GAME_VAR(uint32_t, 0x5f3254)   /* 0 while the match goes on. */
 #define Match_DuelResults (*(uint8_t (*)[])0x5f3258)   /* Per duel of the match: 1 and 2 who won, 3 a draw. */
 #define Match_DuelCount GAME_VAR(uint8_t, 0x5f325b)
@@ -6004,7 +6025,7 @@ F(Crt_StrFindChar, 0x5cfe40, CDECL)
 #define Lan_TheirName GAME_VAR(uint32_t, 0x5f3270)   /* a String */
 #define Lan_TheirNameText GAME_VAR(uint32_t, 0x5f3274)
 #define Lan_TheirNameLength GAME_VAR(uint32_t, 0x5f3278)
-#define DuelField_Instance GAME_VAR(uint32_t, 0x5f3280)   /* the duel screen: field, effects, dialogs */
+#define DuelField_Instance GAME_VAR(DuelField *, 0x5f3280)   /* the duel screen: field, effects, dialogs */
 #define Duel_Version GAME_VAR(uint32_t, 0x5f3284)
 #define Duel_SetupSeat GAME_VAR(uint32_t, 0x5f3288)   /* bit 0 goes into Duel_Seats bit 0 */
 #define Duel_SetupOrder GAME_VAR(uint32_t, 0x5f328c)   /* bit 0 goes into Duel_Seats bit 3 */
@@ -6037,11 +6058,11 @@ F(Crt_StrFindChar, 0x5cfe40, CDECL)
 #define DialogList_Current GAME_VAR(uint32_t, 0x5f337c)
 #define Label_Pictures GAME_VAR(uint32_t, 0x5f3380)
 #define DeckEdit_Current GAME_VAR(uint32_t, 0x5f3384)
-#define SideDeck_Current GAME_VAR(uint32_t, 0x5f3388)   /* The screen for changing the side deck between duels. */
-#define DeckTable_Current GAME_VAR(uint32_t, 0x5f3390)
+#define SideDeck_Current GAME_VAR(SideDeck *, 0x5f3388)   /* The screen for changing the side deck between duels. */
+#define DeckTable_Current GAME_VAR(DeckTable *, 0x5f3390)
 #define DeckTable_CardsMoving GAME_VAR(uint8_t, 0x5f3394)
 #define DeckTable_Dragging GAME_VAR(uint8_t, 0x5f3395)
-#define DeckTable_PointedTile GAME_VAR(uint32_t, 0x5f3398)
+#define DeckTable_PointedTile GAME_VAR(CardTile *, 0x5f3398)
 #define DeckTable_ShowPointed GAME_VAR(uint8_t, 0x5f339c)
 #define DeckTable_SelectedTile GAME_VAR(uint32_t, 0x5f33a0)
 #define Label_Users GAME_VAR(uint32_t, 0x5f33a4)
@@ -6050,24 +6071,24 @@ F(Crt_StrFindChar, 0x5cfe40, CDECL)
 #define TrunkPanel_ListStale GAME_VAR(uint8_t, 0x5f33ad)
 #define TrunkPanel_ScrollPending GAME_VAR(uint8_t, 0x5f33ae)
 #define NewBadge_Frame GAME_VAR(uint32_t, 0x5f33b0)
-#define TrunkPanel_Current GAME_VAR(uint32_t, 0x5f33b4)
+#define TrunkPanel_Current GAME_VAR(TrunkPanel *, 0x5f33b4)
 #define DeckEdit_NextScene GAME_VAR(uint32_t, 0x5f33b8)
-#define Keys_Object GAME_VAR(uint32_t, 0x5f33bc)
-#define Keyboard_Object GAME_VAR(uint32_t, 0x5f33c0)
+#define Keys_Object GAME_VAR(GameKeys *, 0x5f33bc)
+#define Keyboard_Object GAME_VAR(DirectKeyboard *, 0x5f33c0)
 #define TextLayoutFactory_InitFlags GAME_VAR(uint8_t, 0x5f33c8)
 #define TextLayout_FactoryRef GAME_VAR(uint32_t, 0x5f33d0)
 #define TextLayout_Factory GAME_VAR(uint32_t, 0x5f33d4)
-#define Mouse_Object GAME_VAR(uint32_t, 0x5f33e0)
+#define Mouse_Object GAME_VAR(GameMouse *, 0x5f33e0)
 #define Pointer_Object GAME_VAR(uint32_t, 0x5f33e4)
 #define NumberFont_Users GAME_VAR(uint32_t, 0x5f33e8)
-#define NumberFont_Pictures GAME_VAR(uint32_t, 0x5f33ec)
+#define NumberFont_Pictures GAME_VAR(Layout *, 0x5f33ec)
 #define Phase_Buttons GAME_VAR(uint32_t, 0x5f33f0)
 #define Language_FallbackLetter GAME_VAR(uint8_t, 0x5f33f4)
 #define Language_Letter GAME_VAR(uint8_t, 0x5f33f5)
-#define Registry_Instance GAME_VAR(uint32_t, 0x5f33f8)
-#define SaveFile_Instance GAME_VAR(uint32_t, 0x5f33fc)
+#define Registry_Instance GAME_VAR(Registry *, 0x5f33f8)
+#define SaveFile_Instance GAME_VAR(SaveFile *, 0x5f33fc)
 #define DuelTransition_Instance GAME_VAR(uint32_t, 0x5f3400)
-#define PlaceMarks_Instance GAME_VAR(uint32_t, 0x5f3404)
+#define PlaceMarks_Instance GAME_VAR(PlaceMarks *, 0x5f3404)
 #define Chat_Instance GAME_VAR(uint32_t, 0x5f340c)
 #define PluginLock_Destroyed GAME_VAR(uint8_t, 0x5f3410)
 #define PluginLock (*(uint8_t (*)[])0x5f3418)
@@ -6079,7 +6100,7 @@ F(Crt_StrFindChar, 0x5cfe40, CDECL)
 #define PluginSet_NilUsers GAME_VAR(uint32_t, 0x5f344c)
 #define MusicLock_Destroyed GAME_VAR(uint8_t, 0x5f3450)
 #define MusicLock (*(uint8_t (*)[])0x5f3458)
-#define WinApp_Main GAME_VAR(uint32_t, 0x5f3474)   /* the first program, its window closing quits */
+#define WinApp_Main GAME_VAR(WinApp *, 0x5f3474)   /* the first program, its window closing quits */
 #define WinApp_ShowCommand GAME_VAR(uint32_t, 0x5f3478)
 #define WinApp_CommandLine GAME_VAR(uint32_t, 0x5f347c)
 #define WinApp_PrevInstance GAME_VAR(uint32_t, 0x5f3480)
@@ -6213,7 +6234,7 @@ F(Crt_StrFindChar, 0x5cfe40, CDECL)
 #define Sfx_Folder GAME_VAR(uint32_t, 0xa5389c)
 #define Music_Count GAME_VAR(int32_t, 0xa538a0)
 #define Music_Tag GAME_VAR(uint32_t, 0xa538a4)
-#define Music_Current GAME_VAR(uint32_t, 0xa538a8)
+#define Music_Current GAME_VAR(Music *, 0xa538a8)
 #define Music_Stream GAME_VAR(uint32_t, 0xa538ac)
 #define Music_Group GAME_VAR(uint32_t, 0xa538b0)
 #define Music_FadeFrames GAME_VAR(uint32_t, 0xa538b4)

@@ -11,7 +11,7 @@ GAME_FN(0x462860, THISCALL, uint32_t, SortPanel_Update, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xa0) = outA;
 
     if (stateDiff == 0) {
-        uint32_t ctx = Game_Instance + 0x410u;
+        uint32_t ctx = (uint32_t)Game_Instance + 0x410u;
         uint32_t r = CALL(Keys_IsPressed, (void *)(uintptr_t)ctx, 0x14);
         uint32_t cond = ((uint8_t)r != 0);
 
@@ -87,24 +87,24 @@ GAME_FN(0x462860, THISCALL, uint32_t, SortPanel_Update, (uint8_t *self)) {
         }
     }
 
-    uint32_t g = Keys_Object;
+    uint32_t g = (uint32_t)Keys_Object;
     uint32_t r = CALL(Keys_IsPressed, (void *)(uintptr_t)g, 2);
     if ((uint8_t)r != 0) {
         CALL(Panel_PointAtNextButton, self);
     } else {
-        g = Keys_Object;
+        g = (uint32_t)Keys_Object;
         r = CALL(Keys_IsPressed, (void *)(uintptr_t)g, 4);
         if ((uint8_t)r != 0) {
             CALL(Panel_PointAtNextButton, self);
         }
     }
 
-    g = Keys_Object;
+    g = (uint32_t)Keys_Object;
     r = CALL(Keys_IsPressed, (void *)(uintptr_t)g, 1);
     if ((uint8_t)r != 0) {
         CALL(Panel_PointAtPrevButton, self);
     } else {
-        g = Keys_Object;
+        g = (uint32_t)Keys_Object;
         r = CALL(Keys_IsPressed, (void *)(uintptr_t)g, 3);
         if ((uint8_t)r != 0) {
             CALL(Panel_PointAtPrevButton, self);
@@ -112,5 +112,5 @@ GAME_FN(0x462860, THISCALL, uint32_t, SortPanel_Update, (uint8_t *self)) {
     }
 
     CALL(Panel_Update, self);
-    return CALL(DeckTable_ApplySort, (void *)(uintptr_t)DeckTable_Current);
+    return CALL(DeckTable_ApplySort, (void *)(uintptr_t)(uint32_t)DeckTable_Current);
 }

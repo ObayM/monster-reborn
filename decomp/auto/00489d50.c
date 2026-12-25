@@ -25,7 +25,7 @@ static void First_489d50(uint8_t *self, uint32_t obj, int32_t v, uint32_t image)
 
 /* message handler: updates several UI entries through virtual calls */
 GAME_FN(0x489d50, THISCALL, void, TitleScreen_DrawOptions, (uint8_t *self, uint32_t obj, int32_t count, uint32_t msg)) {
-    uint32_t g = Mouse_Object;
+    uint32_t g = (uint32_t)Mouse_Object;
     uint32_t size[2];
     uint32_t slot;
 

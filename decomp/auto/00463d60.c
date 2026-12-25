@@ -38,7 +38,7 @@ GAME_FN(0x463d60, THISCALL, void, DeckTable_Load, (uint8_t *b, uint32_t mode, ui
         *p_cnt = 3;
     }
 
-    DeckTable_PointedTile = 0;
+    DeckTable_PointedTile = (CardTile *)(0);
     DeckTable_ShowPointed = 0;
     CALL(DeckTable_Clear, b);
     DeckTable_SelectedTile = 0;

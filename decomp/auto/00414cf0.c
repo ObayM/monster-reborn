@@ -26,7 +26,7 @@ GAME_FN(0x414cf0, THISCALL, uint32_t, BustUpSummon_Update, (GenCtx *self)) {
     self->counter = self->counter + 4;
 
     {
-        uint32_t base = Game_Instance;
+        uint32_t base = (uint32_t)Game_Instance;
         GenSlot *slot = (GenSlot *)(uintptr_t)(base + 0x3b0);
         if (slot->obj == 0) {
             uint32_t obj = CALL(Surface_MakeNew);

@@ -39,7 +39,7 @@ GAME_FN(0x40be00, CDECLCALL, uint32_t, Command_ShowDialog, (void)) {
     }
 
     {
-        uint32_t obj = DuelField_Instance;
+        uint32_t obj = (uint32_t)DuelField_Instance;
         uint32_t p = *(uint32_t *)(uintptr_t)(obj + 0x1308);
         if (p == 0 || *(uint8_t *)(uintptr_t)(p + 4) == 0) {
             flags &= ~0x4000u;

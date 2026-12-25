@@ -65,7 +65,7 @@ GAME_FN(0x414110, THISCALL, void, AttackDisplay_Update, (uint8_t *self)) {
                         b = 0xffffffff;
                     }
                     if (f & 0x10) b = 0xffffffff;
-                    CALL(LifeDisplay_Change, (a << 6) + DuelField_Instance + 0xe68, (uint32_t)(-amt), b, 1);
+                    CALL(LifeDisplay_Change, (a << 6) + (uint32_t)DuelField_Instance + 0xe68, (uint32_t)(-amt), b, 1);
                     flag = 0;
                 }
             }

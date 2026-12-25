@@ -11,7 +11,7 @@ GAME_FN(0x4739a0, THISCALL, uint32_t, QuestionWindow_Update, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xa0) = outA;
 
     if (state == 2) {
-        uint32_t c = (uint8_t)CALL(Keys_IsPressed, (uint8_t *)(Game_Instance + 0x410), 0x14);
+        uint32_t c = (uint8_t)CALL(Keys_IsPressed, (uint8_t *)((uint32_t)Game_Instance + 0x410), 0x14);
         if (c == 0) {
             uint8_t *p = (uint8_t *)FIELD(uint32_t, self, 0x9c);
             c = (uint8_t)CALL_THIS((*(uint32_t **)p)[10], p);
@@ -67,9 +67,9 @@ GAME_FN(0x4739a0, THISCALL, uint32_t, QuestionWindow_Update, (uint8_t *self)) {
         }
     }
 
-    if ((uint8_t)CALL(Keys_IsPressed, (uint8_t *)Keys_Object, 4) != 0)
+    if ((uint8_t)CALL(Keys_IsPressed, (uint8_t *)(uint32_t)Keys_Object, 4) != 0)
         CALL(Panel_PointAtNextButton, self);
-    if ((uint8_t)CALL(Keys_IsPressed, (uint8_t *)Keys_Object, 3) != 0)
+    if ((uint8_t)CALL(Keys_IsPressed, (uint8_t *)(uint32_t)Keys_Object, 3) != 0)
         CALL(Panel_PointAtPrevButton, self);
     return CALL(Panel_Update, self);
 }

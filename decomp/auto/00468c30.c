@@ -51,7 +51,7 @@ GAME_FN(0x468c30, THISCALL, void, DeckTable_TypeToFind, (uint8_t *self))
         if (at > top + 9) { scroll = at - 9; card = FIELD(uint8_t *, cards->begin, 0x94); at = 9; }
         else if (at < top) { scroll = at; card = FIELD(uint8_t *, cards->begin, 4); at = 0; }
         else at -= top;
-        if (scroll != -1) FIELD(int, TrunkPanel_Current, 0x64) = scroll;
+        if (scroll != -1) FIELD(int, (uint32_t)TrunkPanel_Current, 0x64) = scroll;
         PICTURE_SIZE(CALL(ImageList_Get, PICTURES, FIELD(int, card, 0x74) > 0x7f ? FIELD(uint32_t, card, 0x14) : 0), &w, &h);
         CALL(PointerGlide_Start, POINTER, GAME_VAR(int, ADDR(TrunkPanel_SlideX)) + GAME_VAR(int, 0x5db690) + 20, GAME_VAR(int, 0x5db694) + at * 55 + 28);
     }

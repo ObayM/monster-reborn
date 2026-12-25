@@ -4,7 +4,7 @@
 GAME_FN(0x420190, THISCALL, uint32_t, LanScreen_SaveSettings, (uint8_t *self)) {
     uint32_t scratch[12] = {0};
     uint8_t *sb = (uint8_t *)scratch;
-    uint32_t manager = Registry_Instance;
+    uint32_t manager = (uint32_t)Registry_Instance;
     uint8_t *alloc = (uint8_t *)guest_frame() + 0x10;
 
     uint8_t *t3 = sb + 0x00;

@@ -6,15 +6,15 @@ GAME_FN(0x4566a0, THISCALL, uint32_t, LinkEffect_Destruct, (uint32_t *self)) {
     int32_t v = GAME_VAR(int32_t, ADDR(CardArt_Users)) - 1;
     GAME_VAR(int32_t, ADDR(CardArt_Users)) = v;
     if (v == 0) {
-        uint32_t obj = CardArt_FullList;
+        uint32_t obj = (uint32_t)CardArt_FullList;
         if (obj != 0) {
             CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 0x34), (void *)obj, 1);
-            CardArt_FullList = 0;
+            CardArt_FullList = (Layout *)(0);
         }
-        obj = CardArt_MiniList;
+        obj = (uint32_t)CardArt_MiniList;
         if (obj != 0) {
             CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 0x34), (void *)obj, 1);
-            CardArt_MiniList = 0;
+            CardArt_MiniList = (Layout *)(0);
         }
     }
     return CALL(ScreenObject_Destruct, self);

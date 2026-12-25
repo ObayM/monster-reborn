@@ -28,7 +28,7 @@ GAME_FN(0x47cbe0, THISCALL, uint32_t, AlbumCardInfo_Construct, (uint32_t this_))
     CALL(String_Tidy, (uint32_t)tmp1, 1);
     vt = FIELD(uint32_t, edi, 0);
     CALL_THIS(FIELD(uint32_t, vt, 8), edi, 0, 0xffffffff);
-    CALL(ImageList_Get, CardArt_FullList, 0);
+    CALL(ImageList_Get, (uint32_t)CardArt_FullList, 0);
     CALL(AlbumScrollBar_Load, ebp, FIELD(uint32_t, FIELD(uint32_t, this_, 0x1e8), 0x20));
     v = FIELD(int32_t, FIELD(uint32_t, this_, 0x1e8), 0x24);
     vt = FIELD(uint32_t, ebp, 0);

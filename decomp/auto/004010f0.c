@@ -1,42 +1,38 @@
-#include "../decomp.h"
+#include "../pixels.h"
+#include "../types/session.h"
 
 /* destructs an object, freeing its critical section and owned sub-objects */
-GAME_FN(0x4010f0, THISCALL, void, Session_Destruct, (uint8_t *self)) {
-    uint32_t p;
-    uint32_t q;
-    uint32_t obj;
-    uint32_t vtbl;
-
-    FIELD(uint32_t, self, 0) = ADDR(Session_Vtable);
+GAME_FN(0x4010f0, THISCALL, void, Session_Destruct, (Session *self)) {
+    self->vtbl = ADDR(Session_Vtable);
     CALL(Session_ClearHosts, self);
-    WIN32(DeleteCriticalSection, (uint32_t)(self + 8));
+    WIN32(DeleteCriticalSection, self->lock);
 
-    p = FIELD(uint32_t, self, 0x254);
-    if (p != 0) {
-        q = FIELD(uint32_t, (uint32_t *)p, 0x30);
-        if (q != 0) {
-            CALL(Mem_Free, q);
-            p = FIELD(uint32_t, self, 0x254);
-            FIELD(uint32_t, (uint32_t *)p, 0x30) = 0;
+    uint32_t desc = self->hosts.desc;
+    if (desc != 0) {
+        uint32_t inner = FIELD(uint32_t, desc, 0x30);
+        if (inner != 0) {
+            CALL(Mem_Free, inner);
+            desc = self->hosts.desc;
+            FIELD(uint32_t, desc, 0x30) = 0;
         }
-        p = FIELD(uint32_t, self, 0x254);
-        if (p != 0) {
-            CALL(Mem_Free, p);
-            FIELD(uint32_t, self, 0x254) = 0;
+        desc = self->hosts.desc;
+        if (desc != 0) {
+            CALL(Mem_Free, desc);
+            self->hosts.desc = 0;
         }
     }
 
-    obj = FIELD(uint32_t, self, 0x258);
-    if (obj != 0) {
-        vtbl = FIELD(uint32_t, (uint32_t *)obj, 0);
-        CALL_STD(FIELD(uint32_t, (uint32_t *)vtbl, 8), obj);
-        FIELD(uint32_t, self, 0x258) = 0;
+    uint32_t address = self->hosts.host_address;
+    if (address != 0) {
+        uint32_t vtbl = *(uint32_t *)address;
+        CALL_STD(*(uint32_t *)(vtbl + 8), address);
+        self->hosts.host_address = 0;
     }
 
-    obj = FIELD(uint32_t, self, 0x25c);
-    if (obj != 0) {
-        vtbl = FIELD(uint32_t, (uint32_t *)obj, 0);
-        CALL_STD(FIELD(uint32_t, (uint32_t *)vtbl, 8), obj);
-        FIELD(uint32_t, self, 0x25c) = 0;
+    address = self->hosts.device_address;
+    if (address != 0) {
+        uint32_t vtbl = *(uint32_t *)address;
+        CALL_STD(*(uint32_t *)(vtbl + 8), address);
+        self->hosts.device_address = 0;
     }
 }

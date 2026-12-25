@@ -17,7 +17,7 @@ static inline uint32_t picture(void *list, int *i)
 #define DRAW_PICTURE(dst, pic, x, y, part) CALL_THIS(VIRTUAL(dst, 8), dst, pic, x, y, part, 0, 0)
 #define DRAW_PART(dst, pic, x, y, part, size) CALL_THIS(VIRTUAL(dst, 0xc), dst, pic, x, y, part, size, 0)
 #define DRAW_FADED(dst, pic, x, y, alpha, part, size) CALL_THIS(VIRTUAL(dst, 0x48), dst, pic, x, y, alpha, part, size, 0)
-#define PICTURES CardArt_MiniList   /* the cards' pictures */
+#define PICTURES (uint32_t)CardArt_MiniList   /* the cards' pictures */
 
 /* 256 times a movement's progress after i of 128 steps, slow at both ends */
 #define EASE(i) GAME_VAR(int, ADDR(Math_Cosines) + ((i) & 0x1ff) * 4)

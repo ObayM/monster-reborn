@@ -21,7 +21,7 @@ GAME_FN(0x46f390, THISCALL, void, DeckCardInfo_DrawCard, (uint32_t self, uint32_
         if (v > 0x80) {
             uint32_t old = FIELD(uint32_t, self, 0x1ec);
             if ((int32_t)old > 0 && old != FIELD(uint32_t, self, 0x10)) {
-                uint32_t g = CardArt_FullList;
+                uint32_t g = (uint32_t)CardArt_FullList;
                 uint32_t vt = FIELD(uint32_t, g, 0);
                 CALL_THIS(FIELD(uint32_t, vt, 0x0c), g, old);
             }
@@ -41,7 +41,7 @@ GAME_FN(0x46f390, THISCALL, void, DeckCardInfo_DrawCard, (uint32_t self, uint32_
         if (v < 0x80) {
             uint32_t old = FIELD(uint32_t, self, 0x1ec);
             if ((int32_t)old > 0 && old != FIELD(uint32_t, self, 0x10)) {
-                uint32_t g = CardArt_FullList;
+                uint32_t g = (uint32_t)CardArt_FullList;
                 uint32_t vt = FIELD(uint32_t, g, 0);
                 CALL_THIS(FIELD(uint32_t, vt, 0x0c), g, old);
             }
@@ -53,7 +53,7 @@ GAME_FN(0x46f390, THISCALL, void, DeckCardInfo_DrawCard, (uint32_t self, uint32_
         }
     }
 
-    uint32_t g = CardArt_FullList;
+    uint32_t g = (uint32_t)CardArt_FullList;
 
     FIELD(uint32_t, frame, 0x10) = FIELD(uint32_t, self, 0x1ec);
     uint32_t obj = FIELD(uint32_t, g, 0x50);
@@ -103,7 +103,7 @@ GAME_FN(0x46f390, THISCALL, void, DeckCardInfo_DrawCard, (uint32_t self, uint32_
         uint32_t src = FIELD(uint32_t, arr60, (idx * 8u + 4u));
         CALL(Surface_BlitConvert, self + 0x27c, src, 0, 0, 0, 0, 0);
 
-        g = CardArt_FullList;
+        g = (uint32_t)CardArt_FullList;
         FIELD(uint32_t, frame, 0x10) = FIELD(uint32_t, self, 0x1ec);
         obj = FIELD(uint32_t, g, 0x50);
         vt = FIELD(uint32_t, obj, 0);
@@ -154,7 +154,7 @@ GAME_FN(0x46f390, THISCALL, void, DeckCardInfo_DrawCard, (uint32_t self, uint32_
     }
 
     int32_t val = (int32_t)FIELD(uint32_t, self, 0x1e4);
-    g = CardArt_FullList;
+    g = (uint32_t)CardArt_FullList;
     uint32_t tableIdx;
     int32_t scale;
 

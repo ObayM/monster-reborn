@@ -7,7 +7,7 @@ GAME_FN(0x5c13f0, CDECLCALL, uint32_t, Music_SetAudibleVolume, (uint32_t *param_
     Music_AudibleVolume = input;
 
     if (obj != 0) {
-        uint32_t offset = (Music_Current & 0x0fffffff) << 4;
+        uint32_t offset = ((uint32_t)Music_Current & 0x0fffffff) << 4;
         uint32_t table_val = *(const uint32_t *)((const uint8_t *)&Music_TableVolumes + offset);
         uint32_t product1 = table_val * Music_Volume;
         int32_t quotient1 = (int32_t)product1 / 127;

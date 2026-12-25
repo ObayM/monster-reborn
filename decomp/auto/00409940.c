@@ -35,7 +35,7 @@ GAME_FN(0x409940, CDECLCALL, void, Command_ShowSpiritLetter, (void)) {
             edi2 = 0;
         }
 
-        uint32_t P = DuelField_Instance;
+        uint32_t P = (uint32_t)DuelField_Instance;
         SharedRef16 ref;
         ref.f4 = 0;        /* 0x04 */
         ref.f0 = ADDR(EffectRef_Vtable); /* 0x00 */
@@ -64,7 +64,7 @@ GAME_FN(0x409940, CDECLCALL, void, Command_ShowSpiritLetter, (void)) {
     }
 
     if (state7 == 1) {
-        uint32_t P = DuelField_Instance;
+        uint32_t P = (uint32_t)DuelField_Instance;
         uint32_t it = *(uint32_t *)(P + 0x132c);
         uint32_t end = *(uint32_t *)(P + 0x1330);
         if (it != end) {

@@ -43,13 +43,13 @@ GAME_FN(0x41eed0, THISCALL, void, CardArt_Destruct, (uint32_t *self)) {
     uint32_t id = LoadU32_41eed0(base + 4);
 
     if ((int32_t)id >= 0) {
-        uint32_t obj = CardArt_FullList;
+        uint32_t obj = (uint32_t)CardArt_FullList;
         uint32_t vtbl = LoadU32_41eed0(obj);
         uint32_t fn = LoadU32_41eed0(vtbl + 0xc);
         CALL_THIS(fn, obj, id);
 
         id = LoadU32_41eed0(base + 4);
-        obj = CardArt_MiniList;
+        obj = (uint32_t)CardArt_MiniList;
         vtbl = LoadU32_41eed0(obj);
         fn = LoadU32_41eed0(vtbl + 0xc);
         CALL_THIS(fn, obj, id);
@@ -70,20 +70,20 @@ GAME_FN(0x41eed0, THISCALL, void, CardArt_Destruct, (uint32_t *self)) {
     CardArt_Users = count;
 
     if (count == 0) {
-        uint32_t obj = CardArt_FullList;
+        uint32_t obj = (uint32_t)CardArt_FullList;
         if (obj != 0) {
             uint32_t vtbl = LoadU32_41eed0(obj);
             uint32_t fn = LoadU32_41eed0(vtbl + 0x34);
             CALL_THIS(fn, obj, 1);
-            CardArt_FullList = 0;
+            CardArt_FullList = (Layout *)(0);
         }
 
-        obj = CardArt_MiniList;
+        obj = (uint32_t)CardArt_MiniList;
         if (obj != 0) {
             uint32_t vtbl = LoadU32_41eed0(obj);
             uint32_t fn = LoadU32_41eed0(vtbl + 0x34);
             CALL_THIS(fn, obj, 1);
-            CardArt_MiniList = 0;
+            CardArt_MiniList = (Layout *)(0);
         }
     }
 }

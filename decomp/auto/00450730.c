@@ -26,7 +26,7 @@ GAME_FN(0x450730, THISCALL, uint32_t, ShowCardEffect_Construct, (uint8_t *self, 
                       (uint32_t)(uintptr_t)(frame + 0x2c));
             FIELD(uint32_t, p, 0) = ADDR(Layout_Vtable);
         }
-        CardArt_FullList = obj1;
+        CardArt_FullList = (Layout *)(obj1);
 
         obj2 = CALL(Mem_Alloc, 0x8c);
         if (obj2 != 0) {
@@ -36,13 +36,13 @@ GAME_FN(0x450730, THISCALL, uint32_t, ShowCardEffect_Construct, (uint8_t *self, 
                       (uint32_t)(uintptr_t)(frame + 0x0f));
             FIELD(uint32_t, p, 0) = ADDR(Layout_Vtable);
         }
-        CardArt_MiniList = obj2;
+        CardArt_MiniList = (Layout *)(obj2);
 
         /* first list: "Mege/card/list_card.txt" */
         CALL(String_Construct, (uint32_t)(uintptr_t)strbuf, STR(0x5eb89c, "Mege/card/list_card.txt"),
                   (uint32_t)(uintptr_t)(frame + 0x10));
         {
-            uint32_t o = CardArt_FullList;
+            uint32_t o = (uint32_t)CardArt_FullList;
             uint32_t vt = FIELD(uint32_t, (uint8_t *)(uintptr_t)o, 0);
             uint32_t fn = FIELD(uint32_t, (uint8_t *)(uintptr_t)vt, 0);
             CALL_THIS(fn, o, strbuf[0], strbuf[1], strbuf[2], strbuf[3]);
@@ -52,7 +52,7 @@ GAME_FN(0x450730, THISCALL, uint32_t, ShowCardEffect_Construct, (uint8_t *self, 
         CALL(String_Construct, (uint32_t)(uintptr_t)strbuf, STR(0x5eb884, "Mege/mini/list_card.txt"),
                   (uint32_t)(uintptr_t)(frame + 0x11));
         {
-            uint32_t o = CardArt_MiniList;
+            uint32_t o = (uint32_t)CardArt_MiniList;
             uint32_t vt = FIELD(uint32_t, (uint8_t *)(uintptr_t)o, 0);
             uint32_t fn = FIELD(uint32_t, (uint8_t *)(uintptr_t)vt, 0);
             CALL_THIS(fn, o, strbuf[0], strbuf[1], strbuf[2], strbuf[3]);

@@ -37,10 +37,10 @@ GAME_FN(0x48c510, THISCALL, int32_t, Balloon_Update, (Self48 *self)) {
     }
 
     {
-        uint32_t obj = Mouse_Object;
+        uint32_t obj = (uint32_t)Mouse_Object;
         uint32_t ovt = *(uint32_t *)obj;
         if ((uint8_t)CALL_THIS(*(uint32_t *)(ovt + 0x2c), obj) == 0) {
-            if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 6) == 0)
+            if ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 6) == 0)
                 goto update;
         }
     }

@@ -55,7 +55,7 @@ GAME_FN(0x47fa20, THISCALL, uint32_t, MainWindow_OnMessage, (void *self, uint32_
         CALL(Window_HideCursor, (uint8_t *)t + 0x14, 0);
         return 0;
     } else if (msg == 0x212) {
-        CALL(Font_SetShadowColor, (void *)Mouse_Object, 2);
+        CALL(Font_SetShadowColor, (void *)(uint32_t)Mouse_Object, 2);
         return 0;
     }
     return 0;

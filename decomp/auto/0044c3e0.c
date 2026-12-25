@@ -61,10 +61,10 @@ GAME_FN(0x44c3e0, THISCALL, uint8_t *, DuelField_Construct, (uint8_t *self)) {
     CALL(HelpTip_Construct, self + 0x1230);
     CALL(ObjectList_Construct, self + 0x12d8);
     FIELD(uint32_t, self, 0x12d8) = ADDR(PlaceMarks_Vtable);
-    PlaceMarks_Instance = (uint32_t)(self + 0x12d8);
+    PlaceMarks_Instance = (PlaceMarks *)((uint32_t)(self + 0x12d8));
     CALL(ObjectList_Construct, self + 0x12ec);
     FIELD(uint32_t, self, 0x12ec) = ADDR(ChainMarks_Vtable);
-    ChainMarks_Instance = (uint32_t)(self + 0x12ec);
+    ChainMarks_Instance = (ChainMarks *)((uint32_t)(self + 0x12ec));
 
     CALL(Duel_Init, self + 0x1300,
               Duel_SetupSeat,

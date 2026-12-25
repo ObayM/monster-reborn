@@ -65,11 +65,11 @@ GAME_FN(0x44e900, THISCALL, void, TextInput_HandleKeys, (uint8_t *self)) {
         FIELD(int32_t, self, 0x28) = size - 1;
     }
 
-    if (FIELD(int32_t, Keyboard_Object, 0x11c) == 2 && FIELD(uint32_t, self, 0x20) < 0x14) {
+    if (FIELD(int32_t, (uint32_t)Keyboard_Object, 0x11c) == 2 && FIELD(uint32_t, self, 0x20) < 0x14) {
         uint32_t i;
         CALL(String_Tidy, &A, 0);
-        if (FIELD(int32_t, Keyboard_Object, 0x11c) == 2) {
-            uint32_t src = Keyboard_Object + 0x114;
+        if (FIELD(int32_t, (uint32_t)Keyboard_Object, 0x11c) == 2) {
+            uint32_t src = (uint32_t)Keyboard_Object + 0x114;
             CALL(String_AssignN, &A, src, strlen_44e900((const char *)src));
             CALL(String_AppendN, &A, 0x5f3298, strlen_44e900((const char *)0x5f3298));
         } else {

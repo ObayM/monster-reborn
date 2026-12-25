@@ -27,7 +27,7 @@ GAME_FN(0x43fb80, THISCALL, void, YesNoDialog_Update, (uint8_t *self)) {
               FIELD(uint32_t, self, 0x20));
 
     if ((uint8_t)CALL(Keys_IsPressed,
-                           (uint8_t *)Keys_Object, 3) != 0) {
+                           (uint8_t *)(uint32_t)Keys_Object, 3) != 0) {
         low = (uint32_t *)((uint8_t *)guest_frame() + 4);
         high = (uint32_t *)((uint8_t *)guest_frame() + 8);
 
@@ -40,7 +40,7 @@ GAME_FN(0x43fb80, THISCALL, void, YesNoDialog_Update, (uint8_t *self)) {
         CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, 0, x, y);
         CALL(Sound_PlayMenu, 0);
     } else if ((uint8_t)CALL(Keys_IsPressed,
-                                  (uint8_t *)Keys_Object, 4) != 0) {
+                                  (uint8_t *)(uint32_t)Keys_Object, 4) != 0) {
         low = (uint32_t *)((uint8_t *)guest_frame() + 4);
         high = (uint32_t *)((uint8_t *)guest_frame() + 8);
 
@@ -56,13 +56,13 @@ GAME_FN(0x43fb80, THISCALL, void, YesNoDialog_Update, (uint8_t *self)) {
 
     if (FIELD(uint32_t, self, 0x148) == 0) {
         if ((uint8_t)CALL(Keys_IsPressed,
-                               (uint8_t *)Keys_Object, 6) != 0) {
+                               (uint8_t *)(uint32_t)Keys_Object, 6) != 0) {
             CALL(DialogButton_Press, self + 0xe8);
         }
     }
     if (FIELD(uint32_t, self, 0x148) != 0) {
         if ((uint8_t)CALL(Keys_IsPressed,
-                               (uint8_t *)Keys_Object, 6) != 0) {
+                               (uint8_t *)(uint32_t)Keys_Object, 6) != 0) {
             CALL(DialogButton_Press, self + 0x120);
         }
     }

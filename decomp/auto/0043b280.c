@@ -64,8 +64,8 @@ GAME_FN(0x43b280, THISCALL, void, DuelList_Draw, (uint8_t *self, uint32_t dst))
             x += w;
         }
         if (FIELD(uint8_t, CALL(CardView_GetSpot, *slot, &unused[2]), 1) & 0x80 && CALL(Card_IsMonster, id)) {
-            text.digits = CALL(ImageList_Get, NumberFont_Pictures, 0);
-            int width = FIELD(int, FIELD(uint32_t, NumberFont_Pictures, 8), 4);
+            text.digits = CALL(ImageList_Get, (uint32_t)NumberFont_Pictures, 0);
+            int width = FIELD(int, FIELD(uint32_t, (uint32_t)NumberFont_Pictures, 8), 4);
             text.width = width ? width : 10;
             y = GAME_VAR(int, ADDR(CardArt_MiniHeight)) / 2 + at[1] + 4;
             CALL(NumberFont_DrawDigit, &text, dst, at[0] + 3, y, 10, 0);
@@ -87,8 +87,8 @@ GAME_FN(0x43b280, THISCALL, void, DuelList_Draw, (uint8_t *self, uint32_t dst))
         int kind = FIELD(int, self, 0x38);
         if (kind <= 6 || kind >= 0x28 || !CALL(Selection_GetNumber, card)) continue;
         mark = 7;
-        text.digits = picture((void *)(uintptr_t)NumberFont_Pictures, &mark);
-        int width = FIELD(int, FIELD(uint32_t, NumberFont_Pictures, 8), 0x3c);
+        text.digits = picture((void *)(uintptr_t)(uint32_t)NumberFont_Pictures, &mark);
+        int width = FIELD(int, FIELD(uint32_t, (uint32_t)NumberFont_Pictures, 8), 0x3c);
         text.width = width ? width : 10;
         guest_shift(-8);
         uint32_t order = CALL(Selection_GetNumber, card);
@@ -97,10 +97,10 @@ GAME_FN(0x43b280, THISCALL, void, DuelList_Draw, (uint8_t *self, uint32_t dst))
     }
     text.vtable = ADDR(NumberFont_Vtable);
     if (!--NumberFont_Users) {
-        uint32_t font = NumberFont_Pictures;
+        uint32_t font = (uint32_t)NumberFont_Pictures;
         if (font) {
             CALL_THIS(VIRTUAL(font, 0x34), font, 1);
-            NumberFont_Pictures = 0;
+            NumberFont_Pictures = (Layout *)(0);
         }
     }
 }

@@ -42,7 +42,7 @@ GAME_FN(0x40a6a0, CDECLCALL, uint32_t, Command_RollDice, (void)) {
             res_esi = 0;
         }
 
-        uint32_t gp = DuelField_Instance;
+        uint32_t gp = (uint32_t)DuelField_Instance;
         uint32_t vec = gp + 0x1328u;
 
         local->obj = 0;
@@ -65,7 +65,7 @@ GAME_FN(0x40a6a0, CDECLCALL, uint32_t, Command_RollDice, (void)) {
         CALL(SharedRef_Release, local);
     }
 
-    uint32_t gp2 = DuelField_Instance;
+    uint32_t gp2 = (uint32_t)DuelField_Instance;
     uint32_t it = *(uint32_t *)(gp2 + 0x132cu);
     uint32_t end_addr = gp2 + 0x1330u;
     uint32_t end = *(uint32_t *)end_addr;

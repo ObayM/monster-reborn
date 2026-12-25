@@ -26,7 +26,7 @@ GAME_FN(0x4049c0, CDECLCALL, void, Command_PutToken, (void)) {
             return;
         }
         if (st == 2) {
-            uint32_t base = DuelField_Instance;
+            uint32_t base = (uint32_t)DuelField_Instance;
             uint32_t itr = FIELD(uint32_t, (void *)base, 0x132c);
             uint32_t end = FIELD(uint32_t, (void *)base, 0x1330);
             if (itr != end) {

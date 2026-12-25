@@ -88,7 +88,7 @@ GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
         StateStep_406b20();
         return;
     } else if (st == 2) {
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         uint32_t p = *(uint32_t *)(uintptr_t)(base + 0x132c);
         uint32_t end = *(uint32_t *)(uintptr_t)(base + 0x1330);
         FIELD(uint32_t, fr, 0x14) = p;
@@ -146,7 +146,7 @@ GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
                 v = CALL(ActivateEffect_Construct, (void *)(uintptr_t)a, ebp, r);
             }
 
-            uint32_t base2 = DuelField_Instance;
+            uint32_t base2 = (uint32_t)DuelField_Instance;
             CALL(SharedRef_InitEffect, refB, 0, 0);
             CALL_THIS(*(uint32_t *)(uintptr_t)(refB->vtbl + 4), refB);
             if (v != 0) {
@@ -165,7 +165,7 @@ GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
             if (a != 0)
                 v = CALL(ShowCardEffect_Construct, (void *)(uintptr_t)a, ebp);
 
-            uint32_t base2 = DuelField_Instance;
+            uint32_t base2 = (uint32_t)DuelField_Instance;
             refB->obj = 0;
             refB->vtbl = ADDR(EffectRef_Vtable);
             refB->prev = 0;
@@ -179,7 +179,7 @@ GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
         }
 
         {
-            uint32_t base3 = DuelField_Instance;
+            uint32_t base3 = (uint32_t)DuelField_Instance;
             uint32_t ob = base3 + 0x3c;
             uint32_t vt = *(uint32_t *)(uintptr_t)ob;
             CALL_THIS(*(uint32_t *)(uintptr_t)(vt + 0x24), (void *)(uintptr_t)ob, ebp);
@@ -212,7 +212,7 @@ GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
         }
         return;
     } else if (st == 3) {
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         uint32_t p = *(uint32_t *)(uintptr_t)(base + 0x132c);
         uint32_t end = *(uint32_t *)(uintptr_t)(base + 0x1330);
         while (p != end) {

@@ -4,10 +4,10 @@
 static void Rel3020_44c9a0(void) {
     GAME_VAR(int32_t, ADDR(Pile_PictureRefs)) = GAME_VAR(int32_t, ADDR(Pile_PictureRefs)) - 1;
     if (GAME_VAR(int32_t, ADDR(Pile_PictureRefs)) == 0) {
-        uint32_t obj = Pile_Pictures;
+        uint32_t obj = (uint32_t)Pile_Pictures;
         if (obj != 0) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x34), obj, 1);
-            Pile_Pictures = 0;
+            Pile_Pictures = (Layout *)(0);
         }
     }
 }
@@ -20,10 +20,10 @@ static void Rel2fd0_44c9a0(void) {
             CALL(CardPictures_Delete, a, 1);
             CardView_BackPictures = 0;
         }
-        uint32_t obj = CardView_Icons;
+        uint32_t obj = (uint32_t)CardView_Icons;
         if (obj != 0) {
             CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x34), obj, 1);
-            CardView_Icons = 0;
+            CardView_Icons = (Layout *)(0);
         }
     }
 }

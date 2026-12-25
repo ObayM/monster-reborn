@@ -44,7 +44,7 @@ GAME_FN(0x46ccb0, THISCALL, void, TrunkPanel_UpdatePointedCard, (uint8_t *self))
             off = (uint32_t)idx << 4;
             val = FIELD(uint32_t, obj, off + 4);
             DeckTable_ShowPointed = 1;
-            DeckTable_PointedTile = val;
+            DeckTable_PointedTile = (CardTile *)(val);
 
             base = *(uint8_t **)(self + 0x228);
             if (*(uint32_t *)(base + 0xbf4) != 0) {
@@ -63,7 +63,7 @@ GAME_FN(0x46ccb0, THISCALL, void, TrunkPanel_UpdatePointedCard, (uint8_t *self))
     base = *(uint8_t **)(self + 0x228);
     if (*(uint32_t *)(base + 0x54) != 0 &&
         ((*(uint32_t *)(base + 0x58) - *(uint32_t *)(base + 0x54)) & 0xfffffff0u) != 0) {
-        DeckTable_PointedTile = 0;
+        DeckTable_PointedTile = (CardTile *)(0);
         DeckTable_SelectedTile = 0;
     }
 }

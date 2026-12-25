@@ -11,7 +11,7 @@ static uint32_t magic_div1000(uint32_t x)
 /* updates the game's scripted event/timer state machine */
 GAME_FN(0x416050, THISCALL, uint32_t, BustUpResult_Update, (uint8_t *self))
 {
-    uint8_t *base = (uint8_t *)(uintptr_t)Game_Instance + 0x38c;
+    uint8_t *base = (uint8_t *)(uintptr_t)(uint32_t)Game_Instance + 0x38c;
     uint32_t *slotA = (uint32_t *)((uint8_t *)guest_frame() + 0x10);
     uint32_t *slotB = (uint32_t *)((uint8_t *)guest_frame() + 0x14);
     uint32_t pb;

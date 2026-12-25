@@ -25,7 +25,7 @@ GAME_FN(0x40f670, THISCALL, void *, Game_Construct, (uint8_t *self)) {
     FIELD(uint32_t, q, 0x2c) = 0;
     FIELD(uint32_t, q, 0x30) = 0;
     FIELD(uint32_t, q, 0) = ADDR(GameMouse_Vtable);
-    Mouse_Object = (uint32_t)q;
+    Mouse_Object = (GameMouse *)((uint32_t)q);
     CALL(Mouse_SetNoClip, q, 1);
 
     q = self + 0x27c;
@@ -57,7 +57,7 @@ GAME_FN(0x40f670, THISCALL, void *, Game_Construct, (uint8_t *self)) {
     FIELD(uint8_t, p, 0x122) = 0;
     FIELD(uint32_t, p, 0x124) = 0;
     FIELD(uint32_t, p, 0) = ADDR(Keyboard_Vtable);
-    Keyboard_Object = (uint32_t)p;
+    Keyboard_Object = (DirectKeyboard *)((uint32_t)p);
     FIELD(uint8_t, p, 0x114) = 0;
     FIELD(uint32_t, p, 0xc) = 0;
     FIELD(uint32_t, p, 0x11c) = 0;
@@ -68,7 +68,7 @@ GAME_FN(0x40f670, THISCALL, void *, Game_Construct, (uint8_t *self)) {
     FIELD(uint8_t, q, 0) = local_19;
     CALL(String_Tidy, q, 0);
     CALL(Vector_Construct, q + 0x10);
-    Registry_Instance = (uint32_t)q;
+    Registry_Instance = (Registry *)((uint32_t)q);
     CALL(String_Construct, tmp, STR(0x5eb64c, "SOFTWARE\\KONAMI\\Yu-Gi-Oh! Power Of Chaos"), &local_19);
     CALL(String_AssignValue, q, tmp[0], tmp[1], tmp[2], tmp[3]);
 
@@ -86,13 +86,13 @@ GAME_FN(0x40f670, THISCALL, void *, Game_Construct, (uint8_t *self)) {
     CALL(Buffer_Construct, q + 0x14);
     CALL(SaveFile_Construct, q + 0x34);
     CALL(Vector_ConstructWithAlloc, q + 0x78, &local_19);
-    DeckStore_Instance = (uint32_t)q;
+    DeckStore_Instance = (DeckStore *)((uint32_t)q);
     CALL(DeckStore_Reset, q);
 
     CALL(NetPeer_Construct, self + 0xff8);
     FIELD(uint32_t, self, 0) = ADDR(Game_Vtable);
     FIELD(uint32_t, ebp, 0) = 0x5da570;
-    Game_Instance = (uint32_t)self;
+    Game_Instance = (Game *)((uint32_t)self);
     FIELD(uint8_t, self, 0x1068) = 1;
     CALL(WindowHandlers_AddForCurrentThread, self ? (uint32_t)ebp : 0);
     return self;

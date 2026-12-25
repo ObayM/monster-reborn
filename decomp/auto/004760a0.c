@@ -12,7 +12,7 @@ GAME_FN(0x4760a0, THISCALL, uint32_t, SideDeck_Start, (void *self))
     uint32_t index = 0;
     uint32_t out18 = 0, out1c = 0;
 
-    SideDeck_Current = (uint32_t)self;
+    SideDeck_Current = (SideDeck *)((uint32_t)self);
 
     obj_c = FIELD(uint32_t, self, 0xc);
     CALL(KeyBindings_IgnoreUntilUpdate, obj_c + 0x410);
@@ -73,7 +73,7 @@ GAME_FN(0x4760a0, THISCALL, uint32_t, SideDeck_Start, (void *self))
 
     CALL(DeckTable_Load, (uint32_t)self + 0x518, 1, 1);
 
-    tmp = Game_Instance;
+    tmp = (uint32_t)Game_Instance;
     FIELD(uint8_t, (void *)tmp, 0x389) = 0;
 
     return CALL(Sound_Play, 0x20000003u, 0xf);

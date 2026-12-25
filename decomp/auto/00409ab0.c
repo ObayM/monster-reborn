@@ -24,7 +24,7 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, Command_ShowDestinyBoard, (void)) {
         } else {
             obj = 0;
         }
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         uint8_t *vec = (uint8_t *)(uintptr_t)(base + 0x1328);
         RefNode16 ref;
         CALL(SharedRef_InitEffect, &ref, 0, 0);
@@ -46,7 +46,7 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, Command_ShowDestinyBoard, (void)) {
     }
 
     if (sel != 1) {
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         uint32_t *endp = (uint32_t *)(uintptr_t)(base + 0x1330);
         uint32_t p = *(uint32_t *)(uintptr_t)(base + 0x132c);
         if (p != *endp) {
@@ -98,7 +98,7 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, Command_ShowDestinyBoard, (void)) {
                 } else {
                     obj = 0;
                 }
-                uint32_t base = DuelField_Instance;
+                uint32_t base = (uint32_t)DuelField_Instance;
                 uint8_t *vec = (uint8_t *)(uintptr_t)(base + 0x1328);
                 RefNode16 ref;
                 ref.vtbl = ADDR(EffectRef_Vtable);

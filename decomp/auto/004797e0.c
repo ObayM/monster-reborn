@@ -10,7 +10,7 @@ GAME_FN(0x4797e0, THISCALL, uint32_t, GameKeys_Construct, (uint32_t *self)) {
     CALL(DirectKeyboard_Construct, a);
     CALL(Pad_Construct, b);
     FIELD(uint32_t, self, 0) = ADDR(GameKeys_Vtable);
-    Keys_Object = this_;
+    Keys_Object = (GameKeys *)(this_);
     FIELD(uint32_t, self, 0x9f8) = 0;
     CALL(KeyBindings_AddDevice, this_, a);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, b, 0), 0x18), b, 0xf);

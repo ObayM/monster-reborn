@@ -27,7 +27,7 @@ static void circle(int k, int *x, int *y)
 static uint32_t card_picture(int k)
 {
     int id = (uint16_t)CALL(Card_FromKind, GAME_VAR(uint16_t, ADDR(Exodia_EndingCards) + k * 4));
-    return picture((void *)CardArt_FullList, &id);
+    return picture((void *)(uint32_t)CardArt_FullList, &id);
 }
 
 /* a set's two mirrored halves and its middle picture */

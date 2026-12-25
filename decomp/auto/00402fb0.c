@@ -1,29 +1,18 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* constructs an object at param_1 from a temporary built by sub_560aa0, then releases the temporary's refcounted buffer */
-GAME_FN(0x402fb0, CDECLCALL, uint8_t *, String_FromInt64, (uint8_t *out, uint32_t a2, uint32_t a3, uint32_t a4)) {
-    uint8_t tmp[16];
-    uint8_t *buf;
-    uint8_t c;
+/* builds a String holding the decimal text of a 64-bit number, with a4's low byte as its initial allocator byte */
+GAME_FN(0x402fb0, CDECLCALL, uint8_t *, String_FromInt64, (uint8_t *out, uint32_t value, uint32_t value_hi, uint32_t width))
+{
+    String tmp;
+    String *result = (String *)out;
 
-    tmp[0] = (uint8_t)a4;
-    FIELD(uint32_t, tmp, 4) = 0;
-    FIELD(uint32_t, tmp, 8) = 0;
-    FIELD(uint32_t, tmp, 12) = 0;
-    CALL(Int64_ToStringPadded, a2, a3, tmp, a4);
-    out[0] = tmp[0];
-    FIELD(uint32_t, out, 4) = 0;
-    FIELD(uint32_t, out, 8) = 0;
-    FIELD(uint32_t, out, 12) = 0;
-    CALL(String_AssignSub, out, tmp, 0, String_NoPosition);
-    buf = (uint8_t *)FIELD(uint32_t, tmp, 4);
-    if (buf != NULL) {
-        c = buf[-1];
-        if (c != 0 && c != 0xff) {
-            buf[-1] = (uint8_t)(c - 1);
-            return out;
-        }
-        CALL(Mem_Free, buf - 1);
-    }
+    tmp.alloc = (uint8_t)width;
+    String_Reset(&tmp);
+    CALL(Int64_ToStringPadded, value, value_hi, (uint32_t)&tmp, width);
+
+    result->alloc = tmp.alloc;
+    String_Reset(result);
+    CALL(String_AssignSub, out, (uint32_t)&tmp, 0, String_NoPosition);
+    Text_Release(tmp.text);
     return out;
 }

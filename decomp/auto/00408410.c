@@ -12,7 +12,7 @@ GAME_FN(0x408410, CDECLCALL, uint32_t, Command_ZeroLife, (void)) {
     off -= sel;
     off <<= 4;
     off += sel;
-    void *obj = (void *)(DuelField_Instance + (v << 6) + 0xe68u);
+    void *obj = (void *)((uint32_t)DuelField_Instance + (v << 6) + 0xe68u);
     *(uint16_t *)(ADDR(Player_LifePoints) + off * 4u) = 0;
     uint32_t r = CALL(LifeDisplay_SetLife, obj, 0);
     uint32_t g = Command_State;

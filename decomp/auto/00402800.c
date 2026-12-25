@@ -1,14 +1,15 @@
-#include "../decomp.h"
+#include "../types/duel.h"
 
-GAME_FN(0x402800, CDECLCALL, uint32_t, Card_Defense, (uint32_t param_1)) {
-    uint32_t t = CALL(Card_Type, param_1) & 0xffff;
-    if (t >= 0x15) {
-        if (t <= 0x17) {
+/* traps and spells have no defense, the second god card type keeps a fixed one */
+GAME_FN(0x402800, CDECLCALL, uint32_t, Card_Defense, (uint32_t card)) {
+    uint32_t type = CALL(Card_Type, card) & 0xffff;
+    if (type >= TYPE_TRAP) {
+        if (type <= 0x17) {
             return 0;
         }
-        if (t == 0x18) {
+        if (type == 0x18) {
             return 4000;
         }
     }
-    return (CALL(CardProp_Get, param_1) & 0x1ff) * 10;
+    return (CALL(CardProp_Get, card) & 0x1ff) * 10;
 }

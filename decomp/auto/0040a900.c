@@ -46,7 +46,7 @@ GAME_FN(0x40a900, CDECLCALL, void, Command_TossThreeCoins, (void)) {
             res = 0;
         }
 
-        base = DuelField_Instance;
+        base = (uint32_t)DuelField_Instance;
         ref_addr = (uint32_t)(uintptr_t)(frame + 0xc);
         s = (volatile SharedRef *)(frame + 0xc);
         s->obj = 0;
@@ -67,7 +67,7 @@ GAME_FN(0x40a900, CDECLCALL, void, Command_TossThreeCoins, (void)) {
         CALL(SharedRef_Release, ref_addr);
     }
 
-    base2 = DuelField_Instance;
+    base2 = (uint32_t)DuelField_Instance;
     e = *(uint32_t *)(base2 + 0x132cu);
     endp = *(uint32_t *)(base2 + 0x1330u);
     if (e != endp) {

@@ -35,7 +35,7 @@ GAME_FN(0x43d810, THISCALL, uint32_t, BanishEffect_Construct, (uint8_t *self, ui
             CALL(Vector_ConstructWithAlloc, (uint8_t *)obj1 + 0x7c, (void *)&alloc_bytes[0]);
             FIELD(uint32_t, (void *)obj1, 0) = ADDR(Layout_Vtable);
         }
-        CardArt_FullList = obj1;
+        CardArt_FullList = (Layout *)(obj1);
 
         obj2 = CALL(Mem_Alloc, 0x8c);
         if (obj2 != 0) {
@@ -44,27 +44,27 @@ GAME_FN(0x43d810, THISCALL, uint32_t, BanishEffect_Construct, (uint8_t *self, ui
             FIELD(uint32_t, (void *)obj2, 0) = ADDR(Layout_Vtable);
         }
 
-        CardArt_MiniList = obj2;
+        CardArt_MiniList = (Layout *)(obj2);
 
         CALL(String_Construct, (uint8_t *)tmp, (const char *)STR(0x5eb89c, "Mege/card/list_card.txt"), (uint8_t *)&alloc_bytes[2]);
-        obj1 = CardArt_FullList;
+        obj1 = (uint32_t)CardArt_FullList;
         vtable = FIELD(uint32_t, (void *)obj1, 0);
         fn = FIELD(uint32_t, (void *)vtable, 0);
         CALL_THIS(fn, (void *)obj1, tmp[0], tmp[1], tmp[2], tmp[3]);
 
         CALL(String_Construct, (uint8_t *)tmp, (const char *)STR(0x5eb884, "Mege/mini/list_card.txt"), (uint8_t *)&alloc_bytes[3]);
-        obj2 = CardArt_MiniList;
+        obj2 = (uint32_t)CardArt_MiniList;
         vtable = FIELD(uint32_t, (void *)obj2, 0);
         fn = FIELD(uint32_t, (void *)vtable, 0);
         CALL_THIS(fn, (void *)obj2, tmp[0], tmp[1], tmp[2], tmp[3]);
 
-        obj1 = CardArt_FullList;
+        obj1 = (uint32_t)CardArt_FullList;
         ret1 = CALL(ImageList_Get, (void *)obj1, 0);
         vtable = FIELD(uint32_t, (void *)ret1, 0);
         fn = FIELD(uint32_t, (void *)vtable, 0x38);
         CALL_THIS(fn, (void *)ret1, (void *)0x5f2ffc, (void *)0x5f3000);
 
-        obj2 = CardArt_MiniList;
+        obj2 = (uint32_t)CardArt_MiniList;
         ret2 = CALL(ImageList_Get, (void *)obj2, 0);
         vtable = FIELD(uint32_t, (void *)ret2, 0);
         fn = FIELD(uint32_t, (void *)vtable, 0x38);

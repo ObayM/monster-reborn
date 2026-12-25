@@ -10,6 +10,6 @@ GAME_FN(0x410060, THISCALL, uint32_t, SaveFile_Construct, (uint32_t self)) {
     FIELD(uint32_t, self, 0x3c) = 0;
     FIELD(uint32_t, self, 0x40) = 0;
     FIELD(uint32_t, self, 0) = ADDR(SaveFile_Vtable);
-    SaveFile_Instance = self;
+    SaveFile_Instance = (SaveFile *)(self);
     return self;
 }

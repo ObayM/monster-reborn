@@ -10,9 +10,9 @@ GAME_FN(0x46e540, THISCALL, void, DeckEdit_Frame, (uint8_t *self, uint32_t dst))
     uint8_t *mouse = FIELD(uint8_t *, self, 0xc) + 0x248;
     CALL_THIS(VIRTUAL(mouse, 4), mouse, &x, &y);
     if (!FIELD(uint32_t, GAME, 0x1ac) && FIELD(int, self, 0x5364) == x && FIELD(int, self, 0x5368) == y) {
-        if (FIELD(int, self, 0x61d0)++ == 3 && DeckTable_PointedTile) {
+        if (FIELD(int, self, 0x61d0)++ == 3 && (uint32_t)DeckTable_PointedTile) {
             int film = CALL(DeckEdit_GetIdleFilm, self);
-            if (film > 0 && film < 0x45b && FIELD(uint8_t, DeckTable_PointedTile, 4))
+            if (film > 0 && film < 0x45b && FIELD(uint8_t, (uint32_t)DeckTable_PointedTile, 4))
                 CALL_THIS(VIRTUAL(self + 0xa0, 0x24), self + 0xa0, film >= 0x45a ? 0x45a : film);
         }
     } else FIELD(int, self, 0x61d0) = 0;
@@ -91,7 +91,7 @@ GAME_FN(0x46e540, THISCALL, void, DeckEdit_Frame, (uint8_t *self, uint32_t dst))
             CALL(Transition_Start, FIELD(uint32_t, self, 0xc) + 0x38c, 0x13, 0x10, 0, 0x100);
             uint32_t next = FIELD(uint32_t, self, 4);
             CALL_THIS(VIRTUAL(next, 0), next, DeckEdit_NextScene);
-            FIELD(uint8_t, Game_Instance, 0x389) = 1;
+            FIELD(uint8_t, (uint32_t)Game_Instance, 0x389) = 1;
             LATER(0x10000001);
             return;
         }

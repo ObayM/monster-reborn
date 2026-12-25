@@ -71,7 +71,7 @@ GAME_FN(0x4067d0, CDECLCALL, void, Command_SummonFromHand, (void)) {
         Command_State = ecx;
         /* fall through */
     case 1: {
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         uint32_t it = *(uint32_t *)(base + 0x132c);
         uint32_t end = *(uint32_t *)(base + 0x1330);
         if (it != end) {
@@ -105,13 +105,13 @@ GAME_FN(0x4067d0, CDECLCALL, void, Command_SummonFromHand, (void)) {
         *(uint32_t *)(ref + 0x8) = 0;
         CALL(SharedRef_Set, (uint32_t)ref, result);
 
-        uint32_t base2 = DuelField_Instance;
+        uint32_t base2 = (uint32_t)DuelField_Instance;
         uint32_t vec = base2 + 0x1328;
         uint32_t pos = *(uint32_t *)(vec + 8);
         CALL(Vector_InsertEffectRef, vec, pos, (uint32_t)ref);
         CALL(SharedRef_DestructEffect, (uint32_t)ref);
 
-        uint32_t base3 = DuelField_Instance;
+        uint32_t base3 = (uint32_t)DuelField_Instance;
         uint32_t obj3 = base3 + 0x3c;
         uint32_t vt3 = *(uint32_t *)obj3;
         CALL_THIS(*(uint32_t *)(vt3 + 0x24), obj3, uVar3);
@@ -153,7 +153,7 @@ GAME_FN(0x4067d0, CDECLCALL, void, Command_SummonFromHand, (void)) {
         return;
     }
     case 4: {
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         uint32_t it = *(uint32_t *)(base + 0x132c);
         uint32_t end = *(uint32_t *)(base + 0x1330);
         if (it != end) {

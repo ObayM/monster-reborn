@@ -1,38 +1,32 @@
 #include "../decomp.h"
 
-/* updates card state and walks a list of objects, clearing a global flag if none reports busy */
+/* runs the duel screen's reaction to a changed card once, then waits while any of its dialogs is busy with it */
 GAME_FN(0x407440, CDECLCALL, void, Command_ReactToCardChange, (void)) {
-    uint32_t lo, esi, r, ecx_v, id, v, base, p, obj, vtbl;
-    uint8_t dl, res;
+    uint32_t current = Event_Current;
+    uint32_t player = (current & 0xffff) >> 15;
+    uint32_t id = CALL(Card_FromKind, current >> 16) & 0xffff;
+    uint32_t place = Event_Arg2 & 0xffff;
+    uint8_t state = Command_State;
 
-    lo = Event_Current;
-    esi = ((lo & 0xffffu) >> 15);
-    r = CALL(Card_FromKind, lo >> 16) & 0xffffu;
-
-    ecx_v = Event_Arg2 & 0xffffu;
-    dl = (uint8_t)Command_State;
-
-    if ((dl & 0x7f) == 0) {
-        id = CALL(Card_Kind, r) & 0xffffu;
-        CALL(Reaction_OnCardChanged, esi, id, ecx_v);
-        v = Command_State;
-        Command_State = v ^ (((v + 1u) ^ v) & 0x7fu);
+    if ((state & 0x7f) == 0) {
+        uint32_t kind = CALL(Card_Kind, id) & 0xffff;
+        CALL(Reaction_OnCardChanged, player, kind, place);
+        uint32_t next = Command_State;
+        Command_State = next ^ (((next + 1) ^ next) & 0x7f);
     }
 
-    base = DuelField_Instance;
-    p = FIELD(uint32_t, (void *)base, 0x132c);
-    if (p != FIELD(uint32_t, (void *)base, 0x1330)) {
+    uint32_t duel_field = (uint32_t)DuelField_Instance;
+    uint32_t node = FIELD(uint32_t, (void *)duel_field, 0x132c);
+    if (node != FIELD(uint32_t, (void *)duel_field, 0x1330)) {
         do {
-            obj = FIELD(uint32_t, (void *)p, 4);
-            vtbl = FIELD(uint32_t, (void *)obj, 0);
-            res = (uint8_t)CALL_THIS(FIELD(uint32_t, (void *)vtbl, 4), (void *)obj);
-            if (res != 0) {
+            uint32_t dialog = FIELD(uint32_t, (void *)node, 4);
+            uint32_t vtbl = FIELD(uint32_t, (void *)dialog, 0);
+            uint8_t busy = (uint8_t)CALL_THIS(FIELD(uint32_t, (void *)vtbl, 4), (void *)dialog);
+            if (busy != 0)
                 return;
-            }
-            p += 0x10;
-        } while (p != FIELD(uint32_t, (void *)base, 0x1330));
+            node += 0x10;
+        } while (node != FIELD(uint32_t, (void *)duel_field, 0x1330));
     }
 
-    v = Command_State;
-    Command_State = v & 0xffffbfffu;
+    Command_State &= 0xffffbfff;
 }

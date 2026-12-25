@@ -19,7 +19,7 @@ GAME_FN(0x41b250, THISCALL, uint32_t, CardInfo_Scroll, (uint32_t self)) {
     uint32_t obj = FIELD(uint32_t, self, 0x1dc);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0x34), obj);
 
-    uint32_t mgr = Mouse_Object;
+    uint32_t mgr = (uint32_t)Mouse_Object;
     int32_t r = (int32_t)CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, mgr, 0), 0x44), mgr);
 
     if (r > 0) {
@@ -34,7 +34,7 @@ GAME_FN(0x41b250, THISCALL, uint32_t, CardInfo_Scroll, (uint32_t self)) {
         }
     }
 
-    uint32_t raw = CALL(Keys_IsPressed, Keys_Object, 0x17);
+    uint32_t raw = CALL(Keys_IsPressed, (uint32_t)Keys_Object, 0x17);
     if ((uint8_t)raw != 0) {
         obj = FIELD(uint32_t, self, 0x1dc);
         if (FIELD(uint8_t, obj, 0x3c) == 0) return obj;
@@ -42,7 +42,7 @@ GAME_FN(0x41b250, THISCALL, uint32_t, CardInfo_Scroll, (uint32_t self)) {
         return obj;
     }
 
-    raw = CALL(Keys_IsPressed, Keys_Object, 0x18);
+    raw = CALL(Keys_IsPressed, (uint32_t)Keys_Object, 0x18);
     if ((uint8_t)raw == 0) return raw;
     obj = FIELD(uint32_t, self, 0x1dc);
     if (FIELD(uint8_t, obj, 0x3c) == 0) return obj;

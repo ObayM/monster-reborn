@@ -10,7 +10,7 @@ GAME_FN(0x4686e0, THISCALL, void, DeckTable_MovePicked, (uint8_t *self, uint32_t
     while (rec != endp) {
         uint32_t obj = FIELD(uint32_t, rec, 4);
         if (FIELD(uint32_t, (void *)obj, 0x44) != 0 ||
-            DeckTable_PointedTile == obj) {
+            (uint32_t)DeckTable_PointedTile == obj) {
             uint32_t card = FIELD(uint32_t, (void *)obj, 0x50);
             if (CALL(Card_GetLimit, card) == 0) {
                 CALL(WindowStack_Open, DeckEdit_Current + 0x61d4,
@@ -69,7 +69,7 @@ GAME_FN(0x4686e0, THISCALL, void, DeckTable_MovePicked, (uint8_t *self, uint32_t
     while (rec != endp) {
         uint32_t obj = FIELD(uint32_t, rec, 4);
         int pred = (FIELD(uint32_t, (void *)obj, 0x44) != 0 ||
-                    DeckTable_PointedTile == obj);
+                    (uint32_t)DeckTable_PointedTile == obj);
         uint8_t ok = 0;
 
         if (pred) {

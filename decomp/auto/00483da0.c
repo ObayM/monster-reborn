@@ -32,7 +32,7 @@ GAME_FN(0x483da0, THISCALL, uint32_t, DeckEdit_Construct, (uint8_t *self)) {
         } else {
             o = CALL(Layout_Construct, p);
         }
-        CardArt_FullList = o;
+        CardArt_FullList = (Layout *)(o);
 
         p = CALL(Mem_Alloc, 0x8c);
         if (p == 0) {
@@ -40,7 +40,7 @@ GAME_FN(0x483da0, THISCALL, uint32_t, DeckEdit_Construct, (uint8_t *self)) {
         } else {
             o = CALL(Layout_Construct, p);
         }
-        CardArt_MiniList = o;
+        CardArt_MiniList = (Layout *)(o);
 
         *(uint8_t *)tmp = alloc_storage[0];
         CALL(String_Tidy, (uint8_t *)tmp, 0);
@@ -52,24 +52,24 @@ GAME_FN(0x483da0, THISCALL, uint32_t, DeckEdit_Construct, (uint8_t *self)) {
         }
         CALL(String_AssignN, (uint8_t *)tmp, path1, len);
 
-        uint32_t obj1 = CardArt_FullList;
+        uint32_t obj1 = (uint32_t)CardArt_FullList;
         uint32_t vt1 = *(uint32_t *)obj1;
         uint32_t fn1 = *(uint32_t *)vt1;
         CALL_THIS(fn1, obj1, tmp[0], tmp[1], tmp[2], tmp[3]);
 
         CALL(String_Construct, (uint8_t *)tmp, (const uint8_t *)STR(0x5eb884, "Mege/mini/list_card.txt"), &alloc_storage[1]);
 
-        uint32_t obj2 = CardArt_MiniList;
+        uint32_t obj2 = (uint32_t)CardArt_MiniList;
         uint32_t vt2 = *(uint32_t *)obj2;
         uint32_t fn2 = *(uint32_t *)vt2;
         CALL_THIS(fn2, obj2, tmp[0], tmp[1], tmp[2], tmp[3]);
 
-        uint32_t r1 = CALL(ImageList_Get, CardArt_FullList, 0);
+        uint32_t r1 = CALL(ImageList_Get, (uint32_t)CardArt_FullList, 0);
         uint32_t rvt1 = *(uint32_t *)r1;
         uint32_t rfn1 = *(uint32_t *)(rvt1 + 0x38);
         CALL_THIS(rfn1, r1, (uint32_t)0x5f2ffc, (uint32_t)0x5f3000);
 
-        uint32_t r2 = CALL(ImageList_Get, CardArt_MiniList, 0);
+        uint32_t r2 = CALL(ImageList_Get, (uint32_t)CardArt_MiniList, 0);
         uint32_t rvt2 = *(uint32_t *)r2;
         uint32_t rfn2 = *(uint32_t *)(rvt2 + 0x38);
         CALL_THIS(rfn2, r2, (uint32_t)0x5f3004, (uint32_t)0x5f3008);

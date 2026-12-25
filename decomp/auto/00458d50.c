@@ -2,7 +2,7 @@
 
 /* initializes a global interface object once, then forwards to a virtual method on the argument */
 GAME_FN(0x458d50, STDCALL, uint32_t, SceneFade_Draw, (uint8_t *param)) {
-    uint8_t *base = (uint8_t *)(uintptr_t)Game_Instance;
+    uint8_t *base = (uint8_t *)(uintptr_t)(uint32_t)Game_Instance;
     uint8_t *edi = base + 0x38c;
 
     if (FIELD(uint32_t, edi, 0x28) == 0) {

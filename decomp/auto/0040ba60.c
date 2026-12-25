@@ -2,7 +2,7 @@
 
 /* populates fields of an object from global/config words and clears bit 14 of a global state word */
 GAME_FN(0x40ba60, THISCALL, uint32_t, Command_SetTutorialTarget, (uint32_t param)) {
-    uint32_t object_base = DuelField_Instance;
+    uint32_t object_base = (uint32_t)DuelField_Instance;
     uint32_t object = *(uint32_t *)(object_base + 0x133c);
 
     uint32_t b4 = (uint32_t)GAME_VAR(uint8_t, ADDR(Event_Arg2)) & 0x1f;

@@ -48,17 +48,17 @@ GAME_FN(0x453e40, THISCALL, uint32_t, ExodiaEffect_Destruct, (uint8_t *self)) {
     count = CardArt_Users - 1u;
     CardArt_Users = count;
     if (count == 0u) {
-        obj = CardArt_FullList;
+        obj = (uint32_t)CardArt_FullList;
         if (obj != 0u) {
             vt = *(uint32_t *)obj;
             CALL_THIS(*(uint32_t *)(vt + 0x34), obj, 1u);
-            CardArt_FullList = 0u;
+            CardArt_FullList = (Layout *)(0u);
         }
-        obj = CardArt_MiniList;
+        obj = (uint32_t)CardArt_MiniList;
         if (obj != 0u) {
             vt = *(uint32_t *)obj;
             CALL_THIS(*(uint32_t *)(vt + 0x34), obj, 1u);
-            CardArt_MiniList = 0u;
+            CardArt_MiniList = (Layout *)(0u);
         }
     }
 

@@ -51,7 +51,7 @@ GAME_FN(0x4638e0, THISCALL, uint32_t *, Label_Construct, (uint32_t *self)) {
     }
 
     {
-        uint32_t g = Mouse_Object;
+        uint32_t g = (uint32_t)Mouse_Object;
         FIELD(uint8_t,  self, 0xd6) = 0;
         FIELD(uint32_t, self, 0xd0) = g;
     }

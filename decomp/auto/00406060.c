@@ -10,7 +10,7 @@ GAME_FN(0x406060, CDECLCALL, void, Command_ShuffleHand, (void)) {
     uint32_t state = Command_State & 0x7f;
 
     if (state == 0) {
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         uint32_t it = *(uint32_t *)(base + 0x132c);
         uint32_t end = *(uint32_t *)(base + 0x1330);
         while (it != end) {

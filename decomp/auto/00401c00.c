@@ -1,15 +1,16 @@
-#include "../decomp.h"
+#include "../types/session.h"
 
-GAME_FN(0x401c00, STDCALL, uint32_t, Session_OnSearchMessage, (uint8_t *ctx, uint32_t param2, uint32_t code, uint8_t *data)) {
+/* Handles DirectPlay messages that answer the host search or report the join result. */
+GAME_FN(0x401c00, STDCALL, uint32_t, Session_OnSearchMessage, (Session *session, uint32_t unused, uint32_t code, uint8_t *data)) {
     if (code == 0xffff0003) {
-        if (FIELD(uint32_t, data, 4) == FIELD(uint32_t, ctx, 0x274)) {
-            CALL(Session_Reset, ctx, FIELD(uint32_t, ctx, 0x34));
+        if (FIELD(uint32_t, data, 4) == session->search_handle) {
+            CALL(Session_Reset, session, session->unknown_34);
         }
     } else if (code == 0xffff0005) {
-        FIELD(uint32_t, ctx, 0x28c) = FIELD(uint32_t, data, 0xc);
+        session->join_result = FIELD(uint32_t, data, 0xc);
         return 0;
     } else if (code == 0xffff000b) {
-        CALL(Session_AddHost, ctx, data);
+        CALL(Session_AddHost, session, data);
         return 0;
     }
     return 0;

@@ -35,7 +35,7 @@ GAME_FN(0x461480, THISCALL, uint8_t *, Panel_Construct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xac) = 0;
     FIELD(uint32_t, self, 0xa8) = 0;
     {
-        uint32_t obj = Mouse_Object;
+        uint32_t obj = (uint32_t)Mouse_Object;
         uint32_t fn = ((uint32_t *)*(uint32_t *)obj)[1];
         CALL_THIS(fn, obj, &a, &b);
     }

@@ -43,7 +43,7 @@ GAME_FN(0x419b70, THISCALL, void, CardView_DrawBonusIcons, (uint32_t self, uint3
                         int32_t H = (int32_t)GAME_VAR(uint32_t, ADDR(CardArt_MiniHeight));
                         s[5] = (uint32_t)(W / 2);
                         s[6] = (uint32_t)(H / 2);
-                        obj = CardArt_MiniList;
+                        obj = (uint32_t)CardArt_MiniList;
                         s[0] = RD16(0xa55d80, off + 2 * j);
                         CALL_THIS(VF(RD(obj, 0x50), 0), RD(obj, 0x50), &s[0]);
                         CALL_THIS(VF(obj, 8), obj, s[0], 0xffffffff);
@@ -76,14 +76,14 @@ GAME_FN(0x419b70, THISCALL, void, CardView_DrawBonusIcons, (uint32_t self, uint3
         uint32_t A = s[1];
         uint32_t r = CALL(Card_Type, RD(self, 0x10)) & 0xffff;
         if (A != r) {
-            obj = CardView_Icons;
+            obj = (uint32_t)CardView_Icons;
             s[0] = 5;
             CALL_THIS(VF(RD(obj, 0x50), 0), RD(obj, 0x50), &s[0]);
             CALL_THIS(VF(obj, 8), obj, s[0], 0xffffffff);
             RD(RD(obj, 0x28), s[0] * 4) = 0;
             o = RD(RD(obj, 0x60), 4 + s[0] * 8);
             CALL_THIS(VF(o, 0x38), o, &s[3], &s[4]);
-            obj = CardView_Icons;
+            obj = (uint32_t)CardView_Icons;
             q = (uint32_t)((int32_t)s[3] / (int32_t)RD(RD(obj, 8), 0x2c));
             s[11] = 0;
             s[1] = 5;
@@ -107,14 +107,14 @@ GAME_FN(0x419b70, THISCALL, void, CardView_DrawBonusIcons, (uint32_t self, uint3
         uint32_t B = s[2];
         uint32_t r = CALL(Card_Attribute, RD(self, 0x10)) & 0xffff;
         if (B != r) {
-            obj = CardView_Icons;
+            obj = (uint32_t)CardView_Icons;
             s[1] = 4;
             CALL_THIS(VF(RD(obj, 0x50), 0), RD(obj, 0x50), &s[1]);
             CALL_THIS(VF(obj, 8), obj, s[1], 0xffffffff);
             RD(RD(obj, 0x28), s[1] * 4) = 0;
             o = RD(RD(obj, 0x60), 4 + s[1] * 8);
             CALL_THIS(VF(o, 0x38), o, &s[3], &s[4]);
-            obj = CardView_Icons;
+            obj = (uint32_t)CardView_Icons;
             q = (uint32_t)((int32_t)s[3] / (int32_t)RD(RD(obj, 8), 0x24));
             s[11] = 0;
             s[2] = 4;

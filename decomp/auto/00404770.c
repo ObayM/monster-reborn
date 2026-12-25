@@ -24,7 +24,7 @@ GAME_FN(0x404770, CDECLCALL, void, Command_EndDuel, (void)) {
             uint32_t obj;
             if (mem != 0) obj = CALL(DuelEndEffect_Construct, mem, (uint32_t)s, 0);
             else obj = 0;
-            uint32_t g = DuelField_Instance;
+            uint32_t g = (uint32_t)DuelField_Instance;
             SharedRef local;
             uint32_t list = g + 0x1328;
             local.prev = NULL;
@@ -48,7 +48,7 @@ GAME_FN(0x404770, CDECLCALL, void, Command_EndDuel, (void)) {
         }
         return;
     } else {
-        uint32_t g = DuelField_Instance;
+        uint32_t g = (uint32_t)DuelField_Instance;
         uint32_t it = FIELD(uint32_t, g, 0x132c);
         uint32_t endp = g + 0x1330;
         uint32_t end = FIELD(uint32_t, g, 0x1330);

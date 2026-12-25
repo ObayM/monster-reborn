@@ -23,21 +23,21 @@ GAME_FN(0x46e190, THISCALL, uint32_t, TrunkBar_HandleWheel, (Obj46e190 *self)) {
 
     if (DeckTable_CardsMoving != 0)
         return 0;
-    base = (uint8_t *)DeckTable_Current;
+    base = (uint8_t *)(uint32_t)DeckTable_Current;
     if (*(uint32_t *)(base + 0x1ac) != 0)
         return 0;
     if (*(uint32_t *)(base + 0xbf4) != 0)
         return 0;
 
     frame = (uint8_t *)guest_frame();
-    obj = Mouse_Object;
+    obj = (uint32_t)Mouse_Object;
     vt = *(uint32_t **)obj;
     CALL_THIS(vt[1], (void *)obj, (void *)(frame + 4), (void *)(frame + 8));
 
     a = *(int32_t *)(frame + 4);
     b = *(int32_t *)(frame + 8);
     if (a > 0xde && a < 0x307 && b > 0x32 && b < 0x22d) {
-        obj = Mouse_Object;
+        obj = (uint32_t)Mouse_Object;
         vt = *(uint32_t **)obj;
         r = (int32_t)CALL_THIS(vt[0x11], (void *)obj);
         if (r < 0) {

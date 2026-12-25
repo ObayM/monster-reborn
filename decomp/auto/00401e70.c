@@ -1,6 +1,6 @@
 #include "../decomp.h"
 
-/* tail-thunk: runs the method at GameFile_Construct with the global object at CardSort_File as `this` */
+/* tail-calls GameFile_Construct on the global card sort file */
 GAME_FN(0x401e70, CDECLCALL, uint32_t, CardSortFile_Construct, (void)) {
-    return CALL(GameFile_Construct, (void *)0x5f2518);
+    return CALL(GameFile_Construct, ADDR(CardSort_File));
 }

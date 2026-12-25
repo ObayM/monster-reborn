@@ -20,7 +20,7 @@ GAME_FN(0x5c1480, CDECLCALL, uint32_t, Music_Request, (uint32_t *handle, uint32_
         return 0;
     }
 
-    if (Music_Current == *h && Music_Stream != 0) {
+    if ((uint32_t)Music_Current == *h && Music_Stream != 0) {
         obj = Music_Stream;
         vt = *(uint32_t *)obj;
         fn = *(uint32_t *)(vt + 0x1c);

@@ -66,17 +66,17 @@ GAME_FN(0x44dd00, THISCALL, uint32_t, DuelField_Update, (uint32_t self, uint32_t
     }
 
     if (Duel_Mode == 4 &&
-        (CALL(Keys_IsPressed, Keys_Object, 0) & 0xff) != 0) {
+        (CALL(Keys_IsPressed, (uint32_t)Keys_Object, 0) & 0xff) != 0) {
         owner = FIELD(uint32_t, (void *)self, 0xc);
         obj = CALL(Stage_GetLayer, owner + 0x38c, 1);
         CALL_THIS(vt_44dd00(obj, 3), obj, edi, 0, 0, 0, 0, 0);
     } else {
         if (CALL(Duel_IsMode5Or7) == 0) return 0;
-        if (FIELD(uint32_t, (void *)Keys_Object, 0x9f8) != 0) {
-            uint32_t o = Mouse_Object;
+        if (FIELD(uint32_t, (void *)(uint32_t)Keys_Object, 0x9f8) != 0) {
+            uint32_t o = (uint32_t)Mouse_Object;
             if ((CALL_THIS(vt_44dd00(o, 0xb), o) & 0xff) == 0) {
                 uint32_t r2;
-                o = Mouse_Object;
+                o = (uint32_t)Mouse_Object;
                 r2 = CALL_THIS(vt_44dd00(o, 0xa), o);
                 if ((r2 & 0xff) == 0) return r2;
             }

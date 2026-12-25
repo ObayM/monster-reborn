@@ -115,7 +115,7 @@ GAME_FN(0x440d70, THISCALL, void, CoinDialog_HandleInput, (uint8_t *self, uint8_
                         if ((uint8_t)CALL_THIS(FIELD(uint32_t, (void *)(uintptr_t)vt, 0x2c),
                                                param2) != 0 ||
                             (uint8_t)CALL(Keys_IsPressed,
-                                               (void *)(uintptr_t)Keys_Object,
+                                               (void *)(uintptr_t)(uint32_t)Keys_Object,
                                                6) != 0) {
                             FIELD(uint8_t, self, 0x19) = 1;
                             FIELD(uint32_t, self, 0x10) = sel_idx;

@@ -6,7 +6,7 @@ static void Slot_Create_41f2e0(uint32_t self, uint32_t off, uint32_t id) {
         uint32_t p = CALL(Mem_Alloc, 0x94);
         if (p != 0) {
             uint32_t a = FIELD(uint32_t, self, 4);
-            uint32_t g = CardArt_MiniList;
+            uint32_t g = (uint32_t)CardArt_MiniList;
             CALL(Surface_Construct, p);
             FIELD(uint32_t, p, 0x80) = id;
             FIELD(uint32_t, p, 0x84) = 0;
@@ -36,5 +36,5 @@ GAME_FN(0x41f2e0, THISCALL, uint32_t, CardArt_GetFieldPicture, (uint32_t self, i
         Slot_Create_41f2e0(self, 0x28, 0x10e);
         return CALL(CardPicture_Prepare, FIELD(uint32_t, self, 0x2c));
     }
-    return CALL(ImageList_Get, CardArt_MiniList, FIELD(uint32_t, self, 4));
+    return CALL(ImageList_Get, (uint32_t)CardArt_MiniList, FIELD(uint32_t, self, 4));
 }

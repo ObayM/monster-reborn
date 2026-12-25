@@ -75,7 +75,7 @@ GAME_FN(0x466920, THISCALL, uint32_t, DeckTable_PickUpTrunkCard, (uint8_t *self,
     else
         arg = 0;
 
-    r = CALL(ImageList_Get, CardArt_MiniList, arg);
+    r = CALL(ImageList_Get, (uint32_t)CardArt_MiniList, arg);
     CALL_THIS(((uint32_t *)FIELD(uint32_t, r, 0))[0x38 / 4], r,
               (uint32_t)((uint8_t *)guest_frame() + 0x14),
               (uint32_t)((uint8_t *)guest_frame() + 0x10));

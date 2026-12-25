@@ -2,7 +2,7 @@
 
 /* sets up the weapon/action slot animation state for a unit and updates the global mode */
 GAME_FN(0x46cab0, THISCALL, void, TrunkPanel_SortBy, (uint8_t *self, int32_t param_2, uint8_t param_3)) {
-    uint8_t *mgr = (uint8_t *)(uintptr_t)DeckTable_Current;
+    uint8_t *mgr = (uint8_t *)(uintptr_t)(uint32_t)DeckTable_Current;
     uint8_t *obj;
     int32_t edi;
     int32_t idx;

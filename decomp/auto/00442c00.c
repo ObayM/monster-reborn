@@ -15,9 +15,9 @@ GAME_FN(0x442c00, THISCALL, void, AttributeDialog_Update, (uint8_t *self)) {
     if (*(uint32_t *)(self + 0x14) == 0) {
         int has;
 
-        has = ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 3) != 0);
+        has = ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 3) != 0);
         if (!has) {
-            has = ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 4) != 0);
+            has = ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 4) != 0);
         }
 
         if (has) {
@@ -28,14 +28,14 @@ GAME_FN(0x442c00, THISCALL, void, AttributeDialog_Update, (uint8_t *self)) {
             uint32_t a, b;
             uint32_t ctx;
 
-            if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 3) != 0) {
+            if ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 3) != 0) {
                 int32_t v = *(int32_t *)(self + 0x188);
                 if (v < 1) {
                     idx = 5;
                 } else {
                     idx = (uint32_t)v - 1u;
                 }
-            } else if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 4) != 0) {
+            } else if ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 4) != 0) {
                 int32_t v = *(int32_t *)(self + 0x188);
                 if (v < 5) {
                     idx = (uint32_t)v + 1u;

@@ -12,7 +12,7 @@ GAME_FN(0x4742b0, THISCALL, uint32_t, NoticeWindow_Update, (uint8_t *self))
     if (FIELD(uint32_t, self, 0xc4) == 2) {
         uint32_t cond;
 
-        if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)(Game_Instance + 0x410), 0x14) & 0xff) != 0) {
+        if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)((uint32_t)Game_Instance + 0x410), 0x14) & 0xff) != 0) {
             cond = 1;
         } else {
             uint32_t obj = FIELD(uint32_t, self, 0x9c);
@@ -85,9 +85,9 @@ GAME_FN(0x4742b0, THISCALL, uint32_t, NoticeWindow_Update, (uint8_t *self))
         }
     }
 
-    if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)Keys_Object, 4) & 0xff) != 0)
+    if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)(uint32_t)Keys_Object, 4) & 0xff) != 0)
         CALL(Panel_PointAtNextButton, self);
-    if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)Keys_Object, 3) & 0xff) != 0)
+    if ((CALL(Keys_IsPressed, (uint8_t *)(uintptr_t)(uint32_t)Keys_Object, 3) & 0xff) != 0)
         CALL(Panel_PointAtPrevButton, self);
     return CALL(Panel_Update, self);
 }

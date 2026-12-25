@@ -48,7 +48,7 @@ GAME_FN(0x441620, THISCALL, void, DiscardDialog_Draw, (uint32_t self, uint32_t a
 
         uint32_t idx = 0;
 
-        uint32_t R = CardArt_MiniList;
+        uint32_t R = (uint32_t)CardArt_MiniList;
         uint32_t obj = rd32_441620(R + 0x50);
         uint32_t objVt = rd32_441620(obj);
         CALL_THIS(rd32_441620(objVt), obj, (uint32_t)(uintptr_t)&idx);

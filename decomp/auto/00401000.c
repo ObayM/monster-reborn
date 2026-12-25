@@ -13,7 +13,7 @@ GAME_FN(0x401000, THISCALL, uint32_t, Session_Construct, (uint8_t *self, uint32_
     Session_NextHostId = counter;
     FIELD(uint32_t, self, 0x268) = counter;
     FIELD(uint32_t, self, 0x0) = ADDR(Session_Vtable);
-    Session_Instance = (uint32_t)(uintptr_t)self;
+    Session_Instance = (Session *)((uint32_t)(uintptr_t)self);
     FIELD(uint32_t, self, 0x38) = param_2;
     FIELD(uint32_t, self, 0x3c) = param_3;
     FIELD(uint32_t, self, 0x4) = 0;

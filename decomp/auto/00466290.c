@@ -28,7 +28,7 @@ GAME_FN(0x466290, THISCALL, void, DeckTable_ArrangeRow, (uint32_t self, int32_t 
         arg = 0;
     else
         arg = FIELD(uint32_t, P466290(it), 0x14);
-    uint32_t obj = CALL(ImageList_Get, CardArt_MiniList, arg);
+    uint32_t obj = CALL(ImageList_Get, (uint32_t)CardArt_MiniList, arg);
     uint32_t fn = FIELD(uint32_t, P466290(FIELD(uint32_t, P466290(obj), 0)), 0x38);
     CALL_THIS(fn, obj, (uint32_t)(uintptr_t)&local_50, (uint32_t)(uintptr_t)&local_54);
 

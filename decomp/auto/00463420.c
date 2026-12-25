@@ -63,7 +63,7 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckTable_Construct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xbec) = 0;
     FIELD(uint8_t, self, 0xbf0) = 0;
     FIELD(uint32_t, self, 0) = ADDR(DeckTable_Vtable);
-    DeckTable_Current = (uint32_t)self;
+    DeckTable_Current = (DeckTable *)((uint32_t)self);
     DeckTable_SelectedTile = 0;
     FIELD(uint32_t, self, 0xbf4) = 0;
     FIELD(uint8_t, self, 0x208) = 0;

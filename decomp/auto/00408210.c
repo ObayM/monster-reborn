@@ -1,28 +1,11 @@
 #include "../decomp.h"
 
-/* Initializes three 16-bit card IDs from data words and clears bit 14 of a status flag. */
+/* Looks up the three cards the event names, stores their ids and ends the command */
 GAME_FN(0x408210, CDECLCALL, uint32_t, Command_StoreCardIds, (void)) {
-    uint32_t r;
-    uint16_t w;
+    Event_CardId0 = CALL(Card_FromKind, Event_Arg1) & 0xffffu;
+    Event_CardId1 = CALL(Card_FromKind, GAME_VAR(uint16_t, ADDR(Event_Arg2))) & 0xffffu;
+    Event_CardId2 = CALL(Card_FromKind, Event_Arg3) & 0xffffu;
 
-    w = Event_Arg1;
-    r = CALL(Card_FromKind, (uint32_t)w);
-
-    w = GAME_VAR(uint16_t, ADDR(Event_Arg2));
-    r &= 0xffffu;
-    Event_CardId0 = r;
-    r = CALL(Card_FromKind, (uint32_t)w);
-
-    w = Event_Arg3;
-    r &= 0xffffu;
-    Event_CardId1 = r;
-    r = CALL(Card_FromKind, (uint32_t)w);
-
-    r &= 0xffffu;
-    Event_CardId2 = r;
-
-    r = Command_State;
-    r &= 0xffffbfffu;
-    Command_State = r;
-    return r;
+    Command_State &= 0xffffbfffu;
+    return Command_State;
 }

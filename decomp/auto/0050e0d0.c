@@ -31,5 +31,5 @@ GAME_FN(0x50e0d0, THISCALL, uint32_t, Pixel32_SubFaded, (uint32_t *self, const u
     uint32_t rhs = x | key;
     *self = lhs - rhs;
 
-    return (uint32_t)(uint32_t)self;
+    return (uint32_t)self;
 }

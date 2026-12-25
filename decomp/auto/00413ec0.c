@@ -9,11 +9,11 @@ GAME_FN(0x413ec0, THISCALL, uint32_t *, NumberFont_Delete, (uint32_t *self, uint
     count = NumberFont_Users - 1;
     NumberFont_Users = count;
     if (count == 0) {
-        uint32_t obj = NumberFont_Pictures;
+        uint32_t obj = (uint32_t)NumberFont_Pictures;
         if (obj != 0) {
             uint32_t vtbl = *(uint32_t *)obj;
             CALL_THIS(*(uint32_t *)(vtbl + 0x34), obj, 1);
-            NumberFont_Pictures = 0;
+            NumberFont_Pictures = (Layout *)(0);
         }
     }
 

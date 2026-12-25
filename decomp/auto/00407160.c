@@ -18,7 +18,7 @@ GAME_FN(0x407160, CDECLCALL, void, Command_ShowGraveCard, (void)) {
                 CALL(Sound_PlayMenu, 7);
                 uint32_t r = CALL(CardViews_GetPile, esi, 0xe);
                 CALL(Pile_StartNewTop, r, edi);
-                uint32_t obj = DuelField_Instance + 0x3c;
+                uint32_t obj = (uint32_t)DuelField_Instance + 0x3c;
                 uint32_t vt = *(uint32_t *)obj;
                 CALL_THIS(*(uint32_t *)(vt + 0x24), obj, edi);
             }
@@ -29,7 +29,7 @@ GAME_FN(0x407160, CDECLCALL, void, Command_ShowGraveCard, (void)) {
                 CALL(Sound_PlayMenu, 7);
                 uint32_t r2 = CALL(CardViews_GetPile, esi, 0xe);
                 CALL(Pile_StartNewTop, r2, edi);
-                uint32_t obj = DuelField_Instance + 0x3c;
+                uint32_t obj = (uint32_t)DuelField_Instance + 0x3c;
                 uint32_t vt = *(uint32_t *)obj;
                 CALL_THIS(*(uint32_t *)(vt + 0x24), obj, edi);
             }

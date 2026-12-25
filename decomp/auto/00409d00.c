@@ -61,7 +61,7 @@ GAME_FN(0x409d00, CDECLCALL, void, Command_ShowExodia, (void)) {
         return;
 
     case 1: {
-        Mgr *m = (Mgr *)DuelField_Instance;
+        Mgr *m = (Mgr *)(uint32_t)DuelField_Instance;
         uint32_t r = CALL(EffectList_AnyBusy, (uint8_t *)m + 0x1324);
         if ((uint8_t)r != 0) return;
         uint32_t v = Command_State;
@@ -101,7 +101,7 @@ GAME_FN(0x409d00, CDECLCALL, void, Command_ShowExodia, (void)) {
                         } else {
                             obj = 0;
                         }
-                        Mgr *m = (Mgr *)DuelField_Instance;
+                        Mgr *m = (Mgr *)(uint32_t)DuelField_Instance;
                         RefNode16 local;
                         CALL(SharedRef_InitEffect, &local, 0, 0);
                         CALL(SharedRef_Set, &local, obj);
@@ -126,7 +126,7 @@ GAME_FN(0x409d00, CDECLCALL, void, Command_ShowExodia, (void)) {
     }
 
     case 3: {
-        Mgr *m = (Mgr *)DuelField_Instance;
+        Mgr *m = (Mgr *)(uint32_t)DuelField_Instance;
         VecEntry *cur = (VecEntry *)m->vecBegin;
         VecEntry *end = (VecEntry *)m->vecEnd;
         if (cur != end) {
@@ -153,7 +153,7 @@ GAME_FN(0x409d00, CDECLCALL, void, Command_ShowExodia, (void)) {
         } else {
             obj2 = 0;
         }
-        m = (Mgr *)DuelField_Instance;
+        m = (Mgr *)(uint32_t)DuelField_Instance;
         {
             RefNode16 local;
             CALL(SharedRef_InitEffect, &local, 0, 0);
@@ -171,7 +171,7 @@ GAME_FN(0x409d00, CDECLCALL, void, Command_ShowExodia, (void)) {
     }
 
     case 4: {
-        Mgr *m = (Mgr *)DuelField_Instance;
+        Mgr *m = (Mgr *)(uint32_t)DuelField_Instance;
         VecEntry *cur = (VecEntry *)m->vecBegin;
         VecEntry *end = (VecEntry *)m->vecEnd;
         if (cur != end) {
@@ -201,7 +201,7 @@ GAME_FN(0x409d00, CDECLCALL, void, Command_ShowExodia, (void)) {
         } else {
             obj = 0;
         }
-        Mgr *m = (Mgr *)DuelField_Instance;
+        Mgr *m = (Mgr *)(uint32_t)DuelField_Instance;
         RefNode16 local;
         local.obj = 0;
         local.vtbl = ADDR(EffectRef_Vtable);
@@ -220,7 +220,7 @@ GAME_FN(0x409d00, CDECLCALL, void, Command_ShowExodia, (void)) {
     }
 
     case 6: {
-        Mgr *m = (Mgr *)DuelField_Instance;
+        Mgr *m = (Mgr *)(uint32_t)DuelField_Instance;
         VecEntry *cur = (VecEntry *)m->vecBegin;
         VecEntry *end = (VecEntry *)m->vecEnd;
         if (cur != end) {

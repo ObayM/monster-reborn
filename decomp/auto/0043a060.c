@@ -208,7 +208,7 @@ GAME_FN(0x43a060, THISCALL, uint32_t, DuelList_Construct, (uint32_t self, uint32
             obj = CALL(CardView_Construct, (void *)alloc, val);
         }
 
-        uint32_t gc = CardArt_MiniList;
+        uint32_t gc = (uint32_t)CardArt_MiniList;
         uint32_t vt_gc = *(uint32_t *)gc;
         CALL_THIS(((uint32_t *)vt_gc)[2], (void *)gc, *slot10, 0xffffffff);
 

@@ -16,7 +16,7 @@ GAME_FN(0x41c6d0, THISCALL, uint32_t, DuelDetail_Update, (uint8_t *self)) {
     uint32_t vt = r32_41c6d0(p);
     CALL_THIS(r32_41c6d0(vt + 0x34), p);
 
-    uint32_t obj = Mouse_Object;
+    uint32_t obj = (uint32_t)Mouse_Object;
     vt = r32_41c6d0(obj);
     CALL_THIS(r32_41c6d0(vt + 4), obj,
               (uint32_t)(uintptr_t)(frame + 0x14),
@@ -30,7 +30,7 @@ GAME_FN(0x41c6d0, THISCALL, uint32_t, DuelDetail_Update, (uint8_t *self)) {
               (uint32_t)(uintptr_t)(frame + 0x1c),
               (uint32_t)(uintptr_t)(frame + 0x18));
 
-    obj = Mouse_Object;
+    obj = (uint32_t)Mouse_Object;
     vt = r32_41c6d0(obj);
     int32_t dir = (int32_t)CALL_THIS(r32_41c6d0(vt + 0x44), obj);
 
@@ -50,7 +50,7 @@ GAME_FN(0x41c6d0, THISCALL, uint32_t, DuelDetail_Update, (uint8_t *self)) {
         }
     }
 
-    uint32_t t = CALL(Keys_IsPressed, Keys_Object, 0x17);
+    uint32_t t = CALL(Keys_IsPressed, (uint32_t)Keys_Object, 0x17);
     if ((uint8_t)t != 0) {
         p = r32_41c6d0(s + 0x1dc);
         if (r8_41c6d0(p + 0x3c) != 0) {
@@ -59,7 +59,7 @@ GAME_FN(0x41c6d0, THISCALL, uint32_t, DuelDetail_Update, (uint8_t *self)) {
             w32_41c6d0(p + 0x54, ((int32_t)v > (int32_t)lim) ? v : lim);
         }
     } else {
-        t = CALL(Keys_IsPressed, Keys_Object, 0x18);
+        t = CALL(Keys_IsPressed, (uint32_t)Keys_Object, 0x18);
         if ((uint8_t)t != 0) {
             p = r32_41c6d0(s + 0x1dc);
             if (r8_41c6d0(p + 0x3c) != 0) {
@@ -93,7 +93,7 @@ GAME_FN(0x41c6d0, THISCALL, uint32_t, DuelDetail_Update, (uint8_t *self)) {
     uint32_t ptr = r32_41c6d0(base2 + idx * 8 + 4);
     w8_41c6d0(ptr + 0x7a, 1);
 
-    uint32_t g2 = CardArt_FullList;
+    uint32_t g2 = (uint32_t)CardArt_FullList;
     uint32_t sel = r32_41c6d0(s + 0x10);
     uint32_t objC = r32_41c6d0(g2 + 0x50);
     w32_41c6d0(slot8, sel);

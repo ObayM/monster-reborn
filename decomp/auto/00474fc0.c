@@ -11,7 +11,7 @@ GAME_FN(0x474fc0, THISCALL, uint32_t, WarningWindow_Update, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xa0) = outA;
 
     if (FIELD(int32_t, self, 0xc4) == 2) {
-        uint8_t c = (uint8_t)CALL(Keys_IsPressed, Game_Instance + 0x410, 0x14);
+        uint8_t c = (uint8_t)CALL(Keys_IsPressed, (uint32_t)Game_Instance + 0x410, 0x14);
         if (c == 0) {
             uint32_t o = FIELD(uint32_t, self, 0x9c);
             uint32_t ovt = *(uint32_t *)(uintptr_t)o;
@@ -74,28 +74,28 @@ GAME_FN(0x474fc0, THISCALL, uint32_t, WarningWindow_Update, (uint8_t *self)) {
         }
     }
 
-    if ((uint8_t)CALL(Keys_IsHeld, Keys_Object, 4) != 0 &&
+    if ((uint8_t)CALL(Keys_IsHeld, (uint32_t)Keys_Object, 4) != 0 &&
         FIELD(uint8_t, self, 0x12c) != 0) {
         int32_t a = (int32_t)((uint32_t)FIELD(int32_t, self, 0x144) + (uint32_t)FIELD(int32_t, self, 0x150));
         int32_t hi = FIELD(int32_t, self, 0x14c);
         if (a >= hi) a = hi;
         FIELD(int32_t, self, 0x144) = a;
     }
-    if ((uint8_t)CALL(Keys_IsHeld, Keys_Object, 3) != 0 &&
+    if ((uint8_t)CALL(Keys_IsHeld, (uint32_t)Keys_Object, 3) != 0 &&
         FIELD(uint8_t, self, 0x12c) != 0) {
         int32_t d = (int32_t)((uint32_t)FIELD(int32_t, self, 0x144) - (uint32_t)FIELD(int32_t, self, 0x150));
         int32_t lo = FIELD(int32_t, self, 0x148);
         if (d <= lo) d = lo;
         FIELD(int32_t, self, 0x144) = d;
     }
-    if ((uint8_t)CALL(Keys_IsHeld, Keys_Object, 1) != 0 &&
+    if ((uint8_t)CALL(Keys_IsHeld, (uint32_t)Keys_Object, 1) != 0 &&
         FIELD(uint8_t, self, 0x12c) != 0) {
         int32_t cur = FIELD(int32_t, self, 0x144);
         if (cur > FIELD(int32_t, self, 0x148))
             cur = (int32_t)((uint32_t)cur - 1u);
         FIELD(int32_t, self, 0x144) = cur;
     }
-    if ((uint8_t)CALL(Keys_IsHeld, Keys_Object, 2) != 0 &&
+    if ((uint8_t)CALL(Keys_IsHeld, (uint32_t)Keys_Object, 2) != 0 &&
         FIELD(uint8_t, self, 0x12c) != 0) {
         int32_t cur = FIELD(int32_t, self, 0x144);
         if (cur < FIELD(int32_t, self, 0x14c))

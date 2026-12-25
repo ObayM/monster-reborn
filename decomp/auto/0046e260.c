@@ -64,6 +64,6 @@ GAME_FN(0x46e260, THISCALL, uint32_t, DeckEdit_Init, (uint8_t *self)) {
 
     CALL(DeckTable_Load, (uint32_t)(self + 0x536c), 0, 1);
     *(uint32_t *)(self + 0x6b4) = (uint32_t)(self + 0x536c);
-    *(uint8_t *)(Game_Instance + 0x389) = 0;
+    *(uint8_t *)((uint32_t)Game_Instance + 0x389) = 0;
     return CALL(Sound_Play, 0x20000003, 0xf);
 }

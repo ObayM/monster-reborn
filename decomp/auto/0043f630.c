@@ -39,8 +39,8 @@ GAME_FN(0x43f630, THISCALL, void, OkDialog_Update, (GameObj43f630 *self)) {
     vt = self->vtbl_e8;
     CALL_THIS(((uint32_t *)vt)[1], obj, self->field_1c, self->field_20);
 
-    if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 3) != 0 ||
-        (uint8_t)CALL(Keys_IsPressed, Keys_Object, 4) != 0) {
+    if ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 3) != 0 ||
+        (uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 4) != 0) {
         vt = self->vtbl_e8;
         CALL_THIS(((uint32_t *)vt)[4], obj, p0, p1);
         CALL(PointerGlide_StartIfKeysUsed, Pointer_Object, self->field_20,
@@ -48,7 +48,7 @@ GAME_FN(0x43f630, THISCALL, void, OkDialog_Update, (GameObj43f630 *self)) {
         CALL(Sound_PlayMenu, 0);
     }
 
-    if ((uint8_t)CALL(Keys_IsPressed, Keys_Object, 6) != 0) {
+    if ((uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 6) != 0) {
         CALL(DialogButton_Press, obj);
     }
 

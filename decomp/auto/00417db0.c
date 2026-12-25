@@ -2,7 +2,7 @@
 
 /* initializes the global render/UI object if needed, shows it on arg's target, and clears a flag when a threshold is reached */
 GAME_FN(0x417db0, THISCALL, void, TrialPanel_Draw, (uint8_t *self, uint8_t *arg)) {
-    uint8_t *base = (uint8_t *)(uintptr_t)Game_Instance;
+    uint8_t *base = (uint8_t *)(uintptr_t)(uint32_t)Game_Instance;
 
     if (FIELD(uint32_t, base, 0x3b4) == 0) {
         uint32_t v = CALL(Surface_MakeNew);

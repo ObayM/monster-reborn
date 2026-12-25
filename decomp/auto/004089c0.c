@@ -13,7 +13,7 @@ GAME_FN(0x4089c0, CDECLCALL, uint32_t, Command_PlayReaction, (void)) {
         return v;
     }
 
-    uint32_t base = DuelField_Instance;
+    uint32_t base = (uint32_t)DuelField_Instance;
     uint32_t p = *(uint32_t *)(base + 0x132c);
     if (p != *(uint32_t *)(base + 0x1330)) {
         do {

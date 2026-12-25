@@ -30,7 +30,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, Command_ShowCardEffect, (void)) {
     }
 
     if (state == 1) {
-        uint32_t root = DuelField_Instance;
+        uint32_t root = (uint32_t)DuelField_Instance;
         uint32_t esi = *(uint32_t *)(root + 0x132c);
         if (esi != *(uint32_t *)(root + 0x1330)) {
             do {
@@ -82,7 +82,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, Command_ShowCardEffect, (void)) {
                                         obj = 0;
                                     }
 
-                                    uint32_t base = DuelField_Instance;
+                                    uint32_t base = (uint32_t)DuelField_Instance;
                                     uint32_t vec = base + 0x1328u;
                                     uint8_t *node = frame + 0x30;
 
@@ -126,7 +126,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, Command_ShowCardEffect, (void)) {
                 obj = 0;
             }
 
-            uint32_t base = DuelField_Instance;
+            uint32_t base = (uint32_t)DuelField_Instance;
             uint32_t vec = base + 0x1328u;
             uint8_t *node = frame + 0x30;
 
@@ -143,7 +143,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, Command_ShowCardEffect, (void)) {
         }
 
         {
-            uint32_t base = DuelField_Instance;
+            uint32_t base = (uint32_t)DuelField_Instance;
             uint32_t vt = *(uint32_t *)(base + 0x3c);
             CALL_THIS(*(uint32_t *)(vt + 0x24), base + 0x3c, id);
         }
@@ -151,7 +151,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, Command_ShowCardEffect, (void)) {
     }
 
     if (state == 2) {
-        uint32_t root = DuelField_Instance;
+        uint32_t root = (uint32_t)DuelField_Instance;
         uint32_t esi = *(uint32_t *)(root + 0x132c);
         if (esi != *(uint32_t *)(root + 0x1330)) {
             do {

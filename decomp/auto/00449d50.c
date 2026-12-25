@@ -21,7 +21,7 @@ GAME_FN(0x449d50, CDECLCALL, void, Replay_AddEvent, (uint32_t *param_1)) {
     ref.vtbl = ADDR(ReplayEventRef_Vtable);
     ref.next = &ref;
     {
-        uint32_t base = DeckStore_Instance + 4;
+        uint32_t base = (uint32_t)DeckStore_Instance + 4;
         CALL(Vector_InsertReplayEvents, base, FIELD(uint32_t, base, 8), 1, (uint32_t)&ref);
     }
     ref.vtbl = ADDR(ReplayEventRef_Vtable);

@@ -18,7 +18,7 @@ GAME_FN(0x4667c0, THISCALL, void, DeckTable_LayoutRow, (uint32_t self, int32_t m
             arg = FIELD(uint32_t, obj, 0x14);
         else
             arg = 0;
-        r = CALL(ImageList_Get, CardArt_MiniList, arg);
+        r = CALL(ImageList_Get, (uint32_t)CardArt_MiniList, arg);
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, r, 0), 0x38), r, (uint32_t)&l1, (uint32_t)&l0);
     }
     cnt = 0;

@@ -39,7 +39,7 @@ GAME_FN(0x43fd20, THISCALL, uint32_t, ChoiceDialog_Construct, (void *self, int32
     FIELD(uint32_t, self, 0x00) = ADDR(ChoiceDialog_Vtable);
 
     if ((int32_t)FIELD(uint32_t, self, 0xf0) >= 0) {
-        v = Mouse_Object;
+        v = (uint32_t)Mouse_Object;
         gvt = FIELD(uint32_t, (void *)v, 0);
         r = CALL_THIS(FIELD(uint32_t, (void *)gvt, 8), (void *)v);
         if ((uint8_t)r != 0) {

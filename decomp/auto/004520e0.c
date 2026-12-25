@@ -29,7 +29,7 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, FusionEffect_Construct, (uint8_t *self, ui
         } else {
             pa = 0;
         }
-        CardArt_FullList = pa;
+        CardArt_FullList = (Layout *)(pa);
 
         uint32_t pbraw = CALL(Mem_Alloc, 0x8c);
         uint32_t pb;
@@ -38,7 +38,7 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, FusionEffect_Construct, (uint8_t *self, ui
         } else {
             pb = 0;
         }
-        CardArt_MiniList = pb;
+        CardArt_MiniList = (Layout *)(pb);
 
         tmp[0] = (uint8_t)arg1;
         CALL(String_Tidy, tmp, 0);
@@ -49,7 +49,7 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, FusionEffect_Construct, (uint8_t *self, ui
         }
         CALL(String_AssignN, tmp, (uint32_t)STR(0x5eb89c, "Mege/card/list_card.txt"), n);
 
-        uint32_t oa = CardArt_FullList;
+        uint32_t oa = (uint32_t)CardArt_FullList;
         uint32_t vta = *(uint32_t *)oa;
         uint32_t t0 = ((uint32_t *)tmp)[0];
         uint32_t t1 = ((uint32_t *)tmp)[1];
@@ -59,7 +59,7 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, FusionEffect_Construct, (uint8_t *self, ui
 
         CALL(String_Construct, tmp, (uint32_t)STR(0x5eb884, "Mege/mini/list_card.txt"), (uint32_t)alloc12);
 
-        uint32_t ob = CardArt_MiniList;
+        uint32_t ob = (uint32_t)CardArt_MiniList;
         uint32_t vtb = *(uint32_t *)ob;
         t0 = ((uint32_t *)tmp)[0];
         t1 = ((uint32_t *)tmp)[1];
@@ -67,11 +67,11 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, FusionEffect_Construct, (uint8_t *self, ui
         t3 = ((uint32_t *)tmp)[3];
         CALL_THIS(*(uint32_t *)vtb, (uint8_t *)ob, t0, t1, t2, t3);
 
-        uint32_t r1 = CALL(ImageList_Get, (uint8_t *)CardArt_FullList, 0);
+        uint32_t r1 = CALL(ImageList_Get, (uint8_t *)(uint32_t)CardArt_FullList, 0);
         uint32_t vr1 = *(uint32_t *)r1;
         CALL_THIS(*(uint32_t *)(vr1 + 0x38), (uint8_t *)r1, (uint32_t)0x5f2ffc, (uint32_t)0x5f3000);
 
-        uint32_t r2 = CALL(ImageList_Get, (uint8_t *)CardArt_MiniList, 0);
+        uint32_t r2 = CALL(ImageList_Get, (uint8_t *)(uint32_t)CardArt_MiniList, 0);
         uint32_t vr2 = *(uint32_t *)r2;
         CALL_THIS(*(uint32_t *)(vr2 + 0x38), (uint8_t *)r2, (uint32_t)0x5f3004, (uint32_t)0x5f3008);
     }

@@ -20,7 +20,7 @@ GAME_FN(0x4888f0, THISCALL, int32_t, TitleScreen_HitTestSubMenu, (uint32_t self)
         *(int32_t *)(frame + 0x14) = FIELD(int32_t, g, 0x4c) + FIELD(int32_t, g, 0x44);
         *(int32_t *)(frame + 0x18) = FIELD(int32_t, g, 0x50) + FIELD(int32_t, g, 0x48);
     } else {
-        uint32_t o = Mouse_Object;
+        uint32_t o = (uint32_t)Mouse_Object;
         CALL_THIS(((uint32_t *)*(uint32_t *)o)[1], o,
                   (int32_t *)(frame + 0x14), (int32_t *)(frame + 0x18));
     }

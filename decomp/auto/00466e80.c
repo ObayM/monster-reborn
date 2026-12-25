@@ -9,7 +9,7 @@ GAME_FN(0x466e80, THISCALL, void, DeckTable_MoveTile, (uint32_t self, uint32_t a
     uint32_t local4 = self;
     uint32_t slot_arg2 = arg2_orig;
 
-    uint32_t obj = Mouse_Object;
+    uint32_t obj = (uint32_t)Mouse_Object;
     uint32_t vtbl = *(uint32_t *)obj;
     uint32_t fn = *(uint32_t *)(vtbl + 4);
     CALL_THIS(fn, obj, &local4, &slot_arg2);

@@ -22,7 +22,7 @@ GAME_FN(0x43d670, THISCALL, uint32_t, BanishedPile_Draw, (uint8_t *self, uint32_
         index++;
     }
 
-    uint32_t mgr = Pile_Pictures;
+    uint32_t mgr = (uint32_t)Pile_Pictures;
     int32_t value = FIELD(int32_t, FIELD(uint32_t, mgr, 0x08), index * 8u + 4u);
     int32_t quotient = value / 1000;
 
@@ -37,7 +37,7 @@ GAME_FN(0x43d670, THISCALL, uint32_t, BanishedPile_Draw, (uint8_t *self, uint32_
               FIELD(uint32_t, FIELD(uint32_t, mgr, 0x60), index * 8u + 4u),
               lo - (uint32_t)quotient, hi - rem, 0u, 0u, 0u);
 
-    mgr = NumberFont_Pictures;
+    mgr = (uint32_t)NumberFont_Pictures;
     arg = 0;
     dir = FIELD(uint32_t, mgr, 0x50);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, dir, 0), 0), dir, &arg);
@@ -45,7 +45,7 @@ GAME_FN(0x43d670, THISCALL, uint32_t, BanishedPile_Draw, (uint8_t *self, uint32_
     FIELD(uint32_t, FIELD(uint32_t, mgr, 0x28), arg * 4u) = 0u;
     FIELD(uint32_t, self, 0xb0) = FIELD(uint32_t, FIELD(uint32_t, mgr, 0x60), arg * 8u + 4u);
 
-    uint32_t id = FIELD(uint32_t, FIELD(uint32_t, NumberFont_Pictures, 0x08), 0x04);
+    uint32_t id = FIELD(uint32_t, FIELD(uint32_t, (uint32_t)NumberFont_Pictures, 0x08), 0x04);
     FIELD(uint32_t, self, 0xb4) = id;
     if (id == 0u) {
         id = 10u;

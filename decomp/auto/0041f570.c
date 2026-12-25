@@ -2,7 +2,7 @@
 
 /* Scans a list of 0x10-byte entries and returns 1 if any entry's virtual predicate is true */
 GAME_FN(0x41f570, CDECLCALL, uint32_t, ChainMarks_IsAnimating, (void)) {
-    uint32_t container = ChainMarks_Instance;
+    uint32_t container = (uint32_t)ChainMarks_Instance;
     uint32_t it = *(uint32_t *)(container + 0x8);
     uint32_t end = *(uint32_t *)(container + 0xc);
 

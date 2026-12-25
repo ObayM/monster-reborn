@@ -50,7 +50,7 @@ GAME_FN(0x5c1630, CDECLCALL, uint8_t, Music_Start, (uint32_t *what))
     }
     MUSIC = (uint32_t)(uintptr_t)o;
     if (!o || CALL_THIS(VIRTUAL(o, 4), o, (n << 8) + Music_Paths) || CALL_THIS(VIRTUAL(MUSIC, 0x24), MUSIC, entry[4])) goto failed;
-    Music_Current = *what;
+    Music_Current = (Music *)(*what);
     Music_Group = FIELD(uint32_t, entry, 8);
     Music_FadeFrames = 0;
     CALL_THIS(VIRTUAL(MUSIC, 0x34), MUSIC, -10000);

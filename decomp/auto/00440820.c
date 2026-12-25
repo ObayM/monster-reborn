@@ -32,7 +32,7 @@ GAME_FN(0x440820, THISCALL, void, PositionDialog_HandleInput, (uint32_t self_arg
                 CALL(CardView_EnableHoverGlow);
 
                 if ((uint8_t)CALL_THIS(GetVfunc(param_2, 0x2c), param_2) != 0 ||
-                    (uint8_t)CALL(Keys_IsPressed, Keys_Object, 6) != 0) {
+                    (uint8_t)CALL(Keys_IsPressed, (uint32_t)Keys_Object, 6) != 0) {
                     *(uint32_t *)(obj + 0x18) = 1;
                     *(uint32_t *)(obj + 0x1c) = 0x100;
                     *(uint8_t *)(self + 0x19) = 1;

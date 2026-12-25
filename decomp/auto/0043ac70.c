@@ -9,7 +9,7 @@ GAME_FN(0x43ac70, THISCALL, uint32_t, DuelList_HitTest, (uint8_t *self)) {
     uint32_t g, obj90, edi, idx, arr, tbl, o, r;
     int32_t bx, by;
 
-    g = Mouse_Object;
+    g = (uint32_t)Mouse_Object;
     CALL_THIS(*(uint32_t *)(*(uint32_t *)g + 4), g,
               (uint32_t)(uintptr_t)slotX, (uint32_t)(uintptr_t)slotY);
 

@@ -1,15 +1,12 @@
 #include "../decomp.h"
 
-GAME_FN(0x401c70, CDECLCALL, uint32_t, String_AnsiToWide, (uint16_t *dst, const char *src, int dstCount)) {
-    if (dst == NULL || src == NULL || dstCount < 1) {
+/* converts an ANSI string to UTF-16 into a buffer, returns S_OK or E_FAIL */
+GAME_FN(0x401c70, CDECLCALL, uint32_t, String_AnsiToWide, (uint16_t *dst, const char *src, int32_t dstCount)) {
+    if (dst == NULL || src == NULL || dstCount < 1)
         return 0x80070057u;
-    }
 
-    uint32_t result = WIN32(MultiByteToWideChar,
-                               0u, 0u, src, 0xffffffffu, dst, (uint32_t)dstCount);
+    uint32_t converted = WIN32(MultiByteToWideChar, 0, 0, src, 0xffffffffu, dst, dstCount);
 
     dst[dstCount - 1] = 0;
-
-    uint32_t mask = (result != 0) ? 0xffffffffu : 0u;
-    return (mask & 0x7fffbffbu) + 0x80004005u;
+    return (converted != 0) ? 0u : 0x80004005u;
 }

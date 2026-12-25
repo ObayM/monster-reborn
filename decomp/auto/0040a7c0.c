@@ -31,7 +31,7 @@ GAME_FN(0x40a7c0, CDECLCALL, void, Command_TossCoin, (void)) {
             res = 0;
         }
 
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         uint32_t vec = base + 0x1328;
 
         *(uint32_t *)(ref + 4) = 0;
@@ -53,7 +53,7 @@ GAME_FN(0x40a7c0, CDECLCALL, void, Command_TossCoin, (void)) {
         CALL(SharedRef_Release, (uint32_t)ref);
     }
 
-    uint32_t base2 = DuelField_Instance;
+    uint32_t base2 = (uint32_t)DuelField_Instance;
     uint32_t cur = *(uint32_t *)(base2 + 0x132c);
     if (cur != *(uint32_t *)(base2 + 0x1330)) {
         do {

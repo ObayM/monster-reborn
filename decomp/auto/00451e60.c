@@ -38,7 +38,7 @@ _Static_assert(offsetof(Obj, flag04) == 0x04 && offsetof(Obj, field10) == 0x10 &
 /* lazily creates the display device, prepares the render target for this object and blits an entry */
 GAME_FN(0x451e60, THISCALL, uint32_t, DuelEndEffect_Draw, (Obj *self, void *iface))
 {
-    uint32_t g = Game_Instance;
+    uint32_t g = (uint32_t)Game_Instance;
     GfxRoot *root = (GfxRoot *)g;
 
     if (root->sub.device == 0) {

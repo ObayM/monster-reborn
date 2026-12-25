@@ -138,6 +138,7 @@ def main():
         " * F is a function with the convention it's called with, C one that has no C version */\n#pragma once\n",
         "#define F(name, addr, conv) AT_##name = addr, CC_##name = CONV_##conv,\n#define C(name, addr) AT_##name = addr,\nenum {\n",
         *(f"F({name[a]}, 0x{a:x}, {conv[a]})\n" if a in conv else f"C({name[a]}, 0x{a:x})\n" for a in sorted(name)), "};\n#undef F\n#undef C\n\n/* the globals. A type with [] in names.tsv makes an array */\n",
+        *(f"typedef struct {s} {s};\n" for s in sorted({ty[:-2] for ty in TYPE.values() if re.fullmatch(r"[A-Z]\w* \*", ty)})),
         *(f"#define {n} " + (f"(*({TYPE[a][:-2]} (*)[])0x{a:x})" if TYPE[a].endswith("[]") else f"GAME_VAR({TYPE[a]}, 0x{a:x})") + (f"   /* {d} */" if d else "") + "\n" for a, (n, d) in sorted(var.items()))])
     out = {p: t for p, t in out.items() if not os.path.exists(p) or open(p).read() != t}
     if "--check" in sys.argv: sys.exit(f"{len(out)} files to change" if out else 0)

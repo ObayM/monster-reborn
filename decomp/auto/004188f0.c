@@ -17,7 +17,7 @@ GAME_FN(0x4188f0, THISCALL, uint32_t, CardView_Destruct, (uint32_t *self)) {
         obj = GAME_VAR(uint32_t *, ADDR(CardView_Icons));
         if (obj != 0) {
             CALL_THIS(((uint32_t *)*obj)[0x34 / 4], obj, 1);
-            CardView_Icons = 0;
+            CardView_Icons = (Layout *)(0);
         }
     }
     self[0xac / 4] = ADDR(NumberFont_Vtable);
@@ -26,7 +26,7 @@ GAME_FN(0x4188f0, THISCALL, uint32_t, CardView_Destruct, (uint32_t *self)) {
         obj = GAME_VAR(uint32_t *, ADDR(NumberFont_Pictures));
         if (obj != 0) {
             CALL_THIS(((uint32_t *)*obj)[0x34 / 4], obj, 1);
-            NumberFont_Pictures = 0;
+            NumberFont_Pictures = (Layout *)(0);
         }
     }
     CALL(CardArt_Destruct, (uint8_t *)self + 0x54);

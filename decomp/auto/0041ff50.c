@@ -42,7 +42,7 @@ static void Identity_CopyCStrIncludingNull(uint8_t *dst, const uint8_t *src) {
 
 /* initializes player name, host name and port from the registry or fallbacks */
 GAME_FN(0x41ff50, THISCALL, uint32_t, LanScreen_LoadSettings, (GameIdentity *client)) {
-    uint32_t registry = Registry_Instance;
+    uint32_t registry = (uint32_t)Registry_Instance;
     uint8_t nameBuf[256];
     uint8_t allocDummy = 0;
     uint32_t tmpName[4] = {0, 0, 0, 0};

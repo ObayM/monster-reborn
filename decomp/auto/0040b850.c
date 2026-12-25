@@ -4,7 +4,7 @@
 GAME_FN(0x40b850, CDECLCALL, void, Command_TutorialFrame, (void)) {
     uint32_t flags = Command_State;
     if (flags & 0x7f) {
-        uint32_t obj = *(uint32_t *)(DuelField_Instance + 0x133c);
+        uint32_t obj = *(uint32_t *)((uint32_t)DuelField_Instance + 0x133c);
         uint32_t vtbl = *(uint32_t *)obj;
         uint32_t r = CALL_THIS(*(uint32_t *)(vtbl + 4), obj);
         if ((r & 0xff) == 0) {
@@ -17,7 +17,7 @@ GAME_FN(0x40b850, CDECLCALL, void, Command_TutorialFrame, (void)) {
 
     uint32_t g = Event_Current;
     uint32_t h = Event_Arg2;
-    uint32_t sub = *(uint32_t *)(DuelField_Instance + 0x133c) + 0x224;
+    uint32_t sub = *(uint32_t *)((uint32_t)DuelField_Instance + 0x133c) + 0x224;
     uint8_t *sp = (uint8_t *)guest_frame();
 
     if (g & 0x8000) {

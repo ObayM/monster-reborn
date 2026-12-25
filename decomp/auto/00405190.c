@@ -110,7 +110,7 @@ GAME_FN(0x405190, CDECLCALL, void, Command_DestroyFighter, (void)) {
             write32_405190(ref + 0x08, (uint32_t)ref);
         }
 
-        uint32_t vec = DuelField_Instance + 0x1328;
+        uint32_t vec = (uint32_t)DuelField_Instance + 0x1328;
         uint32_t pos = read32_405190((uint8_t *)(vec + 8));
         CALL(Vector_InsertEffectRefs, vec, pos, 1, ref);
 
@@ -275,7 +275,7 @@ GAME_FN(0x405190, CDECLCALL, void, Command_DestroyFighter, (void)) {
     }
 
     case 4: {
-        uint32_t base = DuelField_Instance;
+        uint32_t base = (uint32_t)DuelField_Instance;
         uint32_t esi = read32_405190((uint8_t *)(base + 0x132c));
         uint32_t end = read32_405190((uint8_t *)(base + 0x1330));
 

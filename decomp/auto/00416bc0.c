@@ -18,7 +18,7 @@ static uint32_t picture_416bc0(uint8_t *list, int frame)
 GAME_FN(0x416bc0, THISCALL, void, BustUpReaction_Draw, (uint8_t *self, uint32_t dst))
 {
     if (self[0x1c]) {
-        uint32_t screen = whole_screen((uint8_t *)(Game_Instance + 0x3b0));
+        uint32_t screen = whole_screen((uint8_t *)((uint32_t)Game_Instance + 0x3b0));
         CALL_THIS(VIRTUAL(dst, 0xc), dst, screen, 0, 0, 0, 0, 0);
     }
     int origin = ENTRY(4), x0 = origin / 1000, y0 = origin % 1000;
