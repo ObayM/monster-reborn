@@ -4,9 +4,9 @@
 GAME_FN(0x5c4cde, CDECLCALL, uint32_t, String_MbstowcsThreadSafe, (uint32_t a, uint32_t b, uint32_t c)) {
     uint32_t locked = 0;
     uint32_t r;
-    WIN32(InterlockedIncrement, 0xa5994c);
+    WIN32(InterlockedIncrement, ADDR(Locale_ReaderCount));
     if (Locale_SetterActive != 0) {
-        WIN32(InterlockedDecrement, 0xa5994c);
+        WIN32(InterlockedDecrement, ADDR(Locale_ReaderCount));
         CALL(Crt_Lock, 0x13);
         locked = 1;
     }
@@ -14,7 +14,7 @@ GAME_FN(0x5c4cde, CDECLCALL, uint32_t, String_MbstowcsThreadSafe, (uint32_t a, u
     if (locked) {
         CALL(Crt_Unlock, 0x13);
     } else {
-        WIN32(InterlockedDecrement, 0xa5994c);
+        WIN32(InterlockedDecrement, ADDR(Locale_ReaderCount));
     }
     return r;
 }

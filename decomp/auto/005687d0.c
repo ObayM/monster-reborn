@@ -68,7 +68,7 @@ GAME_FN(0x5687d0, CDECLCALL, uint32_t, Card_FindLocation, (int32_t key)) {
     {
         uint32_t *word = (uint32_t *)ADDR(Battle_AttackerCard);
         uint32_t which = 0;
-        while ((int32_t)(uintptr_t)word < 0xa57984) {
+        while ((int32_t)(uintptr_t)word < ADDR(Battle_TargetCount)) {
             if (Card_WordSerial(*word) == serial) {
                 uint32_t state = Battle_State & 0xffff;
                 uint32_t spot_player, spot;

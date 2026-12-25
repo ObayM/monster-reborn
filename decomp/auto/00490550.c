@@ -35,7 +35,7 @@ GAME_FN(0x490550, CDECLCALL, uint32_t, Music_Create, (void)) {
             DirectSound_Owned = 0;
             DirectSound_Object = 0;
         } else {
-            uint32_t p = CALL(OwnedPtr_Detach, 0x5f6d60);
+            uint32_t p = CALL(OwnedPtr_Detach, ADDR(DirectSound_Owned));
             if (p != 0) {
                 uint32_t vt = FIELD(uint32_t, p, 0);
                 CALL_THIS(FIELD(uint32_t, vt, 4), p, 1);

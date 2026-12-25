@@ -79,7 +79,7 @@ GAME_FN(0x44ad50, THISCALL, uint32_t, DeckStore_XferReplay, (uint8_t *self, uint
     }
 
     esi = self + 0x14;
-    CALL(ByteBuffer_TransferInt, esi, 0x5f3284u);
+    CALL(ByteBuffer_TransferInt, esi, ADDR(Duel_Version));
     r = (int32_t)CALL(Edition_GetIdBase);
     v = (int32_t)Duel_Version;
     if (v > r) {
@@ -88,10 +88,10 @@ GAME_FN(0x44ad50, THISCALL, uint32_t, DeckStore_XferReplay, (uint8_t *self, uint
     if (v <= 0x3e8) {
         Duel_SetupSeat = 0;
     } else {
-        CALL(ByteBuffer_TransferInt, esi, 0x5f3288u);
+        CALL(ByteBuffer_TransferInt, esi, ADDR(Duel_SetupSeat));
     }
-    CALL(ByteBuffer_TransferInt, esi, 0x5f328cu);
-    CALL(Stream_XferU32, esi, 0x5f3290u);
+    CALL(ByteBuffer_TransferInt, esi, ADDR(Duel_SetupOrder));
+    CALL(Stream_XferU32, esi, ADDR(Duel_Seed));
 
     idx = (Duel_SetupSeat != 0) ? 1u : 0u;
     CALL(Stream_XferDeck, esi, ADDR(Deck_Main) + idx * 0xe2u);

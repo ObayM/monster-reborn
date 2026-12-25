@@ -16,7 +16,7 @@ GAME_FN(0x51e570, THISCALL, uint32_t, Tinted555_SubKeyed,
 
     uint32_t entry = (((red << 5) | green) << 2) | blue;
     uint32_t hi = (pixel >> 16) & 0xf;
-    uint32_t color = (hi << 16) | (uint32_t)((const uint16_t *)0x82ee04)[(hi << 16) | entry];
+    uint32_t color = (hi << 16) | (uint32_t)Pixel_Scale555[(hi << 16) | entry];
 
     uint32_t old = *dst;
     uint32_t x = (((~old ^ color) & 0x7bde) + (~old & color) * 2) >> 5;

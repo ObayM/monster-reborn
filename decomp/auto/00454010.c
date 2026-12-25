@@ -52,7 +52,7 @@ static void spawn_sparkle(uint8_t *list, int width, int x, int y, void **made)
     void *room = (void *)CALL(Mem_Alloc, 0x20);
     *made = 0;
     if (room) {
-        uint32_t r = width ? CALL(Random_Next, 0x5f25e8) % (uint32_t)width : 0;
+        uint32_t r = width ? CALL(Random_Next, ADDR(Rand_Twister)) % (uint32_t)width : 0;
         *made = (void *)CALL(ExodiaSpark_Construct, room, list, r - width / 2 + x, y);
     }
 }

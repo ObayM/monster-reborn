@@ -15,14 +15,14 @@ GAME_FN(0x45d040, CDECLCALL, void, ScreenObject_UpdateAll, (uint32_t mask)) {
         *val_slot = 0;
         size = begin ? ((uint32_t)((int32_t)(end - begin) >> 2)) : 0;
         if (size < cap) {
-            uint32_t cur = CALL(Vector_Size, 0x5f3300);
-            CALL(Vector_InsertN32, 0x5f3300, end, cap - cur, val_slot);
+            uint32_t cur = CALL(Vector_Size, ADDR(ScreenObject_SortList));
+            CALL(Vector_InsertN32, ADDR(ScreenObject_SortList), end, cap - cur, val_slot);
         } else {
-            uint32_t cur = CALL(Vector_Size, 0x5f3300);
+            uint32_t cur = CALL(Vector_Size, ADDR(ScreenObject_SortList));
             if (cap < cur) {
                 uint32_t b = ScreenObject_SortFirst;
                 uint32_t e = ScreenObject_SortLast;
-                CALL(Vector_EraseTail32, 0x5f3300, b + cap * 4, e);
+                CALL(Vector_EraseTail32, ADDR(ScreenObject_SortList), b + cap * 4, e);
             }
         }
         begin = ScreenObject_SortFirst;

@@ -10,7 +10,7 @@ GAME_FN(0x58dec0, CDECLCALL, uint16_t, Run_DarkMagicCurtain, (Effect *effect)) {
         }
         case 0x7f: {
             uint32_t side = effect->player;
-            CALL(Summon_SpecialAsk, side, 0x00a582a4, 1, 0, 0x0d, side);
+            CALL(Summon_SpecialAsk, side, ADDR(Selection_Cards), 1, 0, 0x0d, side);
             return 0x7e;
         }
         case 0x80: {

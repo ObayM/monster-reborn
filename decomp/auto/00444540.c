@@ -1,81 +1,82 @@
 #include "../decomp.h"
 
-/* Resolves a slot through two manager objects, adjusts two coordinates by offsets from an entry object, then dispatches to a virtual method on the first argument object. */
+/* Draws a mark: looks its spot up in the marks twice, frees the slot, aligns the position by the entry's
+ * size as the display mode asks and calls a draw method on the first argument. */
 GAME_FN(0x444540, THISCALL, uint32_t, Match_DrawMark,
-        (uint8_t *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5))
+        (uint8_t *self, uint32_t drawer, uint32_t spot_number, uint32_t x, uint32_t y, uint32_t extra))
 {
-    uint8_t *base = self + 0x1c;
-    int32_t local0 = ORIG_STACK(int32_t, 0x10);
-    int32_t local1 = ORIG_STACK(int32_t, 0x14);
-    uint32_t slot, obj, vt, fn, arr, entries, entry, entry_vt;
-    uint32_t modeobj, mode, ebx, edi_val;
+    uint8_t *marks = self + 0x1c;
+    int32_t width = ORIG_STACK(int32_t, 0x10);
+    int32_t height = ORIG_STACK(int32_t, 0x14);
+    uint32_t spot, finder, vtable, method, slot_array, entry_array, entry, entry_vtable;
+    uint32_t settings, mode, draw_x, draw_y;
 
-    slot = arg2;
-    obj = FIELD(uint32_t, self, 0x6c);
-    vt = FIELD(uint32_t, (uint8_t *)obj, 0);
-    fn = FIELD(uint32_t, (uint8_t *)vt, 0);
-    CALL_THIS(fn, (void *)obj, &slot);
+    spot = spot_number;
+    finder = FIELD(uint32_t, self, 0x6c);
+    vtable = FIELD(uint32_t, (uint8_t *)finder, 0);
+    method = FIELD(uint32_t, (uint8_t *)vtable, 0);
+    CALL_THIS(method, (void *)finder, &spot);
 
-    vt = FIELD(uint32_t, base, 0);
-    fn = FIELD(uint32_t, (uint8_t *)vt, 0x8);
-    CALL_THIS(fn, base, slot, 0xffffffffu);
+    vtable = FIELD(uint32_t, marks, 0);
+    method = FIELD(uint32_t, (uint8_t *)vtable, 0x8);
+    CALL_THIS(method, marks, spot, 0xffffffff);
 
-    arr = FIELD(uint32_t, base, 0x28);
-    FIELD(uint32_t, (uint8_t *)arr, slot * 4) = 0;
+    slot_array = FIELD(uint32_t, marks, 0x28);
+    FIELD(uint32_t, (uint8_t *)slot_array, spot * 4) = 0;
 
-    entries = FIELD(uint32_t, base, 0x60);
-    entry = FIELD(uint32_t, (uint8_t *)entries, slot * 8 + 4);
-    entry_vt = FIELD(uint32_t, (uint8_t *)entry, 0);
-    fn = FIELD(uint32_t, (uint8_t *)entry_vt, 0x38);
-    CALL_THIS(fn, (void *)entry, &local0, &local1);
+    entry_array = FIELD(uint32_t, marks, 0x60);
+    entry = FIELD(uint32_t, (uint8_t *)entry_array, spot * 8 + 4);
+    entry_vtable = FIELD(uint32_t, (uint8_t *)entry, 0);
+    method = FIELD(uint32_t, (uint8_t *)entry_vtable, 0x38);
+    CALL_THIS(method, (void *)entry, &width, &height);
 
-    modeobj = FIELD(uint32_t, self, 0x24);
-    mode = FIELD(uint32_t, (uint8_t *)modeobj, 4);
-    ebx = arg3;
-    edi_val = arg4;
+    settings = FIELD(uint32_t, self, 0x24);
+    mode = FIELD(uint32_t, (uint8_t *)settings, 4);
+    draw_x = x;
+    draw_y = y;
     switch (mode) {
     case 0:
-        ebx = arg3 - (uint32_t)(local0 >> 1);
-        edi_val = arg4 - (uint32_t)(local1 >> 1);
+        draw_x = x - (uint32_t)(width >> 1);
+        draw_y = y - (uint32_t)(height >> 1);
         break;
     case 2:
-        ebx = arg3 - (uint32_t)local0;
+        draw_x = x - (uint32_t)width;
         break;
     case 3:
-        edi_val = arg4 - (uint32_t)local1;
+        draw_y = y - (uint32_t)height;
         break;
     case 4:
-        ebx = arg3 - (uint32_t)local0;
-        edi_val = arg4 - (uint32_t)local1;
+        draw_x = x - (uint32_t)width;
+        draw_y = y - (uint32_t)height;
         break;
     default:
         break;
     }
 
     {
-        uint32_t slot2 = arg2;
-        uint32_t obj2 = FIELD(uint32_t, self, 0x6c);
-        uint32_t vt2 = FIELD(uint32_t, (uint8_t *)obj2, 0);
-        uint32_t idx, vbase, arr2, ents, oper, arg1vt;
+        uint32_t spot2 = spot_number;
+        uint32_t finder2 = FIELD(uint32_t, self, 0x6c);
+        uint32_t vtable2 = FIELD(uint32_t, (uint8_t *)finder2, 0);
+        uint32_t index, marks_vtable, slot_array2, entry_array2, entry2, drawer_vtable;
 
-        CALL_THIS(FIELD(uint32_t, (uint8_t *)vt2, 0), (void *)obj2, &slot2);
-        idx = slot2;
+        CALL_THIS(FIELD(uint32_t, (uint8_t *)vtable2, 0), (void *)finder2, &spot2);
+        index = spot2;
 
-        vbase = FIELD(uint32_t, base, 0);
-        CALL_THIS(FIELD(uint32_t, (uint8_t *)vbase, 0x8), base, idx, 0xffffffffu);
+        marks_vtable = FIELD(uint32_t, marks, 0);
+        CALL_THIS(FIELD(uint32_t, (uint8_t *)marks_vtable, 0x8), marks, index, 0xffffffff);
 
-        arr2 = FIELD(uint32_t, base, 0x28);
-        FIELD(uint32_t, (uint8_t *)arr2, idx * 4) = 0;
+        slot_array2 = FIELD(uint32_t, marks, 0x28);
+        FIELD(uint32_t, (uint8_t *)slot_array2, index * 4) = 0;
 
-        ents = FIELD(uint32_t, base, 0x60);
-        oper = FIELD(uint32_t, (uint8_t *)ents, idx * 8 + 4);
-        arg1vt = FIELD(uint32_t, (uint8_t *)arg1, 0);
+        entry_array2 = FIELD(uint32_t, marks, 0x60);
+        entry2 = FIELD(uint32_t, (uint8_t *)entry_array2, index * 8 + 4);
+        drawer_vtable = FIELD(uint32_t, (uint8_t *)drawer, 0);
 
-        if (arg5 != 0) {
-            return CALL_THIS(FIELD(uint32_t, (uint8_t *)arg1vt, 0xb0), (void *)arg1,
-                             oper, ebx, edi_val, arg5, 0, 0, 0);
+        if (extra != 0) {
+            return CALL_THIS(FIELD(uint32_t, (uint8_t *)drawer_vtable, 0xb0), (void *)drawer,
+                             entry2, draw_x, draw_y, extra, 0, 0, 0);
         }
-        return CALL_THIS(FIELD(uint32_t, (uint8_t *)arg1vt, 0x4c), (void *)arg1,
-                         oper, ebx, edi_val, 0, 0, 0);
+        return CALL_THIS(FIELD(uint32_t, (uint8_t *)drawer_vtable, 0x4c), (void *)drawer,
+                         entry2, draw_x, draw_y, 0, 0, 0);
     }
 }

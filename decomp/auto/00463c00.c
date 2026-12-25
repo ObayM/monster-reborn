@@ -19,7 +19,7 @@ GAME_FN(0x463c00, THISCALL, uint32_t, SelectBox_Destruct, (uint8_t *self)) {
     *(uint32_t *)(self + 0xa0) = 0;
 
     *(uint32_t *)(self + 0x18) = ADDR(ImageList_Vtable);
-    uint32_t free_all = GAME_VAR(uint32_t, 0x5da4c4);
+    uint32_t free_all = GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14);
     CALL_THIS(free_all, self + 0x18, 0x7fffffff);
 
     uint32_t first = *(uint32_t *)(self + 0x78);

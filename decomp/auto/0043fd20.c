@@ -76,7 +76,7 @@ GAME_FN(0x43fd20, THISCALL, uint32_t, ChoiceDialog_Construct,
             ref.obj = 0;
             ref.next = 0;
             ref.prev = 0;
-            CALL_THIS(GAME_VAR(uint32_t, 0x5dada4), &ref);
+            CALL_THIS(GAME_VAR(uint32_t, ADDR(ButtonRef_Vtable) + 0x4), &ref);
             if (button != 0) {
                 ref.obj = (void *)button;
                 ref.next = &ref;

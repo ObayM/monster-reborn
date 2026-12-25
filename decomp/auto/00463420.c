@@ -132,7 +132,7 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckTable_Construct, (DeckTable *table)) 
             pos += 2;
             total += 1;
             label += 1;
-        } while ((int32_t)(uint32_t)pos < 0x5db720);
+        } while ((uint32_t)pos < ADDR(SortPanel_ButtonPositions));
     }
 
     /* the directory string's stack space is reused as the temporary badge reference */

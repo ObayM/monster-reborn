@@ -18,14 +18,14 @@ GAME_FN(0x58a2c0, CDECLCALL, uint16_t, Run_DustTornado, (Effect *effect)) {
         }
         break;
     case 0x7f:
-        if (((const uint8_t *)0xa55d68)[(FIELD(uint8_t, effect, 2) & 1) * 0xd44] != 0 &&
+        if (((const uint8_t *)ADDR(Player_HandCount))[(FIELD(uint8_t, effect, 2) & 1) * 0xd44] != 0 &&
             (int32_t)CALL(Field_FindFreeSpellZone, (uint32_t)(FIELD(uint8_t, effect, 2) & 1)) != -1) {
             uint32_t player = FIELD(uint8_t, effect, 2) & 1;
-            if (((const uint8_t *)0xa55d68)[player * 0xd44] != 0) {
+            if (((const uint8_t *)ADDR(Player_HandCount))[player * 0xd44] != 0) {
                 int32_t hand_index = 0;
                 uint32_t entry = player;
                 for (;;) {
-                    entry = ((const uint32_t *)0xa56434)[hand_index + entry * 0x351];
+                    entry = ((const uint32_t *)ADDR(Player_Hand))[hand_index + entry * 0x351];
                     int32_t result = (int32_t)CALL(Card_IsMonster, entry & 0xfff);
                     if (result == 0) {
                         result = (int32_t)CALL(Card_IsUnplayable, entry & 0xfff);
@@ -34,7 +34,7 @@ GAME_FN(0x58a2c0, CDECLCALL, uint16_t, Run_DustTornado, (Effect *effect)) {
                     }
                     hand_index = hand_index + 1;
                     entry = FIELD(uint8_t, effect, 2) & 1;
-                    if ((int32_t)(uint32_t)((const uint8_t *)0xa55d68)[entry * 0xd44] <= hand_index)
+                    if ((int32_t)(uint32_t)((const uint8_t *)ADDR(Player_HandCount))[entry * 0xd44] <= hand_index)
                         return 0;
                 }
                 if ((((GAME_VAR(uint32_t, ADDR(Duel_Seats)) >> 1) & 3) >>

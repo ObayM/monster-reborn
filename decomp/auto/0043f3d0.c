@@ -4,7 +4,7 @@
 GAME_FN(0x43f3d0, THISCALL, uint32_t, Dialog_Destruct, (Dialog *self)) {
     CALL(String_Tidy, &self->pictures.name, 1);
     self->pictures.list.vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), &self->pictures.list, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), &self->pictures.list, 0x7fffffff);
     CALL(OwnVec_DeleteAll, &self->pictures.list.images);
     CALL(OwnVec_Clear, &self->pictures.list.images);
     CALL(AssetList_Destruct, &self->pictures.list);

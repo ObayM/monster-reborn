@@ -23,7 +23,7 @@ GAME_FN(0x417ff0, THISCALL, void, BustUpScreen_Open, (uint8_t *self)) {
         ref->prev = 0;
         ref->next = 0;
 
-        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), ref);
+        CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), ref);
 
         if (object != 0) {
             ref->obj = (void *)object;
@@ -43,7 +43,7 @@ GAME_FN(0x417ff0, THISCALL, void, BustUpScreen_Open, (uint8_t *self)) {
         ref->prev = 0;
         ref->next = 0;
 
-        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), ref);
+        CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), ref);
 
         if (object != 0) {
             ref->obj = (void *)object;
@@ -66,7 +66,7 @@ GAME_FN(0x417ff0, THISCALL, void, BustUpScreen_Open, (uint8_t *self)) {
         ref->prev = 0;
         ref->next = 0;
 
-        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), ref);
+        CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), ref);
 
         if (object != 0) {
             ref->obj = (void *)object;

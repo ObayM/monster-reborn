@@ -18,7 +18,7 @@ GAME_FN(0x487680, THISCALL, uint32_t, FusionMark_Destruct, (FusionMark *mark)) {
     mark->pictures.name.room = 0;
     mark->pictures.list.vtbl = ADDR(ImageList_Vtable);
 
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), &mark->pictures, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), &mark->pictures, 0x7fffffff);
     CALL(OwnVec_Erase, &mark->pictures.list.images, mark->pictures.list.images.first, mark->pictures.list.images.last);
     CALL(OwnVec_Clear, &mark->pictures.list.images);
     CALL(AssetList_Destruct, &mark->pictures);

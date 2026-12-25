@@ -65,7 +65,7 @@ GAME_FN(0x484090, THISCALL, uint32_t, DeckScreen_Destruct, (DeckTable *self)) {
 
     CALL(String_Tidy, &self->pictures.name, 1);
     self->pictures.list.vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), &self->pictures, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), &self->pictures, 0x7fffffff);
 
     Vector *images = &self->pictures.list.images;
     CALL(OwnVec_DeleteAll, images);

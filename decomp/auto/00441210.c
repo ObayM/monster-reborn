@@ -16,7 +16,7 @@ GAME_FN(0x441210, THISCALL, uint32_t, DiscardDialog_Construct, (uint32_t self, u
 
     CALL(ScreenObject_Construct, self, 1);
 
-    Fwr32(self + 0x00, 0x5dac44);
+    Fwr32(self + 0x00, ADDR(Popup_Vtable));
     Fwr32(self + 0x10, 0);
     Fwr8(self + 0x18, 0);
     Fwr8(self + 0x19, 0);
@@ -27,10 +27,10 @@ GAME_FN(0x441210, THISCALL, uint32_t, DiscardDialog_Construct, (uint32_t self, u
     CALL(String_Tidy, self + 0x34, 0);
 
     edi = self + 0x48;
-    Fwr32(edi, 0x5da8dc);
+    Fwr32(edi, ADDR(TextLayoutRef_BaseVtable));
     ebp = edi + 4;
     CALL(SharedRef_InitTextLayout, ebp, 0, 0);
-    Fwr32(edi, 0x5da8b4);
+    Fwr32(edi, ADDR(TextLayoutRef_Vtable));
 
     obj = TextLayout_Factory;
     vtbl = Frd32(obj);
@@ -40,10 +40,10 @@ GAME_FN(0x441210, THISCALL, uint32_t, DiscardDialog_Construct, (uint32_t self, u
     CALL(SharedRef_DestructTextLayout, buf1);
 
     CALL(Layout_Construct, self + 0x5c);
-    Fwr32(self, 0x5dad30);
+    Fwr32(self, ADDR(Dialog_Vtable));
     CALL(Dialog_LoadText, self, arg, 0);
 
-    Fwr32(self + 0xe8, 0x5da888);
+    Fwr32(self + 0xe8, ADDR(CardArt_Vtable));
 
     old = CardArt_Users;
     CardArt_Users = old + 1;
@@ -53,7 +53,7 @@ GAME_FN(0x441210, THISCALL, uint32_t, DiscardDialog_Construct, (uint32_t self, u
         if (edi != 0) {
             CALL(ImageList_Construct, edi);
             CALL(Vector_ConstructWithAlloc, edi + 0x7c, (uint32_t)(frame + 0x3c));
-            Fwr32(edi, 0x5da45c);
+            Fwr32(edi, ADDR(Layout_Vtable));
         } else {
             edi = 0;
         }
@@ -63,7 +63,7 @@ GAME_FN(0x441210, THISCALL, uint32_t, DiscardDialog_Construct, (uint32_t self, u
         if (edi != 0) {
             CALL(ImageList_Construct, edi);
             CALL(Vector_ConstructWithAlloc, edi + 0x7c, (uint32_t)(frame + 0x12));
-            Fwr32(edi, 0x5da45c);
+            Fwr32(edi, ADDR(Layout_Vtable));
         } else {
             edi = 0;
         }
@@ -93,17 +93,17 @@ GAME_FN(0x441210, THISCALL, uint32_t, DiscardDialog_Construct, (uint32_t self, u
         obj = CALL(ImageList_Get, (uint32_t)CardArt_FullList, 0);
         vtbl = Frd32(obj);
         fn = Frd32(vtbl + 0x38);
-        CALL_THIS(fn, obj, 0x5f2ffc, 0x5f3000);
+        CALL_THIS(fn, obj, ADDR(CardArt_FullWidth), ADDR(CardArt_FullHeight));
 
         obj = CALL(ImageList_Get, (uint32_t)CardArt_MiniList, 0);
         vtbl = Frd32(obj);
         fn = Frd32(vtbl + 0x38);
-        CALL_THIS(fn, obj, 0x5f3004, 0x5f3008);
+        CALL_THIS(fn, obj, ADDR(CardArt_MiniWidth), ADDR(CardArt_MiniHeight));
     }
 
     ret = Frd32(self + 0x30) + 0x28;
     obj = Frd32(self + 0x2c);
-    Fwr32(self, 0x5dae50);
+    Fwr32(self, ADDR(DiscardDialog_Vtable));
     CALL(Dialog_FitSize, self, obj, ret);
 
     return self;

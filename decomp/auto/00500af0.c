@@ -13,13 +13,13 @@ GAME_FN(0x500af0, THISCALL, void, Pixel32_FadeOpaqueBgr, (ByteQuad *self, uint32
     uint8_t mapped0;
 
     v = self->b[2];
-    self->b[2] = ((const uint8_t *)0xa2ee04)[base + (uint32_t)v];
+    self->b[2] = Pixel_MulTable[base + (uint32_t)v];
 
     v = self->b[1];
-    self->b[1] = ((const uint8_t *)0xa2ee04)[base + (uint32_t)v];
+    self->b[1] = Pixel_MulTable[base + (uint32_t)v];
 
     v = self->b[0];
-    mapped0 = ((const uint8_t *)0xa2ee04)[base + (uint32_t)v];
+    mapped0 = Pixel_MulTable[base + (uint32_t)v];
 
     self->b[3] = 0xff;
     self->b[0] = mapped0;

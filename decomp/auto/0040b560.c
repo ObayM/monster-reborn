@@ -9,7 +9,7 @@ GAME_FN(0x40b560, CDECLCALL, uint32_t, Command_ChangePlaceFlag, (void)) {
     uint32_t flag = Event_Arg2 & 0xffffu;
     uint32_t player = (word >> 15) & 1u;
     uint32_t bit = 1u << (flag & 31u);
-    uint32_t *state = ((uint32_t *)0xa55e00) + place * 0x24u + player * 0x351u;
+    uint32_t *state = ((uint32_t *)ADDR(Place_State)) + place * 0x24u + player * 0x351u;
     if (Event_Arg3 != 0) {
         *state |= bit;
     } else {

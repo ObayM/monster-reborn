@@ -14,10 +14,10 @@ GAME_FN(0x4901e0, THISCALL, uint32_t, Music_CreateBuffers, (Music *self)) {
     uint32_t buffer = self->dsound_buffer;
     CALL_STD(((uint32_t *)*(uint32_t *)buffer)[1], buffer);
     uint32_t volume = self->volume;
-    CALL(Lockable_Enter, (Lockable *)0x5f3458);
+    CALL(Lockable_Enter, (Lockable *)ADDR(MusicLock));
     uint8_t *base = (uint8_t *)self + 0x10 + *(uint32_t *)(self->vbtable + 4);
     VCALL(base, MUSIC_SET_VOLUME, volume);
-    CALL(Lockable_Leave, (Lockable *)0x5f3458);
+    CALL(Lockable_Leave, (Lockable *)ADDR(MusicLock));
     self->unknown_14 = 0;
     return 0;
 }

@@ -1,32 +1,33 @@
-#include "../decomp.h"
+#include "../types/net_peer.h"
+#include "../pixels.h"
 
-/* constructor for a singleton-style object (stores itself in global Net_Object) */
-GAME_FN(0x443460, THISCALL, uint32_t *, NetPeer_Construct, (uint32_t *self)) {
-    uint8_t local_11 = 0;
-    uint32_t *node;
-    uint32_t r;
+/* constructor for the NetPeer singleton: an empty session reference, an empty packet list,
+ * the lock, the two player name strings, then COM setup */
+GAME_FN(0x443460, THISCALL, uint32_t *, NetPeer_Construct, (NetPeer *self)) {
+    self->session.obj = NULL;
+    self->session.vtbl = ADDR(SessionRef_Vtable);
+    self->session.prev = NULL;
+    self->session.next = NULL;
+    self->packets_alloc = 0;
 
-    FIELD(uint32_t, self, 0x0c) = 0;
-    FIELD(uint32_t, self, 0x08) = ADDR(SessionRef_Vtable);
-    FIELD(uint32_t, self, 0x14) = 0;
-    FIELD(uint32_t, self, 0x10) = 0;
-    FIELD(uint8_t, self, 0x18) = local_11;
-    node = (uint32_t *)CALL(Mem_Alloc, 0x20);
-    node[0] = (uint32_t)node;
-    node[1] = (uint32_t)node;
-    FIELD(uint32_t, self, 0x1c) = (uint32_t)node;
-    FIELD(uint32_t, self, 0x20) = 0;
-    CALL(Lockable_Construct, (uint8_t *)self + 0x24);
-    CALL(Array_ConstructEach, (uint8_t *)self + 0x50, 0x10, 2, AT_Vector_ConstructElement, AT_RefString_Tidy);
-    FIELD(uint32_t, self, 0x00) = ADDR(NetPeer_Vtable);
-    Net_Object = (NetPeer *)((uint32_t)self);
-    FIELD(uint32_t, self, 0x04) = 0;
-    FIELD(uint8_t, self, 0x41) = 0;
-    r = CALL(Com_InitThread);
-    if (r != 0) {
-        FIELD(uint8_t, self, 0x40) = 0;
-        return self;
+    uint32_t *sentinel = (uint32_t *)CALL(Mem_Alloc, 0x20);
+    sentinel[0] = (uint32_t)sentinel;
+    sentinel[1] = (uint32_t)sentinel;
+    self->packets_head = (uint32_t)sentinel;
+    self->packet_count = 0;
+
+    CALL(Lockable_Construct, self->lock);
+    CALL(Array_ConstructEach, self->player_names, 0x10, 2, AT_Vector_ConstructElement, AT_RefString_Tidy);
+
+    self->vtbl = ADDR(NetPeer_Vtable);
+    Net_Object = self;
+    self->peer = 0;
+    self->is_host = 0;
+
+    if (CALL(Com_InitThread) != 0) {
+        self->com_ready = 0;
+        return (uint32_t *)self;
     }
-    FIELD(uint8_t, self, 0x40) = 1;
-    return self;
+    self->com_ready = 1;
+    return (uint32_t *)self;
 }

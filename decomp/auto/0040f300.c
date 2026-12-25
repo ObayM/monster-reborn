@@ -1,64 +1,65 @@
 #include "../decomp.h"
 
-typedef struct DStr_40f300 DStr_40f300;
-struct DStr_40f300 {
-    char c;         /* 0x00 */
+/* a std::string being built by hand: the first byte is the shared-users slot of its text buffer */
+typedef struct TempString TempString;
+struct TempString {
+    char head;          /* 0x00 */
     char pad[3];
-    char *ptr;      /* 0x04 */
-    uint32_t len;   /* 0x08 */
-    uint32_t cap;   /* 0x0c */
+    char *text;         /* 0x04 */
+    uint32_t length;    /* 0x08 */
+    uint32_t room;      /* 0x0c */
 };
-_Static_assert(offsetof(DStr_40f300, ptr) == 4 && offsetof(DStr_40f300, len) == 8 && offsetof(DStr_40f300, cap) == 0xc, "DStr_40f300");
+_Static_assert(offsetof(TempString, text) == 4 && offsetof(TempString, length) == 8 && offsetof(TempString, room) == 0xc, "TempString");
 
-static void DStr_Append_40f300(DStr_40f300 *o, const char *s) {
-    uint32_t n = 0;
-    while (s[n] != 0) n++;
-    if (String_NoPosition - o->len <= n) {
+/* appends a nul-terminated text to a string being built, growing it as needed */
+static void TempString_Append(TempString *str, const char *text) {
+    uint32_t count = 0;
+    while (text[count] != 0) count++;
+    if (String_NoPosition - str->length <= count) {
         CALL(String_ThrowLengthError);
     }
-    if (n != 0) {
-        uint32_t newlen = o->len + n;
-        if ((uint8_t)CALL(String_Reserve, o, newlen, 0) != 0) {
-            char *d = o->ptr + o->len;
+    if (count != 0) {
+        uint32_t new_length = str->length + count;
+        if ((uint8_t)CALL(String_Reserve, str, new_length, 0) != 0) {
+            char *dest = str->text + str->length;
             uint32_t i;
-            for (i = 0; i < n; i++) d[i] = s[i];
-            o->len = newlen;
-            o->ptr[newlen] = 0;
+            for (i = 0; i < count; i++) dest[i] = text[i];
+            str->length = new_length;
+            str->text[new_length] = 0;
         }
     }
 }
 
-/* builds "Audio/" + language dir + separator + name into a temp string, assigns it to out, returns out */
+/* builds "Audio/" + edition dir + separator + language name into a temp string, assigns it to out, returns out */
 GAME_FN(0x40f300, CDECLCALL, char *, Audio_BuildPath, (char *out, int32_t idx)) {
-    DStr_40f300 o;
-    uint32_t i;
-    uint32_t n = 0;
+    TempString str;
+    uint32_t count = 0;
+    uint32_t edition;
     const char *base = (const char *)STR(0x5eb638, "Audio/");
-    uint8_t rc;
 
-    o.c = (char)idx;
-    o.ptr = 0;
-    o.len = 0;
-    o.cap = 0;
-    while (base[n] != 0) n++;
-    CALL(String_AssignN, &o, base, n);
+    str.head = (char)idx;
+    str.text = 0;
+    str.length = 0;
+    str.room = 0;
+    while (base[count] != 0) count++;
+    CALL(String_AssignN, &str, base, count);
 
-    i = CALL(Edition_Get);
-    DStr_Append_40f300(&o, (const char *)GAME_VAR(uint32_t, ADDR(Edition_Names) + i * 4));
-    DStr_Append_40f300(&o, (const char *)0x5eb634);
-    DStr_Append_40f300(&o, (const char *)GAME_VAR(uint32_t, ADDR(Language_Names) + (uint32_t)idx * 4));
+    edition = CALL(Edition_Get);
+    TempString_Append(&str, (const char *)GAME_VAR(uint32_t, ADDR(Edition_Names) + edition * 4));
+    TempString_Append(&str, (const char *)0x5eb634);
+    TempString_Append(&str, (const char *)GAME_VAR(uint32_t, ADDR(Language_Names) + (uint32_t)idx * 4));
 
-    *out = o.c;
+    *out = str.head;
     CALL(String_Tidy, out, 0);
-    CALL(String_AssignSub, out, &o, 0, String_NoPosition);
+    CALL(String_AssignSub, out, &str, 0, String_NoPosition);
 
-    if (o.ptr != 0) {
-        rc = (uint8_t)o.ptr[-1];
-        if (rc != 0 && rc != 0xff) {
-            o.ptr[-1] = (char)(rc - 1);
+    if (str.text != 0) {
+        uint8_t users = (uint8_t)str.text[-1];
+        if (users != 0 && users != 0xff) {
+            str.text[-1] = (char)(users - 1);
             return out;
         }
-        CALL(Mem_Free, o.ptr - 1);
+        CALL(Mem_Free, str.text - 1);
     }
     return out;
 }

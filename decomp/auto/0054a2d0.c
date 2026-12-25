@@ -17,7 +17,7 @@ GAME_FN(0x54a2d0, CDECLCALL, void, Mem_Free, (uint32_t pointer)) {
     int32_t adjust = ((int32_t)offset >> 31) & 0xf;
     uint32_t block = (uint32_t)(((int32_t)offset + adjust) >> 4);
     uint32_t index = Mem_FreeCount;
-    ((uint32_t *)0xa4ee5c)[index] = block;
+    Mem_FreeBlocks[index] = block;
     index++;
     Mem_FreeCount = index;
     if (lock != 0)

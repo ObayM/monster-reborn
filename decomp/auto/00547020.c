@@ -30,7 +30,7 @@ GAME_FN(0x547020, CDECLCALL, void, Palette_BuildNearest, (void)) {
                         best = (uint8_t)i;
                     }
                 }
-                GAME_VAR(uint8_t, 0x606e04 + base + gi * 0x20 + bi) = best;
+                GAME_VAR(uint8_t, ADDR(Palette_Nearest555) + base + gi * 0x20 + bi) = best;
             }
         }
     }

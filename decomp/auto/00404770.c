@@ -22,7 +22,7 @@ GAME_FN(0x404770, CDECLCALL, void, Command_EndDuel, (void)) {
             ref.vtbl = ADDR(EffectRef_Vtable);
             ref.next = NULL;
             ref.obj = NULL;
-            CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &ref);
+            CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), &ref);
             if (object) {
                 ref.obj = (void *)object;
                 ref.prev = &ref;

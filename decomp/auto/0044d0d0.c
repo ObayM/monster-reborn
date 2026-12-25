@@ -26,7 +26,7 @@ GAME_FN(0x44d0d0, THISCALL, uint32_t, LifePanel_Destruct, (uint8_t *self)) {
     *(uint32_t *)(self + 0x194) = 0;
 
     *(uint32_t *)(self + 0x10c) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x10c, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x10c, 0x7fffffff);
 
     CALL(OwnVec_Erase, self + 0x168,
               *(uint32_t *)(self + 0x16c),
@@ -40,7 +40,7 @@ GAME_FN(0x44d0d0, THISCALL, uint32_t, LifePanel_Destruct, (uint8_t *self)) {
     *(uint32_t *)(self + 0x108) = 0;
 
     *(uint32_t *)(self + 0x80) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x80, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x80, 0x7fffffff);
 
     CALL(OwnVec_Erase, self + 0xdc,
               *(uint32_t *)(self + 0xe0),

@@ -6,17 +6,17 @@ GAME_FN(0x461210, THISCALL, void, Janken_Send, (Janken *self, int32_t msg)) {
         if (msg == JANKEN_MSG_READY) {
             self->net_stage = 1;
         } else if (msg == JANKEN_MSG_HAND) {
-            int32_t other = CALL(Random_Next, 0x5f25e8) % 3;
+            int32_t other = CALL(Random_Next, ADDR(Rand_Twister)) % 3;
             int32_t mine = self->pick;
             int32_t diff;
             self->other_requested = other;
             if (other > mine) diff = other - mine;
             else diff = 3 - ((mine - other) % 3);
             if (self->rounds != 0 && diff % 3 == 0) {
-                self->other_requested = CALL(Random_Next, 0x5f25e8) % 3;
+                self->other_requested = CALL(Random_Next, ADDR(Rand_Twister)) % 3;
             }
             self->rounds++;
-            self->turn_choice = CALL(Random_Next, 0x5f25e8) & 1;
+            self->turn_choice = CALL(Random_Next, ADDR(Rand_Twister)) & 1;
         } else if (msg == JANKEN_MSG_DONE) {
             self->net_stage = 7;
         }

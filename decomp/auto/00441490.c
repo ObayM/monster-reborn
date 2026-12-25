@@ -23,7 +23,7 @@ GAME_FN(0x441490, THISCALL, uint32_t, DiscardDialog_Destruct, (uint32_t self)) {
     s = self + 0x5c;
     CALL(String_Tidy, s + 0x7c, 1);
     FIELD(uint32_t, s, 0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), s, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), s, 0x7fffffff);
     b = s + 0x5c;
     CALL(OwnVec_DeleteAll, b);
     CALL(OwnVec_Clear, b);

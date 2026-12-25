@@ -1,93 +1,80 @@
-#include "../decomp.h"
+#include "../types/duel.h"
+#include "../types/duel_field.h"
+#include "../types/tutorial.h"
 
-/* initializes the object, its optional shared components and related global state */
+/* brings up the duel screen: input, the mode's helper objects and the pile displays */
 GAME_FN(0x44d960, THISCALL, uint32_t, DuelField_Init, (uint8_t *self)) {
     uint8_t *frame = (uint8_t *)guest_frame();
 
-    uint32_t owner = FIELD(uint32_t, self, 0x0c);
-    CALL(KeyBindings_IgnoreUntilUpdate, (void *)(uintptr_t)(owner + 0x410));
+    CALL(KeyBindings_IgnoreUntilUpdate, FIELD(uint8_t *, self, 0x0c) + 0x410);
 
-    owner = FIELD(uint32_t, self, 0x0c);
-    uint32_t obj_addr = owner + 0x248;
-    uint32_t vtbl = FIELD(uint32_t, (void *)(uintptr_t)obj_addr, 0);
-    uint32_t vfn = FIELD(uint32_t, (void *)(uintptr_t)vtbl, 0x18);
-    CALL_THIS(vfn, (void *)(uintptr_t)obj_addr);
+    uint8_t *owner = FIELD(uint8_t *, self, 0x0c);
+    VCALL(owner + 0x248, 0x18);
 
-    DuelField_Instance = (DuelField *)((uint32_t)(uintptr_t)self);
+    DuelField_Instance = (DuelField *)self;
     FIELD(uint32_t, self, 0x1314) = 1;
     Match_Result = 0;
 
-    owner = FIELD(uint32_t, self, 0x0c);
-    uint32_t ptr34 = owner + 0x38c;
+    owner = FIELD(uint8_t *, self, 0x0c);
     FIELD(uint32_t, self, 0x1320) = 0;
-    FIELD(uint32_t, self, 0x34) = ptr34;
+    FIELD(uint8_t *, self, 0x34) = owner + 0x38c;
 
     if (Duel_Mode == 6) {
-        uint8_t *member = self + 0x1338;
-        uint32_t mvtbl = FIELD(uint32_t, member, 0);
-        uint32_t mfn = FIELD(uint32_t, (void *)(uintptr_t)mvtbl, 4);
-        CALL_THIS(mfn, member);
+        SharedRef *tutorial_ref = (SharedRef *)(self + 0x1338);
+        VCALL(tutorial_ref, 4);
 
-        uint32_t alloc = CALL(Mem_Alloc, 0x238u);
+        uint32_t tutorial = 0;
+        uint32_t alloc = CALL(Mem_Alloc, 0x238);
         FIELD(uint32_t, frame, 0x10) = alloc;
+        if (alloc)
+            tutorial = CALL(Tutorial_Construct, (uint8_t *)alloc);
 
-        uint32_t built = 0;
-        if (alloc != 0) {
-            built = CALL(Tutorial_Construct, (void *)(uintptr_t)alloc);
-        }
-
-        FIELD(uint32_t, member, 4) = built;
-        FIELD(uint32_t, member, 0x0c) = (uint32_t)(uintptr_t)member;
-        FIELD(uint32_t, member, 0x08) = (uint32_t)(uintptr_t)member;
+        tutorial_ref->obj = (void *)tutorial;
+        tutorial_ref->prev = tutorial_ref;
+        tutorial_ref->next = tutorial_ref;
     }
 
-    if (Duel_Mode == 3) {
-        uint8_t *vec = self + 0x1328;
-
-        uint32_t alloc = CALL(Mem_Alloc, 0x1c0u);
+    if (Duel_Mode == MODE_NETWORK) {
+        uint32_t chat = 0;
+        uint32_t alloc = CALL(Mem_Alloc, 0x1c0);
         FIELD(uint32_t, frame, 0x10) = alloc;
+        if (alloc)
+            chat = CALL(Chat_Construct, (Chat *)alloc);
 
-        uint32_t obj3 = 0;
-        if (alloc != 0) {
-            obj3 = CALL(Chat_Construct, (void *)(uintptr_t)alloc);
+        SharedRef *ref = (SharedRef *)(frame + 0x14);
+        ref->obj = NULL;
+        ref->vtbl = ADDR(EffectRef_Vtable);
+        ref->prev = NULL;
+        ref->next = NULL;
+
+        CALL_THIS(EffectRef_Vtable[1], ref);
+
+        if (chat) {
+            ref->obj = (void *)chat;
+            ref->prev = ref;
+            ref->next = ref;
         }
 
-        uint8_t *ref = frame + 0x14;
-        FIELD(uint32_t, ref, 0x04) = 0;
-        FIELD(uint32_t, ref, 0x00) = ADDR(EffectRef_Vtable);
-        FIELD(uint32_t, ref, 0x0c) = 0;
-        FIELD(uint32_t, ref, 0x08) = 0;
+        Vector *chat_refs = (Vector *)(self + 0x1328);
+        CALL(Vector_InsertEffectRefs, chat_refs, chat_refs->last, 1, ref);
 
-        uint32_t initfn = GAME_VAR(uint32_t, 0x5da43c);
-        CALL_THIS(initfn, ref);
-
-        if (obj3 != 0) {
-            FIELD(uint32_t, ref, 0x04) = obj3;
-            FIELD(uint32_t, ref, 0x0c) = (uint32_t)(uintptr_t)ref;
-            FIELD(uint32_t, ref, 0x08) = (uint32_t)(uintptr_t)ref;
-        }
-
-        uint32_t pos = FIELD(uint32_t, vec, 0x08);
-        CALL(Vector_InsertEffectRefs, vec, (void *)(uintptr_t)pos, 1u, ref);
-
-        FIELD(uint32_t, ref, 0x00) = ADDR(EffectRef_Vtable);
+        ref->vtbl = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, ref);
-        FIELD(uint32_t, ref, 0x00) = ADDR(BaseRef_Vtable);
+        ref->vtbl = ADDR(BaseRef_Vtable);
     }
 
-    uint32_t old_b0 = GAME_VAR(uint32_t, ADDR(Hand_PositionsLast));
-    uint32_t old_ac = GAME_VAR(uint32_t, ADDR(Hand_PositionsFirst));
+    /* rewinds the hand position lists: each end goes back to its start */
+    uint32_t old_hand_last = GAME_VAR(uint32_t, ADDR(Hand_PositionsLast));
+    uint32_t old_hand_first = GAME_VAR(uint32_t, ADDR(Hand_PositionsFirst));
     GAME_VAR(uint32_t, ADDR(Hand_CardCount)) = 0;
     GAME_VAR(uint32_t, 0x5f32cc) = 0;
+    FIELD(uint32_t, frame, 0x10) = old_hand_last;
 
-    FIELD(uint32_t, frame, 0x10) = old_b0;
-
-    uint32_t old_c0 = GAME_VAR(uint32_t, 0x5f32c0);
-    GAME_VAR(uint32_t, ADDR(Hand_PositionsLast)) = old_ac;
-    uint32_t old_bc = GAME_VAR(uint32_t, 0x5f32bc);
-    GAME_VAR(uint32_t, 0x5f32c0) = old_bc;
-
-    FIELD(uint32_t, frame, 0x10) = old_c0;
+    uint32_t old_hand_end = GAME_VAR(uint32_t, 0x5f32c0);
+    GAME_VAR(uint32_t, ADDR(Hand_PositionsLast)) = old_hand_first;
+    uint32_t old_hand_start = GAME_VAR(uint32_t, 0x5f32bc);
+    GAME_VAR(uint32_t, 0x5f32c0) = old_hand_start;
+    FIELD(uint32_t, frame, 0x10) = old_hand_end;
 
     GAME_VAR(uint32_t, 0x5f32dc) = 0;
     GAME_VAR(uint32_t, ADDR(Pile_DeckThickness)) = 0;

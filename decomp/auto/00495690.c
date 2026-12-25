@@ -11,8 +11,8 @@ GAME_FN(0x495690, CDECLCALL, void, Com_ReleaseThread, (void)) {
     int32_t count;
 
     thread_id = WIN32(GetCurrentThreadId);
-    CALL(Lockable_Enter, 0x5f34f8);
-    found = CALL(ComMap_LowerBound, 0x5f34e0, &thread_id);
+    CALL(Lockable_Enter, ADDR(Com_Lock));
+    found = CALL(ComMap_LowerBound, ADDR(Com_Counts), &thread_id);
     end = Com_CountsHead;
     if (found == end || thread_id < FIELD(uint32_t, found, 0xc)) {
         head = end;
@@ -26,8 +26,8 @@ GAME_FN(0x495690, CDECLCALL, void, Com_ReleaseThread, (void)) {
         FIELD(int32_t, node, 0x10) = count;
         if (count == 0) {
             WIN32(CoUninitialize);
-            CALL(ComMap_Erase, 0x5f34e0, &head, node);
+            CALL(ComMap_Erase, ADDR(Com_Counts), &head, node);
         }
-        CALL(Lockable_Leave, 0x5f34f8);
+        CALL(Lockable_Leave, ADDR(Com_Lock));
     }
 }

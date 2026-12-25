@@ -19,7 +19,7 @@ GAME_FN(0x440020, THISCALL, uint32_t, ChoiceDialog_Destruct, (uint8_t *self)) {
     CALL(String_Tidy, (void *)(self + 0xd8), 1);
 
     FIELD(uint32_t, self, 0x5c) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (void *)(self + 0x5c), 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), (void *)(self + 0x5c), 0x7fffffff);
 
     CALL(OwnVec_DeleteAll, (void *)(self + 0xb8));
     CALL(OwnVec_Clear, (void *)(self + 0xb8));

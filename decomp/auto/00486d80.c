@@ -75,7 +75,7 @@ GAME_FN(0x486d80, THISCALL, uint32_t, TributeMark_Construct, (uint8_t *self, uin
         int32_t counter = 0;
         uint32_t offset = 0xb4;
         do {
-            uint32_t r = CALL(Random_Next, (uint32_t *)0x5f25e8);
+            uint32_t r = CALL(Random_Next, (uint32_t *)ADDR(Rand_Twister));
             uint32_t scale = (r & 0x1f) + 0x10;
             int32_t tmp = counter;
             int32_t sign = tmp >> 31;

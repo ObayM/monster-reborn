@@ -21,7 +21,7 @@ GAME_FN(0x543960, THISCALL, uint32_t, GameFile_ReadQuoted, (GameFile *self, char
     buffer.owns = 1;
     buffer.prev = &buffer;
     buffer.next = &buffer;
-    WIN32(lstrcpyA, out, (const char *)0x5f23d4);
+    WIN32(lstrcpyA, out, (const char *)ADDR(String_Blank));
 
     vtbl = *(uint32_t *)self;
     if (CALL_THIS(*(uint32_t *)(vtbl + GAMEFILE_READ_LINE), self, buffer.data, 0x100) != 0) {

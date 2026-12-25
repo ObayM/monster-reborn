@@ -16,7 +16,7 @@ GAME_FN(0x5c1630, CDECLCALL, uint8_t, Music_Start, (uint32_t *what))
         stream[0] = 0;
         FIELD(uint32_t, stream, 4) = 0;
         struct ref *file = (struct ref *)(o + 0xc);
-        *file = (struct ref){ 0x5dbe40, 0, 0, 0 };
+        *file = (struct ref){ ADDR(AudioFactoryRef_Vtable), 0, 0, 0 };
         o[0x1c] = (uint8_t)(uintptr_t)what;
         CALL(String_Tidy, o + 0x1c, 0);
         FIELD(uint32_t, o, 0x44) = 0;
@@ -37,7 +37,7 @@ GAME_FN(0x5c1630, CDECLCALL, uint8_t, Music_Start, (uint32_t *what))
         file->held = (uint32_t)(uintptr_t)reader;
         file->prev = file->next = file;
         struct ref *copy = (struct ref *)(guest_frame() - 16);   /* passed by value */
-        *copy = (struct ref){ 0x5dbe40, file->held, file, file };
+        *copy = (struct ref){ ADDR(AudioFactoryRef_Vtable), file->held, file, file };
         file->prev = file->next = copy;
         guest_shift(-16);
         uint32_t to = CALL(SharedRef_GetObject, stream);

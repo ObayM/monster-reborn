@@ -21,7 +21,7 @@ GAME_FN(0x4853d0, THISCALL, void, TrunkScreen_Destruct, (uint8_t *self)) {
 
     CALL(String_Tidy, &card_list->name, 1);
     card_list->list.vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), card_list, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), card_list, 0x7fffffff);
     CALL(OwnVec_DeleteAll, &card_list->list.images);
     CALL(OwnVec_Clear, &card_list->list.images);
     CALL(AssetList_Destruct, card_list);

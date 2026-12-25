@@ -24,7 +24,7 @@ GAME_FN(0x46a930, THISCALL, uint32_t, DashRect_Destruct, (DashRect *self)) {
     FIELD(uint32_t, self, 0x9c) = 0;
 
     FIELD(uint32_t, self, 0x14) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), &self->pictures, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), &self->pictures, 0x7fffffff);
 
     begin = FIELD(uint32_t, self, 0x74);
     end = FIELD(uint32_t, self, 0x78);

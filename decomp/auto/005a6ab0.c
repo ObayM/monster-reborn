@@ -9,7 +9,7 @@ GAME_FN(0x5A6AB0, CDECLCALL, uint32_t, Standby_SnatchSteal, (uint32_t param_1)) 
         uint32_t side = 1u - param_1;
         uint32_t g = GAME_VAR(uint16_t, ADDR(Duel_ListState));
         uint32_t slot = ((g >> 8) & 0x7fu) + 5u;
-        uint32_t value = *(uint32_t *)(0x00A55D74u
+        uint32_t value = *(uint32_t *)(ADDR(Place_Card)
                                        + slot * 0x90u
                                        + (side & 1u) * 0xD44u) & 0xfffu;
 

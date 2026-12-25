@@ -20,7 +20,7 @@ GAME_FN(0x4505d0, THISCALL, uint32_t, ActivateEffect_Draw, (uint8_t *self, uint3
     CALL_THIS(fn, self + 0xac, (uint32_t)&local_1c, (uint32_t)&local_18);
 
     off = (*(uint32_t *)(self + 0x10) - 0x80) & 0x1ff;
-    ebx = ((int32_t *)0xa52ee8)[off];
+    ebx = Math_Cosines[off];
 
     if ((int32_t)((uint32_t)ebx & 0xffffff00u) < 0x10000)
         flag = Sar32(ebx, 8);

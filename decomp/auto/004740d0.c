@@ -16,7 +16,7 @@ GAME_FN(0x4740d0, THISCALL, void, NoticeWindow_ShowButtons, (NoticeWindow *self)
         uint32_t mouse = CALL(Panel_GetMouse, panel);
         index = panel->page + self->kind * 4u;
         const char *name = (const char *)*(uint32_t *)(0x5ebf90 + (index + i) * 4u);
-        CALL(Button_Load, button, name, 0x5db008u, mouse, 0u, 0u);
+        CALL(Button_Load, button, name, ADDR(InputRef_Vtable), mouse, 0u, 0u);
 
         int32_t packed = *(int32_t *)((uint32_t *)button->pictures.list.names + 1);
         VCALL(button, BUTTON_SET_POS, packed / 1000 + panel->x, packed % 1000 + panel->y);

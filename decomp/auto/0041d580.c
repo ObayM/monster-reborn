@@ -21,7 +21,7 @@ GAME_FN(0x41d580, THISCALL, uint32_t, CardViews_MoveInPlace, (CardViews *self, u
         SharedRef *slot = &self->side[spot.player].table[entry];
 
         if (slot != &local) {
-            CALL_THIS(GAME_VAR(uint32_t, 0x5da444), &local);
+            CALL_THIS(GAME_VAR(uint32_t, ADDR(CardViewRef_Vtable) + 0x4), &local);
             if (slot->next != NULL) {
                 SharedRef *prev = slot->prev;
                 local.next = slot;

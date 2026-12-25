@@ -63,12 +63,12 @@ GAME_FN(0x451e60, THISCALL, uint32_t, DuelEndEffect_Draw, (Obj *self, void *ifac
     int32_t v = (int32_t)self->field10;
     if (v < 0x80) {
         uint32_t idx = ((uint32_t)v - 0x80u) & 0x1ffu;
-        edi_val = ((const int32_t *)0xa52ee8)[idx] >> 8;
+        edi_val = Math_Cosines[idx] >> 8;
     } else if (v <= 0x200) {
         edi_val = 0xff;
     } else if (v < 0x280) {
         uint32_t idx = (uint32_t)v & 0x1ffu;
-        edi_val = ((const int32_t *)0xa52ee8)[idx] >> 8;
+        edi_val = Math_Cosines[idx] >> 8;
     } else {
         edi_val = 0;
         self->flag04 = 0;

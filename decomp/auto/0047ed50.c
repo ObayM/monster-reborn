@@ -18,8 +18,8 @@ GAME_FN(0x47ed50, THISCALL, uint32_t, CardAlbum_DrawDecorations, (uint8_t *self,
     cnt = FIELD(int32_t, self, 0x40c) + 1;
     FIELD(int32_t, self, 0x40c) = cnt;
     if ((uint8_t)cnt == 0x10) {
-        uint32_t r1 = CALL(Random_Next, 0x5f25e8);
-        uint32_t r2 = CALL(Random_Next, 0x5f25e8);
+        uint32_t r1 = CALL(Random_Next, ADDR(Rand_Twister));
+        uint32_t r2 = CALL(Random_Next, ADDR(Rand_Twister));
         FIELD(int32_t, self, 0x40c) = FIELD(int32_t, self, 0x40c) + (int32_t)(((r1 & 3) << 8) + (r2 & 0x7f));
     }
     v2 = FIELD(int32_t, self, 0x40c);
@@ -45,7 +45,7 @@ GAME_FN(0x47ed50, THISCALL, uint32_t, CardAlbum_DrawDecorations, (uint8_t *self,
 
     if (s[2] == 0) {
         s[2] = 0xff;
-        t = (GAME_VAR(int32_t, ADDR(Math_Cosines) + 0) , ((int32_t *)0xa52ee8)[(GAME_VAR(int32_t, ADDR(Game_FrameCount)) * 8 - 0x80) & 0x1ff]);
+        t = (GAME_VAR(int32_t, ADDR(Math_Cosines) + 0) , Math_Cosines[(GAME_VAR(int32_t, ADDR(Game_FrameCount)) * 8 - 0x80) & 0x1ff]);
         t = (t >> 9) + 0x80;
         if (t <= 0xff) s[2] = t;
         s[0] = 0x13;

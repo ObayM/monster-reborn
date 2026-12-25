@@ -3,7 +3,7 @@
 /* builds the colour lookup tables (multiply/divide byte tables and 5-5-5/5-6-5 style short tables) */
 GAME_FN(0x546d70, CDECLCALL, void, Blit_BuildColorTables, (void)) {
     uint8_t *A = (uint8_t *)ADDR(Pixel_MulTable);
-    uint8_t *C = (uint8_t *)0x60ef03;
+    uint8_t *C = (uint8_t *)ADDR(Pixel_DiffTable);
     uint8_t *D = (uint8_t *)ADDR(Pixel_InverseTable);
     int i, k, m, e;
 
@@ -33,7 +33,7 @@ GAME_FN(0x546d70, CDECLCALL, void, Blit_BuildColorTables, (void)) {
     }
 
     {
-        int16_t *p = (int16_t *)0x62ee04;
+        int16_t *p = (int16_t *)ADDR(Pixel_Scale565);
         int j = 0;
         do {
             int c = 0;
@@ -56,7 +56,7 @@ GAME_FN(0x546d70, CDECLCALL, void, Blit_BuildColorTables, (void)) {
                 cnt--;
             } while (cnt != 0);
             j++;
-        } while ((int32_t)(uintptr_t)p < 0x82ee04);
+        } while ((int32_t)(uintptr_t)p < ADDR(Pixel_Scale555));
     }
 
     {
@@ -88,6 +88,6 @@ GAME_FN(0x546d70, CDECLCALL, void, Blit_BuildColorTables, (void)) {
             } while (cnt != 0);
             base += 0x10000;
             j++;
-        } while ((int32_t)(uintptr_t)base < 0xa3ee04);
+        } while ((int32_t)(uintptr_t)base < ADDR(Input_ImeState));
     }
 }

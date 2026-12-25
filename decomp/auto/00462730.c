@@ -14,7 +14,7 @@ GAME_FN(0x462730, THISCALL, void, SortPanel_BuildButtons, (SortPanel *self))
         uint32_t mouse = CALL(Panel_GetMouse, self);
 
         uint32_t file = SortPanel_ButtonFiles[self->panel.page * 7 + i];
-        CALL(Button_Load, button, file, 0x5db008, mouse, 0, 0);
+        CALL(Button_Load, button, file, ADDR(InputRef_Vtable), mouse, 0, 0);
 
         int32_t px = SortPanel_ButtonPositions[(self->panel.page * 7 + i) * 2] + self->panel.x;
         int32_t py = SortPanel_ButtonPositions[(self->panel.page * 7 + i) * 2 + 1] + self->panel.y;

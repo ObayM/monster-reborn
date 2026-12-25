@@ -16,7 +16,7 @@ static void append(struct str *s, const char *more, int last)
 /* Names the six card and dialog files for a language. */
 GAME_FN(0x401f20, CDECLCALL, void, DataFile_SetLanguageNames, (uint32_t language))
 {
-    static const uint32_t fonts[6] = { 0x5f25a8, 0x5f2578, 0x5f2548, 0x5f2518, 0x5f24e8, ADDR(DialogText_File) };
+    static const uint32_t fonts[6] = { ADDR(CardName_File), ADDR(CardIndex_File), ADDR(CardDesc_File), ADDR(CardSort_File), ADDR(DialogIndex_File), ADDR(DialogText_File) };
     language &= 0xffff;
     for (uint32_t i = 0; i < 6; i++) {
         struct str s;

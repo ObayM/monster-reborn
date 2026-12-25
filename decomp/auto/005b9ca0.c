@@ -16,7 +16,7 @@ GAME_FN(0x5b9ca0, CDECLCALL, uint32_t, Event_RunNext, (void)) {
         uint8_t al;
         if (Event_Count == 0) return 0;
         guest_shift(-4);
-        CALL(MemCopy, 0xa550a0, 0xa550a8, 8);
+        CALL(MemCopy, ADDR(Event_Current), ADDR(Event_List), 8);
         Event_Count = (uint16_t)(Event_Count - 1);
         i = 0;
         if (Event_Count != 0) {
@@ -38,7 +38,7 @@ GAME_FN(0x5b9ca0, CDECLCALL, uint32_t, Event_RunNext, (void)) {
         Pending_Questions = edx;
         Command_State = ecx;
         if (al & 0x10) {
-            CALL(Net_Send, 0xf041, 0xa550a0, 8);
+            CALL(Net_Send, 0xf041, ADDR(Event_Current), 8);
             Pending_Questions = Pending_Questions & 0xfffffeffu;
         }
         {

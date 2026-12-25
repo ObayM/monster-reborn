@@ -158,9 +158,9 @@ GAME_FN(0x445a10, THISCALL, void, Prize_Draw, (uint8_t *self, uint32_t dst))
         if (t1 >= 0x280 && t1 < 0x300 && !((t1 - 0x280) % 16)) {
             /* a spark somewhere on the card */
             int gw = CELL_W, gh = CELL_H;
-            uint32_t sx = gw ? (uint32_t)CALL(Random_Next, 0x5f25e8) % (uint32_t)gw : 0;
+            uint32_t sx = gw ? (uint32_t)CALL(Random_Next, ADDR(Rand_Twister)) % (uint32_t)gw : 0;
             int at_x = sx - gw / 2 + cx;
-            uint32_t sy = gh ? (uint32_t)CALL(Random_Next, 0x5f25e8) % (uint32_t)gh : 0;
+            uint32_t sy = gh ? (uint32_t)CALL(Random_Next, ADDR(Rand_Twister)) % (uint32_t)gh : 0;
             int at_y = sy - gh / 2 + cy;
             uint32_t pic = picture_445a10(list, 7);
             uint8_t *spark = self + 0x2d4 + (t1 - 0x280) / 16 % 8 * 0x20;

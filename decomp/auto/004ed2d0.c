@@ -11,8 +11,8 @@ GAME_FN(0x4ed2d0, THISCALL, uint32_t, Pixel565_MixTwoAlphas, (void *self, void *
     uint32_t mixed_src = (Pixel_MulTable[(src_byte + level1) << 4] & 0xf0) << 12;
     uint32_t mixed_dst = (Pixel_MulTable[0xf0 + level2] & 0xf0) << 12;
 
-    uint16_t sum = *(const uint16_t *)(uintptr_t)(0x62ee04 + (mixed_src + src_word) * 2);
-    sum += *(const uint16_t *)(uintptr_t)(0x62ee04 + (mixed_dst + dst_word) * 2);
+    uint16_t sum = *(const uint16_t *)(uintptr_t)(ADDR(Pixel_Scale565) + (mixed_src + src_word) * 2);
+    sum += *(const uint16_t *)(uintptr_t)(ADDR(Pixel_Scale565) + (mixed_dst + dst_word) * 2);
     FIELD(uint16_t, dst, 0) = sum;
     return (uint32_t)(uintptr_t)dst;
 }

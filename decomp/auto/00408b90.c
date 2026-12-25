@@ -45,7 +45,7 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Command_ShuffleDeck, (void)) {
         local.vtbl = ADDR(EffectRef_Vtable);
         local.prev = 0;
         local.next = 0;
-        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &local);
+        CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), &local);
         if (ebx != 0) {
             local.obj = ebx;
             local.prev = &local;

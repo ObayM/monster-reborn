@@ -14,7 +14,7 @@ GAME_FN(0x51df20, THISCALL, uint32_t, Tinted565_Sub,
 
     uint32_t alpha = (color >> 16) & 0xfu;
     uint32_t combo = (((red << 5) | green) << 3) | blue;
-    uint32_t faded = GAME_VAR(uint16_t, 0x62ee04u + ((alpha << 16) | combo) * 2u);
+    uint32_t faded = GAME_VAR(uint16_t, ADDR(Pixel_Scale565) + ((alpha << 16) | combo) * 2u);
     uint32_t src_pix = (alpha << 16) | faded;
 
     uint32_t dst_pix = (uint32_t)*dst;

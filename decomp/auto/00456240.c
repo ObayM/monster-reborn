@@ -16,7 +16,7 @@ GAME_FN(0x456240, THISCALL, uint32_t, LayerLabel_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x9c) = 0;
     FIELD(uint32_t, self, 0xa0) = 0;
     FIELD(uint32_t, self, 0x18) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x18, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x18, 0x7fffffff);
 
     uint8_t *begin = (uint8_t *)FIELD(uint32_t, self, 0x78);
     uint8_t *end = (uint8_t *)FIELD(uint32_t, self, 0x7c);

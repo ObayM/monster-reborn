@@ -35,7 +35,7 @@ GAME_FN(0x448700, THISCALL, uint32_t, UiObject_Destruct, (uint8_t *self)) {
     /* the picture list object at self + 0x10 */
     ImageList *list = (ImageList *)(self + 0x10);
     list->vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), list, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), list, 0x7fffffff);
 
     uint8_t *kept = list->images.first;
     CALL(OwnVec_DestroyRange, kept, list->images.last);

@@ -14,8 +14,8 @@ GAME_FN(0x4e5820, THISCALL, uint8_t *, Pixel16A_Composite555, (uint8_t *self, ui
         uint32_t i1 = (((uint32_t)otherPart & 0xff) << 16) + (uint32_t)*(const uint16_t *)other;
         int32_t selfPart = (int32_t)(15u * scale) / (int32_t)total;
         uint32_t i2 = (((uint32_t)selfPart & 0xff) << 16) + (uint32_t)*(const uint16_t *)self;
-        *(uint16_t *)self = *(const uint16_t *)(uintptr_t)(0x82ee04u + i1 * 2)
-                          + *(const uint16_t *)(uintptr_t)(0x82ee04u + i2 * 2);
+        *(uint16_t *)self = *(const uint16_t *)(uintptr_t)(ADDR(Pixel_Scale555) + i1 * 2)
+                          + *(const uint16_t *)(uintptr_t)(ADDR(Pixel_Scale555) + i2 * 2);
     }
     return self;
 }

@@ -17,7 +17,7 @@ GAME_FN(0x4489e0, THISCALL, uint32_t, Match_DestructBanner, (uint32_t *self)) {
     FIELD(uint32_t, self, 0xa0) = 0;
     FIELD(uint32_t, self, 0xa4) = 0;
     FIELD(uint32_t, self, 0x1c) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), sub, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), sub, 0x7fffffff);
 
     {
         uint32_t begin = FIELD(uint32_t, self, 0x7c);

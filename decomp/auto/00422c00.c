@@ -54,8 +54,8 @@ GAME_FN(0x422c00, CDECLCALL, uint32_t, Sprite_DrawBlendedRotated,
     src[2] = (int32_t)((uint32_t)right - 1u);
     src[4] = src[2];
 
-    cs = ((const int32_t *)0xa52ee8)[angle & 0x1ffu];
-    sn = ((const int32_t *)0xa52ee8)[(angle - 0x80u) & 0x1ffu];
+    cs = Math_Cosines[angle & 0x1ffu];
+    sn = Math_Cosines[(angle - 0x80u) & 0x1ffu];
 
     hx0 = -(width / 2);
     hy0 = -(height / 2);

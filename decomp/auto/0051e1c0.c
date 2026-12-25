@@ -17,7 +17,7 @@ GAME_FN(0x51e1c0, FASTCALL, void, Tinted565_AddKeyed, (uint8_t *self, uint32_t e
     packed |= mulTable[level + ((src & 0x1fu) << 3)] >> 3;
 
     uint32_t nibble = (src >> 16) & 0xfu;
-    uint16_t faded = ((const uint16_t *)0x62ee04u)[(nibble << 16) + packed];
+    uint16_t faded = Pixel_Scale565[(nibble << 16) + packed];
     uint16_t dst = *out;
 
     uint32_t sum = ((uint32_t)(faded ^ dst) >> 1) & 0x7befu;

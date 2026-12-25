@@ -1,42 +1,42 @@
 #include "../decomp.h"
 
-/* copies a 16-byte string entry from an indexed slot in a table */
-GAME_FN(0x443970, THISCALL, uint32_t, NetPeer_GetPlayerName, (uint32_t self, uint32_t dst, uint32_t idx)) {
-    uint32_t src = self + ((idx + 5u) << 4);
-    uint8_t kind = *(volatile uint8_t *)(src);
+/* copies one of the peer's stored player names into the String at dst */
+GAME_FN(0x443970, THISCALL, uint32_t, NetPeer_GetPlayerName, (uint32_t self, uint32_t dst, uint32_t player)) {
+    uint32_t src = self + ((player + 5u) << 4); /* player_names is at 0x50, each String is 0x10 bytes */
+    uint8_t refCount = *(volatile uint8_t *)(src);
 
     *(volatile uint32_t *)(dst + 4) = 0;
-    *(volatile uint8_t *)(dst) = kind;
+    *(volatile uint8_t *)(dst) = refCount;
     *(volatile uint32_t *)(dst + 8) = 0;
     *(volatile uint32_t *)(dst + 0xc) = 0;
 
-    uint32_t srcLen = *(volatile uint32_t *)(src + 8);
-    uint32_t global = String_NoPosition;
-    uint32_t len = srcLen;
-    if (global < len) len = global;
+    uint32_t srcLength = *(volatile uint32_t *)(src + 8);
+    uint32_t noPosition = String_NoPosition;
+    uint32_t length = srcLength;
+    if (noPosition < length) length = noPosition;
 
     if (dst == src) {
-        uint32_t limit = global;
-        if (len > 0) {
+        uint32_t limit = noPosition;
+        if (length > 0) {
             CALL(String_ThrowOutOfRange);
         }
         CALL(Str_Unshare, dst);
 
-        uint32_t rem = *(volatile uint32_t *)(dst + 8);
-        rem -= len;
-        if (rem < limit) limit = rem;
+        uint32_t remaining = *(volatile uint32_t *)(dst + 8);
+        remaining -= length;
+        if (remaining < limit) limit = remaining;
 
         if (limit > 0) {
-            uint32_t count = rem - limit;
-            uint32_t buf = *(volatile uint32_t *)(dst + 4);
-            uint32_t base = len + buf;
-            CALL(Mem_MoveBytes, base, base + limit, count);
+            uint32_t moveCount = remaining - limit;
+            uint32_t text = *(volatile uint32_t *)(dst + 4);
+            uint32_t eraseAt = length + text;
+            CALL(Mem_MoveBytes, eraseAt, eraseAt + limit, moveCount);
 
-            uint32_t newLen = *(volatile uint32_t *)(dst + 8);
-            newLen -= limit;
-            uint32_t ok = CALL(String_Reserve, dst, newLen, 0);
-            if (ok & 0xffu) {
-                CALL(String_SetLength, dst, newLen);
+            uint32_t newLength = *(volatile uint32_t *)(dst + 8);
+            newLength -= limit;
+            uint32_t reserved = CALL(String_Reserve, dst, newLength, 0);
+            if (reserved & 0xffu) {
+                CALL(String_SetLength, dst, newLength);
             }
         }
 
@@ -44,53 +44,53 @@ GAME_FN(0x443970, THISCALL, uint32_t, NetPeer_GetPlayerName, (uint32_t self, uin
         return dst;
     }
 
-    if (len > 0 && len == srcLen) {
-        uint32_t buf = *(volatile uint32_t *)(src + 4);
-        if (buf == 0) buf = ADDR(String_Empty);
+    if (length > 0 && length == srcLength) {
+        uint32_t text = *(volatile uint32_t *)(src + 4);
+        if (text == 0) text = ADDR(String_Empty);
 
-        if (*(volatile uint8_t *)(buf - 1) < 0xfeu) {
+        if (*(volatile uint8_t *)(text - 1) < 0xfe) {
             CALL(String_Tidy, dst, 1);
 
-            uint32_t buf2 = *(volatile uint32_t *)(src + 4);
-            if (buf2 == 0) buf2 = ADDR(String_Empty);
+            uint32_t sharedText = *(volatile uint32_t *)(src + 4);
+            if (sharedText == 0) sharedText = ADDR(String_Empty);
 
-            *(volatile uint32_t *)(dst + 4) = buf2;
+            *(volatile uint32_t *)(dst + 4) = sharedText;
             *(volatile uint32_t *)(dst + 8) = *(volatile uint32_t *)(src + 8);
             *(volatile uint32_t *)(dst + 0xc) = *(volatile uint32_t *)(src + 0xc);
 
-            uint8_t ref = *(volatile uint8_t *)(buf2 - 1);
-            ref = (uint8_t)(ref + 1u);
-            *(volatile uint8_t *)(buf2 - 1) = ref;
+            uint8_t users = *(volatile uint8_t *)(sharedText - 1);
+            users = (uint8_t)(users + 1u);
+            *(volatile uint8_t *)(sharedText - 1) = users;
             return dst;
         }
     }
 
-    uint32_t ok = CALL(String_Reserve, dst, len, 1);
-    if (ok & 0xffu) {
-        uint32_t srcBuf = *(volatile uint32_t *)(src + 4);
-        if (srcBuf == 0) srcBuf = ADDR(String_Empty);
-        uint32_t dstBuf = *(volatile uint32_t *)(dst + 4);
+    uint32_t reserved = CALL(String_Reserve, dst, length, 1);
+    if (reserved & 0xffu) {
+        uint32_t source = *(volatile uint32_t *)(src + 4);
+        if (source == 0) source = ADDR(String_Empty);
+        uint32_t dest = *(volatile uint32_t *)(dst + 4);
 
-        uint32_t n = len;
-        uint32_t dwords = n >> 2;
-        while (dwords != 0) {
-            *(volatile uint32_t *)(dstBuf) = *(volatile uint32_t *)(srcBuf);
-            dstBuf += 4;
-            srcBuf += 4;
-            dwords--;
+        uint32_t copyLength = length;
+        uint32_t blocks = copyLength >> 2;
+        while (blocks != 0) {
+            *(volatile uint32_t *)(dest) = *(volatile uint32_t *)(source);
+            dest += 4;
+            source += 4;
+            blocks--;
         }
 
-        uint32_t bytes = n & 3u;
-        while (bytes != 0) {
-            *(volatile uint8_t *)(dstBuf) = *(volatile uint8_t *)(srcBuf);
-            dstBuf++;
-            srcBuf++;
-            bytes--;
+        uint32_t tailBytes = copyLength & 3u;
+        while (tailBytes != 0) {
+            *(volatile uint8_t *)(dest) = *(volatile uint8_t *)(source);
+            dest++;
+            source++;
+            tailBytes--;
         }
 
-        uint32_t finalBuf = *(volatile uint32_t *)(dst + 4);
-        *(volatile uint32_t *)(dst + 8) = len;
-        *(volatile uint8_t *)(finalBuf + len) = 0;
+        uint32_t finalText = *(volatile uint32_t *)(dst + 4);
+        *(volatile uint32_t *)(dst + 8) = length;
+        *(volatile uint8_t *)(finalText + length) = 0;
     }
 
     return dst;

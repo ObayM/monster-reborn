@@ -69,5 +69,5 @@ GAME_FN(0x5995e0, THISCALL, uint32_t, Ritual_ClickTribute, (uint32_t self))
         CALL(Hand_SendToGrave, *(uint8_t *)(base + 2) & 1u, res, 0);
     }
 done:
-    return ((uint32_t)(*(uint16_t *)0xa55c8a) & 0xff00u) == 0;
+    return ((uint32_t)(*(uint16_t *)ADDR(Ask_RunStep)) & 0xff00u) == 0;
 }

@@ -16,7 +16,7 @@ GAME_FN(0x484d30, THISCALL, void, IntroScreen_Destruct, (IntroScreen *self)) {
     }
     String_Reset(&self->pictures.name);
     list->vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), list, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), list, 0x7fffffff);
     CALL(OwnVec_Erase, &list->images, list->images.first, list->images.last);
     CALL(OwnVec_Clear, &list->images);
     CALL(AssetList_Destruct, list);

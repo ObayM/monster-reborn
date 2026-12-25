@@ -12,13 +12,13 @@ static void PW16(void *p, uint32_t off, uint16_t v) { *(volatile uint16_t *)((ui
 
 GAME_FN(0x5965e0, CDECLCALL, int32_t, Ask_BeastOfGilfer, (Effect *effect)) {
     uint8_t buf[256] = {0};
-    uint8_t state = (uint8_t)VR16(0xa55c8e);
+    uint8_t state = (uint8_t)VR16(ADDR(Ask_TargetStep));
 
     if (state == 0) {
         int32_t matched = 0;
         int32_t i = 0;
         PW16(effect, 4, (uint16_t)(PR16(effect, 4) & 0x1fff));
-        if ((VR32(0xa55c94) & 0x7f00u) != 0) {
+        if ((VR32(ADDR(Trigger_State)) & 0x7f00u) != 0) {
             do {
                 uint8_t kind = VR8(ADDR(Trigger_Kinds) + (uint32_t)i);
                 uint16_t from = PR16(effect, 2);
@@ -32,20 +32,20 @@ GAME_FN(0x5965e0, CDECLCALL, int32_t, Ask_BeastOfGilfer, (Effect *effect)) {
                     matched = 1;
                 }
                 i++;
-            } while (i < (int32_t)((VR32(0xa55c94) >> 8) & 0x7fu));
+            } while (i < (int32_t)((VR32(ADDR(Trigger_State)) >> 8) & 0x7fu));
         }
         if (matched) {
             int32_t zone = (int32_t)CALL(Field_FindFreeSpellZone, (uint32_t)(PR8(effect, 2) & 1));
             if (zone == -1) return -1;
             zone = (int32_t)CALL(Effect_CountTargets, effect);
             if (zone == 0) return -1;
-            uint8_t step = (uint8_t)VR16(0xa55c8e);
+            uint8_t step = (uint8_t)VR16(ADDR(Ask_TargetStep));
             uint8_t flip = (uint8_t)((uint8_t)(step + 1) ^ step);
-            VXor16(0xa55c8e, (uint16_t)flip);
+            VXor16(ADDR(Ask_TargetStep), (uint16_t)flip);
             return 0;
         }
         {
-            uint32_t allowed = ((uint32_t)VR8(0xa54e5c) >> 1) & 3u;
+            uint32_t allowed = ((uint32_t)VR8(ADDR(Duel_Seats)) >> 1) & 3u;
             uint32_t player = (uint32_t)(PR8(effect, 2) & 1);
             uint16_t mask = (uint16_t)allowed;
             mask = (uint16_t)(mask >> (player & 31u));
@@ -54,16 +54,16 @@ GAME_FN(0x5965e0, CDECLCALL, int32_t, Ask_BeastOfGilfer, (Effect *effect)) {
         }
     } else if (state == 1) {
         uint32_t player = (uint32_t)(PR16(effect, 2) & 1);
-        uint32_t allowed = ((uint32_t)VR8(0xa54e5c) >> 1) & 3u;
+        uint32_t allowed = ((uint32_t)VR8(ADDR(Duel_Seats)) >> 1) & 3u;
         uint32_t bit = (allowed >> (player & 31u)) & 1u;
         if (bit == 0) {
             uint32_t name = CALL(Card_Name, (uint32_t)PR16(effect, 0));
             CALL(Format_ExpandString, buf, 0x42, name);
             CALL(Dialog_SetText, buf);
             CALL(Dialog_SetKind, 1, 0);
-            uint8_t step = (uint8_t)VR16(0xa55c8e);
+            uint8_t step = (uint8_t)VR16(ADDR(Ask_TargetStep));
             uint8_t flip = (uint8_t)((uint8_t)(step + 1) ^ step);
-            VXor16(0xa55c8e, (uint16_t)flip);
+            VXor16(ADDR(Ask_TargetStep), (uint16_t)flip);
             return 0;
         }
         {
@@ -79,11 +79,11 @@ GAME_FN(0x5965e0, CDECLCALL, int32_t, Ask_BeastOfGilfer, (Effect *effect)) {
             return 1;
         }
     } else if (state == 2) {
-        if (VR16(0xa558b4) == 0) return -1;
+        if (VR16(ADDR(Dialog_Answer)) == 0) return -1;
         CALL(Hint_WrongTarget);
         if (CALL(Pick_ClickedOn, 0xe000e0u) != 0) {
-            uint32_t player = VR32(0xa55044);
-            uint32_t spot = VR32(0xa55048) + VR32(0xa5504c);
+            uint32_t player = VR32(ADDR(Cursor_Player));
+            uint32_t spot = VR32(ADDR(Cursor_Place)) + VR32(ADDR(Cursor_Index));
             uint32_t hit = CALL(Effect_IsTarget, effect, player, spot);
             if (hit != 0) {
                 hit = CALL(Ask_ConfirmTarget, effect, player, spot);
@@ -93,10 +93,10 @@ GAME_FN(0x5965e0, CDECLCALL, int32_t, Ask_BeastOfGilfer, (Effect *effect)) {
                 }
             }
         }
-        if ((VR32(0xa54e54) & 0x102u) == 0) return 0;
-        uint8_t step = (uint8_t)VR16(0xa55c8e);
+        if ((VR32(ADDR(Input_Pressed)) & 0x102u) == 0) return 0;
+        uint8_t step = (uint8_t)VR16(ADDR(Ask_TargetStep));
         uint8_t flip = (uint8_t)((uint8_t)(step - 1) ^ step);
-        VXor16(0xa55c8e, (uint16_t)flip);
+        VXor16(ADDR(Ask_TargetStep), (uint16_t)flip);
         return 0;
     }
     return 1;

@@ -18,7 +18,7 @@ GAME_FN(0x5bccc0, CDECLCALL, void, Question_Start, (void))
     if ((state & 0x1f8) == 0x18)    /* QUESTION_DISCARD_RANDOM: there is nothing to answer */
         return;
     message[0] = (uint16_t)((state >> 3) & 0x3f);
-    CALL(MemCopy, (uint8_t *)message + 2, 0xa57812, 16);    /* 0xa57812: Question_Arg */
+    CALL(MemCopy, (uint8_t *)message + 2, ADDR(Question_Arg), 16);    /* 0xa57812: Question_Arg */
     CALL(Net_Send, NET_QUESTION, (uint32_t)(uintptr_t)message, sizeof(message));
     uint32_t pending = Pending_Questions;
     pending &= ~0x4000u;

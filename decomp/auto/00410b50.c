@@ -57,14 +57,14 @@ GAME_FN(0x410b50, THISCALL, void, Game_RunLoop, (uint8_t *self))
         CALL(String_Tidy, &name, 0);
         CALL(String_AssignN, &name, text, __builtin_strlen(text));
         uint8_t *config = (uint8_t *)(uint32_t)SaveFile_Instance;
-        if (CALL(String_CompareCStr, &name, 0x5f23d4)) {
+        if (CALL(String_CompareCStr, &name, ADDR(String_Blank))) {
             CALL(String_AssignSub, config + 0x34, &name, 0, String_NoPosition);
             if (CALL(SaveFile_Load, config)) config[0x30] = 1;
         }
         CALL(String_Tidy, &name, 1);
 
         if (FIELD(uint8_t, (uint32_t)SaveFile_Instance, 0x30) || !CALL(Save_IsValid)) {
-            WIN32(CreateDirectoryA, dir.ptr ? dir.ptr : (char *)0x5da40c, 0);
+            WIN32(CreateDirectoryA, dir.ptr ? dir.ptr : (char *)ADDR(String_Empty), 0);
             CALL(Save_Reset);
             CALL(Deck_MakeStarter);
             CALL(Deck_RemoveForbidden);
@@ -113,11 +113,11 @@ GAME_FN(0x410b50, THISCALL, void, Game_RunLoop, (uint8_t *self))
     CALL(Display_SetMode, self + 0xc, full != 0, 800, 600, full);
     CALL_THIS(AT_MainWindow_CheckDisplayMenu, self + 0x240, Config_DisplayMode);
     FIELD(uint8_t, FIELD(uint32_t, self, 4), 0x85) = 1;
-    CALL(Random_Seed, 0x5f25e8, WIN32(GetTickCount));
+    CALL(Random_Seed, ADDR(Rand_Twister), WIN32(GetTickCount));
     uint32_t *link = (uint32_t *)CALL(Mem_Alloc, 8);
     if (link) {
         link[1] = (uint32_t)self;
-        link[0] = 0x5da6a8;
+        link[0] = (ADDR(GameScreenRef_Vtable) + 0x8);
     }
 
     /* the game keeps pointers to these three, so they stay where the original has them */
@@ -161,7 +161,7 @@ GAME_FN(0x410b50, THISCALL, void, Game_RunLoop, (uint8_t *self))
         CALL(GameKeys_Update, self + 0x410);
         CALL_THIS(VIRTUAL(self + 0x248, 0x3c), self + 0x248);
         CALL(PointerGlide_Step, self + 0x27c, 1);
-        uint32_t found, it = *(uint32_t *)CALL(DwordMap_Begin, 0x5f3328, &found);
+        uint32_t found, it = *(uint32_t *)CALL(DwordMap_Begin, ADDR(ObjectList_Set), &found);
         while (it != ObjectList_SetHead) {
             uint8_t *group = (uint8_t *)FIELD(uint32_t, it, 0xc);
             for (uint32_t p = FIELD(uint32_t, group, 8); p != FIELD(uint32_t, group, 0xc);)

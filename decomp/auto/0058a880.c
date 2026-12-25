@@ -40,7 +40,7 @@ GAME_FN(0x58a880, CDECLCALL, uint16_t, Run_CyberJar, (uint8_t *effect))
         CALL(Event_Post, SIDE_BIT(side) | 0xf1, 0x1e, 0, 0);
         if (!CALL(Card_IsMonster, id, SIDE_BIT(side) | 0xf1, 0x1e, 0, 0) || (uint16_t)CALL(Card_Level, id) >= 5 || CALL(Card_IsSpecialSummonOnly, id)) return 0x7c;
         if ((int)CALL(Field_CountFreeZones, owner) > 0 && FIELD(uint16_t, effect, 10 + owner * 2)) {
-            CALL(Card_Copy, 0xa55c90, card);
+            CALL(Card_Copy, ADDR(Run_Card), card);
             return 0x7d;
         }
         CALL(Deck_DiscardTop, side, 1, 0);
@@ -48,8 +48,8 @@ GAME_FN(0x58a880, CDECLCALL, uint16_t, Run_CyberJar, (uint8_t *effect))
     }
     case 0x7d:
         owner = GAME_VAR(uint32_t, ADDR(Run_Card)) >> 12 & 1;
-        CALL(Summon_SpecialAsk, owner, 0xa55c90, 0, 0, 0xd, side);
-        FIELD(uint16_t, effect, 6 + owner * 2) |= 1 << (CALL(Field_FindFreeZone, owner, owner, 0xa55c90, 0, 0, 0xd, side) & 31);
+        CALL(Summon_SpecialAsk, owner, ADDR(Run_Card), 0, 0, 0xd, side);
+        FIELD(uint16_t, effect, 6 + owner * 2) |= 1 << (CALL(Field_FindFreeZone, owner, owner, ADDR(Run_Card), 0, 0, 0xd, side) & 31);
         return 0x7a;
     case 0x7c:
         CALL(Event_Post, SIDE_BIT(side) | 0x61, 1, 1, 0);

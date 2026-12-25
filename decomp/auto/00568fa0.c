@@ -4,8 +4,8 @@
 GAME_FN(0x568fa0, CDECLCALL, uint32_t, Deck_GetCard, (uint32_t player, uint32_t id, Card *into)) {
     uint32_t i = 0;
     uint32_t off = (player & 1) ? sizeof(Player) : 0;       /* the second player's data begins 0xd44 bytes further */
-    uint32_t count = *(uint16_t *)(0xa55d68u + off) >> 8;   /* the player's deck_count */
-    Card *card = (Card *)(0xa56574u + off);                 /* the player's deck */
+    uint32_t count = *(uint16_t *)(ADDR(Player_HandCount) + off) >> 8;   /* the player's deck_count */
+    Card *card = (Card *)(ADDR(Player_Deck) + off);                 /* the player's deck */
 
     if (count != 0) {
         uint32_t target = id & 0xffff;

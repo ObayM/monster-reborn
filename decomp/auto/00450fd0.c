@@ -94,7 +94,7 @@ GAME_FN(0x450fd0, THISCALL, uint32_t, BreakEffect_Draw, (uint8_t *self, uint8_t 
 
     int32_t angle2 = (int32_t)FIELD(uint32_t, self, 0x10) / 2;
     uint32_t idxFinal = ((uint32_t)(angle2 - 0x80)) & 0x1ffu;
-    uint32_t tv = (uint32_t)((const int32_t *)0xa52ee8)[idxFinal];
+    uint32_t tv = (uint32_t)Math_Cosines[idxFinal];
     uint32_t alpha = 0x100u - (uint32_t)Asr32_450fd0((int32_t)tv, 8);
 
     int32_t halfY = (int32_t)FIELD(uint32_t, frame, 0x14) / 2;

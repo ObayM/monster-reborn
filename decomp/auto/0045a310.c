@@ -25,9 +25,9 @@ GAME_FN(0x45a310, THISCALL, int32_t, TextLayout_NextRun, (uint8_t *self, uint32_
     CALL(String_Tidy, &S, 0);
 
     n = 0;
-    while (((const char *)0x5f23d4)[n] != 0) n++;
+    while (((const char *)ADDR(String_Blank))[n] != 0) n++;
     if ((uint8_t)CALL(String_Reserve, &S, n, 1)) {
-        for (i = 0; i < n; i++) S.ptr[i] = ((const char *)0x5f23d4)[i];
+        for (i = 0; i < n; i++) S.ptr[i] = ((const char *)ADDR(String_Blank))[i];
         S.len = n;
         S.ptr[n] = 0;
     }

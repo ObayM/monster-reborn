@@ -9,6 +9,6 @@ GAME_FN(0x45cf80, THISCALL, ScreenObject *, ScreenObject_Construct, (ScreenObjec
 
     uint32_t key = (uint32_t)self;
     uint32_t inserted[2];
-    CALL(ObjectSet_Insert, 0x5f3318, inserted, &key);
+    CALL(ObjectSet_Insert, ADDR(ScreenObject_Set), inserted, &key);
     return self;
 }

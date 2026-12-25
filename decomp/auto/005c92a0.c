@@ -15,12 +15,12 @@ GAME_FN(0x5c92a0, CDECLCALL, uint32_t, Locale_GetQualified, (char *param_1, uint
     if (param_1 != NULL) {
         GAME_VAR(char *, ADDR(Locale_WantedLanguage)) = param_1;
         if (*param_1 != 0) {
-            CALL(Locale_SearchStringTable, 0x5f18e0, 0x40, 0xa53a48);
+            CALL(Locale_SearchStringTable, 0x5f18e0, 0x40, ADDR(Locale_WantedLanguage));
         }
         p = param_1 + 0x40;
         GAME_VAR(char *, ADDR(Locale_WantedCountry)) = p;
         if (p != NULL && *p != 0) {
-            CALL(Locale_SearchStringTable, 0x5f1828, 0x16, 0xa53a4c);
+            CALL(Locale_SearchStringTable, 0x5f1828, 0x16, ADDR(Locale_WantedCountry));
             p = GAME_VAR(char *, ADDR(Locale_WantedCountry));
         }
         Locale_MatchState = 0;

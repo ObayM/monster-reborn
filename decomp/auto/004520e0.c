@@ -69,11 +69,11 @@ GAME_FN(0x4520e0, THISCALL, uint32_t, FusionEffect_Construct, (uint8_t *self, ui
 
         uint32_t r1 = CALL(ImageList_Get, (uint8_t *)(uint32_t)CardArt_FullList, 0);
         uint32_t vr1 = *(uint32_t *)r1;
-        CALL_THIS(*(uint32_t *)(vr1 + 0x38), (uint8_t *)r1, (uint32_t)0x5f2ffc, (uint32_t)0x5f3000);
+        CALL_THIS(*(uint32_t *)(vr1 + 0x38), (uint8_t *)r1, (uint32_t)ADDR(CardArt_FullWidth), (uint32_t)ADDR(CardArt_FullHeight));
 
         uint32_t r2 = CALL(ImageList_Get, (uint8_t *)(uint32_t)CardArt_MiniList, 0);
         uint32_t vr2 = *(uint32_t *)r2;
-        CALL_THIS(*(uint32_t *)(vr2 + 0x38), (uint8_t *)r2, (uint32_t)0x5f3004, (uint32_t)0x5f3008);
+        CALL_THIS(*(uint32_t *)(vr2 + 0x38), (uint8_t *)r2, (uint32_t)ADDR(CardArt_MiniWidth), (uint32_t)ADDR(CardArt_MiniHeight));
     }
 
     uint8_t *esi = self + 0x38;

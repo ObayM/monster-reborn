@@ -50,7 +50,7 @@ static void player_joined(NetPeer *self, uint32_t player)
 static void data_came(NetPeer *self, const uint8_t *buffer)
 {
     uint32_t size = FIELD(uint16_t, buffer, 5);
-    Packet packet = { .vtbl = 0x5daf40, .next = &packet, .prev = &packet };
+    Packet packet = { .vtbl = ADDR(Packet_Vtable), .next = &packet, .prev = &packet };
     packet.data = (uint8_t *)CALL(Mem_Alloc, size);
     packet.owned = 1;
     packet.size = size;

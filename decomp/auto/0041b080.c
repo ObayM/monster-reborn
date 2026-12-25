@@ -4,7 +4,7 @@
 GAME_FN(0x41b080, THISCALL, uint32_t, CardInfo_Destruct, (CardInfo *self)) {
     self->vtbl = ADDR(CardInfo_Vtable);
     uint8_t *sprite = self->text_sprite;
-    FIELD(uint32_t, sprite, 0) = 0x5da90c;
+    FIELD(uint32_t, sprite, 0) = (ADDR(TextLayoutRef_BaseVtable) + 0x30);
     CALL(Font_Destruct, sprite + 0x80);
     CALL(Surface_Destruct, sprite);
 
@@ -16,7 +16,7 @@ GAME_FN(0x41b080, THISCALL, uint32_t, CardInfo_Destruct, (CardInfo *self)) {
 
     /* lets go of the style's shared text layout object */
     SharedRef *style = &self->style;
-    style->vtbl = 0x5da904;
+    style->vtbl = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
     uint32_t next = (uint32_t)style->next;
     if (next != 0) {
         if (next == (uint32_t)style) {
@@ -51,7 +51,7 @@ GAME_FN(0x41b080, THISCALL, uint32_t, CardInfo_Destruct, (CardInfo *self)) {
 
     CALL(String_Tidy, &self->pictures.name, 1);
     self->pictures.list.vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), &self->pictures, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), &self->pictures, 0x7fffffff);
     CALL(OwnVec_DeleteAll, &self->pictures.list.images);
     CALL(OwnVec_Clear, &self->pictures.list.images);
     CALL(AssetList_Destruct, &self->pictures);

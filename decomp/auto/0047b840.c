@@ -5,12 +5,12 @@ GAME_FN(0x47b840, STDCALL, uint32_t, JapaneseTextFactory_CreateStyle, (SharedRef
     TextStyle *style = (TextStyle *)CALL(Mem_Alloc, sizeof(TextStyle));
     if (style) {
         CALL(TextStyle_Init, style);
-        style->vtbl = 0x5dba20;
+        style->vtbl = (ADDR(JapaneseTextFactory_Vtable) + 0x8);
         style->word_gap = 0;
         style->font = 2;
     }
     holder->obj = style;
-    holder->vtbl = 0x5da904;
+    holder->vtbl = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
     holder->prev = holder;
     holder->next = holder;
     return (uint32_t)holder;

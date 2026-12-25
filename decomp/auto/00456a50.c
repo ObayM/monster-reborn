@@ -16,7 +16,7 @@ GAME_FN(0x456a50, THISCALL, uint32_t, DiceEffect_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xa4) = 0;
     FIELD(uint32_t, self, 0xa8) = 0;
     FIELD(uint32_t, self, 0x20) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x20, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x20, 0x7fffffff);
 
     uint32_t begin = FIELD(uint32_t, self, 0x80);
     uint32_t end = FIELD(uint32_t, self, 0x84);

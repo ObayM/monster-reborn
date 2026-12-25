@@ -19,7 +19,7 @@ GAME_FN(0x448870, THISCALL, void, ScrollBar_DestructBase, (ScrollBar *self)) {
 
     ImageList *list = &self->pictures.list;
     list->vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), list, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), list, 0x7fffffff);
 
     Vector *images = &list->images;
     uint8_t *last = images->last;

@@ -24,7 +24,7 @@ GAME_FN(0x591d10, CDECLCALL, uint32_t, Fusion_CanMake, (uint32_t side, uint32_t 
         if (*(const uint16_t *)p == key) { found = 1; break; }
         p += 6;
         idx++;
-        if ((int32_t)p >= 0x5ed048) break;
+        if ((int32_t)p >= ADDR(Fusion_Triples)) break;
     }
 
     if (found) {
@@ -58,7 +58,7 @@ GAME_FN(0x591d10, CDECLCALL, uint32_t, Fusion_CanMake, (uint32_t side, uint32_t 
             if (*(const uint16_t *)p2 == key) break;
             p2 += 8;
             idx2++;
-            if ((int32_t)p2 >= 0x5ed060) return 0;
+            if ((int32_t)p2 >= ADDR(Ritual_List)) return 0;
         }
         w2 = *(const uint16_t *)(0x5ed04au + idx2 * 8u);
         w4 = *(const uint16_t *)(0x5ed04cu + idx2 * 8u);

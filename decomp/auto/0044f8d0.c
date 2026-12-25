@@ -18,7 +18,7 @@ GAME_FN(0x44f8d0, THISCALL, uint32_t, SummonEffect_Destruct, (uint32_t this_)) {
     FIELD(uint32_t, esi, 0x84) = 0;
     FIELD(uint32_t, esi, 0x88) = 0;
     FIELD(uint32_t, esi, 0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), esi, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), esi, 0x7fffffff);
 
     edi = esi + 0x5c;
     CALL(OwnVec_Erase, edi, FIELD(uint32_t, esi, 0x60), FIELD(uint32_t, esi, 0x64));

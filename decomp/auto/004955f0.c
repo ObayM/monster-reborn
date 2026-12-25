@@ -3,7 +3,7 @@
 /* per-thread COM init: bump the thread's refcount in a map under a lock, call CoInitialize on first use; returns 1 if it failed */
 GAME_FN(0x4955f0, CDECLCALL, uint32_t, Com_InitThread, (void)) {
     uint32_t tid = WIN32(GetCurrentThreadId);
-    CALL(Lockable_Enter, 0x5f34f8);
+    CALL(Lockable_Enter, ADDR(Com_Lock));
 
     uint32_t iterator[2];
     uint32_t *slot = (uint32_t *)CALL(ComMap_Find, ADDR(Com_Counts), iterator, &tid);
@@ -20,7 +20,7 @@ GAME_FN(0x4955f0, CDECLCALL, uint32_t, Com_InitThread, (void)) {
         previous = FIELD(uint32_t, node, 0x10);
         FIELD(uint32_t, node, 0x10) = previous + 1;
     }
-    CALL(Lockable_Leave, 0x5f34f8);
+    CALL(Lockable_Leave, ADDR(Com_Lock));
 
     if (previous != 0)
         return 0;

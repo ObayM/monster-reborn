@@ -24,14 +24,14 @@ GAME_FN(0x40fd10, THISCALL, uint32_t, Pointer_Destruct, (void *self)) {
     *(uint32_t *)(thisp + 0xf4) = ADDR(ObjectList_Vtable);
     key = (uint32_t)(uintptr_t)object_list;
 
-    upper_ptr = (uint32_t *)CALL(DwordMap_FindUpper, (void *)0x5f3328, &upper_out, &key);
-    lower_ptr = (uint32_t *)CALL(DwordMap_FindLower, (void *)0x5f3328, &lower_out, &key);
+    upper_ptr = (uint32_t *)CALL(DwordMap_FindUpper, (void *)ADDR(ObjectList_Set), &upper_out, &key);
+    lower_ptr = (uint32_t *)CALL(DwordMap_FindLower, (void *)ADDR(ObjectList_Set), &lower_out, &key);
     lower = *(uint32_t *)(uintptr_t)lower_ptr;
     upper = *(uint32_t *)(uintptr_t)upper_ptr;
 
     count = 0;
     CALL(DwordMap_Distance, lower, upper, &count, lower_out);
-    CALL(DwordMap_EraseRange, (void *)0x5f3328, &erase_out, lower, upper);
+    CALL(DwordMap_EraseRange, (void *)ADDR(ObjectList_Set), &erase_out, lower, upper);
 
     if ((uint32_t)(uintptr_t)object_list != 0)
         items = (uint32_t)(uintptr_t)object_list + 4;
@@ -67,7 +67,7 @@ GAME_FN(0x40fd10, THISCALL, uint32_t, Pointer_Destruct, (void *self)) {
     *(uint32_t *)(thisp + 0xf0) = 0;
 
     *(uint32_t *)(images) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (void *)images, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), (void *)images, 0x7fffffff);
 
     owned = images + 0x5c;
     first = *(uint32_t *)(owned + 4);

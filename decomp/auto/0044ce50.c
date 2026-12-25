@@ -11,13 +11,13 @@ GAME_FN(0x44ce50, THISCALL, uint32_t, ChainMarks_Destruct, (ChainMarks *self)) {
     self->unknown_00 = ADDR(ObjectList_Vtable);
 
     key = (uint32_t)(uintptr_t)self;
-    upper = CALL(DwordMap_UpperBound, (uint32_t *)0x5f3328, &key);
-    lower = CALL(DwordMap_LowerBound, (uint32_t *)0x5f3328, &key);
+    upper = CALL(DwordMap_UpperBound, (uint32_t *)ADDR(ObjectList_Set), &key);
+    lower = CALL(DwordMap_LowerBound, (uint32_t *)ADDR(ObjectList_Set), &key);
     iter = lower;
     while (iter != upper) {
         CALL(DwordMap_Next, &iter);
     }
-    CALL(DwordMap_EraseRange, (uint32_t *)0x5f3328, &out, lower, upper);
+    CALL(DwordMap_EraseRange, (uint32_t *)ADDR(ObjectList_Set), &out, lower, upper);
 
     marks = self ? &self->marks : NULL;
     end = marks->last;

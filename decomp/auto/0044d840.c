@@ -18,7 +18,7 @@ GAME_FN(0x44d840, THISCALL, uint32_t, DuelPhaseName_Destruct, (uint32_t self)) {
     FIELD(uint32_t, self, 0x94) = 0;
     FIELD(uint32_t, self, 0x98) = 0;
     FIELD(uint32_t, base, 0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), base, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), base, 0x7fffffff);
 
     ebp = FIELD(uint32_t, base, 0x60);
     ebx = FIELD(uint32_t, base, 0x64);

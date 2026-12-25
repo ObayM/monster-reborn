@@ -65,7 +65,7 @@ GAME_FN(0x456490, THISCALL, uint32_t, LinkEffect_Construct,
                 uint8_t *r = (uint8_t *)CALL(ImageList_Get, obj, 0);
                 uint32_t vtbl = *(uint32_t *)r;
                 uint32_t fn = *(uint32_t *)(vtbl + 0x38);
-                CALL_THIS(fn, r, (uint32_t *)0x5f2ffc, (uint32_t *)0x5f3000);
+                CALL_THIS(fn, r, (uint32_t *)ADDR(CardArt_FullWidth), (uint32_t *)ADDR(CardArt_FullHeight));
             }
 
             obj = GAME_VAR(uint8_t *, ADDR(CardArt_MiniList));
@@ -73,7 +73,7 @@ GAME_FN(0x456490, THISCALL, uint32_t, LinkEffect_Construct,
                 uint8_t *r = (uint8_t *)CALL(ImageList_Get, obj, 0);
                 uint32_t vtbl = *(uint32_t *)r;
                 uint32_t fn = *(uint32_t *)(vtbl + 0x38);
-                CALL_THIS(fn, r, (uint32_t *)0x5f3004, (uint32_t *)0x5f3008);
+                CALL_THIS(fn, r, (uint32_t *)ADDR(CardArt_MiniWidth), (uint32_t *)ADDR(CardArt_MiniHeight));
             }
         }
     }

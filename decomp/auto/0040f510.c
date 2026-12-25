@@ -1,50 +1,48 @@
-#include "../decomp.h"
+#include "../types/game_file.h"
 
 /* picks a value from the first byte of Region.dat (or 1 if unavailable) and passes it mod 6 to Language_Set */
 GAME_FN(0x40f510, CDECLCALL, uint32_t, Region_Init, (void)) {
-    uint32_t obj[12];
-    uint32_t str[4]; /* [1]=ptr [2]=len [3]=cap */
-    uint8_t val = 1;
-    uint32_t len = 0;
-    const char *src = (const char *)STR(0x5eb640, "Region.dat");
-    uint32_t ret;
-    uint8_t flag;
+    GameFile file;
+    String name;
+    uint8_t value = 1;
+    uint32_t length = 0;
+    const char *source = (const char *)STR(0x5eb640, "Region.dat");
+    uint32_t result;
+    uint8_t failed;
 
-    CALL(GameFile_Construct, obj);
-    while (src[len] != '\0') len++;
+    CALL(GameFile_Construct, &file);
+    while (source[length] != '\0') length++;
 
-    str[1] = 0;
-    str[2] = 0;
-    str[3] = 0;
-    if ((uint8_t)CALL(String_Reserve, str, len, 1) != 0) {
-        char *d = (char *)str[1];
+    String_Reset(&name);
+    if ((uint8_t)CALL(String_Reserve, &name, length, 1) != 0) {
+        char *text = name.text;
         uint32_t i;
-        for (i = 0; i < len; i++) d[i] = src[i];
-        str[2] = len;
-        ((char *)str[1])[len] = 0;
+        for (i = 0; i < length; i++) text[i] = source[i];
+        name.length = length;
+        name.text[length] = '\0';
     }
 
-    ret = CALL(GameFile_LoadInSearchPaths, obj, str);
-    flag = (ret == 0);
+    result = CALL(GameFile_LoadInSearchPaths, &file, &name);
+    failed = (result == 0);
 
-    if (str[1] != 0) {
-        char *p = (char *)str[1];
-        uint8_t c = (uint8_t)p[-1];
-        if (c == 0 || c == 0xff) {
-            CALL(Mem_Free, p - 1);
+    if (name.text != NULL) {
+        char *text = name.text;
+        uint8_t users = text[-1];
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, text - 1);
         } else {
-            p[-1] = (char)(c - 1);
+            text[-1] = users - 1;
         }
     }
-    str[1] = 0;
-    str[2] = 0;
-    str[3] = 0;
+    name.text = NULL;
+    name.length = 0;
+    name.room = 0;
 
-    if (flag) {
-        uint8_t *p = (uint8_t *)CALL(GameFile_GetData, obj);
+    if (failed) {
+        uint8_t *data = (uint8_t *)CALL(GameFile_GetData, &file);
         Config_HasRegionFile = 1;
-        val = (uint8_t)(*p >> 4);
+        value = data[0] >> 4;
     }
-    CALL(Language_Set, (uint32_t)((uint32_t)val % 6));
-    return CALL(GameFile_Destruct, obj);
+    CALL(Language_Set, value % 6);
+    return CALL(GameFile_Destruct, &file);
 }

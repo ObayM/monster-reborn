@@ -17,7 +17,7 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, Run_Ritual, (Sub_5999d0_Arg *self)) {
     switch (Ask_RunStep) {
     case 99: {
         uint32_t player = self->unk2 & 1;
-        CALL(Summon_SpecialAsk, player, 0xa55c90u, 1u, 1u, 0xbu,
+        CALL(Summon_SpecialAsk, player, ADDR(Run_Card), 1u, 1u, 0xbu,
                    (uint32_t)Ritual_Picked);
         return 0x62;
     }
@@ -32,11 +32,11 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, Run_Ritual, (Sub_5999d0_Arg *self)) {
             card = *(uint16_t *)(ADDR(Player_Hand) + 4u * (i + 0x351u * p));
             cid = CALL(Card_Kind, (uint32_t)(card & 0xfff));
             idx = CALL(Ritual_Find, (uint32_t)self->id);
-            data = ((uint32_t *)0x5ed060u)[idx] & 0x1fff;
+            data = ((uint32_t *)ADDR(Ritual_List))[idx] & 0x1fff;
             if ((cid & 0xffff) == data) {
                 p = self->unk2 & 1;
                 src = ADDR(Player_Hand) + 4u * (i + 0x351u * p);
-                CALL(Card_Copy, 0xa55c90u, src);
+                CALL(Card_Copy, ADDR(Run_Card), src);
                 Ritual_Picked = i;
                 return 0x63;
             }
@@ -126,7 +126,7 @@ GAME_FN(0x5999d0, CDECLCALL, uint16_t, Run_Ritual, (Sub_5999d0_Arg *self)) {
         player = self->unk2 & 1;
         if (CALL(Ritual_HasMonsterInHand, player, (uint32_t)idx) == 0) return 0;
 
-        cd = ((uint32_t *)0x5ed060u)[idx];
+        cd = ((uint32_t *)ADDR(Ritual_List))[idx];
         cl = (uint8_t)((cd >> 26) & 0x3f);
         GAME_VAR(uint8_t, ADDR(Ask_CostStep)) = 0xff;
         Ask_RunCount = cl;

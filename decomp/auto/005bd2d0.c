@@ -12,7 +12,7 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
     }
 
     GAME_VAR(uint16_t, ADDR(Net_Message)) = 0xf000u;
-    saved_esi = CALL(Net_ReadPacket, 0xa57f60u);
+    saved_esi = CALL(Net_ReadPacket, ADDR(Net_Message));
 
     if (saved_esi == 0u) {
         if (CALL(NetPeer_HasBothPlayers) == 0u) {
@@ -67,7 +67,7 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
             return 1u;
         }
         case 0xf05au:
-            CALL(MemCopy, 0xa55080u, 0xa57f62u, 0x14u);
+            CALL(MemCopy, ADDR(Summon_Target), ADDR(Net_Data), 0x14u);
             CALL(Summon_StartReceived);
             return 1u;
         case 0xf05bu:
@@ -85,7 +85,7 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
             cond = (2u < tmp) ? 1u : 0u;
             w2 = (uint16_t)(w1 ^ (uint16_t)((cond ^ ((uint32_t)w1 & 1u)) & 1u));
             Pending_HasCause = w2;
-            CALL(MemCopy, 0xa58264u, 0xa57f64u, 0x28u);
+            CALL(MemCopy, ADDR(Pending_Card), ADDR(Net_Data1), 0x28u);
             GAME_VAR(uint16_t, ADDR(Pending_TargetStep)) &= 0x00ffu;
             Pending_Questions |= 0x80000u;
             return 1u;
@@ -104,7 +104,7 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
             Pending_Questions |= 0x100000u;
             idx1 = (uint16_t)GAME_VAR(uint32_t, ADDR(Chain_Count));
             CALL(MemCopy, 0xa55b2cu + (uint32_t)idx1 * 20u,
-                       0xa57f62u, 0x14u);
+                       ADDR(Net_Data), 0x14u);
             check = Chain_Count;
             if (check > 1u) {
                 idx2 = (uint16_t)GAME_VAR(uint32_t, ADDR(Chain_Count));
@@ -115,7 +115,7 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
         }
         case 0xf081u: {
             Pending_Cause = 0u;
-            CALL(MemCopy, 0xa58264u, 0xa57f62u, saved_esi);
+            CALL(MemCopy, ADDR(Pending_Card), ADDR(Net_Data), saved_esi);
             GAME_VAR(uint16_t, ADDR(Pending_TargetStep)) &= 0xff00u;
             Pending_Questions |= 0x8000u;
             return 1u;
@@ -124,12 +124,12 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
             uint32_t idx;
             Pending_Questions |= 0x10000u;
             idx = (uint32_t)Chain_BuildState >> 8;
-            CALL(MemCopy, ADDR(Chain_Links) + idx * 20u, 0xa57f62u, 0x14u);
+            CALL(MemCopy, ADDR(Chain_Links) + idx * 20u, ADDR(Net_Data), 0x14u);
             return 1u;
         }
         case 0xf091u: {
             Pending_Cause = 0u;
-            CALL(MemCopy, 0xa58264u, 0xa57f62u, saved_esi);
+            CALL(MemCopy, ADDR(Pending_Card), ADDR(Net_Data), saved_esi);
             GAME_VAR(uint16_t, ADDR(Net_EventStep)) &= 0xffu;
             Pending_Questions |= 0x20000u;
             return 1u;
@@ -138,26 +138,26 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
             uint32_t idx;
             Pending_Questions |= 0x40000u;
             idx = (uint32_t)Chain_BuildState >> 8;
-            CALL(MemCopy, ADDR(Chain_Links) + idx * 20u, 0xa57f62u, 0x14u);
+            CALL(MemCopy, ADDR(Chain_Links) + idx * 20u, ADDR(Net_Data), 0x14u);
             return 1u;
         }
         case 0xf0a1u: {
             uint32_t flag, w62;
             flag = GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1u;
             w62 = (uint32_t)Net_Data;
-            CALL(Question_AskWith, flag, w62, 0xa57f64u, 8u);
+            CALL(Question_AskWith, flag, w62, ADDR(Net_Data1), 8u);
             GAME_VAR(uint8_t, ADDR(Question_State)) |= 0x01u;
             return 1u;
         }
         case 0xf0a2u:
-            CALL(MemCopy, 0xa57822u, 0xa57f62u, 0x10u);
+            CALL(MemCopy, ADDR(Question_Result), ADDR(Net_Data), 0x10u);
             Pending_Questions |= 0x4000u;
             return 1u;
         default:
             goto dispatch_fail;
         }
     } else if (cmd == 0xf056u) {
-        CALL(Chain_Receive, 1u, 0xa57f62u);
+        CALL(Chain_Receive, 1u, ADDR(Net_Data));
         Chain_AskStateHigh |= 0x40u;
         Pending_Questions |= 0x400u;
         return 1u;
@@ -175,13 +175,13 @@ GAME_FN(0x5bd2d0, CDECLCALL, uint32_t, Net_Receive, (void)) {
             Pending_Questions |= 0x400u;
             return 1u;
         case 0xf053u:
-            CALL(Chain_Receive, 0u, 0xa57f62u);
+            CALL(Chain_Receive, 0u, ADDR(Net_Data));
             Chain_AskStateHigh |= 0x40u;
             Pending_Questions |= 0x400u;
             return 1u;
         case 0xf054u: {
             uint16_t w;
-            CALL(MemCopy, 0xa55d28u, 0xa57f62u, 0x14u);
+            CALL(MemCopy, ADDR(Chain_AnsweredCard), ADDR(Net_Data), 0x14u);
             w = Chain_AskStep;
             Chain_AskStep = (uint16_t)((w & 0xff80u) | 0x80u);
             Pending_Questions |= 0x200u;

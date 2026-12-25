@@ -15,7 +15,7 @@ GAME_FN(0x48d4c0, THISCALL, uint32_t, Tutorial_Destruct, (uint8_t *self)) {
     CALL(String_Tidy, (uint8_t *)(self + 0x1f4), 1u);
 
     FIELD(uint32_t, self, 0x178) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (uint8_t *)(self + 0x178), 0x7fffffffu);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), (uint8_t *)(self + 0x178), 0x7fffffffu);
 
     CALL(OwnVec_DeleteAll, (uint8_t *)(self + 0x1d4));
     CALL(OwnVec_Clear, (uint8_t *)(self + 0x1d4));
@@ -25,7 +25,7 @@ GAME_FN(0x48d4c0, THISCALL, uint32_t, Tutorial_Destruct, (uint8_t *self)) {
     CALL(String_Tidy, (uint8_t *)(self + 0x150), 1u);
 
     FIELD(uint32_t, self, 0xd4) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (uint8_t *)(self + 0xd4), 0x7fffffffu);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), (uint8_t *)(self + 0xd4), 0x7fffffffu);
 
     {
         uint32_t first = FIELD(uint32_t, self, 0x134);
@@ -50,7 +50,7 @@ GAME_FN(0x48d4c0, THISCALL, uint32_t, Tutorial_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xa8) = 0;
 
     FIELD(uint32_t, self, 0x20) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (uint8_t *)(self + 0x20), 0x7fffffffu);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), (uint8_t *)(self + 0x20), 0x7fffffffu);
     CALL(OwnVec_DeleteAll, (uint8_t *)(self + 0x7c));
     CALL(OwnVec_Clear, (uint8_t *)(self + 0x7c));
     CALL(AssetList_Destruct, (uint8_t *)(self + 0x20));

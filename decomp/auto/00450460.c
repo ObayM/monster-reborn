@@ -24,7 +24,7 @@ GAME_FN(0x450460, THISCALL, uint32_t, ActivateEffect_Destruct, (uint8_t *self)) 
     sub = self + 0x20;
     FIELD(uint32_t, sub, 0) = ADDR(ImageList_Vtable);
     {
-        uint32_t fn = GAME_VAR(uint32_t, 0x5da4c4);
+        uint32_t fn = GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14);
         CALL_THIS(fn, sub, 0x7fffffff);
     }
 

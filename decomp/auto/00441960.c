@@ -17,7 +17,7 @@ GAME_FN(0x441960, THISCALL, uint32_t, RitualDialog_Destruct, (RitualDialog *self
     FIELD(uint32_t, base, 0x16c) = 0;
     FIELD(uint32_t, base, 0x170) = 0;
     FIELD(uint32_t, base, 0xe8) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), base + 0xe8, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), base + 0xe8, 0x7fffffff);
     CALL(OwnVec_Erase, base + 0x144,
               FIELD(uint32_t, base, 0x148),
               FIELD(uint32_t, base, 0x14c));
@@ -25,7 +25,7 @@ GAME_FN(0x441960, THISCALL, uint32_t, RitualDialog_Destruct, (RitualDialog *self
     CALL(AssetList_Destruct, base + 0xe8);
     CALL(String_Tidy, base + 0xd8, 1);
     FIELD(uint32_t, base, 0x5c) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), base + 0x5c, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), base + 0x5c, 0x7fffffff);
     CALL(OwnVec_DeleteAll, base + 0xb8);
     CALL(OwnVec_Clear, base + 0xb8);
     CALL(AssetList_Destruct, base + 0x5c);

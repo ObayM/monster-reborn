@@ -52,10 +52,10 @@ GAME_FN(0x484330, THISCALL, uint32_t *, SideDeckScreen_Construct, (uint8_t *self
         VCALL(mini_list, 0x00, path.word[0], path.word[1], path.word[2], path.word[3]);
 
         Surface *full_picture = (Surface *)(uint32_t)CALL(ImageList_Get, CardArt_FullList, 0);
-        VCALL(full_picture, SURFACE_GET_SIZE, 0x5f2ffc, 0x5f3000);
+        VCALL(full_picture, SURFACE_GET_SIZE, ADDR(CardArt_FullWidth), ADDR(CardArt_FullHeight));
 
         Surface *mini_picture = (Surface *)(uint32_t)CALL(ImageList_Get, CardArt_MiniList, 0);
-        VCALL(mini_picture, SURFACE_GET_SIZE, 0x5f3004, 0x5f3008);
+        VCALL(mini_picture, SURFACE_GET_SIZE, ADDR(CardArt_MiniWidth), ADDR(CardArt_MiniHeight));
     }
 
     CALL(DeckCardInfo_Construct, self + 0xa0);

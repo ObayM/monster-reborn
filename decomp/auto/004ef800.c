@@ -3,7 +3,7 @@
 /* mixes a 16-bit word using a table lookup derived from a packed 16-bit parameter */
 GAME_FN(0x4ef800, THISCALL, uint32_t, Pixel565_AddFaded, (uint16_t *self, uint16_t *param)) {
     uint32_t index = (((uint32_t)((uint8_t *)param)[2] & 0xf) << 16) + (uint32_t)param[0];
-    uint32_t lookup = *(const uint16_t *)(0x62ee04 + index * 2);
+    uint32_t lookup = *(const uint16_t *)(ADDR(Pixel_Scale565) + index * 2);
     uint32_t current = self[0];
 
     uint32_t v = ((lookup ^ current) >> 1) & 0x7bef;

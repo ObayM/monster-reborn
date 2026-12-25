@@ -71,7 +71,7 @@ GAME_FN(0x556f20, CDECLCALL, uint32_t, Wipe_SwayRows1,
 
         if (mode <= 3u) {
             uint32_t index = (table_base + current) & 0x1ffu;
-            uint32_t table_value = (uint32_t)((int32_t *)(uintptr_t)0xa52ee8)[index];
+            uint32_t table_value = (uint32_t)Math_Cosines[index];
             uint32_t product = table_value * (0xffu - (uint32_t)amount);
             int32_t shifted = Sar16(product << 1);
             uint32_t row_x = x + (uint32_t)shifted;

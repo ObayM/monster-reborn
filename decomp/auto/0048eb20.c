@@ -14,7 +14,7 @@ GAME_FN(0x48eb20, THISCALL, uint32_t, AudioReaderFactory_LoadPlugin, (uint32_t s
     uint32_t object;
     uint32_t object_vtbl;
 
-    CALL(Lockable_Enter, (uint8_t *)0x5f3418);
+    CALL(Lockable_Enter, (uint8_t *)ADDR(PluginLock));
 
     memory = CALL(Mem_Alloc, 0x18u);
     FIELD(uint32_t, frame, 0x8) = memory;
@@ -58,5 +58,5 @@ GAME_FN(0x48eb20, THISCALL, uint32_t, AudioReaderFactory_LoadPlugin, (uint32_t s
     FIELD(uint32_t, frame, 0x10) = 0;
     FIELD(uint32_t, frame, 0xc) = ADDR(BaseRef_Vtable);
 
-    return CALL(Lockable_Leave, 0x5f3418u);
+    return CALL(Lockable_Leave, ADDR(PluginLock));
 }

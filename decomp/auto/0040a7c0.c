@@ -38,7 +38,7 @@ GAME_FN(0x40a7c0, CDECLCALL, void, Command_TossCoin, (void)) {
         *(uint32_t *)(ref + 0) = ADDR(EffectRef_Vtable);
         *(uint32_t *)(ref + 0xc) = 0;
         *(uint32_t *)(ref + 0x8) = 0;
-        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), (uint32_t)ref);
+        CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), (uint32_t)ref);
 
         if (res != 0) {
             *(uint32_t *)(ref + 4) = res;

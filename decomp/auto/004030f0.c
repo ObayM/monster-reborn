@@ -29,7 +29,7 @@ GAME_FN(0x4030f0, CDECLCALL, void, BustUp_OnCardPlayed, (uint32_t player, uint32
         uint32_t type = CALL(Card_Type, id) & 0xffff;
         if (type == TYPE_TRAP) {
             character = 4;
-            sound = (CALL(Random_Next, (uint32_t *)0x5f25e8) & 1) + 0x10000052;
+            sound = (CALL(Random_Next, (uint32_t *)ADDR(Rand_Twister)) & 1) + 0x10000052;
         } else if (type == TYPE_SPELL) {
             CALL(BustUp_Play, 4, 0x10000057);
             return;

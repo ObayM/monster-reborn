@@ -37,11 +37,11 @@ GAME_FN(0x456b90, THISCALL, void, DiceEffect_Draw, (uint8_t *self, uint32_t arg)
         sine = 0;
     } else if (v2 < 0x100) {
         uint32_t idx = (((uint32_t)v2 & 0xffu) - 0x80u) & 0x1ffu;
-        sine = ((int32_t *)(uintptr_t)0xa52ee8)[idx] >> 7;
+        sine = Math_Cosines[idx] >> 7;
         F[0x10 / 4] = (uint32_t)sine;
     } else if (v2 < 0x180) {
         uint32_t idx = ((((uint32_t)v2 * 2u) & 0xffu) - 0x80u) & 0x1ffu;
-        sine = ((int32_t *)(uintptr_t)0xa52ee8)[idx] >> 9;
+        sine = Math_Cosines[idx] >> 9;
         F[0x10 / 4] = (uint32_t)sine;
     }
 

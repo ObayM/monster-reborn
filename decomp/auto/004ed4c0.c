@@ -17,7 +17,7 @@ typedef struct {
 _Static_assert(offsetof(KeyedBlendCtx, level) == 4 && offsetof(KeyedBlendCtx, level2) == 8, "KeyedBlendCtx");
 
 /* the precomputed blend results, indexed by the multiply result's high nibble and the color */
-#define BLEND_TABLE ((const uint16_t *)0x82ee04)
+#define BLEND_TABLE ((const uint16_t *)ADDR(Pixel_Scale555))
 
 /* remaps the source pixel through two blend tables and writes the sum of both to the destination */
 GAME_FN(0x4ed4c0, THISCALL, void, Keyed555_MixTwoAlphas, (KeyedBlendCtx *self, uint16_t *out, SrcPixel24 *src)) {

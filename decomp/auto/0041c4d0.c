@@ -47,14 +47,14 @@ GAME_FN(0x41c4d0, THISCALL, uint32_t, DuelDetail_Destruct, (DuelDetail *self)) {
     CALL(AssetList_Destruct, &self->pictures.list);
 
     self->info.vtbl = ADDR(CardInfo_Vtable);
-    FIELD(uint32_t, self->info.text_sprite, 0) = 0x5da90c;  /* the TextSprite's vtable */
+    FIELD(uint32_t, self->info.text_sprite, 0) = (ADDR(TextLayoutRef_BaseVtable) + 0x30);  /* the TextSprite's vtable */
     CALL(Font_Destruct, &self->info.text_sprite[0x80]);
     CALL(Surface_Destruct, self->info.text_sprite);
 
     CALL(SharedRef_DestructTextLayout, &self->info.text_layout.layout);
     self->info.text_layout.vtbl = ADDR(TextLayoutRef_BaseVtable);
 
-    self->info.style.vtbl = 0x5da904;
+    self->info.style.vtbl = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
     CALL(SharedRef_Release, &self->info.style);
     self->info.style.vtbl = ADDR(BaseRef_Vtable);
 

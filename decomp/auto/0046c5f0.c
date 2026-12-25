@@ -70,7 +70,7 @@ GAME_FN(0x46c5f0, THISCALL, uint32_t, TrunkPanel_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x01a4) = 0u;
 
     FIELD(uint32_t, self, 0x011c) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x011c, 0x7fffffffu);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x011c, 0x7fffffffu);
     CALL(OwnVec_DeleteAll, self + 0x0178);
     CALL(OwnVec_Clear, self + 0x0178);
     CALL(AssetList_Destruct, self + 0x011c);
@@ -78,7 +78,7 @@ GAME_FN(0x46c5f0, THISCALL, uint32_t, TrunkPanel_Destruct, (uint8_t *self)) {
     CALL(String_Tidy, self + 0x00f0, 1u);
 
     FIELD(uint32_t, self, 0x0074) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x0074, 0x7fffffffu);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x0074, 0x7fffffffu);
     CALL(OwnVec_DeleteAll, self + 0x00d0);
     CALL(OwnVec_Clear, self + 0x00d0);
     CALL(AssetList_Destruct, self + 0x0074);

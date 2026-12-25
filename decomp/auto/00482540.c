@@ -29,8 +29,8 @@ GAME_FN(0x482540, THISCALL, uint32_t, Registry_SetString, (
     uint32_t data = arg9;
 
     uint32_t status = WIN32(RegSetValueExA,
-                               slot, name ? name : 0x5da40c, 0, 1,
-                               data ? data : 0x5da40c, arg10);
+                               slot, name ? name : ADDR(String_Empty), 0, 1,
+                               data ? data : ADDR(String_Empty), arg10);
 
     ReleaseStringRef(arg1);
 

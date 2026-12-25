@@ -98,7 +98,7 @@ GAME_FN(0x48c3a0, THISCALL, void, Balloon_Show,
         CALL_THIS(fn, self->text_layout);
     }
 
-    ref.vtbl = 0x5da904;
+    ref.vtbl = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
 
     {
         uint32_t next = ref.next;

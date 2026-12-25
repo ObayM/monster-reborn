@@ -18,7 +18,7 @@ GAME_FN(0x47ce00, THISCALL, void, AlbumScrollBar_Destruct, (AlbumScrollBar *self
 
     Layout *pictures = &self->pictures;
     pictures->list.vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), pictures, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), pictures, 0x7fffffff);
     Vector *images = &pictures->list.images;
     CALL(OwnVec_Erase, images, (OwnedPtr *)images->first, (OwnedPtr *)images->last);
     CALL(OwnVec_Clear, images);

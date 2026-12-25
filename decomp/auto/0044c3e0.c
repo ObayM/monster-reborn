@@ -75,7 +75,7 @@ GAME_FN(0x44c3e0, THISCALL, uint8_t *, DuelField_Construct, (DuelField *self)) {
     CALL(Vector_Construct, overlays + 4);
     FIELD(uint32_t, overlays, 0x0) = ADDR(ObjectList_Vtable);
     map_entry = (uint32_t)overlays;
-    CALL(Map_InsertObjectList, (uint8_t *)0x5f3328, map_key, &map_entry);
+    CALL(Map_InsertObjectList, (uint8_t *)ADDR(ObjectList_Set), map_key, &map_entry);
 
     self->tutorial.obj = 0;
     self->tutorial.vtbl = ADDR(TutorialRef_Vtable);

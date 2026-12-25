@@ -16,6 +16,6 @@ static void DestroyStringVector(void *obj) {
 /* shared-ref destructor: the last holder destroys a vector of strings */
 GAME_FN(0x45b760, THISCALL, void, SharedRef_DestructStringList, (SharedRef *self)) {
     self->vtbl = ADDR(StringListRef_Vtable);
-    SHARED_REF_LEAVE(self, DestroyStringVector)
+    SHARED_REF_LEAVE(self, DestroyStringVector(obj))
     self->vtbl = ADDR(BaseRef_Vtable);
 }

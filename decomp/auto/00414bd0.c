@@ -19,7 +19,7 @@ GAME_FN(0x414bd0, THISCALL, uint32_t, BustUpSummon_Destruct, (BustUpSummon *self
     self->pictures.name.room = 0;
 
     list->vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), list, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), list, 0x7fffffff);
 
     uint8_t *first = list->images.first;
     uint8_t *last = list->images.last;

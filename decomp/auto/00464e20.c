@@ -30,7 +30,7 @@ GAME_FN(0x464e20, THISCALL, void, DeckTable_AppendTrunkEntry, (uint8_t *self, ui
     shown_ref->prev = NULL;
     shown_ref->next = NULL;
     shown_ref->vtbl = ADDR(ArrayRef_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5db834), shown_ref);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ArrayRef_Vtable) + 0x4), shown_ref);
     if (entry) {
         shown_ref->node = entry;
         shown_ref->prev = shown_ref;
@@ -51,7 +51,7 @@ GAME_FN(0x464e20, THISCALL, void, DeckTable_AppendTrunkEntry, (uint8_t *self, ui
     all_ref->vtbl = ADDR(ArrayRef_Vtable);
     all_ref->prev = NULL;
     all_ref->next = NULL;
-    CALL_THIS(GAME_VAR(uint32_t, 0x5db834), all_ref);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ArrayRef_Vtable) + 0x4), all_ref);
     if (entry) {
         all_ref->node = entry;
         all_ref->prev = all_ref;

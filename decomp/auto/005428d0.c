@@ -214,7 +214,7 @@ L:
     SR[3] = 0;
     SR[2] = 0;
     CALL(SharedRef_Set, (uint32_t)SR, obj);
-    CALL(Vector_InsertArchive, 0x5f6d98, ArchiveCache_Last, (uint32_t)SR);
+    CALL(Vector_InsertArchive, ADDR(ArchiveCache_List), ArchiveCache_Last, (uint32_t)SR);
     CALL(SharedRef_DestructArchive, (uint32_t)SR);
 
 search:

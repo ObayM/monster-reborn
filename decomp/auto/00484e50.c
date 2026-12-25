@@ -24,7 +24,7 @@ static void SharedRefDtor_484e50(uint32_t *p, uint32_t vt) {
 static void SubObjDtor_484e50(uint32_t esi) {
     CALL(String_Tidy, esi + 0x7c, 1);
     FIELD(uint32_t, esi, 0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), esi, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), esi, 0x7fffffff);
     CALL(OwnVec_DeleteAll, esi + 0x5c);
     CALL(OwnVec_Clear, esi + 0x5c);
     CALL(AssetList_Destruct, esi);

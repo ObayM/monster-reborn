@@ -2,7 +2,7 @@
 
 /* draws the window, then its buttons while it is open */
 GAME_FN(0x475280, THISCALL, void, WarningWindow_Draw, (WarningWindow *self, void *target)) {
-    const uint32_t *counts = (const uint32_t *)0x5db7a0;
+    const uint32_t *counts = (const uint32_t *)ADDR(WarningWindow_ButtonCounts);
 
     CALL(Panel_DrawWindow, self, target, &self->text);
     if (self->panel.state != PANEL_OPEN) return;

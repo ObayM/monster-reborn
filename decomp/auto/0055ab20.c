@@ -1,7 +1,7 @@
 #include "../decomp.h"
 
 /* the sine/cosine table Wipe_EnsureTables fills in, 512 fixed-point entries */
-#define ROT_TABLE ((int32_t *)0x00a52ee8)
+#define ROT_TABLE ((int32_t *)ADDR(Math_Cosines))
 
 /* arithmetic shift right by 16 */
 static int32_t Sar16(int32_t value)

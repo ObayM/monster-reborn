@@ -2,7 +2,7 @@
 
 GAME_FN(0x57e3c0, CDECLCALL, uint32_t, Chain_CanUseInHand, (uint32_t arg1, uint32_t arg2, uint32_t arg3)) {
     uint32_t idx = arg3 + (arg2 & 1u) * 0x351u;
-    uint32_t v = ((const uint32_t *)0xa56434u)[idx];
+    uint32_t v = ((const uint32_t *)ADDR(Player_Hand))[idx];
     uint16_t loc[10] = {0};
     const uint8_t *p1 = (const uint8_t *)arg1;
     uint16_t c = (uint16_t)((arg2 & 1u) | 0x16u);

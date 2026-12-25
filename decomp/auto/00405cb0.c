@@ -108,14 +108,14 @@ GAME_FN(0x405cb0, CDECLCALL, void, Command_PlaySpell, (void)) {
         uint16_t to_arg;
 
         if (RunFieldEffects()) return;
-        CALL(Card_Copy, 0xa558b0, ADDR(Player_Hand) + 4 * (hand_index + (player & 1) * 0x351));
+        CALL(Card_Copy, ADDR(Moving_Card), ADDR(Player_Hand) + 4 * (hand_index + (player & 1) * 0x351));
         from = (((hand_index | (face_up << 9)) << 6) | (player & 1) | 0x16) & 0xffff;
         to = (((((zone & 0xff) | (face_up << 9)) << 5) | (place_base & 0x1f)) << 1 | (player & 1)) & 0xffff;
         from_arg = from;
         to_arg = (uint16_t)to;
         CALL(Card_TakeAway, from & 1, (from >> 1) & 0x1f, (from >> 6) & 0xff);
         place = place_base + zone;
-        CALL(Place_PutSpell, player, place, 0xa558b0, face_up);
+        CALL(Place_PutSpell, player, place, ADDR(Moving_Card), face_up);
         CALL(Command_ShowCardMove, id, (uint32_t)&from_arg, (uint32_t)&to_arg);
         if (how == 0 && face_up != 0) {
             CALL(Place_SetFlag, player, place, PLACE_FLAG_IN_USE, 1);

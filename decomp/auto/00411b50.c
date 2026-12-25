@@ -132,7 +132,7 @@ GAME_FN(0x411b50, STDCALL, uint32_t, App_Main,
         CALL(WinApp_Construct, (uint32_t)(frame + 0x28));
         FIELD(uint32_t, frame, 0x28) = ADDR(App_Vtable);
         FIELD(uint32_t, frame, 0x2c) = ADDR(GameThread_Vtable);
-        CALL_THIS(GAME_VAR(uint32_t, 0x5da6dc), (uint32_t)(frame + 0x28));
+        CALL_THIS(GAME_VAR(uint32_t, ADDR(App_Vtable) + 0x4), (uint32_t)(frame + 0x28));
         CALL(WinApp_Destruct, (uint32_t)(frame + 0x2c));
     }
 

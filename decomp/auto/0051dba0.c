@@ -4,7 +4,7 @@
 GAME_FN(0x51dba0, THISCALL, uint32_t, Tinted555_Add,
         (Tint *self, uint16_t *dest, uint32_t *src)) {
     const uint8_t *mulTable = (const uint8_t *)ADDR(Pixel_MulTable);
-    const uint16_t *palette = (const uint16_t *)0x82ee04;
+    const uint16_t *palette = (const uint16_t *)ADDR(Pixel_Scale555);
 
     uint32_t value = *src;
     uint32_t base = (uint32_t)(uint8_t)self->level << 8;

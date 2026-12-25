@@ -14,7 +14,7 @@ GAME_FN(0x486f70, THISCALL, uint32_t, TributeMark_Destruct, (TributeMark *self))
     }
     String_Reset(&self->pictures.name);
     self->pictures.list.vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), &self->pictures.list, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), &self->pictures.list, 0x7fffffff);
     CALL(OwnVec_Erase, &self->pictures.list.images,
               self->pictures.list.images.first,
               self->pictures.list.images.last);

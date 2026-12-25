@@ -51,18 +51,18 @@ GAME_FN(0x5ba4d0, CDECLCALL, uint32_t, Effect_QueueInResponse, (uint32_t param_1
 
     i = 0;
     for (;;) {
-        b = ((uint8_t *)0xa55c96)[i] & 0x3f;
+        b = ((uint8_t *)ADDR(Trigger_Kinds))[i] & 0x3f;
         ecx = ((uint32_t)buf[1]) & 0xf03fu;
-        arr_low = ((uint16_t *)0xa55ca8)[i * 2];
+        arr_low = ((uint16_t *)ADDR(Trigger_Places))[i * 2];
         buf[1] = (uint16_t)(ecx | (b << 6));
 
-        arr_post = ((uint32_t *)0xa55ca8)[i];
+        arr_post = ((uint32_t *)ADDR(Trigger_Places))[i];
         buf[8] = (uint16_t)arr_low;
         buf[9] = (uint16_t)(arr_post >> 16);
 
         if (CALL(Effect_CanActivate, buf, 0u, param_3) != 0) {
             w1 = (uint32_t)buf[1];
-            arr_post = ((uint32_t *)0xa55ca8)[i];
+            arr_post = ((uint32_t *)ADDR(Trigger_Places))[i];
             w0 = (uint32_t)buf[0];
 
             edx = w1 & 0xfc0;

@@ -1,63 +1,63 @@
 #include "../decomp.h"
 
-/* destructor: tears down members at +0xac (shared ref), +0x20 (string-like), +0x7c (vector), then base dtor */
+/* Releases the picture reference, layout name and image list before destroying the base objects. */
 GAME_FN(0x416890, THISCALL, uint32_t, BustUpReaction_Destruct, (uint8_t *self)) {
-    uint8_t *ref = self + 0xac;
-    uint8_t *sub = self + 0x20;
-    uint8_t *vec = sub + 0x5c;
-    uint32_t cur, obj, begin, end, p;
-    uint8_t cnt;
+    uint8_t *picture_ref = self + 0xac;
+    uint8_t *layout = self + 0x20;
+    uint8_t *images = layout + 0x5c;
+    uint32_t next, object, first, last, entry;
+    uint8_t users;
 
-    FIELD(uint32_t, ref, 0) = ADDR(BustUpPictureRef_Vtable);
-    cur = FIELD(uint32_t, ref, 8);
-    if (cur != 0) {
-        if (cur == (uint32_t)ref) {
-            obj = FIELD(uint32_t, ref, 4);
-            if (obj != 0) {
-                CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, obj, 0), 0), obj, 1);
+    FIELD(uint32_t, picture_ref, 0) = ADDR(BustUpPictureRef_Vtable);
+    next = FIELD(uint32_t, picture_ref, 8);
+    if (next != 0) {
+        if (next == (uint32_t)picture_ref) {
+            object = FIELD(uint32_t, picture_ref, 4);
+            if (object != 0) {
+                CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, object, 0), 0), object, 1);
             }
         } else {
-            FIELD(uint32_t, cur, 0xc) = FIELD(uint32_t, ref, 0xc);
-            FIELD(uint32_t, FIELD(uint32_t, ref, 0xc), 8) = FIELD(uint32_t, ref, 8);
+            FIELD(uint32_t, next, 0xc) = FIELD(uint32_t, picture_ref, 0xc);
+            FIELD(uint32_t, FIELD(uint32_t, picture_ref, 0xc), 8) = FIELD(uint32_t, picture_ref, 8);
         }
-        FIELD(uint32_t, ref, 0xc) = 0;
-        FIELD(uint32_t, ref, 8) = 0;
+        FIELD(uint32_t, picture_ref, 0xc) = 0;
+        FIELD(uint32_t, picture_ref, 8) = 0;
     }
-    FIELD(uint32_t, ref, 4) = 0;
-    FIELD(uint32_t, ref, 0) = ADDR(BaseRef_Vtable);
+    FIELD(uint32_t, picture_ref, 4) = 0;
+    FIELD(uint32_t, picture_ref, 0) = ADDR(BaseRef_Vtable);
 
-    cur = FIELD(uint32_t, sub, 0x80);
-    if (cur != 0) {
-        cnt = FIELD(uint8_t, cur - 1, 0);
-        if (cnt == 0 || cnt == 0xff) {
-            CALL(Mem_Free, cur - 1);
+    next = FIELD(uint32_t, layout, 0x80);
+    if (next != 0) {
+        users = FIELD(uint8_t, next - 1, 0);
+        if (users == 0 || users == 0xff) {
+            CALL(Mem_Free, next - 1);
         } else {
-            FIELD(uint8_t, cur - 1, 0) = (uint8_t)(cnt - 1);
+            FIELD(uint8_t, next - 1, 0) = (uint8_t)(users - 1);
         }
     }
-    FIELD(uint32_t, sub, 0x80) = 0;
-    FIELD(uint32_t, sub, 0x84) = 0;
-    FIELD(uint32_t, sub, 0x88) = 0;
-    FIELD(uint32_t, sub, 0) = ADDR(ImageList_Vtable);
+    FIELD(uint32_t, layout, 0x80) = 0;
+    FIELD(uint32_t, layout, 0x84) = 0;
+    FIELD(uint32_t, layout, 0x88) = 0;
+    FIELD(uint32_t, layout, 0) = ADDR(ImageList_Vtable);
 
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), sub, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), layout, 0x7fffffff);
 
-    end = FIELD(uint32_t, sub, 0x64);
-    begin = FIELD(uint32_t, sub, 0x60);
-    (void)end;
+    last = FIELD(uint32_t, layout, 0x64);
+    first = FIELD(uint32_t, layout, 0x60);
+    (void)last;
 
-    CALL_THIS(AT_OwnVec_DestroyRange, vec, begin, FIELD(uint32_t, vec, 8));
-    FIELD(uint32_t, vec, 8) = begin;
-    p = FIELD(uint32_t, vec, 4);
-    while (p != begin) {
-        CALL(OwnedPtr_Delete, p, 0);
-        p += 8;
+    CALL_THIS(AT_OwnVec_DestroyRange, images, first, FIELD(uint32_t, images, 8));
+    FIELD(uint32_t, images, 8) = first;
+    entry = FIELD(uint32_t, images, 4);
+    while (entry != first) {
+        CALL(OwnedPtr_Delete, entry, 0);
+        entry += 8;
     }
-    CALL(Mem_Free, FIELD(uint32_t, vec, 4));
-    FIELD(uint32_t, vec, 4) = 0;
-    FIELD(uint32_t, vec, 8) = 0;
-    FIELD(uint32_t, vec, 0xc) = 0;
+    CALL(Mem_Free, FIELD(uint32_t, images, 4));
+    FIELD(uint32_t, images, 4) = 0;
+    FIELD(uint32_t, images, 8) = 0;
+    FIELD(uint32_t, images, 0xc) = 0;
 
-    CALL(AssetList_Destruct, sub);
+    CALL(AssetList_Destruct, layout);
     return CALL(ScreenObject_Destruct, self);
 }

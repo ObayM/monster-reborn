@@ -16,7 +16,7 @@ GAME_FN(0x44a550, THISCALL, uint32_t, DeckStore_ReadMyDeck, (DeckStore *self, ui
         for (int i = 0; i < 8; i++)
             CALL(Vector_InsertByte, &self->buffer.flag, self->buffer.length, stamp + i);
     }
-    CALL(Stream_XferDeck, &self->buffer, 0xa54e60);
+    CALL(Stream_XferDeck, &self->buffer, ADDR(Deck_Main));
     if (FIELD(uint8_t, self, 0x28) == 0 && CALL(Deck_RemoveForbidden) != 0)
         return 0xb;
     return 0;

@@ -10,7 +10,7 @@ static void StoreU32_41eed0(uint32_t addr, uint32_t value) {
 
 /* inline SharedRef release with vtable resets; volatile accesses preserve unaligned overlap semantics */
 static void InlineSharedRefRelease_41eed0(uint32_t p) {
-    StoreU32_41eed0(p, 0x5da880);
+    StoreU32_41eed0(p, ADDR(CardPictureRef_Vtable));
     uint32_t next = LoadU32_41eed0(p + 8);
 
     if (next != 0) {
@@ -34,7 +34,7 @@ static void InlineSharedRefRelease_41eed0(uint32_t p) {
     }
 
     StoreU32_41eed0(p + 4, 0);
-    StoreU32_41eed0(p, 0x5da448);
+    StoreU32_41eed0(p, ADDR(BaseRef_Vtable));
 }
 
 /* destructor of an object containing four shared refs and one ref released through SharedRef_Release */
@@ -60,11 +60,11 @@ GAME_FN(0x41eed0, THISCALL, void, CardArt_Destruct, (uint32_t *self)) {
     InlineSharedRefRelease_41eed0(base + 0x28);
     InlineSharedRefRelease_41eed0(base + 0x18);
 
-    StoreU32_41eed0(base + 8, 0x5da880);
+    StoreU32_41eed0(base + 8, ADDR(CardPictureRef_Vtable));
     CALL(SharedRef_Release, base + 8);
-    StoreU32_41eed0(base + 8, 0x5da448);
+    StoreU32_41eed0(base + 8, ADDR(BaseRef_Vtable));
 
-    StoreU32_41eed0(base, 0x5da888);
+    StoreU32_41eed0(base, ADDR(CardArt_Vtable));
 
     uint32_t count = CardArt_Users - 1;
     CardArt_Users = count;

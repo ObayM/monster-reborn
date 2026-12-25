@@ -21,7 +21,7 @@ GAME_FN(0x415f30, THISCALL, uint32_t, BustUpResult_DestructBase, (uint8_t *self)
 
     FIELD(uint32_t, self, 0x1c) = ADDR(ImageList_Vtable);
 
-    uint32_t fn = GAME_VAR(uint32_t, 0x5da4c4);
+    uint32_t fn = GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14);
     CALL_THIS(fn, (uint8_t *)obj, 0x7fffffff);
 
     uint32_t begin = FIELD(uint32_t, self, 0x7c);

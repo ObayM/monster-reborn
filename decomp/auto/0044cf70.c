@@ -22,7 +22,7 @@ GAME_FN(0x44cf70, THISCALL, uint32_t, CardViews_Destruct, (uint32_t this_ptr)) {
     *(uint32_t *)(self + 0x960) = 0;
 
     *(uint32_t *)(self + 0x8d8) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (uint32_t)(self + 0x8d8), 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), (uint32_t)(self + 0x8d8), 0x7fffffff);
 
     uint32_t ebx = *(uint32_t *)(self + 0x938);
     uint32_t end = *(uint32_t *)(self + 0x93c);

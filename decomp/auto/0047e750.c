@@ -60,7 +60,7 @@ GAME_FN(0x47e750, THISCALL, void, CardAlbum_DrawCards, (uint8_t *self, uint8_t *
                     m = ((m - 1) | 0xffffffc0u) + 1;
 
                 if (m != 0) {
-                    int32_t t1 = ((int32_t *)0xa52ee8)[((uint32_t)esi * 4u) & 0x1ff];
+                    int32_t t1 = Math_Cosines[((uint32_t)esi * 4u) & 0x1ff];
                     int32_t p = (int32_t)((uint32_t)t1 * (uint32_t)w) >> 16;
                     int32_t sg = p >> 31;
                     int32_t st[2];
@@ -71,7 +71,7 @@ GAME_FN(0x47e750, THISCALL, void, CardAlbum_DrawCards, (uint8_t *self, uint8_t *
                     int32_t x, y;
                     st[0] = (p ^ sg) - sg;
                     st[1] = CardArt_MiniHeight;
-                    t2 = ((int32_t *)0xa52ee8)[((uint32_t)esi * 4u - 0x80u) & 0x1ff];
+                    t2 = Math_Cosines[((uint32_t)esi * 4u - 0x80u) & 0x1ff];
                     g = GAME_VAR(uint8_t *, ADDR(CardArt_MiniList));
                     cy -= ((int32_t)((uint32_t)t2 << 5)) >> 16;
                     o50 = FIELD(uint8_t *, g, 0x50);

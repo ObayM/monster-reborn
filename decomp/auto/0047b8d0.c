@@ -13,7 +13,7 @@ GAME_FN(0x47b8d0, STDCALL, uint32_t, JapaneseTextFactory_CreateBox, (uint8_t *ou
         FIELD(uint32_t, box, 0x3c8) = 0;
         FIELD(uint8_t, box, 0x3d0) = 0;
         FIELD(uint32_t, box, 0x0) = ADDR(JapaneseTextBox_Vtable);
-        *(uint32_t *)layout_ref = 0x5dba64;
+        *(uint32_t *)layout_ref = (ADDR(JapaneseTextFactory_Vtable) + 0x4c);
 
         /* the hanging characters, a std::string passed by value */
         uint32_t chars[4];
@@ -38,8 +38,8 @@ GAME_FN(0x47b8d0, STDCALL, uint32_t, JapaneseTextFactory_CreateBox, (uint8_t *ou
 
         CALL(JapaneseText_SetHangingChars, box, chars[0], chars[1], chars[2], chars[3]);
         CALL(Surface_Construct, box + 0x3d4);
-        FIELD(uint32_t, box, 0x0) = 0x5dba4c;
-        *(uint32_t *)layout_ref = 0x5dba24;
+        FIELD(uint32_t, box, 0x0) = (ADDR(JapaneseTextFactory_Vtable) + 0x34);
+        *(uint32_t *)layout_ref = (ADDR(JapaneseTextFactory_Vtable) + 0xc);
     }
 
     SharedRef *ref = (SharedRef *)out;

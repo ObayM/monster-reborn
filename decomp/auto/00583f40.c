@@ -21,8 +21,8 @@ GAME_FN(0x583f40, CDECLCALL, uint32_t, Run_SummonNextForm, (Effect *effect)) {
     case 0x7e:
         return CALL(Event_Post, EVENT_OF(player, EVENT_SHUFFLE_DECK), 0, 0, 0) & 0xffff0000;
     case 0x7f:
-        CALL(Deck_GetCard, player, CALL(Card_FromKind, target), 0xa55c90);
-        return (CALL(Summon_SpecialAsk, player, 0xa55c90, 1, 1, 0xd, player) & 0xffff0000) | 0x7e;
+        CALL(Deck_GetCard, player, CALL(Card_FromKind, target), ADDR(Run_Card));
+        return (CALL(Summon_SpecialAsk, player, ADDR(Run_Card), 1, 1, 0xd, player) & 0xffff0000) | 0x7e;
     case 0x80:
         if (CALL(Deck_CountKind, player, target) == 0)
             return 0;

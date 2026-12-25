@@ -27,7 +27,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, Deck_GetCpuFileName, (uint8_t *out)) {
         if (count == 0) {
             pick = 0;
         } else {
-            pick = CALL(Random_Next, 0x5f25e8) % count;
+            pick = CALL(Random_Next, ADDR(Rand_Twister)) % count;
         }
 
         file = (const char *)((uint32_t *)0x5db0a8)[(idx - 3) * 7 + (int32_t)pick];
@@ -75,7 +75,7 @@ GAME_FN(0x44bbe0, CDECLCALL, uint8_t *, Deck_GetCpuFileName, (uint8_t *out)) {
             CALL(String_SetLength, name, len);
         }
 
-        pick = CALL(Random_Next, 0x5f25e8) % 5u;
+        pick = CALL(Random_Next, ADDR(Rand_Twister)) % 5u;
         value = ((int32_t *)0x5db158)[idx * 5 + (int32_t)pick];
         digits = CALL(String_FromInt64, number, (uint32_t)value,
                       (value < 0) ? 0xffffffffu : 0u, 3);

@@ -105,7 +105,7 @@ GAME_FN(0x480c60, THISCALL, void, PhaseName_Draw, (uint8_t *self, uint8_t *arg))
 
     if (time < 0x40) {
         uint32_t table_index = ((uint32_t)time * 2u) & 0x1ffu;
-        int32_t table_value = ((const int32_t *)0xa52ee8)[table_index];
+        int32_t table_value = Math_Cosines[table_index];
         int32_t spread = Sar32(table_value, 10);
         uint32_t angle = (uint32_t)time * 3u;
         uint32_t y = 300u - (uint32_t)(height / 2);
@@ -126,7 +126,7 @@ GAME_FN(0x480c60, THISCALL, void, PhaseName_Draw, (uint8_t *self, uint8_t *arg))
     if (time > 0x80) {
         if (time < 0x100) {
             uint32_t table_index = ((uint32_t)time - 0x80u) & 0x1ffu;
-            int32_t table_value = ((const int32_t *)0xa52ee8)[table_index];
+            int32_t table_value = Math_Cosines[table_index];
             int32_t spread = Sar32(table_value, 8);
             uint32_t y = 300u - (uint32_t)(height / 2);
             uint32_t x = (uint32_t)center - (uint32_t)(width / 2);

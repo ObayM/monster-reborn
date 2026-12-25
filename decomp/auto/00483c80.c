@@ -19,7 +19,7 @@ GAME_FN(0x483c80, THISCALL, uint32_t, DuelEndBanner_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x9c) = 0;
     FIELD(uint32_t, self, 0xa0) = 0;
     FIELD(uint32_t, self, 0x18) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), list, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), list, 0x7fffffff);
 
     uint32_t image_last = FIELD(uint32_t, self, 0x7c);
     uint32_t image_first = FIELD(uint32_t, self, 0x78);

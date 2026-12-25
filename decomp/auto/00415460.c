@@ -20,7 +20,7 @@ GAME_FN(0x415460, THISCALL, uint32_t, BustUpStart_DestructBase, (uint8_t *self))
     *(uint32_t *)(self + 0xa0) = 0;     /* pictures.name.room */
     *(uint32_t *)(self + 0x18) = ADDR(ImageList_Vtable);
 
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), pictures, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), pictures, 0x7fffffff);
 
     uint32_t begin = *(uint32_t *)(pictures + 0x60);   /* pictures.list.images.first */
     uint32_t end = *(uint32_t *)(pictures + 0x64);     /* pictures.list.images.last */

@@ -1,67 +1,65 @@
 #include "../decomp.h"
 
-/* builds a titled record from a game-image literal, feeds this context's entries to the log sink, and publishes flag 0x38 */
+/* logs every card the player owns into the trunk while holding the save mutex, then records the dry count */
 typedef struct SaveCtx SaveCtx;
 struct SaveCtx {
-    uint8_t pad00[0x1c];  /* 0x00 */
-    int32_t count;        /* 0x1c */
-    uint8_t pad20[0x18];  /* 0x20 */
-    uint8_t flag38;       /* 0x38 */
+    uint8_t pad00[0x1c];   /* 0x00 */
+    int32_t count;         /* 0x1c */
+    uint8_t cards[6][4];   /* 0x20  the card in the low half of each entry */
+    uint8_t dry_count;     /* 0x38 */
 };
-_Static_assert(offsetof(SaveCtx, count) == 0x1c && offsetof(SaveCtx, flag38) == 0x38, "SaveCtx");
+_Static_assert(offsetof(SaveCtx, count) == 0x1c && offsetof(SaveCtx, dry_count) == 0x38, "SaveCtx");
 
-typedef struct StrBuf16 StrBuf16;
-struct StrBuf16 {
-    uint8_t  alloc;   /* 0x00 */
-    uint8_t  pad[3];  /* 0x01 */
-    uint32_t ptr;     /* 0x04 */
-    uint32_t len;     /* 0x08 */
-    uint32_t res;     /* 0x0c */
+/* the std::string MSVC builds on the stack, its padding byte included */
+typedef struct StackString StackString;
+struct StackString {
+    uint8_t alloc;         /* 0x00 */
+    uint8_t pad[3];        /* 0x01 */
+    char *text;            /* 0x04 */
+    uint32_t length;       /* 0x08 */
+    uint32_t room;         /* 0x0c */
 };
-_Static_assert(offsetof(StrBuf16, ptr) == 4 && offsetof(StrBuf16, len) == 8 &&
-               offsetof(StrBuf16, res) == 0xc, "StrBuf16");
+_Static_assert(sizeof(StackString) == 0x10, "StackString");
 
 GAME_FN(0x445840, THISCALL, uint32_t, Prize_SaveCards, (SaveCtx *self)) {
-    uint32_t obj[2];
-    StrBuf16 sb;
-    const uint8_t *src = (const uint8_t *)STR(0x5ebac4, "Yu-Gi-Oh! Power of Chaos!!");
+    uint32_t mutex[2];
+    StackString title;
+    const uint8_t *text = (const uint8_t *)STR(0x5ebac4, "Yu-Gi-Oh! Power of Chaos!!");
     uint32_t len = 0;
     uint32_t i;
-    int32_t n;
 
-    CALL(Mutex_Construct, obj);
+    CALL(Mutex_Construct, mutex);
 
-    while (src[len] != 0) len++;
+    while (text[len] != 0) len++;
 
-    sb.alloc = ORIG_STACK(uint8_t, 0x13);
-    sb.pad[0] = 0; sb.pad[1] = 0; sb.pad[2] = 0;
-    sb.ptr = 0;
-    sb.len = 0;
-    sb.res = 0;
+    title.alloc = ORIG_STACK(uint8_t, 0x13);
+    title.pad[0] = 0;
+    title.pad[1] = 0;
+    title.pad[2] = 0;
+    title.text = NULL;
+    title.length = 0;
+    title.room = 0;
 
-    if ((uint8_t)CALL(String_Reserve, &sb, len, 1) != 0) {
-        uint8_t *dst = (uint8_t *)sb.ptr;
-        for (i = 0; i < len; i++) dst[i] = src[i];
-        sb.len = len;
+    if ((uint8_t)CALL(String_Reserve, &title, len, 1) != 0) {
+        uint8_t *dst = (uint8_t *)title.text;
+        for (i = 0; i < len; i++) dst[i] = text[i];
+        title.length = len;
         dst[len] = 0;
     }
 
-    CALL(Mutex_CreateAndWait, obj, (uint32_t)sb.alloc, sb.ptr, sb.len, sb.res);
+    CALL(Mutex_CreateAndWait, mutex, title.alloc, (uint32_t)title.text, title.length, title.room);
 
     CALL(Save_Reload);
 
-    n = self->count;
-    i = 0;
-    while ((int32_t)i < n) {
-        uint16_t w = *(const uint16_t *)((const uint8_t *)self + 0x20 + i * 4);
-        uint32_t arg = ((uint32_t)n & 0xffff0000u) | (uint32_t)w;
-        CALL(Trunk_AddCard, arg);
-        n = self->count;
-        i++;
+    int32_t count = self->count;
+    for (i = 0; (int32_t)i < count; i++) {
+        uint16_t card = *(const uint16_t *)self->cards[i];
+        CALL(Trunk_AddCard, ((uint32_t)count & 0xffff0000u) | card);
+        count = self->count;
     }
 
-    Prize_DryCount = self->flag38;
+    Prize_DryCount = self->dry_count;
     CALL_CDECL(0x5be090);
-    CALL_THIS(0x54d660, obj);
-    return CALL(Mutex_Destruct, obj);
+    CALL_THIS(0x54d660, mutex);
+    return CALL(Mutex_Destruct, mutex);
 }

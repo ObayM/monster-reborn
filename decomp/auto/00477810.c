@@ -7,7 +7,7 @@ GAME_FN(0x477810, THISCALL, void, Vector_PushNumberRef, (Vector *self, uint32_t 
     ref.vtbl = (uint32_t)ADDR(NumberRef_Vtable);
     ref.prev = NULL;
     ref.next = NULL;
-    CALL_THIS(GAME_VAR(uint32_t, 0x5db9ac), &ref);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(NumberRef_Vtable) + 0x4), &ref);
     if (number != 0) {
         ref.obj = (void *)(uintptr_t)number;
         ref.prev = &ref;

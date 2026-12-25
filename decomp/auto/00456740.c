@@ -27,7 +27,7 @@ GAME_FN(0x456740, THISCALL, uint32_t, LinkEffect_Draw, (uint8_t *self, uint32_t 
 
     uint32_t ti = (bp >= 0x80) ? (t * 2u) : t;
     ti &= 0x1ffu;
-    int32_t tab = ((const int32_t *)0xa52ee8)[ti];
+    int32_t tab = Math_Cosines[ti];
     *slot14 = (uint32_t)(div256_trunc(tab) + 0x100);
 
     int32_t scale = 0;

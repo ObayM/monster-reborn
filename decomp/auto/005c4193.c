@@ -9,9 +9,9 @@ GAME_FN(0x5c4193, CDECLCALL, int32_t, Crt_ToLower, (int32_t c)) {
         }
         return c;
     }
-    WIN32(InterlockedIncrement, 0xa5994c);
+    WIN32(InterlockedIncrement, ADDR(Locale_ReaderCount));
     if (Locale_SetterActive != 0) {
-        WIN32(InterlockedDecrement, 0xa5994c);
+        WIN32(InterlockedDecrement, ADDR(Locale_ReaderCount));
         CALL(Crt_Lock, 0x13);
         locked = 1;
     }
@@ -19,7 +19,7 @@ GAME_FN(0x5c4193, CDECLCALL, int32_t, Crt_ToLower, (int32_t c)) {
     if (locked) {
         CALL(Crt_Unlock, 0x13);
     } else {
-        WIN32(InterlockedDecrement, 0xa5994c);
+        WIN32(InterlockedDecrement, ADDR(Locale_ReaderCount));
     }
     return c;
 }

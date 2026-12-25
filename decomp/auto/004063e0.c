@@ -61,7 +61,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, Command_SpecialSummonBySerial, (void)) {
         FIELD(uint32_t, fr, 0x3c) = 0u;
         FIELD(uint32_t, fr, 0x38) = 0u;
 
-        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), (void *)(fr + 0x30));
+        CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), (void *)(fr + 0x30));
 
         if (obj2 != 0u) {
             FIELD(uint32_t, fr, 0x34) = obj2;
@@ -113,7 +113,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, Command_SpecialSummonBySerial, (void)) {
 
         uint32_t q = CALL(Card_At, r & 0xffu, byte1,
                                 high16 & 0xffffu);
-        CALL(Card_Copy, 0xa558b0u, q);
+        CALL(Card_Copy, ADDR(Moving_Card), q);
 
         uint32_t l30_old = FIELD(uint32_t, fr, 0x10);
         uint32_t l30_pack = ((byte1 & 0x1fu) | ((high16 & 0xffu) << 5)) << 1;
@@ -154,7 +154,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, Command_SpecialSummonBySerial, (void)) {
             ((FIELD(uint8_t, fr, 0x14) & 0xffu) << 8) |
             (FIELD(uint8_t, fr, 0x18) & 0xffu);
         CALL(Card_PutAt, l20 & 1u, (l20 >> 1) & 0x1fu,
-                   packedAB, 0xa558b0u);
+                   packedAB, ADDR(Moving_Card));
 
         uint32_t rec = Moving_Card & 0xfffu;
         CALL(CardAnim_MoveToPlace, rec, (uint32_t)(fr + 0x10),

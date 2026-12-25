@@ -19,7 +19,7 @@ GAME_FN(0x453080, THISCALL, uint32_t, DisableEffect_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, base, 0x84) = 0; /* 0x9c */
     FIELD(uint32_t, base, 0x88) = 0; /* 0xa0 */
     FIELD(uint32_t, base, 0x00) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), base, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), base, 0x7fffffff);
 
     /* the following loop at 0x45310a is unreachable: it starts with cmp edi,edi / je */
     {

@@ -27,7 +27,7 @@ GAME_FN(0x487b00, THISCALL, void, PlaceMarks_AddOrReleaseTribute, (PlaceMarks *s
     ref.obj = NULL;
     ref.prev = NULL;
     ref.next = NULL;
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &ref);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), &ref);
     if (mark != 0) {
         ref.obj = (void *)mark;
         ref.prev = &ref;

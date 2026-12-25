@@ -45,9 +45,9 @@ GAME_FN(0x483da0, THISCALL, uint32_t, DeckEdit_Construct, (uint8_t *self)) {
         VCALL(CardArt_MiniList, 0, text[0], text[1], text[2], text[3]);
 
         Surface *picture = (Surface *)CALL(ImageList_Get, CardArt_FullList, 0);
-        VCALL(picture, SURFACE_GET_SIZE, 0x5f2ffc, 0x5f3000);
+        VCALL(picture, SURFACE_GET_SIZE, ADDR(CardArt_FullWidth), ADDR(CardArt_FullHeight));
         picture = (Surface *)CALL(ImageList_Get, CardArt_MiniList, 0);
-        VCALL(picture, SURFACE_GET_SIZE, 0x5f3004, 0x5f3008);
+        VCALL(picture, SURFACE_GET_SIZE, ADDR(CardArt_MiniWidth), ADDR(CardArt_MiniHeight));
     }
 
     CALL(DeckCardInfo_Construct, self + 0xa0);

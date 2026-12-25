@@ -44,7 +44,7 @@ GAME_FN(0x441ea0, THISCALL, uint32_t, TypeDialog_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, q, 0x84) = 0;
     FIELD(uint32_t, q, 0x88) = 0;
     FIELD(uint32_t, q, 0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), q, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), q, 0x7fffffff);
 
     uint8_t *r = q + 0x5c;
     CALL(OwnVec_DeleteAll, r);

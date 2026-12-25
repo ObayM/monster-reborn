@@ -8,7 +8,7 @@ GAME_FN(0x490260, THISCALL, uint32_t, Music_CountPlayed, (uint8_t *self)) {
     uint32_t A, B, v, edi, r, r1, r2, r3, r4, ebx, ebp, eax;
     uint32_t obj, buf, vt;
 
-    CALL(Lockable_Enter, (uint8_t *)0x5f3458);
+    CALL(Lockable_Enter, (uint8_t *)ADDR(MusicLock));
     obj = FIELD(uint32_t, self, 0x54);
     vt = FIELD(uint32_t, obj, 0);
     CALL_THIS(VT_(obj, 0x10), vt, obj, &loc[0], &loc[1]);
@@ -17,7 +17,7 @@ GAME_FN(0x490260, THISCALL, uint32_t, Music_CountPlayed, (uint8_t *self)) {
     B = loc[1];
     edi = B;
     if (edi == v) {
-        CALL(Lockable_Leave, 0x5f3458);
+        CALL(Lockable_Leave, ADDR(MusicLock));
         CALL_THIS(VT_(self, 0x1c), self, 0x14);
         return 0;
     }
@@ -67,7 +67,7 @@ GAME_FN(0x490260, THISCALL, uint32_t, Music_CountPlayed, (uint8_t *self)) {
         edi &= 0xfffffffc;
         res = CALL_THIS(((uint32_t *)vtp)[0x28 / 4], thisp);
         if (edi < (FIELD(uint32_t, res, 0x8) >> 1)) {
-            CALL(Lockable_Leave, 0x5f3458);
+            CALL(Lockable_Leave, ADDR(MusicLock));
             CALL_THIS(VT_(self, 0x1c), self, 0x14);
             return 0;
         }
@@ -76,7 +76,7 @@ GAME_FN(0x490260, THISCALL, uint32_t, Music_CountPlayed, (uint8_t *self)) {
     buf = FIELD(uint32_t, self, 0x50);
     r = CALL_THIS(VT_(buf, 0x0c), buf, edi);
     FIELD(uint32_t, self, 0x5c) = FIELD(uint32_t, self, 0x5c) + r;
-    CALL(Lockable_Leave, 0x5f3458);
+    CALL(Lockable_Leave, ADDR(MusicLock));
     if (r != 0) return 0;
     if (FIELD(uint8_t, self, 0x15) != 0) return 0;
     return 1;

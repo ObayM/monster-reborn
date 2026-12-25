@@ -8,7 +8,7 @@ GAME_FN(0x5b7b50, CDECLCALL, uint32_t, Cpu_RunMainPhase, (void)) {
         return 1;
 
     uint32_t edx = GAME_VAR(uint32_t, ADDR(Cpu_MainStep)) & 0xff;
-    uint32_t fn = ((const uint32_t *)0x5efb50)[edx];
+    uint32_t fn = ((const uint32_t *)ADDR(Cpu_MainSteps))[edx];
     if (fn == 0)
         return 1;
 

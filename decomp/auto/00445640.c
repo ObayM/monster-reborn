@@ -1,128 +1,114 @@
-#include "../decomp.h"
+#include "../types/match.h"
 
-/* Refreshes up to three AI card picks (with uniqueness and skip-count logic) and updates the pick timer. */
-typedef struct {
-    uint8_t  pad00[0x1c];   /* 0x00 */
-    int32_t  count;         /* 0x1c */
-    uint32_t picks[3];      /* 0x20 */
-    uint32_t flags[3];      /* 0x2c */
-    uint32_t timer;         /* 0x38 */
-    uint8_t  flag3c;        /* 0x3c */
-} PickState;
-_Static_assert(offsetof(PickState, count) == 0x1c &&
-               offsetof(PickState, picks) == 0x20 &&
-               offsetof(PickState, flags) == 0x2c &&
-               offsetof(PickState, timer) == 0x38 &&
-               offsetof(PickState, flag3c) == 0x3c, "PickState");
-
-GAME_FN(0x445640, THISCALL, void, Prize_PickCards, (PickState *self)) {
-    uint32_t num, den;
-    uint32_t pick[3];
-    uint32_t flagv[3];
-    uint32_t anyflag;
-    uint32_t ways;
+/* Picks the cards won after a duel, preferring ones the player does not own yet, and sets how long until they are shown. */
+GAME_FN(0x445640, THISCALL, void, Prize_PickCards, (Prize *self)) {
+    uint32_t owned_count, total_count;
+    uint32_t picked[3];
+    uint32_t new_flags[3];
+    uint32_t any_new;
+    uint32_t tries;
     int32_t attempt;
-    int32_t pct;
+    int32_t percent_owned;
     int32_t i;
-    uint32_t r;
-    uint32_t esi;
+    uint32_t remaining;
+    uint32_t entry;
 
-    pick[0] = ORIG_STACK(uint32_t, 0x28);
-    pick[1] = ORIG_STACK(uint32_t, 0x2c);
-    pick[2] = ORIG_STACK(uint32_t, 0x30);
+    /* a slot that never got a card keeps whatever the caller left on the stack */
+    picked[0] = ORIG_STACK(uint32_t, 0x28);
+    picked[1] = ORIG_STACK(uint32_t, 0x2c);
+    picked[2] = ORIG_STACK(uint32_t, 0x30);
 
     self->count = (CALL(Duel_IsMatch) != 0) ? 3 : 1;
 
-    CALL(CardAlbum_CountCards, &num, &den);
+    CALL(CardAlbum_CountCards, &owned_count, &total_count);
 
-    pct = (int32_t)(((uint32_t)num) * 100u) / (int32_t)den;
-    ways = 1u + (uint32_t)(pct >= 80) + (uint32_t)(pct >= 90);
+    percent_owned = (int32_t)(owned_count * 100u) / (int32_t)total_count;
+    tries = 1u + (uint32_t)(percent_owned >= 80) + (uint32_t)(percent_owned >= 90);
 
-    anyflag = 0;
+    any_new = 0;
     attempt = 0;
 
-    if ((int32_t)ways > 0) {
+    if ((int32_t)tries > 0) {
         do {
             i = 0;
-            anyflag = 0;
+            any_new = 0;
             if (self->count > 0) {
                 while (i < self->count) {
-                    if (den == 0) {
-                        r = 0;
+                    if (total_count == 0) {
+                        remaining = 0;
                     } else {
-                        r = CALL(Random_Next, (void *)0x5f25e8) % den;
+                        remaining = CALL(Random_Next, (void *)ADDR(Rand_Twister)) % total_count;
                     }
-                    esi = 1;
+                    entry = 1;
                     for (;;) {
-                        uint16_t a = (uint16_t)CALL(CardPack_GetEntry, esi);
-                        uint16_t b = (uint16_t)CALL(CardPack_GetMask);
-                        if ((uint16_t)(a & b) != 0) {
-                            uint32_t oldr = r;
-                            r = r - 1;
-                            if (oldr == 0) {
-                                pick[i] = esi;
+                        uint16_t entry_bits = (uint16_t)CALL(CardPack_GetEntry, entry);
+                        uint16_t pack_mask = (uint16_t)CALL(CardPack_GetMask);
+                        if ((uint16_t)(entry_bits & pack_mask) != 0) {
+                            uint32_t before = remaining;
+                            remaining = remaining - 1;
+                            if (before == 0) {
+                                picked[i] = entry;
                                 break;
                             }
                         }
-                        esi = esi + 1;
-                        if ((int32_t)esi >= 0x45b)
+                        entry = entry + 1;
+                        if ((int32_t)entry >= 0x45b)
                             break;
                     }
-                    {
-                        int32_t j = i - 1;
-                        int32_t dup = 0;
-                        while (j >= 0) {
-                            if (pick[i] == pick[j]) { dup = 1; break; }
-                            j--;
+                    int32_t j = i - 1;
+                    int32_t duplicate = 0;
+                    while (j >= 0) {
+                        if (picked[i] == picked[j]) {
+                            duplicate = 1;
+                            break;
                         }
-                        if (dup)
-                            continue;
+                        j--;
                     }
-                    {
-                        uint8_t bl = *(uint8_t *)(ADDR(Trunk_Cards) + pick[i] * 2u);
-                        uint32_t f = (bl == 0) ? 1u : 0u;
-                        flagv[i] = f;
-                        anyflag |= f;
-                    }
+                    /* the same slot is drawn again when the card is already picked */
+                    if (duplicate)
+                        continue;
+                    uint8_t owned = GAME_VAR(uint8_t, ADDR(Trunk_Cards) + picked[i] * 2u);
+                    new_flags[i] = (owned == 0) ? 1u : 0u;
+                    any_new |= new_flags[i];
                     i = i + 1;
                 }
-                if (anyflag != 0)
+                if (any_new != 0)
                     break;
             }
             attempt = attempt + 1;
-        } while (attempt < (int32_t)ways);
+        } while (attempt < (int32_t)tries);
     }
 
     for (i = 0; i < self->count; i = i + 1) {
-        self->picks[i] = pick[i];
-        self->flags[i] = flagv[i];
+        self->cards[i] = picked[i];
+        self->is_new[i] = new_flags[i];
     }
 
-    self->timer = (uint32_t)Prize_DryCount;
+    self->dry_count = Prize_DryCount;
 
-    if (self->flag3c != 0) {
-        self->timer = 0u;
-        self->flag3c = 0u;
+    if (self->again != 0) {
+        self->dry_count = 0;
+        self->again = 0;
         return;
     }
 
     if (CALL(Duel_IsMatch) != 0) {
-        uint32_t rnd = CALL(Random_Next, (void *)0x5f25e8);
-        self->timer = self->timer + (rnd & 7u) + 3u;
+        uint32_t roll = CALL(Random_Next, (void *)ADDR(Rand_Twister));
+        self->dry_count = self->dry_count + (roll & 7) + 3;
     } else {
-        uint32_t rnd = CALL(Random_Next, (void *)0x5f25e8);
-        self->timer = self->timer + (rnd % 10u) + 1u;
+        uint32_t roll = CALL(Random_Next, (void *)ADDR(Rand_Twister));
+        self->dry_count = self->dry_count + (roll % 10) + 1;
     }
 
-    if ((int32_t)self->timer >= 0x14) {
-        if (anyflag != 0) {
-            self->timer = 0x11u;
-            self->flag3c = 0u;
+    if (self->dry_count >= 0x14) {
+        if (any_new != 0) {
+            self->dry_count = 0x11;
+            self->again = 0;
         } else {
-            self->timer = 0u;
-            self->flag3c = 1u;
+            self->dry_count = 0;
+            self->again = 1;
         }
     } else {
-        self->flag3c = 0u;
+        self->again = 0;
     }
 }

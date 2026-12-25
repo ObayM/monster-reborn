@@ -14,8 +14,8 @@ GAME_FN(0x4ed340, THISCALL, uint32_t, Pixel555_MixTwoAlphas, (MixLevels *self, u
     uint32_t src_index = ((src_level & 0xf0) << 12) + *in;
     uint32_t dst_index = ((dst_level & 0xf0) << 12) + *out;
 
-    uint16_t src_part = *(const uint16_t *)(0x82ee04u + src_index * 2);
-    uint16_t dst_part = *(const uint16_t *)(0x82ee04u + dst_index * 2);
+    uint16_t src_part = *(const uint16_t *)(ADDR(Pixel_Scale555) + src_index * 2);
+    uint16_t dst_part = *(const uint16_t *)(ADDR(Pixel_Scale555) + dst_index * 2);
     *out = (uint16_t)(src_part + dst_part);
     return (uint32_t)(uintptr_t)out;
 }

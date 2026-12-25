@@ -30,7 +30,7 @@ GAME_FN(0x5adb10, CDECLCALL, void, Summon_SpecialAsk,
         uint32_t lo = (*src) & 0xfff;
         GAME_VAR(uint32_t, ADDR(Summon_Card)) = lo | edx;
 
-        CALL(Card_Copy, (uint32_t *)0xa55088, src);
+        CALL(Card_Copy, (uint32_t *)ADDR(Summon_CardCopy), src);
 
         uint16_t w = Summon_State;
         w = (uint16_t)((w & 0xfff7) | 0x14);

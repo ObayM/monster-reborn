@@ -52,7 +52,7 @@ GAME_FN(0x487e70, THISCALL, void, Dialog_LoadText, (uint32_t self, uint32_t arg1
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, r, 0), 0x38), r, (uint32_t)(uintptr_t)&arg1, (uint32_t)(uintptr_t)&arg2);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, self, 0), 0x10), self, arg1, arg2 + 0xc);
 
-    R[0] = 0x5da904;
+    R[0] = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
     if (R[2]) {
         if (R[2] == (uint32_t)(uintptr_t)R) {
             if (R[1]) {

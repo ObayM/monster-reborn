@@ -15,7 +15,7 @@ GAME_FN(0x5c31a0, CDECLCALL, uint32_t, Multibyte_CopyN, (uint8_t *dest, const ui
     while (left != 0) {
         uint8_t b = *in;
         left--;
-        uint8_t lead = ((const uint8_t *)0xa59841)[b];
+        uint8_t lead = Codepage_LeadByteFlags[b];
         *out = b;
 
         if ((lead & 4) == 0) {

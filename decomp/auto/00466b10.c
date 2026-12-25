@@ -80,7 +80,7 @@ GAME_FN(0x466b10, THISCALL, void, CardSprite_Construct, (uint32_t *self, uint32_
     CALL_THIS(((uint32_t *)*g4)[0], g4, v0, v1, v2, v3);
 
     obj = (uint32_t *)CALL(ImageList_Get, GAME_VAR(uint32_t *, ADDR(CardArt_FullList)), 0);
-    CALL_THIS(((uint32_t *)*obj)[0x38 / 4], obj, 0x5f2ffc, 0x5f3000);
+    CALL_THIS(((uint32_t *)*obj)[0x38 / 4], obj, ADDR(CardArt_FullWidth), ADDR(CardArt_FullHeight));
 
     e = GAME_VAR(uint32_t *, ADDR(CardArt_MiniList));
     uint32_t slot = 0;
@@ -94,7 +94,7 @@ GAME_FN(0x466b10, THISCALL, void, CardSprite_Construct, (uint32_t *self, uint32_
     arr28[idx] = 0;
     arr60 = (uint32_t *)e[0x60 / 4];
     m2 = *(uint32_t **)((uint8_t *)arr60 + idx * 8 + 4);
-    CALL_THIS(((uint32_t *)*m2)[0x38 / 4], m2, 0x5f3004, 0x5f3008);
+    CALL_THIS(((uint32_t *)*m2)[0x38 / 4], m2, ADDR(CardArt_MiniWidth), ADDR(CardArt_MiniHeight));
 
     self[1] = param;
 }

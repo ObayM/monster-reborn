@@ -43,5 +43,5 @@ GAME_FN(0x5bd210, CDECLCALL, uint32_t, Net_SendDeck, (void)) {
         }
     }
 
-    return CALL(Net_SendPacket, 0xa58160u, (main_count + fusion_count + 2u) * 2u);
+    return CALL(Net_SendPacket, ADDR(Net_Outgoing), (main_count + fusion_count + 2u) * 2u);
 }

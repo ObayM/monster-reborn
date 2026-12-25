@@ -9,7 +9,7 @@ GAME_FN(0x43f520, THISCALL, uint32_t, OkDialog_Destruct, (uint8_t *self)) {
     CALL(DialogButton_Destruct, self + 0xe8);
     CALL(String_Tidy, self + 0xd8, 1);
     FIELD(uint32_t, self, 0x5c) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x5c, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x5c, 0x7fffffff);
     CALL(OwnVec_DeleteAll, self + 0xb8);
     CALL(OwnVec_Clear, self + 0xb8);
     CALL(AssetList_Destruct, self + 0x5c);

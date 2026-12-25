@@ -4,7 +4,7 @@
 GAME_FN(0x56d560, CDECLCALL, uint32_t, Place_FindAbsorbed, (uint32_t player, uint32_t place)) {
     uint32_t owner = player & 1;
     uint32_t base = place * 0x90 + owner * 0xd44;
-    int32_t count = (int32_t)*(volatile uint16_t *)(base + 0xa55d7e);
+    int32_t count = (int32_t)*(volatile uint16_t *)(base + ADDR(Place_LinkCount));
 
     if (count > 0) {
         uint32_t link = base + ADDR(Place_LinkKind);

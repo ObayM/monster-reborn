@@ -2,7 +2,7 @@
 
 /* builds a Movie: hooks, surfaces, canvas and file, plus a DirectShow front end when it is available */
 GAME_FN(0x54bc70, THISCALL, void *, Movie_Construct, (Movie *self)) {
-    self->vtbl = 0x005dcc20;
+    self->vtbl = (ADDR(Movie_Vtable) + 0x68);
     CALL(UnderHook_Construct, &self->hook);
     CALL(Surface_Construct, &self->frame);
     CALL(Surface_Construct, &self->frame_32bit);

@@ -9,7 +9,7 @@ GAME_FN(0x51e480, THISCALL, uint32_t, Tinted565_SubKeyed,
 
     uint32_t pixel = *src;
     uint32_t level = (uint32_t)*(const uint8_t *)self << 8;
-    const uint16_t *shades = (const uint16_t *)0x62ee04;
+    const uint16_t *shades = (const uint16_t *)ADDR(Pixel_Scale565);
 
     uint32_t red = Pixel_MulTable[level + ((pixel >> 8) & 0xf8)] & 0xf8;
     uint32_t green = Pixel_MulTable[level + ((pixel >> 3) & 0xfc)] & 0xfc;

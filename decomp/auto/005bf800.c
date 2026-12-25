@@ -12,12 +12,12 @@ GAME_FN(0x5bf800, CDECLCALL, void, Dialog_SetText, (uint32_t param_1)) {
     ebp = r[2];
     if (esi < ebp) ebp = esi;
 
-    if ((uint32_t)r == 0xa53760) {
+    if ((uint32_t)r == ADDR(Dialog_NextText)) {
         uint32_t eax, ecx;
         if (Dialog_NextTextLength < ebp) {
             CALL(String_ThrowOutOfRange);
         }
-        CALL(Str_Unshare, 0xa53760);
+        CALL(Str_Unshare, ADDR(Dialog_NextText));
         eax = Dialog_NextTextLength;
         ecx = eax - ebp;
         if (!(ecx >= esi)) esi = ecx;
@@ -27,11 +27,11 @@ GAME_FN(0x5bf800, CDECLCALL, void, Dialog_SetText, (uint32_t param_1)) {
             uint32_t edi;
             CALL(Mem_MoveBytes, p, p + esi, eax - esi - ebp);
             edi = Dialog_NextTextLength - esi;
-            if (CALL(String_Reserve, 0xa53760, edi, 0) & 0xff) {
-                CALL(String_SetLength, 0xa53760, edi);
+            if (CALL(String_Reserve, ADDR(Dialog_NextText), edi, 0) & 0xff) {
+                CALL(String_SetLength, ADDR(Dialog_NextText), edi);
             }
         }
-        CALL(String_Erase, 0xa53760, 0, 0);
+        CALL(String_Erase, ADDR(Dialog_NextText), 0, 0);
     } else {
         int done = 0;
         if (ebp != 0 && ebp == r[2]) {
@@ -39,7 +39,7 @@ GAME_FN(0x5bf800, CDECLCALL, void, Dialog_SetText, (uint32_t param_1)) {
             if (p == 0) p = ADDR(String_Empty);
             if (*(uint8_t *)(p - 1) < 0xfe) {
                 uint32_t q;
-                CALL(String_Tidy, 0xa53760, 1);
+                CALL(String_Tidy, ADDR(Dialog_NextText), 1);
                 q = r[1];
                 if (q == 0) q = ADDR(String_Empty);
                 Dialog_NextTextStart = q;
@@ -50,14 +50,14 @@ GAME_FN(0x5bf800, CDECLCALL, void, Dialog_SetText, (uint32_t param_1)) {
             }
         }
         if (!done) {
-            if (CALL(String_Reserve, 0xa53760, ebp, 1) & 0xff) {
+            if (CALL(String_Reserve, ADDR(Dialog_NextText), ebp, 1) & 0xff) {
                 uint8_t *src = (uint8_t *)r[1];
                 uint8_t *dst;
                 uint32_t i;
                 if (src == 0) src = (uint8_t *)ADDR(String_Empty);
                 dst = (uint8_t *)Dialog_NextTextStart;
                 for (i = 0; i < ebp; i++) dst[i] = src[i];
-                CALL(String_SetLength, 0xa53760, ebp);
+                CALL(String_SetLength, ADDR(Dialog_NextText), ebp);
             }
         }
     }

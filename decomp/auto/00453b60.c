@@ -61,11 +61,11 @@ GAME_FN(0x453b60, THISCALL, uint8_t *, ExodiaEffect_Construct, (uint8_t *self))
 
         uint32_t *picture = (uint32_t *)CALL(ImageList_Get, CardArt_FullList, 0);
         uint32_t picture_vtbl = *picture;
-        CALL_THIS(*(uint32_t *)(picture_vtbl + 0x38), picture, (uint32_t *)0x5f2ffc, (uint32_t *)0x5f3000);
+        CALL_THIS(*(uint32_t *)(picture_vtbl + 0x38), picture, (uint32_t *)ADDR(CardArt_FullWidth), (uint32_t *)ADDR(CardArt_FullHeight));
 
         picture = (uint32_t *)CALL(ImageList_Get, CardArt_MiniList, 0);
         picture_vtbl = *picture;
-        CALL_THIS(*(uint32_t *)(picture_vtbl + 0x38), picture, (uint32_t *)0x5f3004, (uint32_t *)0x5f3008);
+        CALL_THIS(*(uint32_t *)(picture_vtbl + 0x38), picture, (uint32_t *)ADDR(CardArt_MiniWidth), (uint32_t *)ADDR(CardArt_MiniHeight));
     }
 
     uint32_t *objects = (uint32_t *)(self + 0xa8);
@@ -74,7 +74,7 @@ GAME_FN(0x453b60, THISCALL, uint8_t *, ExodiaEffect_Construct, (uint8_t *self))
     *objects = ADDR(ObjectList_Vtable);
 
     *(uint32_t *)(gf + 0x14) = (uint32_t)objects;
-    uint32_t *node = (uint32_t *)CALL(DwordMap_InsertUnique, (uint32_t *)0x5f3328, (uint32_t *)(gf + 0x28), (uint32_t *)(gf + 0x14));
+    uint32_t *node = (uint32_t *)CALL(DwordMap_InsertUnique, (uint32_t *)ADDR(ObjectList_Set), (uint32_t *)(gf + 0x28), (uint32_t *)(gf + 0x14));
     *(uint32_t *)(gf + 0x20) = node[0];
     *(uint32_t *)(gf + 0x24) = node[1];
     CALL(Pair_SetValueFlag, gf + 0x30, (uint32_t *)(gf + 0x20), (uint32_t *)(gf + 0x24));

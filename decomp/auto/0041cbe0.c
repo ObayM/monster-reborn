@@ -2,7 +2,7 @@
 
 /* lets go of a shared reference: unlinks it from the ring, deleting the object for the last user */
 GAME_FN(0x41cbe0, THISCALL, void, SharedRef_DestructTextStyle, (SharedRef *self)) {
-    self->vtbl = 0x5da904;
+    self->vtbl = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
     if (self->next) {
         if (self->next != self) {
             self->next->prev = self->prev;

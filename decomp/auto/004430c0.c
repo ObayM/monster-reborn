@@ -1,34 +1,21 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* element of a shared-reference vector (16 bytes) */
-typedef struct RefElem RefElem;
-struct RefElem {
-    uint32_t *vtbl;   /* 0x00 */
-    void *obj;        /* 0x04 */
-    RefElem *next;    /* 0x08 */
-    RefElem *prev;    /* 0x0c */
-};
-_Static_assert(sizeof(RefElem) == 16
-    && offsetof(RefElem, vtbl) == 0
-    && offsetof(RefElem, obj) == 4
-    && offsetof(RefElem, next) == 8
-    && offsetof(RefElem, prev) == 0xc, "RefElem");
-
+/* a std::vector of shared references, 16-byte elements (MSVC layout) */
 typedef struct RefVec RefVec;
 struct RefVec {
-    uint32_t unknown0; /* 0x00 */
-    RefElem *begin;    /* 0x04 */
-    RefElem *end;      /* 0x08 */
-    RefElem *capEnd;   /* 0x0c */
+    uint32_t unknown0;   /* 0x00 */
+    SharedRef *first;    /* 0x04 */
+    SharedRef *last;     /* 0x08 */
+    SharedRef *capEnd;   /* 0x0c */
 };
-_Static_assert(offsetof(RefVec, begin) == 4
-    && offsetof(RefVec, end) == 8
+_Static_assert(offsetof(RefVec, first) == 4
+    && offsetof(RefVec, last) == 8
     && offsetof(RefVec, capEnd) == 0xc, "RefVec");
 
-/* inline copy-assignment of a RefElem (as the compiler inlined it) */
-static void RefElem_AssignInline(RefElem *dst, RefElem *src) {
+/* copy-assignment of a shared reference, as the compiler inlined it here */
+static void SharedRef_AssignInline(SharedRef *dst, SharedRef *src) {
     if (dst == src) return;
-    CALL_THIS(dst->vtbl[1], dst);
+    VCALL(dst, 4);
     if (src->next != 0) {
         dst->next = src;
         dst->prev = src->prev;
@@ -38,135 +25,135 @@ static void RefElem_AssignInline(RefElem *dst, RefElem *src) {
     dst->obj = src->obj;
 }
 
-/* vector insert of n copies of *val at position pos */
+/* vector insert of count copies of *val at pos */
 GAME_FN(0x4430c0, THISCALL, uint32_t, Vector_InsertButtonRefs,
-        (RefVec *self, RefElem *pos, uint32_t n, RefElem *val)) {
+        (RefVec *self, SharedRef *pos, uint32_t count, SharedRef *val)) {
     uint32_t posAddr = (uint32_t)pos;
     uint32_t valAddr = (uint32_t)val;
-    uint32_t endAddr = (uint32_t)self->end;
-    uint32_t capLeft = (uint32_t)((int32_t)((uint32_t)self->capEnd - endAddr) >> 4);
+    uint32_t lastAddr = (uint32_t)self->last;
+    uint32_t freeRoom = (uint32_t)((int32_t)((uint32_t)self->capEnd - lastAddr) >> 4);
 
-    if (capLeft < n) {
-        uint32_t beginAddr = (uint32_t)self->begin;
+    if (freeRoom < count) {
+        uint32_t firstAddr = (uint32_t)self->first;
         uint32_t oldCount;
-        uint32_t maxn;
-        if (beginAddr != 0) {
-            oldCount = (uint32_t)((int32_t)(endAddr - beginAddr) >> 4);
-            maxn = (n < oldCount) ? oldCount : n;
+        uint32_t grown;
+        if (firstAddr != 0) {
+            oldCount = (uint32_t)((int32_t)(lastAddr - firstAddr) >> 4);
+            grown = (count < oldCount) ? oldCount : count;
         } else {
             oldCount = 0;
-            maxn = n;
+            grown = count;
         }
-        uint32_t total = maxn + oldCount;
+        uint32_t total = grown + oldCount;
         uint32_t allocCount = total;
         if ((int32_t)allocCount < 0) allocCount = 0;
-        uint32_t newStore = CALL(Mem_Alloc, allocCount << 4);
+        uint32_t store = CALL(Mem_Alloc, allocCount << 4);
 
-        uint32_t dest = newStore;
-        uint32_t src = (uint32_t)self->begin;
+        uint32_t dest = store;
+        uint32_t src = (uint32_t)self->first;
         while (src != posAddr) {
-            CALL(SharedRef_CopyButton, (RefElem *)dest, (RefElem *)src);
+            CALL(SharedRef_CopyButton, dest, src);
             src += 16;
             dest += 16;
         }
-        uint32_t cnt = n;
-        while (cnt != 0) {
-            CALL(SharedRef_CopyButton, (RefElem *)dest, val);
+        uint32_t left = count;
+        while (left != 0) {
+            CALL(SharedRef_CopyButton, dest, valAddr);
             dest += 16;
-            cnt--;
+            left--;
         }
-        uint32_t src2 = posAddr, tailEnd = (uint32_t)self->end;
-        while (src2 != tailEnd) {
-            CALL(SharedRef_CopyButton, (RefElem *)dest, (RefElem *)src2);
-            src2 += 16;
+        uint32_t tailSrc = posAddr, lastEnd = (uint32_t)self->last;
+        while (tailSrc != lastEnd) {
+            CALL(SharedRef_CopyButton, dest, tailSrc);
+            tailSrc += 16;
             dest += 16;
         }
-        uint32_t endNow = (uint32_t)self->end;
-        uint32_t p = (uint32_t)self->begin;
-        while (p != endNow) {
-            RefElem *e = (RefElem *)p;
-            CALL_THIS(e->vtbl[0], e, 0);
-            p += 16;
+        uint32_t oldLast = (uint32_t)self->last;
+        uint32_t elem = (uint32_t)self->first;
+        while (elem != oldLast) {
+            SharedRef *ref = (SharedRef *)elem;
+            VCALL(ref, 0, 0);
+            elem += 16;
         }
-        CALL(Mem_Free, self->begin);
-        beginAddr = (uint32_t)self->begin;
+        CALL(Mem_Free, self->first);
+        firstAddr = (uint32_t)self->first;
 
-        uint32_t newEnd;
-        self->capEnd = (RefElem *)(newStore + (total << 4));
-        if (beginAddr == 0) {
-            self->begin = (RefElem *)newStore;
-            newEnd = newStore + (n << 4);
-            self->end = (RefElem *)newEnd;
-            return newEnd;
+        uint32_t newLast;
+        self->capEnd = (SharedRef *)(store + (total << 4));
+        if (firstAddr == 0) {
+            self->first = (SharedRef *)store;
+            newLast = store + (count << 4);
+            self->last = (SharedRef *)newLast;
+            return newLast;
         } else {
-            self->begin = (RefElem *)newStore;
-            uint32_t oc = (uint32_t)((int32_t)((uint32_t)self->end - beginAddr) >> 4);
-            newEnd = newStore + ((oc + n) << 4);
-            self->end = (RefElem *)newEnd;
-            return newEnd;
+            self->first = (SharedRef *)store;
+            uint32_t moved = (uint32_t)((int32_t)((uint32_t)self->last - firstAddr) >> 4);
+            newLast = store + ((moved + count) << 4);
+            self->last = (SharedRef *)newLast;
+            return newLast;
         }
     }
 
-    uint32_t tail = (uint32_t)((int32_t)(endAddr - posAddr) >> 4);
-    if (tail >= n) {
-        if (n == 0) return capLeft;
-        uint32_t bytes = n << 4;
-        uint32_t s = endAddr - bytes;
-        uint32_t d = endAddr;
-        while (s != endAddr) {
-            CALL(SharedRef_CopyButton, (RefElem *)d, (RefElem *)s);
-            s += 16;
-            d += 16;
+    uint32_t tail = (uint32_t)((int32_t)(lastAddr - posAddr) >> 4);
+    if (tail >= count) {
+        if (count == 0) return freeRoom;
+        uint32_t bytes = count << 4;
+        uint32_t src = lastAddr - bytes;
+        uint32_t dest = lastAddr;
+        while (src != lastAddr) {
+            CALL(SharedRef_CopyButton, dest, src);
+            src += 16;
+            dest += 16;
         }
-        uint32_t oldEnd = (uint32_t)self->end;
-        uint32_t s2 = oldEnd - bytes;
-        uint32_t d2 = oldEnd;
-        if (posAddr != s2) {
+        uint32_t oldLast = (uint32_t)self->last;
+        uint32_t moveSrc = oldLast - bytes;
+        uint32_t moveDest = oldLast;
+        if (posAddr != moveSrc) {
             do {
-                s2 -= 16;
-                d2 -= 16;
-                RefElem_AssignInline((RefElem *)d2, (RefElem *)s2);
-            } while (s2 != posAddr);
+                moveSrc -= 16;
+                moveDest -= 16;
+                SharedRef_AssignInline((SharedRef *)moveDest, (SharedRef *)moveSrc);
+            } while (moveSrc != posAddr);
         }
-        uint32_t cur = posAddr;
+        uint32_t fill = posAddr;
         uint32_t fillEnd = posAddr + bytes;
-        while (cur != fillEnd) {
-            if (cur != valAddr) {
-                RefElem_AssignInline((RefElem *)cur, val);
+        while (fill != fillEnd) {
+            if (fill != valAddr) {
+                SharedRef_AssignInline((SharedRef *)fill, val);
             }
-            cur += 16;
+            fill += 16;
         }
-        uint32_t newEnd = (uint32_t)self->end + bytes;
-        self->end = (RefElem *)newEnd;
-        return newEnd;
+        uint32_t newLast = (uint32_t)self->last + bytes;
+        self->last = (SharedRef *)newLast;
+        return newLast;
     } else {
-        uint32_t bytes = n << 4;
-        if (posAddr != endAddr) {
-            uint32_t s = posAddr;
-            uint32_t d = posAddr + bytes;
-            while (s != endAddr) {
-                CALL(SharedRef_CopyButton, (RefElem *)d, (RefElem *)s);
-                s += 16;
-                d += 16;
+        uint32_t bytes = count << 4;
+        if (posAddr != lastAddr) {
+            uint32_t src = posAddr;
+            uint32_t dest = posAddr + bytes;
+            while (src != lastAddr) {
+                CALL(SharedRef_CopyButton, dest, src);
+                src += 16;
+                dest += 16;
             }
         }
-        uint32_t oldEnd = (uint32_t)self->end;
-        uint32_t tail2 = (uint32_t)((int32_t)(oldEnd - posAddr) >> 4);
-        uint32_t rem = n - tail2;
-        uint32_t e = oldEnd;
-        while (rem != 0) {
-            CALL(SharedRef_CopyButton, (RefElem *)e, val);
-            e += 16;
-            rem--;
+        uint32_t oldLast = (uint32_t)self->last;
+        uint32_t tailCount = (uint32_t)((int32_t)(oldLast - posAddr) >> 4);
+        uint32_t remaining = count - tailCount;
+        uint32_t dest = oldLast;
+        while (remaining != 0) {
+            CALL(SharedRef_CopyButton, dest, valAddr);
+            dest += 16;
+            remaining--;
         }
-        uint32_t cur = posAddr;
-        oldEnd = (uint32_t)self->end;
-        while (cur != oldEnd) {
-            CALL(SharedRef_Assign, (RefElem *)cur, val);
-            cur += 16;
+        uint32_t fill = posAddr;
+        oldLast = (uint32_t)self->last;
+        while (fill != oldLast) {
+            CALL(SharedRef_Assign, fill, valAddr);
+            fill += 16;
         }
-        uint32_t newEnd = (uint32_t)self->end + bytes;
-        self->end = (RefElem *)newEnd;
+        uint32_t newLast = (uint32_t)self->last + bytes;
+        self->last = (SharedRef *)newLast;
         return bytes;
     }
 }

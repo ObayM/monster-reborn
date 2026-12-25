@@ -1,4 +1,4 @@
-#include "../decomp.h"
+#include "../types/session.h"
 
 /* creates a COM object, configures it, and streams a description of this object to the sink at self+0x04 */
 typedef struct {
@@ -33,76 +33,77 @@ typedef struct {
 } DataDesc;
 _Static_assert(sizeof(DataDesc) == 0x48, "DataDesc");
 
-static int GuidEq4(const uint32_t *a, uint32_t baddr)
+/* compares the GUID at left against the one at the address right, word by word */
+static int Guid_Equals(const uint32_t *left, uint32_t right)
 {
-    const uint32_t *b = (const uint32_t *)baddr;
-    return (a[0] == b[0]) && (a[1] == b[1]) && (a[2] == b[2]) && (a[3] == b[3]);
+    const uint32_t *other = (const uint32_t *)right;
+    return (left[0] == other[0]) && (left[1] == other[1]) && (left[2] == other[2]) && (left[3] == other[3]);
 }
 
-GAME_FN(0x401970, THISCALL, uint32_t, Session_HostGame, (uint8_t *self))
+GAME_FN(0x401970, THISCALL, uint32_t, Session_HostGame, (Session *self))
 {
-    volatile uint32_t iface = 0;
+    volatile uint32_t address = 0;
     int32_t hr;
-    uint16_t buf[0x104];
+    uint16_t name[0x104];
     uint32_t obj, vtbl;
-    BufDesc a = {0};
-    DataDesc b = {0};
+    BufDesc info = {0};
+    DataDesc desc = {0};
 
-    FIELD(uint32_t, self, 0x278) = 1;
+    self->hosting = 1;
 
     hr = (int32_t)WIN32(CoCreateInstance,
                            (uint32_t)0x5ddb20, (uint32_t)0, (uint32_t)7,
-                           (uint32_t)0x5ddb10, (uint32_t)&iface);
+                           (uint32_t)0x5ddb10, (uint32_t)&address);
     if (hr < 0) goto cleanup;
 
-    obj = iface;
+    obj = address;
     vtbl = *(uint32_t *)obj;
-    hr = (int32_t)CALL_STD(*(uint32_t *)(vtbl + 0x34), obj, (uint32_t)(self + 0x290));
+    hr = (int32_t)CALL_STD(*(uint32_t *)(vtbl + ADDRESS_SET_SP), obj, (uint32_t)self->provider);
     if (hr < 0) goto cleanup;
 
-    if (FIELD(uint32_t, self, 0x44) != 0) {
-        const uint32_t *g = (const uint32_t *)(self + 0x290);
-        if (!GuidEq4(g, 0x5ddae0) && !GuidEq4(g, 0x5ddad0) && !GuidEq4(g, 0x5ddab0)) {
-            obj = iface;
+    if (self->port != 0) {
+        const uint32_t *provider = self->provider;
+        if (!Guid_Equals(provider, 0x5ddae0) && !Guid_Equals(provider, 0x5ddad0) && !Guid_Equals(provider, 0x5ddab0)) {
+            obj = address;
             vtbl = *(uint32_t *)obj;
-            hr = (int32_t)CALL_STD(*(uint32_t *)(vtbl + 0x48), obj, (uint32_t)0x5eb424,
-                                   (uint32_t)(self + 0x44), (uint32_t)4, (uint32_t)2);
+            hr = (int32_t)CALL_STD(*(uint32_t *)(vtbl + ADDRESS_ADD_COMPONENT), obj, (uint32_t)0x5eb424,
+                                   (uint32_t)&self->port, (uint32_t)4, (uint32_t)2);
             if (hr < 0) goto cleanup;
         }
     }
 
-    CALL(String_AnsiToWideChecked, (uint32_t)buf, (uint32_t)(self + 0x48), (uint32_t)0x104);
+    CALL(String_AnsiToWideChecked, (uint32_t)name, (uint32_t)self->player_name, (uint32_t)0x104);
 
-    a.size = 0x18;
-    a.flags = 1;
-    a.buf = (uint32_t)buf;
+    info.size = 0x18;
+    info.flags = 1;
+    info.buf = (uint32_t)name;
 
-    obj = FIELD(uint32_t, self, 0x04);
+    obj = self->peer;
     vtbl = *(uint32_t *)obj;
-    hr = (int32_t)CALL_STD(*(uint32_t *)(vtbl + 0x50), obj, (uint32_t)&a,
+    hr = (int32_t)CALL_STD(*(uint32_t *)(vtbl + PEER_SET_PEER_INFO), obj, (uint32_t)&info,
                            (uint32_t)0, (uint32_t)0, (uint32_t)0x80000000);
     if (hr < 0) goto cleanup;
 
-    b.size = 0x48;
-    b.r04 = 0;
-    b.f18 = FIELD(uint32_t, self, 0x20);
-    b.f1c = FIELD(uint32_t, self, 0x24);
-    b.f20 = FIELD(uint32_t, self, 0x28);
-    b.f24 = FIELD(uint32_t, self, 0x2c);
-    b.f28 = FIELD(uint32_t, self, 0x40);
-    b.buf = (uint32_t)buf;
+    desc.size = 0x48;
+    desc.r04 = 0;
+    desc.f18 = self->app_guid[0];
+    desc.f1c = self->app_guid[1];
+    desc.f20 = self->app_guid[2];
+    desc.f24 = self->app_guid[3];
+    desc.f28 = self->max_players;
+    desc.buf = (uint32_t)name;
 
-    obj = FIELD(uint32_t, self, 0x04);
+    obj = self->peer;
     vtbl = *(uint32_t *)obj;
-    hr = (int32_t)CALL_STD(*(uint32_t *)(vtbl + 0x24), obj, (uint32_t)&b,
-                           (uint32_t)&iface, (uint32_t)1, (uint32_t)0,
+    hr = (int32_t)CALL_STD(*(uint32_t *)(vtbl + PEER_HOST), obj, (uint32_t)&desc,
+                           (uint32_t)&address, (uint32_t)1, (uint32_t)0,
                            (uint32_t)0, (uint32_t)0, (uint32_t)1);
 
 cleanup:
-    if (iface != 0) {
-        uint32_t o = iface;
-        uint32_t vt = *(uint32_t *)o;
-        CALL_STD(*(uint32_t *)(vt + 8), o);
+    if (address != 0) {
+        obj = address;
+        vtbl = *(uint32_t *)obj;
+        CALL_STD(*(uint32_t *)(vtbl + 8), obj);    /* 8: IUnknown::Release */
     }
     return (uint32_t)hr;
 }

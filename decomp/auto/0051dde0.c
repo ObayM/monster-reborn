@@ -2,7 +2,7 @@
 
 /* subtracts a faded copy of the source pixel from the destination, unless the source matches the key colour */
 GAME_FN(0x51dde0, THISCALL, void, Keyed555_SubFaded, (uint16_t *self, uint16_t *dest, uint16_t *src)) {
-    const uint16_t *fadeTable = (const uint16_t *)0x82ee04;
+    const uint16_t *fadeTable = (const uint16_t *)ADDR(Pixel_Scale555);
 
     uint16_t key = src[0];
     if (key == *self)

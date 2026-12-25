@@ -104,10 +104,10 @@ GAME_FN(0x405190, CDECLCALL, void, Command_DestroyFighter, (void)) {
 
         /* a shared reference: vtable, object, then next and prev on the ring */
         write_u32(ref + 0x04, 0);
-        write_u32(ref + 0x00, 0x5da438);
+        write_u32(ref + 0x00, ADDR(EffectRef_Vtable));
         write_u32(ref + 0x0c, 0);
         write_u32(ref + 0x08, 0);
-        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), ref);
+        CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), ref);
 
         if (effect != 0) {
             write_u32(ref + 0x04, effect);
@@ -121,7 +121,7 @@ GAME_FN(0x405190, CDECLCALL, void, Command_DestroyFighter, (void)) {
 
         /* let go of our own reference again: the last one out deletes the effect */
         uint32_t next_link = read_u32(ref + 0x08);
-        write_u32(ref + 0x00, 0x5da438);
+        write_u32(ref + 0x00, ADDR(EffectRef_Vtable));
 
         if (next_link != 0) {
             if (next_link == (uint32_t)ref) {

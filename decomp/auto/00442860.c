@@ -53,7 +53,7 @@ GAME_FN(0x442860, THISCALL, uint32_t, AttributeDialog_Destruct, (uint8_t *self))
     FIELD(uint32_t, self, 0x170) = 0;
 
     FIELD(uint32_t, self, 0xe8) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (void *)icons, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), (void *)icons, 0x7fffffff);
 
     CALL(OwnVec_DeleteAll, (void *)(self + 0x144));
     CALL(OwnVec_Clear, (void *)(self + 0x144));

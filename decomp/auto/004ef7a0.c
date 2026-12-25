@@ -4,7 +4,7 @@
 GAME_FN(0x4ef7a0, THISCALL, uint16_t *, Pixel555_AddFaded, (uint16_t *self, uint16_t *param)) {
     uint32_t index = ((((uint32_t)*(const uint8_t *)((const uint8_t *)param + 2)) & 0xf) << 16)
                    + (uint32_t)*(const uint16_t *)param;
-    uint32_t lookup = (uint32_t)((const uint16_t *)0x82ee04)[index];
+    uint32_t lookup = (uint32_t)Pixel_Scale555[index];
     uint32_t current = (uint32_t)*self;
 
     uint32_t v = ((lookup ^ current) & 0x7bde) + 2 * (lookup & current);

@@ -19,15 +19,15 @@ GAME_FN(0x453e40, THISCALL, uint32_t, ExodiaEffect_Destruct, (uint8_t *self)) {
     base = (uint32_t)(self + 0xa8);
     l10 = base;
 
-    r1 = (uint32_t *)CALL(DwordMap_FindUpper, 0x5f3328u, &l20, &l10);
-    r2 = (uint32_t *)CALL(DwordMap_FindLower, 0x5f3328u, &l24, &l10);
+    r1 = (uint32_t *)CALL(DwordMap_FindUpper, ADDR(ObjectList_Set), &l20, &l10);
+    r2 = (uint32_t *)CALL(DwordMap_FindLower, ADDR(ObjectList_Set), &l24, &l10);
 
     u3 = *r1;
     u4 = *r2;
 
     l14 = 0u;
     CALL(Map_CountRange, u4, u3, &l14);
-    CALL(DwordMap_EraseRange, 0x5f3328u, &l28, u4, u3);
+    CALL(DwordMap_EraseRange, ADDR(ObjectList_Set), &l28, u4, u3);
 
     vec = base ? (uint8_t *)(base + 4u) : (uint8_t *)0;
     p = *(uint32_t *)(vec + 4);
@@ -79,7 +79,7 @@ GAME_FN(0x453e40, THISCALL, uint32_t, ExodiaEffect_Destruct, (uint8_t *self)) {
     *(uint32_t *)(sub + 0x88) = 0u;
     *(uint32_t *)sub = ADDR(ImageList_Vtable);
 
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), sub, 0x7fffffffu);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), sub, 0x7fffffffu);
 
     last = *(uint32_t *)(sub + 0x64);
     first = *(uint32_t *)(sub + 0x60);

@@ -105,7 +105,7 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, Command_ShowDestinyBoard, (void)) {
                 ref.obj = 0;
                 ref.next = 0;
                 ref.prev = 0;
-                uint32_t fn = GAME_VAR(uint32_t, 0x5da43c);
+                uint32_t fn = GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4);
                 CALL_THIS(fn, &ref);
                 if (obj != 0) {
                     ref.obj = obj;

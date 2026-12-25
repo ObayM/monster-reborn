@@ -56,7 +56,7 @@ GAME_FN(0x4482d0, THISCALL, uint32_t, ScrollBar_Construct, (uint8_t *self)) {
     CALL(String_Tidy, edi + 0x7c, 0);
 
     FIELD(uint32_t, edi, 0x00) = ADDR(Layout_Vtable);
-    FIELD(uint32_t, self, 0x00) = 0x5db010u;
+    FIELD(uint32_t, self, 0x00) = (ADDR(InputRef_Vtable) + 0x8);
 
     return (uint32_t)self;
 }

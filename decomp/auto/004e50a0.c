@@ -18,7 +18,7 @@ GAME_FN(0x4e50a0, THISCALL, void *, Pixel16A_Composite565, (BlendColor *self, Bl
     if (total == 0)
         return self;
 
-    const uint16_t *tbl = (const uint16_t *)0x62ee04;
+    const uint16_t *tbl = (const uint16_t *)ADDR(Pixel_Scale565);
     uint32_t shareOther = (levelOther * 15u) / total;
     uint32_t shareSelf = (weight * 15u) / total;
     self->color = (uint16_t)(tbl[((shareOther & 0xff) << 16) + other->color] + tbl[((shareSelf & 0xff) << 16) + self->color]);

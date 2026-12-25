@@ -2,7 +2,7 @@
 
 /* blends the color bytes of a 4-byte pixel toward another through a table, then clears the fourth byte */
 GAME_FN(0x4d7df0, THISCALL, uint32_t, Pixel32_MixBgr, (uint8_t *self, const uint8_t *src, int32_t level)) {
-    const uint8_t *table = (const uint8_t *)0x60ef03;
+    const uint8_t *table = (const uint8_t *)ADDR(Pixel_DiffTable);
     uint32_t base = (uint32_t)level << 9;
 
     self[0] = (uint8_t)(self[0] + table[base + src[0] - self[0]]);

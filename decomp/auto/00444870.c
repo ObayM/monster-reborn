@@ -52,8 +52,8 @@ GAME_FN(0x444870, THISCALL, void, Match_DrawBoard, (uint8_t *self, void *arg1, i
     } else if (arg2 > 0x80) {
         scale = (int32_t)((uint32_t)arg2 - 0x80u);
     } else if (arg2 >= 0x40) {
-        width = (int32_t)(CALL(Random_Next, (void *)0x5f25e8) % 17u + 0x188u);
-        height = (int32_t)(CALL(Random_Next, (void *)0x5f25e8) % 17u + 0x124u);
+        width = (int32_t)(CALL(Random_Next, (void *)ADDR(Rand_Twister)) % 17u + 0x188u);
+        height = (int32_t)(CALL(Random_Next, (void *)ADDR(Rand_Twister)) % 17u + 0x124u);
     }
 
     uint8_t *p24 = *(uint8_t **)(self + 0x24);

@@ -30,7 +30,7 @@ GAME_FN(0x413f50, THISCALL, uint32_t, AttackDisplay_Destruct, (uint8_t *self)) {
 
     /* reset the ImageList base of the Layout at self + 0x38, then free everything it loaded */
     *(uint32_t *)(self + 0x38) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x38, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x38, 0x7fffffff);
 
     /* the images vector of that ImageList, an OwnedPtr per picture */
     uint32_t first = *(uint32_t *)(self + 0x98);

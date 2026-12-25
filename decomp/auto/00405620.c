@@ -73,7 +73,7 @@ GAME_FN(0x405620, CDECLCALL, void, Command_BlowUpCard, (void)) {
         *(uint32_t *)(frame + 0x14) = ADDR(EffectRef_Vtable);
         *(uint32_t *)(frame + 0x20) = 0;
         *(uint32_t *)(frame + 0x1c) = 0;
-        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), frame + 0x14);
+        CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), frame + 0x14);
         if (edi1 != 0) {
             *(uint32_t *)(frame + 0x18) = edi1;
             *(uint32_t *)(frame + 0x20) = (uint32_t)(frame + 0x14);
@@ -110,7 +110,7 @@ GAME_FN(0x405620, CDECLCALL, void, Command_BlowUpCard, (void)) {
         edx1 <<= 4;
         edx1 += ecx1;
         uint32_t edi1 = a + edx1 * 4;
-        CALL(Card_Copy, 0xa558b0, ADDR(Place_Card) + edi1);
+        CALL(Card_Copy, ADDR(Moving_Card), ADDR(Place_Card) + edi1);
         uint32_t cp = Moving_Card;
         uint32_t d = ((uint32_t)*(uint8_t *)(ADDR(Place_Flags) + edi1)) << 8;
         ebx &= 1;

@@ -8,7 +8,7 @@ GAME_FN(0x410640, THISCALL, uint32_t, Game_Destruct, (uint8_t *self)) {
 
     FIELD(uint32_t, esi, 0) = ADDR(Game_Vtable);
     edi = esi + 8;
-    FIELD(uint32_t, edi, 0) = 0x5da570;
+    FIELD(uint32_t, edi, 0) = (ADDR(Rand_BaseVtable) + 0x8);
     CALL(Audio_Shutdown);
     CALL(WindowHandlers_RemoveForCurrentThread, (uint32_t)(esi ? edi : (uint8_t *)0));
     CALL(NetPeer_Destruct, esi + 0xff8);
@@ -44,7 +44,7 @@ GAME_FN(0x410640, THISCALL, uint32_t, Game_Destruct, (uint8_t *self)) {
     edi = ebx + 0xf4;
     FIELD(uint32_t, edi, 0) = ADDR(ObjectList_Vtable);
     local = (uint32_t)edi;
-    CALL(DwordMap_EraseKey, 0x5f3328, &local);
+    CALL(DwordMap_EraseKey, ADDR(ObjectList_Set), &local);
     CALL(Vector_DestroyAll, edi ? edi + 4 : (uint8_t *)0);
     edi = ebx + 0x68;
     CALL(String_Tidy, edi + 0x7c, 1);

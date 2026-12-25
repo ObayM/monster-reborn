@@ -12,7 +12,7 @@ GAME_FN(0x51dad0, THISCALL, uint32_t, Tinted565_Add, (uint8_t *self, uint16_t *d
 
     uint32_t alpha = (src_pixel >> 16) & 0xf;
     uint32_t idx = (alpha << 16) | (tinted & 0xffff);
-    uint32_t faded = (alpha << 16) | GAME_VAR(uint16_t, 0x62ee04 + idx * 2);
+    uint32_t faded = (alpha << 16) | GAME_VAR(uint16_t, ADDR(Pixel_Scale565) + idx * 2);
 
     uint32_t dst_pixel = *dst;
     uint32_t carry = ((((faded ^ dst_pixel) >> 1) & 0x7bef) + (faded & dst_pixel)) & 0xffff8410;

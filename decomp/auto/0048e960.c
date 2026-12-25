@@ -11,7 +11,7 @@ GAME_FN(0x48e960, THISCALL, void, PluginSet_Destruct, (uint32_t self)) {
     uint32_t *head = (uint32_t *)PluginSet_Head;
     uint32_t first = *head;
 
-    CALL(PluginSet_EraseRange, (void *)0x5f3438, &slot, (void *)first, head);
+    CALL(PluginSet_EraseRange, (void *)ADDR(PluginSet_Global), &slot, (void *)first, head);
 
     head = (uint32_t *)PluginSet_Head;
     CALL(Mem_Free, head);

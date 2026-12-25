@@ -113,7 +113,7 @@ GAME_FN(0x418b60, THISCALL, void, CardView_Update, (uint8_t *self)) {
             int32_t s3c = FIELD(int32_t, self, 0x3c);
             int32_t s2c, tv;
             idx = (int32_t)((((uint32_t)half) - 0x80) & 0x1ff);
-            tv = ((int32_t *)0xa52ee8)[idx];
+            tv = Math_Cosines[idx];
             FIELD(int32_t, self, 0x30) = (int32_t)((uint32_t)((int32_t)((uint32_t)(s38 - s28) * (uint32_t)tv) >> 16) + (uint32_t)s28);
             s2c = FIELD(int32_t, self, 0x2c);
             FIELD(int32_t, self, 0x34) = (int32_t)((uint32_t)((int32_t)((uint32_t)(s3c - s2c) * (uint32_t)tv) >> 16) + (uint32_t)s2c);

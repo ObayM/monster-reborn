@@ -58,7 +58,7 @@ GAME_FN(0x466f90, THISCALL, uint32_t, DeckTable_AddFlyingTile,
     ref.prev = NULL;
     ref.next = NULL;
 
-    CALL_THIS(GAME_VAR(uint32_t, 0x5db7fc), &ref);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(TileRef_Vtable) + 0x4), &ref);
 
     if (tile) {
         ref.obj = (void *)tile;

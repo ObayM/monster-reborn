@@ -67,7 +67,7 @@ GAME_FN(0x47fe90, THISCALL, void, Pointer_Draw, (uint8_t *self, uint32_t param_2
                 *(uint32_t *)(gf + 0x1c) = ADDR(EffectRef_Vtable);
                 *(uint32_t *)(gf + 0x28) = 0;
                 *(uint32_t *)(gf + 0x24) = 0;
-                CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), (uint8_t *)(gf + 0x1c));
+                CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), (uint8_t *)(gf + 0x1c));
                 if (objp != 0) {
                     *(uint32_t *)(gf + 0x20) = objp;
                     *(uint32_t *)(gf + 0x28) = (uint32_t)(uintptr_t)(gf + 0x1c);

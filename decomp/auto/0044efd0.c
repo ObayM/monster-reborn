@@ -51,7 +51,7 @@ GAME_FN(0x44efd0, THISCALL, uint8_t *, SetEffect_Construct, (uint8_t *self, uint
     int32_t i = 0;
     uint8_t *p = self + 0x108;
     do {
-        uint32_t rnd = CALL(Random_Next, 0x5f25e8);
+        uint32_t rnd = CALL(Random_Next, ADDR(Rand_Twister));
         int32_t n = (int32_t)((rnd & 0x1f) + 0x10);
         int32_t base = FIELD(int32_t, self, 0x14);
         p += 8;

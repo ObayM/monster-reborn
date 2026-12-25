@@ -273,7 +273,7 @@ GAME_FN(0x5921c0, CDECLCALL, uint16_t, Run_Polymerization, (uint16_t *param_1, u
 
         if ((int32_t)CALL(Fusion_CanMake, sel,
                                 Discard_Left >> 8,
-                                0xa55d46u) == 0) {
+                                ADDR(Fusion_Chosen)) == 0) {
             return 0;
         }
 

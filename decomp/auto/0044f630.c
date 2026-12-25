@@ -51,12 +51,12 @@ GAME_FN(0x44f630, THISCALL, uint32_t *, SummonEffect_Construct, (uint32_t *self,
         {
             uint32_t *o = GAME_VAR(uint32_t *, ADDR(CardArt_FullList));
             uint32_t *e = (uint32_t *)CALL(ImageList_Get, o, 0);
-            CALL_THIS(((uint32_t *)e[0])[0x38 / 4], e, 0x5f2ffc, 0x5f3000);
+            CALL_THIS(((uint32_t *)e[0])[0x38 / 4], e, ADDR(CardArt_FullWidth), ADDR(CardArt_FullHeight));
         }
         {
             uint32_t *o = GAME_VAR(uint32_t *, ADDR(CardArt_MiniList));
             uint32_t *e = (uint32_t *)CALL(ImageList_Get, o, 0);
-            CALL_THIS(((uint32_t *)e[0])[0x38 / 4], e, 0x5f3004, 0x5f3008);
+            CALL_THIS(((uint32_t *)e[0])[0x38 / 4], e, ADDR(CardArt_MiniWidth), ADDR(CardArt_MiniHeight));
         }
     }
 

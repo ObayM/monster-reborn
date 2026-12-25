@@ -30,10 +30,10 @@ GAME_FN(0x419b70, THISCALL, void, CardView_DrawBonusIcons, (uint32_t self, uint3
         off = idx * 0x90 + p * 0xd44;
         if ((int32_t)code > 0x48a) {
             if (code == 0x5a8) {
-                s[2] = RD16(0xa55d7c, off);
+                s[2] = RD16(ADDR(Place_Value), off);
             }
         } else if (code == 0x48a) {
-            uint32_t count = RD16(0xa55d7e, off);
+            uint32_t count = RD16(ADDR(Place_LinkCount), off);
             if ((int32_t)count > 0) {
                 uint32_t j = 0;
                 uint32_t pp = ADDR(Place_LinkKind) + off;
@@ -44,7 +44,7 @@ GAME_FN(0x419b70, THISCALL, void, CardView_DrawBonusIcons, (uint32_t self, uint3
                         s[5] = (uint32_t)(W / 2);
                         s[6] = (uint32_t)(H / 2);
                         obj = (uint32_t)CardArt_MiniList;
-                        s[0] = RD16(0xa55d80, off + 2 * j);
+                        s[0] = RD16(ADDR(Place_LinkFrom), off + 2 * j);
                         CALL_THIS(VF(RD(obj, 0x50), 0), RD(obj, 0x50), &s[0]);
                         CALL_THIS(VF(obj, 8), obj, s[0], 0xffffffff);
                         RD(RD(obj, 0x28), s[0] * 4) = 0;
@@ -58,7 +58,7 @@ GAME_FN(0x419b70, THISCALL, void, CardView_DrawBonusIcons, (uint32_t self, uint3
                 } while ((int32_t)j < (int32_t)count);
             }
         } else if ((int32_t)code >= 0x479 && (int32_t)code <= 0x47a) {
-            s[1] = RD16(0xa55d7c, off);
+            s[1] = RD16(ADDR(Place_Value), off);
         }
     }
 

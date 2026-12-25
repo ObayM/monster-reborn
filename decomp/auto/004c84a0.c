@@ -8,11 +8,11 @@ GAME_FN(0x4c84a0, THISCALL, uint32_t, Pixel555_MixOwnAlpha, (uint16_t *self, uin
 
     uint32_t oldValue = *self;
     uint32_t idx1 = (v ^ 0xf0000u) + oldValue;
-    uint16_t acc = *(const uint16_t *)(uintptr_t)(0x82ee04u + idx1 * 2u);
+    uint16_t acc = *(const uint16_t *)(uintptr_t)(ADDR(Pixel_Scale555) + idx1 * 2u);
 
     uint32_t srcValue = *src;
     uint32_t idx2 = srcValue + v;
-    acc = (uint16_t)(acc + *(const uint16_t *)(uintptr_t)(0x82ee04u + idx2 * 2u));
+    acc = (uint16_t)(acc + *(const uint16_t *)(uintptr_t)(ADDR(Pixel_Scale555) + idx2 * 2u));
 
     *self = acc;
     return (uint32_t)(uintptr_t)self;

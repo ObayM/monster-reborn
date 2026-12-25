@@ -18,7 +18,7 @@ GAME_FN(0x4523c0, THISCALL, uint32_t, FusionEffect_Destruct, (void *self)) {
 
     uint8_t *esi = (uint8_t *)self + 0x38;
     FIELD(uint32_t, esi, 0x00) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), esi, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), esi, 0x7fffffff);
 
     uint32_t last = FIELD(uint32_t, esi, 0x64);
     uint32_t first = FIELD(uint32_t, esi, 0x60);

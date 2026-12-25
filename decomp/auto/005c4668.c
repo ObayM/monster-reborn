@@ -95,7 +95,7 @@ GAME_FN(0x5c4668, CDECLCALL, uint32_t, Locale_Configure, (int32_t idx, const cha
             eidx = 0;
             e = ADDR(Locale_Categories);
             do {
-                if (e != 0x5f0d74) {   /* entry 0 is the composite string itself */
+                if (e != ADDR(Locale_Categories)) {   /* entry 0 is the composite string itself */
                     if (CALL(Crt_StrCmp, buf, *(const uint32_t *)e) == 0) {
                         count++;
                     } else if (CALL(Locale_InstallCategory, (uint32_t)eidx, buf) != 0) {

@@ -4,7 +4,7 @@
  * and letting go of the vacated tail */
 GAME_FN(0x4944d0, CDECLCALL, uint32_t, ThreadTable_RemoveApp, (uint32_t key)) {
     uint32_t tid = WIN32(GetCurrentThreadId);
-    CALL(Lockable_Enter, 0x5f34a8);
+    CALL(Lockable_Enter, ADDR(ThreadTable_Lock));
     ThreadSlot *slot = GAME_VAR(ThreadSlot *, ADDR(ThreadTable_First));
     ThreadSlot *end = GAME_VAR(ThreadSlot *, ADDR(ThreadTable_Last));
     while (slot != end) {
@@ -34,5 +34,5 @@ GAME_FN(0x4944d0, CDECLCALL, uint32_t, ThreadTable_RemoveApp, (uint32_t key)) {
             slot++;
         }
     }
-    return CALL(Lockable_Leave, 0x5f34a8);
+    return CALL(Lockable_Leave, ADDR(ThreadTable_Lock));
 }

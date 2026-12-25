@@ -290,10 +290,10 @@ GAME_FN(0x4690e0, THISCALL, uint32_t, DeckTable_Update, (uint8_t *self))
         uint32_t age = (FIELD(uint32_t, label, -8) + 1) & 0xff;
         FIELD(uint32_t, label, -8) = age;
         if ((int)age <= 0xf) continue;
-        uint32_t len = __builtin_strlen((char *)0x5f23d4);
+        uint32_t len = __builtin_strlen((char *)ADDR(String_Blank));
         if ((uint8_t)CALL(String_Reserve, label - 4, len, 1)) {
             char *text = FIELD(char *, label, 0);
-            for (uint32_t c = 0; c < len; c++) text[c] = ((char *)0x5f23d4)[c];
+            for (uint32_t c = 0; c < len; c++) text[c] = ((char *)ADDR(String_Blank))[c];
             text = FIELD(char *, label, 0);
             FIELD(uint32_t, label, 4) = len;
             text[len] = 0;

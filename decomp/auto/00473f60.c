@@ -39,7 +39,7 @@ GAME_FN(0x473f60, THISCALL, uint32_t, NoticeWindow_Destruct, (uint8_t *self)) {
 
     FIELD(uint32_t, pictures, 0) = ADDR(ImageList_Vtable);
     /* ImageList_Vtable + 0x14, the release-everything entry */
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), pictures, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), pictures, 0x7fffffff);
 
     /* unload every picture: move the OwnedPtr range down onto itself, then delete each one */
     {

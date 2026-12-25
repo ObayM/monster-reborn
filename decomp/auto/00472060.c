@@ -24,7 +24,7 @@ GAME_FN(0x472060, THISCALL, void, ListScreen_TakeChosenName, (ListScreen *screen
             if (&chosen != elem) {
                 uint32_t text;
                 uint32_t name[4];   /* a std::string built on the stack, passed by value */
-                CALL_THIS(GAME_VAR(uint32_t, 0x5db8ec), &chosen);
+                CALL_THIS(GAME_VAR(uint32_t, ADDR(StringRef_Vtable) + 0x4), &chosen);
                 if (elem->next != NULL) {
                     chosen.next = elem;
                     chosen.prev = elem->prev;

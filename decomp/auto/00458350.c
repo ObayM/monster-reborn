@@ -20,7 +20,7 @@ GAME_FN(0x458350, THISCALL, uint32_t, BoardEffect_Destruct, (uint8_t *self)) {
 
     ImageList *list = (ImageList *)(self + 0x24);
     list->vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), list, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), list, 0x7fffffff);
 
     uint32_t first = *(uint32_t *)(self + 0x84);
     uint32_t last = *(uint32_t *)(self + 0x88);

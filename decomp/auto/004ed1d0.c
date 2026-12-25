@@ -3,8 +3,8 @@
 /* mixes *in through two 16-bit lookup tables into *out unless *in's first word equals self's */
 GAME_FN(0x4ed1d0, THISCALL, void, Keyed555_MixOwnAlpha, (uint8_t *self, uint16_t *out, const uint8_t *in))
 {
-    const uint8_t *alpha_table = (const uint8_t *)0xa2ee04;
-    const uint16_t *mix_table = (const uint16_t *)0x82ee04;
+    const uint8_t *alpha_table = (const uint8_t *)ADDR(Pixel_MulTable);
+    const uint16_t *mix_table = (const uint16_t *)ADDR(Pixel_Scale555);
 
     uint16_t color = *(const uint16_t *)in;
     if (color == *(const uint16_t *)self)

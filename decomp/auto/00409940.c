@@ -26,7 +26,7 @@ GAME_FN(0x409940, CDECLCALL, void, Command_ShowSpiritLetter, (void)) {
         ref.vtbl = ADDR(EffectRef_Vtable);
         ref.prev = NULL;
         ref.next = NULL;
-        CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &ref);
+        CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), &ref);
 
         if (effect != 0) {
             ref.obj = (void *)effect;

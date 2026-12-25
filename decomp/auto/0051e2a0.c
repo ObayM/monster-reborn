@@ -17,7 +17,7 @@ GAME_FN(0x51e2a0, THISCALL, uint32_t, Tinted555_AddKeyed, (uint8_t *self, uint16
     rgb &= 0xffffu;
 
     uint32_t nibble = (src >> 16) & 0xfu;
-    uint16_t faded = ((const uint16_t *)0x82ee04u)[(nibble << 16) + rgb];
+    uint16_t faded = Pixel_Scale555[(nibble << 16) + rgb];
 
     uint16_t dst = *acc;
     uint32_t sum = (((uint32_t)(faded ^ dst) & 0x7bdeu) + ((uint32_t)(faded & dst) << 1)) >> 5;

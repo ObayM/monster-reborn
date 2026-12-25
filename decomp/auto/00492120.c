@@ -3,7 +3,7 @@
 /* deleting destructor, called on the virtual base at 0x18 */
 GAME_FN(0x492120, THISCALL, uint8_t *, PcmReader_Delete, (uint8_t *self, uint32_t flags)) {
     PcmReader *reader = (PcmReader *)(self - *(uint32_t *)(self - 4) - 0x18);
-    reader->vtbl = 0x5dc004;
+    reader->vtbl = (ADDR(PcmReader_Vtable) + 0x34);
     FIELD(uint32_t, (uint8_t *)reader + FIELD(uint32_t, reader->vbtable, 4), 4) = ADDR(PcmReader_Vtable);
     uint32_t base = FIELD(uint32_t, reader->vbtable, 4);
     FIELD(uint32_t, reader, base) = base - 0x14;

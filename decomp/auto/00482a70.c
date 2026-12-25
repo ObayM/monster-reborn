@@ -31,7 +31,7 @@ GAME_FN(0x482a70, THISCALL, int32_t, Registry_QueryDword,
     uint32_t name = a6;
 
     int32_t status = (int32_t)WIN32(RegQueryValueExA,
-                                       hkey, name ? name : 0x5da40c, 0,
+                                       hkey, name ? name : ADDR(String_Empty), 0,
                                        &type, a9, &size);
 
     Ref_DecRef_482a70(a2);

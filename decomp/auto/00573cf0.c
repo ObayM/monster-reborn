@@ -9,7 +9,7 @@ GAME_FN(0x573cf0, CDECLCALL, uint32_t, Command_SetEffectReady, (void))
     /* past the table: the attacker's card if this names its place, else the dummy place after it */
     if (target > 10)
         spot = (Place *)(player == (battle & 1) && place == (battle >> 8 & 7)
-                             ? ADDR(Battle_AttackerCard) : 0xa578f4);
+                             ? ADDR(Battle_AttackerCard) : ADDR(Battle_TargetCard));
     spot->flags = (spot->flags & 0xfdff) | (GAME_VAR(uint8_t, ADDR(Event_Arg2)) & 1) << 9;
     return Command_State &= ~0x4000u;
 }

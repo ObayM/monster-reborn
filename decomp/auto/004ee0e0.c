@@ -10,7 +10,7 @@ GAME_FN(0x4ee0e0, THISCALL, uint32_t, Pixel32_MixSourceAlpha, (uint8_t *pixel, u
     uint8_t dest_byte = out[2];
     uint32_t table_row = alpha << 9;
     uint32_t table_index = source_byte - (uint32_t)dest_byte;
-    uint8_t delta = *(volatile uint8_t *)(0x60ef03u + table_row + table_index);
+    uint8_t delta = *(volatile uint8_t *)(ADDR(Pixel_DiffTable) + table_row + table_index);
     uint8_t mixed = delta + dest_byte;
 
     dest_byte = out[1];
@@ -18,7 +18,7 @@ GAME_FN(0x4ee0e0, THISCALL, uint32_t, Pixel32_MixSourceAlpha, (uint8_t *pixel, u
 
     source_byte = in[1];
     table_index = source_byte - (uint32_t)dest_byte;
-    delta = *(volatile uint8_t *)(0x60ef03u + table_row + table_index);
+    delta = *(volatile uint8_t *)(ADDR(Pixel_DiffTable) + table_row + table_index);
     mixed = delta + dest_byte;
 
     dest_byte = out[0];
@@ -26,7 +26,7 @@ GAME_FN(0x4ee0e0, THISCALL, uint32_t, Pixel32_MixSourceAlpha, (uint8_t *pixel, u
 
     source_byte = in[0];
     table_index = source_byte - (uint32_t)dest_byte;
-    delta = *(volatile uint8_t *)(0x60ef03u + table_row + table_index);
+    delta = *(volatile uint8_t *)(ADDR(Pixel_DiffTable) + table_row + table_index);
     mixed = delta + dest_byte;
 
     out[3] = 0;

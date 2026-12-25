@@ -29,7 +29,7 @@ GAME_FN(0x494fc0, THISCALL, void, MusicPlayer_Destruct, (uint8_t *self)) {
     uint32_t data;
 
     FIELD(uint32_t, self, 0) = ADDR(MusicPlayer_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5dc100), self);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(MusicPlayer_Vtable) + 0x14), self);
 
     len = 0;
     while (src[len] != 0) len++;

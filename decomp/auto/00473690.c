@@ -33,7 +33,7 @@ GAME_FN(0x473690, THISCALL, uint32_t, QuestionWindow_Destruct, (uint32_t self)) 
     FIELD(uint32_t, pictures, 0x84) = 0;
     FIELD(uint32_t, pictures, 0x88) = 0;
     FIELD(uint32_t, pictures, 0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), pictures, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), pictures, 0x7fffffff);
 
     first = FIELD(uint32_t, pictures, 0x60);
     last = FIELD(uint32_t, pictures, 0x64);

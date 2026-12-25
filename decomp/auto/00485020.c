@@ -24,7 +24,7 @@ static void SharedRef_Drop(SharedRef *ref, uint32_t vtable) {
 GAME_FN(0x485020, THISCALL, void, ResultScreen_Destruct, (uint32_t *self)) {
     SharedRef_Drop((SharedRef *)(self + 0x3c), ADDR(FileWindowRef_Vtable));    /* the file window ref at 0xf0 */
     SharedRef_Drop((SharedRef *)(self + 0x38), ADDR(MessageBoxRef_Vtable));    /* the message box ref at 0xe0 */
-    SharedRef_Drop((SharedRef *)(self + 0x34), 0x5db048);                      /* the third ref at 0xd0 */
+    SharedRef_Drop((SharedRef *)(self + 0x34), ADDR(QuestionWindowRef_Vtable));                      /* the third ref at 0xd0 */
 
     uint32_t *screen = self + 0xb;      /* the screen object at 0x2c */
     uint32_t *pictures = screen + 6;    /* the pictures list at 0x44 */
@@ -38,7 +38,7 @@ GAME_FN(0x485020, THISCALL, void, ResultScreen_Destruct, (uint32_t *self)) {
     uint32_t *list = self + 6;          /* the screen list object at 0x18 */
     list[0] = ADDR(ObjectList_Vtable);
     uint32_t *key = list;
-    CALL(DwordMap_EraseKey, 0x5f3328, (uint32_t)&key);
+    CALL(DwordMap_EraseKey, ADDR(ObjectList_Set), (uint32_t)&key);
     uint32_t *first = list ? list + 1 : 0;
     CALL_THIS(AT_Vector_DestroyRefs, (uint32_t)first, first[1], first[2]);
     CALL(Mem_Free, first[1]);

@@ -54,7 +54,7 @@ GAME_FN(0x58c490, CDECLCALL, uint16_t, Run_MorphingJar2, (uint8_t *p)) {
         uint32_t r = CALL(Card_IsSpecialSummonOnly, id);
         uint8_t sh;
 
-        CALL(Summon_Special, idx, 0xa55c90u, r, 1, 0, 0xd, hi);
+        CALL(Summon_Special, idx, ADDR(Run_Card), r, 1, 0, 0xd, hi);
         sh = (uint8_t)CALL(Field_FindFreeZone, idx);
         {
             uint16_t m = FIELD(uint16_t, p, 0xa + idx * 2);
@@ -95,7 +95,7 @@ GAME_FN(0x58c490, CDECLCALL, uint16_t, Run_MorphingJar2, (uint8_t *p)) {
                     (int32_t)CALL(Player_CanSummonSpecially, idx, item_id) != 0 &&
                     (int32_t)CALL(Field_CountFreeZones, bit12) > 0 &&
                     (((GAME_VAR(uint32_t, ADDR(Ask_CostStep)) >> (bit12 & 0x1f)) & 1u) != 0)) {
-                    CALL(Card_Copy, 0xa55c90u, item_addr);
+                    CALL(Card_Copy, ADDR(Run_Card), item_addr);
                     return 0x7d;
                 }
             }

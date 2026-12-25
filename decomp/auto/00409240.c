@@ -55,7 +55,7 @@ GAME_FN(0x409240, CDECLCALL, void, Command_TransferCard, (void)) {
         *pu = newv & 0xffe7bfffu;
     }
 
-    CALL(Card_Copy, (uint32_t *)0x00a558b0, pu);
+    CALL(Card_Copy, (uint32_t *)ADDR(Moving_Card), pu);
 
     uint32_t ebx = wAhigh;
     switch (field) {
@@ -114,7 +114,7 @@ GAME_FN(0x409240, CDECLCALL, void, Command_TransferCard, (void)) {
     }
 
     CALL(Card_PutAt, L2 & 1u, (L2 >> 1) & 0x1fu, cval,
-               (uint32_t *)0x00a558b0);
+               (uint32_t *)ADDR(Moving_Card));
 
     r = CALL(Card_IsInDefense, L2 & 1u, (L2 >> 1) & 0x1fu,
                    (L2 >> 6) & 0xffu);

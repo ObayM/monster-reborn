@@ -14,7 +14,7 @@ GAME_FN(0x563c60, THISCALL, uint32_t, String_ContainsToken, (void *self, uint32_
                 code &= 0xffu;
                 text++;
                 /* a lead byte means the character has a second byte */
-                if ((((const uint8_t *)0xa59841u)[code] & 4u) != 0) {
+                if ((Codepage_LeadByteFlags[code] & 4u) != 0) {
                     code |= (uint32_t)(int32_t)(signed char)*text << 8;
                     text++;
                 }

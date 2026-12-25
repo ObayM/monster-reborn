@@ -4,7 +4,7 @@
 GAME_FN(0x4d6be0, THISCALL, uint32_t, Pixel24_Mix,
         (uint8_t *self, const uint8_t *other, uint32_t level))
 {
-    const uint8_t *table = (const uint8_t *)0x60ef03;
+    const uint8_t *table = (const uint8_t *)ADDR(Pixel_DiffTable);
     uint32_t base = level << 9;
     uint32_t idx;
 

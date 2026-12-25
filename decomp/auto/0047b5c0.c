@@ -9,7 +9,7 @@ GAME_FN(0x47b5c0, STDCALL, void, TextLayoutFactory_CreateStyle, (uint32_t *self)
         style[4] = 0;
     }
     self[1] = (uint32_t)style;
-    self[0] = 0x5da904;
+    self[0] = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
     self[3] = (uint32_t)self;
     self[2] = (uint32_t)self;
 }

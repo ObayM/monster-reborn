@@ -83,7 +83,7 @@ static int saved_48a150(uint32_t which)
 {
     Str_48a150 name;
     Str_48a150 *made = (Str_48a150 *)CALL(Deck_GetCpuFileName, &name);
-    int found = CALL(Duel_SetUp, which, made->ptr ? made->ptr : (char *)0x5da40c);
+    int found = CALL(Duel_SetUp, which, made->ptr ? made->ptr : (char *)ADDR(String_Empty));
     tidy_48a150(&name, 1);
     return found;
 }
@@ -111,7 +111,7 @@ static uint8_t *window_48a150(uint8_t *w, uint8_t *a1, uint8_t first, uint8_t *a
     CALL(Panel_Construct, w);
     CALL(ScrollBar_ConstructBase, w + 0xf0);
     CALL(Layout_Construct, w + 0x154);
-    FIELD(uint32_t, w, 0xf0) = 0x5db010;
+    FIELD(uint32_t, w, 0xf0) = (ADDR(InputRef_Vtable) + 0x8);
     CALL(Surface_Construct, w + 0x1e0);
     FIELD(uint32_t, w, 0x264) = 0;
     FIELD(int, w, 0x268) = -1;
@@ -517,7 +517,7 @@ GAME_FN(0x48a150, THISCALL, void, TitleScreen_Update, (uint8_t *self, uint32_t d
             uint32_t got = CALL(ListScreen_GetFilePath, box, &typed);
             CALL(String_ConcatCStr, &file, got, STR(0x5ebaf8, ".ydr"));
             tidy_48a150(&typed, 1);
-            int found = CALL(Duel_SetUp, 4, file.ptr ? file.ptr : (char *)0x5da40c);
+            int found = CALL(Duel_SetUp, 4, file.ptr ? file.ptr : (char *)ADDR(String_Empty));
             if (!found) {
                 keep_48a150(self, dst);
                 fade_48a150(self, 0x13);
@@ -543,7 +543,7 @@ GAME_FN(0x48a150, THISCALL, void, TitleScreen_Update, (uint8_t *self, uint32_t d
             }
             Str_48a150 typed;
             CALL(ListScreen_GetFilePath, box, &typed);
-            if (!CALL(DeckStore_OpenTrunkIn, typed.ptr ? typed.ptr : (char *)0x5da40c)) {
+            if (!CALL(DeckStore_OpenTrunkIn, typed.ptr ? typed.ptr : (char *)ADDR(String_Empty))) {
                 Save_UseForbiddenList = 0;
                 uint32_t screen = whole_screen(APP + 0x3a0);
                 DRAW_PART(screen, dst, 0, 0, 0, 0);

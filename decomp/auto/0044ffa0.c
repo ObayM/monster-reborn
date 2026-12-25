@@ -19,7 +19,7 @@ GAME_FN(0x44ffa0, THISCALL, uint32_t, SpSummonEffect_Destruct, (SpSummonEffect *
     String_Reset(&self->pictures.name);
 
     self->pictures.list.vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), &self->pictures.list, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), &self->pictures.list, 0x7fffffff);
 
     /* the original also has a first loop of OwnedPtr_MoveAssign calls before this one: cmp edi,edi
        always sets ZF, so it never runs */

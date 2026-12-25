@@ -11,8 +11,8 @@ GAME_FN(0x4ed240, THISCALL, void, Keyed24_MixOwnAlpha, (ColorKey *self, uint8_t 
     if ((*(const uint32_t *)in ^ self->key) & 0xffffff) {
         uint32_t row = (uint32_t)Pixel_MulTable[self->table + (in[3] << 8)] << 9;
         uint8_t old = out[2];
-        out[2] = *(const uint8_t *)(0x60ef03u + row + (uint32_t)in[2] - old) + old;
-        row += 0x60ef03u;
+        out[2] = *(const uint8_t *)(ADDR(Pixel_DiffTable) + row + (uint32_t)in[2] - old) + old;
+        row += ADDR(Pixel_DiffTable);
         old = out[1];
         out[1] = *(const uint8_t *)(row + (uint32_t)in[1] - old) + old;
         old = out[0];

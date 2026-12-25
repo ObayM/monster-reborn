@@ -2,7 +2,7 @@
 
 /* asks for the target of a card's effect: a message, yes or no, picking it on the table, and then the effect on it. 1 when it's over */
 #define TARGET_STEP Chain_AskStep               /* 0x80: with a card */
-#define TARGET_CARD ((uint8_t *)0xa55d14)       /* like the cards whose effect is running */
+#define TARGET_CARD ((uint8_t *)ADDR(Chain_AnswerCard))       /* like the cards whose effect is running */
 #define MENU Menu_State
 #define WHERE Menu_Place
 #define INDEX GAME_VAR(uint8_t, ADDR(Menu_Index))

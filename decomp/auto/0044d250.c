@@ -24,7 +24,7 @@ GAME_FN(0x44d250, THISCALL, uint32_t, DuelPhase_DestructParts, (uint8_t *self)) 
     FIELD(uint32_t, base1, 0x84) = 0;
     FIELD(uint32_t, base1, 0x88) = 0;
     FIELD(uint32_t, base1, 0x00) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (uint32_t)base1, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), (uint32_t)base1, 0x7fffffff);
 
     first = FIELD(uint32_t, base1, 0x60);
     last = FIELD(uint32_t, base1, 0x64);
@@ -38,7 +38,7 @@ GAME_FN(0x44d250, THISCALL, uint32_t, DuelPhase_DestructParts, (uint8_t *self)) 
     FIELD(uint32_t, base2, 0x84) = 0;
     FIELD(uint32_t, base2, 0x88) = 0;
     FIELD(uint32_t, base2, 0x00) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (uint32_t)base2, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), (uint32_t)base2, 0x7fffffff);
 
     vec = base2 + 0x5c;
     first = FIELD(uint32_t, base2, 0x60);

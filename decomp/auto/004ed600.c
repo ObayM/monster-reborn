@@ -7,7 +7,7 @@ GAME_FN(0x4ed600, THISCALL, void, Pixel565_MixPattern, (void *self, uint16_t *ou
     uint32_t t = (Pixel_MulTable[(((uint32_t)product << 4) + ((const uint8_t *)in)[2]) << 4] & 0xf0) << 12;
     uint32_t outIndex = (t ^ 0xf0000u) + *out;
     uint32_t inIndex = *in + t;
-    uint16_t fromOut = *(const uint16_t *)(uintptr_t)(0x62ee04u + outIndex * 2);
-    uint16_t fromIn = *(const uint16_t *)(uintptr_t)(0x62ee04u + inIndex * 2);
+    uint16_t fromOut = *(const uint16_t *)(uintptr_t)(ADDR(Pixel_Scale565) + outIndex * 2);
+    uint16_t fromIn = *(const uint16_t *)(uintptr_t)(ADDR(Pixel_Scale565) + inIndex * 2);
     *out = (uint16_t)(fromOut + fromIn);
 }

@@ -34,7 +34,7 @@ GAME_FN(0x4625c0, THISCALL, uint32_t, SortPanel_Destruct, (uint8_t *self))
     *(uint32_t *)(pictures + 0x88) = 0;
 
     *(uint32_t *)(pictures + 0x00) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), pictures, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), pictures, 0x7fffffff);
 
     uint32_t *images = (uint32_t *)(pictures + 0x5c);
     uint32_t moved = CALL(Vector8_MoveObjects, images[2], images[2], images[1]);

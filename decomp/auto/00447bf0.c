@@ -1,65 +1,67 @@
-#include "../decomp.h"
+#include "../types/button.h"
+#include "../types/keys.h"
 
-/* updates visibility flags of self from the object at self+0xa0 and its target position */
-GAME_FN(0x447bf0, THISCALL, void, Button_Update, (uint8_t *self))
+/* follows the mouse to update the button's down, released and clicked state */
+GAME_FN(0x447bf0, THISCALL, void, Button_Update, (Button *self))
 {
     uint8_t *frame = (uint8_t *)guest_frame();
-    uint32_t obj, vt, edi, ebp, bl;
+    void *mouse;
+    uint32_t vtbl, mouse_y, mouse_x, on_picture;
 
-    if (FIELD(uint8_t, self, 0xc3) == 0)
+    if (self->enabled == 0)
         return;
 
-    obj = FIELD(uint32_t, self, 0xa0);
-    vt = FIELD(uint32_t, obj, 0);
-    CALL_THIS(FIELD(uint32_t, vt, 4), obj, (uint32_t)(frame + 0xc), (uint32_t)(frame + 8));
+    mouse = self->input.obj;
+    vtbl = FIELD(uint32_t, mouse, 0);
+    CALL_THIS(FIELD(uint32_t, vtbl, 4), mouse, frame + 0xc, frame + 8);
 
-    edi = FIELD(uint32_t, frame, 8);
-    ebp = FIELD(uint32_t, frame, 0xc);
+    mouse_y = FIELD(uint32_t, frame, 8);
+    mouse_x = FIELD(uint32_t, frame, 0xc);
 
-    if ((CALL(Button_HitTest, self, ebp, edi) & 0xff) != 0) {
-        uint32_t ebx = CALL(ImageList_Get, (uint32_t)(self + 0x10), 0);
-        vt = FIELD(uint32_t, ebx, 0);
-        CALL_THIS(FIELD(uint32_t, vt, 0x40), ebx);
-        edi = edi - FIELD(uint32_t, self, 0xb4);
-        ebp = ebp - FIELD(uint32_t, self, 0xac);
-        vt = FIELD(uint32_t, ebx, 0);
-        bl = (CALL_THIS(FIELD(uint32_t, vt, 0x6c), ebx, ebp, edi) != 0);
+    if ((CALL(Button_HitTest, self, mouse_x, mouse_y) & 0xff) != 0) {
+        uint32_t image = CALL(ImageList_Get, &self->pictures.list, 0);
+        vtbl = FIELD(uint32_t, image, 0);
+        CALL_THIS(FIELD(uint32_t, vtbl, 0x40), image);
+        mouse_y = mouse_y - self->y;
+        mouse_x = mouse_x - self->x;
+        vtbl = FIELD(uint32_t, image, 0);
+        on_picture = (CALL_THIS(FIELD(uint32_t, vtbl, 0x6c), image, mouse_x, mouse_y) != 0);
     } else {
-        bl = 0;
+        on_picture = 0;
     }
 
-    obj = FIELD(uint32_t, self, 0xa0);
-    vt = FIELD(uint32_t, obj, 0);
-    CALL_THIS(FIELD(uint32_t, vt, 0x14), obj, (uint32_t)(frame + 4), (uint32_t)(frame + 5));
+    mouse = self->input.obj;
+    vtbl = FIELD(uint32_t, mouse, 0);
+    CALL_THIS(FIELD(uint32_t, vtbl, 0x14), mouse, frame + 4, frame + 5);
 
-    obj = FIELD(uint32_t, self, 0xa0);
-    vt = FIELD(uint32_t, obj, 0);
-    CALL_THIS(FIELD(uint32_t, vt, 0x30), obj, (uint32_t)(frame + 6), (uint32_t)(frame + 7));
+    mouse = self->input.obj;
+    vtbl = FIELD(uint32_t, mouse, 0);
+    CALL_THIS(FIELD(uint32_t, vtbl, 0x30), mouse, frame + 6, frame + 7);
 
-    FIELD(uint8_t, self, 0xbe) = 0;
+    self->clicking = 0;
 
     {
-        uint32_t c0 = FIELD(uint8_t, self, 0xc0);
-        uint32_t c1 = FIELD(uint8_t, self, 0xc1);
-        uint32_t cl = ((frame[4] & c0) != 0 || (frame[5] & c1) != 0);
-        uint32_t al = ((frame[6] & c0) != 0 || (frame[7] & c1) != 0);
-        FIELD(uint8_t, self, 0xbf) = (uint8_t)al;
+        uint32_t left_mask = self->by_left;
+        uint32_t right_mask = self->by_right;
+        uint32_t pressed = ((frame[4] & left_mask) != 0 || (frame[5] & right_mask) != 0);
+        uint32_t released = ((frame[6] & left_mask) != 0 || (frame[7] & right_mask) != 0);
+        self->released = (uint8_t)released;
 
-        if (cl != 0 && bl != 0) {
-            FIELD(uint8_t, self, 0xbd) = 1;
-            obj = FIELD(uint32_t, self, 0xa0);
-            vt = FIELD(uint32_t, obj, 0);
-            CALL_THIS(FIELD(uint32_t, vt, 0x18), obj);
+        if (pressed != 0 && on_picture != 0) {
+            self->down = 1;
+            mouse = self->input.obj;
+            vtbl = FIELD(uint32_t, mouse, 0);
+            CALL_THIS(FIELD(uint32_t, vtbl, 0x18), mouse);
         }
-        if (bl != 0) {
-            if (FIELD(uint8_t, self, 0xbf) == 0 || FIELD(uint8_t, self, 0xbd) == 0) {
-                if ((CALL(Keys_IsPressed, (uint32_t)Keys_Object, 6) & 0xff) == 0)
+        if (on_picture != 0) {
+            if (self->released == 0 || self->down == 0) {
+                if ((CALL(Keys_IsPressed, Keys_Object, KEY_CONFIRM) & 0xff) == 0)
                     goto done;
             }
-            FIELD(uint8_t, self, 0xbe) = 1;
+            self->clicking = 1;
         }
-        FIELD(uint8_t, self, 0xbd) = 0;
+        self->down = 0;
     }
 done:
-    FIELD(uint8_t, self, 0xc4) = (FIELD(uint8_t, self, 0xbe) != 0) ? 1 : 0;
+    self->clicked = (self->clicking != 0) ? 1 : 0;
 }

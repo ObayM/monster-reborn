@@ -45,7 +45,7 @@ GAME_FN(0x40f670, THISCALL, void *, Game_Construct, (uint8_t *self)) {
     CALL(SoftCursor_SetActive, pointer, 1);
 
     CALL(Transition_Construct, &game->stage);
-    game->stage.vtbl = 0x5da590;
+    game->stage.vtbl = (ADDR(Keyboard_Vtable) + 0x4);
     CALL(GameKeys_Construct, game->keys);
 
     FIELD(uint32_t, game->keyboard, 0x118) = 0;
@@ -87,7 +87,7 @@ GAME_FN(0x40f670, THISCALL, void *, Game_Construct, (uint8_t *self)) {
 
     CALL(NetPeer_Construct, game->session_manager);
     game->vtbl = ADDR(Game_Vtable);
-    game->vtbl2 = 0x5da570;
+    game->vtbl2 = (ADDR(Rand_BaseVtable) + 0x8);
     Game_Instance = game;
     game->unknown_1068 = 1;
     CALL(WindowHandlers_AddForCurrentThread, self ? (uint32_t)&game->vtbl2 : 0);

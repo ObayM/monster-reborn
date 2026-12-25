@@ -62,13 +62,13 @@ GAME_FN(0x43d810, THISCALL, uint32_t, BanishEffect_Construct, (uint8_t *self, ui
         ret1 = CALL(ImageList_Get, (void *)obj1, 0);
         vtable = FIELD(uint32_t, (void *)ret1, 0);
         fn = FIELD(uint32_t, (void *)vtable, 0x38);
-        CALL_THIS(fn, (void *)ret1, (void *)0x5f2ffc, (void *)0x5f3000);
+        CALL_THIS(fn, (void *)ret1, (void *)ADDR(CardArt_FullWidth), (void *)ADDR(CardArt_FullHeight));
 
         obj2 = (uint32_t)CardArt_MiniList;
         ret2 = CALL(ImageList_Get, (void *)obj2, 0);
         vtable = FIELD(uint32_t, (void *)ret2, 0);
         fn = FIELD(uint32_t, (void *)vtable, 0x38);
-        CALL_THIS(fn, (void *)ret2, (void *)0x5f3004, (void *)0x5f3008);
+        CALL_THIS(fn, (void *)ret2, (void *)ADDR(CardArt_MiniWidth), (void *)ADDR(CardArt_MiniHeight));
     }
 
     CALL(ImageList_ConstructBase, self + 0x20);

@@ -13,7 +13,7 @@ GAME_FN(0x5865c0, CDECLCALL, uint16_t, Run_CrushCard, (Effect *effect)) {
     switch (state & 0xff) {
     case 0x7e: {
         /* how long the mark lasts, a random bit decides between 4 and 5 turns */
-        uint32_t turns = (((uint8_t)~effect->from ^ GAME_VAR(uint8_t, 0xa577fa)) & 1) + 4;
+        uint32_t turns = (((uint8_t)~effect->from ^ Duel_Phase) & 1) + 4;
         CALL(Player_AddMark, target, effect->id, (turns << 4) | LINK_MARK);
         return 0;
     }

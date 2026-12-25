@@ -61,7 +61,7 @@ GAME_FN(0x415c90, THISCALL, BustUpResult *, BustUpResult_Construct, (BustUpResul
     if (rem == 0) {
         self->random_offset = 0;
     } else {
-        self->random_offset = CALL(Random_Next, 0x5f25e8) % rem;
+        self->random_offset = CALL(Random_Next, ADDR(Rand_Twister)) % rem;
     }
 
     if (DuelTransition_Instance != 0 && FIELD(uint8_t, DuelTransition_Instance, 4) == 0) {

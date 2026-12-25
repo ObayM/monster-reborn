@@ -18,7 +18,7 @@ GAME_FN(0x5b62f0, CDECLCALL, uint32_t, Cpu_StepPlayFirst, (void)) {
             if (CALL(Cpu_TryPlay, player, addr) != 0)
                 return 0;
             addr += 8;
-        } while ((int32_t)addr < 0x5dd4c0);
+        } while ((int32_t)addr < ADDR(Cpu_PlayMain));
         State_Inc_5b62f0();
     } else if (state == 1) {
         goto L1;
@@ -42,7 +42,7 @@ L1: {
         Trigger_Count |= 0x80;
         CALL(Player_PayChainEnergy, player);
         CALL(Hand_Use, player, idx);
-        card = ((uint32_t *)0xa56434)[idx + 0x351 * player];
+        card = ((uint32_t *)ADDR(Player_Hand))[idx + 0x351 * player];
         dval = ((card >> 24) & 0x7f) * 2 + ((card >> 12) & 1);
         arg1 = (CALL(Card_FromKind, 0x1a8) & 0xffff) | (player << 31) | 0x4e0000;
         CALL(Effect_QueueAlways, arg1, dval);
@@ -84,7 +84,7 @@ L2: {
                     val = CALL(Cpu_PickSummonPosition, player, cardid, 1, 0);
                 Menu_Cursor &= 0x00ff;
                 Menu_Card = (uint16_t)cardid;
-                d = ((uint32_t *)0xa56434)[i + 0x351 * player];
+                d = ((uint32_t *)ADDR(Player_Hand))[i + 0x351 * player];
                 f = ((d >> 24) & 0x7f) * 2 + ((d >> 12) & 1);
                 old0e = GAME_VAR(uint8_t, ADDR(Menu_Serial));
                 x = (f ^ old0e) & 0xff;

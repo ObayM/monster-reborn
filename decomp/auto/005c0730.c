@@ -37,7 +37,7 @@ GAME_FN(0x5c0730, CDECLCALL, uint32_t, Sfx_Play, (uint32_t param_1)) {
 done:
     if (flag != 0) {
         p = base;
-        CALL(Sfx_FadeOutEntry, (uint32_t)&p, 0x5dda94);
+        CALL(Sfx_FadeOutEntry, (uint32_t)&p, ADDR(Sfx_CutFadeFrames));
     } else {
         p = base;
         CALL(Sfx_StopEntry, (uint32_t)&p);

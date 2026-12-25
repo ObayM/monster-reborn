@@ -30,7 +30,7 @@ GAME_FN(0x48cc10, THISCALL, uint32_t, TutorialBustUp_Update, (State48cc10 *self)
     self->index = (self->index + 1u) & 0xffu;
     self->counter = self->counter + 1u;
 
-    uint32_t r = CALL(Random_Next, (uint32_t *)0x5f25e8);
+    uint32_t r = CALL(Random_Next, (uint32_t *)ADDR(Rand_Twister));
     r &= 0x3fu;
     if (r == 0) {
         self->counter = 0;

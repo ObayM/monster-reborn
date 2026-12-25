@@ -18,7 +18,7 @@ GAME_FN(0x473340, THISCALL, void, QuestionWindow_ConstructLayouts, (uint32_t sel
     GAME_VAR(uint32_t, 0x5f334c) = 0;
     GAME_VAR(uint32_t, 0x5f3350) = 0;
     GAME_VAR(uint32_t, 0x5f3354) = 0;
-    r = CALL(String_Reserve, 0x5f3348, len1, 1);
+    r = CALL(String_Reserve, ADDR(QuestionWindow_Layouts), len1, 1);
     if (r & 0xff) {
         copy_bytes_473340(GAME_VAR(char *, 0x5f334c), s1, len1);
         GAME_VAR(uint32_t, 0x5f3350) = len1;

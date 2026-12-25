@@ -30,7 +30,7 @@ GAME_FN(0x485d60, THISCALL, void, LanScreen_Destruct, (uint8_t *self)) {
     CALL(Pad_Destruct, self + 0x9d8);
     CALL(DirectKeyboard_Destruct, self + 0x7c4);
     CALL(KeyBindings_Destruct, self + 0x1f8);
-    *(uint32_t *)(self + 0x11c) = 0x5da90c;
+    *(uint32_t *)(self + 0x11c) = (ADDR(TextLayoutRef_BaseVtable) + 0x30);
     CALL(Font_Destruct, self + 0x19c);
     CALL(Surface_Destruct, self + 0x11c);
     CALL(Vector_Free, self + 0x10c);
@@ -48,7 +48,7 @@ GAME_FN(0x485d60, THISCALL, void, LanScreen_Destruct, (uint8_t *self)) {
 
     CALL(String_Tidy, self + 0x8c, 1);
     *(uint32_t *)(self + 0x10) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x10, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x10, 0x7fffffff);
     CALL(OwnVec_DeleteAll, self + 0x6c);
     CALL(OwnVec_Clear, self + 0x6c);
     CALL(AssetList_Destruct, self + 0x10);

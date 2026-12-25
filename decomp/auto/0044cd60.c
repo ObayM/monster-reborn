@@ -14,13 +14,13 @@ GAME_FN(0x44cd60, THISCALL, void, PlaceMarks_Destruct, (uint32_t *self)) {
     *self = ADDR(ObjectList_Vtable);
 
     key = (uint32_t)self;
-    upper = CALL(DwordMap_UpperBound, (void *)0x5f3328, &key);
-    lower = CALL(DwordMap_LowerBound, (void *)0x5f3328, &key);
+    upper = CALL(DwordMap_UpperBound, (void *)ADDR(ObjectList_Set), &key);
+    lower = CALL(DwordMap_LowerBound, (void *)ADDR(ObjectList_Set), &key);
     entry = lower;
     while (entry != upper) {
         CALL(DwordMap_Next, &entry);
     }
-    CALL(DwordMap_EraseRange, (void *)0x5f3328, &erased, lower, upper);
+    CALL(DwordMap_EraseRange, (void *)ADDR(ObjectList_Set), &erased, lower, upper);
 
     /* marks is the vector 4 bytes into the object */
     if (self == 0) {

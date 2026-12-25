@@ -55,7 +55,7 @@ GAME_FN(0x484a40, THISCALL, uint32_t, Balloon_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, sub, 0x84) = 0;
     FIELD(uint32_t, sub, 0x88) = 0;
     FIELD(uint32_t, sub, 0x0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), sub, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), sub, 0x7fffffff);
 
     val78 = FIELD(uint32_t, sub, 0x60);
     val7c = FIELD(uint32_t, sub, 0x64);

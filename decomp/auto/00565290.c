@@ -7,7 +7,7 @@ GAME_FN(0x565290, CDECLCALL, void, TimerList_Destroy, (void)) {
     uint32_t critsec = ADDR(Timer_Set), *slot = &critsec;
 
     uint32_t head = Timer_SetHead;
-    CALL(TimerSet_EraseRange, 0xa53718u, (uint32_t)slot, *(uint32_t *)head, head);
+    CALL(TimerSet_EraseRange, ADDR(Timer_Set), (uint32_t)slot, *(uint32_t *)head, head);
 
     CALL(Mem_Free, Timer_SetHead);
     Timer_SetHead = 0;

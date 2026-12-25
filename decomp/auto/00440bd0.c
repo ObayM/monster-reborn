@@ -27,7 +27,7 @@ GAME_FN(0x440bd0, THISCALL, uint32_t, CoinDialog_Destruct, (uint8_t *self)) {
 
     esi = self + 0xe8;
     *(uint32_t *)esi = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), esi, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), esi, 0x7fffffff);
 
     eax_val = *(uint32_t *)(esi + 0x64);
     ecx_val = *(uint32_t *)(esi + 0x60);
@@ -39,7 +39,7 @@ GAME_FN(0x440bd0, THISCALL, uint32_t, CoinDialog_Destruct, (uint8_t *self)) {
     esi = self + 0x5c;
     CALL(String_Tidy, esi + 0x7c, 1);
     *(uint32_t *)esi = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), esi, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), esi, 0x7fffffff);
 
     ebp = esi + 0x5c;
     CALL(OwnVec_DeleteAll, ebp);

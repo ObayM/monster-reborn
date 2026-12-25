@@ -34,7 +34,7 @@ GAME_FN(0x4152d0, THISCALL, uint32_t, BustUpStart_Construct, (BustUpStart *self)
         VCALL(layout, 8, i, 0xffffffff);
     }
 
-    self->variant = CALL(Random_Next, 0x5f25e8) % 3;
+    self->variant = CALL(Random_Next, ADDR(Rand_Twister)) % 3;
 
     if (DuelTransition_Instance != 0 && FIELD(uint8_t, DuelTransition_Instance, 4) == 0) {
         FIELD(uint8_t, DuelTransition_Instance, 5) = 1;

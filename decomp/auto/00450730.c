@@ -42,10 +42,10 @@ GAME_FN(0x450730, THISCALL, uint32_t, ShowCardEffect_Construct, (uint8_t *self, 
 
         /* the first picture of each list hands its size to two globals */
         Surface *picture = (Surface *)CALL(ImageList_Get, CardArt_FullList, 0);
-        VCALL(picture, SURFACE_GET_SIZE, 0x5f2ffc, 0x5f3000);
+        VCALL(picture, SURFACE_GET_SIZE, ADDR(CardArt_FullWidth), ADDR(CardArt_FullHeight));
 
         picture = (Surface *)CALL(ImageList_Get, CardArt_MiniList, 0);
-        VCALL(picture, SURFACE_GET_SIZE, 0x5f3004, 0x5f3008);
+        VCALL(picture, SURFACE_GET_SIZE, ADDR(CardArt_MiniWidth), ADDR(CardArt_MiniHeight));
     }
 
     effect->activate.effect.vtbl = ADDR(ShowCardEffect_Vtable);

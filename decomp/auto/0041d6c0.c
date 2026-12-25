@@ -11,7 +11,7 @@ _Static_assert(offsetof(SRef, obj) == 4 && offsetof(SRef, next) == 8 && offsetof
 
 static void SRef_CopyFrom_41d6c0(SRef *L, SRef *e) {
     if (L != e) {
-        CALL_THIS(GAME_VAR(uint32_t, 0x5da444), L);
+        CALL_THIS(GAME_VAR(uint32_t, ADDR(CardViewRef_Vtable) + 0x4), L);
         if (e->next != NULL) {
             L->next = e;
             L->prev = e->prev;

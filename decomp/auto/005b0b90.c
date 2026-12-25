@@ -59,7 +59,7 @@ GAME_FN(0x5b0b90, CDECLCALL, uint32_t, Cpu_PickAttack, (uint32_t param_1)) {
         int32_t c = arr[k];
         CALL(Monster_Attack, p, c);
         if (CALL(Cpu_PickAttackTarget, p, c, 1, &param_1)) {
-            CALL(MemCopy, 0xa579a6, &param_1, 4);
+            CALL(MemCopy, ADDR(Cpu_Attack), &param_1, 4);
             GAME_VAR(uint8_t, ADDR(Cpu_Attack)) |= 4;
             return 1;
         }

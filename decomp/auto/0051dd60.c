@@ -11,7 +11,7 @@ GAME_FN(0x51dd60, THISCALL, void, Keyed565_SubFaded, (uint32_t self, uint16_t *p
     uint32_t out = *pOut;
     uint32_t index = (nibble << 16) + key;
     uint32_t dst = (self & 0xFFFF0000u) | out;
-    uint32_t tableWord = ((const uint16_t *)0x62ee04u)[index];
+    uint32_t tableWord = Pixel_Scale565[index];
     uint32_t src = (index & 0xFFFF0000u) | tableWord;
 
     uint32_t notDst = ~dst;

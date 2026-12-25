@@ -66,7 +66,7 @@ GAME_FN(0x474ca0, THISCALL, void, WarningWindow_FillText, (uint32_t self, uint32
             ret590 = CALL(Panel_GetMouse, self);
             text = *(uint32_t *)(0x5ebfe8 +
                                  ((uint32_t)*(int32_t *)(self + 0xbc) + (uint32_t)i) * 4);
-            CALL(Button_Load, esi, text, 0x5db008, ret590, 0, 0);
+            CALL(Button_Load, esi, text, ADDR(InputRef_Vtable), ret590, 0, 0);
 
             ptr = *(uint32_t *)(esi + 0x18);
             raw = *(int32_t *)(ptr + 4);
@@ -179,7 +179,7 @@ GAME_FN(0x474ca0, THISCALL, void, WarningWindow_FillText, (uint32_t self, uint32
 
     CALL(PointerGlide_Start, Pointer_Object, posX, posY);
 
-    ref.vtbl = 0x5da904;
+    ref.vtbl = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
     nextRef = ref.next;
     if (nextRef != 0) {
         if (nextRef == (uint32_t)&ref) {

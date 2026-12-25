@@ -6,7 +6,7 @@ GAME_FN(0x447880, THISCALL, void, InputBox_Destruct, (uint8_t *self)) {
     CALL(DirectKeyboard_Destruct, (void *)(self + 0x6e8));
     CALL(KeyBindings_Destruct, (void *)(self + 0x11c));
 
-    *(uint32_t *)(self + 0x40) = 0x5da90c;
+    *(uint32_t *)(self + 0x40) = (ADDR(TextLayoutRef_BaseVtable) + 0x30);
     CALL(Font_Destruct, (void *)(self + 0xc0));
     CALL(Surface_Destruct, (void *)(self + 0x40));
 

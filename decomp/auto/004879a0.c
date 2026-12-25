@@ -46,7 +46,7 @@ GAME_FN(0x4879a0, THISCALL, void, PlaceMarks_AddTribute, (ListOwner *self, uint3
     S.vtbl = ADDR(EffectRef_Vtable);
     S.prev = NULL;
     S.next = NULL;
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &S);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), &S);
     if (obj != 0) {
         S.obj = (void **)obj;
         S.prev = &S;

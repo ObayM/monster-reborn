@@ -13,14 +13,14 @@ GAME_FN(0x4ed710, THISCALL, void, Pixel24_MixOwnAlpha, (uint8_t *dst_param, cons
     off = table << 9;
 
     cur2 = dst[2];
-    delta = *(const volatile uint8_t *)(uint32_t)(0x0060ef03u + off + ((uint32_t)src[2] - (uint32_t)cur2));
+    delta = *(const volatile uint8_t *)(uint32_t)(ADDR(Pixel_DiffTable) + off + ((uint32_t)src[2] - (uint32_t)cur2));
     cur1 = dst[1];
     dst[2] = (uint8_t)(cur2 + delta);
 
-    delta = *(const volatile uint8_t *)(uint32_t)(0x0060ef03u + off + ((uint32_t)src[1] - (uint32_t)cur1));
+    delta = *(const volatile uint8_t *)(uint32_t)(ADDR(Pixel_DiffTable) + off + ((uint32_t)src[1] - (uint32_t)cur1));
     cur0 = dst[0];
     dst[1] = (uint8_t)(cur1 + delta);
 
-    delta = *(const volatile uint8_t *)(uint32_t)(0x0060ef03u + off + ((uint32_t)src[0] - (uint32_t)cur0));
+    delta = *(const volatile uint8_t *)(uint32_t)(ADDR(Pixel_DiffTable) + off + ((uint32_t)src[0] - (uint32_t)cur0));
     dst[0] = (uint8_t)(cur0 + delta);
 }

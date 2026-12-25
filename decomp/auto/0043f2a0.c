@@ -4,7 +4,7 @@
 GAME_FN(0x43f2a0, THISCALL, uint32_t, Dialog_DestructCopy, (uint8_t *self)) {
     CALL(String_Tidy, self + 0xd8, 1);
     *(uint32_t *)(self + 0x5c) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x5c, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x5c, 0x7fffffff);
     uint32_t last = *(uint32_t *)(self + 0xc0);
     uint32_t first = *(uint32_t *)(self + 0xbc);
     CALL(OwnVec_Erase, self + 0xb8, first, last);

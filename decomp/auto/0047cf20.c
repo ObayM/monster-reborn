@@ -8,7 +8,7 @@ GAME_FN(0x47cf20, THISCALL, uint32_t, AlbumCardInfo_Destruct, (AlbumCardInfo *se
     CALL(String_Tidy, &self->scroll.pictures.name, 1);
 
     FIELD(uint32_t, self, 0x2d0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), (uint8_t *)self + 0x2d0, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), (uint8_t *)self + 0x2d0, 0x7fffffff);
 
     CALL(OwnVec_DeleteAll, &self->scroll.pictures.list.images);
     CALL(OwnVec_Clear, &self->scroll.pictures.list.images);
@@ -32,7 +32,7 @@ GAME_FN(0x47cf20, THISCALL, uint32_t, AlbumCardInfo_Destruct, (AlbumCardInfo *se
     String_Reset(&self->pictures.name);
 
     self->pictures.list.vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), &self->pictures.list, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), &self->pictures.list, 0x7fffffff);
 
     CALL(OwnVec_DeleteAll, &self->pictures.list.images);
     CALL(OwnVec_Clear, &self->pictures.list.images);
@@ -40,14 +40,14 @@ GAME_FN(0x47cf20, THISCALL, uint32_t, AlbumCardInfo_Destruct, (AlbumCardInfo *se
 
     self->info.vtbl = ADDR(CardInfo_Vtable);
 
-    FIELD(uint32_t, self->info.text_sprite, 0) = 0x5da90c;
+    FIELD(uint32_t, self->info.text_sprite, 0) = (ADDR(TextLayoutRef_BaseVtable) + 0x30);
     CALL(Font_Destruct, (Font *)(self->info.text_sprite + 0x80));
     CALL(Surface_Destruct, (Surface *)self->info.text_sprite);
 
     CALL(SharedRef_DestructTextLayout, &self->info.text_layout.layout);
     self->info.text_layout.vtbl = ADDR(TextLayoutRef_BaseVtable);
 
-    self->info.style.vtbl = 0x5da904;
+    self->info.style.vtbl = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
     CALL(SharedRef_Release, &self->info.style);
     self->info.style.vtbl = ADDR(BaseRef_Vtable);
 

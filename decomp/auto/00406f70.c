@@ -68,7 +68,7 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, Command_ShowPlayedCard, (void)) {
         s[3] = 0;          /* [esp+0x18] prev */
         s[2] = 0;          /* [esp+0x14] next */
 
-        uint32_t ctor = GAME_VAR(uint32_t, 0x5da43c);
+        uint32_t ctor = GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4);
         CALL_THIS(ctor, (void *)slot);
 
         if (newObj != 0) {

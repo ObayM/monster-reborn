@@ -30,7 +30,7 @@ GAME_FN(0x4014e0, THISCALL, int32_t, Session_EnumHosts, (Session *self, uint32_t
     if (hr < 0) goto cleanup;
 
     if (!Guid_IsEqual(guid, 0x5ddae0) && !Guid_IsEqual(guid, 0x5ddad0) && !Guid_IsEqual(guid, 0x5ddab0)) {
-        if (CALL(Multibyte_CompareLocale, self->host_name, 0x5f23d4) != 0) {
+        if (CALL(Multibyte_CompareLocale, self->host_name, ADDR(String_Blank)) != 0) {
             uint16_t name_wide[0x104];
             uint32_t name_length;
             CALL(String_AnsiToWideChecked, name_wide, self->host_name, 0x104);

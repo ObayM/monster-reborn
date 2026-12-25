@@ -15,7 +15,7 @@ GAME_FN(0x473800, THISCALL, uint32_t, QuestionWindow_ShowButtons, (QuestionWindo
         Button *button = &self->buttons[i];
         uint32_t mouse = CALL(Panel_GetMouse, self);
 
-        CALL(Button_Load, button, QuestionWindow_ButtonFiles[2 * kind + i], 0x5db008, mouse, 0, 0);
+        CALL(Button_Load, button, QuestionWindow_ButtonFiles[2 * kind + i], ADDR(InputRef_Vtable), mouse, 0, 0);
 
         int32_t placement = FIELD(int32_t, button->pictures.list.names, 4);
         int32_t offset_x = placement / 1000;

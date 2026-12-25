@@ -72,7 +72,7 @@ GAME_FN(0x404b40, CDECLCALL, void, Command_DestroyCard, (void)) {
             sh->prev = NULL;
             sh->next = NULL;
 
-            CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), sh);
+            CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), sh);
 
             if (objptr != 0u) {
                 sh->obj = (void **)objptr;
@@ -148,7 +148,7 @@ GAME_FN(0x404b40, CDECLCALL, void, Command_DestroyCard, (void)) {
             }
         }
 
-        CALL(Card_Copy, 0xa558b0u, card);
+        CALL(Card_Copy, ADDR(Moving_Card), card);
 
         {
             uint32_t edx_part = ((b & 0xffu) << 5) | (a & 0x1fu);
@@ -192,7 +192,7 @@ GAME_FN(0x404b40, CDECLCALL, void, Command_DestroyCard, (void)) {
             uint32_t s10d = *(volatile uint32_t *)(f + 0x10);
             uint32_t cfield = (bVar15 == 0u) ? ((s10d >> 6) & 0xffu) : 0u;
             uint32_t low = s10d & 0xffffu;
-            CALL(Card_PutAt, low & 1u, (low >> 1) & 0x1fu, cfield, 0xa558b0u);
+            CALL(Card_PutAt, low & 1u, (low >> 1) & 0x1fu, cfield, ADDR(Moving_Card));
         }
 
         {

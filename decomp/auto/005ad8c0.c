@@ -17,7 +17,7 @@ GAME_FN(0x5ad8c0, CDECLCALL, void, Summon_Start, (void)) {
         if (((dl & 1) ^ (ecx & 1)) == 0) {
             ax = (uint16_t)(ax | 2);
             Summon_State = ax;
-            CALL(Net_Send, 0xf05a, 0xa55080, 0x14);
+            CALL(Net_Send, 0xf05a, ADDR(Summon_Target), 0x14);
             Pending_Questions = Pending_Questions & 0xffffffbf;
         }
     }

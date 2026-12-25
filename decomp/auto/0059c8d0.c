@@ -7,11 +7,11 @@ GAME_FN(0x59c8d0, CDECLCALL, void, Standby_CastleOfDarkIllusions, (uint32_t play
     if ((flags & 0x200) != 0) return;
     if ((uint8_t)(flags & 0x3c) >= 0x10) return;
     uint32_t event = ((player != 0) ? 0x8000 : 0) | 0x8b;
-    if ((*(const uint8_t *)(base + (ADDR(Place_State) - 0xa55d7a) + idx) & 0x20) != 0) {
+    if ((*(const uint8_t *)(base + (ADDR(Place_State) - ADDR(Place_Flags)) + idx) & 0x20) != 0) {
         CALL(Event_Post, event, place, 1, 0);
         return;
     }
-    uint32_t card = *(const uint16_t *)(base + (ADDR(Place_Card) - 0xa55d7a) + idx) & 0xfff;
+    uint32_t card = *(const uint16_t *)(base + (ADDR(Place_Card) - ADDR(Place_Flags)) + idx) & 0xfff;
     CALL(Event_ShowEffect, player, card, place);
     CALL(Event_Post, event, place, 1, 0);
     for (uint32_t side = 0; side < 2; side++) {

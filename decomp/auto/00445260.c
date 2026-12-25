@@ -20,7 +20,7 @@ GAME_FN(0x445260, THISCALL, uint32_t, Prize_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, base, 0x88) = 0;
 
     FIELD(uint32_t, base, 0x00) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), base, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), base, 0x7fffffff);
 
     CALL(OwnVec_Erase, base + 0x5c,
               FIELD(uint32_t, base, 0x60),

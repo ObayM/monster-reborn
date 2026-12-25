@@ -18,7 +18,7 @@ GAME_FN(0x43dab0, THISCALL, uint32_t, BanishEffect_Destruct, (BanishEffect *self
     pictures->name.length = 0;
     pictures->name.room = 0;
     pictures->list.vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), pictures, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), pictures, 0x7fffffff);
 
     OwnedPtr *last = (OwnedPtr *)pictures->list.images.last;
     OwnedPtr *first = (OwnedPtr *)pictures->list.images.first;

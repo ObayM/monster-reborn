@@ -10,7 +10,7 @@ GAME_FN(0x5a1240, CDECLCALL, uint32_t, BattleStep_PickAttacker, (uint32_t param_
 
     if (state == 0) {
         CALL(Duel_ChangeFlag, 0, 0);
-        CALL(Player_UpdateAttackers, 0xa55d64, param_1, 0, 0);
+        CALL(Player_UpdateAttackers, ADDR(Player_LifePoints), param_1, 0, 0);
         {
             uint32_t edx = GAME_VAR(uint32_t, ADDR(Duel_Seats)) & 1u;
             GAME_VAR(uint16_t, ADDR(Battle_State)) &= 0xff9bu;

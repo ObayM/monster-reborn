@@ -34,7 +34,7 @@ GAME_FN(0x487c70, THISCALL, uint32_t, PlaceMarks_FindOrAddFusion, (PlaceMarks *s
     ref.prev = NULL;
     ref.next = NULL;
 
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &ref);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), &ref);
 
     if (object != NULL) {
         ref.obj = object;

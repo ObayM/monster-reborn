@@ -2,7 +2,7 @@
 
 /* timer resolution init: queries timeGetDevCaps, refcounts and calls timeBeginPeriod */
 GAME_FN(0x5651b0, CDECLCALL, uint32_t, Timer_Init, (void)) {
-    if (WIN32(timeGetDevCaps, 0xa53730, 8) != 0) {
+    if (WIN32(timeGetDevCaps, ADDR(Timer_MinPeriod), 8) != 0) {
         Timer_UsesWinmm = 0;
         Timer_MinPeriod = 1;
         return 1;

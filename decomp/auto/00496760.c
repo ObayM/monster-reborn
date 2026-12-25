@@ -33,13 +33,13 @@ GAME_FN(0x496760, THISCALL, CanvasRef *, CanvasRef_Construct, (CanvasRef *self))
     switch (CALL(Processor_GetLevel)) {
     case 1:
     case 2:
-        CanvasRef_ReplaceCanvas(self, 0x5dc3c4);
+        CanvasRef_ReplaceCanvas(self, ADDR(Canvas_VtablePlain));
         break;
     case 3:
-        CanvasRef_ReplaceCanvas(self, 0x5dc2d8);
+        CanvasRef_ReplaceCanvas(self, ADDR(Canvas_VtableLevel3));
         break;
     case 4:
-        CanvasRef_ReplaceCanvas(self, 0x5dc1ec);
+        CanvasRef_ReplaceCanvas(self, ADDR(Canvas_VtableLevel4));
         break;
     }
     return self;

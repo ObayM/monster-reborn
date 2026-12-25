@@ -13,7 +13,7 @@ GAME_FN(0x48ffe0, THISCALL, uint32_t, Music_OpenReader, (uint32_t self)) {
     p = (const char *)ADDR(String_Blank);
     len = 0;
     while (p[len]) len++;
-    r = CALL(String_CompareSub, self + 0x34, 0, FIELD(uint32_t, self, 0x3c), 0x5f23d4, len);
+    r = CALL(String_CompareSub, self + 0x34, 0, FIELD(uint32_t, self, 0x3c), ADDR(String_Blank), len);
     if (r == 0 || FIELD(uint32_t, self, 0x3c) == 0) {
         return 2;
     }

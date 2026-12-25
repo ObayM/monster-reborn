@@ -20,7 +20,7 @@ GAME_FN(0x451390, THISCALL, uint32_t, ExplosionEffect_Destruct, (ExplosionEffect
     }
     String_Reset(&self->layout.name);
     self->layout.list.vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), &self->layout.list, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), &self->layout.list, 0x7fffffff);
 
     uint8_t *first = self->layout.list.images.first;
     uint8_t *last = self->layout.list.images.last;

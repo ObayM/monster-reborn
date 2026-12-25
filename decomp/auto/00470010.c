@@ -5,7 +5,7 @@
 #define BEGIN_STRING(s, byte) (FIELD(uint8_t, s, 0) = (byte), TIDY(s, 0))
 #define ASSIGN(s, data) CALL(String_AssignN, s, data, __builtin_strlen((char *)(data)))
 #define COPY(s, from) CALL(String_AssignSub, s, from, 0, String_NoPosition)
-#define TEXT(p) ((p) ? (uint32_t)(p) : 0x5da40c)
+#define TEXT(p) ((p) ? (uint32_t)(p) : ADDR(String_Empty))
 
 static void release(uint8_t *text)
 {
@@ -80,10 +80,10 @@ GAME_FN(0x470010, THISCALL, void, ListScreen_Open, (uint8_t *self, uint32_t kind
     uint8_t *yes_button = self + 0xdf4, *no_button = self + 0xebc;
     uint32_t parent = FIELD(uint32_t, self, 0x9c);
     uint32_t text = CALL(SharedRef_GetNameText, yes);
-    CALL(Button_Load, yes_button, text, 0x5db008, parent, 0, 0);
+    CALL(Button_Load, yes_button, text, ADDR(InputRef_Vtable), parent, 0, 0);
     parent = FIELD(uint32_t, self, 0x9c);
     text = CALL(SharedRef_GetNameText, no);
-    CALL(Button_Load, no_button, text, 0x5db008, parent, 0, 0);
+    CALL(Button_Load, no_button, text, ADDR(InputRef_Vtable), parent, 0, 0);
     pic = CALL(ImageList_Get, back, 0);
     CALL_THIS(VIRTUAL(pic, 0x64), pic, 0, 0);
     place(self, yes_button);
@@ -123,7 +123,7 @@ GAME_FN(0x470010, THISCALL, void, ListScreen_Open, (uint8_t *self, uint32_t kind
             }
             FIELD(uint32_t, to, 4) = FIELD(uint32_t, from, 4);
         }
-        made[0] = 0x5da904;
+        made[0] = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
         CALL(SharedRef_Release, made);
     }
 

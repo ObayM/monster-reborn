@@ -26,7 +26,7 @@ GAME_FN(0x44d3e0, THISCALL, uint32_t, HelpWindow_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, base, 0xa4) = 0;
 
     FIELD(uint32_t, sub, 0x00) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), sub, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), sub, 0x7fffffff);
 
     begin = (uint8_t *)(uintptr_t)FIELD(uint32_t, sub, 0x60);
     end = (uint8_t *)(uintptr_t)FIELD(uint32_t, sub, 0x64);

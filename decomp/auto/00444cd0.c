@@ -35,7 +35,7 @@ GAME_FN(0x444cd0, THISCALL, void, Match_DrawBanner, (uint8_t *self, uint32_t arg
     switch (stage) {
     case 0: {
         uint32_t step = FIELD(uint32_t, self, 0x14);
-        uint32_t shade = FadeByte(((const uint32_t *)0xa52ee8)[(step * 4u - 0x80u) & 0x1ffu]);
+        uint32_t shade = FadeByte(((const uint32_t *)ADDR(Math_Cosines))[(step * 4u - 0x80u) & 0x1ffu]);
 
         CALL(Match_DrawBoard, self, arg, 0u, shade);
 
@@ -107,7 +107,7 @@ GAME_FN(0x444cd0, THISCALL, void, Match_DrawBanner, (uint8_t *self, uint32_t arg
 
     case 4: {
         uint32_t step = FIELD(uint32_t, self, 0x14);
-        uint32_t shade = FadeByte(((const uint32_t *)0xa52ee8)[(step << 2) & 0x1ffu]);
+        uint32_t shade = FadeByte(((const uint32_t *)ADDR(Math_Cosines))[(step << 2) & 0x1ffu]);
 
         CALL(Match_DrawBoard, self, arg, 0x100, shade);
 

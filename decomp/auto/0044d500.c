@@ -13,7 +13,7 @@ GAME_FN(0x44d500, THISCALL, void, DuelField_Destruct, (uint8_t *self)) {
     object = self + 0x1324;
     FIELD(uint32_t, object, 0) = ADDR(ObjectList_Vtable);
     key = (uint32_t)object;
-    CALL(DwordMap_EraseKey, 0x5f3328, &key);
+    CALL(DwordMap_EraseKey, ADDR(ObjectList_Set), &key);
     CALL(Vector_DestroyAll, object ? (uint32_t)(object + 4) : 0);
 
     object = self + 0x1304;
@@ -24,13 +24,13 @@ GAME_FN(0x44d500, THISCALL, void, DuelField_Destruct, (uint8_t *self)) {
     object = self + 0x12ec;
     FIELD(uint32_t, object, 0) = ADDR(ObjectList_Vtable);
     key = (uint32_t)object;
-    CALL(DwordMap_EraseKey, 0x5f3328, &key);
+    CALL(DwordMap_EraseKey, ADDR(ObjectList_Set), &key);
     CALL(Vector_DestroyAll, object ? (uint32_t)(object + 4) : 0);
 
     object = self + 0x12d8;
     FIELD(uint32_t, object, 0) = ADDR(ObjectList_Vtable);
     key = (uint32_t)object;
-    CALL(DwordMap_EraseKey, 0x5f3328, &key);
+    CALL(DwordMap_EraseKey, ADDR(ObjectList_Set), &key);
     CALL(Vector_DestroyAll, object ? (uint32_t)(object + 4) : 0);
 
     object = self + 0x1230;

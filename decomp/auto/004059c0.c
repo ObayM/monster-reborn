@@ -22,7 +22,7 @@ GAME_FN(0x4059c0, CDECLCALL, void, Command_NormalSummon, (void)) {
         uint32_t hand_pos = hand_card + player_bit * 0x351;
         uint32_t spot, from_spot, to_flags;
         uint16_t from, to_spot;
-        CALL(Card_Copy, 0xa558b0, ADDR(Player_Hand) + hand_pos * 4);    /* 0xa558b0: the game's scratch card */
+        CALL(Card_Copy, ADDR(Moving_Card), ADDR(Player_Hand) + hand_pos * 4);    /* 0xa558b0: the game's scratch card */
         spot = ((hand_card | (face_up << 9)) << 6) | player_bit;
         spot |= PLACE_HAND << 1;
         from = (uint16_t)spot;
@@ -30,7 +30,7 @@ GAME_FN(0x4059c0, CDECLCALL, void, Command_NormalSummon, (void)) {
         to_flags = (defense & 1) | ((face_up << 1) & 0xff);
         to_spot = (uint16_t)((((to_flags << 8) | slot) << 6) | player_bit);
         CALL(Card_TakeAway, (uint32_t)(from & 1), (uint32_t)((from >> 1) & 0x1f), (uint32_t)((from >> 6) & 0xff));
-        CALL(Place_PutMonster, player, slot, 0xa558b0, defense, face_up);
+        CALL(Place_PutMonster, player, slot, ADDR(Moving_Card), defense, face_up);
         CALL(Command_ShowCardMove, card_id, (uint16_t *)&from_spot, (uint16_t *)&to_spot);
         if (face_up != 0) {
             CALL(Place_SetFlag, player, slot, 1, 1);    /* it lies face up */

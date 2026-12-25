@@ -17,15 +17,15 @@ GAME_FN(0x55e1e0, THISCALL, void, Sound_Destruct, (Sound *sound)) {
     sound->vtbl = ADDR(Sound_Vtable);
     CALL(Sound_Unload, sound);
     key = (uint32_t)sound;
-    upper_ptr = (uint32_t *)CALL(SoundSet_StoreUpperBound, 0xa536f8, (uint32_t)&upper, (uint32_t)&key);
-    lower_ptr = (uint32_t *)CALL(SoundSet_StoreLowerBound, 0xa536f8, (uint32_t)&lower, (uint32_t)&key);
+    upper_ptr = (uint32_t *)CALL(SoundSet_StoreUpperBound, ADDR(Sound_Set), (uint32_t)&upper, (uint32_t)&key);
+    lower_ptr = (uint32_t *)CALL(SoundSet_StoreLowerBound, ADDR(Sound_Set), (uint32_t)&lower, (uint32_t)&key);
     last = *upper_ptr;
     first = *lower_ptr;
     count = 0;
     CALL(SoundSet_Distance, first, last, (uint32_t)&count, lower);
     {
         uint32_t erased;
-        CALL(SoundSet_EraseRange, 0xa536f8, (uint32_t)&erased, first, last);
+        CALL(SoundSet_EraseRange, ADDR(Sound_Set), (uint32_t)&erased, first, last);
     }
 
     DirectSound_Users = DirectSound_Users - 1;

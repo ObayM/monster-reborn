@@ -7,7 +7,7 @@ GAME_FN(0x421eb0, THISCALL, void, SharedRef_DestructLanGame, (SharedRef *self)) 
         if (self->next == self) {
             LanGame *game = (LanGame *)self->obj;
             if (game != NULL) {
-                *(uint32_t *)game->text_sprite = 0x5da90c;  /* the text sprite's vtable */
+                *(uint32_t *)game->text_sprite = (ADDR(TextLayoutRef_BaseVtable) + 0x30);  /* the text sprite's vtable */
                 CALL(Font_Destruct, game->text_sprite + 0x80);
                 CALL(Surface_Destruct, game->text_sprite);
                 char *text = game->name.text;

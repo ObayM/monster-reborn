@@ -224,7 +224,7 @@ L_case7:
     return 1;
 
 L_case8:
-    CALL(Chain_ShowLinks, 0xa55b40u, 0u);
+    CALL(Chain_ShowLinks, ADDR(Chain_Links), 0u);
     goto L_adv2_ret;
 
 L_case9:

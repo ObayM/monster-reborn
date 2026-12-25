@@ -78,7 +78,7 @@ GAME_FN(0x442220, THISCALL, void, TypeDialog_Update, (TypeDialog *self)) {
         VCALL(name_style, TEXTLAYOUT_ADD_TEXT, -1);
 
         /* let go of the style; when this was the last share, the object deletes itself and we are done */
-        ref.vtbl = 0x5da904;
+        ref.vtbl = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
         SharedRef *next = ref.next;
         if (next != NULL) {
             if (next == &ref) {

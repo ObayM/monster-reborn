@@ -3,7 +3,7 @@
 GAME_FN(0x5b9bf0, CDECLCALL, uint32_t, Event_RunReceived, (void)) {
     uint32_t state = Net_EventStep & 0xffu;
     if (state == 0) {
-        CALL(MemCopy, 0xa550a0, 0xa5828c, 8);
+        CALL(MemCopy, ADDR(Event_Current), ADDR(Net_Event), 8);
         uint32_t v = Command_State;
         uint32_t ecx = Net_EventStep;
         v = (v & 0xffffff80u) | 0x4000u;

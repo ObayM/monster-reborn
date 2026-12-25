@@ -42,7 +42,7 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
     CALL_THIS(FIELD(uint32_t, FIELD(uint8_t *, obj, 0), 0x38), obj, self + 0xe0, self + 0xe4);
 
     FIELD(uint32_t, self, 0xbc) = 0;
-    r = CALL(Random_Next, 0x5f25e8);
+    r = CALL(Random_Next, ADDR(Rand_Twister));
     w = FIELD(uint32_t, self, 0xe0);
     FIELD(uint32_t, self, 0xd4) = 0;
     FIELD(uint32_t, self, 0xac) = ((r % 3 + 5) * w) << 8;
@@ -78,7 +78,7 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
             FIELD(uint32_t, self, 0xac) = (uint32_t)v;
             FIELD(uint32_t, self, 0xc8) = 7;
             FIELD(uint32_t, self, 0xc4) = 7;
-            r = CALL(Random_Next, 0x5f25e8);
+            r = CALL(Random_Next, ADDR(Rand_Twister));
             FIELD(uint32_t, self, 0xa0) = 6;
             FIELD(uint32_t, self, 0xd8) = r & 1;
         } else {
@@ -122,7 +122,7 @@ GAME_FN(0x45e670, THISCALL, void, Janken_Init, (uint8_t *self)) {
                     CALL(TextSprite_Draw, b - 0x80);
                     q += 4;
                     b += 0xdc;
-                } while ((int32_t)(uintptr_t)q < 0x5f3284);
+                } while ((int32_t)(uintptr_t)q < ADDR(Duel_Version));
             }
             FIELD(uint32_t, self, 0xa0) = 0;
         }

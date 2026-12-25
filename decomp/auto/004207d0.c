@@ -170,7 +170,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (uint8_t *self))
         uint8_t *scfg = (uint8_t *)(uint32_t)FIELD(uint32_t, self, 0x18);
         int32_t cnt = FIELD(int32_t, self, 0xa4);
         uint32_t idx = (((uint32_t)cnt) << 3) & 0x1ff;
-        int32_t tab = ((int32_t *)0xa52ee8)[idx];
+        int32_t tab = Math_Cosines[idx];
         int32_t cfgC = FIELD(int32_t, scfg, 0x0c);
         int32_t cfg3c = FIELD(int32_t, scfg, 0x3c);
         int32_t negA = (int32_t)(0u - (uint32_t)cfg3c);
@@ -308,7 +308,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (uint8_t *self))
         }
 
         idx = (((uint32_t)counter) << 3) & 0x1ff;
-        tab = ((int32_t *)0xa52ee8)[idx];
+        tab = Math_Cosines[idx];
         factor = (int32_t)(0x10000u - (uint32_t)tab);
         diff = (int32_t)((uint32_t)x - (uint32_t)y);
         prod = (int32_t)((uint32_t)factor * (uint32_t)diff);
@@ -624,14 +624,14 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (uint8_t *self))
                 ebx = maxlen;
             }
 
-            if ((uint32_t)(self + 0xa8) == 0x5f3260) {
+            if ((uint32_t)(self + 0xa8) == ADDR(Lan_MyName)) {
                 uint32_t cur;
                 uint32_t rem;
                 uint32_t move;
                 if (Lan_MyNameLength < ebx) {
                     CALL(String_ThrowOutOfRange);
                 }
-                CALL(Str_Unshare, (uint32_t)0x5f3260);
+                CALL(Str_Unshare, (uint32_t)ADDR(Lan_MyName));
                 cur = Lan_MyNameLength;
                 rem = (uint32_t)(cur - ebx);
                 move = maxlen;
@@ -646,11 +646,11 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (uint8_t *self))
                     uint32_t newlen;
                     CALL(Mem_MoveBytes, dst, src, count);
                     newlen = Lan_MyNameLength - move;
-                    if (CALL(String_Reserve, (uint32_t)0x5f3260, newlen, 0) & 0xff) {
-                        CALL(String_SetLength, (uint32_t)0x5f3260, newlen);
+                    if (CALL(String_Reserve, (uint32_t)ADDR(Lan_MyName), newlen, 0) & 0xff) {
+                        CALL(String_SetLength, (uint32_t)ADDR(Lan_MyName), newlen);
                     }
                 }
-                CALL(String_Erase, (uint32_t)0x5f3260, 0, 0);
+                CALL(String_Erase, (uint32_t)ADDR(Lan_MyName), 0, 0);
             }
             else {
                 int optimized = 0;
@@ -667,7 +667,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (uint8_t *self))
 
                 if (optimized) {
                     uint32_t ptr;
-                    CALL(String_Tidy, (uint32_t)0x5f3260, 1);
+                    CALL(String_Tidy, (uint32_t)ADDR(Lan_MyName), 1);
                     ptr = FIELD(uint32_t, self, 0xac);
                     if (ptr == 0) {
                         ptr = ADDR(String_Empty);
@@ -678,7 +678,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (uint8_t *self))
                     *(uint8_t *)(ptr - 1) = (uint8_t)(*(uint8_t *)(ptr - 1) + 1);
                 }
                 else {
-                    if (CALL(String_Reserve, (uint32_t)0x5f3260, ebx, 1) & 0xff) {
+                    if (CALL(String_Reserve, (uint32_t)ADDR(Lan_MyName), ebx, 1) & 0xff) {
                         uint32_t src = FIELD(uint32_t, self, 0xac);
                         uint32_t dst = Lan_MyNameText;
                         if (src == 0) {
@@ -715,7 +715,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (uint8_t *self))
 
                 if (optimized2) {
                     uint32_t ptr;
-                    CALL(String_Tidy, (uint32_t)0x5f3270, 1);
+                    CALL(String_Tidy, (uint32_t)ADDR(Lan_TheirName), 1);
                     ptr = FIELD(uint32_t, g, 0x34);
                     if (ptr == 0) {
                         ptr = ADDR(String_Empty);
@@ -726,7 +726,7 @@ GAME_FN(0x4207d0, THISCALL, void, LanScreen_Update, (uint8_t *self))
                     *(uint8_t *)(ptr - 1) = (uint8_t)(*(uint8_t *)(ptr - 1) + 1);
                 }
                 else {
-                    if (CALL(String_Reserve, (uint32_t)0x5f3270, ebx2, 1) & 0xff) {
+                    if (CALL(String_Reserve, (uint32_t)ADDR(Lan_TheirName), ebx2, 1) & 0xff) {
                         uint32_t src = FIELD(uint32_t, g, 0x34);
                         uint32_t dst = Lan_TheirNameText;
                         if (src == 0) {

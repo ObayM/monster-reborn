@@ -2,14 +2,14 @@
 
 /* Asks every program to stop and waits for them. */
 GAME_FN(0x494700, CDECLCALL, void, WinApp_CloseAll, (void)) {
-    CALL(Lockable_Enter, (uint8_t *)0x5f34a8);
+    CALL(Lockable_Enter, (uint8_t *)ADDR(ThreadTable_Lock));
     for (ThreadSlot *slot = (ThreadSlot *)(uintptr_t)ThreadTable_First;
          slot != (ThreadSlot *)(uintptr_t)ThreadTable_Last; slot += 1) {
         WinApp *app = slot->entry->app;
         void *thread = app ? (uint8_t *)app + 4 : NULL;
         VCALL(thread, 0x18);
     }
-    CALL(Lockable_Leave, 0x5f34a8);
+    CALL(Lockable_Leave, ADDR(ThreadTable_Lock));
     for (;;) {
         uint32_t held = WinApp_OwnedMain;
         int32_t count = (int32_t)CALL(WinApp_GetCount);

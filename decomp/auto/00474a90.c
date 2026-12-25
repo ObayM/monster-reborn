@@ -33,7 +33,7 @@ GAME_FN(0x474a90, THISCALL, uint32_t, WarningWindow_Destruct, (uint8_t *self)) {
 
     CALL(String_Tidy, self + 0x1d0, 1);
     FIELD(uint32_t, self, 0x154) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x154, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x154, 0x7fffffff);
 
     CALL(OwnVec_DeleteAll, self + 0x1b0);
     CALL(OwnVec_Clear, self + 0x1b0);
@@ -61,7 +61,7 @@ GAME_FN(0x474a90, THISCALL, uint32_t, WarningWindow_Destruct, (uint8_t *self)) {
 
     CALL(String_Tidy, self + 0x8c, 1);
     FIELD(uint32_t, self, 0x10) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x10, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x10, 0x7fffffff);
 
     CALL(OwnVec_DeleteAll, self + 0x6c);
     CALL(OwnVec_Clear, self + 0x6c);

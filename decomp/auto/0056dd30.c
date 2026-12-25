@@ -183,13 +183,13 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
             break;
         }
         case 0x5ec: {
-            uint8_t al = DM8(0xa577fa);
+            uint8_t al = DM8(ADDR(Duel_Phase));
             if (player != (uint32_t)(al & 1)) break;
             if ((al & 0xe) == 6) ebx = 300;
             break;
         }
         case 0x5ee: {
-            uint8_t al = DM8(0xa577fa);
+            uint8_t al = DM8(ADDR(Duel_Phase));
             if (player == (uint32_t)(al & 1)) break;
             if ((al & 0xe) == 6) ebx = 300;
             break;
@@ -225,7 +225,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
     }
 
     {
-        uint8_t al = DM8(0xa577fa);
+        uint8_t al = DM8(ADDR(Duel_Phase));
         if (player == (uint32_t)(al & 1) && (al & 0xe) == 6) {
             int32_t a = (int32_t)CALL(Field_CountActive, 1 - player, 0x5eb);
             ebx += a * -300;
@@ -239,7 +239,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
     }
     v1c = ebx;
 
-    if ((DM32(0xa577ec) & 0x20000) == 0 && v38 == 0) {
+    if ((DM32(ADDR(Duel_Flags)) & 0x20000) == 0 && v38 == 0) {
         int32_t edi = 0;
         int32_t k;
         v30 = 0;
@@ -250,7 +250,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
             if (c12 != 0 && (DM8(ADDR(FieldPlace_State) + so) & 0x20) == 0 && (DM8(ADDR(FieldPlace_Flags) + so) & 2) != 0) {
                 uint32_t g = CALL(Card_Kind, c12);
                 uint32_t h = CALL(Terrain_FromKind, g);
-                if ((uint16_t)(DM8(0xa577f4) & 0xf) == (uint16_t)h) {
+                if ((uint16_t)(DM8(ADDR(Duel_Terrain)) & 0xf) == (uint16_t)h) {
                     uint32_t id = CALL(Card_Kind, c12) & 0xffff;
                     uint32_t f2 = out->flags;
                     if (id > 0x42d) {
@@ -308,7 +308,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
                 uint32_t sdo = s2 * 0xd44;
                 uint32_t pp = ADDR(Place_Card) + hi * 0x90 + sdo;
                 if ((DM32(pp) & 0xfff) != 0 && (DM8(pp + 6) & 2) != 0 && (DM8(pp + 0x8c) & 0x20) == 0 &&
-                    (DM32(0xa577ec) & 0x10000) == 0 && (DM32(0xa577ec) & 0x10) == 0 &&
+                    (DM32(ADDR(Duel_Flags)) & 0x10000) == 0 && (DM32(ADDR(Duel_Flags)) & 0x10) == 0 &&
                     (v38 == 0 || (uint16_t)CALL(Card_Type, DM16(pp) & 0xfff) == 0x15)) {
                     uint32_t id = CALL(Card_Kind, DM16(pp) & 0xfff) & 0xffff;
                     int dc = 0;
@@ -535,7 +535,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
                 uint32_t s2 = lo & 1;
                 uint32_t pp = ADDR(Place_Card) + hi * 0x90 + s2 * 0xd44;
                 if ((DM32(pp) & 0xfff) != 0 && (DM8(pp + 0x8c) & 0x20) == 0 &&
-                    (DM32(0xa577ec) & 0x10000) == 0 && (DM32(0xa577ec) & 0x10) == 0) {
+                    (DM32(ADDR(Duel_Flags)) & 0x10000) == 0 && (DM32(ADDR(Duel_Flags)) & 0x10) == 0) {
                     v14 += 200;
                 }
                 break;
@@ -575,7 +575,7 @@ GAME_FN(0x56dd30, CDECLCALL, void, Monster_CalcStats, (uint32_t player, int32_t 
         }
     }
 
-    if ((DM32(0xa577ec) & 0x100000) != 0) {
+    if ((DM32(ADDR(Duel_Flags)) & 0x100000) != 0) {
         int32_t s = v1c + v10 + v14;
         out->atk = out->atk - s;
         int32_t s2 = v18 + v20 + v28;

@@ -132,7 +132,7 @@ GAME_FN(0x418560, THISCALL, uint8_t *, CardArt_ConstructBase, (uint8_t *self)) {
         subptr = FIELD(uint32_t, (void *)tmp, idx1 * 8 + 4);
         vtbl = FIELD(uint32_t, (void *)subptr, 0);
         fn = FIELD(uint32_t, (void *)vtbl, 0x38);
-        CALL_THIS(fn, (void *)subptr, 0x5f2ffc, 0x5f3000);
+        CALL_THIS(fn, (void *)subptr, ADDR(CardArt_FullWidth), ADDR(CardArt_FullHeight));
 
         objB = (uint8_t *)(uint32_t)CardArt_MiniList;
         idx2 = 0;
@@ -152,7 +152,7 @@ GAME_FN(0x418560, THISCALL, uint8_t *, CardArt_ConstructBase, (uint8_t *self)) {
         subptr = FIELD(uint32_t, (void *)tmp, idx2 * 8 + 4);
         vtbl = FIELD(uint32_t, (void *)subptr, 0);
         fn = FIELD(uint32_t, (void *)vtbl, 0x38);
-        CALL_THIS(fn, (void *)subptr, 0x5f3004, 0x5f3008);
+        CALL_THIS(fn, (void *)subptr, ADDR(CardArt_MiniWidth), ADDR(CardArt_MiniHeight));
     }
 
     return self;

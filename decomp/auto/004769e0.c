@@ -40,7 +40,7 @@ GAME_FN(0x4769e0, THISCALL, uint32_t, SideBalance_Destruct, (uint8_t *self))
     FIELD(uint32_t, self, 0x98) = 0;
 
     FIELD(uint32_t, self, 0x10) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x10, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x10, 0x7fffffff);
 
     uint32_t first = FIELD(uint32_t, self, 0x70);
     uint32_t last = FIELD(uint32_t, self, 0x74);

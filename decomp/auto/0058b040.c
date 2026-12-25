@@ -25,7 +25,7 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, Run_SummonCopies, (ActionParam *param)) {
         if (Dialog_Answer != 0) {
             uint32_t p = (uint32_t)(param->value & 1);
             uint32_t id = (uint32_t)param->id;
-            CALL(Deck_GetCard, p, id, 0xa55c90u);
+            CALL(Deck_GetCard, p, id, ADDR(Run_Card));
             return 0x7d;
         }
         goto LAB_0058b25a;
@@ -45,17 +45,17 @@ GAME_FN(0x58b040, CDECLCALL, uint16_t, Run_SummonCopies, (ActionParam *param)) {
         int16_t s = (int16_t)r;
         if (s == 0x45a) {
             uint32_t p = (uint32_t)(param->value & 1);
-            CALL(Summon_Special, p, 0xa55c90u, 1, 0, 0, 0xd, p);
+            CALL(Summon_Special, p, ADDR(Run_Card), 1, 0, 0, 0xd, p);
             return 0x1b;
         }
         if (s == 0x45b) {
             uint32_t p = (uint32_t)(param->value & 1);
-            CALL(Summon_Special, p, 0xa55c90u, 0, 1, 0, 0xd, p);
+            CALL(Summon_Special, p, ADDR(Run_Card), 0, 1, 0, 0xd, p);
             return 0x1b;
         }
         if (s == 0x51b) {
             uint32_t p = (uint32_t)(param->value & 1);
-            CALL(Summon_Special, p, 0xa55c90u, 0, 1, 0, 0xd, p);
+            CALL(Summon_Special, p, ADDR(Run_Card), 0, 1, 0, 0xd, p);
             return 100;
         }
         return 0x1b;

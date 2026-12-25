@@ -13,7 +13,7 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, Chain_AskTriggered, (void)) {
     case 0:
         if (CALL(Duel_CheckWin) != 0) return 1;
         ST16 &= 0xbfff;
-        CALL(MemZero, 0xa55d00, 0x14);
+        CALL(MemZero, ADDR(Chain_TriggerAnswer), 0x14);
         state = (uint32_t)(Chain_TriggerAnswerFrom & 0xfffe);
         Chain_TriggerAnswerFrom = (uint16_t)(((ST32 >> 0xb) & 1u) | state);
         result = CALL(Chain_ShouldAsk, (ST32 >> 0xb) & 1u);
@@ -82,7 +82,7 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, Chain_AskTriggered, (void)) {
             if (show_menu) {
                 uint16_t actions;
                 Menu_Cursor &= 0xff00;
-                actions = (uint16_t)CALL(Chain_CardActions, 0xa55d00, player, place, index);
+                actions = (uint16_t)CALL(Chain_CardActions, ADDR(Chain_TriggerAnswer), player, place, index);
                 Menu_Actions = actions;
                 state = (((actions != 0) ? 1u : 0u) ^ (uint32_t)GAME_VAR(uint8_t, ADDR(Menu_State))) & 1u;
                 Menu_State ^= (uint16_t)state;
@@ -136,7 +136,7 @@ GAME_FN(0x597e90, CDECLCALL, uint32_t, Chain_AskTriggered, (void)) {
             serial = ((card_word >> 0xcu) & 1u) + ((card_word >> 0x18) & 0x7fu) * 2u;
             CALL(Effect_QueueInResponse, effect, serial, 0);
         } else if (place == 0xb) {
-            CALL(Menu_DoActivate, 1, 0, 0xa55d00);
+            CALL(Menu_DoActivate, 1, 0, ADDR(Chain_TriggerAnswer));
             if ((GAME_VAR(uint8_t, ADDR(Menu_State)) & 2u) != 0) return 0;
         } else if (place == 0xdu || place == 0xeu) {
             CALL(Menu_DoSearchCard, 0, (pick >> 8) & 1u, place);

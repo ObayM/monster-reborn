@@ -192,10 +192,10 @@ GAME_FN(0x46bae0, THISCALL, uint32_t, TrunkPanel_Construct, (uint32_t self)) {
     strptr_addr = ADDR(TrunkPanel_ButtonFiles);
     tbladdr = ADDR(TrunkPanel_ButtonPositions);
     obj22c = self + 0x22c;
-    while (strptr_addr < 0x5ebf40) {
+    while (strptr_addr < ADDR(SortPanel_ButtonFiles)) {
         ret = CALL(Mouse_Get);
         strptr = *(uint32_t *)(uintptr_t)strptr_addr;
-        CALL(Button_Load, obj22c, strptr, 0x5db008, ret, 0, 0);
+        CALL(Button_Load, obj22c, strptr, ADDR(InputRef_Vtable), ret, 0, 0);
         t0 = *(uint32_t *)(uintptr_t)tbladdr;
         t1 = *(uint32_t *)(uintptr_t)(tbladdr + 4);
         vptr = *(uint32_t *)(uintptr_t)obj22c;

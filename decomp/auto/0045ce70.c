@@ -11,7 +11,7 @@ GAME_FN(0x45ce70, CDECLCALL, void, ScreenObject_DestructSet, (void)) {
     *set = ADDR(ScreenObject_Set);
 
     uint32_t head = ScreenObject_SetHead;
-    CALL(ObjectSet_EraseRange, 0x5f3318, set, *(uint32_t *)head, head);
+    CALL(ObjectSet_EraseRange, ADDR(ScreenObject_Set), set, *(uint32_t *)head, head);
     CALL(Mem_Free, ScreenObject_SetHead);
     ScreenObject_SetHead = 0;
     ScreenObject_Count = 0;

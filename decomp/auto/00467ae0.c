@@ -35,9 +35,9 @@ GAME_FN(0x467ae0, THISCALL, uint32_t, DeckTable_HandleKeys, (uint32_t self)) {
     }
     if (KeyA(0x19)) {
         if (R32(self + 4) == 4) W32(self + 4, 1);
-        CALL(TrunkPanel_Toggle, R32(0x5f33b4));
+        CALL(TrunkPanel_Toggle, R32(ADDR(TrunkPanel_Current)));
     }
-    if (R32(R32(0x5f33bc) + 0x9f8) == 0)
+    if (R32(R32(ADDR(Keys_Object)) + 0x9f8) == 0)
         W32(self + 0x1b8, (R32(self + 0x1b8) + 1) & 0xff);
     else
         W32(self + 0x1b8, 0);
@@ -63,19 +63,19 @@ top:
             return 0;
         }
         if (R32(self + 0x8ec) == 1) {
-            base = R32(0x5f3388) + 0x1148;
+            base = R32(ADDR(SideDeck_Current)) + 0x1148;
         } else {
             uint32_t s = R32(self + 8);
-            if (s == 0) base = R32(0x5f3384) + 0x6040;
-            else if (s == 1) base = R32(0x5f3384) + 0x6108;
-            else if (s == 2) base = R32(0x5f3384) + 0x5f78;
+            if (s == 0) base = R32(ADDR(DeckEdit_Current)) + 0x6040;
+            else if (s == 1) base = R32(ADDR(DeckEdit_Current)) + 0x6108;
+            else if (s == 2) base = R32(ADDR(DeckEdit_Current)) + 0x5f78;
             else return 0;
         }
         obj = CALL(ImageList_Get, base + 0x10, 0);
         CALL_THIS(Vt(obj, 0x38), obj, (uint32_t)&w, (uint32_t)&h);
         x = (int32_t)R32(base + 0xac) + w / 2;
         y = (int32_t)R32(base + 0xb4) + h / 2;
-        CALL(PointerGlide_Start, R32(0x5f33e4), x, y);
+        CALL(PointerGlide_Start, R32(ADDR(Pointer_Object)), x, y);
         return 0;
     }
     case 1: {
@@ -87,7 +87,7 @@ top:
             if (KeyA(4) || (f3 && KeyB(4))) {
                 int32_t cnt;
                 W32(SELA(self), R32(SELA(self)) + 1);
-                cnt = CntAt((uint32_t)((int32_t)R32(self + 0x1c) + 2) * 16 + R32(0x5f3390));
+                cnt = CntAt((uint32_t)((int32_t)R32(self + 0x1c) + 2) * 16 + R32(ADDR(DeckTable_Current)));
                 changed = 1;
                 W32(SELA(self), R32(SELA(self)) % (uint32_t)cnt);
             }
@@ -95,7 +95,7 @@ top:
                 uint32_t t = R32(SELA(self));
                 W32(SELA(self), t - 1);
                 if (t == 0) {
-                    int32_t cnt = CntAt((uint32_t)((int32_t)R32(self + 0x1c) + 2) * 16 + R32(0x5f3390));
+                    int32_t cnt = CntAt((uint32_t)((int32_t)R32(self + 0x1c) + 2) * 16 + R32(ADDR(DeckTable_Current)));
                     W32(SELA(self), (uint32_t)(cnt - 1));
                 }
                 changed = 1;
@@ -110,7 +110,7 @@ top:
             i = 0;
             for (;;) {
                 int32_t c = (int32_t)R32(self + 0x1c);
-                uint32_t q = (uint32_t)(c + 2) * 16 + R32(0x5f3390);
+                uint32_t q = (uint32_t)(c + 2) * 16 + R32(ADDR(DeckTable_Current));
                 uint32_t bb = R32(q + 4);
                 if (bb != 0 && ((R32(q + 8) - bb) & 0xfffffff0u) != 0) break;
                 i++;
@@ -125,7 +125,7 @@ top:
                 int32_t c, cnt;
                 W32(SELA(self), R32(SELA(self)) + R32(self + 0x1b4));
                 c = (int32_t)R32(self + 0x1c);
-                cnt = CntAt((uint32_t)(c + 2) * 16 + R32(0x5f3390));
+                cnt = CntAt((uint32_t)(c + 2) * 16 + R32(ADDR(DeckTable_Current)));
                 if (!((int32_t)R32(SELA(self)) < cnt)) {
                     W32(self + 0x1c, (uint32_t)((c + 1) % 3));
                     W32(SELA(self), 0);
@@ -133,7 +133,7 @@ top:
                 i = 0;
                 for (;;) {
                     int32_t c2 = (int32_t)R32(self + 0x1c);
-                    uint32_t q = (uint32_t)(c2 + 2) * 16 + R32(0x5f3390);
+                    uint32_t q = (uint32_t)(c2 + 2) * 16 + R32(ADDR(DeckTable_Current));
                     uint32_t bb = R32(q + 4);
                     if (bb != 0 && ((R32(q + 8) - bb) & 0xfffffff0u) != 0) break;
                     i++;
@@ -147,7 +147,7 @@ top:
         i = 0;
         for (;;) {
             int32_t c = (int32_t)R32(self + 0x1c);
-            uint32_t q = (uint32_t)(c + 2) * 16 + R32(0x5f3390);
+            uint32_t q = (uint32_t)(c + 2) * 16 + R32(ADDR(DeckTable_Current));
             uint32_t bb = R32(q + 4);
             if (bb != 0 && ((R32(q + 8) - bb) & 0xfffffff0u) != 0) break;
             i++;
@@ -162,7 +162,7 @@ top:
         if (L18 < 0) return 0;
         {
             int32_t c = (int32_t)R32(self + 0x1c);
-            uint32_t edi = R32(0x5f3390);
+            uint32_t edi = R32(ADDR(DeckTable_Current));
             uint32_t q = (uint32_t)(c + 2) * 16 + edi;
             uint32_t qb = R32(q + 4);
             uint32_t item;
@@ -176,7 +176,7 @@ top:
                 uint32_t v = 1;
                 if (R32(item + 0x44) != 0) v = 0;
                 W32(item + 0x44, v);
-                edi = R32(0x5f3390);
+                edi = R32(ADDR(DeckTable_Current));
             }
             sel = (int32_t)R32(SELA(self));
             item = R32(R32(R32(self + 0x1c) * 16 + edi + 0x24) + (uint32_t)sel * 16 + 4);
@@ -187,26 +187,26 @@ top:
                 int32_t px = (int32_t)R32(item + 0x54);
                 int32_t py = (int32_t)R32(item + 0x58);
                 uint32_t arg = (f74 > 0x7f) ? R32(item + 0x14) : 0;
-                obj = CALL(ImageList_Get, R32(0x5f2ff4), arg);
+                obj = CALL(ImageList_Get, R32(ADDR(CardArt_MiniList)), arg);
                 CALL_THIS(Vt(obj, 0x38), obj, (uint32_t)&w, (uint32_t)&h);
                 x = (px - w / 2) + 2;
                 y = h / 2 + py - 2;
-                CALL(PointerGlide_Start, R32(0x5f33e4), x, y);
+                CALL(PointerGlide_Start, R32(ADDR(Pointer_Object)), x, y);
                 return 0;
             }
         }
     }
     case 2: {
         uint32_t cur;
-        if ((KeyA(4) || (f3 && KeyB(4)) || KeyA(0x18)) && (uint8_t)*(uint8_t *)(R32(0x5f33b4) + 0x4c) != 0) {
-            uint32_t gg = R32(0x5f33b4);
+        if ((KeyA(4) || (f3 && KeyB(4)) || KeyA(0x18)) && (uint8_t)*(uint8_t *)(R32(ADDR(TrunkPanel_Current)) + 0x4c) != 0) {
+            uint32_t gg = R32(ADDR(TrunkPanel_Current));
             int32_t v = (int32_t)R32(gg + 0x64) + (int32_t)R32(gg + 0x70);
             int32_t m = (int32_t)R32(gg + 0x6c);
             if (v >= m) v = m;
             W32(gg + 0x64, (uint32_t)v);
         }
-        if ((KeyA(3) || (f3 && KeyB(3)) || KeyA(0x17)) && *(uint8_t *)(R32(0x5f33b4) + 0x4c) != 0) {
-            uint32_t gg = R32(0x5f33b4);
+        if ((KeyA(3) || (f3 && KeyB(3)) || KeyA(0x17)) && *(uint8_t *)(R32(ADDR(TrunkPanel_Current)) + 0x4c) != 0) {
+            uint32_t gg = R32(ADDR(TrunkPanel_Current));
             int32_t v = (int32_t)R32(gg + 0x64) - (int32_t)R32(gg + 0x70);
             int32_t m = (int32_t)R32(gg + 0x68);
             if (v <= m) v = m;
@@ -216,7 +216,7 @@ top:
             W32(SELA(self), R32(SELA(self)) + 1);
             if (R32(SELA(self)) == 10) {
                 W32(SELA(self), 9);
-                g = R32(0x5f33b4);
+                g = R32(ADDR(TrunkPanel_Current));
                 if (*(uint8_t *)(g + 0x4c) != 0) {
                     int32_t c1 = (int32_t)R32(g + 0x64);
                     int32_t c2 = (int32_t)R32(g + 0x6c);
@@ -230,7 +230,7 @@ top:
             W32(SELA(self), t - 1);
             if (t == 0) {
                 W32(SELA(self), 0);
-                g = R32(0x5f33b4);
+                g = R32(ADDR(TrunkPanel_Current));
                 if (*(uint8_t *)(g + 0x4c) != 0) {
                     int32_t c1 = (int32_t)R32(g + 0x64);
                     int32_t c2 = (int32_t)R32(g + 0x68);
@@ -241,7 +241,7 @@ top:
             return 0;
         }
         cur = R32(SELA(self));
-        x = (int32_t)(R32(0x5f33a8) + R32(0x5db690) + 0x14);
+        x = (int32_t)(R32(ADDR(TrunkPanel_SlideX)) + R32(0x5db690) + 0x14);
         y = (int32_t)(R32(0x5db694) + cur * 55 + 0x1c);
         goto finish;
     }
@@ -249,7 +249,7 @@ top:
         int32_t slot = 0;
         uint32_t o, e;
         if (!KeyA(4) && !KeyA(2) && !KeyA(1) && !KeyA(3) && !changed) return 0;
-        g = R32(0x5f33b4);
+        g = R32(ADDR(TrunkPanel_Current));
         e = g + 0x7b4;
         o = R32(e + 0x50);
         CALL_THIS(Vt(o, 0), o, (uint32_t)&slot);
@@ -257,7 +257,7 @@ top:
         W32(R32(e + 0x28) + (uint32_t)slot * 4, 0);
         o = R32(R32(e + 0x60) + (uint32_t)slot * 8 + 4);
         CALL_THIS(Vt(o, 0x38), o, (uint32_t)&a2c, (uint32_t)&a28);
-        o = R32(0x5f33b4) + 0x7a4;
+        o = R32(ADDR(TrunkPanel_Current)) + 0x7a4;
         CALL_THIS(Vt(o, 0x14), o, (uint32_t)&a20, (uint32_t)&a24);
         x = a20 + a2c / 2;
         y = a24 + a28 / 2;
@@ -279,7 +279,7 @@ top:
             return 0;
         }
         off = R32(SELA(self)) * 200;
-        g = R32(0x5f33b4);
+        g = R32(ADDR(TrunkPanel_Current));
         o = R32(off + g + 0x28c);
         e = off + g + 0x23c;
         CALL_THIS(Vt(o, 0), o, (uint32_t)&slot);
@@ -287,7 +287,7 @@ top:
         W32(R32(e + 0x28) + (uint32_t)slot * 4, 0);
         o = R32(R32(e + 0x60) + (uint32_t)slot * 8 + 4);
         CALL_THIS(Vt(o, 0x38), o, (uint32_t)&a2c, (uint32_t)&a28);
-        o = off + R32(0x5f33b4) + 0x22c;
+        o = off + R32(ADDR(TrunkPanel_Current)) + 0x22c;
         CALL_THIS(Vt(o, 0x14), o, (uint32_t)&a20, (uint32_t)&a24);
         x = a20 + a2c / 2;
         y = a24 + a28 / 2;
@@ -298,7 +298,7 @@ top:
     }
 
 finish:
-    CALL(PointerGlide_Start, R32(0x5f33e4), x, y);
-    W32(R32(0x5f3384) + 0x61d0, 0xfffffffau);
+    CALL(PointerGlide_Start, R32(ADDR(Pointer_Object)), x, y);
+    W32(R32(ADDR(DeckEdit_Current)) + 0x61d0, 0xfffffffau);
     return 0;
 }

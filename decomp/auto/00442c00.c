@@ -111,7 +111,7 @@ GAME_FN(0x442c00, THISCALL, void, AttributeDialog_Update, (uint8_t *self)) {
         vt = *(uint32_t *)vec;
         CALL_THIS(((uint32_t *)(uintptr_t)vt)[4], (uint32_t)(uintptr_t)vec, 0xffffffffu);
 
-        w[0] = 0x5da904u;
+        w[0] = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
         next = w[2];
 
         if (next != 0) {

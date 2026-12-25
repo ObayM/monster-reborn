@@ -13,7 +13,7 @@ GAME_FN(0x5481c0, THISCALL, uint32_t, PadList_Construct, (uint32_t *self))
     old_end = Pad_DevicesEnd;
     old_first = Pad_Devices;
     /* original has a rep-movsd element shift loop here whose source equals its limit (never runs) */
-    CALL_FAST(AT_Vector8_DestroyNothing, 0xa3ee10, old_end, old_first, old_end);
+    CALL_FAST(AT_Vector8_DestroyNothing, ADDR(Pad_DeviceVector), old_end, old_first, old_end);
 
     new_first = Pad_Devices;
     Pad_DevicesEnd = old_first;
@@ -24,15 +24,15 @@ GAME_FN(0x5481c0, THISCALL, uint32_t, PadList_Construct, (uint32_t *self))
         insert_at = (uint32_t)((int32_t)(old_first - new_first) / 20);
         if (insert_at >= 16) {
             need_insert = 0;
-            if (CALL_FAST(AT_DeviceVector_Count, 0xa3ee10, insert_at) > 16) {
+            if (CALL_FAST(AT_DeviceVector_Count, ADDR(Pad_DeviceVector), insert_at) > 16) {
                 uint32_t erase_first = Pad_Devices + 0x140;
-                CALL_FAST(AT_DeviceVector_Erase, 0xa3ee10, erase_first, erase_first, Pad_DevicesEnd);
+                CALL_FAST(AT_DeviceVector_Erase, ADDR(Pad_DeviceVector), erase_first, erase_first, Pad_DevicesEnd);
             }
         }
     }
 
     if (need_insert) {
-        CALL_FAST(AT_DeviceVector_Insert, 0xa3ee10, insert_at, old_first, 16 - insert_at, (uint32_t)(uintptr_t)blank);
+        CALL_FAST(AT_DeviceVector_Insert, ADDR(Pad_DeviceVector), insert_at, old_first, 16 - insert_at, (uint32_t)(uintptr_t)blank);
     }
 
     {

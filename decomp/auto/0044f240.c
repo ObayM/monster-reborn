@@ -22,7 +22,7 @@ GAME_FN(0x44f240, THISCALL, uint32_t, SetEffect_Destruct, (uint32_t self)) {
     FIELD(uint32_t, self, 0xa8) = 0;
     FIELD(uint32_t, self, 0x20) = ADDR(ImageList_Vtable);
 
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), pictures, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), pictures, 0x7fffffff);
 
     first = FIELD(uint32_t, pictures, 0x60);
     last = FIELD(uint32_t, pictures, 0x64);

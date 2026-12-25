@@ -53,7 +53,7 @@ GAME_FN(0x41fd60, THISCALL, uint32_t, ChainMarks_Add,
     local->prev = (SharedRef *)0;
     local->next = (SharedRef *)0;
 
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), local);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4), local);
 
     if (new_obj != 0) {
         local->obj = (void **)new_obj;

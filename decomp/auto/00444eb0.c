@@ -54,10 +54,10 @@ GAME_FN(0x444eb0, THISCALL, uint32_t, Prize_Construct, (Prize *self)) {
               mini_list_name.text, mini_list_name.length, mini_list_name.room);
 
         Surface *picture = (Surface *)CALL(ImageList_Get, full_list, 0);
-        VCALL(picture, SURFACE_GET_SIZE, 0x5f2ffc, 0x5f3000);
+        VCALL(picture, SURFACE_GET_SIZE, ADDR(CardArt_FullWidth), ADDR(CardArt_FullHeight));
 
         Surface *mini_picture = (Surface *)CALL(ImageList_Get, mini_list, 0);
-        VCALL(mini_picture, SURFACE_GET_SIZE, 0x5f3004, 0x5f3008);
+        VCALL(mini_picture, SURFACE_GET_SIZE, ADDR(CardArt_MiniWidth), ADDR(CardArt_MiniHeight));
     }
 
     CALL(Surface_Construct, &self->title);

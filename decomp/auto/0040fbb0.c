@@ -12,6 +12,6 @@ GAME_FN(0x40fbb0, THISCALL, uint32_t *, ObjectList_Construct, (uint32_t *self))
     items->last = NULL;
     items->end = NULL;
     *self = ADDR(ObjectList_Vtable);
-    CALL(DwordMap_InsertUnique, 0x5f3328, out, key);
+    CALL(DwordMap_InsertUnique, ADDR(ObjectList_Set), out, key);
     return self;
 }

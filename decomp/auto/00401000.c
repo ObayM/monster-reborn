@@ -40,7 +40,7 @@ GAME_FN(0x401000, THISCALL, uint32_t, Session_Construct,
     self->provider[3] = 0;
 
     self->max_players = 0;
-    CALL(Multibyte_CopyN, self->host_name, 0x5f23d4, 0x103);
+    CALL(Multibyte_CopyN, self->host_name, ADDR(String_Blank), 0x103);
     WIN32(InitializeCriticalSection, self->lock);
 
     Clear_Host(&self->hosts);

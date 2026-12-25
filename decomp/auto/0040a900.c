@@ -40,7 +40,7 @@ GAME_FN(0x40a900, CDECLCALL, void, Command_TossThreeCoins, (void)) {
         ref->vtbl = ADDR(EffectRef_Vtable);
         ref->prev = NULL;
         ref->next = NULL;
-        ready = GAME_VAR(uint32_t, 0x5da43c);    /* EffectRef_Vtable, slot 4: has the coin landed */
+        ready = GAME_VAR(uint32_t, ADDR(EffectRef_Vtable) + 0x4);    /* EffectRef_Vtable, slot 4: has the coin landed */
         CALL_THIS(ready, ref_addr);
         if (effect != 0) {
             ref->obj = (void *)(uintptr_t)effect;

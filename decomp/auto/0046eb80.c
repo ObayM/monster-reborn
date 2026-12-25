@@ -16,7 +16,7 @@ GAME_FN(0x46eb80, THISCALL, void, DetailBar_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xec) = 0;
 
     FIELD(uint32_t, self, 0x64) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), self + 0x64, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), self + 0x64, 0x7fffffff);
 
     {
         uint32_t last = FIELD(uint32_t, self, 0xc8);

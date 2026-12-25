@@ -17,7 +17,7 @@ GAME_FN(0x484bb0, THISCALL, uint32_t, TutorialBustUp_Destruct, (uint8_t *self)) 
     FIELD(uint32_t, self, 0xac) = 0;
     FIELD(uint32_t, self, 0xb0) = 0;
     FIELD(uint32_t, pictures, 0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), pictures, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), pictures, 0x7fffffff);
 
     uint8_t *first = (uint8_t *)(uintptr_t)FIELD(uint32_t, pictures, 0x60);
     uint8_t *last = (uint8_t *)(uintptr_t)FIELD(uint32_t, pictures, 0x64);

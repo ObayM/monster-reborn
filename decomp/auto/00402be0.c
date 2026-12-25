@@ -9,7 +9,7 @@ GAME_FN(0x402be0, CDECLCALL, uint32_t, BustUp_OnCardActivated, (uint32_t player,
         case KIND_MONSTER_REBORN:
         case KIND_CALL_OF_THE_HAUNTED:
         case KIND_THE_SHALLOW_GRAVE:
-            sound = 0x10000043 + (CALL(Random_Next, (uint32_t *)0x5f25e8) & 1);
+            sound = 0x10000043 + (CALL(Random_Next, (uint32_t *)ADDR(Rand_Twister)) & 1);
             break;
         case KIND_MIRROR_FORCE:
             variant = 5;
@@ -31,7 +31,7 @@ GAME_FN(0x402be0, CDECLCALL, uint32_t, BustUp_OnCardActivated, (uint32_t player,
             if (type == TYPE_TRAP) {
                 uint32_t phase = Duel_Phase;
                 uint32_t line_count = ((phase & 1) != player && (phase >> 1 & 7) == PHASE_BATTLE) ? 6 : 3;
-                uint32_t pick = CALL(Random_Next, (uint32_t *)0x5f25e8) % line_count;
+                uint32_t pick = CALL(Random_Next, (uint32_t *)ADDR(Rand_Twister)) % line_count;
                 switch (pick) {
                 case 0: variant = 2; sound = 0x10000033; break;
                 case 1: sound = 0x10000036; break;

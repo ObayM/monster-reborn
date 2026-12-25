@@ -1,57 +1,47 @@
-#include "../decomp.h"
+#include "../types/std.h"
 
-/* std::string::append(count, ch): appends count copies of ch, unsharing COW buffers as needed */
-typedef struct StdString StdString;
-struct StdString {
-    uint32_t field0; /* 0x00 */
-    uint8_t *buf;    /* 0x04 */
-    uint32_t len;    /* 0x08 */
-    uint32_t cap;    /* 0x0c */
-};
-_Static_assert(offsetof(StdString, field0) == 0x0 && offsetof(StdString, buf) == 0x4 &&
-               offsetof(StdString, len) == 0x8 && offsetof(StdString, cap) == 0xc, "StdString");
-
-GAME_FN(0x43c200, THISCALL, StdString *, String_AppendFill, (StdString *self, uint32_t count, uint32_t ch)) {
-    if (String_NoPosition - self->len <= count)
+/* std::string::append(count, ch): appends count copies of ch, unsharing copy-on-write buffers as needed */
+GAME_FN(0x43c200, THISCALL, String *, String_AppendFill, (String *self, uint32_t count, uint32_t ch)) {
+    if (String_NoPosition - self->length <= count)
         CALL(String_ThrowLengthError);
     if (count == 0)
         return self;
-    uint32_t newLen = self->len + count;
-    if (newLen > 0xfffffffdu)
+    uint32_t new_length = self->length + count;
+    if (new_length > 0xfffffffdu)
         CALL(String_ThrowLengthError);
 
-    int needCheck = 1;
-    if (self->buf != NULL) {
-        uint8_t ref = self->buf[-1];
-        if (ref != 0 && ref != 0xff) {
-            if (newLen == 0) {
-                self->buf[-1] = (uint8_t)(ref - 1);
-                self->buf = NULL;
-                self->len = 0;
-                self->cap = 0;
+    int unshared = 1;
+    if (self->text != NULL) {
+        uint8_t users = self->text[-1];
+        if (users != 0 && users != 0xff) {
+            if (new_length == 0) {
+                self->text[-1] = (uint8_t)(users - 1);
+                self->text = NULL;
+                self->length = 0;
+                self->room = 0;
                 return self;
             }
-            CALL(String_Grow, self, newLen);
-            needCheck = 0;
+            CALL(String_Grow, self, new_length);
+            unshared = 0;
         }
     }
-    if (needCheck) {
-        if (newLen == 0) {
-            if (self->buf == NULL)
+    if (unshared) {
+        if (new_length == 0) {
+            if (self->text == NULL)
                 return self;
             CALL(String_SetLength, self, 0);
             return self;
         }
-        if (self->cap < newLen)
-            CALL(String_Grow, self, newLen);
+        if (self->room < new_length)
+            CALL(String_Grow, self, new_length);
     }
 
-    uint8_t fill = (uint8_t)ch;
-    uint8_t *dst = self->buf + self->len;
+    char fill = (char)ch;
+    char *dst = self->text + self->length;
     for (uint32_t i = 0; i < count; i++)
         dst[i] = fill;
-    uint8_t *bptr = self->buf;
-    self->len = newLen;
-    bptr[newLen] = 0;
+    char *text = self->text;
+    self->length = new_length;
+    text[new_length] = 0;
     return self;
 }

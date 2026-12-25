@@ -30,8 +30,8 @@ GAME_FN(0x45c280, CDECLCALL, uint64_t, Place_GetZonePos, (uint32_t a1, int32_t a
     }
     case 5: case 6: case 7: case 8: case 9: {
         uint32_t k = u + sel * 5u;
-        uint32_t lo = *(const uint32_t *)(0x5db4e8u + k * 8u);
-        uint32_t hi = *(const uint32_t *)(0x5db4ecu + k * 8u);
+        uint32_t lo = *(const uint32_t *)((ADDR(TextImage_Vtable) + 0x5c) + k * 8u);
+        uint32_t hi = *(const uint32_t *)((ADDR(TextImage_Vtable) + 0x60) + k * 8u);
         return Pack64_45c280(lo, hi);
     }
     case 10: {

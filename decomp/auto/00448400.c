@@ -43,12 +43,12 @@ GAME_FN(0x448400, THISCALL, uint32_t, ListScreen_Destruct, (uint8_t *self)) {
     CALL(ScreenObject_Destruct, self + 0xdf4);
 
     p = self + 0xde4;
-    FIELD(uint32_t, p, 0) = 0x5da904;
+    FIELD(uint32_t, p, 0) = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
     CALL(SharedRef_Release, p);
     FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
 
     p = self + 0xdd4;
-    FIELD(uint32_t, p, 0) = 0x5da904;
+    FIELD(uint32_t, p, 0) = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
     CALL(SharedRef_Release, p);
     FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
 

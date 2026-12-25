@@ -120,7 +120,7 @@ build_reaction:
             uint32_t voice;
             uint32_t digits, suffix_text;
 
-            roll = CALL(Random_Next, 0x5f25e8);
+            roll = CALL(Random_Next, ADDR(Rand_Twister));
             bust_up = 13;
             voice = (roll & 1) * 2 + 0x10000028;
             how = (int32_t)voice;

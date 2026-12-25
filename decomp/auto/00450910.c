@@ -35,7 +35,7 @@ GAME_FN(0x450910, THISCALL, uint32_t, ShowCardEffect_Destruct, (ShowCardEffect *
     self->activate.pictures.name.room = 0;
 
     self->activate.pictures.list.vtbl = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), &self->activate.pictures.list, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), &self->activate.pictures.list, 0x7fffffff);
 
     Vector *images = &self->activate.pictures.list.images;
     uint8_t *first = images->first;

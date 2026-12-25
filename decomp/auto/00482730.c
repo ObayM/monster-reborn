@@ -36,7 +36,7 @@ GAME_FN(0x482730, THISCALL, int32_t, Registry_SetDword,
     uint32_t name = arg6;
 
     int32_t status = (int32_t)WIN32(RegSetValueExA,
-                                       hkey, name ? name : 0x5da40c, 0, 4, arg9, 4);
+                                       hkey, name ? name : ADDR(String_Empty), 0, 4, arg9, 4);
 
     ReleaseRefHandle_482730(arg2);
 

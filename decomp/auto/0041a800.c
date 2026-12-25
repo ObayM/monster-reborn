@@ -34,10 +34,10 @@ GAME_FN(0x41a800, THISCALL, uint32_t, CardInfo_Construct, (CardInfo *self))
         CALL_THIS(FIELD(uint32_t, vtbl, 0), CardArt_MiniList, mini_name[0], mini_name[1], mini_name[2], mini_name[3]);
 
         uint32_t picture = CALL(ImageList_Get, CardArt_FullList, 0);
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, picture, 0), IMAGELIST_RESET), picture, 0x5f2ffc, 0x5f3000);
+        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, picture, 0), IMAGELIST_RESET), picture, ADDR(CardArt_FullWidth), ADDR(CardArt_FullHeight));
 
         picture = CALL(ImageList_Get, CardArt_MiniList, 0);
-        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, picture, 0), IMAGELIST_RESET), picture, 0x5f3004, 0x5f3008);
+        CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, picture, 0), IMAGELIST_RESET), picture, ADDR(CardArt_MiniWidth), ADDR(CardArt_MiniHeight));
     }
 
     CALL(ImageList_Construct, &self->pictures.list);
@@ -50,7 +50,7 @@ GAME_FN(0x41a800, THISCALL, uint32_t, CardInfo_Construct, (CardInfo *self))
 
     SharedRef *style = &self->style;
     style->obj = 0;
-    style->vtbl = 0x5da904;
+    style->vtbl = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
     style->prev = 0;
     style->next = 0;
 
@@ -81,7 +81,7 @@ GAME_FN(0x41a800, THISCALL, uint32_t, CardInfo_Construct, (CardInfo *self))
         style->obj = new_style->obj;
     }
 
-    local_ref.vtbl = 0x5da904;
+    local_ref.vtbl = (ADDR(TextLayoutRef_BaseVtable) + 0x28);
     CALL(SharedRef_Release, &local_ref);
     CALL(ImageList_LoadGameFile, &self->pictures.list, STR(0x5eb8b4, "duel/card/icon.txt"));
 

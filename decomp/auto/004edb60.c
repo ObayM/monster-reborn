@@ -2,7 +2,7 @@
 
 /* nudges three color components toward a source triple via two lookup tables, then forces the alpha byte to 0xff */
 GAME_FN(0x4edb60, THISCALL, uint32_t, Pixel32_MixOwnAlphaOpaqueBgr, (uint8_t *dst, uint8_t *src, int32_t level)) {
-    uint32_t base = 0x60ef03u + ((uint32_t)Pixel_MulTable[(uint32_t)level + ((uint32_t)src[3] << 8)] << 9);
+    uint32_t base = ADDR(Pixel_DiffTable) + ((uint32_t)Pixel_MulTable[(uint32_t)level + ((uint32_t)src[3] << 8)] << 9);
 
     uint8_t old = dst[0];
     uint8_t mixed = *(const uint8_t *)(uintptr_t)(base + (uint32_t)src[0] - (uint32_t)old);

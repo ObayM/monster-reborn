@@ -17,7 +17,7 @@ GAME_FN(0x451830, THISCALL, uint32_t, DuelStartEffect_Destruct, (uint32_t this_)
     FIELD(uint32_t, list, 0x84) = 0;
     FIELD(uint32_t, list, 0x88) = 0;
     FIELD(uint32_t, list, 0) = ADDR(ImageList_Vtable);
-    CALL_THIS(GAME_VAR(uint32_t, 0x5da4c4), list, 0x7fffffff);
+    CALL_THIS(GAME_VAR(uint32_t, ADDR(ImageList_Vtable) + 0x14), list, 0x7fffffff);
 
     uint32_t first = FIELD(uint32_t, list, 0x60);
     uint32_t last = FIELD(uint32_t, list, 0x64);

@@ -49,10 +49,10 @@ GAME_FN(0x45a0b0, THISCALL, void, TextLayout_AddText, (uint8_t *self, uint32_t c
 
         *(uint8_t *)f.str = (uint8_t)count;
         f.str[1] = 0;
-        uint32_t slen = StrLen_45a0b0((const uint8_t *)0x5f23d4);
+        uint32_t slen = StrLen_45a0b0((const uint8_t *)ADDR(String_Blank));
         f.str[2] = 0;
         f.str[3] = 0;
-        CALL(String_AssignN, f.str, 0x5f23d4u, slen);
+        CALL(String_AssignN, f.str, ADDR(String_Blank), slen);
 
         f.ch = 0;
         f.in_word = 0;
