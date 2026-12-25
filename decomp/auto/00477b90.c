@@ -17,7 +17,7 @@ _Static_assert(
 /* tears down a shared reference, freeing the owned object or unlinking it from its peers */
 GAME_FN(0x477b90, THISCALL, void, SharedRef_DestructString, (SharedRef *self)) {
     SharedRef *next = self->next;
-    self->vtbl = (void *)ADDR(SharedRef_StringVtable);
+    self->vtbl = (void *)ADDR(StringRef_Vtable);
 
     if (next != NULL) {
         if (next == self) {
@@ -47,10 +47,10 @@ GAME_FN(0x477b90, THISCALL, void, SharedRef_DestructString, (SharedRef *self)) {
         self->prev = NULL;
         self->next = NULL;
         self->obj = NULL;
-        self->vtbl = (void *)ADDR(SharedRef_BaseVtable);
+        self->vtbl = (void *)ADDR(BaseRef_Vtable);
         return;
     }
 
     self->obj = NULL;
-    self->vtbl = (void *)ADDR(SharedRef_BaseVtable);
+    self->vtbl = (void *)ADDR(BaseRef_Vtable);
 }

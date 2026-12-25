@@ -39,7 +39,7 @@ GAME_FN(0x4a86c0, THISCALL, void, RectList_Destruct, (uint8_t *self))
         }
         FIELD(uint32_t, s, 0x04) = 0;
         FIELD(uint32_t, s, 0x0c) = 0;
-        FIELD(uint32_t, s, 0x00) = STR(0x5daf3c, " >D");
+        FIELD(uint32_t, s, 0x00) = ADDR(PacketBase_Vtable);
     }
 
     {
@@ -61,6 +61,6 @@ GAME_FN(0x4a86c0, THISCALL, void, RectList_Destruct, (uint8_t *self))
         }
         FIELD(uint32_t, s, 0x04) = 0;
         FIELD(uint32_t, s, 0x0c) = 0;
-        FIELD(uint32_t, s, 0x00) = STR(0x5daf3c, " >D");
+        FIELD(uint32_t, s, 0x00) = ADDR(PacketBase_Vtable);
     }
 }

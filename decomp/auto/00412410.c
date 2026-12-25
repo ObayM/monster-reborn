@@ -28,11 +28,11 @@ GAME_FN(0x412410, THISCALL, void, SharedRef_DestructSceneStack, (Ref412 *self))
 {
     Ref412 *next;
 
-    self->vtbl = STR(0x5da680, "`'A");
+    self->vtbl = ADDR(SceneStackRef_Vtable);
     next = self->next;
     if (next == NULL) {
         self->obj = NULL;
-        self->vtbl = ADDR(SharedRef_BaseVtable);
+        self->vtbl = ADDR(BaseRef_Vtable);
         return;
     }
     if (next != self) {
@@ -44,12 +44,12 @@ GAME_FN(0x412410, THISCALL, void, SharedRef_DestructSceneStack, (Ref412 *self))
             while (obj->field_5c != 0) {
                 CALL(Deque_PopFront, &obj->pad_30[0]);
             }
-            obj->ref1c.vtbl = STR(0x5da678, "@'A");
+            obj->ref1c.vtbl = ADDR(SceneRef_Vtable);
             CALL(SharedRef_ReleaseScene, &obj->ref1c);
-            obj->ref1c.vtbl = ADDR(SharedRef_BaseVtable);
+            obj->ref1c.vtbl = ADDR(BaseRef_Vtable);
 
             next = (Ref412 *)obj->ref04.next;
-            obj->ref04.vtbl = STR(0x5da670, " 'A");
+            obj->ref04.vtbl = ADDR(SceneFactoryRef_Vtable);
             if (next != NULL) {
                 if (next == &obj->ref04) {
                     CALL(Mem_Free, obj->ref04.obj);
@@ -61,12 +61,12 @@ GAME_FN(0x412410, THISCALL, void, SharedRef_DestructSceneStack, (Ref412 *self))
                 obj->ref04.next = NULL;
             }
             obj->ref04.obj = NULL;
-            obj->ref04.vtbl = ADDR(SharedRef_BaseVtable);
+            obj->ref04.vtbl = ADDR(BaseRef_Vtable);
             CALL(Mem_Free, obj);
         }
     }
     self->prev = NULL;
     self->next = NULL;
     self->obj = NULL;
-    self->vtbl = ADDR(SharedRef_BaseVtable);
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

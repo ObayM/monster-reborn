@@ -25,5 +25,5 @@ GAME_FN(0x41cbe0, THISCALL, void, SharedRef_DestructTextStyle, (SharedRef *self)
         self->next = NULL;
     }
     self->obj = NULL;
-    self->vtbl = (void **)ADDR(SharedRef_BaseVtable);
+    self->vtbl = (void **)ADDR(BaseRef_Vtable);
 }

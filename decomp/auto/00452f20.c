@@ -39,7 +39,7 @@ GAME_FN(0x452f20, THISCALL, uint32_t, DisableEffect_Construct, (uint8_t *self, u
     CALL(String_Tidy, esi + 0x7c, 0);
 
     FIELD(uint32_t, esi, 0x00) = ADDR(Layout_Vtable);
-    FIELD(uint32_t, self, 0x00) = STR(0x5db374, "`0E");
+    FIELD(uint32_t, self, 0x00) = ADDR(DisableEffect_Vtable);
 
     res1 = CALL(String_Construct, tmp1, (const char *)STR(0x5ebdb0, "duel/chain/disable.txt"), &slot_4c);
 

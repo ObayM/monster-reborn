@@ -35,7 +35,7 @@ GAME_FN(0x43e4f0, THISCALL, void, DialogButton_Destruct, (GameObj *self)) {
     }
 
     self->vtbl = (void **)ADDR(Control_Vtable);
-    r->vtbl = (void **)ADDR(SharedRef_MouseVtable);
+    r->vtbl = (void **)ADDR(MouseRef_Vtable);
 
     if (r->next != NULL) {
         if (r->next == r) {
@@ -54,5 +54,5 @@ GAME_FN(0x43e4f0, THISCALL, void, DialogButton_Destruct, (GameObj *self)) {
         r->next = NULL;
     }
     r->obj = NULL;
-    r->vtbl = (void **)ADDR(SharedRef_BaseVtable);
+    r->vtbl = (void **)ADDR(BaseRef_Vtable);
 }

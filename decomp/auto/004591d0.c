@@ -39,17 +39,17 @@ GAME_FN(0x4591d0, THISCALL, uint32_t, TextLayout_Construct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x370) = 0;
 
     FIELD(uint32_t, self, 0x390) = 0;
-    FIELD(uint32_t, self, 0x38c) = ADDR(SharedRef_TextObjectVtable);
+    FIELD(uint32_t, self, 0x38c) = ADDR(TextObjectRef_Vtable);
     FIELD(uint32_t, self, 0x398) = 0;
     FIELD(uint32_t, self, 0x394) = 0;
 
     FIELD(uint32_t, self, 0x3a4) = 0;
-    FIELD(uint32_t, self, 0x3a0) = ADDR(SharedRef_StringListVtable);
+    FIELD(uint32_t, self, 0x3a0) = ADDR(StringListRef_Vtable);
     FIELD(uint32_t, self, 0x3ac) = 0;
     FIELD(uint32_t, self, 0x3a8) = 0;
 
     FIELD(uint32_t, self, 0x3b8) = 0;
-    FIELD(uint32_t, self, 0x3b4) = ADDR(SharedRef_TextPictureVtable);
+    FIELD(uint32_t, self, 0x3b4) = ADDR(TextPictureRef_Vtable);
     FIELD(uint32_t, self, 0x3c0) = 0;
     FIELD(uint32_t, self, 0x3bc) = 0;
 

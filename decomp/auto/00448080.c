@@ -8,7 +8,7 @@ GAME_FN(0x448080, THISCALL, uint32_t, Button_Destruct, (uint8_t *self)) {
     uint32_t ebx, ebp;
     uint32_t p;
 
-    FIELD(uint32_t, sr, 0) = ADDR(SharedRef_InputVtable);
+    FIELD(uint32_t, sr, 0) = ADDR(InputRef_Vtable);
     p = FIELD(uint32_t, sr, 8);
     if (p != 0) {
         if (p == (uint32_t)sr) {
@@ -24,7 +24,7 @@ GAME_FN(0x448080, THISCALL, uint32_t, Button_Destruct, (uint8_t *self)) {
         FIELD(uint32_t, sr, 8) = 0;
     }
     FIELD(uint32_t, sr, 4) = 0;
-    FIELD(uint32_t, sr, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, sr, 0) = ADDR(BaseRef_Vtable);
 
     p = FIELD(uint32_t, base, 0x80);
     if (p != 0) {

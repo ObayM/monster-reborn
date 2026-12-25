@@ -68,7 +68,7 @@ GAME_FN(0x404b40, CDECLCALL, void, Command_DestroyCard, (void)) {
             SharedRef *sh = (SharedRef *)(f + 0x20);
 
             sh->obj = NULL;
-            sh->vtbl = (void **)ADDR(SharedRef_EffectVtable);
+            sh->vtbl = (void **)ADDR(EffectRef_Vtable);
             sh->prev = NULL;
             sh->next = NULL;
 
@@ -83,7 +83,7 @@ GAME_FN(0x404b40, CDECLCALL, void, Command_DestroyCard, (void)) {
             CALL(Vector_InsertEffectRefs, mgr + 0x1328u,
                       *(uint32_t *)(mgr + 0x1330u), 1u, sh);
 
-            sh->vtbl = (void **)ADDR(SharedRef_EffectVtable);
+            sh->vtbl = (void **)ADDR(EffectRef_Vtable);
 
             {
                 SharedRef *next = *(SharedRef * volatile *)&sh->next;

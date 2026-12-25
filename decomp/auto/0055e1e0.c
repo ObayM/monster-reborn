@@ -41,7 +41,7 @@ GAME_FN(0x55e1e0, THISCALL, void, Sound_Destruct, (void *self)) {
     }
 
     sub = (uint32_t)self + 0x28;
-    FIELD(uint32_t, sub, 0) = ADDR(SharedRef_AudioFactoryVtable);
+    FIELD(uint32_t, sub, 0) = ADDR(AudioFactoryRef_Vtable);
     cur = FIELD(uint32_t, sub, 8);
     if (cur != 0) {
         if (cur == sub) {
@@ -57,7 +57,7 @@ GAME_FN(0x55e1e0, THISCALL, void, Sound_Destruct, (void *self)) {
         FIELD(uint32_t, sub, 8) = 0;
     }
     FIELD(uint32_t, sub, 4) = 0;
-    FIELD(uint32_t, sub, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, sub, 0) = ADDR(BaseRef_Vtable);
 
     cur = FIELD(uint32_t, self, 0xc);
     if (cur != 0) {

@@ -3,11 +3,11 @@
 /* shared-ref destructor: last holder of the circular list destroys a vector-like object (16-byte elements) */
 GAME_FN(0x45b760, THISCALL, void, SharedRef_DestructStringList, (uint32_t *self)) {
     uint32_t *next;
-    self[0] = ADDR(SharedRef_StringListVtable);
+    self[0] = ADDR(StringListRef_Vtable);
     next = (uint32_t *)self[2];
     if (next == NULL) {
         self[1] = 0;
-        self[0] = ADDR(SharedRef_BaseVtable);
+        self[0] = ADDR(BaseRef_Vtable);
         return;
     }
     if (next == self) {
@@ -32,5 +32,5 @@ GAME_FN(0x45b760, THISCALL, void, SharedRef_DestructStringList, (uint32_t *self)
     self[3] = 0;
     self[2] = 0;
     self[1] = 0;
-    self[0] = ADDR(SharedRef_BaseVtable);
+    self[0] = ADDR(BaseRef_Vtable);
 }

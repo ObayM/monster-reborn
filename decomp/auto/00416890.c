@@ -8,7 +8,7 @@ GAME_FN(0x416890, THISCALL, uint32_t, BustUpReaction_Destruct, (uint8_t *self)) 
     uint32_t cur, obj, begin, end, p;
     uint8_t cnt;
 
-    FIELD(uint32_t, ref, 0) = ADDR(SharedRef_BustUpPictureVtable);
+    FIELD(uint32_t, ref, 0) = ADDR(BustUpPictureRef_Vtable);
     cur = FIELD(uint32_t, ref, 8);
     if (cur != 0) {
         if (cur == (uint32_t)ref) {
@@ -24,7 +24,7 @@ GAME_FN(0x416890, THISCALL, uint32_t, BustUpReaction_Destruct, (uint8_t *self)) 
         FIELD(uint32_t, ref, 8) = 0;
     }
     FIELD(uint32_t, ref, 4) = 0;
-    FIELD(uint32_t, ref, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, ref, 0) = ADDR(BaseRef_Vtable);
 
     cur = FIELD(uint32_t, sub, 0x80);
     if (cur != 0) {

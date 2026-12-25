@@ -10,6 +10,6 @@ _Static_assert(sizeof(RegKey) == 0x14, "RegKey");
 
 typedef struct Registry {
     uint8_t unknown_00[0x10];   /* 0x00 */
-    Vector keys;                /* 0x10  of SharedRef to RegKey (vtable SharedRef_RegKeyVtable) */
+    Vector keys;                /* 0x10  of SharedRef to RegKey (vtable RegKeyRef_Vtable) */
 } Registry;
 _Static_assert(sizeof(Registry) == 0x20, "Registry");

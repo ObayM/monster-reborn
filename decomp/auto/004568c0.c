@@ -31,7 +31,7 @@ GAME_FN(0x4568c0, THISCALL, uint32_t, DiceEffect_Construct, (uint8_t *self, uint
     CALL(String_Tidy, sub + 0x7c, 0u);
     FIELD(uint32_t, sub, 0x00) = ADDR(Layout_Vtable);
 
-    FIELD(uint32_t, self, 0x00) = STR(0x5db3f4, "0jE");
+    FIELD(uint32_t, self, 0x00) = ADDR(DiceEffect_Vtable);
 
     retA = CALL(String_Construct, (uint8_t *)strA, (const char *)STR(0x5ebe14, "duel/effect/dice.txt"), &alloc1);
     retB = CALL(String_Construct, (uint8_t *)strB, (const char *)STR(0x5eb5e0, "Mege/y/"), &alloc2);

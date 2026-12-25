@@ -12,7 +12,7 @@ _Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 &
 
 GAME_FN(0x422140, THISCALL, SharedRef *, SharedRef_InitLanGame, (SharedRef *self, uint32_t obj, uint32_t linked)) {
     self->obj = obj;
-    self->vtbl = (void *)ADDR(SharedRef_LanGameVtable);
+    self->vtbl = (void *)ADDR(LanGameRef_Vtable);
     if ((uint8_t)linked != 0) {
         self->prev = self;
         self->next = self;

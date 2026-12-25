@@ -12,7 +12,7 @@ _Static_assert(offsetof(SharedRef, vtable) == 0 && offsetof(SharedRef, obj) == 4
 
 /* detaches this shared-ref from its circular list (deleting the sole owner) and switches its vtable */
 GAME_FN(0x490950, THISCALL, void, SharedRef_DestructAudioFactory, (SharedRef *self)) {
-    self->vtable = ADDR(SharedRef_AudioFactoryVtable);
+    self->vtable = ADDR(AudioFactoryRef_Vtable);
     SharedRef *nx = self->next;
     if (nx != NULL) {
         if (nx == self) {
@@ -28,5 +28,5 @@ GAME_FN(0x490950, THISCALL, void, SharedRef_DestructAudioFactory, (SharedRef *se
         self->next = NULL;
     }
     self->obj = NULL;
-    self->vtable = ADDR(SharedRef_BaseVtable);
+    self->vtable = ADDR(BaseRef_Vtable);
 }

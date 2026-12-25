@@ -17,7 +17,7 @@ GAME_FN(0x43bc70, THISCALL, void, ScrollBar_FindPartAtPointer, (uint32_t *self))
               (void *)(uintptr_t)target,
               (void *)(frame + 0x10), (void *)(frame + 0x14));
 
-    *(volatile uint32_t *)(frame + 0x18) = ADDR(SharedRef_MouseVtable);
+    *(volatile uint32_t *)(frame + 0x18) = ADDR(MouseRef_Vtable);
     uint32_t nxt = *(volatile uint32_t *)(frame + 0x20);
     if (nxt != 0) {
         if (nxt == frame_addr + 0x18) {

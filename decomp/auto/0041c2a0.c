@@ -20,7 +20,7 @@ _Static_assert(offsetof(DObj, ref) == 4, "DObj");
 GAME_FN(0x41c2a0, THISCALL, void, Control_Destruct, (DObj *self)) {
     DRef *r = &self->ref;
     self->vtbl = (void **)ADDR(Control_Vtable);
-    r->vtbl = (void **)ADDR(SharedRef_MouseVtable);
+    r->vtbl = (void **)ADDR(MouseRef_Vtable);
     if (r->next) {
         if (r->next == r) {
             if (r->obj) {
@@ -34,5 +34,5 @@ GAME_FN(0x41c2a0, THISCALL, void, Control_Destruct, (DObj *self)) {
         r->next = NULL;
     }
     r->obj = NULL;
-    r->vtbl = (void **)ADDR(SharedRef_BaseVtable);
+    r->vtbl = (void **)ADDR(BaseRef_Vtable);
 }

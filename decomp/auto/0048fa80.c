@@ -16,7 +16,7 @@ GAME_FN(0x48fa80, CDECLCALL, void, SharedRef_CopyModule, (ListNode *node, ListNo
         return;
     }
 
-    node->vtbl = ADDR(SharedRef_ModuleVtable);
+    node->vtbl = ADDR(ModuleRef_Vtable);
     if (list->next == NULL) {
         node->next = NULL;
         node->prev = NULL;

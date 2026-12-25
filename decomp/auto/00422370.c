@@ -6,7 +6,7 @@ GAME_FN(0x422370, CDECLCALL, void, SharedRef_CopyLanGame, (uint32_t *node, uint3
     if (node == NULL) {
         return;
     }
-    node[0] = ADDR(SharedRef_LanGameVtable);
+    node[0] = ADDR(LanGameRef_Vtable);
     next = list[2];
     if (next != NULL) {
         node[2] = (uint32_t)list;

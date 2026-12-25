@@ -100,7 +100,7 @@ GAME_FN(0x453b60, THISCALL, uint8_t *, ExodiaEffect_Construct, (uint8_t *self))
     *(uint32_t *)(gf + 0x24) = *(uint32_t *)(node + 4);
     CALL(Pair_SetValueFlag, gf + 0x30, (uint32_t *)(gf + 0x20), (uint32_t *)(gf + 0x24));
 
-    *(uint32_t *)self = STR(0x5db3b4, " >E");
+    *(uint32_t *)self = ADDR(ExodiaEffect_Vtable);
 
     ga = DuelTransition_Instance;
     if (ga != 0 && *(uint8_t *)(ga + 4) == 0) {

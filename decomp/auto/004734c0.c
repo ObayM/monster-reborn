@@ -21,7 +21,7 @@ GAME_FN(0x4734c0, THISCALL, uint32_t, QuestionWindow_Construct, (uint8_t *self, 
     arg1 = *(uint32_t *)(frame + 0x4c);
     arg2 = *(uint32_t *)(frame + 0x50);
     *(uint32_t *)(self + 0x284) = arg1;
-    *(uint32_t *)(self + 0x000) = STR(0x5db8f0, "p6G");
+    *(uint32_t *)(self + 0x000) = ADDR(QuestionWindow_Vtable);
     *(uint32_t *)(self + 0x09c) = arg2;
 
     src = *(uint32_t *)(uintptr_t)(0x5f334c + (arg1 << 4));

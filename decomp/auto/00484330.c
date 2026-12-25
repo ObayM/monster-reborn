@@ -86,7 +86,7 @@ GAME_FN(0x484330, THISCALL, uint32_t *, SideDeckScreen_Construct, (uint8_t *self
     CALL(DeckTable_Construct, self + 0x518);
 
     FIELD(uint32_t, self, 0x1118) = 0;
-    FIELD(uint32_t, self, 0x1114) = STR(0x5dbc78, " bH");
+    FIELD(uint32_t, self, 0x1114) = ADDR(FileWindowRef_Vtable);
     FIELD(uint32_t, self, 0x1120) = 0;
     FIELD(uint32_t, self, 0x111c) = 0;
 

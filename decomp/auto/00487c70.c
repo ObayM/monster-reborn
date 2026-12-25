@@ -42,7 +42,7 @@ GAME_FN(0x487c70, THISCALL, uint32_t, PlaceMarks_FindOrAddFusion, (uint8_t *self
 
     VsRef L;
     L.obj = 0;
-    L.vtbl = ADDR(SharedRef_EffectVtable);
+    L.vtbl = ADDR(EffectRef_Vtable);
     L.prev = 0;
     L.next = 0;
 
@@ -57,7 +57,7 @@ GAME_FN(0x487c70, THISCALL, uint32_t, PlaceMarks_FindOrAddFusion, (uint8_t *self
     uint32_t pos = FIELD(uint32_t, self, 0xc);
     CALL(Vector_InsertEffectRefs, self + 4, pos, 1u, &L);
 
-    L.vtbl = ADDR(SharedRef_EffectVtable);
+    L.vtbl = ADDR(EffectRef_Vtable);
 
     uint32_t nxt = (uint32_t)(uintptr_t)L.next;
     if (nxt == 0) {

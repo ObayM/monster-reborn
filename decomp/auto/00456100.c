@@ -35,7 +35,7 @@ GAME_FN(0x456100, THISCALL, uint32_t, LayerLabel_Construct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xa0) = 0;
     FIELD(uint32_t, self, 0x18) = ADDR(Layout_Vtable);
 
-    FIELD(uint32_t, self, 0x00) = STR(0x5db3d4, " bE");
+    FIELD(uint32_t, self, 0x00) = ADDR(LayerLabel_Vtable);
 
     retA = CALL(String_Construct, strA, (uint8_t *)STR(0x5ebdf8, "duel/effect/layerfont.txt"), &allocs[0]);
     retB = CALL(String_Construct, strB, (uint8_t *)STR(0x5eb5e0, "Mege/y/"), &allocs[1]);

@@ -7,7 +7,7 @@ GAME_FN(0x471200, THISCALL, uint32_t, ListScreen_GetPointedName, (uint8_t *self,
         param_2[1] = 0;
         param_2[3] = 0;
         param_2[2] = 0;
-        param_2[0] = ADDR(SharedRef_StringVtable);
+        param_2[0] = ADDR(StringRef_Vtable);
         return (uint32_t)param_2;
     }
 
@@ -25,12 +25,12 @@ GAME_FN(0x471200, THISCALL, uint32_t, ListScreen_GetPointedName, (uint8_t *self,
         param_2[1] = 0;
         param_2[3] = 0;
         param_2[2] = 0;
-        param_2[0] = ADDR(SharedRef_StringVtable);
+        param_2[0] = ADDR(StringRef_Vtable);
         return (uint32_t)param_2;
     }
 
     uint8_t *elem = (uint8_t *)(start + ((uint32_t)val << 4));
-    param_2[0] = ADDR(SharedRef_StringVtable);
+    param_2[0] = ADDR(StringRef_Vtable);
 
     if (FIELD(uint32_t, elem, 0x8) != 0) {
         param_2[2] = (uint32_t)elem;

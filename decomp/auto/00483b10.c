@@ -24,7 +24,7 @@ GAME_FN(0x483b10, THISCALL, uint32_t, DuelEndBanner_Construct, (uint8_t *self)) 
     FIELD(uint8_t, esi, 0x7c) = a12;
     CALL(String_Tidy, esi + 0x7c, 0);
     FIELD(uint32_t, esi, 0) = ADDR(Layout_Vtable);
-    FIELD(uint32_t, self, 0) = STR(0x5dbc48, "`<H");
+    FIELD(uint32_t, self, 0) = ADDR(DuelEndBanner_Vtable);
     s1 = CALL(String_Construct, (uint32_t)(uintptr_t)str1, (const char *)STR(0x5ebd80, "duel/effect/duelend.txt"), (uint32_t)(uintptr_t)&a12);
     s2 = CALL(String_Construct, (uint32_t)(uintptr_t)str2, (const char *)STR(0x5eb5e0, "Mege/y/"), (uint32_t)(uintptr_t)&a13);
     CALL(String_Concat, (uint32_t)(uintptr_t)t3, s2, s1);

@@ -35,7 +35,7 @@ GAME_FN(0x486d80, THISCALL, uint32_t, TributeMark_Construct, (uint8_t *self, uin
     CALL(Vector_ConstructWithAlloc, edi + 0x7c, (uint8_t *)&param2);
 
     FIELD(uint32_t, edi, 0x00) = ADDR(Layout_Vtable);
-    FIELD(uint32_t, self, 0x00) = STR(0x5dbd24, "PoH");
+    FIELD(uint32_t, self, 0x00) = ADDR(TributeMark_Vtable);
     FIELD(uint32_t, self, 0x0c) = 0x110;
 
     {

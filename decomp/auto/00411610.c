@@ -37,7 +37,7 @@ GAME_FN(0x411610, THISCALL, void, Stage_SetScript, (uint32_t self, uint32_t a1, 
         nxt = s->next;
     }
 
-    s->vtbl = STR(0x5da680, "`'A");
+    s->vtbl = ADDR(SceneStackRef_Vtable);
 
     if (nxt == 0) {
         return;
@@ -67,14 +67,14 @@ GAME_FN(0x411610, THISCALL, void, Stage_SetScript, (uint32_t self, uint32_t a1, 
         }
 
         p1c = edi + 0x1c;
-        *(uint32_t *)(uintptr_t)p1c = STR(0x5da678, "@'A");
+        *(uint32_t *)(uintptr_t)p1c = ADDR(SceneRef_Vtable);
         CALL(SharedRef_ReleaseScene, p1c);
-        *(uint32_t *)(uintptr_t)p1c = ADDR(SharedRef_BaseVtable);
+        *(uint32_t *)(uintptr_t)p1c = ADDR(BaseRef_Vtable);
 
         p4 = edi + 4;
-        *(uint32_t *)(uintptr_t)p4 = STR(0x5da670, " 'A");
+        *(uint32_t *)(uintptr_t)p4 = ADDR(SceneFactoryRef_Vtable);
         CALL(SurfaceFactoryRef_Release, p4);
-        *(uint32_t *)(uintptr_t)p4 = ADDR(SharedRef_BaseVtable);
+        *(uint32_t *)(uintptr_t)p4 = ADDR(BaseRef_Vtable);
 
         CALL(Mem_Free, edi);
     }

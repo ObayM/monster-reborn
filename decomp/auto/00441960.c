@@ -31,7 +31,7 @@ GAME_FN(0x441960, THISCALL, uint32_t, RitualDialog_Destruct, (void *self)) {
     CALL(AssetList_Destruct, base + 0x5c);
     FIELD(uint32_t, base, 0x4c) = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, base + 0x4c);
-    FIELD(uint32_t, base, 0x4c) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, base, 0x4c) = ADDR(BaseRef_Vtable);
     FIELD(uint32_t, base, 0x48) = ADDR(TextLayoutRef_BaseVtable);
     CALL(String_Tidy, base + 0x34, 1);
     FIELD(uint32_t, base, 0x00) = ADDR(Popup_Vtable);

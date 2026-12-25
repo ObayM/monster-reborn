@@ -30,7 +30,7 @@ GAME_FN(0x55e0b0, THISCALL, uint32_t, Sound_SetSource,
         next = tmp[2];
     }
 
-    tmp[0] = ADDR(SharedRef_AudioFactoryVtable);
+    tmp[0] = ADDR(AudioFactoryRef_Vtable);
 
     if (next != 0) {
         if (next == (uint32_t)tmp) {

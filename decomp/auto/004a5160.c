@@ -15,7 +15,7 @@ static void StrRelease_4a5160(uint32_t *f) {
 
 /* destructor: sets vtable, calls base cleanup, releases three ref-counted strings */
 GAME_FN(0x4a5160, THISCALL, void, FileFinder_Destruct, (uint32_t *self)) {
-    self[0] = STR(0x5dc698, "@QJ");
+    self[0] = ADDR(FileFinder_Vtable);
     CALL(FileFinder_Close, self);
 
     StrRelease_4a5160(&self[0x11]);

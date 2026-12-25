@@ -26,7 +26,7 @@ GAME_FN(0x466920, THISCALL, uint32_t, DeckTable_PickUpTrunkCard, (uint8_t *self,
             cx = (uint16_t)((cx & 0x3fc0) | 0x8014);
             dx = (uint16_t)((dx & 0x3ffe) | 0x8000);
             FIELD(uint8_t, esi, 0x1c) = 0;
-            FIELD(uint32_t, esi, 0) = STR(0x5db820, "0KF");
+            FIELD(uint32_t, esi, 0) = ADDR(CardTile_Vtable);
             FIELD(uint32_t, esi, 0x54) = 0;
             FIELD(uint32_t, esi, 0x58) = 0;
             FIELD(uint32_t, esi, 0x60) = 0;

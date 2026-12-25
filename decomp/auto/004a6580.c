@@ -8,9 +8,9 @@ GAME_FN(0x4a6580, THISCALL, void *, DirectKeyboard_Construct, (void *self)) {
     uint32_t res;
 
     CALL(Buttons_Construct, self);
-    FIELD(uint32_t, self, 0x208) = STR(0x5da5fc, "$<\\");
-    FIELD(uint32_t, self, 0) = STR(0x5dc6ac, "`fJ");
-    FIELD(uint32_t, self, 0x208) = STR(0x5dc6a8, " iJ");
+    FIELD(uint32_t, self, 0x208) = ADDR(MessageHandler_Vtable);
+    FIELD(uint32_t, self, 0) = ADDR(DirectKeyboard_Vtable);
+    FIELD(uint32_t, self, 0x208) = ADDR(DirectKeyboard_MessageVtable);
 
     old = DirectInput_Users;
     DirectInput_Users = old + 1;

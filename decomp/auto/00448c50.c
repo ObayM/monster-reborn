@@ -13,7 +13,7 @@ _Static_assert(offsetof(SharedRefLocal, obj) == 4 && offsetof(SharedRefLocal, ne
 GAME_FN(0x448c50, THISCALL, void, Vector_PushSharedRef, (uint32_t self, void **param)) {
     SharedRefLocal ref;
     ref.obj = NULL;
-    ref.vtbl = (void *)ADDR(SharedRef_EffectVtable);
+    ref.vtbl = (void *)ADDR(EffectRef_Vtable);
     ref.prev = NULL;
     ref.next = NULL;
     CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &ref);
@@ -23,7 +23,7 @@ GAME_FN(0x448c50, THISCALL, void, Vector_PushSharedRef, (uint32_t self, void **p
         ref.next = &ref;
     }
     CALL(Vector_InsertEffectRefs, self, FIELD(uint32_t, self, 8), 1, &ref);
-    ref.vtbl = (void *)ADDR(SharedRef_EffectVtable);
+    ref.vtbl = (void *)ADDR(EffectRef_Vtable);
     if (ref.next != NULL) {
         if (ref.next == &ref) {
             if (ref.obj != NULL) {

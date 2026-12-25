@@ -29,7 +29,7 @@ GAME_FN(0x464e20, THISCALL, void, DeckTable_AppendTrunkEntry, (uint8_t *self, ui
     l1->node = NULL;
     l1->prev = NULL;
     l1->next = NULL;
-    l1->vtbl = ADDR(SharedRef_ArrayVtable);
+    l1->vtbl = ADDR(ArrayRef_Vtable);
     CALL_THIS(GAME_VAR(uint32_t, 0x5db834), l1);
     if (n) {
         l1->node = n;
@@ -37,7 +37,7 @@ GAME_FN(0x464e20, THISCALL, void, DeckTable_AppendTrunkEntry, (uint8_t *self, ui
         l1->next = l1;
     }
     CALL(Vector_InsertArrayRef, obj, FIELD(uint32_t, obj, 8), l1);
-    l1->vtbl = ADDR(SharedRef_ArrayVtable);
+    l1->vtbl = ADDR(ArrayRef_Vtable);
     CALL(SurfaceFactoryRef_Release, l1);
 
     n = (uint32_t *)CALL(Mem_Alloc, 0xc);
@@ -48,7 +48,7 @@ GAME_FN(0x464e20, THISCALL, void, DeckTable_AppendTrunkEntry, (uint8_t *self, ui
     }
     obj = self + (idx + 7u) * 0x10u;
     l2->node = NULL;
-    l2->vtbl = ADDR(SharedRef_ArrayVtable);
+    l2->vtbl = ADDR(ArrayRef_Vtable);
     l2->prev = NULL;
     l2->next = NULL;
     CALL_THIS(GAME_VAR(uint32_t, 0x5db834), l2);
@@ -59,7 +59,7 @@ GAME_FN(0x464e20, THISCALL, void, DeckTable_AppendTrunkEntry, (uint8_t *self, ui
     }
     CALL(Vector8_InsertCopies, obj, FIELD(uint32_t, obj, 8), 1, l2);
     next = l2->next;
-    l2->vtbl = ADDR(SharedRef_ArrayVtable);
+    l2->vtbl = ADDR(ArrayRef_Vtable);
     if (next) {
         if (next == l2) {
             CALL(Mem_Free, l2->node);

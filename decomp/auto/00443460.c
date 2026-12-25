@@ -7,7 +7,7 @@ GAME_FN(0x443460, THISCALL, uint32_t *, NetPeer_Construct, (uint32_t *self)) {
     uint32_t r;
 
     FIELD(uint32_t, self, 0x0c) = 0;
-    FIELD(uint32_t, self, 0x08) = STR(0x5daf34, "pCD");
+    FIELD(uint32_t, self, 0x08) = ADDR(SessionRef_Vtable);
     FIELD(uint32_t, self, 0x14) = 0;
     FIELD(uint32_t, self, 0x10) = 0;
     FIELD(uint8_t, self, 0x18) = local_11;
@@ -18,7 +18,7 @@ GAME_FN(0x443460, THISCALL, uint32_t *, NetPeer_Construct, (uint32_t *self)) {
     FIELD(uint32_t, self, 0x20) = 0;
     CALL(Lockable_Construct, (uint8_t *)self + 0x24);
     CALL(Array_ConstructEach, (uint8_t *)self + 0x50, 0x10, 2, AT_Vector_ConstructElement, AT_RefString_Tidy);
-    FIELD(uint32_t, self, 0x00) = STR(0x5daf30, "05D");
+    FIELD(uint32_t, self, 0x00) = ADDR(NetPeer_Vtable);
     Net_Object = (uint32_t)self;
     FIELD(uint32_t, self, 0x04) = 0;
     FIELD(uint8_t, self, 0x41) = 0;

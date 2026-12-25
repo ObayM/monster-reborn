@@ -3,7 +3,7 @@
 /* constructor: initialises fields, calls base-style init with a 16-byte by-value arg, sets final vtable */
 GAME_FN(0x484840, THISCALL, uint32_t, VolumeSlider_Construct, (uint32_t self)) {
     FIELD(uint32_t, self, 0x08) = 0;
-    FIELD(uint32_t, self, 0x04) = ADDR(SharedRef_MouseVtable);
+    FIELD(uint32_t, self, 0x04) = ADDR(MouseRef_Vtable);
     FIELD(uint32_t, self, 0x10) = 0;
     FIELD(uint32_t, self, 0x0c) = 0;
     FIELD(uint32_t, self, 0x20) = 0;

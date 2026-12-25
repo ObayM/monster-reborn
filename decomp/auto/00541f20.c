@@ -25,21 +25,21 @@ GAME_FN(0x541f20, THISCALL, uint32_t, GameFile_OpenInSearchPaths, (uint32_t self
 
     e = CALL(GameFile_GetSearchPaths, (uint32_t)A);
     c = FIELD(uint32_t, e, 4);
-    A[0] = ADDR(SharedRef_StringListVtable);
+    A[0] = ADDR(StringListRef_Vtable);
     CALL(SharedRef_ReleaseStringList, (uint32_t)A);
     if (c == 0) return ok;
 
     e = CALL(GameFile_GetSearchPaths, (uint32_t)A);
     e = FIELD(uint32_t, e, 4);
     esi = FIELD(uint32_t, e, 4);
-    A[0] = ADDR(SharedRef_StringListVtable);
+    A[0] = ADDR(StringListRef_Vtable);
     CALL(SharedRef_ReleaseStringList, (uint32_t)A);
 
     for (;;) {
         e = CALL(GameFile_GetSearchPaths, (uint32_t)A);
         e = FIELD(uint32_t, e, 4);
         edx = FIELD(uint32_t, e, 8);
-        A[0] = ADDR(SharedRef_StringListVtable);
+        A[0] = ADDR(StringListRef_Vtable);
         more = (esi != edx);
         t = A[2];
 
@@ -56,7 +56,7 @@ GAME_FN(0x541f20, THISCALL, uint32_t, GameFile_OpenInSearchPaths, (uint32_t self
             A[2] = 0;
         }
         A[1] = 0;
-        A[0] = ADDR(SharedRef_BaseVtable);
+        A[0] = ADDR(BaseRef_Vtable);
         if (!more) return ok;
 
         r = CALL(String_CopyAppendChar, (uint32_t)out1, esi, 0x2f);

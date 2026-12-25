@@ -32,5 +32,5 @@ GAME_FN(0x4a9db0, THISCALL, void, Surface_Destruct, (uint32_t *self)) {
     self[0x12] = 0;
     self[0x13] = 0;
     self[0x14] = 0;
-    self[0] = STR(0x5dc534, "`iI");
+    self[0] = ADDR(Drawable_Vtable);
 }

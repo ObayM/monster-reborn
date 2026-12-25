@@ -37,10 +37,10 @@ GAME_FN(0x416a00, THISCALL, uint32_t, BustUpReaction_ConstructTwoSounds,
 
     FIELD(uint32_t, edi, 0x00) = ADDR(Layout_Vtable);
     FIELD(uint32_t, self, 0xb0) = 0;
-    FIELD(uint32_t, self, 0xac) = ADDR(SharedRef_BustUpPictureVtable);
+    FIELD(uint32_t, self, 0xac) = ADDR(BustUpPictureRef_Vtable);
     FIELD(uint32_t, self, 0xb8) = 0;
     FIELD(uint32_t, self, 0xb4) = 0;
-    FIELD(uint32_t, self, 0x00) = STR(0x5da840, "phA");
+    FIELD(uint32_t, self, 0x00) = ADDR(BustUpReaction_Vtable);
 
     u1 = CALL(String_Construct, str1, arg1, (uint32_t)&slot_arg4);
     u3 = CALL(String_Construct, str2, STR(0x5eb5e0, "Mege/y/"), (uint32_t)&slot_arg2);

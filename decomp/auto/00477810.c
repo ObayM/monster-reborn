@@ -13,7 +13,7 @@ _Static_assert(offsetof(SharedRef477810, obj) == 4 && offsetof(SharedRef477810, 
 GAME_FN(0x477810, THISCALL, void, Vector_PushNumberRef, (uint32_t self, uint32_t param)) {
     SharedRef477810 ref;
     ref.obj = 0;
-    ref.vtbl = (void *)STR(0x5db9a8, "P}G");
+    ref.vtbl = (void *)ADDR(NumberRef_Vtable);
     ref.prev = NULL;
     ref.next = NULL;
     CALL_THIS(GAME_VAR(uint32_t, 0x5db9ac), &ref);
@@ -23,7 +23,7 @@ GAME_FN(0x477810, THISCALL, void, Vector_PushNumberRef, (uint32_t self, uint32_t
         ref.next = &ref;
     }
     CALL(Vector_InsertNumberRefs, self, FIELD(uint32_t, self, 8), 1, (uint32_t)&ref);
-    ref.vtbl = (void *)STR(0x5db9a8, "P}G");
+    ref.vtbl = (void *)ADDR(NumberRef_Vtable);
     if (ref.next != NULL) {
         if (ref.next == &ref) {
             CALL(Mem_Free, ref.obj);

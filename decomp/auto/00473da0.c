@@ -14,7 +14,7 @@ GAME_FN(0x473da0, THISCALL, uint8_t *, NoticeWindow_Construct,
     CALL(Panel_Construct, self);
     CALL(Array_ConstructEach, self + 0xf0, 0xc8u, 1u, AT_Button_Construct, AT_Button_Destruct);
 
-    FIELD(uint32_t, self, 0x00) = STR(0x5db910, "@?G");
+    FIELD(uint32_t, self, 0x00) = ADDR(NoticeWindow_Vtable);
     FIELD(uint32_t, self, 0x9c) = arg1;
     FIELD(uint32_t, self, 0x1bc) = arg2;
 

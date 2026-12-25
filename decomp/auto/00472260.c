@@ -15,7 +15,7 @@ GAME_FN(0x472260, THISCALL, void, ListScreen_SetFocus, (uint32_t self, uint32_t 
         }
         CALL(ListScreen_GetPointedName, self, node);
         if (node[1] == 0) {
-            node[0] = ADDR(SharedRef_StringVtable);
+            node[0] = ADDR(StringRef_Vtable);
             CALL(SharedRef_ReleaseString, node);
             return;
         }
@@ -33,7 +33,7 @@ GAME_FN(0x472260, THISCALL, void, ListScreen_SetFocus, (uint32_t self, uint32_t 
                       FIELD(uint32_t, q, 12));
             FIELD(uint32_t, self, 0x268) = CALL(ListScreen_RowAtPointer, self);
             FIELD(uint32_t, self, 0xfe8) = 0;
-            node[0] = ADDR(SharedRef_StringVtable);
+            node[0] = ADDR(StringRef_Vtable);
             CALL(SharedRef_ReleaseString, node);
             FIELD(uint8_t, self, 0x2bc) = 0;
         }

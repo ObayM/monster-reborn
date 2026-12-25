@@ -113,7 +113,7 @@ GAME_FN(0x41db40, THISCALL, uint32_t, CardViews_Swap, (uint8_t *self, uint16_t *
             uint32_t sel;
             uint8_t *block;
 
-            argref->vptr = (uint32_t *)ADDR(SharedRef_CardViewVtable);
+            argref->vptr = (uint32_t *)ADDR(CardViewRef_Vtable);
             if (node->next != NULL) {
                 argref->next = node;
                 argref->prev = node->prev;

@@ -45,9 +45,9 @@ GAME_FN(0x494fc0, THISCALL, void, MusicPlayer_Destruct, (uint8_t *self)) {
         CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o, 0), 0x30), o);
     }
 
-    FIELD(uint32_t, self + 0x40, 0) = STR(0x5dc180, "`RI");
+    FIELD(uint32_t, self + 0x40, 0) = ADDR(MusicDataRef_Vtable);
     SharedRef_Release_inl(self + 0x40);
-    FIELD(uint32_t, self + 0x40, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self + 0x40, 0) = ADDR(BaseRef_Vtable);
 
     data = FIELD(uint32_t, sb, 4);
     if (data != 0) {
@@ -63,9 +63,9 @@ GAME_FN(0x494fc0, THISCALL, void, MusicPlayer_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, sb, 8) = 0;
     FIELD(uint32_t, sb, 0xc) = 0;
 
-    FIELD(uint32_t, self + 0xc, 0) = ADDR(SharedRef_AudioFactoryVtable);
+    FIELD(uint32_t, self + 0xc, 0) = ADDR(AudioFactoryRef_Vtable);
     SharedRef_Release_inl(self + 0xc);
-    FIELD(uint32_t, self + 0xc, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self + 0xc, 0) = ADDR(BaseRef_Vtable);
 
     if (FIELD(uint8_t, self, 4) != 0) {
         uint32_t o = FIELD(uint32_t, self, 8);

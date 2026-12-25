@@ -50,7 +50,7 @@ GAME_FN(0x440bd0, THISCALL, uint32_t, CoinDialog_Destruct, (uint8_t *self)) {
     esi = ebp + 4;
     *(uint32_t *)esi = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, esi);
-    *(uint32_t *)esi = ADDR(SharedRef_BaseVtable);
+    *(uint32_t *)esi = ADDR(BaseRef_Vtable);
     *(uint32_t *)ebp = ADDR(TextLayoutRef_BaseVtable);
     CALL(String_Tidy, self + 0x34, 1);
 

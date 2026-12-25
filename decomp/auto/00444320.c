@@ -36,5 +36,5 @@ GAME_FN(0x444320, THISCALL, void, Packet_Destruct, (SharedRefNode *self)) {
     }
     self->obj = 0;
     self->pad0c = 0;
-    self->vtable = STR(0x5daf3c, " >D");
+    self->vtable = ADDR(PacketBase_Vtable);
 }

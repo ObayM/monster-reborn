@@ -8,7 +8,7 @@ GAME_FN(0x43e2d0, THISCALL, uint32_t *, DialogButton_Construct,
     uint32_t old;
 
     FIELD(uint32_t, self, 0x08) = 0;
-    FIELD(uint32_t, self, 0x04) = ADDR(SharedRef_MouseVtable);
+    FIELD(uint32_t, self, 0x04) = ADDR(MouseRef_Vtable);
     FIELD(uint32_t, self, 0x10) = 0;
     FIELD(uint32_t, self, 0x0c) = 0;
     FIELD(uint32_t, self, 0x20) = 0;
@@ -80,7 +80,7 @@ GAME_FN(0x43e2d0, THISCALL, uint32_t *, DialogButton_Construct,
 
         argslots[0] = (uint32_t)(uintptr_t)local4;
         local4[1] = returned;
-        local4[0] = ADDR(SharedRef_MouseVtable);
+        local4[0] = ADDR(MouseRef_Vtable);
         local4[3] = 0;
         local4[2] = 0;
         CALL(Control_SetMouse, self, local4[0], local4[1], local4[2], local4[3]);

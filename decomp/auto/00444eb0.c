@@ -83,7 +83,7 @@ GAME_FN(0x444eb0, THISCALL, uint32_t, Prize_Construct, (uint8_t *self)) {
     CALL(String_Tidy, sub + 0x7c, 0);
     FIELD(uint32_t, sub, 0) = ADDR(Layout_Vtable);
 
-    FIELD(uint32_t, self, 0) = STR(0x5daf8c, "@RD");
+    FIELD(uint32_t, self, 0) = ADDR(Prize_Vtable);
     CALL(Prize_PickCards, self);
     CALL(Prize_InitCardList, self);
 

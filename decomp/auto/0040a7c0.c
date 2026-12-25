@@ -35,7 +35,7 @@ GAME_FN(0x40a7c0, CDECLCALL, void, Command_TossCoin, (void)) {
         uint32_t vec = base + 0x1328;
 
         *(uint32_t *)(ref + 4) = 0;
-        *(uint32_t *)(ref + 0) = ADDR(SharedRef_EffectVtable);
+        *(uint32_t *)(ref + 0) = ADDR(EffectRef_Vtable);
         *(uint32_t *)(ref + 0xc) = 0;
         *(uint32_t *)(ref + 0x8) = 0;
         CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), (uint32_t)ref);
@@ -49,7 +49,7 @@ GAME_FN(0x40a7c0, CDECLCALL, void, Command_TossCoin, (void)) {
         uint32_t pos = *(uint32_t *)(vec + 8);
         CALL(Vector_InsertEffectRef, vec, pos, (uint32_t)ref);
 
-        *(uint32_t *)(ref + 0) = ADDR(SharedRef_EffectVtable);
+        *(uint32_t *)(ref + 0) = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, (uint32_t)ref);
     }
 

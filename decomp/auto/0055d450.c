@@ -5,7 +5,7 @@ GAME_FN(0x55d450, THISCALL, uint32_t, Transition_Construct, (uint32_t self)) {
     CALL(Array_ConstructEach, self + 4, 0x10, 4, AT_SurfaceRef_ConstructEmpty, AT_SharedRef_DestructLayer);
     CALL(Slide_Construct, self + 0x48);
     FIELD(uint32_t, self, 0x74) = 0;
-    FIELD(uint32_t, self, 0x70) = STR(0x5da680, "`'A");
+    FIELD(uint32_t, self, 0x70) = ADDR(SceneStackRef_Vtable);
     FIELD(uint32_t, self, 0x7c) = 0;
     FIELD(uint32_t, self, 0x78) = 0;
     FIELD(uint32_t, self, 0) = ADDR(Transition_Vtable);

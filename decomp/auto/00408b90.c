@@ -42,7 +42,7 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Command_ShuffleDeck, (void)) {
         uint32_t base = DuelField_Instance;
         Ref408b90 local;
         local.obj = 0;
-        local.vtbl = ADDR(SharedRef_EffectVtable);
+        local.vtbl = ADDR(EffectRef_Vtable);
         local.prev = 0;
         local.next = 0;
         CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &local);
@@ -53,7 +53,7 @@ GAME_FN(0x408b90, CDECLCALL, uint32_t, Command_ShuffleDeck, (void)) {
         }
         uint32_t pos = *(uint32_t *)(base + 0x1330);
         CALL(Vector_InsertEffectRef, (void *)(base + 0x1328), pos, (uint32_t)&local);
-        local.vtbl = ADDR(SharedRef_EffectVtable);
+        local.vtbl = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, &local);
         uint32_t r = CALL(CardViews_GetPile, esi, 0xd);
         CALL(Pile_StartShuffle, (void *)r);

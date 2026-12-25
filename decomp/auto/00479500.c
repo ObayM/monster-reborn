@@ -14,7 +14,7 @@ GAME_FN(0x479500, CDECLCALL, ListNode *, SharedRef_CopyArray, (ListNode *node, L
     if (node == NULL) {
         return node;
     }
-    node->vtbl = (void *)ADDR(SharedRef_ArrayVtable);
+    node->vtbl = (void *)ADDR(ArrayRef_Vtable);
     if (owner->next != NULL) {
         node->next = owner;
         node->prev = owner->prev;

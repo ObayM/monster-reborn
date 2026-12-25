@@ -30,5 +30,5 @@ GAME_FN(0x4a9a90, THISCALL, void, ScoreArray_Destruct, (Obj_4a9a90 *self)) {
     }
     self->f04 = 0;
     self->f0c = 0;
-    self->vtbl = (void *)STR(0x5daf3c, " >D");
+    self->vtbl = (void *)ADDR(PacketBase_Vtable);
 }

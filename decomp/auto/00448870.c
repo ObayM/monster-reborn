@@ -38,7 +38,7 @@ GAME_FN(0x448870, THISCALL, void, ScrollBar_DestructBase, (uint8_t *self)) {
     CALL(AssetList_Destruct, (void *)(self + 0x64));
 
     FIELD(uint32_t, self, 0) = ADDR(Control_Vtable);
-    FIELD(uint32_t, self, 4) = ADDR(SharedRef_MouseVtable);
+    FIELD(uint32_t, self, 4) = ADDR(MouseRef_Vtable);
 
     SharedRef448870 *shared = (SharedRef448870 *)(self + 4);
     SharedRef448870 *next = shared->next;
@@ -59,5 +59,5 @@ GAME_FN(0x448870, THISCALL, void, ScrollBar_DestructBase, (uint8_t *self)) {
         shared->next = NULL;
     }
     shared->obj = NULL;
-    shared->vtbl = ADDR(SharedRef_BaseVtable);
+    shared->vtbl = ADDR(BaseRef_Vtable);
 }

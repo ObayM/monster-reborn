@@ -15,7 +15,7 @@ GAME_FN(0x549630, THISCALL, void, AssetList_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x0) = ADDR(AssetList_Vtable);
     CALL(AssetList_FreeArrays, self);
 
-    FIELD(uint32_t, ref, 0x0) = ADDR(SharedRef_ImageVtable);
+    FIELD(uint32_t, ref, 0x0) = ADDR(ImageRef_Vtable);
     next_old = FIELD(uint32_t, ref, 0x8);
     if (next_old != 0) {
         if (next_old == (uint32_t)ref) {
@@ -35,7 +35,7 @@ GAME_FN(0x549630, THISCALL, void, AssetList_Destruct, (uint8_t *self)) {
         FIELD(uint32_t, ref, 0x8) = 0;
     }
     FIELD(uint32_t, ref, 0x4) = 0;
-    FIELD(uint32_t, ref, 0x0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, ref, 0x0) = ADDR(BaseRef_Vtable);
 
     {
         uint32_t p = FIELD(uint32_t, self, 0x40);

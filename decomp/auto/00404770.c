@@ -28,7 +28,7 @@ GAME_FN(0x404770, CDECLCALL, void, Command_EndDuel, (void)) {
             SharedRef local;
             uint32_t list = g + 0x1328;
             local.prev = NULL;
-            local.vtbl = (void **)ADDR(SharedRef_EffectVtable);
+            local.vtbl = (void **)ADDR(EffectRef_Vtable);
             local.next = NULL;
             local.obj = NULL;
             CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &local);
@@ -38,7 +38,7 @@ GAME_FN(0x404770, CDECLCALL, void, Command_EndDuel, (void)) {
                 local.next = &local;
             }
             CALL(Vector_InsertEffectRef, list, FIELD(uint32_t, list, 8), &local);
-            local.vtbl = (void **)ADDR(SharedRef_EffectVtable);
+            local.vtbl = (void **)ADDR(EffectRef_Vtable);
             CALL(SharedRef_Release, &local);
         }
         {

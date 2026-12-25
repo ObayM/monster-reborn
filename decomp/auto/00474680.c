@@ -30,11 +30,11 @@ GAME_FN(0x474680, THISCALL, uint32_t, WarningWindow_Construct,
 
     s30[0] = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, s30);
-    s30[0] = ADDR(SharedRef_BaseVtable);
+    s30[0] = ADDR(BaseRef_Vtable);
 
     CALL(Surface_Construct, self + 0x2c8);
 
-    FIELD(uint32_t, self, 0) = STR(0x5db930, "PIG");
+    FIELD(uint32_t, self, 0) = ADDR(WarningWindow_Vtable);
     FIELD(uint32_t, self, 0x9c) = p0;
 
     uint32_t second = CALL(String_Construct, s40, STR(0x5ec664, "deck_c/warning.txt"), &p0);

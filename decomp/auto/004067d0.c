@@ -100,7 +100,7 @@ GAME_FN(0x4067d0, CDECLCALL, void, Command_SummonFromHand, (void)) {
         }
 
         *(uint32_t *)(ref + 4) = 0;
-        *(uint32_t *)(ref + 0) = ADDR(SharedRef_EffectVtable);
+        *(uint32_t *)(ref + 0) = ADDR(EffectRef_Vtable);
         *(uint32_t *)(ref + 0xc) = 0;
         *(uint32_t *)(ref + 0x8) = 0;
         CALL(SharedRef_Set, (uint32_t)ref, result);

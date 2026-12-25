@@ -8,7 +8,7 @@ GAME_FN(0x5666b0, THISCALL, void, Window_Destroy, (uint32_t *self)) {
     uint8_t *p;
     uint8_t c;
 
-    FIELD(uint32_t, base, 0) = STR(0x5dcdfc, "`qV");
+    FIELD(uint32_t, base, 0) = ADDR(Window_Vtable);
     CALL(WindowHandlers_Remove, list, base);
     if (FIELD(uint32_t, base, 8) != 0) {
         WIN32(DestroyWindow, FIELD(uint32_t, base, 8));

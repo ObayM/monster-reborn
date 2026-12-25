@@ -24,7 +24,7 @@ GAME_FN(0x4642b0, THISCALL, uint32_t, DeckTable_ShowNewBadge, (void *self, int32
         CALL(Surface_Construct, obj + 0x48);
         FIELD(uint8_t, obj, 0xc8) = 1;
         FIELD(uint32_t, obj, 0xdc) = 0xffffffff;
-        FIELD(uint32_t, obj, 0x00) = STR(0x5db810, "0DF");
+        FIELD(uint32_t, obj, 0x00) = ADDR(NewBadge_Vtable);
         FIELD(uint32_t, obj, 0xd8) = 0;
         FIELD(uint32_t, obj, 0xd4) = 0;
     }

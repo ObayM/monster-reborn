@@ -84,7 +84,7 @@ GAME_FN(0x46c5f0, THISCALL, uint32_t, TrunkPanel_Destruct, (uint8_t *self)) {
     CALL(AssetList_Destruct, self + 0x0074);
 
     FIELD(uint32_t, self, 0x0010) = ADDR(Control_Vtable);
-    FIELD(uint32_t, self, 0x0014) = ADDR(SharedRef_MouseVtable);
+    FIELD(uint32_t, self, 0x0014) = ADDR(MouseRef_Vtable);
 
     {
         uint32_t next = FIELD(uint32_t, self, 0x001c);
@@ -108,6 +108,6 @@ GAME_FN(0x46c5f0, THISCALL, uint32_t, TrunkPanel_Destruct, (uint8_t *self)) {
     }
 
     FIELD(uint32_t, self, 0x0018) = 0u;
-    FIELD(uint32_t, self, 0x0014) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x0014) = ADDR(BaseRef_Vtable);
     return CALL(ScreenObject_Destruct, self);
 }

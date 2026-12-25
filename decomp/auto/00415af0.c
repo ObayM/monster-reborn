@@ -6,7 +6,7 @@ GAME_FN(0x415af0, CDECLCALL, uint32_t, BustUpResult_New, (void)) {
     uint32_t r = 0;
     if (p != 0) {
         CALL(BustUpResult_Construct, p);
-        FIELD(uint32_t, p, 0) = STR(0x5da820, "P[A");
+        FIELD(uint32_t, p, 0) = ADDR(BustUpResult_Vtable);
         r = p;
     }
     return r;

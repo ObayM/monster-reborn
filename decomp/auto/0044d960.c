@@ -54,7 +54,7 @@ GAME_FN(0x44d960, THISCALL, uint32_t, DuelField_Init, (uint8_t *self)) {
 
         uint8_t *ref = frame + 0x14;
         FIELD(uint32_t, ref, 0x04) = 0;
-        FIELD(uint32_t, ref, 0x00) = ADDR(SharedRef_EffectVtable);
+        FIELD(uint32_t, ref, 0x00) = ADDR(EffectRef_Vtable);
         FIELD(uint32_t, ref, 0x0c) = 0;
         FIELD(uint32_t, ref, 0x08) = 0;
 
@@ -70,9 +70,9 @@ GAME_FN(0x44d960, THISCALL, uint32_t, DuelField_Init, (uint8_t *self)) {
         uint32_t pos = FIELD(uint32_t, vec, 0x08);
         CALL(Vector_InsertEffectRefs, vec, (void *)(uintptr_t)pos, 1u, ref);
 
-        FIELD(uint32_t, ref, 0x00) = ADDR(SharedRef_EffectVtable);
+        FIELD(uint32_t, ref, 0x00) = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, ref);
-        FIELD(uint32_t, ref, 0x00) = ADDR(SharedRef_BaseVtable);
+        FIELD(uint32_t, ref, 0x00) = ADDR(BaseRef_Vtable);
     }
 
     uint32_t old_b0 = GAME_VAR(uint32_t, ADDR(Hand_PositionsLast));

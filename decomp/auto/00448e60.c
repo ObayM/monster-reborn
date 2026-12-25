@@ -30,5 +30,5 @@ GAME_FN(0x448e60, THISCALL, void, SharedRef_DestructQuestionWindow, (SharedRef *
     }
 
     self->obj = NULL;
-    self->vtbl = ADDR(SharedRef_BaseVtable);
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

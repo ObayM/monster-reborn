@@ -10,9 +10,9 @@ GAME_FN(0x43a620, THISCALL, uint32_t, DuelList_Destruct, (uint8_t *self)) {
     CALL(ImageList_Destruct, self + 0x224);
 
     FIELD(uint32_t, self, 0x1c0) = ADDR(Control_Vtable);
-    FIELD(uint32_t, self, 0x1c4) = ADDR(SharedRef_MouseVtable);
+    FIELD(uint32_t, self, 0x1c4) = ADDR(MouseRef_Vtable);
     CALL(SharedRef_Unlink, self + 0x1c4);
-    FIELD(uint32_t, self, 0x1c4) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x1c4) = ADDR(BaseRef_Vtable);
 
     old = FIELD(uint32_t, self, 0x1ac);
     CALL(Mem_Free, old);

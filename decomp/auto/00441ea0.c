@@ -26,7 +26,7 @@ GAME_FN(0x441ea0, THISCALL, uint32_t, TypeDialog_Destruct, (uint8_t *self)) {
         FIELD(uint32_t, p, 8) = 0;
     }
     FIELD(uint32_t, p, 4) = 0;
-    FIELD(uint32_t, p, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
     FIELD(uint32_t, self, 0x174) = ADDR(TextLayoutRef_BaseVtable);
 
     uint8_t *q = self + 0xe8;
@@ -61,7 +61,7 @@ GAME_FN(0x441ea0, THISCALL, uint32_t, TypeDialog_Destruct, (uint8_t *self)) {
     uint8_t *t = self + 0x48;
     FIELD(uint32_t, t + 4, 0) = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, t + 4);
-    FIELD(uint32_t, t + 4, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, t + 4, 0) = ADDR(BaseRef_Vtable);
     FIELD(uint32_t, t, 0) = ADDR(TextLayoutRef_BaseVtable);
     CALL(String_Tidy, self + 0x34, 1);
 

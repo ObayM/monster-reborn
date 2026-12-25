@@ -26,7 +26,7 @@ GAME_FN(0x48eb20, THISCALL, uint32_t, AudioReaderFactory_LoadPlugin, (uint32_t s
     FIELD(uint32_t, frame, 0x10) = obj;
 
     ref_addr = (uint32_t)(uintptr_t)(frame + 0xc);
-    FIELD(uint32_t, frame, 0xc) = ADDR(SharedRef_ModuleVtable);
+    FIELD(uint32_t, frame, 0xc) = ADDR(ModuleRef_Vtable);
     FIELD(uint32_t, frame, 0x18) = ref_addr;
     FIELD(uint32_t, frame, 0x14) = ref_addr;
 
@@ -34,7 +34,7 @@ GAME_FN(0x48eb20, THISCALL, uint32_t, AudioReaderFactory_LoadPlugin, (uint32_t s
     CALL_THIS(((uint32_t *)(uintptr_t)vtable)[2], (void *)(uintptr_t)self,
               (void *)(uintptr_t)ref_addr);
 
-    FIELD(uint32_t, frame, 0xc) = ADDR(SharedRef_ModuleVtable);
+    FIELD(uint32_t, frame, 0xc) = ADDR(ModuleRef_Vtable);
 
     next = FIELD(uint32_t, frame, 0x14);
     if (next != 0) {
@@ -56,7 +56,7 @@ GAME_FN(0x48eb20, THISCALL, uint32_t, AudioReaderFactory_LoadPlugin, (uint32_t s
     }
 
     FIELD(uint32_t, frame, 0x10) = 0;
-    FIELD(uint32_t, frame, 0xc) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, frame, 0xc) = ADDR(BaseRef_Vtable);
 
     return CALL(Lockable_Leave, 0x5f3418u);
 }

@@ -46,7 +46,7 @@ GAME_FN(0x483150, THISCALL, uint32_t, SaveFile_Write, (uint32_t *self, uint32_t 
 
     c[1] = 0;
     c[3] = 0;
-    c[0] = STR(0x5daf3c, " >D");
+    c[0] = ADDR(PacketBase_Vtable);
     b[0] = ADDR(SharedBytes_Vtable);
     if (b[2] != 0) {
         if (b[2] == (uint32_t)b) {

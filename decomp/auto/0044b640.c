@@ -12,7 +12,7 @@ _Static_assert(offsetof(SharedRefB, obj) == 4 && offsetof(SharedRefB, next) == 8
 
 GAME_FN(0x44b640, CDECLCALL, void, SharedRef_CopyReplayEvent, (SharedRefB *self, SharedRefB *other)) {
     if (self == NULL) return;
-    FIELD(uint32_t, self, 0) = ADDR(SharedRef_ReplayEventVtable);
+    FIELD(uint32_t, self, 0) = ADDR(ReplayEventRef_Vtable);
     if (other->next != NULL) {
         self->next = other;
         self->prev = other->prev;

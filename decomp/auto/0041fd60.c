@@ -49,7 +49,7 @@ GAME_FN(0x41fd60, THISCALL, uint32_t, ChainMarks_Add,
 
     SharedRef *local = (SharedRef *)(frame + 0x0c);
     local->obj = (void **)0;
-    local->vtbl = (void **)ADDR(SharedRef_EffectVtable);
+    local->vtbl = (void **)ADDR(EffectRef_Vtable);
     local->prev = (SharedRef *)0;
     local->next = (SharedRef *)0;
 
@@ -63,7 +63,7 @@ GAME_FN(0x41fd60, THISCALL, uint32_t, ChainMarks_Add,
 
     CALL(Vector_InsertEffectRefs, (uint32_t)((uint8_t *)self + 4), self->end, 1, local);
 
-    local->vtbl = (void **)ADDR(SharedRef_EffectVtable);
+    local->vtbl = (void **)ADDR(EffectRef_Vtable);
 
     uint32_t ret_eax;
     SharedRef *next = local->next;

@@ -46,11 +46,11 @@ GAME_FN(0x442640, THISCALL, uint32_t, AttributeDialog_Construct, (uint8_t *self,
 
     tmp[0] = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, tmp);
-    tmp[0] = ADDR(SharedRef_BaseVtable);
+    tmp[0] = ADDR(BaseRef_Vtable);
 
     uint32_t a2 = FIELD(uint32_t, self, 0x30) + 0x40;
     uint32_t a1 = FIELD(uint32_t, self, 0x2c);
-    FIELD(uint32_t, self, 0) = STR(0x5daef8, "@(D");
+    FIELD(uint32_t, self, 0) = ADDR(AttributeDialog_Vtable);
     CALL(Dialog_FitSize, self, a1, a2);
 
     uint32_t r1 = CALL(String_Construct, str1, STR(0x5eb8b4, "duel/card/icon.txt"), &arg1);

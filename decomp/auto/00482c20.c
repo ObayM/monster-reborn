@@ -12,10 +12,10 @@ _Static_assert(offsetof(SharedStrObj, obj) == 4 && offsetof(SharedStrObj, next) 
 
 GAME_FN(0x482c20, THISCALL, void, SharedRef_DestructKey, (SharedStrObj *self)) {
     SharedStrObj *n = self->next;
-    FIELD(uint32_t, self, 0) = STR(0x5dbb3c, "@-H");
+    FIELD(uint32_t, self, 0) = ADDR(RegKeyRef_Vtable);
     if (n == NULL) {
         self->obj = NULL;
-        FIELD(uint32_t, self, 0) = ADDR(SharedRef_BaseVtable);
+        FIELD(uint32_t, self, 0) = ADDR(BaseRef_Vtable);
         return;
     }
     if (n == self) {
@@ -43,5 +43,5 @@ GAME_FN(0x482c20, THISCALL, void, SharedRef_DestructKey, (SharedStrObj *self)) {
     self->prev = NULL;
     self->next = NULL;
     self->obj = NULL;
-    FIELD(uint32_t, self, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0) = ADDR(BaseRef_Vtable);
 }

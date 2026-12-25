@@ -24,6 +24,6 @@ GAME_FN(0x4969f0, THISCALL, uint8_t, CanvasRef_Destruct, (uint32_t *self)) {
             CALL_THIS(FIELD(uint32_t, (uint32_t *)obj[0], 0xe8), obj, 1);
         }
     }
-    FIELD(uint32_t, self, 0) = STR(0x5dc534, "`iI");
+    FIELD(uint32_t, self, 0) = ADDR(Drawable_Vtable);
     return 0;
 }

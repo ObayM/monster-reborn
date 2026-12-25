@@ -7,7 +7,7 @@ GAME_FN(0x443550, THISCALL, void, NetPeer_Destruct, (uint32_t *self)) {
     uint32_t *head;
     uint32_t *node;
 
-    self[0] = STR(0x5daf30, "05D");
+    self[0] = ADDR(NetPeer_Vtable);
     CALL(NetPeer_Reset, self);
     CALL(Com_ReleaseThread);
     CALL(Array_DestructEach, (uint32_t)(self + 0x14), 0x10, 2, AT_RefString_Tidy);
@@ -24,7 +24,7 @@ GAME_FN(0x443550, THISCALL, void, NetPeer_Destruct, (uint32_t *self)) {
     self[7] = 0;
     self[8] = 0;
 
-    sub[0] = STR(0x5daf34, "pCD");
+    sub[0] = ADDR(SessionRef_Vtable);
     if (sub[2] != 0) {
         if ((uint32_t *)sub[2] == sub) {
             uint32_t *obj = (uint32_t *)sub[1];
@@ -39,5 +39,5 @@ GAME_FN(0x443550, THISCALL, void, NetPeer_Destruct, (uint32_t *self)) {
         sub[2] = 0;
     }
     sub[1] = 0;
-    sub[0] = ADDR(SharedRef_BaseVtable);
+    sub[0] = ADDR(BaseRef_Vtable);
 }

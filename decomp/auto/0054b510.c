@@ -5,7 +5,7 @@ GAME_FN(0x54b510, THISCALL, uint32_t, SoftCursor_Destruct, (void *self)) {
     FIELD(uint32_t, self, 0) = ADDR(SoftCursor_Vtable);
     CALL(SoftCursor_SetActive, self, 0);
     uint8_t *ref = (uint8_t *)self + 0x14;
-    FIELD(uint32_t, ref, 0) = ADDR(SharedRef_LayerVtable);
+    FIELD(uint32_t, ref, 0) = ADDR(LayerRef_Vtable);
     uint8_t *next = FIELD(uint8_t *, ref, 8);
     if (next) {
         if (next == ref) {
@@ -21,6 +21,6 @@ GAME_FN(0x54b510, THISCALL, uint32_t, SoftCursor_Destruct, (void *self)) {
         FIELD(uint32_t, ref, 8) = 0;
     }
     FIELD(uint32_t, ref, 4) = 0;
-    FIELD(uint32_t, ref, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, ref, 0) = ADDR(BaseRef_Vtable);
     return CALL(OverHook_Destruct, self);
 }

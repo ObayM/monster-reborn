@@ -35,7 +35,7 @@ GAME_FN(0x54b390, THISCALL, void, SoftCursor_SetPicture, (uint8_t *self, uint32_
         uint32_t *o = FIELD(uint32_t *, self, 0x18);
         CALL_THIS(((uint32_t *)o[0])[0x38 / 4], o, (uint32_t)(self + 0x3c), (uint32_t)(self + 0x38));
     }
-    L->vtbl = ADDR(SharedRef_LayerVtable);
+    L->vtbl = ADDR(LayerRef_Vtable);
     if (L->next != NULL) {
         if (L->next == L) {
             if (L->obj != NULL) {

@@ -41,6 +41,6 @@ GAME_FN(0x41afc0, THISCALL, void, TextLayoutRef_Destruct, (RefOwner *self)) {
     }
 
     ref->obj = 0;
-    ref->vtbl = ADDR(SharedRef_BaseVtable);
+    ref->vtbl = ADDR(BaseRef_Vtable);
     self->vtbl = ADDR(TextLayoutRef_BaseVtable);
 }

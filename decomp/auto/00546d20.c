@@ -4,7 +4,7 @@
 GAME_FN(0x546d20, CDECLCALL, uint32_t, Picture_Create, (void)) {
     uint32_t p = CALL(Mem_Alloc, 0x30);
     if (p != 0) {
-        *(uint32_t *)(p + 0x00) = STR(0x5dc8b4, "PcT");
+        *(uint32_t *)(p + 0x00) = ADDR(Picture_Vtable);
         *(uint32_t *)(p + 0x08) = 0;
         *(uint32_t *)(p + 0x04) = 0;
         *(uint32_t *)(p + 0x0c) = 0;

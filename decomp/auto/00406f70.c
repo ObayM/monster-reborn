@@ -64,7 +64,7 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, Command_ShowPlayedCard, (void)) {
         volatile uint32_t *s = (volatile uint32_t *)slot;
 
         s[1] = 0;          /* [esp+0x10] obj */
-        s[0] = ADDR(SharedRef_EffectVtable);  /* [esp+0x0c] vtbl */
+        s[0] = ADDR(EffectRef_Vtable);  /* [esp+0x0c] vtbl */
         s[3] = 0;          /* [esp+0x18] prev */
         s[2] = 0;          /* [esp+0x14] next */
 
@@ -80,7 +80,7 @@ GAME_FN(0x406f70, CDECLCALL, uint32_t, Command_ShowPlayedCard, (void)) {
         uint32_t pos = *(uint32_t *)(vecSelf + 8);
         CALL(Vector_InsertEffectRef, (void *)vecSelf, pos, (uint32_t)slot);
 
-        s[0] = ADDR(SharedRef_EffectVtable);
+        s[0] = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, (void *)slot);
 
         uint32_t v = Command_State;

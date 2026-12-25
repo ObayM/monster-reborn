@@ -10,9 +10,9 @@ GAME_FN(0x46efb0, THISCALL, uint32_t, DeckCardInfo_Destruct, (uint8_t *self)) {
     CALL(AssetList_Destruct, self + 0x360);
 
     *(uint32_t *)(self + 0x2fc) = ADDR(Control_Vtable);
-    *(uint32_t *)(self + 0x300) = ADDR(SharedRef_MouseVtable);
+    *(uint32_t *)(self + 0x300) = ADDR(MouseRef_Vtable);
     CALL(SharedRef_Unlink, self + 0x300);
-    *(uint32_t *)(self + 0x300) = ADDR(SharedRef_BaseVtable);
+    *(uint32_t *)(self + 0x300) = ADDR(BaseRef_Vtable);
     CALL(Surface_Destruct, self + 0x27c);
 
     {
@@ -47,7 +47,7 @@ GAME_FN(0x46efb0, THISCALL, uint32_t, DeckCardInfo_Destruct, (uint8_t *self)) {
 
     *(uint32_t *)(self + 0xb8) = 0x5da904;
     CALL(SharedRef_Release, self + 0xb8);
-    *(uint32_t *)(self + 0xb8) = ADDR(SharedRef_BaseVtable);
+    *(uint32_t *)(self + 0xb8) = ADDR(BaseRef_Vtable);
     CALL(String_Tidy, self + 0xa8, 1);
     CALL(String_Tidy, self + 0x98, 1);
 

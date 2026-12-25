@@ -14,7 +14,7 @@ GAME_FN(0x4830d0, CDECLCALL, ShRef *, SharedRef_CopyKey, (ShRef *self, ShRef *sr
     if (self == NULL) {
         return self;
     }
-    self->vtbl = STR(0x5dbb3c, "@-H");
+    self->vtbl = ADDR(RegKeyRef_Vtable);
     if (src->next != NULL) {
         self->next = src;
         self->prev = src->prev;

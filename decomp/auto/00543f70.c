@@ -33,5 +33,5 @@ GAME_FN(0x543f70, THISCALL, void, SharedBuffer_Destruct, (Node_543f70 *self)) {
     }
     self->field_04 = 0;
     self->field_0c = 0;
-    self->vtbl = STR(0x5daf3c, " >D");
+    self->vtbl = ADDR(PacketBase_Vtable);
 }

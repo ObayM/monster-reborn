@@ -24,7 +24,7 @@ GAME_FN(0x484900, THISCALL, void, VolumeSlider_Destruct, (SharedRefHolder *self)
     SharedRef *next;
 
     self->vtbl = ADDR(Control_Vtable);
-    ref->vtbl = ADDR(SharedRef_MouseVtable);
+    ref->vtbl = ADDR(MouseRef_Vtable);
 
     next = ref->next;
     if (next != NULL) {
@@ -47,5 +47,5 @@ GAME_FN(0x484900, THISCALL, void, VolumeSlider_Destruct, (SharedRefHolder *self)
     }
 
     ref->obj = NULL;
-    ref->vtbl = ADDR(SharedRef_BaseVtable);
+    ref->vtbl = ADDR(BaseRef_Vtable);
 }

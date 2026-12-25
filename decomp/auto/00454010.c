@@ -109,9 +109,9 @@ GAME_FN(0x454010, THISCALL, void, ExodiaEffect_Draw, (uint8_t *self, uint32_t ds
                 CALL(SharedRef_InitEffect, second, 0, 0);
                 CALL(SharedRef_Set, second, sparkle);
                 CALL(Vector_InsertEffectRef, sparkles, FIELD(uint32_t, sparkles, 8), second);
-                second[0] = ADDR(SharedRef_EffectVtable);
+                second[0] = ADDR(EffectRef_Vtable);
                 CALL(SharedRef_Release, second);
-                second[0] = ADDR(SharedRef_BaseVtable);
+                second[0] = ADDR(BaseRef_Vtable);
             }
         }
         return;

@@ -204,7 +204,7 @@ GAME_FN(0x409d00, CDECLCALL, void, Command_ShowExodia, (void)) {
         Mgr *m = (Mgr *)DuelField_Instance;
         RefNode16 local;
         local.obj = 0;
-        local.vtbl = ADDR(SharedRef_EffectVtable);
+        local.vtbl = ADDR(EffectRef_Vtable);
         local.prev = 0;
         local.next = 0;
         CALL(SharedRef_Set, &local, obj);

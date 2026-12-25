@@ -19,7 +19,7 @@ GAME_FN(0x41d580, THISCALL, uint32_t, CardViews_MoveInPlace, (uint8_t *self, uin
     uint16_t u;
 
     local.obj = NULL;
-    local.vtbl = (void *)ADDR(SharedRef_CardViewVtable);
+    local.vtbl = (void *)ADDR(CardViewRef_Vtable);
     local.prev = NULL;
     local.next = NULL;
 
@@ -56,7 +56,7 @@ GAME_FN(0x41d580, THISCALL, uint32_t, CardViews_MoveInPlace, (uint8_t *self, uin
     }
 
     (void)CALL(CardView_MoveTo, (uint8_t *)obj, src);
-    local.vtbl = (void *)ADDR(SharedRef_CardViewVtable);
+    local.vtbl = (void *)ADDR(CardViewRef_Vtable);
 
     {
         RefNode *next = local.next;

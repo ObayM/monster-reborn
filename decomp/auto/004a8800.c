@@ -17,10 +17,10 @@ GAME_FN(0x4a8800, THISCALL, uint32_t, Display_Destruct, (uint8_t *self)) {
     CALL(Vector_DestroyAll, sub + 0x3c);
     FIELD(uint32_t, sub + 0x1c, 0) = ADDR(ScoreArray_Vtable);
     CALL(SharedBuffer_Release, sub + 0x1c);
-    FIELD(uint32_t, sub + 0x1c, 0) = STR(0x5daf3c, " >D");
+    FIELD(uint32_t, sub + 0x1c, 0) = ADDR(PacketBase_Vtable);
     FIELD(uint32_t, sub + 4, 0) = ADDR(RectArray_Vtable);
     CALL(SharedBuffer_Release, sub + 4);
-    FIELD(uint32_t, sub + 4, 0) = STR(0x5daf3c, " >D");
+    FIELD(uint32_t, sub + 4, 0) = ADDR(PacketBase_Vtable);
 
     /* list at 0x1d4 */
     head = FIELD(uint32_t, self, 0x1d8);

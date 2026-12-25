@@ -27,7 +27,7 @@ GAME_FN(0x440020, THISCALL, uint32_t, ChoiceDialog_Destruct, (uint8_t *self)) {
 
     FIELD(uint32_t, self, 0x4c) = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, (void *)(self + 0x4c));
-    FIELD(uint32_t, self, 0x4c) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x4c) = ADDR(BaseRef_Vtable);
     FIELD(uint32_t, self, 0x48) = ADDR(TextLayoutRef_BaseVtable);
 
     {

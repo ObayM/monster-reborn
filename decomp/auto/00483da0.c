@@ -82,7 +82,7 @@ GAME_FN(0x483da0, THISCALL, uint32_t, DeckEdit_Construct, (uint8_t *self)) {
     CALL(DeckTable_Construct, self + 0x536c);
 
     FIELD(uint32_t, self, 0x5f6c) = 0;
-    FIELD(uint32_t, self, 0x5f68) = STR(0x5dbc78, " bH");
+    FIELD(uint32_t, self, 0x5f68) = ADDR(FileWindowRef_Vtable);
     FIELD(uint32_t, self, 0x5f74) = 0;
     FIELD(uint32_t, self, 0x5f70) = 0;
 

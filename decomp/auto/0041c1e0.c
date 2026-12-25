@@ -4,7 +4,7 @@
 GAME_FN(0x41c1e0, THISCALL, uint32_t, ScrollBar_ConstructBase, (uint32_t *self)) {
     uint32_t r;
     FIELD(uint32_t, self, 0x08) = 0;
-    FIELD(uint32_t, self, 0x04) = ADDR(SharedRef_MouseVtable);
+    FIELD(uint32_t, self, 0x04) = ADDR(MouseRef_Vtable);
     FIELD(uint32_t, self, 0x10) = 0;
     FIELD(uint32_t, self, 0x0c) = 0;
     FIELD(uint32_t, self, 0x20) = 0;

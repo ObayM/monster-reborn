@@ -13,7 +13,7 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckTable_Construct, (uint8_t *self)) {
     int k;
 
     CALL(Array_ConstructEach, self + 0x20, 0x10, 4, AT_Vector_Construct, AT_Vector_DestroyAll);
-    FIELD(uint32_t, self, 0x60) = STR(0x5db7f8, "p}G");
+    FIELD(uint32_t, self, 0x60) = ADDR(TileRef_Vtable);
     FIELD(uint32_t, self, 0x64) = 0;
     FIELD(uint32_t, self, 0x6c) = 0;
     FIELD(uint32_t, self, 0x68) = 0;
@@ -48,7 +48,7 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckTable_Construct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0xa54) = 0;
     FIELD(uint32_t, self, 0xa50) = 0;
     FIELD(uint32_t, self, 0xa5c) = 0;
-    FIELD(uint32_t, self, 0xa58) = ADDR(SharedRef_SideBalanceVtable);
+    FIELD(uint32_t, self, 0xa58) = ADDR(SideBalanceRef_Vtable);
     FIELD(uint32_t, self, 0xa64) = 0;
     FIELD(uint32_t, self, 0xa60) = 0;
     FIELD(uint32_t, self, 0xa6c) = 0;
@@ -137,7 +137,7 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckTable_Construct, (uint8_t *self)) {
         uint32_t next, obj, vtable, fn;
 
         FIELD(uint32_t, objp, 4) = 0;
-        FIELD(uint32_t, objp, 0) = STR(0x5db7e4, "0}G");
+        FIELD(uint32_t, objp, 0) = ADDR(BadgeRef_Vtable);
         FIELD(uint32_t, objp, 0xc) = 0;
         FIELD(uint32_t, objp, 8) = 0;
 
@@ -170,7 +170,7 @@ GAME_FN(0x463420, THISCALL, uint8_t *, DeckTable_Construct, (uint8_t *self)) {
         }
 
         next = FIELD(uint32_t, objp, 8);
-        FIELD(uint32_t, objp, 0) = STR(0x5db7e4, "0}G");
+        FIELD(uint32_t, objp, 0) = ADDR(BadgeRef_Vtable);
         if (next != 0) {
             if (next == (uint32_t)objp) {
                 obj = FIELD(uint32_t, objp, 4);

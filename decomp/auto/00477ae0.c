@@ -14,7 +14,7 @@ _Static_assert(offsetof(SharedRef, vtbl) == 0 && offsetof(SharedRef, obj) == 4 &
 GAME_FN(0x477ae0, THISCALL, void, SharedRef_DestructSideBalance, (SharedRef *self)) {
     uint32_t vt;
 
-    self->vtbl = ADDR(SharedRef_SideBalanceVtable);
+    self->vtbl = ADDR(SideBalanceRef_Vtable);
     if (self->next) {
         if (self->next == self) {
             if (self->obj) {
@@ -29,5 +29,5 @@ GAME_FN(0x477ae0, THISCALL, void, SharedRef_DestructSideBalance, (SharedRef *sel
         self->next = NULL;
     }
     self->obj = NULL;
-    self->vtbl = ADDR(SharedRef_BaseVtable);
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

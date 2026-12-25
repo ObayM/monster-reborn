@@ -125,16 +125,16 @@ GAME_FN(0x410b50, THISCALL, void, Game_RunLoop, (uint8_t *self))
     Node_410b50 *held = (Node_410b50 *)(guest_frame() + 0x1c);
     /* the node passed by value points at itself, where the call puts it */
     uint32_t passed = guest_frame() - 16;
-    CALL(SceneStack_Construct, stage, STR(0x5da670, " 'A"), link, passed, passed);
+    CALL(SceneStack_Construct, stage, ADDR(SceneFactoryRef_Vtable), link, passed, passed);
     FIELD(uint32_t, stage, 0x18) = 0;
     FIELD(uint32_t, stage, 0x14) = 1;
-    CALL(Stage_SetScript, CALL(Game_GetStage, self), STR(0x5da680, "`'A"), stage, 0, 0);
+    CALL(Stage_SetScript, CALL(Game_GetStage, self), ADDR(SceneStackRef_Vtable), stage, 0, 0);
     CALL(Wipe_EnsureTables);
     CALL(Pace_Construct, clock);
     CALL(Pace_Init, clock, GAME_VAR(uint32_t, 0x5eb618));
 
     held->obj = 0;
-    held->vt = ADDR(SharedRef_GameScreenVtable);
+    held->vt = ADDR(GameScreenRef_Vtable);
     held->prev = 0;
     held->next = 0;
     if (FPS_IsShown) {
@@ -200,7 +200,7 @@ GAME_FN(0x410b50, THISCALL, void, Game_RunLoop, (uint8_t *self))
         Game_FrameCount++;
     }
 
-    held->vt = ADDR(SharedRef_GameScreenVtable);
+    held->vt = ADDR(GameScreenRef_Vtable);
     if (held->next) {
         if (held->next != held) unlink_410b50(held);
         else if (held->obj) CALL_THIS(VIRTUAL(held->obj, 0xc), held->obj, 1);
@@ -208,7 +208,7 @@ GAME_FN(0x410b50, THISCALL, void, Game_RunLoop, (uint8_t *self))
         held->next = 0;
     }
     held->obj = 0;
-    held->vt = ADDR(SharedRef_BaseVtable);
+    held->vt = ADDR(BaseRef_Vtable);
     CALL_THIS(AT_Trunk_BeforeAdd, clock);
 
     /* the queue of the stage: destroy what is left in it */
@@ -234,7 +234,7 @@ GAME_FN(0x410b50, THISCALL, void, Game_RunLoop, (uint8_t *self))
     }
 
     Node_410b50 *items = (Node_410b50 *)(stage + 0x1c), *own = (Node_410b50 *)(stage + 4);
-    items->vt = STR(0x5da678, "@'A");
+    items->vt = ADDR(SceneRef_Vtable);
     if (items->next) {
         if (items->next != items) unlink_410b50(items);
         else if (items->obj) CALL_THIS(VIRTUAL(items->obj, 0x1c), items->obj, 1);
@@ -243,8 +243,8 @@ GAME_FN(0x410b50, THISCALL, void, Game_RunLoop, (uint8_t *self))
     }
     Node_410b50 *ring = own->next;
     items->obj = 0;
-    items->vt = ADDR(SharedRef_BaseVtable);
-    own->vt = STR(0x5da670, " 'A");
+    items->vt = ADDR(BaseRef_Vtable);
+    own->vt = ADDR(SceneFactoryRef_Vtable);
     if (ring) {
         if (ring == own) CALL(Mem_Free, own->obj);
         else unlink_410b50(own);

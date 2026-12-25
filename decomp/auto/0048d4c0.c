@@ -9,7 +9,7 @@ GAME_FN(0x48d4c0, THISCALL, uint32_t, Tutorial_Destruct, (uint8_t *self)) {
 
     FIELD(uint32_t, self, 0x208) = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, (void *)(self + 0x208));
-    FIELD(uint32_t, self, 0x208) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x208) = ADDR(BaseRef_Vtable);
     FIELD(uint32_t, self, 0x204) = ADDR(TextLayoutRef_BaseVtable);
 
     CALL(String_Tidy, (uint8_t *)(self + 0x1f4), 1u);

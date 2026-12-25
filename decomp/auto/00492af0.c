@@ -5,7 +5,7 @@ GAME_FN(0x492af0, THISCALL, uint32_t, WavFile_DeleteThunk, (uint32_t self, uint3
     uint32_t obj = base - 0x54;
 
     CALL(WavFile_Destruct, base);
-    *(uint32_t *)(uintptr_t)base = STR(0x5dc034, "$<\\");
+    *(uint32_t *)(uintptr_t)base = ADDR(WavFile_BaseVtable);
     if ((param & 0xff) & 1) {
         CALL(Mem_Free, obj);
     }

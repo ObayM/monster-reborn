@@ -6,7 +6,7 @@ GAME_FN(0x565380, THISCALL, uint32_t, Timer_Destroy, (uint32_t *self)) {
     volatile uint32_t *out_slot = (volatile uint32_t *)((uint8_t *)guest_frame() + 0x10);
     uint32_t last, first;
 
-    *(volatile uint32_t *)self = STR(0x5dcdf4, "`SV");
+    *(volatile uint32_t *)self = ADDR(Timer_Vtable);
     *key_slot = (uint32_t)self;
 
     last = CALL(TimerSet_UpperBound, 0xa53718, (uint32_t)key_slot);

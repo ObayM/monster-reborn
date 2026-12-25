@@ -43,7 +43,7 @@ GAME_FN(0x404580, CDECLCALL, void, Command_StartDuel, (void)) {
             if (obj != 0) obj = CALL(LayerLabel_Construct, obj);
             ctx = DuelField_Instance;
             loc[1] = 0;
-            loc[0] = ADDR(SharedRef_EffectVtable);
+            loc[0] = ADDR(EffectRef_Vtable);
             loc[3] = 0;
             list = ctx + 0x1328;
             loc[2] = 0;

@@ -71,7 +71,7 @@ GAME_FN(0x40a3c0, CDECLCALL, uint32_t, Command_SpecialSummon, (void)) {
 
         volatile uint32_t *sr = (volatile uint32_t *)(fr + 0x1c);
         sr[1] = 0;
-        sr[0] = ADDR(SharedRef_EffectVtable);
+        sr[0] = ADDR(EffectRef_Vtable);
         sr[3] = 0;
         sr[2] = 0;
 

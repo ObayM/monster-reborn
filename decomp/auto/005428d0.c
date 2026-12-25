@@ -174,7 +174,7 @@ L:
     if (obj != 0) {
         F8_(obj, 0) = ubv;
         CALL(String_Tidy, obj, 0);
-        F32_(obj, 0x14) = STR(0x5dc8a8, "@@T");
+        F32_(obj, 0x14) = ADDR(OwnedArray_ArchiveEntryVtable);
         F32_(obj, 0x18) = 0;
         F8_(obj, 0x1c) = 0;
     } else {
@@ -183,16 +183,16 @@ L:
     CALL(String_AssignSub, obj, (uint32_t)&A, 0, npos);
     F32_(obj, 0x10) = cnt;
     r = CALL(Mem_Alloc, cnt * 0x10c);
-    AP[0] = STR(0x5dc8a8, "@@T");
+    AP[0] = ADDR(OwnedArray_ArchiveEntryVtable);
     AP[1] = r;
     *(volatile uint8_t *)&AP[2] = 1;
     CALL(OwnedArray_MoveFrom, obj + 0x14, (uint32_t)AP);
-    AP[0] = STR(0x5dc8a8, "@@T");
+    AP[0] = ADDR(OwnedArray_ArchiveEntryVtable);
     CALL(AutoArray_Free, (uint32_t)AP);
     r = CALL(Crt_FRead, F32_(obj, 0x18), cnt * 0x10c, 1, F32_(self, 4));
     if (r == 0) {
         if (obj != 0) {
-            F32_(obj, 0x14) = STR(0x5dc8a8, "@@T");
+            F32_(obj, 0x14) = ADDR(OwnedArray_ArchiveEntryVtable);
             CALL(AutoArray_Free, obj + 0x14);
             CALL(String_Tidy, obj, 1);
             CALL(Mem_Free, obj);
@@ -210,7 +210,7 @@ L:
         } while (i < (int32_t)cnt);
     }
     SR[1] = 0;
-    SR[0] = ADDR(SharedRef_ArchiveVtable);
+    SR[0] = ADDR(ArchiveRef_Vtable);
     SR[3] = 0;
     SR[2] = 0;
     CALL(SharedRef_Set, (uint32_t)SR, obj);

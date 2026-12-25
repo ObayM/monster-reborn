@@ -42,7 +42,7 @@ GAME_FN(0x43e5f0, THISCALL, uint32_t, DialogButton_HitTest, (Self *self)) {
     obj = *(uint32_t *)(r1 + 4);
     CALL_THIS(*(uint32_t *)(*(uint32_t *)obj + 4), (void *)obj, &v0c, &v08);
 
-    ref.vtbl = ADDR(SharedRef_MouseVtable);
+    ref.vtbl = ADDR(MouseRef_Vtable);
     if (ref.next != NULL) {
         if (ref.next == &ref) {
             if (ref.obj != 0) {

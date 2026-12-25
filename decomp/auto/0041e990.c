@@ -5,7 +5,7 @@ GAME_FN(0x41e990, THISCALL, void, Vector_PushCardView, (void *self, uint32_t a1,
     volatile uint32_t *slot = STACK_ARGS(uint32_t, 0);
 
     CALL(Vector_InsertCardViews, self, FIELD(uint32_t, self, 8), 1, (uint32_t)(uintptr_t)slot);
-    slot[0] = ADDR(SharedRef_CardViewVtable);
+    slot[0] = ADDR(CardViewRef_Vtable);
 
     uint32_t target = slot[2];
     if (target != 0) {

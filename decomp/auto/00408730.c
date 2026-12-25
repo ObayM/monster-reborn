@@ -128,7 +128,7 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, Command_DisableCard, (void)) {
 
     P2 = DuelField_Instance;
     FIELD(uint32_t, base, 0x1c) = 0;
-    FIELD(uint32_t, base, 0x18) = ADDR(SharedRef_EffectVtable);
+    FIELD(uint32_t, base, 0x18) = ADDR(EffectRef_Vtable);
     FIELD(uint32_t, base, 0x24) = 0;
     FIELD(uint32_t, base, 0x20) = 0;
 
@@ -145,7 +145,7 @@ GAME_FN(0x408730, CDECLCALL, uint32_t, Command_DisableCard, (void)) {
     CALL(Vector_InsertEffectRefs, P2 + 0x1328, pos, 1, (uint32_t)(base + 0x18));
 
     next = FIELD(uint32_t, base, 0x20);
-    FIELD(uint32_t, base, 0x18) = ADDR(SharedRef_EffectVtable);
+    FIELD(uint32_t, base, 0x18) = ADDR(EffectRef_Vtable);
 
     if (next == 0) {
         return sub_408730_inc7();

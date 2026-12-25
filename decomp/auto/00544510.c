@@ -12,7 +12,7 @@ _Static_assert(offsetof(RefNode, obj) == 4 && offsetof(RefNode, next) == 8 && of
 
 GAME_FN(0x544510, CDECLCALL, void, SharedRef_CopyArchive, (RefNode *self, RefNode *src)) {
     if (self == NULL) return;
-    self->vtbl = (void *)ADDR(SharedRef_ArchiveVtable);
+    self->vtbl = (void *)ADDR(ArchiveRef_Vtable);
     if (src->next != NULL) {
         self->next = src;
         self->prev = src->prev;

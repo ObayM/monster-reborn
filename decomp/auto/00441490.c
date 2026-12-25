@@ -33,7 +33,7 @@ GAME_FN(0x441490, THISCALL, uint32_t, DiscardDialog_Destruct, (uint32_t self)) {
     q = b + 4;
     FIELD(uint32_t, q, 0) = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, q);
-    FIELD(uint32_t, q, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, q, 0) = ADDR(BaseRef_Vtable);
     FIELD(uint32_t, b, 0) = ADDR(TextLayoutRef_BaseVtable);
 
     p = FIELD(uint32_t, self, 0x38);

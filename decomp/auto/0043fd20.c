@@ -110,7 +110,7 @@ GAME_FN(0x43fd20, THISCALL, uint32_t, ChoiceDialog_Construct, (void *self, int32
             }
             ref.obj = 0;
             i++;
-            ref.vtbl = ADDR(SharedRef_BaseVtable);
+            ref.vtbl = ADDR(BaseRef_Vtable);
         } while (i < (int32_t)FIELD(uint32_t, self, 0xe8));
     }
 

@@ -20,7 +20,7 @@ GAME_FN(0x5c1630, CDECLCALL, uint8_t, Music_Start, (uint32_t *what))
         o[0x1c] = (uint8_t)(uintptr_t)what;
         CALL(String_Tidy, o + 0x1c, 0);
         FIELD(uint32_t, o, 0x44) = 0;
-        FIELD(uint32_t, o, 0x40) = STR(0x5dc180, "`RI");
+        FIELD(uint32_t, o, 0x40) = ADDR(MusicDataRef_Vtable);
         FIELD(uint32_t, o, 0x4c) = 0;
         FIELD(uint32_t, o, 0x48) = 0;
         FIELD(uint32_t, o, 0) = ADDR(MusicPlayer_Vtable);

@@ -9,7 +9,7 @@ GAME_FN(0x40f670, THISCALL, void *, Game_Construct, (uint8_t *self)) {
     uint32_t tmp[4];
 
     CALL(ThreadObject_Construct, self);
-    FIELD(uint32_t, ebp, 0) = STR(0x5da5fc, "$<\\");
+    FIELD(uint32_t, ebp, 0) = ADDR(MessageHandler_Vtable);
     CALL(Display_Construct, self + 0xc);
 
     p = self + 0x240;

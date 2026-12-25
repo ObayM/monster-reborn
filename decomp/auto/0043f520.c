@@ -15,7 +15,7 @@ GAME_FN(0x43f520, THISCALL, uint32_t, OkDialog_Destruct, (uint8_t *self)) {
     CALL(AssetList_Destruct, self + 0x5c);
     FIELD(uint32_t, self, 0x4c) = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, self + 0x4c);
-    FIELD(uint32_t, self, 0x4c) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x4c) = ADDR(BaseRef_Vtable);
     FIELD(uint32_t, self, 0x48) = ADDR(TextLayoutRef_BaseVtable);
     p = FIELD(uint32_t, self, 0x38);
     if (p != 0) {

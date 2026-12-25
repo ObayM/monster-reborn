@@ -20,9 +20,9 @@ _Static_assert(offsetof(Node, vtbl) == 0x00 &&
                offsetof(Node, field48) == 0x48, "Node464450");
 
 GAME_FN(0x464450, THISCALL, uint32_t, NewBadge_Destruct, (Node *self)) {
-    self->vtbl = STR(0x5db810, "0DF");
+    self->vtbl = ADDR(NewBadge_Vtable);
     CALL(Surface_Destruct, (uint32_t *)((uint8_t *)self + 0x48));
-    self->vtbl2 = STR(0x5db7e4, "0}G");
+    self->vtbl2 = ADDR(BadgeRef_Vtable);
 
     uint32_t n = self->next;
     if (n != 0) {
@@ -44,6 +44,6 @@ GAME_FN(0x464450, THISCALL, uint32_t, NewBadge_Destruct, (Node *self)) {
         self->next = 0;
     }
     self->obj = 0;
-    self->vtbl2 = ADDR(SharedRef_BaseVtable);
+    self->vtbl2 = ADDR(BaseRef_Vtable);
     return CALL(ScreenObject_Destruct, (uint32_t *)self);
 }

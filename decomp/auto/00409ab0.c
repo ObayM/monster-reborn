@@ -101,7 +101,7 @@ GAME_FN(0x409ab0, CDECLCALL, uint32_t, Command_ShowDestinyBoard, (void)) {
                 uint32_t base = DuelField_Instance;
                 uint8_t *vec = (uint8_t *)(uintptr_t)(base + 0x1328);
                 RefNode16 ref;
-                ref.vtbl = ADDR(SharedRef_EffectVtable);
+                ref.vtbl = ADDR(EffectRef_Vtable);
                 ref.obj = 0;
                 ref.next = 0;
                 ref.prev = 0;

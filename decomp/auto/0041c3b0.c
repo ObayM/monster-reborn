@@ -24,7 +24,7 @@ GAME_FN(0x41c3b0, THISCALL, void, ScrollBar_DestructCore, (RefOwner *self)) {
 
     self->vftable = ADDR(Control_Vtable);
     ref = &self->ref;
-    ref->vftable = ADDR(SharedRef_MouseVtable);
+    ref->vftable = ADDR(MouseRef_Vtable);
 
     if (ref->next != NULL) {
         if (ref->next == ref) {
@@ -42,5 +42,5 @@ GAME_FN(0x41c3b0, THISCALL, void, ScrollBar_DestructCore, (RefOwner *self)) {
     }
 
     ref->obj = NULL;
-    ref->vftable = ADDR(SharedRef_BaseVtable);
+    ref->vftable = ADDR(BaseRef_Vtable);
 }

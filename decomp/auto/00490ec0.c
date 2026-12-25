@@ -27,7 +27,7 @@ GAME_FN(0x490ec0, THISCALL, void, Music_SetFactory,
         next = ref[2];
     }
 
-    ref[0] = ADDR(SharedRef_AudioFactoryVtable);
+    ref[0] = ADDR(AudioFactoryRef_Vtable);
     if (next == 0)
         return;
     if (next == (uint32_t)ref) {

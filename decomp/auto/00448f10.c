@@ -24,5 +24,5 @@ GAME_FN(0x448f10, THISCALL, void, SharedRef_DestructNoticeWindow, (uint32_t *sel
     }
 
     self[1] = 0;
-    self[0] = ADDR(SharedRef_BaseVtable);
+    self[0] = ADDR(BaseRef_Vtable);
 }

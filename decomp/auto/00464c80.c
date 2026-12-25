@@ -47,7 +47,7 @@ GAME_FN(0x464c80, THISCALL, uint32_t, DeckTable_AddToList, (uint32_t self, int32
             FIELD(int32_t, p, 8) = -1;
         }
         local[1] = 0;
-        local[0] = ADDR(SharedRef_ArrayVtable);
+        local[0] = ADDR(ArrayRef_Vtable);
         local[3] = 0;
         local[2] = 0;
         CALL(SharedRef_Set, (uint32_t)&local[0], p);

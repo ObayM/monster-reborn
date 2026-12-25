@@ -49,7 +49,7 @@ GAME_FN(0x4621c0, THISCALL, uint32_t *, SortPanel_Construct, (uint32_t *self, ui
 
         slot54 = (uint32_t)tmp;
         tmp[1] = v;
-        tmp[0] = ADDR(SharedRef_InputVtable);
+        tmp[0] = ADDR(InputRef_Vtable);
         tmp[3] = 0u;
         tmp[2] = 0u;
 

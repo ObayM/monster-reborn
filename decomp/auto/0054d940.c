@@ -9,7 +9,7 @@ GAME_FN(0x54d940, THISCALL, uint32_t, Surface_CopyShared, (uint32_t self, uint32
 
     *(uint32_t *)(frame + 0x0c) = 0;
     *(uint32_t *)(frame + 0x14) = CALL(Surface_MakeNew);
-    *(uint32_t *)(frame + 0x10) = ADDR(SharedRef_LayerVtable);
+    *(uint32_t *)(frame + 0x10) = ADDR(LayerRef_Vtable);
     *(uint32_t *)(frame + 0x1c) = (uint32_t)(frame + 0x10);
     *(uint32_t *)(frame + 0x18) = (uint32_t)(frame + 0x10);
 
@@ -26,7 +26,7 @@ GAME_FN(0x54d940, THISCALL, uint32_t, Surface_CopyShared, (uint32_t self, uint32
 
     out = outAddr;
     next = *(uint32_t *)(frame + 0x18);
-    *(uint32_t *)(out + 0x0) = ADDR(SharedRef_LayerVtable);
+    *(uint32_t *)(out + 0x0) = ADDR(LayerRef_Vtable);
     if (next != 0) {
         *(uint32_t *)(out + 0x8) = (uint32_t)(frame + 0x10);
         prev = *(uint32_t *)(frame + 0x1c);
@@ -42,7 +42,7 @@ GAME_FN(0x54d940, THISCALL, uint32_t, Surface_CopyShared, (uint32_t self, uint32
     obj = *(uint32_t *)(frame + 0x14);
     *(uint32_t *)(frame + 0x0c) = 1;
     *(uint32_t *)(out + 0x4) = obj;
-    *(uint32_t *)(frame + 0x10) = ADDR(SharedRef_LayerVtable);
+    *(uint32_t *)(frame + 0x10) = ADDR(LayerRef_Vtable);
 
     if (next != 0) {
         if (next == (uint32_t)(frame + 0x10)) {

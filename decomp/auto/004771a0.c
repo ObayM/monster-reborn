@@ -33,7 +33,7 @@ GAME_FN(0x4771a0, THISCALL, uint8_t *, DashRect_Construct, (uint8_t *self)) {
 
     FIELD(uint32_t, self, 0x130) = 0;
     FIELD(uint8_t, self, 0x148) = 1;
-    FIELD(uint32_t, self, 0x00) = STR(0x5db998, "0sG");
+    FIELD(uint32_t, self, 0x00) = ADDR(DashRect_Vtable);
     FIELD(uint32_t, self, 0x10) = (uint32_t)self;
 
     {

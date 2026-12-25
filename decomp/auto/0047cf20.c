@@ -15,9 +15,9 @@ GAME_FN(0x47cf20, THISCALL, uint32_t, AlbumCardInfo_Destruct, (uint8_t *self))
     CALL(AssetList_Destruct, self + 0x2d0);
 
     FIELD(uint32_t, self, 0x26c) = ADDR(Control_Vtable);
-    FIELD(uint32_t, self, 0x270) = ADDR(SharedRef_MouseVtable);
+    FIELD(uint32_t, self, 0x270) = ADDR(MouseRef_Vtable);
     CALL(SharedRef_Unlink, self + 0x270);
-    FIELD(uint32_t, self, 0x270) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x270) = ADDR(BaseRef_Vtable);
 
     p = FIELD(uint32_t, self, 0x260);
     if (p != 0) {
@@ -50,7 +50,7 @@ GAME_FN(0x47cf20, THISCALL, uint32_t, AlbumCardInfo_Destruct, (uint8_t *self))
 
     FIELD(uint32_t, self, 0xb8) = 0x5da904;
     CALL(SharedRef_Release, self + 0xb8);
-    FIELD(uint32_t, self, 0xb8) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0xb8) = ADDR(BaseRef_Vtable);
 
     CALL(String_Tidy, self + 0xa8, 1);
     CALL(String_Tidy, self + 0x98, 1);

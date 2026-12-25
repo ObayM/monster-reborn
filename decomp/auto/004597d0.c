@@ -4,17 +4,17 @@
 GAME_FN(0x4597d0, THISCALL, void, TextLayout_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x00) = ADDR(TextLayout_Vtable);
 
-    FIELD(uint32_t, self, 0x3b4) = ADDR(SharedRef_TextPictureVtable);
+    FIELD(uint32_t, self, 0x3b4) = ADDR(TextPictureRef_Vtable);
     CALL(SharedRef_ResetImage, self + 0x3b4);
-    FIELD(uint32_t, self, 0x3b4) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x3b4) = ADDR(BaseRef_Vtable);
 
-    FIELD(uint32_t, self, 0x3a0) = ADDR(SharedRef_StringListVtable);
+    FIELD(uint32_t, self, 0x3a0) = ADDR(StringListRef_Vtable);
     CALL(SharedRef_ReleaseStringList, self + 0x3a0);
-    FIELD(uint32_t, self, 0x3a0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x3a0) = ADDR(BaseRef_Vtable);
 
-    FIELD(uint32_t, self, 0x38c) = ADDR(SharedRef_TextObjectVtable);
+    FIELD(uint32_t, self, 0x38c) = ADDR(TextObjectRef_Vtable);
     CALL(SharedRef_Release, self + 0x38c);
-    FIELD(uint32_t, self, 0x38c) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x38c) = ADDR(BaseRef_Vtable);
     CALL(String_Tidy, self + 0x364, 1);
 
     CALL(Mem_Free, FIELD(uint32_t, self, 0x358));

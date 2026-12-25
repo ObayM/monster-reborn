@@ -15,7 +15,7 @@ GAME_FN(0x4182e0, THISCALL, uint32_t, CardView_Construct, (uint8_t *self, int32_
     CALL(CardArt_ConstructBase, esi);
     FIELD(uint32_t, esi, 0x4) = 0xffffffff;
     FIELD(uint32_t, esi, 0xc) = 0;
-    FIELD(uint32_t, esi, 0x8) = ADDR(SharedRef_CardPictureVtable);
+    FIELD(uint32_t, esi, 0x8) = ADDR(CardPictureRef_Vtable);
     FIELD(uint32_t, esi, 0x14) = 0;
     FIELD(uint32_t, esi, 0x10) = 0;
     CALL(SharedRef_InitCardPicture, esi + 0x18, 0, 0);

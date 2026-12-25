@@ -57,7 +57,7 @@ GAME_FN(0x4063e0, CDECLCALL, uint32_t, Command_SpecialSummonBySerial, (void)) {
         base = (uint8_t *)DuelField_Instance;
 
         FIELD(uint32_t, fr, 0x34) = 0u;
-        FIELD(uint32_t, fr, 0x30) = ADDR(SharedRef_EffectVtable);
+        FIELD(uint32_t, fr, 0x30) = ADDR(EffectRef_Vtable);
         FIELD(uint32_t, fr, 0x3c) = 0u;
         FIELD(uint32_t, fr, 0x38) = 0u;
 

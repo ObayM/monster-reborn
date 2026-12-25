@@ -12,7 +12,7 @@ _Static_assert(offsetof(SharedRef, vtable) == 0x00 && offsetof(SharedRef, obj) =
                offsetof(SharedRef, next) == 0x08 && offsetof(SharedRef, prev) == 0x0c, "SharedRef");
 
 GAME_FN(0x495190, THISCALL, void, SharedRef_DestructMusicData, (SharedRef *self)) {
-    self->vtable = STR(0x5dc180, "`RI");
+    self->vtable = ADDR(MusicDataRef_Vtable);
     if (self->next != NULL) {
         if (self->next == self) {
             if (self->obj != NULL) {
@@ -26,5 +26,5 @@ GAME_FN(0x495190, THISCALL, void, SharedRef_DestructMusicData, (SharedRef *self)
         self->next = NULL;
     }
     self->obj = NULL;
-    self->vtable = ADDR(SharedRef_BaseVtable);
+    self->vtable = ADDR(BaseRef_Vtable);
 }

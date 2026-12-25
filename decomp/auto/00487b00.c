@@ -41,7 +41,7 @@ GAME_FN(0x487b00, THISCALL, void, PlaceMarks_AddOrReleaseTribute, (uint32_t self
 
     SharedRef ref;
     ref.obj = 0;
-    ref.vtbl = ADDR(SharedRef_EffectVtable);
+    ref.vtbl = ADDR(EffectRef_Vtable);
     ref.prev = 0;
     ref.next = 0;
     CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), (uint32_t)&ref);
@@ -53,7 +53,7 @@ GAME_FN(0x487b00, THISCALL, void, PlaceMarks_AddOrReleaseTribute, (uint32_t self
 
     CALL(Vector_InsertEffectRefs, self + 4u, *(uint32_t *)(self + 0xcu), 1u, (uint32_t)&ref);
 
-    ref.vtbl = ADDR(SharedRef_EffectVtable);
+    ref.vtbl = ADDR(EffectRef_Vtable);
     if (ref.next != 0) {
         if (ref.next == &ref) {
             if (ref.obj != 0) {

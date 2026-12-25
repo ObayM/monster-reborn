@@ -16,7 +16,7 @@ GAME_FN(0x4869a0, THISCALL, uint32_t, ScrollBar_Update, (void *self)) {
     o = CALL_THIS(((uint32_t *)*(uint32_t *)p)[0x24 / 4], p, tmp1);
     inner = FIELD(uint32_t, o, 4);
     CALL_THIS(((uint32_t *)*(uint32_t *)inner)[1], inner, &v14, &v10);
-    tmp1[0] = ADDR(SharedRef_MouseVtable);
+    tmp1[0] = ADDR(MouseRef_Vtable);
     CALL(SharedRef_Unlink, tmp1);
 
     v14 = v14 - (p[6] + p[5]);
@@ -32,7 +32,7 @@ GAME_FN(0x4869a0, THISCALL, uint32_t, ScrollBar_Update, (void *self)) {
     o = CALL_THIS(((uint32_t *)*(uint32_t *)p)[0x24 / 4], p, tmp1);
     inner = FIELD(uint32_t, o, 4);
     ok = (uint8_t)CALL_THIS(((uint32_t *)*(uint32_t *)inner)[0xc / 4], inner);
-    tmp1[0] = ADDR(SharedRef_MouseVtable);
+    tmp1[0] = ADDR(MouseRef_Vtable);
     CALL(SharedRef_Unlink, tmp1);
 
     if (ok == 0) {
@@ -71,13 +71,13 @@ GAME_FN(0x4869a0, THISCALL, uint32_t, ScrollBar_Update, (void *self)) {
         o = CALL_THIS(((uint32_t *)*(uint32_t *)p)[0x24 / 4], p, tmp1);
         inner = FIELD(uint32_t, o, 4);
         ok = (uint8_t)CALL_THIS(((uint32_t *)*(uint32_t *)inner)[0x2c / 4], inner);
-        tmp1[0] = ADDR(SharedRef_MouseVtable);
+        tmp1[0] = ADDR(MouseRef_Vtable);
         CALL(SharedRef_Unlink, tmp1);
         if (ok != 0) {
             o = CALL_THIS(((uint32_t *)*(uint32_t *)p)[0x24 / 4], p, tmp2);
             inner = FIELD(uint32_t, o, 4);
             CALL_THIS(((uint32_t *)*(uint32_t *)inner)[0x18 / 4], inner);
-            tmp2[0] = ADDR(SharedRef_MouseVtable);
+            tmp2[0] = ADDR(MouseRef_Vtable);
             CALL(SharedRef_Unlink, tmp2);
             p[0xe] = 0;
             p[0xb] = p[9];

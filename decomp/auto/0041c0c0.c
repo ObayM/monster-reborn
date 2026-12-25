@@ -34,7 +34,7 @@ GAME_FN(0x41c0c0, THISCALL, void, Control_SetMouse, (uint32_t *self, uint32_t a,
         obj = tmp->obj;
         next = tmp->next;
     }
-    tmp->vtbl = (uint32_t *)ADDR(SharedRef_MouseVtable);
+    tmp->vtbl = (uint32_t *)ADDR(MouseRef_Vtable);
 
     if (next == NULL)
         return;

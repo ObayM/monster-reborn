@@ -46,7 +46,7 @@ GAME_FN(0x40a6a0, CDECLCALL, uint32_t, Command_RollDice, (void)) {
         uint32_t vec = gp + 0x1328u;
 
         local->obj = 0;
-        local->vtbl = ADDR(SharedRef_EffectVtable);
+        local->vtbl = ADDR(EffectRef_Vtable);
         local->prev = 0;
         local->next = 0;
 
@@ -61,7 +61,7 @@ GAME_FN(0x40a6a0, CDECLCALL, uint32_t, Command_RollDice, (void)) {
         uint32_t pos = *(uint32_t *)(vec + 8u);
         CALL(Vector_InsertEffectRef, vec, pos, local);
 
-        local->vtbl = ADDR(SharedRef_EffectVtable);
+        local->vtbl = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, local);
     }
 

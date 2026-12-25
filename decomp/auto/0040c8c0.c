@@ -5,7 +5,7 @@ GAME_FN(0x40c8c0, CDECLCALL, uint32_t, SharedRef_CopyEffect, (uint32_t *node, ui
     if (node == NULL) {
         return 0;
     }
-    node[0] = ADDR(SharedRef_EffectVtable);
+    node[0] = ADDR(EffectRef_Vtable);
     if (other[2] != 0) {
         node[2] = (uint32_t)other;
         node[3] = other[3];

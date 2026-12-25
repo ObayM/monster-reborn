@@ -47,7 +47,7 @@ GAME_FN(0x40a230, CDECLCALL, void, Command_LinkCard, (void)) {
         uint32_t vecBase = base + 0x1328u;
 
         ref.obj = 0;
-        ref.vtbl = ADDR(SharedRef_EffectVtable);
+        ref.vtbl = ADDR(EffectRef_Vtable);
         ref.prev = 0;
         ref.next = 0;
         (void)CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), (uint32_t)(uintptr_t)&ref);

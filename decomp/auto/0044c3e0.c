@@ -71,7 +71,7 @@ GAME_FN(0x44c3e0, THISCALL, uint8_t *, DuelField_Construct, (uint8_t *self)) {
               Duel_SetupOrder,
               Duel_Seed);
     FIELD(uint32_t, self, 0x1308) = 0;
-    FIELD(uint32_t, self, 0x1304) = ADDR(SharedRef_PopupVtable);
+    FIELD(uint32_t, self, 0x1304) = ADDR(PopupRef_Vtable);
     FIELD(uint32_t, self, 0x1310) = 0;
     FIELD(uint32_t, self, 0x130c) = 0;
 
@@ -84,7 +84,7 @@ GAME_FN(0x44c3e0, THISCALL, uint8_t *, DuelField_Construct, (uint8_t *self)) {
     CALL(Map_InsertObjectList, (uint8_t *)0x5f3328, (uint32_t)local_14, (uint32_t)&local_20);
 
     FIELD(uint32_t, self, 0x133c) = 0;
-    FIELD(uint32_t, self, 0x1338) = ADDR(SharedRef_TutorialVtable);
+    FIELD(uint32_t, self, 0x1338) = ADDR(TutorialRef_Vtable);
     FIELD(uint32_t, self, 0x1344) = 0;
     FIELD(uint32_t, self, 0x1340) = 0;
 

@@ -14,7 +14,7 @@ _Static_assert(offsetof(Node, vtbl) == 0 && offsetof(Node, field4) == 4 &&
                offsetof(Node, field10) == 0x10, "Node");
 
 GAME_FN(0x55d360, THISCALL, void, SceneEntry_CopyConstruct, (Node *self, Node *owner)) {
-    self->vtbl = STR(0x5da678, "@'A");
+    self->vtbl = ADDR(SceneRef_Vtable);
     if (owner->next != NULL) {
         uint32_t t;
         self->next = owner;

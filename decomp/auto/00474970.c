@@ -23,7 +23,7 @@ GAME_FN(0x474970, THISCALL, void, WarningScrollBar_Destruct, (uint8_t *self)) {
     CALL(OwnVec_Clear, self + 0xc0);
     CALL(AssetList_Destruct, self + 0x64);
     FIELD(uint32_t, self, 0x0) = ADDR(Control_Vtable);
-    FIELD(uint32_t, self, 0x4) = ADDR(SharedRef_MouseVtable);
+    FIELD(uint32_t, self, 0x4) = ADDR(MouseRef_Vtable);
     uint32_t eax = FIELD(uint32_t, self, 0xc);
     if (eax != 0) {
         if (eax == (uint32_t)(uintptr_t)(self + 4)) {
@@ -43,5 +43,5 @@ GAME_FN(0x474970, THISCALL, void, WarningScrollBar_Destruct, (uint8_t *self)) {
         FIELD(uint32_t, self, 0xc) = 0;
     }
     FIELD(uint32_t, self, 8) = 0;
-    FIELD(uint32_t, self, 4) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 4) = ADDR(BaseRef_Vtable);
 }

@@ -17,7 +17,7 @@ _Static_assert(offsetof(SharedRef_45ba80, vtbl) == 0x00 &&
 GAME_FN(0x45ba80, THISCALL, uint32_t, SharedRef_DestructTextPicture, (SharedRef_45ba80 *self)) {
     uint32_t eax;
 
-    self->vtbl = ADDR(SharedRef_TextPictureVtable);
+    self->vtbl = ADDR(TextPictureRef_Vtable);
     eax = (uint32_t)self->next;
 
     if (self->next != NULL) {
@@ -43,6 +43,6 @@ GAME_FN(0x45ba80, THISCALL, uint32_t, SharedRef_DestructTextPicture, (SharedRef_
     }
 
     self->obj = 0;
-    self->vtbl = ADDR(SharedRef_BaseVtable);
+    self->vtbl = ADDR(BaseRef_Vtable);
     return eax;
 }

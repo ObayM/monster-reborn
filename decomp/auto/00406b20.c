@@ -108,7 +108,7 @@ GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
         SharedRef406b20 *refA = (SharedRef406b20 *)(fr + 0x1c);
         uint32_t o = CALL(CardViews_GetPile, esi, ebx);
         refA->obj = o;
-        refA->vtbl = ADDR(SharedRef_CardViewVtable);
+        refA->vtbl = ADDR(CardViewRef_Vtable);
         refA->prev = 0;
         refA->next = 0;
 
@@ -167,7 +167,7 @@ GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
 
             uint32_t base2 = DuelField_Instance;
             refB->obj = 0;
-            refB->vtbl = ADDR(SharedRef_EffectVtable);
+            refB->vtbl = ADDR(EffectRef_Vtable);
             refB->prev = 0;
             refB->next = 0;
             CALL(SharedRef_Set, refB, v);
@@ -187,7 +187,7 @@ GAME_FN(0x406b20, CDECLCALL, void, Command_ShowActivation, (void))
 
         {
             uint32_t sx = Command_State;
-            refA->vtbl = ADDR(SharedRef_CardViewVtable);
+            refA->vtbl = ADDR(CardViewRef_Vtable);
             sx = sx ^ (((sx + 1) ^ sx) & 0x7f);
             Command_State = sx;
         }

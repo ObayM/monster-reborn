@@ -17,7 +17,7 @@ GAME_FN(0x448d30, THISCALL, void, SharedRef_DestructInput, (SharedRef *self)) {
     SharedRef *next;
     uint32_t prev;
 
-    self->vtbl = ADDR(SharedRef_InputVtable);
+    self->vtbl = ADDR(InputRef_Vtable);
     next = self->next;
     if (next != NULL) {
         if (next == self) {
@@ -35,5 +35,5 @@ GAME_FN(0x448d30, THISCALL, void, SharedRef_DestructInput, (SharedRef *self)) {
         self->next = NULL;
     }
     self->obj = 0;
-    self->vtbl = ADDR(SharedRef_BaseVtable);
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

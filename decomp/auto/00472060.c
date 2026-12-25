@@ -13,7 +13,7 @@ _Static_assert(offsetof(RefNode, obj) == 4 && offsetof(RefNode, next) == 8 && of
 GAME_FN(0x472060, THISCALL, void, ListScreen_TakeChosenName, (uint8_t *self)) {
     RefNode local;
     int32_t idx;
-    local.vtbl = ADDR(SharedRef_StringVtable);
+    local.vtbl = ADDR(StringRef_Vtable);
     local.obj = 0;
     local.next = NULL;
     local.prev = NULL;
@@ -58,7 +58,7 @@ GAME_FN(0x472060, THISCALL, void, ListScreen_TakeChosenName, (uint8_t *self)) {
             }
         }
     }
-    local.vtbl = ADDR(SharedRef_StringVtable);
+    local.vtbl = ADDR(StringRef_Vtable);
     if (local.next != NULL) {
         if (local.next == &local) {
             if (local.obj != 0) {

@@ -38,7 +38,7 @@ GAME_FN(0x409940, CDECLCALL, void, Command_ShowSpiritLetter, (void)) {
         uint32_t P = DuelField_Instance;
         SharedRef16 ref;
         ref.f4 = 0;        /* 0x04 */
-        ref.f0 = ADDR(SharedRef_EffectVtable); /* 0x00 */
+        ref.f0 = ADDR(EffectRef_Vtable); /* 0x00 */
         uint32_t container = P + 0x1328;
         ref.fc = 0;        /* 0x0c */
         ref.f8 = 0;        /* 0x08 */
@@ -54,7 +54,7 @@ GAME_FN(0x409940, CDECLCALL, void, Command_ShowSpiritLetter, (void)) {
         uint32_t pos = *(uint32_t *)(container + 8);
         CALL(Vector_InsertEffectRef, container, pos, &ref);
 
-        ref.f0 = ADDR(SharedRef_EffectVtable);
+        ref.f0 = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, &ref);
 
         uint32_t old = Command_State;

@@ -13,7 +13,7 @@ GAME_FN(0x47b8d0, STDCALL, uint32_t, JapaneseTextFactory_CreateBox, (uint8_t *ou
         FIELD(uint32_t, obj, 0x3c4) = ADDR(TextLayoutRef_BaseVtable);
         FIELD(uint32_t, obj, 0x3c8) = 0;
         FIELD(uint8_t, obj, 0x3d0) = 0;
-        FIELD(uint32_t, obj, 0x0) = STR(0x5dba8c, "$<\\");
+        FIELD(uint32_t, obj, 0x0) = ADDR(JapaneseTextBox_Vtable);
         FIELD(uint32_t, obj, 0x3c4) = 0x5dba64;
 
         s[0] = (ORIG_STACK(uint32_t, -0x10) & 0xffffff00u) | (uint32_t)(uint8_t)(uint32_t)out;

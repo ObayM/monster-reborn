@@ -8,7 +8,7 @@ GAME_FN(0x41c4d0, THISCALL, uint32_t, DuelDetail_Destruct, (uint32_t *self)) {
 
     self[0x9b] = ADDR(Control_Vtable);
     edi = self + 0x9c;
-    *edi = ADDR(SharedRef_MouseVtable);
+    *edi = ADDR(MouseRef_Vtable);
     eax = edi[2];
     if (eax != 0) {
         if ((uint32_t *)eax == edi) {
@@ -29,7 +29,7 @@ GAME_FN(0x41c4d0, THISCALL, uint32_t, DuelDetail_Destruct, (uint32_t *self)) {
         edi[2] = 0;
     }
     edi[1] = 0;
-    *edi = ADDR(SharedRef_BaseVtable);
+    *edi = ADDR(BaseRef_Vtable);
 
     eax = self[0x98];
     edi = self + 0x78;
@@ -65,7 +65,7 @@ GAME_FN(0x41c4d0, THISCALL, uint32_t, DuelDetail_Destruct, (uint32_t *self)) {
     edi = self + 0x2e;
     *edi = 0x5da904u;
     CALL(SharedRef_Release, edi);
-    *edi = ADDR(SharedRef_BaseVtable);
+    *edi = ADDR(BaseRef_Vtable);
     CALL(String_Tidy, self + 0x2a, 1);
 
     edi = self + 0x7;

@@ -38,7 +38,7 @@ GAME_FN(0x4118f0, THISCALL, void, SceneScript_Destruct, (uint32_t self)) {
         }
     }
 
-    FIELD(uint32_t, self, 0x1c) = STR(0x5da678, "@'A");
+    FIELD(uint32_t, self, 0x1c) = ADDR(SceneRef_Vtable);
     uint32_t a = FIELD(uint32_t, self, 0x24);
     if (a != 0) {
         if (a == self + 0x1c) {
@@ -57,10 +57,10 @@ GAME_FN(0x4118f0, THISCALL, void, SceneScript_Destruct, (uint32_t self)) {
         FIELD(uint32_t, self, 0x24) = 0;
     }
     FIELD(uint32_t, self, 0x20) = 0;
-    FIELD(uint32_t, self, 0x1c) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x1c) = ADDR(BaseRef_Vtable);
 
     uint32_t c = FIELD(uint32_t, self, 0x0c);
-    FIELD(uint32_t, self, 0x04) = STR(0x5da670, " 'A");
+    FIELD(uint32_t, self, 0x04) = ADDR(SceneFactoryRef_Vtable);
     if (c != 0) {
         if (c == self + 0x04) {
             CALL(Mem_Free, FIELD(uint32_t, self, 0x08));
@@ -74,5 +74,5 @@ GAME_FN(0x4118f0, THISCALL, void, SceneScript_Destruct, (uint32_t self)) {
         FIELD(uint32_t, self, 0x0c) = 0;
     }
     FIELD(uint32_t, self, 0x08) = 0;
-    FIELD(uint32_t, self, 0x04) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x04) = ADDR(BaseRef_Vtable);
 }

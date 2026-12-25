@@ -34,9 +34,9 @@ GAME_FN(0x410640, THISCALL, uint32_t, Game_Destruct, (uint8_t *self)) {
     edi = esi + 0x38c;
     FIELD(uint32_t, edi, 0) = ADDR(Transition_Vtable);
     ebx = edi + 0x70;
-    FIELD(uint32_t, ebx, 0) = STR(0x5da680, "`'A");
+    FIELD(uint32_t, ebx, 0) = ADDR(SceneStackRef_Vtable);
     CALL(SharedRef_ReleaseSceneStack, ebx);
-    FIELD(uint32_t, ebx, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, ebx, 0) = ADDR(BaseRef_Vtable);
     CALL(Slide_Destruct, edi + 0x48);
     CALL(Array_DestructEach, edi + 4, 0x10, 4, AT_SharedRef_DestructLayer);
     ebx = esi + 0x27c;

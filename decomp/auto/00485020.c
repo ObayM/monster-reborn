@@ -19,7 +19,7 @@ static void SharedRef_Drop_485020(uint32_t *p, uint32_t vt) {
         p[2] = 0;
     }
     p[1] = 0;
-    p[0] = ADDR(SharedRef_BaseVtable);
+    p[0] = ADDR(BaseRef_Vtable);
 }
 
 GAME_FN(0x485020, THISCALL, void, ResultScreen_Destruct, (uint32_t *self)) {
@@ -27,8 +27,8 @@ GAME_FN(0x485020, THISCALL, void, ResultScreen_Destruct, (uint32_t *self)) {
     uint32_t *edi;
     uint32_t *local;
 
-    SharedRef_Drop_485020(self + 0x3c, STR(0x5dbc78, " bH"));
-    SharedRef_Drop_485020(self + 0x38, STR(0x5dbd18, "@bH"));
+    SharedRef_Drop_485020(self + 0x3c, ADDR(FileWindowRef_Vtable));
+    SharedRef_Drop_485020(self + 0x38, ADDR(MessageBoxRef_Vtable));
     SharedRef_Drop_485020(self + 0x34, 0x5db048);
 
     edi = self + 0xb;

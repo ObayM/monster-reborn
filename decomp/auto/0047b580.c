@@ -9,7 +9,7 @@ GAME_FN(0x47b580, CDECLCALL, void, TextLayoutFactory_ConstructRef, (void)) {
         p = NULL;
     }
     GAME_VAR(uint32_t *, ADDR(TextLayout_Factory)) = p;
-    TextLayout_FactoryRef = ADDR(SharedRef_TextFactoryVtable);
+    TextLayout_FactoryRef = ADDR(TextFactoryRef_Vtable);
     GAME_VAR(uint32_t, 0x5f33dc) = ADDR(TextLayout_FactoryRef);
     GAME_VAR(uint32_t, 0x5f33d8) = ADDR(TextLayout_FactoryRef);
 }

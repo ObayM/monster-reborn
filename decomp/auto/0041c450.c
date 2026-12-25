@@ -7,7 +7,7 @@ GAME_FN(0x41c450, THISCALL, void, DetailScrollBar_Destruct, (uint8_t *self))
     uint8_t *next;
 
     *(uint32_t *)self = ADDR(Control_Vtable);
-    *(uint32_t *)base = ADDR(SharedRef_MouseVtable);
+    *(uint32_t *)base = ADDR(MouseRef_Vtable);
 
     next = *(uint8_t **)(base + 8);
     if (next != NULL) {
@@ -25,5 +25,5 @@ GAME_FN(0x41c450, THISCALL, void, DetailScrollBar_Destruct, (uint8_t *self))
     }
 
     *(uint32_t *)(base + 4) = 0;
-    *(uint32_t *)base = ADDR(SharedRef_BaseVtable);
+    *(uint32_t *)base = ADDR(BaseRef_Vtable);
 }

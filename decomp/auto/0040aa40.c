@@ -133,7 +133,7 @@ GAME_FN(0x40aa40, CDECLCALL, uint32_t, Command_ShowCardEffect, (void)) {
             FIELD(uint32_t, node, 0x04) = 0;
             FIELD(uint32_t, node, 0x0c) = 0;
             FIELD(uint32_t, node, 0x08) = 0;
-            FIELD(uint32_t, node, 0x00) = ADDR(SharedRef_EffectVtable);
+            FIELD(uint32_t, node, 0x00) = ADDR(EffectRef_Vtable);
 
             CALL(SharedRef_Set, (uint32_t)(uintptr_t)node, obj);
 

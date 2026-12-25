@@ -25,7 +25,7 @@ _Static_assert(offsetof(Obj_548390, vtbl) == 0x00 &&
 GAME_FN(0x548390, THISCALL, Obj_548390 *, DirectPad_Construct, (Obj_548390 *self, uint32_t arg1, uint32_t arg2)) {
     CALL(PadDevice_Construct, self);
 
-    self->vtbl_208 = (void *)STR(0x5da5fc, "$<\\");
+    self->vtbl_208 = (void *)ADDR(MessageHandler_Vtable);
     self->vtbl = (void *)ADDR(DirectPad_Vtable);
     self->vtbl_208 = (void *)ADDR(DirectPad_MessageVtable);
     self->f_228 = arg1;

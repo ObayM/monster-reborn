@@ -27,7 +27,7 @@ GAME_FN(0x4874c0, THISCALL, uint32_t, FusionMark_Construct, (uint8_t *self, uint
     FIELD(uint8_t, edi, 0x7c) = (uint8_t)(uintptr_t)edi;
     CALL(String_Tidy, edi + 0x7c, 0);
     FIELD(uint32_t, edi, 0x00) = ADDR(Layout_Vtable);
-    FIELD(uint32_t, self, 0x00) = STR(0x5dbd54, "`vH");
+    FIELD(uint32_t, self, 0x00) = ADDR(FusionMark_Vtable);
 
     w = FIELD(uint16_t, card, 0);
     if ((w & 0x3e) == 0x16)

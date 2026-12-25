@@ -12,14 +12,14 @@ _Static_assert(offsetof(SharedRefB, obj) == 4 && offsetof(SharedRefB, next) == 8
 
 GAME_FN(0x47c240, THISCALL, void, SharedRef_DestructTextFactory, (SharedRefB *self)) {
     SharedRefB *n = self->next;
-    self->vtbl = ADDR(SharedRef_TextFactoryVtable);
+    self->vtbl = ADDR(TextFactoryRef_Vtable);
     if (n != NULL) {
         if (n == self) {
             CALL(Mem_Free, self->obj);
             self->prev = NULL;
             self->next = NULL;
             self->obj = 0;
-            self->vtbl = ADDR(SharedRef_BaseVtable);
+            self->vtbl = ADDR(BaseRef_Vtable);
             return;
         }
         n->prev = self->prev;
@@ -28,5 +28,5 @@ GAME_FN(0x47c240, THISCALL, void, SharedRef_DestructTextFactory, (SharedRefB *se
         self->next = NULL;
     }
     self->obj = 0;
-    self->vtbl = ADDR(SharedRef_BaseVtable);
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

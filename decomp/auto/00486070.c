@@ -12,7 +12,7 @@ _Static_assert(offsetof(LinkNode, value) == 4 && offsetof(LinkNode, next) == 8 &
 
 GAME_FN(0x486070, THISCALL, LinkNode *, SharedRef_ConstructFileWindow, (LinkNode *self, uint32_t value, uint32_t flag)) {
     self->value = value;
-    self->vtbl = (void *)STR(0x5dbc78, " bH");
+    self->vtbl = (void *)ADDR(FileWindowRef_Vtable);
     if ((uint8_t)flag != 0) {
         self->prev = self;
         self->next = self;

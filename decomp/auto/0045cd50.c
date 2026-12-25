@@ -18,7 +18,7 @@ GAME_FN(0x45cd50, THISCALL, void, SharedRef_ReleaseBytes, (SharedRef *self)) {
             self->prev = NULL;
             self->next = NULL;
             self->obj = NULL;
-            self->vtbl = ADDR(SharedRef_BaseVtable);
+            self->vtbl = ADDR(BaseRef_Vtable);
             return;
         }
         puVar1->prev = self->prev;
@@ -27,5 +27,5 @@ GAME_FN(0x45cd50, THISCALL, void, SharedRef_ReleaseBytes, (SharedRef *self)) {
         self->next = NULL;
     }
     self->obj = NULL;
-    self->vtbl = ADDR(SharedRef_BaseVtable);
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

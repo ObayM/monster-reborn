@@ -19,7 +19,7 @@ GAME_FN(0x4a7b20, THISCALL, void, SharedRef_DestructRect, (RefNode *self)) {
             self->prev = 0;
             self->next = 0;
             self->obj = 0;
-            self->vtbl = (uint32_t)ADDR(SharedRef_BaseVtable);
+            self->vtbl = (uint32_t)ADDR(BaseRef_Vtable);
             return;
         }
         n->prev = self->prev;
@@ -28,5 +28,5 @@ GAME_FN(0x4a7b20, THISCALL, void, SharedRef_DestructRect, (RefNode *self)) {
         self->next = 0;
     }
     self->obj = 0;
-    self->vtbl = (uint32_t)ADDR(SharedRef_BaseVtable);
+    self->vtbl = (uint32_t)ADDR(BaseRef_Vtable);
 }

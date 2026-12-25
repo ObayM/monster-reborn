@@ -30,7 +30,7 @@ GAME_FN(0x47ce00, THISCALL, void, AlbumScrollBar_Destruct, (void *self))
     CALL(AssetList_Destruct, p + 0x64);
 
     *(uint32_t *)(p + 0x00) = ADDR(Control_Vtable);
-    *(uint32_t *)(p + 0x04) = ADDR(SharedRef_MouseVtable);
+    *(uint32_t *)(p + 0x04) = ADDR(MouseRef_Vtable);
 
     uint32_t link = *(uint32_t *)(p + 0x0c);
     if (link != 0) {
@@ -53,5 +53,5 @@ GAME_FN(0x47ce00, THISCALL, void, AlbumScrollBar_Destruct, (void *self))
     }
 
     *(uint32_t *)(p + 0x08) = 0;
-    *(uint32_t *)(p + 0x04) = ADDR(SharedRef_BaseVtable);
+    *(uint32_t *)(p + 0x04) = ADDR(BaseRef_Vtable);
 }

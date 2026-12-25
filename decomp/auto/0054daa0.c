@@ -19,7 +19,7 @@ GAME_FN(0x54daa0, THISCALL, void, SurfaceFactoryRef_Destruct, (SharedRef54 *self
             self->prev = NULL;
             self->next = NULL;
             self->obj = 0;
-            FIELD(uint32_t, self, 0) = ADDR(SharedRef_BaseVtable);
+            FIELD(uint32_t, self, 0) = ADDR(BaseRef_Vtable);
             return;
         }
         n->prev = self->prev;
@@ -28,5 +28,5 @@ GAME_FN(0x54daa0, THISCALL, void, SurfaceFactoryRef_Destruct, (SharedRef54 *self
         self->next = NULL;
     }
     self->obj = 0;
-    FIELD(uint32_t, self, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0) = ADDR(BaseRef_Vtable);
 }

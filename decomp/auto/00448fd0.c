@@ -29,5 +29,5 @@ GAME_FN(0x448fd0, THISCALL, void, SharedRef_DestructPanel, (RefNode *self)) {
     }
 
     self->obj = 0;
-    self->vtbl = ADDR(SharedRef_BaseVtable);
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

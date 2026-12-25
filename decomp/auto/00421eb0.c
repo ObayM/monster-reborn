@@ -12,7 +12,7 @@ _Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 &
                offsetof(SharedRef, prev) == 0xc, "SharedRef");
 
 GAME_FN(0x421eb0, THISCALL, void, SharedRef_DestructLanGame, (SharedRef *self)) {
-    self->vtbl = ADDR(SharedRef_LanGameVtable);
+    self->vtbl = ADDR(LanGameRef_Vtable);
     uint32_t next = self->next;
     if (next != 0) {
         if (next == (uint32_t)self) {
@@ -46,9 +46,9 @@ GAME_FN(0x421eb0, THISCALL, void, SharedRef_DestructLanGame, (SharedRef *self)) 
         self->prev = 0;
         self->next = 0;
         self->obj = 0;
-        self->vtbl = ADDR(SharedRef_BaseVtable);
+        self->vtbl = ADDR(BaseRef_Vtable);
         return;
     }
     self->obj = 0;
-    self->vtbl = ADDR(SharedRef_BaseVtable);
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

@@ -13,7 +13,7 @@ _Static_assert(offsetof(Node477b60, vtbl) == 0 && offsetof(Node477b60, value) ==
 
 GAME_FN(0x477b60, THISCALL, uint32_t, SharedRef_ConstructString, (Node477b60 *self, uint32_t value, uint8_t linked)) {
     self->value = value;
-    self->vtbl = ADDR(SharedRef_StringVtable);
+    self->vtbl = ADDR(StringRef_Vtable);
     if (linked != 0) {
         self->prev = self;
         self->next = self;

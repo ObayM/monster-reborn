@@ -10,28 +10,28 @@ GAME_FN(0x448400, THISCALL, uint32_t, ListScreen_Destruct, (uint8_t *self)) {
     p = self + 0xfd4;
     FIELD(uint32_t, p, 0) = ADDR(PanelRef_Vtable);
     CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
 
     p = self + 0xfc4;
     FIELD(uint32_t, p, 0) = ADDR(NoticeWindowRef_Vtable);
     CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
 
     p = self + 0xfb4;
     FIELD(uint32_t, p, 0) = ADDR(QuestionWindowRef_Vtable);
     CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
 
     p = self + 0xf9c;
     FIELD(uint32_t, p, 0) = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
     FIELD(uint32_t, self, 0xf98) = ADDR(TextLayoutRef_BaseVtable);
 
     p = self + 0xf88;
     FIELD(uint32_t, p, 0) = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
     FIELD(uint32_t, self, 0xf84) = ADDR(TextLayoutRef_BaseVtable);
 
     CALL(SharedRef_DestructInput, self + 0xf58);
@@ -45,12 +45,12 @@ GAME_FN(0x448400, THISCALL, uint32_t, ListScreen_Destruct, (uint8_t *self)) {
     p = self + 0xde4;
     FIELD(uint32_t, p, 0) = 0x5da904;
     CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
 
     p = self + 0xdd4;
     FIELD(uint32_t, p, 0) = 0x5da904;
     CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p, 0) = ADDR(BaseRef_Vtable);
 
     CALL(Vector_DestroyAll, self + 0xdc4);
 

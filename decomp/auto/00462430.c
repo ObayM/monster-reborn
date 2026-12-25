@@ -31,7 +31,7 @@ GAME_FN(0x462430, THISCALL, void, Button_Load, (uint32_t self, uint32_t a1, uint
         *(volatile int32_t *)(self + 0xb4) = tv2 % 1000;
     }
 
-    ref[0] = ADDR(SharedRef_InputVtable);
+    ref[0] = ADDR(InputRef_Vtable);
     if (node[2] != 0) {
         ref[2] = (uint32_t)node;
         ref[3] = node[3];
@@ -49,7 +49,7 @@ GAME_FN(0x462430, THISCALL, void, Button_Load, (uint32_t self, uint32_t a1, uint
         CALL_THIS(fn, self, ref[0], ref[1], ref[2], ref[3]);
     }
 
-    node[0] = ADDR(SharedRef_InputVtable);
+    node[0] = ADDR(InputRef_Vtable);
     {
         uint32_t next = node[2];
         if (next != 0) {

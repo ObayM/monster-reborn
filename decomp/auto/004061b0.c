@@ -64,7 +64,7 @@ GAME_FN(0x4061b0, CDECLCALL, void, Command_ShowSummonEffect, (void)) {
         CALL(SharedRef_InitEffect, node, 0, 0);
         CALL(SharedRef_Set, node, v);
         CALL(Vector_InsertEffectRef, lst, FIELD(uint32_t, lst, 8), node);
-        *(volatile uint32_t *)(frame + 0x1c) = ADDR(SharedRef_EffectVtable);
+        *(volatile uint32_t *)(frame + 0x1c) = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, node);
     } else {
         o = CALL(Mem_Alloc, 0xb4);

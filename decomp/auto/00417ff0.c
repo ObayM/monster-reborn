@@ -34,7 +34,7 @@ GAME_FN(0x417ff0, THISCALL, void, BustUpScreen_Open, (uint8_t *self)) {
         self14 = self + 0x14;
 
         FIELD(uint32_t, frame, 0x18) = 0;
-        FIELD(uint32_t, frame, 0x14) = ADDR(SharedRef_EffectVtable);
+        FIELD(uint32_t, frame, 0x14) = ADDR(EffectRef_Vtable);
         FIELD(uint32_t, frame, 0x20) = 0;
         FIELD(uint32_t, frame, 0x1c) = 0;
 
@@ -50,14 +50,14 @@ GAME_FN(0x417ff0, THISCALL, void, BustUpScreen_Open, (uint8_t *self)) {
         pos = FIELD(uint32_t, self, 0x1c);
         CALL(Vector_InsertEffectRef, self14, pos, slot);
 
-        FIELD(uint32_t, frame, 0x14) = ADDR(SharedRef_EffectVtable);
+        FIELD(uint32_t, frame, 0x14) = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, slot);
     } else if (sel == 1) {
         ebx = CALL(BustUpResult_New);
         self14 = self + 0x14;
 
         FIELD(uint32_t, frame, 0x18) = 0;
-        FIELD(uint32_t, frame, 0x14) = ADDR(SharedRef_EffectVtable);
+        FIELD(uint32_t, frame, 0x14) = ADDR(EffectRef_Vtable);
         FIELD(uint32_t, frame, 0x20) = 0;
         FIELD(uint32_t, frame, 0x1c) = 0;
 
@@ -73,7 +73,7 @@ GAME_FN(0x417ff0, THISCALL, void, BustUpScreen_Open, (uint8_t *self)) {
         pos = FIELD(uint32_t, self, 0x1c);
         CALL(Vector_InsertEffectRef, self14, pos, slot);
 
-        FIELD(uint32_t, frame, 0x14) = ADDR(SharedRef_EffectVtable);
+        FIELD(uint32_t, frame, 0x14) = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, slot);
     } else if (sel == 2) {
         alloc = CALL(Mem_Alloc, 0xa0);
@@ -88,7 +88,7 @@ GAME_FN(0x417ff0, THISCALL, void, BustUpScreen_Open, (uint8_t *self)) {
         self14 = self + 0x14;
 
         FIELD(uint32_t, frame, 0x18) = 0;
-        FIELD(uint32_t, frame, 0x14) = ADDR(SharedRef_EffectVtable);
+        FIELD(uint32_t, frame, 0x14) = ADDR(EffectRef_Vtable);
         FIELD(uint32_t, frame, 0x20) = 0;
         FIELD(uint32_t, frame, 0x1c) = 0;
 
@@ -104,7 +104,7 @@ GAME_FN(0x417ff0, THISCALL, void, BustUpScreen_Open, (uint8_t *self)) {
         pos = FIELD(uint32_t, self, 0x1c);
         CALL(Vector_InsertEffectRefs, self14, pos, 1, slot);
 
-        FIELD(uint32_t, frame, 0x14) = ADDR(SharedRef_EffectVtable);
+        FIELD(uint32_t, frame, 0x14) = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, slot);
     }
 }

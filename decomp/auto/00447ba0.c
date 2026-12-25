@@ -5,7 +5,7 @@ GAME_FN(0x447ba0, THISCALL, uint8_t *, Button_GetInput, (uint8_t *self, uint8_t 
     uint8_t *list = self + 0x9c;
     uint32_t link;
 
-    FIELD(uint32_t, node, 0x0) = ADDR(SharedRef_InputVtable);
+    FIELD(uint32_t, node, 0x0) = ADDR(InputRef_Vtable);
 
     if (FIELD(uint32_t, list, 0x8) != 0) {
         FIELD(uint32_t, node, 0x8) = (uint32_t)(uintptr_t)list;

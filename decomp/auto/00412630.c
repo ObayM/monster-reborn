@@ -14,7 +14,7 @@ _Static_assert(offsetof(SharedRef, vtbl) == 0 && offsetof(SharedRef, obj) == 4 &
 GAME_FN(0x412630, THISCALL, void, SharedRef_DestructGameScreen, (SharedRef *self)) {
     SharedRef *next;
 
-    self->vtbl = (uint32_t *)ADDR(SharedRef_GameScreenVtable);
+    self->vtbl = (uint32_t *)ADDR(GameScreenRef_Vtable);
     next = self->next;
     if (next != NULL) {
         if (next == self) {
@@ -34,5 +34,5 @@ GAME_FN(0x412630, THISCALL, void, SharedRef_DestructGameScreen, (SharedRef *self
         self->next = NULL;
     }
     self->obj = NULL;
-    self->vtbl = (uint32_t *)ADDR(SharedRef_BaseVtable);
+    self->vtbl = (uint32_t *)ADDR(BaseRef_Vtable);
 }

@@ -116,7 +116,7 @@ GAME_FN(0x449850, THISCALL, uint32_t, FieldView_Draw, (uint8_t *self, uint8_t *a
                 FIELD(uint32_t, dest, 4) = FIELD(uint32_t, open, 4);
             }
 
-            FIELD(uint32_t, fr, 0x1c) = ADDR(SharedRef_LayerVtable);
+            FIELD(uint32_t, fr, 0x1c) = ADDR(LayerRef_Vtable);
             CALL(SharedRef_Release, fr + 0x1c);
         }
 

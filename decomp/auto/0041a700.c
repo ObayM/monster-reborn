@@ -12,7 +12,7 @@ _Static_assert(offsetof(ListNode, owner) == 4 && offsetof(ListNode, next) == 8 &
 
 GAME_FN(0x41a700, THISCALL, ListNode *, SharedRef_InitCardPicture, (ListNode *self, uint32_t owner, uint32_t flag)) {
     self->owner = owner;
-    self->vtbl = (void *)ADDR(SharedRef_CardPictureVtable);
+    self->vtbl = (void *)ADDR(CardPictureRef_Vtable);
     if ((uint8_t)flag != 0) {
         self->prev = self;
         self->next = self;

@@ -10,7 +10,7 @@ GAME_FN(0x490790, THISCALL, uint32_t, Music_Destruct, (uint32_t *self)) {
 
     FIELD(uint32_t, base, 0) = ADDR(Music_ThreadVtable);
     off = FIELD(int32_t, FIELD(uint32_t, base, 0x10), 4);
-    FIELD(uint32_t, base + off, 0x10) = STR(0x5dbe58, " \nI");
+    FIELD(uint32_t, base + off, 0x10) = ADDR(Music_Vtable);
     off = FIELD(int32_t, FIELD(uint32_t, base, 0x10), 4);
     FIELD(uint32_t, base + off, 0xc) = (uint32_t)(off - 0x5c);
     off = FIELD(int32_t, FIELD(uint32_t, base, 0x10), 4);
@@ -75,7 +75,7 @@ GAME_FN(0x490790, THISCALL, uint32_t, Music_Destruct, (uint32_t *self)) {
     FIELD(uint32_t, base, 0x38) = 0;
     FIELD(uint32_t, base, 0x3c) = 0;
     FIELD(uint32_t, base, 0x40) = 0;
-    edi[0] = ADDR(SharedRef_AudioFactoryVtable);
+    edi[0] = ADDR(AudioFactoryRef_Vtable);
     if (edi[2] != 0) {
         if (edi[2] == (uint32_t)edi) {
             uint32_t o = edi[1];
@@ -91,6 +91,6 @@ GAME_FN(0x490790, THISCALL, uint32_t, Music_Destruct, (uint32_t *self)) {
         edi[2] = 0;
     }
     edi[1] = 0;
-    edi[0] = ADDR(SharedRef_BaseVtable);
+    edi[0] = ADDR(BaseRef_Vtable);
     return CALL(Thread_Destroy, self);
 }

@@ -3,7 +3,7 @@
 /* constructor: initialises a object (base ctor at OverHook_Construct, then vtables and fields) */
 GAME_FN(0x54b480, THISCALL, uint32_t *, SoftCursor_Construct, (uint32_t *self)) {
     CALL(OverHook_Construct, self);
-    FIELD(uint32_t, self, 0x14) = ADDR(SharedRef_LayerVtable);
+    FIELD(uint32_t, self, 0x14) = ADDR(LayerRef_Vtable);
     FIELD(uint32_t, self, 0x18) = 0;
     FIELD(uint32_t, self, 0x20) = 0;
     FIELD(uint32_t, self, 0x1c) = 0;

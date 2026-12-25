@@ -6,9 +6,9 @@ GAME_FN(0x485a70, THISCALL, void, SideDeckScreen_Destruct, (uint8_t *self)) {
     uint32_t obj;
     uint32_t vt;
 
-    FIELD(uint32_t, self, 0x11e4) = ADDR(SharedRef_InputVtable);
+    FIELD(uint32_t, self, 0x11e4) = ADDR(InputRef_Vtable);
     CALL(SharedRef_Unlink, self + 0x11e4);
-    FIELD(uint32_t, self, 0x11e4) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x11e4) = ADDR(BaseRef_Vtable);
 
     CALL(String_Tidy, self + 0x11d4, 1);
     CALL(ImageList_Destruct, self + 0x1158);
@@ -17,20 +17,20 @@ GAME_FN(0x485a70, THISCALL, void, SideDeckScreen_Destruct, (uint8_t *self)) {
     CALL(Vector_DestroyAll, self + 0x1134);
     FIELD(uint32_t, self, 0x1124) = ADDR(PanelRef_Vtable);
     CALL(SharedRef_Release, self + 0x1124);
-    FIELD(uint32_t, self, 0x1124) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x1124) = ADDR(BaseRef_Vtable);
 
-    FIELD(uint32_t, self, 0x1114) = STR(0x5dbc78, " bH");
+    FIELD(uint32_t, self, 0x1114) = ADDR(FileWindowRef_Vtable);
     CALL(SharedRef_Release, self + 0x1114);
-    FIELD(uint32_t, self, 0x1114) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x1114) = ADDR(BaseRef_Vtable);
 
     FIELD(uint32_t, self, 0x518) = ADDR(DeckTable_Vtable);
     CALL(Vector_DestroyAll, self + 0x10f8);
     CALL(DashRect_Destruct, self + 0xf94);
     CALL(Vector_DestroyAll, self + 0xf80);
 
-    FIELD(uint32_t, self, 0xf70) = ADDR(SharedRef_SideBalanceVtable);
+    FIELD(uint32_t, self, 0xf70) = ADDR(SideBalanceRef_Vtable);
     CALL(SharedRef_Release, self + 0xf70);
-    FIELD(uint32_t, self, 0xf70) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0xf70) = ADDR(BaseRef_Vtable);
     CALL(SharedRef_DestructPanel, self + 0xf60);
 
     CALL(Array_DestructEach, (uint32_t)(self + 0xe7c), 0x18, 9, AT_Vector_FreeEntries);

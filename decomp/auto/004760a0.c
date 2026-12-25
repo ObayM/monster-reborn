@@ -36,7 +36,7 @@ GAME_FN(0x4760a0, THISCALL, uint32_t, SideDeck_Start, (void *self))
 
     eax1 = CALL(Mouse_Get);
 
-    v2[0] = ADDR(SharedRef_InputVtable);
+    v2[0] = ADDR(InputRef_Vtable);
     v2[1] = eax1;
     v2[2] = 0;
     v2[3] = 0;

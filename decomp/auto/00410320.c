@@ -10,7 +10,7 @@ GAME_FN(0x410320, THISCALL, uint32_t, Stage_Destruct, (uint8_t *self)) {
     FIELD(uint32_t, self, 0x00) = ADDR(Transition_Vtable);
 
     esi = self + 0x70;
-    FIELD(uint32_t, esi, 0x00) = STR(0x5da680, "`'A");
+    FIELD(uint32_t, esi, 0x00) = ADDR(SceneStackRef_Vtable);
     next = (uint8_t *)FIELD(uint32_t, esi, 0x08);
     if (next != 0) {
         if (next == esi) {
@@ -19,12 +19,12 @@ GAME_FN(0x410320, THISCALL, uint32_t, Stage_Destruct, (uint8_t *self)) {
                 while (CALL(SceneStack_GetSceneId, edi + 0x30) != 0) {
                     CALL(Deque_PopFront, edi + 0x30);
                 }
-                FIELD(uint32_t, edi, 0x1c) = STR(0x5da678, "@'A");
+                FIELD(uint32_t, edi, 0x1c) = ADDR(SceneRef_Vtable);
                 CALL(SharedRef_ReleaseScene, edi + 0x1c);
-                FIELD(uint32_t, edi, 0x1c) = ADDR(SharedRef_BaseVtable);
-                FIELD(uint32_t, edi, 0x04) = STR(0x5da670, " 'A");
+                FIELD(uint32_t, edi, 0x1c) = ADDR(BaseRef_Vtable);
+                FIELD(uint32_t, edi, 0x04) = ADDR(SceneFactoryRef_Vtable);
                 CALL(SurfaceFactoryRef_Release, edi + 0x04);
-                FIELD(uint32_t, edi, 0x04) = ADDR(SharedRef_BaseVtable);
+                FIELD(uint32_t, edi, 0x04) = ADDR(BaseRef_Vtable);
                 CALL(Mem_Free, edi);
             }
         } else {
@@ -37,7 +37,7 @@ GAME_FN(0x410320, THISCALL, uint32_t, Stage_Destruct, (uint8_t *self)) {
     }
     FIELD(uint32_t, esi, 0x04) = 0;
 
-    FIELD(uint32_t, esi, 0x00) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, esi, 0x00) = ADDR(BaseRef_Vtable);
     CALL(Slide_Destruct, self + 0x48);
     return CALL(Array_DestructEach, (uint32_t)(self + 0x04), 0x10, 4, AT_SharedRef_DestructLayer);
 }

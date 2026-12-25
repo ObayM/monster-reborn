@@ -48,7 +48,7 @@ GAME_FN(0x43f120, THISCALL, uint32_t *, OkDialog_Construct,
 
     *(uint32_t *)temp = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, temp);
-    *(uint32_t *)temp = ADDR(SharedRef_BaseVtable);
+    *(uint32_t *)temp = ADDR(BaseRef_Vtable);
 
     p5c = b + 0x5c;
     CALL(ImageList_ConstructBase, p5c);

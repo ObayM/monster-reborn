@@ -4,7 +4,7 @@
 GAME_FN(0x490f90, THISCALL, uint32_t, Music_GetFactory, (uint8_t *self, uint8_t *node)) {
     uint8_t *base = (uint8_t *)((uint32_t)self - *(uint32_t *)(self - 4) - 0x4cu);
     uint32_t nonempty = *(uint32_t *)(base + 8);
-    *(uint32_t *)node = ADDR(SharedRef_AudioFactoryVtable);
+    *(uint32_t *)node = ADDR(AudioFactoryRef_Vtable);
     if (nonempty != 0) {
         *(uint32_t *)(node + 8) = (uint32_t)base;
         uint32_t t = *(uint32_t *)(base + 0xc);

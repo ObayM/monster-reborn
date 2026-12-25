@@ -17,7 +17,7 @@ GAME_FN(0x47d580, THISCALL, uint32_t, AlbumScrollBar_HandleMouse, (uint8_t *self
     objvt = FIELD(uint32_t, (void *)obj, 0x00);
     CALL_THIS(FIELD(uint32_t, (void *)objvt, 0x04), (void *)obj, frame + 0x0c, frame + 0x08);
 
-    FIELD(uint32_t, frame, 0x18) = ADDR(SharedRef_MouseVtable);
+    FIELD(uint32_t, frame, 0x18) = ADDR(MouseRef_Vtable);
 
     nextp = FIELD(uint32_t, frame, 0x20);
     if (nextp != 0) {

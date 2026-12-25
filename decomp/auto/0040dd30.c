@@ -3,7 +3,7 @@
 /* links a node onto the circular list whose sentinel lives at this+0x4c (detaches it if the list is empty) */
 GAME_FN(0x40dd30, THISCALL, uint32_t, ImageList_GetRef, (uint8_t *self, uint32_t *node)) {
     uint32_t *hdr = (uint32_t *)(self + 0x4c);
-    node[0] = ADDR(SharedRef_ImageVtable);
+    node[0] = ADDR(ImageRef_Vtable);
     if (hdr[2] != 0) {
         node[2] = (uint32_t)hdr;
         node[3] = hdr[3];

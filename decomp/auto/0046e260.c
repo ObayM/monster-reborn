@@ -26,15 +26,15 @@ GAME_FN(0x46e260, THISCALL, uint32_t, DeckEdit_Init, (uint8_t *self)) {
     CALL(DeckCardInfo_SetMode, (uint32_t)(self + 0xa0), 0);
 
     r = CALL(Mouse_Get);
-    bt[0] = ADDR(SharedRef_InputVtable); bt[1] = r; bt[2] = 0; bt[3] = 0;
+    bt[0] = ADDR(InputRef_Vtable); bt[1] = r; bt[2] = 0; bt[3] = 0;
     CALL(Button_Load, (uint32_t)(self + 0x5f78), (uint32_t)STR(0x5ec44c, "deck_c/btn_back.txt"), bt[0], bt[1], bt[2], bt[3]);
 
     r = CALL(Mouse_Get);
-    bt[0] = ADDR(SharedRef_InputVtable); bt[1] = r; bt[2] = 0; bt[3] = 0;
+    bt[0] = ADDR(InputRef_Vtable); bt[1] = r; bt[2] = 0; bt[3] = 0;
     CALL(Button_Load, (uint32_t)(self + 0x6040), (uint32_t)STR(0x5ec438, "deck_c/btn_Save.txt"), bt[0], bt[1], bt[2], bt[3]);
 
     r = CALL(Mouse_Get);
-    bt[0] = ADDR(SharedRef_InputVtable); bt[1] = r; bt[2] = 0; bt[3] = 0;
+    bt[0] = ADDR(InputRef_Vtable); bt[1] = r; bt[2] = 0; bt[3] = 0;
     CALL(Button_Load, (uint32_t)(self + 0x6108), (uint32_t)STR(0x5ec424, "deck_c/btn_Load.txt"), bt[0], bt[1], bt[2], bt[3]);
 
     vt = *(uint32_t *)(self + 0x5254);

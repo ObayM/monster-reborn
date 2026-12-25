@@ -6,7 +6,7 @@ GAME_FN(0x544a40, THISCALL, void, Font_Destruct, (uint32_t *self)) {
     uint8_t *h;
     uint8_t c;
 
-    self[0] = STR(0x5dc8b0, " JT");
+    self[0] = ADDR(Font_Vtable);
 
     p = self[0xb];
     if (p != 0) {

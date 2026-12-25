@@ -12,7 +12,7 @@ GAME_FN(0x44fcc0, THISCALL, uint32_t, SpSummonEffect_Construct, (uint32_t self, 
 
     *(uint32_t *)(s + 0x28) = 0xffffffffu;
     *(uint32_t *)(s + 0x30) = 0;
-    *(uint32_t *)(s + 0x2c) = ADDR(SharedRef_CardPictureVtable);
+    *(uint32_t *)(s + 0x2c) = ADDR(CardPictureRef_Vtable);
     *(uint32_t *)(s + 0x38) = 0;
     *(uint32_t *)(s + 0x34) = 0;
 

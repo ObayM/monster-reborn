@@ -19,7 +19,7 @@ GAME_FN(0x447960, THISCALL, uint8_t *, Button_Construct, (uint8_t *self)) {
     FIELD(uint32_t, picture, 0x88) = 0;
     FIELD(uint32_t, picture, 0) = ADDR(Layout_Vtable);
     FIELD(uint32_t, self, 0xa0) = 0;
-    FIELD(uint32_t, self, 0x9c) = ADDR(SharedRef_InputVtable);
+    FIELD(uint32_t, self, 0x9c) = ADDR(InputRef_Vtable);
     FIELD(uint32_t, self, 0xa8) = 0;
     FIELD(uint32_t, self, 0xa4) = 0;
     FIELD(uint32_t, self, 0xb0) = 0;

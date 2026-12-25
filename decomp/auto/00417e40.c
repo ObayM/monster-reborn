@@ -14,7 +14,7 @@ _Static_assert(offsetof(SharedRef, vtbl) == 0x00 &&
 
 /* destructor for a shared-reference node, detaching from its circular list or destroying the shared object */
 GAME_FN(0x417e40, THISCALL, void, SharedRef_DestructBustUpPicture, (SharedRef *self)) {
-    self->vtbl = ADDR(SharedRef_BustUpPictureVtable);
+    self->vtbl = ADDR(BustUpPictureRef_Vtable);
 
     if (self->next != NULL) {
         if (self->next == self) {
@@ -30,5 +30,5 @@ GAME_FN(0x417e40, THISCALL, void, SharedRef_DestructBustUpPicture, (SharedRef *s
     }
 
     self->obj = NULL;
-    self->vtbl = ADDR(SharedRef_BaseVtable);
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

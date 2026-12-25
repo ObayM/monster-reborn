@@ -77,7 +77,7 @@ GAME_FN(0x405cb0, CDECLCALL, void, Command_PlaySpell, (void)) {
             }
             base = DuelField_Instance;
             s.obj = 0;
-            s.vtbl = ADDR(SharedRef_EffectVtable);
+            s.vtbl = ADDR(EffectRef_Vtable);
             s.prev = 0;
             s.next = 0;
             CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), (uint32_t)&s);
@@ -87,7 +87,7 @@ GAME_FN(0x405cb0, CDECLCALL, void, Command_PlaySpell, (void)) {
                 s.next = &s;
             }
             CALL(Vector_InsertEffectRefs, base + 0x1328, FIELD(uint32_t, base + 0x1328, 8), 1, (uint32_t)&s);
-            s.vtbl = ADDR(SharedRef_EffectVtable);
+            s.vtbl = ADDR(EffectRef_Vtable);
             CALL(SharedRef_Release, (uint32_t)&s);
             Advance_405cb0();
             return;

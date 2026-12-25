@@ -45,7 +45,7 @@ GAME_FN(0x48ffe0, THISCALL, uint32_t, Music_OpenReader, (uint32_t self)) {
     vt = FIELD(uint32_t, obj, 0);
     FIELD(uint32_t, self, 0x30) = CALL_THIS(FIELD(uint32_t, vt, 4), obj, str_addr);
 
-    ref[0] = ADDR(SharedRef_AudioFactoryVtable);
+    ref[0] = ADDR(AudioFactoryRef_Vtable);
     if (ref[2] != 0) {
         if (ref[2] == ref_addr) {
             if (ref[1] != 0) {
@@ -60,7 +60,7 @@ GAME_FN(0x48ffe0, THISCALL, uint32_t, Music_OpenReader, (uint32_t self)) {
     }
     ptr = str[1];
     ref[1] = 0;
-    ref[0] = ADDR(SharedRef_BaseVtable);
+    ref[0] = ADDR(BaseRef_Vtable);
 
     if (ptr != 0) {
         uint8_t c = FIELD(uint8_t, ptr, -1);

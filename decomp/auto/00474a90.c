@@ -28,7 +28,7 @@ GAME_FN(0x474a90, THISCALL, uint32_t, WarningWindow_Destruct, (uint8_t *self)) {
         FIELD(uint32_t, self, 0x2c0) = 0;
     }
     FIELD(uint32_t, self, 0x2bc) = 0;
-    FIELD(uint32_t, self, 0x2b8) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x2b8) = ADDR(BaseRef_Vtable);
     FIELD(uint32_t, self, 0x2b4) = ADDR(TextLayoutRef_BaseVtable);
 
     CALL(Array_DestructEach, (uint32_t)(self + 0x1e8), 0xc8, 1, AT_Button_Destruct);
@@ -42,9 +42,9 @@ GAME_FN(0x474a90, THISCALL, uint32_t, WarningWindow_Destruct, (uint8_t *self)) {
     CALL(AssetList_Destruct, self + 0x154);
 
     FIELD(uint32_t, self, 0xf0) = ADDR(Control_Vtable);
-    FIELD(uint32_t, self, 0xf4) = ADDR(SharedRef_MouseVtable);
+    FIELD(uint32_t, self, 0xf4) = ADDR(MouseRef_Vtable);
     CALL(SharedRef_Unlink, self + 0xf4);
-    FIELD(uint32_t, self, 0xf4) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0xf4) = ADDR(BaseRef_Vtable);
 
     end = FIELD(uint32_t, self, 0xe4);
     p = FIELD(uint32_t, self, 0xe0);

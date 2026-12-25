@@ -51,15 +51,15 @@ GAME_FN(0x484090, THISCALL, uint32_t, DeckScreen_Destruct, (uint8_t *self)) {
     destroy_array_484090(self + 0xa68);
 
     uint8_t *p = self + 0xa58;
-    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_SideBalanceVtable);
+    FIELD(uint32_t, p, 0x0) = ADDR(SideBalanceRef_Vtable);
     CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p, 0x0) = ADDR(BaseRef_Vtable);
 
     p = self + 0xa48;
     FIELD(uint32_t, p, 0x0) = ADDR(PanelRef_Vtable);
     release_shared_inline_484090(p);
     FIELD(uint32_t, p, 0x4) = 0;
-    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p, 0x0) = ADDR(BaseRef_Vtable);
 
     CALL(Array_DestructEach, (uint32_t)(uintptr_t)(self + 0x964), 0x18, 9, AT_Vector_FreeEntries);
     CALL(Array_DestructEach, (uint32_t)(uintptr_t)(self + 0x8f4), 0x1c, 4, AT_NamedEntry_Destruct);
@@ -79,10 +79,10 @@ GAME_FN(0x484090, THISCALL, uint32_t, DeckScreen_Destruct, (uint8_t *self)) {
     CALL(Array_DestructEach, (uint32_t)(uintptr_t)(self + 0x70), 0x10, 4, AT_Vector_DestroyAll);
 
     p = self + 0x60;
-    FIELD(uint32_t, p, 0x0) = STR(0x5db7f8, "p}G");
+    FIELD(uint32_t, p, 0x0) = ADDR(TileRef_Vtable);
     release_shared_inline_484090(p);
     FIELD(uint32_t, p, 0x4) = 0;
-    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p, 0x0) = ADDR(BaseRef_Vtable);
 
     return CALL(Array_DestructEach, (uint32_t)(uintptr_t)(self + 0x20), 0x10, 4, AT_Vector_DestroyAll);
 }

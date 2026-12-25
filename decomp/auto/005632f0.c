@@ -4,10 +4,10 @@ GAME_FN(0x5632f0, THISCALL, uint32_t, Text_Destroy, (uint8_t *self)) {
     uint8_t *p;
     uint32_t next, prev, obj, vt;
 
-    FIELD(uint32_t, self, 0x0) = STR(0x5dcdb4, "$<\\");
+    FIELD(uint32_t, self, 0x0) = ADDR(Text_Vtable);
 
     p = self + 0x3b4;
-    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_TextPictureVtable);
+    FIELD(uint32_t, p, 0x0) = ADDR(TextPictureRef_Vtable);
     next = FIELD(uint32_t, p, 0x8);
     if (next != 0) {
         if (next == (uint32_t)(uintptr_t)p) {
@@ -27,10 +27,10 @@ GAME_FN(0x5632f0, THISCALL, uint32_t, Text_Destroy, (uint8_t *self)) {
         FIELD(uint32_t, p, 0x8) = 0;
     }
     FIELD(uint32_t, p, 0x4) = 0;
-    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p, 0x0) = ADDR(BaseRef_Vtable);
 
     p = self + 0x3a0;
-    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_StringListVtable);
+    FIELD(uint32_t, p, 0x0) = ADDR(StringListRef_Vtable);
     next = FIELD(uint32_t, p, 0x8);
     if (next != 0) {
         if (next == (uint32_t)(uintptr_t)p) {
@@ -49,12 +49,12 @@ GAME_FN(0x5632f0, THISCALL, uint32_t, Text_Destroy, (uint8_t *self)) {
         FIELD(uint32_t, p, 0x8) = 0;
     }
     FIELD(uint32_t, p, 0x4) = 0;
-    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p, 0x0) = ADDR(BaseRef_Vtable);
 
     p = self + 0x38c;
-    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_TextObjectVtable);
+    FIELD(uint32_t, p, 0x0) = ADDR(TextObjectRef_Vtable);
     CALL(SharedRef_Release, p);
-    FIELD(uint32_t, p, 0x0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p, 0x0) = ADDR(BaseRef_Vtable);
 
     CALL(String_Tidy, self + 0x364, 1);
 

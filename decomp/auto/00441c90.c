@@ -54,7 +54,7 @@ GAME_FN(0x441c90, THISCALL, uint8_t *, TypeDialog_Construct, (uint8_t *self, uin
 
     local1c[0] = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, local1c);
-    local1c[0] = ADDR(SharedRef_BaseVtable);
+    local1c[0] = ADDR(BaseRef_Vtable);
 
     f2c = FIELD(uint32_t, self, 0x2c);
     f30 = FIELD(uint32_t, self, 0x30);

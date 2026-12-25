@@ -14,7 +14,7 @@ GAME_FN(0x4795a0, CDECLCALL, LNode *, SharedRef_CopyNumber, (LNode *node, LNode 
     if (node == NULL) {
         return node;
     }
-    node->vtbl = (void *)STR(0x5db9a8, "P}G");
+    node->vtbl = (void *)ADDR(NumberRef_Vtable);
     if (list->next != NULL) {
         node->next = list;
         node->prev = list->prev;

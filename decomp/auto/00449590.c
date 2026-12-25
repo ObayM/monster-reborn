@@ -2,7 +2,7 @@
 
 /* Destructor-like teardown of a game object, releasing embedded containers and refcounted strings */
 GAME_FN(0x449590, THISCALL, uint32_t, FieldView_Destruct, (uint32_t self)) {
-    FIELD(uint32_t, self, 0x15c) = ADDR(SharedRef_LayerVtable);
+    FIELD(uint32_t, self, 0x15c) = ADDR(LayerRef_Vtable);
 
     {
         uint32_t next = FIELD(uint32_t, self, 0x164);
@@ -27,7 +27,7 @@ GAME_FN(0x449590, THISCALL, uint32_t, FieldView_Destruct, (uint32_t self)) {
     }
 
     FIELD(uint32_t, self, 0x160) = 0;
-    FIELD(uint32_t, self, 0x15c) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x15c) = ADDR(BaseRef_Vtable);
 
     CALL(ScreenObject_Destruct, self + 0x140);
 

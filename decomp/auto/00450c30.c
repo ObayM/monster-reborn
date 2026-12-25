@@ -27,7 +27,7 @@ GAME_FN(0x450c30, THISCALL, uint32_t, BreakEffect_Construct, (uint32_t self, uin
     CALL(CardArt_ConstructBase, edi);
     *(uint32_t *)(edi + 0x4) = 0xffffffff;
     *(uint32_t *)(edi + 0xc) = 0;
-    *(uint32_t *)(edi + 0x8) = ADDR(SharedRef_CardPictureVtable);
+    *(uint32_t *)(edi + 0x8) = ADDR(CardPictureRef_Vtable);
     *(uint32_t *)(edi + 0x14) = 0;
     *(uint32_t *)(edi + 0x10) = 0;
     CALL(SharedRef_InitCardPicture, edi + 0x18, 0, 0);

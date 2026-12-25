@@ -12,7 +12,7 @@ _Static_assert(offsetof(ListNode, obj) == 4 && offsetof(ListNode, next) == 8 && 
 
 GAME_FN(0x41e960, THISCALL, ListNode *, SharedRef_InitCardView, (ListNode *self, uint32_t obj, uint32_t shared)) {
     self->obj = obj;
-    self->vtbl = ADDR(SharedRef_CardViewVtable);
+    self->vtbl = ADDR(CardViewRef_Vtable);
     if ((uint8_t)shared != 0) {
         self->prev = self;
         self->next = self;

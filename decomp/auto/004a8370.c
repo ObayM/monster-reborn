@@ -9,7 +9,7 @@ GAME_FN(0x4a8370, THISCALL, void *, Display_Construct, (uint8_t *self)) {
     uint8_t *q;
     int32_t h;
 
-    FIELD(uint32_t, self, 0) = STR(0x5da5fc, "$<\\");
+    FIELD(uint32_t, self, 0) = ADDR(MessageHandler_Vtable);
     CALL(DirectDraw_Construct, self + 4, (uint32_t)Display_EmulationOnly);
     CALL(Surface_Construct, self + 0x20);
     CALL(Surface_Construct, self + 0xa0);

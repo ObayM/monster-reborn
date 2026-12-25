@@ -73,7 +73,7 @@ GAME_FN(0x40a0d0, CDECLCALL, uint32_t, Command_ShowCardList, (void)) {
 
     heap = DuelField_Instance;
     local.payload = 0;
-    local.vptr = ADDR(SharedRef_EffectVtable);
+    local.vptr = ADDR(EffectRef_Vtable);
     local.prev = 0;
     local.next = 0;
     fn = GAME_VAR(uint32_t, 0x5da43c);

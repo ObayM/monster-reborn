@@ -21,7 +21,7 @@ GAME_FN(0x4152d0, THISCALL, uint32_t, BustUpStart_Construct, (uint8_t *self)) {
     FIELD(uint8_t, sub, 0x7c) = pad[0];
     CALL(String_Tidy, sub + 0x7c, 0);
     FIELD(uint32_t, sub, 0) = ADDR(Layout_Vtable);
-    FIELD(uint32_t, self, 0) = STR(0x5da810, "@TA");
+    FIELD(uint32_t, self, 0) = ADDR(BustUpStart_BaseVtable);
 
     sA = CALL(String_Construct, strA, (uint32_t)STR(0x5eb814, "bust_up/start.txt"), (uint32_t)&pad[0]);
     sB = CALL(String_Construct, strB, (uint32_t)STR(0x5eb5e0, "Mege/y/"), (uint32_t)&pad[1]);

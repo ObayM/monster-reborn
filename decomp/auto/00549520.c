@@ -24,7 +24,7 @@ GAME_FN(0x549520, THISCALL, uint32_t *, AssetList_Construct, (uint32_t *self)) {
     FIELD(uint32_t, self, 0x40) = 0;
     FIELD(uint8_t,  self, 0x44) = 0;
 
-    FIELD(uint32_t, self, 0x4c) = ADDR(SharedRef_ImageVtable);
+    FIELD(uint32_t, self, 0x4c) = ADDR(ImageRef_Vtable);
     FIELD(uint32_t, self, 0x50) = 0;
     FIELD(uint32_t, self, 0x54) = 0;
     FIELD(uint32_t, self, 0x58) = 0;

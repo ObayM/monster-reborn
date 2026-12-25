@@ -21,7 +21,7 @@ GAME_FN(0x4934d0, THISCALL, uint32_t, Mp3File_Delete, (uint32_t self, uint32_t p
     fn = *(uint32_t *)vftbl;
     CALL_THIS(fn, obj);
 
-    *(uint32_t *)(esi + 0x3c) = STR(0x5dc034, "$<\\");
+    *(uint32_t *)(esi + 0x3c) = ADDR(WavFile_BaseVtable);
     if ((param_2 & 1) != 0) {
         CALL(Mem_Free, esi);
     }

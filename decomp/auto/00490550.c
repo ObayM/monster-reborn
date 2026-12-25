@@ -12,11 +12,11 @@ GAME_FN(0x490550, CDECLCALL, uint32_t, Music_Create, (void)) {
     uint32_t ecx, eax, edx;
 
     FIELD(uint32_t, esi, 0x10) = 0x5dbf1c;
-    FIELD(uint32_t, esi, 0x6c) = STR(0x5dbed0, "$<\\");
+    FIELD(uint32_t, esi, 0x6c) = ADDR(Music_BaseVtable);
     CALL(Thread_Init, esi);
     edi = esi + 0x20;
     FIELD(uint32_t, edi, 0x4) = 0;
-    FIELD(uint32_t, edi, 0) = ADDR(SharedRef_AudioFactoryVtable);
+    FIELD(uint32_t, edi, 0) = ADDR(AudioFactoryRef_Vtable);
     FIELD(uint32_t, edi, 0xc) = 0;
     FIELD(uint32_t, edi, 0x8) = 0;
     FIELD(uint8_t, esi, 0x34) = junk;
@@ -24,7 +24,7 @@ GAME_FN(0x490550, CDECLCALL, uint32_t, Music_Create, (void)) {
     ecx = FIELD(uint32_t, esi, 0x10);
     FIELD(uint32_t, esi, 0) = ADDR(Music_ThreadVtable);
     edx = FIELD(uint32_t, ecx, 0x4);
-    FIELD(uint32_t, edx + esi, 0x10) = STR(0x5dbe58, " \nI");
+    FIELD(uint32_t, edx + esi, 0x10) = ADDR(Music_Vtable);
     eax = FIELD(uint32_t, FIELD(uint32_t, esi, 0x10), 0x4);
     FIELD(uint32_t, eax + esi, 0xc) = eax - 0x5c;
 

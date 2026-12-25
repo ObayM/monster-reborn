@@ -10,7 +10,7 @@ GAME_FN(0x41d160, THISCALL, void, CardViews_Create, (uint32_t self, uint32_t arg
 
     FIELD(uint16_t, base, 0x10) = v0;
     FIELD(uint32_t, base, 0x18) = 0;
-    FIELD(uint32_t, base, 0x14) = ADDR(SharedRef_CardViewVtable);
+    FIELD(uint32_t, base, 0x14) = ADDR(CardViewRef_Vtable);
     FIELD(uint32_t, base, 0x20) = 0;
     FIELD(uint32_t, base, 0x1c) = 0;
 
@@ -38,7 +38,7 @@ GAME_FN(0x41d160, THISCALL, void, CardViews_Create, (uint32_t self, uint32_t arg
         uint32_t lc;
 
         FIELD(uint32_t, base, 0x38) = Tp;
-        FIELD(uint32_t, T, 0) = ADDR(SharedRef_CardViewVtable);
+        FIELD(uint32_t, T, 0) = ADDR(CardViewRef_Vtable);
 
         if (FIELD(uint32_t, base, 0x1c) != 0) {
             FIELD(uint32_t, T, 8) = Lp;
@@ -119,7 +119,7 @@ GAME_FN(0x41d160, THISCALL, void, CardViews_Create, (uint32_t self, uint32_t arg
         CALL(CardView_MoveTo, obj, (uint32_t)(base + 0x10));
         CALL(CardView_SnapToSpot, obj);
 
-        FIELD(uint32_t, base, 0x14) = ADDR(SharedRef_CardViewVtable);
+        FIELD(uint32_t, base, 0x14) = ADDR(CardViewRef_Vtable);
         e = FIELD(uint32_t, base, 0x1c);
 
         if (e != 0) {

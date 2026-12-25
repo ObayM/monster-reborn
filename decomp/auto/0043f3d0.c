@@ -16,7 +16,7 @@ GAME_FN(0x43f3d0, THISCALL, uint32_t, Dialog_Destruct, (uint32_t self)) {
     esi = ebp + 4;
     *(uint32_t *)esi = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, esi);
-    *(uint32_t *)esi = ADDR(SharedRef_BaseVtable);
+    *(uint32_t *)esi = ADDR(BaseRef_Vtable);
     *(uint32_t *)ebp = ADDR(TextLayoutRef_BaseVtable);
 
     {

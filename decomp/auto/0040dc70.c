@@ -32,7 +32,7 @@ GAME_FN(0x40dc70, THISCALL, void, ImageList_SetRef, (uint8_t *self, uint32_t a, 
         obj = tmp->obj;
         next = tmp->next;
     }
-    tmp->vtbl = (uint32_t *)ADDR(SharedRef_ImageVtable);
+    tmp->vtbl = (uint32_t *)ADDR(ImageRef_Vtable);
 
     if (next == NULL)
         return;

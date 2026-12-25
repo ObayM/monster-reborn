@@ -12,7 +12,7 @@ _Static_assert(offsetof(ListNode, vtbl) == 0 && offsetof(ListNode, value) == 4 &
 
 GAME_FN(0x486020, THISCALL, ListNode *, SharedRef_ConstructInput, (ListNode *self, uint32_t value, uint32_t flag)) {
     self->value = value;
-    self->vtbl = ADDR(SharedRef_InputVtable);
+    self->vtbl = ADDR(InputRef_Vtable);
     if ((uint8_t)flag != 0) {
         self->prev = self;
         self->next = self;

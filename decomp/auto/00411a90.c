@@ -17,7 +17,7 @@ GAME_FN(0x411a90, THISCALL, void, SharedRef_PopScene, (SharedRef *self)) {
     uint32_t prev;
     uint32_t obj;
 
-    self->vtbl = STR(0x5da678, "@'A");
+    self->vtbl = ADDR(SceneRef_Vtable);
     next = self->next;
     if (next != 0) {
         if (next == (uint32_t)self) {
@@ -36,5 +36,5 @@ GAME_FN(0x411a90, THISCALL, void, SharedRef_PopScene, (SharedRef *self)) {
         self->next = 0;
     }
     self->obj = 0;
-    self->vtbl = ADDR(SharedRef_BaseVtable);
+    self->vtbl = ADDR(BaseRef_Vtable);
 }

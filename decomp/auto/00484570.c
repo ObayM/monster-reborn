@@ -36,5 +36,5 @@ GAME_FN(0x484570, THISCALL, void, WarningRef_DestructList, (uint8_t *self)) {
         FIELD(uint32_t, self, 0x08) = 0;
     }
     FIELD(uint32_t, self, 0x04) = 0;
-    FIELD(uint32_t, self, 0x00) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, self, 0x00) = ADDR(BaseRef_Vtable);
 }

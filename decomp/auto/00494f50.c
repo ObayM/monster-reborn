@@ -23,7 +23,7 @@ _Static_assert(offsetof(Container494f50, root) == 0x0c, "Container494f50");
 GAME_FN(0x494f50, THISCALL, Node494f50 *, MusicPlayer_GetFactory, (Container494f50 *self, Node494f50 *node)) {
     Node494f50 *root = &self->root;
 
-    node->vtbl = ADDR(SharedRef_AudioFactoryVtable);
+    node->vtbl = ADDR(AudioFactoryRef_Vtable);
     if (root->prev != 0) {
         node->prev = root;
         node->next = root->next;

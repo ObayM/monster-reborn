@@ -28,10 +28,10 @@ GAME_FN(0x4166f0, THISCALL, uint32_t, BustUpReaction_Construct, (uint8_t *self, 
 
     FIELD(uint32_t, sub, 0) = ADDR(Layout_Vtable);
     FIELD(uint32_t, self, 0xb0) = 0;
-    FIELD(uint32_t, self, 0xac) = ADDR(SharedRef_BustUpPictureVtable);
+    FIELD(uint32_t, self, 0xac) = ADDR(BustUpPictureRef_Vtable);
     FIELD(uint32_t, self, 0xb8) = 0;
     FIELD(uint32_t, self, 0xb4) = 0;
-    FIELD(uint32_t, self, 0) = STR(0x5da840, "phA");
+    FIELD(uint32_t, self, 0) = ADDR(BustUpReaction_Vtable);
 
     ra = CALL(String_Construct, s1, a1, &a3);
     rb = CALL(String_Construct, s2, STR(0x5eb5e0, "Mege/y/"), &a2);

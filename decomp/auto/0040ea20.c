@@ -12,7 +12,7 @@ _Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 &
 
 GAME_FN(0x40ea20, THISCALL, void, SharedRef_DestructImage, (SharedRef *self)) {
     uint32_t s = (uint32_t)self;
-    *(volatile uint32_t *)(s + 0x00) = ADDR(SharedRef_ImageVtable);
+    *(volatile uint32_t *)(s + 0x00) = ADDR(ImageRef_Vtable);
     uint32_t next = *(volatile uint32_t *)(s + 0x08);
     if (next != 0) {
         if (next == s) {
@@ -32,5 +32,5 @@ GAME_FN(0x40ea20, THISCALL, void, SharedRef_DestructImage, (SharedRef *self)) {
         *(volatile uint32_t *)(s + 0x08) = 0;
     }
     *(volatile uint32_t *)(s + 0x04) = 0;
-    *(volatile uint32_t *)(s + 0x00) = ADDR(SharedRef_BaseVtable);
+    *(volatile uint32_t *)(s + 0x00) = ADDR(BaseRef_Vtable);
 }

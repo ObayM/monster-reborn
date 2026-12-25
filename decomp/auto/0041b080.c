@@ -14,7 +14,7 @@ GAME_FN(0x41b080, THISCALL, uint32_t, CardInfo_Destruct, (uint8_t *self)) {
     p_c8 = self + 0xc8;
     FIELD(uint32_t, p_c8 + 4, 0) = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, p_c8 + 4);
-    FIELD(uint32_t, p_c8 + 4, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p_c8 + 4, 0) = ADDR(BaseRef_Vtable);
     FIELD(uint32_t, p_c8, 0) = ADDR(TextLayoutRef_BaseVtable);
 
     p_b8 = self + 0xb8;
@@ -35,7 +35,7 @@ GAME_FN(0x41b080, THISCALL, uint32_t, CardInfo_Destruct, (uint8_t *self)) {
         FIELD(uint32_t, p_b8, 8) = 0;
     }
     FIELD(uint32_t, p_b8, 4) = 0;
-    FIELD(uint32_t, p_b8, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, p_b8, 0) = ADDR(BaseRef_Vtable);
 
     eax = FIELD(uint32_t, self, 0xac);
     if (eax != 0) {

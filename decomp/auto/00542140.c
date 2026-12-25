@@ -4,7 +4,7 @@
 GAME_FN(0x542140, CDECLCALL, uint32_t *, GameFile_GetSearchPaths, (uint32_t *node)) {
     uint32_t zero = 0;
 
-    node[0] = ADDR(SharedRef_StringListVtable);
+    node[0] = ADDR(StringListRef_Vtable);
     if (GameFile_SearchPathsNext != zero) {
         node[2] = ADDR(GameFile_SearchPaths);
         node[3] = GameFile_SearchPathsPrev;

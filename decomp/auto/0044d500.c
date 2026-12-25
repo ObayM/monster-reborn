@@ -6,9 +6,9 @@ GAME_FN(0x44d500, THISCALL, void, DuelField_Destruct, (uint8_t *self)) {
     uint32_t loc;
 
     edi = self + 0x1338;
-    FIELD(uint32_t, edi, 0) = ADDR(SharedRef_TutorialVtable);
+    FIELD(uint32_t, edi, 0) = ADDR(TutorialRef_Vtable);
     CALL(SharedRef_Release, edi);
-    FIELD(uint32_t, edi, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, edi, 0) = ADDR(BaseRef_Vtable);
 
     edi = self + 0x1324;
     FIELD(uint32_t, edi, 0) = ADDR(ObjectList_Vtable);
@@ -17,9 +17,9 @@ GAME_FN(0x44d500, THISCALL, void, DuelField_Destruct, (uint8_t *self)) {
     CALL(Vector_DestroyAll, edi ? (uint32_t)(edi + 4) : 0);
 
     edi = self + 0x1304;
-    FIELD(uint32_t, edi, 0) = ADDR(SharedRef_PopupVtable);
+    FIELD(uint32_t, edi, 0) = ADDR(PopupRef_Vtable);
     CALL(SharedRef_Release, edi);
-    FIELD(uint32_t, edi, 0) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, edi, 0) = ADDR(BaseRef_Vtable);
 
     edi = self + 0x12ec;
     FIELD(uint32_t, edi, 0) = ADDR(ObjectList_Vtable);

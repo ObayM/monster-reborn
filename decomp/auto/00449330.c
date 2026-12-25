@@ -49,7 +49,7 @@ GAME_FN(0x449330, THISCALL, uint8_t *, FieldView_Construct, (uint8_t *self)) {
     FIELD(uint8_t, obj3, 0x04) = 0;
     FIELD(uint32_t, obj3, 0x0c) = 0xf00;
     FIELD(uint32_t, self, 0x160) = 0;
-    FIELD(uint32_t, self, 0x15c) = ADDR(SharedRef_LayerVtable);
+    FIELD(uint32_t, self, 0x15c) = ADDR(LayerRef_Vtable);
     FIELD(uint32_t, self, 0x168) = 0;
     FIELD(uint32_t, self, 0x164) = 0;
 

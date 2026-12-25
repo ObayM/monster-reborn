@@ -8,7 +8,7 @@ GAME_FN(0x4482d0, THISCALL, uint32_t, ScrollBar_Construct, (uint8_t *self)) {
     uint8_t *edi;
 
     FIELD(uint32_t, self, 0x08) = 0;
-    FIELD(uint32_t, self, 0x04) = ADDR(SharedRef_MouseVtable);
+    FIELD(uint32_t, self, 0x04) = ADDR(MouseRef_Vtable);
     FIELD(uint32_t, self, 0x10) = 0;
     FIELD(uint32_t, self, 0x0c) = 0;
     FIELD(uint32_t, self, 0x20) = 0;
@@ -31,7 +31,7 @@ GAME_FN(0x4482d0, THISCALL, uint32_t, ScrollBar_Construct, (uint8_t *self)) {
 
     r = CALL(Mouse_Get);
 
-    tmp[0] = ADDR(SharedRef_MouseVtable);
+    tmp[0] = ADDR(MouseRef_Vtable);
     tmp[1] = r;
     tmp[2] = 0;
     tmp[3] = 0;

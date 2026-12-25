@@ -12,7 +12,7 @@ _Static_assert(offsetof(ListNode, data) == 4 && offsetof(ListNode, next) == 8 &&
 
 GAME_FN(0x41ed00, CDECLCALL, ListNode *, SharedRef_CopyCardView, (ListNode *node, ListNode *head)) {
     if (node != NULL) {
-        node->vtbl = (void *)ADDR(SharedRef_CardViewVtable);
+        node->vtbl = (void *)ADDR(CardViewRef_Vtable);
         if (head->next != NULL) {
             node->next = head;
             node->prev = head->prev;

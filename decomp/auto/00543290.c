@@ -65,7 +65,7 @@ GAME_FN(0x543290, THISCALL, uint32_t, GameFile_Load, (uint32_t self, uint32_t pa
             }
             o[1] = 0;
             o[3] = 0;
-            o[0] = STR(0x5daf3c, " >D");
+            o[0] = ADDR(PacketBase_Vtable);
         }
     }
 

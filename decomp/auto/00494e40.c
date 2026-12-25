@@ -24,7 +24,7 @@ GAME_FN(0x494e40, THISCALL, void, MusicPlayer_SetFactory, (uint8_t *self, uint32
     }
 
     *(volatile uint32_t *)(frame + 0xc) = (uint32_t)tmp;
-    tmp[0] = ADDR(SharedRef_AudioFactoryVtable);
+    tmp[0] = ADDR(AudioFactoryRef_Vtable);
     if (*(uint32_t *)(node + 8) != 0) {
         uint32_t p;
         tmp[2] = (uint32_t)node;
@@ -45,7 +45,7 @@ GAME_FN(0x494e40, THISCALL, void, MusicPlayer_SetFactory, (uint8_t *self, uint32
                   (uint32_t)tmp[0], (uint32_t)tmp[1], (uint32_t)tmp[2], (uint32_t)tmp[3]);
     }
 
-    param[0] = ADDR(SharedRef_AudioFactoryVtable);
+    param[0] = ADDR(AudioFactoryRef_Vtable);
     {
         uint32_t x = param[2];
         if (x != 0) {

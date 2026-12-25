@@ -43,7 +43,7 @@ GAME_FN(0x4879a0, THISCALL, void, PlaceMarks_AddTribute, (ListOwner *self, uint3
 
     VSRef S;
     S.obj = NULL;
-    S.vtbl = ADDR(SharedRef_EffectVtable);
+    S.vtbl = ADDR(EffectRef_Vtable);
     S.prev = NULL;
     S.next = NULL;
     CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), &S);
@@ -53,7 +53,7 @@ GAME_FN(0x4879a0, THISCALL, void, PlaceMarks_AddTribute, (ListOwner *self, uint3
         S.next = &S;
     }
     CALL(Vector_InsertEffectRefs, &self->vec, self->pos, 1, &S);
-    S.vtbl = ADDR(SharedRef_EffectVtable);
+    S.vtbl = ADDR(EffectRef_Vtable);
     if (S.next != NULL) {
         if (S.next == &S) {
             if (S.obj != NULL) {

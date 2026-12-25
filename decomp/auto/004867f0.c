@@ -19,7 +19,7 @@ GAME_FN(0x4867f0, THISCALL, void, ScrollBar_SetHitRegion, (uint32_t *self)) {
     o = FIELD(uint32_t, r, 4);
     CALL_THIS(FIELD(uint32_t, FIELD(uint32_t, o, 0), 4), o, &loc.x, &loc.y);
 
-    loc.ref[0] = ADDR(SharedRef_MouseVtable);
+    loc.ref[0] = ADDR(MouseRef_Vtable);
     if (loc.ref[2] != 0) {
         if (loc.ref[2] == (uint32_t)(uintptr_t)&loc.ref[0]) {
             if (loc.ref[1] != 0) {

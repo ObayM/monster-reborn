@@ -37,9 +37,9 @@ GAME_FN(0x55c9d0, THISCALL, uint32_t, SceneStack_RunSlot8, (uint8_t *self, uint3
                 uint32_t vself = *(uint32_t *)self;
                 CALL_THIS(*(uint32_t *)(uintptr_t)(vself + 0x34), self, arg);
 
-                *(volatile uint32_t *)(gf + 0x20) = STR(0x5da678, "@'A");
+                *(volatile uint32_t *)(gf + 0x20) = ADDR(SceneRef_Vtable);
                 CALL(SharedRef_ReleaseScene, (void *)(gf + 0x20));
-                *(volatile uint32_t *)(gf + 0x20) = ADDR(SharedRef_BaseVtable);
+                *(volatile uint32_t *)(gf + 0x20) = ADDR(BaseRef_Vtable);
                 break;
             }
             case 2: {

@@ -2,5 +2,5 @@
 
 /* sets the object's vtable pointer */
 GAME_FN(0x443e10, THISCALL, void, Packet_ConstructBase, (uint32_t *self)) {
-    *self = STR(0x5daf3c, " >D");
+    *self = ADDR(PacketBase_Vtable);
 }

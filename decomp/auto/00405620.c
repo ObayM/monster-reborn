@@ -70,7 +70,7 @@ GAME_FN(0x405620, CDECLCALL, void, Command_BlowUpCard, (void)) {
         }
         uint32_t vec = DuelField_Instance;
         *(uint32_t *)(frame + 0x18) = 0;
-        *(uint32_t *)(frame + 0x14) = ADDR(SharedRef_EffectVtable);
+        *(uint32_t *)(frame + 0x14) = ADDR(EffectRef_Vtable);
         *(uint32_t *)(frame + 0x20) = 0;
         *(uint32_t *)(frame + 0x1c) = 0;
         CALL_THIS(GAME_VAR(uint32_t, 0x5da43c), frame + 0x14);
@@ -81,7 +81,7 @@ GAME_FN(0x405620, CDECLCALL, void, Command_BlowUpCard, (void)) {
         }
         uint32_t pos = *(uint32_t *)(vec + 0x1330);
         CALL(Vector_InsertEffectRefs, vec + 0x1328, pos, 1, frame + 0x14);
-        *(uint32_t *)(frame + 0x14) = ADDR(SharedRef_EffectVtable);
+        *(uint32_t *)(frame + 0x14) = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, frame + 0x14);
         uint32_t v = Command_State;
         v = (v ^ (((v + 1) ^ v) & 0x7f)) & 0xffffc07f;

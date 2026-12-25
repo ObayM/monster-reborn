@@ -38,7 +38,7 @@ GAME_FN(0x41d6c0, THISCALL, void, CardViews_Move, (uint8_t *self, uint16_t *p2, 
     uint16_t w;
 
     L->obj = NULL;
-    L->vtbl = ADDR(SharedRef_CardViewVtable);
+    L->vtbl = ADDR(CardViewRef_Vtable);
     L->prev = NULL;
     L->next = NULL;
 
@@ -81,7 +81,7 @@ GAME_FN(0x41d6c0, THISCALL, void, CardViews_Move, (uint8_t *self, uint16_t *p2, 
     if ((w & 0x3e) == 0x16) {
         uint32_t v[4];
         SRef *Tslot = (SRef *)((uint8_t *)guest_frame() - 0x10);
-        v[0] = ADDR(SharedRef_CardViewVtable);
+        v[0] = ADDR(CardViewRef_Vtable);
         if (L->next != NULL) {
             v[2] = (uint32_t)L;
             v[3] = (uint32_t)L->prev;
@@ -115,7 +115,7 @@ GAME_FN(0x41d6c0, THISCALL, void, CardViews_Move, (uint8_t *self, uint16_t *p2, 
 
     CALL(CardView_MoveTo, L->obj, p3);
 
-    L->vtbl = ADDR(SharedRef_CardViewVtable);
+    L->vtbl = ADDR(CardViewRef_Vtable);
     if (L->next != NULL) {
         if (L->next == L) {
             if (L->obj != NULL) {

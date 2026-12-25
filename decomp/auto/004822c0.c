@@ -13,7 +13,7 @@ GAME_FN(0x4822c0, THISCALL, void, Registry_AddKey, (uint32_t self, uint32_t p1, 
         CALL(String_Tidy, obj + 4, 0);
     }
 
-    node[0] = STR(0x5dbb3c, "@-H");
+    node[0] = ADDR(RegKeyRef_Vtable);
     node[1] = obj;
     node[2] = nodeAddr;
     node[3] = nodeAddr;
@@ -22,7 +22,7 @@ GAME_FN(0x4822c0, THISCALL, void, Registry_AddKey, (uint32_t self, uint32_t p1, 
 
     FIELD(uint32_t, node[1], 0) = p5;
 
-    t[0] = STR(0x5dbb3c, "@-H");
+    t[0] = ADDR(RegKeyRef_Vtable);
     p5 = (uint32_t)(uintptr_t)t;
     if (node[2] != 0) {
         t[2] = nodeAddr;
@@ -36,7 +36,7 @@ GAME_FN(0x4822c0, THISCALL, void, Registry_AddKey, (uint32_t self, uint32_t p1, 
     t[1] = node[1];
     CALL(Vector_PushKeyRef, self + 0x10, t[0], t[1], t[2], t[3]);
 
-    node[0] = STR(0x5dbb3c, "@-H");
+    node[0] = ADDR(RegKeyRef_Vtable);
     if (node[2] != 0) {
         if (node[2] == nodeAddr) {
             uint32_t o = node[1];
@@ -52,7 +52,7 @@ GAME_FN(0x4822c0, THISCALL, void, Registry_AddKey, (uint32_t self, uint32_t p1, 
         node[2] = 0;
     }
     node[1] = 0;
-    node[0] = ADDR(SharedRef_BaseVtable);
+    node[0] = ADDR(BaseRef_Vtable);
 
     if (str != 0) {
         uint8_t c = FIELD(uint8_t, str, -1);

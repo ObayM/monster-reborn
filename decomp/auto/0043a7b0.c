@@ -35,7 +35,7 @@ GAME_FN(0x43a7b0, THISCALL, void, ScrollBar_Destruct, (uint8_t *self)) {
 
     FIELD(uint32_t, self, 0x00) = ADDR(Control_Vtable);
     q = self + 4;
-    FIELD(uint32_t, q, 0x00) = ADDR(SharedRef_MouseVtable);
+    FIELD(uint32_t, q, 0x00) = ADDR(MouseRef_Vtable);
     eax = FIELD(uint32_t, q, 0x08);
     if (eax != 0) {
         if ((uint8_t *)eax == q) {
@@ -56,5 +56,5 @@ GAME_FN(0x43a7b0, THISCALL, void, ScrollBar_Destruct, (uint8_t *self)) {
         FIELD(uint32_t, q, 0x08) = 0;
     }
     FIELD(uint32_t, q, 0x04) = 0;
-    FIELD(uint32_t, q, 0x00) = ADDR(SharedRef_BaseVtable);
+    FIELD(uint32_t, q, 0x00) = ADDR(BaseRef_Vtable);
 }

@@ -14,7 +14,7 @@ GAME_FN(0x55de50, THISCALL, uint32_t, Sound_Construct, (uint32_t *self)) {
     self[4] = 0;
     self[5] = 0;
     sub[1] = 0;
-    sub[0] = ADDR(SharedRef_AudioFactoryVtable);
+    sub[0] = ADDR(AudioFactoryRef_Vtable);
     sub[3] = 0;
     sub[2] = 0;
     self[0] = ADDR(Sound_Vtable);

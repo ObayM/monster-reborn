@@ -41,7 +41,7 @@ GAME_FN(0x41df00, THISCALL, uint32_t, CardViews_Transfer,
     uint32_t u7;
 
     local.obj = NULL;
-    local.vtbl = (void **)ADDR(SharedRef_CardViewVtable);
+    local.vtbl = (void **)ADDR(CardViewRef_Vtable);
     local.prev = NULL;
     local.next = NULL;
 
@@ -121,7 +121,7 @@ GAME_FN(0x41df00, THISCALL, uint32_t, CardViews_Transfer,
     tok = (uint32_t)*param_3;
     kind = tok & 0x3e;
     if (kind == 0x16) {
-        temp.vtbl = (void **)ADDR(SharedRef_CardViewVtable);
+        temp.vtbl = (void **)ADDR(CardViewRef_Vtable);
         if (local.next != NULL) {
             temp.next = &local;
             temp.prev = local.prev;
@@ -174,6 +174,6 @@ GAME_FN(0x41df00, THISCALL, uint32_t, CardViews_Transfer,
         CALL(CardView_SnapToSpot, obj);
     }
 
-    local.vtbl = (void **)ADDR(SharedRef_CardViewVtable);
+    local.vtbl = (void **)ADDR(CardViewRef_Vtable);
     return CALL(SharedRef_Release, &local);
 }

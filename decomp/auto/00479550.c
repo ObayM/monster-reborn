@@ -14,7 +14,7 @@ GAME_FN(0x479550, CDECLCALL, SharedRef *, SharedRef_CopyBadge, (SharedRef *self,
     if (self == NULL) {
         return self;
     }
-    self->vtbl = (void **)STR(0x5db7e4, "0}G");
+    self->vtbl = (void **)ADDR(BadgeRef_Vtable);
     if (src->next != NULL) {
         self->next = src;
         self->prev = src->prev;

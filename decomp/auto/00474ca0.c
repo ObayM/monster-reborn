@@ -200,7 +200,7 @@ GAME_FN(0x474ca0, THISCALL, void, WarningWindow_FillText, (uint32_t self, uint32
 
     strPtr = strObj[1];
     ref.obj = 0;
-    ref.vtbl = ADDR(SharedRef_BaseVtable);
+    ref.vtbl = ADDR(BaseRef_Vtable);
 
     if (strPtr != 0) {
         uint8_t c = *(uint8_t *)(strPtr - 1);

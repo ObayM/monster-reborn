@@ -14,7 +14,7 @@ _Static_assert(offsetof(SharedRef_43e780, vtbl) == 0 &&
 
 static void SharedRef_ReleaseLocal_43e780(SharedRef_43e780 *r)
 {
-    r->vtbl = ADDR(SharedRef_MouseVtable);
+    r->vtbl = ADDR(MouseRef_Vtable);
     if (r->next != NULL) {
         if (r->next == r) {
             if (r->obj != NULL) {

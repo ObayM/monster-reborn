@@ -12,14 +12,14 @@ _Static_assert(offsetof(SharedRef, obj) == 4 && offsetof(SharedRef, next) == 8 &
 
 GAME_FN(0x4122e0, THISCALL, void, SharedRef_DestructSceneFactory, (SharedRef *self)) {
     SharedRef *next = self->next;
-    self->vtbl = (void **)STR(0x5da670, " 'A");
+    self->vtbl = (void **)ADDR(SceneFactoryRef_Vtable);
     if (next != NULL) {
         if (next == self) {
             CALL(Mem_Free, self->obj);
             self->prev = NULL;
             self->next = NULL;
             self->obj = 0;
-            self->vtbl = (void **)ADDR(SharedRef_BaseVtable);
+            self->vtbl = (void **)ADDR(BaseRef_Vtable);
             return;
         }
         next->prev = self->prev;
@@ -28,5 +28,5 @@ GAME_FN(0x4122e0, THISCALL, void, SharedRef_DestructSceneFactory, (SharedRef *se
         self->next = NULL;
     }
     self->obj = 0;
-    self->vtbl = (void **)ADDR(SharedRef_BaseVtable);
+    self->vtbl = (void **)ADDR(BaseRef_Vtable);
 }

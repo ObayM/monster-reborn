@@ -3,7 +3,7 @@
 /* links a node into the doubly-linked list at this+0x28 (sentinel), initializing its vtable and owner fields */
 GAME_FN(0x55e170, THISCALL, uint32_t, Sound_GetSource, (uint32_t *self, uint32_t *node)) {
     uint32_t base = (uint32_t)self + 0x28;
-    node[0] = ADDR(SharedRef_AudioFactoryVtable);
+    node[0] = ADDR(AudioFactoryRef_Vtable);
     if (FIELD(uint32_t, self, 0x30) != 0) {
         uint32_t t;
         node[2] = base;

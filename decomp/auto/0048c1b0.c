@@ -37,7 +37,7 @@ GAME_FN(0x48c1b0, THISCALL, uint32_t, Balloon_Construct, (uint8_t *self)) {
     CALL(SharedRef_Assign, self + 0xa8, ret);
     *(uint32_t *)temp = ADDR(SharedRef_TextLayoutVtable);
     CALL(SharedRef_Release, temp);
-    *(uint32_t *)temp = ADDR(SharedRef_BaseVtable);
+    *(uint32_t *)temp = ADDR(BaseRef_Vtable);
 
     FIELD(uint32_t, self, 0x00) = ADDR(Balloon_Vtable);
     FIELD(uint32_t, self, 0x0c) = 0x701;

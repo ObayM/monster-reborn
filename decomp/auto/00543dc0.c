@@ -11,7 +11,7 @@ _Static_assert(offsetof(ObjHolder, obj) == 4 && offsetof(ObjHolder, owned) == 8,
 
 GAME_FN(0x543dc0, THISCALL, uint32_t, OwnedArray_DestructArchiveEntries, (ObjHolder *self)) {
     uint32_t eax = self->obj;
-    self->vtbl = STR(0x5dc8a8, "@@T");
+    self->vtbl = ADDR(OwnedArray_ArchiveEntryVtable);
     if (eax != 0 && self->owned != 0) {
         eax = CALL_THIS(AT_Mem_Free, self, eax);
         self->owned = 0;

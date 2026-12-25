@@ -72,7 +72,7 @@ GAME_FN(0x408270, CDECLCALL, uint32_t, Command_ShowThreeCards, (void)) {
     {
         SharedRef16 local;
         local.obj = 0;
-        local.vtbl = ADDR(SharedRef_EffectVtable);
+        local.vtbl = ADDR(EffectRef_Vtable);
         local.prev = 0;
         local.next = 0;
 
@@ -87,7 +87,7 @@ GAME_FN(0x408270, CDECLCALL, uint32_t, Command_ShowThreeCards, (void)) {
         endv = *(uint32_t *)(vecbase + 8);
         CALL(Vector_InsertEffectRef, vecbase, endv, (uint32_t)&local);
 
-        local.vtbl = ADDR(SharedRef_EffectVtable);
+        local.vtbl = ADDR(EffectRef_Vtable);
         CALL(SharedRef_Release, (uint32_t)&local);
     }
 
