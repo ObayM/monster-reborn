@@ -115,6 +115,7 @@ impl Duel {
                 Ask::Option(_, count) => (0..*count).map(|option| Move::Choose(Choice::Option(option))).collect(),
                 Ask::Coin => [Choice::Heads, Choice::Tails].map(Move::Choose).into(),
                 Ask::Race => Race::ALL.map(|race| Move::Choose(Choice::Race(race))).into(),
+                Ask::Attribute(choices) => choices.iter().map(|&attribute| Move::Choose(Choice::Attribute(attribute))).collect(),
             },
         }
     }
@@ -129,7 +130,7 @@ impl Duel {
         if self.phase == Phase::Battle {
             for zone in (0..ZONES).filter(|&zone| self.can_declare_attack(Spot::monster(side, zone))) {
                 let attacker = Spot::monster(side, zone);
-                let targets = (0..ZONES).filter(|&target| self.can_be_attacked(Spot::monster(side.other(), target)));
+                let targets = self.attackable(attacker).into_iter().filter_map(Spot::monster_zone);
                 moves.extend(targets.map(|target| Move::Attack { zone, target: Some(target) }));
                 if self.attacks_directly(attacker) {
                     moves.push(Move::Attack { zone, target: None });

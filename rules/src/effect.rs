@@ -1,4 +1,4 @@
-use crate::card::{Attribute, Card, Kind, Race, Stats};
+use crate::card::{Card, Kind, Race, Stats};
 use crate::chain::Link;
 use crate::duel::{Duel, Event, Position, Side};
 use crate::fighting::{Fighting, PLAIN};
@@ -29,7 +29,7 @@ pub struct Rules {
     pub own_change: Option<fn(&Duel, Spot) -> Change>,
     /// what the card at the first spot does to the monster at the second while it works
     pub change: Option<fn(&Duel, Spot, Spot) -> Change>,
-    /// the race or attribute that monster has instead
+    /// the race that monster has instead
     pub makes: Option<Makes>,
     /// whether the card at the second spot doesn't work because of the one at the first
     pub negates: Option<fn(&Duel, Spot, Spot) -> bool>,
@@ -46,6 +46,10 @@ pub struct Rules {
     /// when it can be summoned without the tributes it needs
     pub needs_no_tributes: Option<fn(&Duel, Side) -> bool>,
     pub summons_itself: Option<OwnSummon>,
+    /// what a monster does instead while it lies among the spells, put on another monster
+    pub as_equip: Option<&'static Rules>,
+    /// whether the card at the first spot makes its opponent attack the monster at the second before others
+    pub draws_attack: Option<fn(&Duel, Spot, Spot) -> bool>,
     /// whether to ask about this card after a summon and the like. After an attack every card counts
     pub fits: fn(&Moment) -> bool,
     /// what it does or counts the moment something happens while it works
@@ -56,7 +60,7 @@ pub struct Rules {
     pub empties_graveyards: bool,
 }
 
-pub type Makes = fn(&Duel, Spot, Spot) -> Option<Nature>;
+pub type Makes = fn(&Duel, Spot, Spot) -> Option<Race>;
 
 pub const NOTHING: Rules = Rules {
     activate: None,
@@ -79,6 +83,8 @@ pub const NOTHING: Rules = Rules {
     special_only: None,
     needs_no_tributes: None,
     summons_itself: None,
+    as_equip: None,
+    draws_attack: None,
     fits: |_| false,
     watches: None,
     settles: None,
@@ -172,12 +178,6 @@ pub struct Equip {
     pub change: fn(&Duel, Spot, Spot) -> Change,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Nature {
-    Race(Race),
-    Attribute(Attribute),
-}
-
 /// Things that cards can forbid.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Act {
@@ -186,6 +186,8 @@ pub enum Act {
     DeclareAttack(Spot),
     /// without that the monster is no target, and doesn't protect its player either
     BeAttacked(Spot),
+    /// being equipped with anything
+    Carry(Spot),
     ChangePosition(Spot),
     Tribute(Spot),
     /// for a normal summon
@@ -205,10 +207,12 @@ pub struct Effect {
     pub can_use: fn(&Duel, &Use) -> bool,
     pub cost: Cost,
     pub target: Targets,
+    /// what else is asked after that
+    pub also: Targets,
     pub once_a_turn: bool,
     /// a monster's effect that can answer other cards, like a quick-play spell
     pub is_quick: bool,
-    /// it runs even when a card on the table keeps it from working, like putting an equip card on its monster
+    /// it runs even when it's negated, like putting an equip card on its monster
     pub always_runs: bool,
     pub run: fn(&mut Duel, &Use),
 }
@@ -218,6 +222,7 @@ pub const EFFECT: Effect = Effect {
     can_use: |_, _| true,
     cost: Cost::Free,
     target: Targets::None,
+    also: Targets::None,
     once_a_turn: false,
     is_quick: false,
     always_runs: false,
@@ -231,7 +236,7 @@ pub enum Cost {
     Discard(usize),
     /// so many own monsters that fit
     Tribute(usize, Fits),
-    /// this if the player wants to. Otherwise the effect doesn't happen
+    /// this if the player wants to, for a card that just left the table. Otherwise the effect doesn't happen
     Offer(&'static Cost),
     /// something else that `can_use` checks
     Other(fn(&mut Duel, &Use)),
@@ -348,6 +353,7 @@ pub enum Moment {
     Discarded(Side),
     DiscardedFromDeck(Side),
     Drew(Side),
+    Equipped,
 }
 
 /// What a card can look at to decide something.
@@ -364,8 +370,14 @@ impl Duel {
         self.cards.info(card.id).rules
     }
 
+    /// What the card in this place does there.
     pub fn rules_at(&self, spot: Spot) -> Option<&'static Rules> {
-        self.card_at(spot).map(|card| self.rules(card))
+        let rules = self.rules(self.card_at(spot)?);
+        if self.is_monster_on_another(spot) {
+            rules.as_equip
+        } else {
+            Some(rules)
+        }
     }
 
     /// What's printed on a monster, nothing for other cards.
@@ -436,6 +448,13 @@ impl Duel {
                 Some(SpecialOnly::ByItself) => self.revivable.contains(&card),
                 Some(SpecialOnly::With(is_fine)) => self.revivable.contains(&card) && is_fine(self, side),
             }
+    }
+
+    /// The card this one answers goes at something else instead.
+    pub fn redirect(&mut self, by: &Use, target: Target) {
+        if let Some(link) = by.answers.and_then(|i| self.chain.get_mut(i)) {
+            link.by.targets = vec![target];
+        }
     }
 
     /// Whether no card on the table forbids this.

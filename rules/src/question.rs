@@ -1,4 +1,4 @@
-use crate::card::{Card, Race};
+use crate::card::{Attribute, Card, Race};
 use crate::duel::{Duel, Position, Side};
 use crate::effect::{Cost, Use};
 use crate::table::{Spot, Zone};
@@ -37,6 +37,7 @@ pub enum Ask {
     /// heads or tails
     Coin,
     Race,
+    Attribute(Vec<Attribute>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -51,6 +52,7 @@ pub enum Choice {
     Heads,
     Tails,
     Race(Race),
+    Attribute(Attribute),
 }
 
 type Answered = Arc<dyn Fn(&mut Duel, Choice) + Send + Sync>;
@@ -171,6 +173,20 @@ impl Duel {
         self.ask_for(side, by, Ask::Race, move |duel, by, choice| {
             if let Choice::Race(race) = choice {
                 then(duel, by, race);
+            }
+        });
+    }
+
+    pub fn ask_attribute(
+        &mut self,
+        side: Side,
+        by: &Use,
+        choices: Vec<Attribute>,
+        then: impl Fn(&mut Duel, &Use, Attribute) + Send + Sync + 'static,
+    ) {
+        self.ask_for(side, by, Ask::Attribute(choices), move |duel, by, choice| {
+            if let Choice::Attribute(attribute) = choice {
+                then(duel, by, attribute);
             }
         });
     }

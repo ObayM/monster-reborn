@@ -1,5 +1,6 @@
 //! What every card does, by its name. Cards that aren't in here do nothing.
 
+mod about_equips;
 mod against_attacks;
 mod against_cards;
 mod against_summons;
@@ -13,6 +14,7 @@ mod equips;
 mod fields;
 mod getting_cards;
 mod graveyard;
+mod holding_back;
 mod lasting;
 mod life;
 mod names;
@@ -33,6 +35,7 @@ use crate::worth::Change;
 type Cards = &'static [(&'static str, Rules)];
 
 const ALL: &[Cards] = &[
+    about_equips::CARDS,
     against_attacks::CARDS,
     against_cards::CARDS,
     against_summons::CARDS,
@@ -46,6 +49,7 @@ const ALL: &[Cards] = &[
     fields::CARDS,
     getting_cards::CARDS,
     graveyard::CARDS,
+    holding_back::CARDS,
     lasting::CARDS,
     life::CARDS,
     negating::CARDS,

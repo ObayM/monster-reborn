@@ -25,3 +25,8 @@ pub fn counts_as(duel: &Duel, spot: Spot, name: &str) -> bool {
 pub fn is_named(duel: &Duel, spot: Spot, name: &str) -> bool {
     duel.card_at(spot).is_some_and(|card| duel.name(card) == name)
 }
+
+/// Not the numbered ones, only those Cyber Shield is for.
+pub fn is_harpie(duel: &Duel, spot: Spot) -> bool {
+    ["Harpie Lady", "Cyber Harpie Lady", "Harpie Lady Sisters"].iter().any(|name| is_named(duel, spot, name))
+}

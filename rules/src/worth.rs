@@ -1,6 +1,5 @@
 use crate::card::{Attribute, Race, Stats};
 use crate::duel::{Duel, Side};
-use crate::effect::Nature;
 use crate::table::{Spot, Zone};
 use crate::ties::Tie;
 
@@ -30,6 +29,8 @@ pub enum Change {
     NoTurning,
     /// it fights for this player
     Control(Side),
+    /// it has this attribute instead
+    Attribute(Attribute),
 }
 
 /// A monster's attack and defense while they're being worked out.
@@ -49,7 +50,7 @@ struct Worth {
 impl Worth {
     fn apply(&mut self, change: Change) {
         match change {
-            Change::Nothing | Change::Control(_) | Change::NoAttack | Change::NoTurning => {}
+            Change::Nothing | Change::Control(_) | Change::Attribute(_) | Change::NoAttack | Change::NoTurning => {}
             Change::Add(attack, defense) => {
                 self.more_attack += attack;
                 self.more_defense += defense;
@@ -159,22 +160,23 @@ impl Duel {
         self.card_at(spot).map_or(Race::default(), |card| self.nature(spot, self.printed(card), Some(without)).0)
     }
 
-    /// The race and attribute of a monster. Of the cards that change them the newest counts.
+    /// The race and attribute of a monster. Of the cards that change the race the newest counts.
     fn nature(&self, spot: Spot, printed: Stats, without: Option<Spot>) -> (Race, Attribute) {
-        let mut nature = (printed.race, printed.attribute);
-        if !self.is_face_up(spot) {
-            return nature;
-        }
-        let mut newest = [0, 0];
+        let (mut race, mut attribute) = (printed.race, printed.attribute);
+        let Some(monster) = self.monster(spot).filter(|monster| monster.position.is_face_up()) else { return (race, attribute) };
+        let mut newest = 0;
         for from in self.working().filter(|&from| Some(from) != without) {
-            let Some(makes) = self.rules_at(from).and_then(|rules| rules.makes) else { continue };
+            let made = self.rules_at(from).and_then(|rules| rules.makes).and_then(|makes| makes(self, from, spot));
             let since = self.state(from).map_or(0, |state| state.since);
-            match makes(self, from, spot) {
-                Some(Nature::Race(race)) if since > newest[0] => (nature.0, newest[0]) = (race, since),
-                Some(Nature::Attribute(attribute)) if since > newest[1] => (nature.1, newest[1]) = (attribute, since),
-                _ => {}
+            if let Some(made) = made.filter(|_| since > newest) {
+                (race, newest) = (made, since);
             }
         }
-        nature
+        for tie in &monster.ties {
+            if let Change::Attribute(new) = self.change_by(tie, spot) {
+                attribute = new;
+            }
+        }
+        (race, attribute)
     }
 }

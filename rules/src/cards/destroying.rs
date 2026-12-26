@@ -15,6 +15,7 @@ pub const CARDS: Cards = &[
     ("Eternal Draught", used(destroy_all(|duel, _, spot| is_face_up(duel, spot, Race::Fish)))),
     ("Last Day of Witch", used(destroy_all(|duel, _, spot| is_face_up(duel, spot, Race::Spellcaster)))),
     ("Exile of the Wicked", used(destroy_all(|duel, _, spot| is_face_up(duel, spot, Race::Fiend)))),
+    ("Eternal Rest", used(destroy_all(|duel, _, spot| duel.is_face_up(spot) && duel.equips(spot).next().is_some()))),
     ("4-Starred Ladybug of Doom", on_flip(destroy_all(|duel, by, spot| spot.side != by.user && has_four_stars(duel, spot)))),
     ("Old Vindictive Magician", on_flip(destroy_one(|duel, _, spot| duel.monster(spot).is_some()))),
     (

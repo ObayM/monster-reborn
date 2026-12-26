@@ -28,6 +28,7 @@ impl Link {
 pub(crate) enum ChainStep {
     Pay(usize),
     PickTarget(usize),
+    PickMore(usize),
     /// a card that wasn't paid for or didn't get any targets leaves the chain
     Picked(usize),
     /// the first to answer is the opponent of the player who used the last card
@@ -138,7 +139,7 @@ impl Duel {
         let card = self.card_at(spot)?;
         let kind = self.kind(card);
         let is_out = self.is_face_up(spot);
-        let effect = if is_out { &self.rules(card).power } else { &self.rules(card).activate }.as_ref()?;
+        let effect = if is_out { &self.rules_at(spot)?.power } else { &self.rules(card).activate }.as_ref()?;
         match spot.zone {
             _ if is_out => self.state(spot).filter(|state| !state.in_use && !(effect.once_a_turn && state.was_used)).map(|_| ())?,
             Zone::Hand(_) => {
@@ -212,10 +213,17 @@ impl Duel {
             Cost::Life(amount) => self.lose_life(by.user, amount),
             Cost::Discard(count) => self.ask(by.user, Ask::Discard, Then::Pay(count - 1)),
             Cost::Tribute(count, _) => self.ask(by.user, Ask::Tribute(self.tributes(by, cost)), Then::Pay(count - 1)),
-            Cost::Offer(cost) if self.can_pay(by, *cost) => self.ask(by.user, Ask::YesOrNo(by.card), Then::PayOffer(cost)),
+            Cost::Offer(cost) if self.has_just_left(by.card) && self.can_pay(by, *cost) => {
+                self.ask(by.user, Ask::YesOrNo(by.card), Then::PayOffer(cost))
+            }
             Cost::Offer(_) => self.chain[self.picking_for].is_dropped = true,
             Cost::Other(pay) => pay(self, by),
         }
+    }
+
+    /// Whether that's the last thing that happened.
+    pub(crate) fn has_just_left(&self, card: Card) -> bool {
+        self.moments.iter().any(|moment| matches!(moment, Moment::LeftTable(left) | Moment::DestroyedInBattle(left) if left.id == card.id))
     }
 
     /// Whether the player pays for the card after all.
@@ -329,15 +337,12 @@ impl Duel {
             ChainStep::PickTarget(i) => {
                 self.picking_for = i;
                 let by = self.chain[i].by.clone();
-                match by.effect.target {
-                    Targets::None | Targets::All(_) | Targets::User | Targets::Opponent => {}
-                    Targets::Player => self.ask(by.user, Ask::Player(by.card), Then::Player),
-                    Targets::Option(count) => self.ask(by.user, Ask::Option(by.card, count), Then::Option),
-                    Targets::Ask(ask) => ask(self, &by),
-                    Targets::UpTo(..) => self.offer_targets(),
-                    Targets::Each(_) if !self.has_targets(&by) => {}
-                    _ => self.ask_target(&by),
-                }
+                self.pick(&by, by.effect.target);
+                ChainStep::PickMore(i)
+            }
+            ChainStep::PickMore(i) => {
+                let by = self.chain[i].by.clone();
+                self.pick(&by, by.effect.also);
                 ChainStep::Picked(i)
             }
             ChainStep::Picked(i) => {
@@ -365,9 +370,7 @@ impl Duel {
             ChainStep::Work => {
                 self.moments.clear();
                 self.window = None;
-                if let Some(link) =
-                    self.chain.last().filter(|link| !link.is_negated && (link.by.effect.always_runs || !self.is_stopped(&link.by)))
-                {
+                if let Some(link) = self.chain.last().filter(|link| link.by.effect.always_runs || !self.is_stopped(link)) {
                     let by = link.by.clone();
                     (by.effect.run)(self, &by);
                 }
@@ -397,8 +400,8 @@ impl Duel {
     }
 
     /// A spell or trap on the table can be negated until it works.
-    fn is_stopped(&self, by: &Use) -> bool {
-        by.spot.is_some_and(|spot| self.is_there(by) && self.is_negated(spot))
+    pub(crate) fn is_stopped(&self, link: &Link) -> bool {
+        link.is_negated || link.by.spot.is_some_and(|spot| self.is_there(&link.by) && self.is_negated(spot))
     }
 
     fn ask_answer(&mut self, side: Side) {
@@ -417,6 +420,18 @@ impl Duel {
         self.set_in_use(&link.by, false);
         if link.is_used_up || !self.kind(link.by.card).stays() && !self.rules(link.by.card).stays {
             self.used_up.push((spot, link.by.card));
+        }
+    }
+
+    fn pick(&mut self, by: &Use, what: Targets) {
+        match what {
+            Targets::None | Targets::All(_) | Targets::User | Targets::Opponent => {}
+            Targets::Player => self.ask(by.user, Ask::Player(by.card), Then::Player),
+            Targets::Option(count) => self.ask(by.user, Ask::Option(by.card, count), Then::Option),
+            Targets::Ask(ask) => ask(self, by),
+            Targets::UpTo(..) => self.offer_targets(),
+            Targets::Each(_) if !self.has_targets(by) => {}
+            _ => self.ask_target(by),
         }
     }
 

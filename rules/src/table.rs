@@ -1,6 +1,6 @@
-use crate::card::{Card, Kind, Spell};
+use crate::card::{Attribute, Card, Kind, Race, Spell, Trap};
 use crate::duel::{Duel, Event, Monster, Side, SpellCard, ZONES};
-use crate::effect::{Moment, Nature, On, Use};
+use crate::effect::{Moment, On, Use};
 use crate::ties::Tie;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -22,6 +22,14 @@ impl Spot {
     pub fn monster(side: Side, zone: usize) -> Self {
         Spot { side, zone: Zone::Monster(zone) }
     }
+
+    pub fn monster_zone(self) -> Option<usize> {
+        if let Zone::Monster(zone) = self.zone {
+            Some(zone)
+        } else {
+            None
+        }
+    }
 }
 
 /// What's remembered about a card while it lies on the table.
@@ -42,7 +50,11 @@ pub struct State {
     /// how often what it waits for has happened, for each player
     pub counted: [u8; 2],
     /// what was picked for it
-    pub declared: Option<Nature>,
+    pub race: Option<Race>,
+    pub attribute: Option<Attribute>,
+    pub option: usize,
+    /// whose monster it was put on
+    pub put_on: Option<Side>,
     /// which card was put down first, the older ones have a lower number
     pub since: u32,
 }
@@ -107,6 +119,22 @@ impl Duel {
         self.monster(spot).is_some_and(|monster| !monster.position.is_attack())
     }
 
+    /// Whether this is a monster that lies among the spells.
+    pub(crate) fn is_monster_on_another(&self, spot: Spot) -> bool {
+        !matches!(spot.zone, Zone::Monster(_) | Zone::Hand(_)) && self.card_at(spot).is_some_and(|card| self.kind(card).is_monster())
+    }
+
+    /// Whether the card here counts as an equip card. Lasting traps never do.
+    pub fn is_equip(&self, spot: Spot) -> bool {
+        let Some(spell) = self.spell(spot) else { return false };
+        match self.kind(spell.card) {
+            Kind::Monster(_) => true,
+            Kind::Spell(Spell::Equip) => spell.face_up,
+            Kind::Trap(Trap::Lasting) => false,
+            _ => spell.face_up && !spell.state.in_use && self.rules(spell.card).equip.is_some(),
+        }
+    }
+
     /// Every place on the table, the turn player's first.
     pub fn table(&self) -> impl Iterator<Item = Spot> {
         let zones = |side| {
@@ -146,15 +174,21 @@ impl Duel {
 
     /// Whether one of the cards on the table keeps this one from working.
     pub(crate) fn is_negated(&self, spot: Spot) -> bool {
-        self.table().any(|from| {
-            let negates = self.rules_at(from).and_then(|rules| rules.negates);
-            negates.is_some_and(|negates| {
-                self.is_face_up(from)
-                    && self.state(from).is_some_and(|state| !state.in_use && !state.leaving)
-                    && negates(self, from, spot)
-                    && !self.is_negated(from)
+        self.negated_today.iter().any(|negates| negates(self, spot))
+            || self.table().any(|from| {
+                let negates = self.rules_at(from).and_then(|rules| rules.negates);
+                negates.is_some_and(|negates| {
+                    self.is_face_up(from)
+                        && self.state(from).is_some_and(|state| !state.in_use && !state.leaving)
+                        && negates(self, from, spot)
+                        && !self.is_negated(from)
+                })
             })
-        })
+    }
+
+    /// Until the turn ends these cards don't work.
+    pub fn negate_today(&mut self, which: fn(&Duel, Spot) -> bool) {
+        self.negated_today.push(which);
     }
 
     /// Whether some card started or stopped working because of another one.
@@ -266,6 +300,7 @@ impl Duel {
     pub(crate) fn put_away(&mut self, spot: Spot, card: Card, ties: Vec<Tie>, why: Leaving, later: &[Spot]) {
         if why == Leaving::ToHand {
             self.add_to_hand(card.owner, card);
+            self.happened(Moment::LeftTable(card));
         } else {
             self.events.push(match why {
                 Leaving::Tributed => Event::Tributed { spot, card },

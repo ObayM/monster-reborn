@@ -75,6 +75,26 @@ impl Duel {
         self.fighter(spot, true).is_some_and(|fighter| self.can_pay(&fighter.as_use(), self.rules(fighter.card).fighting.cost))
     }
 
+    /// The monsters this one can attack.
+    pub(crate) fn attackable(&self, attacker: Spot) -> Vec<Spot> {
+        let drawn = self.drawn_to(attacker);
+        if !drawn.is_empty() {
+            return drawn;
+        }
+        self.opposing(attacker).filter(|&spot| self.can_be_attacked(spot)).collect()
+    }
+
+    /// The monsters with a card that makes this one attack them and no others.
+    pub fn drawn_to(&self, attacker: Spot) -> Vec<Spot> {
+        let draws =
+            |from: Spot, spot| self.rules_at(from).and_then(|rules| rules.draws_attack).is_some_and(|draws| draws(self, from, spot));
+        self.opposing(attacker).filter(|&spot| self.working().any(|from| draws(from, spot))).collect()
+    }
+
+    fn opposing(&self, attacker: Spot) -> impl Iterator<Item = Spot> + '_ {
+        self.monsters().filter(move |spot| spot.side != attacker.side)
+    }
+
     /// Nobody attacks in the very first turn.
     pub(crate) fn can_battle(&self, side: Side) -> bool {
         self.phase == Phase::Main1 && self.turn > 0 && (0..ZONES).any(|zone| self.can_declare_attack(Spot::monster(side, zone)))
@@ -97,18 +117,14 @@ impl Duel {
         self.step = Some(Step::EndBattle);
     }
 
-    /// The monsters this one can attack.
-    pub(crate) fn attackable(&self, attacker: Spot) -> Vec<Spot> {
-        (0..ZONES).map(|zone| Spot::monster(attacker.side.other(), zone)).filter(|&spot| self.can_be_attacked(spot)).collect()
-    }
-
     pub(crate) fn can_be_attacked(&self, spot: Spot) -> bool {
         self.monster(spot).is_some() && self.allows(Act::BeAttacked(spot))
     }
 
     /// Whether it can go at the other player.
     pub(crate) fn attacks_directly(&self, attacker: Spot) -> bool {
-        self.attackable(attacker).is_empty() || self.rules_at(attacker).is_some_and(|rules| (rules.fighting.directly)(self, attacker))
+        let ignores_monsters = self.rules_at(attacker).is_some_and(|rules| (rules.fighting.directly)(self, attacker));
+        self.attackable(attacker).is_empty() || ignores_monsters && self.drawn_to(attacker).is_empty()
     }
 
     fn others(&self, attacker: Spot) -> (usize, usize) {
@@ -247,7 +263,11 @@ impl Duel {
             self.call_off_attack(spot);
             return false;
         }
-        let is_good = target.map_or_else(|| self.attacks_directly(spot), |target| self.is_still_there(&target));
+        let drawn = self.drawn_to(spot);
+        let is_good = target.map_or_else(
+            || self.attacks_directly(spot),
+            |target| self.is_still_there(&target) && (drawn.is_empty() || drawn.contains(&target.spot)),
+        );
         if is_good && self.others(spot) == others {
             return true;
         }
@@ -260,6 +280,8 @@ impl Duel {
         let targets = self.attackable(attacker.spot);
         if targets.is_empty() {
             self.aim(None);
+        } else if let [only] = self.drawn_to(attacker.spot)[..] {
+            self.aim(Some(only));
         } else if self.attacks_directly(attacker.spot) {
             let answered = move |duel: &mut Duel, choice| match choice {
                 Choice::Yes => duel.aim(None),

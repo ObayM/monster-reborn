@@ -272,6 +272,8 @@ pub struct Duel {
     /// cards of the chain that leave the table when it's over
     pub(crate) used_up: Vec<(Spot, Card)>,
     pub(crate) fight: Option<Fight>,
+    /// cards that don't work until the turn ends
+    pub(crate) negated_today: Vec<fn(&Duel, Spot) -> bool>,
     pub(crate) last_number: u32,
     /// until the turn ends, what would add to a monster takes away and the other way round
     pub(crate) is_reversed: bool,
@@ -316,6 +318,7 @@ impl Duel {
             picking_for: 0,
             used_up: Vec::new(),
             fight: None,
+            negated_today: Vec::new(),
             last_number: 0,
             is_reversed: false,
             revivable: Vec::new(),

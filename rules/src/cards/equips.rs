@@ -1,3 +1,4 @@
+use super::names::is_harpie;
 use super::{upkeep, Cards};
 use crate::card::{Attribute, Race};
 use crate::duel::Duel;
@@ -67,6 +68,48 @@ pub const CARDS: Cards = &[
         },
     ),
     (
+        "Dragonic Attack",
+        Rules {
+            makes: Some(|duel, from, spot| (duel.equipped(from) == Some(spot)).then_some(Race::Dragon)),
+            ..equip(|duel, from, spot| duel.race_without(spot, from) == Race::Warrior, |_, _, _| Change::Add(500, 500))
+        },
+    ),
+    (
+        "Lightning Blade",
+        Rules {
+            change: Some(|duel, _, spot| if duel.attribute(spot) == Attribute::Water { Change::Add(-500, 0) } else { Change::Nothing }),
+            ..equip(|duel, _, spot| duel.race(spot) == Race::Warrior, |_, _, _| Change::Add(800, 0))
+        },
+    ),
+    ("Cyber Shield", equip(|duel, _, spot| is_harpie(duel, spot), |_, _, _| Change::Add(500, 0))),
+    (
+        "7 Completed",
+        equip_and_ask(
+            Targets::Option(2),
+            |duel, _, spot| duel.race(spot) == Race::Machine,
+            |duel, from, _| match duel.state(from) {
+                Some(state) if state.option == 1 => Change::Add(0, 700),
+                _ => Change::Add(700, 0),
+            },
+        ),
+    ),
+    (
+        "Scroll of Bewitchment",
+        equip_and_ask(
+            Targets::Ask(|duel, by| {
+                let now = duel.target(by).map(|target| duel.attribute(target));
+                let choices = Attribute::ALL.into_iter().filter(|&attribute| Some(attribute) != now).collect();
+                duel.ask_attribute(by.user, by, choices, |duel, by, attribute| {
+                    if let Some(state) = duel.own_state(by) {
+                        state.attribute = Some(attribute);
+                    }
+                });
+            }),
+            anyone,
+            |duel, from, _| duel.state(from).and_then(|state| state.attribute).map_or(Change::Nothing, Change::Attribute),
+        ),
+    ),
+    (
         "Black Pendant",
         Rules {
             on: &[(On::LeftTable, Effect { run: |duel, by| duel.damage(by.user.other(), 500), ..EFFECT })],
@@ -81,17 +124,23 @@ pub const CARDS: Cards = &[
 ];
 
 /// A card for a face-up monster that fits, and what it does to it.
-const fn equip(fits: fn(&Duel, Spot, Spot) -> bool, change: fn(&Duel, Spot, Spot) -> Change) -> Rules {
-    let effect = Effect {
-        target: Targets::OnTable(|duel, by, spot| by.spot.is_some_and(|equip| duel.can_equip(equip, spot))),
-        always_runs: true,
-        run: |duel, by| duel.equip(by),
-        ..EFFECT
-    };
-    Rules { equip: Some(Equip { fits, sticks: false, change }), ..used(effect) }
+pub(super) const fn equip(fits: fn(&Duel, Spot, Spot) -> bool, change: fn(&Duel, Spot, Spot) -> Change) -> Rules {
+    equip_and_ask(Targets::None, fits, change)
 }
 
-fn anyone(_: &Duel, _: Spot, _: Spot) -> bool {
+/// The same with something else to decide.
+const fn equip_and_ask(also: Targets, fits: fn(&Duel, Spot, Spot) -> bool, change: fn(&Duel, Spot, Spot) -> Change) -> Rules {
+    Rules { equip: Some(Equip { fits, sticks: false, change }), ..used(Effect { also, ..PUT_ON }) }
+}
+
+pub(super) const PUT_ON: Effect = Effect {
+    target: Targets::OnTable(|duel, by, spot| by.spot.is_some_and(|equip| duel.can_equip(equip, spot))),
+    always_runs: true,
+    run: |duel, by| duel.equip(by),
+    ..EFFECT
+};
+
+pub(super) fn anyone(_: &Duel, _: Spot, _: Spot) -> bool {
     true
 }
 

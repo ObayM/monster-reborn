@@ -50,6 +50,11 @@ pub enum Race {
     Reptile,
 }
 
+impl Attribute {
+    pub const ALL: [Attribute; 6] =
+        [Attribute::Light, Attribute::Dark, Attribute::Water, Attribute::Fire, Attribute::Earth, Attribute::Wind];
+}
+
 impl Race {
     pub const ALL: [Race; 20] = {
         use Race::*;

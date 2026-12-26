@@ -51,7 +51,6 @@ fn read_name(name: &[u8]) -> String {
 }
 
 fn card_kind(p: u32) -> Kind {
-    use Attribute::*;
     let (icon, race) = (p >> 17 & 7, p >> 20 & 31);
     match race {
         21 => Kind::Trap(match icon {
@@ -69,7 +68,7 @@ fn card_kind(p: u32) -> Kind {
         }),
         _ => Kind::Monster(Stats {
             race: Race::ALL.get((race as usize).wrapping_sub(1)).copied().unwrap_or_default(),
-            attribute: [Light, Dark, Water, Fire, Earth, Wind].get((p >> 29).wrapping_sub(1) as usize).copied().unwrap_or_default(),
+            attribute: Attribute::ALL.get((p >> 29).wrapping_sub(1) as usize).copied().unwrap_or_default(),
             level: (p >> 25 & 15) as u8,
             attack: (p >> 9 & 0x1ff) as u16 * 10,
             defense: (p & 0x1ff) as u16 * 10,
@@ -400,7 +399,11 @@ fn compare(
                     "special-defense" => Some(Move::SummonItself { hand: number, tributes: Tributes::None, position: Position::Defense }),
                     "flip" => Some(Move::FlipSummon { zone: number }),
                     "defense" | "offense" => Some(Move::ChangePosition { zone: number }),
-                    "attack" => Some(Move::Attack { zone: number, target: None }),
+                    // when a card draws the attack to one monster, the original doesn't ask
+                    "attack" => match duel.drawn_to(read_spot(answer.1, answer.2, number))[..] {
+                        [Spot { zone: Zone::Monster(target), .. }] => Some(Move::Attack { zone: number, target: Some(target) }),
+                        _ => Some(Move::Attack { zone: number, target: None }),
+                    },
                     "battle" => Some(Move::BeginBattle),
                     "main2" => Some(Move::EndBattle),
                     "end" => Some(Move::EndTurn),
@@ -479,6 +482,7 @@ fn answer_to(duel: &Duel, answer: &Choice, said_yes: &mut bool) -> Option<Move> 
         (Ask::Option(..), "button") => Some(Move::Choose(Picked::Option(number))),
         (Ask::Coin, "heads") => Some(Move::Choose(Picked::Heads)),
         (Ask::Coin, "tails") => Some(Move::Choose(Picked::Tails)),
+        (Ask::Attribute(_), "attribute") => Some(Move::Choose(Picked::Attribute(Attribute::ALL[number]))),
         (Ask::Race, "type") => Some(Move::Choose(Picked::Race(Race::ALL[number]))),
         (Ask::Card(cards), "pick") => cards.get(number).map(|&card| Move::Choose(Picked::Card(card))),
         (Ask::Discard, "card") => Some(Move::Discard { hand: number }),
@@ -576,6 +580,7 @@ fn possible(duel: &Duel, moves: &[Move], picking: &Option<Picking>, said_yes: bo
             Ask::Player(_) => possible.extend([choice("button", me, 0, 0), choice("button", me, 0, 1)]),
             Ask::Option(_, count) => possible.extend((0..*count).map(|option| choice("button", me, 0, option))),
             Ask::Coin => possible.extend([choice("heads", me, 0, 0), choice("tails", me, 0, 1)]),
+            Ask::Attribute(choices) => possible.extend(choices.iter().map(|&attribute| choice("attribute", me, 0, attribute as usize))),
             Ask::Race => possible.extend((0..Race::ALL.len()).map(|race| choice("type", me, 0, race))),
             Ask::Position(..) => possible.extend([choice("attack-position", me, 0, 0), choice("defense-positio", me, 0, 1)]),
         }

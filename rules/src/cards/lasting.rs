@@ -1,5 +1,5 @@
 use super::{upkeep, Cards};
-use crate::effect::{used, Act, Duty, Effect, Nature, Rules, Targets, EFFECT};
+use crate::effect::{used, Act, Duty, Effect, Rules, Targets, EFFECT};
 
 pub const CARDS: Cards = &[
     (
@@ -46,12 +46,12 @@ pub const CARDS: Cards = &[
     (
         "DNA Surgery",
         Rules {
-            makes: Some(|duel, from, _| duel.state(from)?.declared),
+            makes: Some(|duel, from, _| duel.state(from)?.race),
             ..used(Effect {
                 target: Targets::Ask(|duel, by| {
                     duel.ask_race(by.user, by, |duel, by, race| {
                         if let Some(state) = duel.own_state(by) {
-                            state.declared = Some(Nature::Race(race));
+                            state.race = Some(race);
                         }
                     });
                 }),

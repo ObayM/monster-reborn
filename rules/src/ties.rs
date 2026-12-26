@@ -1,6 +1,6 @@
-use crate::card::CardId;
+use crate::card::{CardId, Kind};
 use crate::duel::{Duel, Event, Side};
-use crate::effect::{Act, Use};
+use crate::effect::{Act, Moment, Use};
 use crate::table::{Spot, Zone};
 use crate::worth::Change;
 
@@ -43,25 +43,44 @@ impl Duel {
         ties.filter_map(|tie| if let Tie::Equip(equip) = tie { Some(*equip) } else { None })
     }
 
-    /// Puts the equip card that's being used on its target. Without one it's used up.
+    /// Puts the equip card that's being used on its target. Without one it's used up, like a trap that doesn't work.
     pub fn equip(&mut self, by: &Use) {
         let Some(equip) = by.spot.filter(|_| self.is_there(by)) else { return };
-        match self.target(by).filter(|&monster| self.can_equip(equip, monster)) {
+        let is_lost = matches!(self.kind(by.card), Kind::Trap(_)) && self.chain.last().is_some_and(|link| self.is_stopped(link));
+        let fits = |&monster: &Spot| !is_lost && self.can_equip(equip, monster) && self.allows(Act::Target(monster, by.card));
+        match self.target(by).filter(fits) {
             Some(monster) => {
-                if let Some(equipped) = self.monster_mut(monster) {
-                    equipped.ties.push(Tie::Equip(equip));
-                    self.events.push(Event::Equipped { equip, monster });
+                if let Some(state) = self.state_mut(equip) {
+                    state.option = by.option;
                 }
+                self.attach(equip, monster);
             }
-            None => {
-                if let Some(link) = self.chain.last_mut() {
-                    link.is_used_up = true;
-                }
-            }
+            None => self.use_up(),
         }
     }
 
-    pub(crate) fn untie(&mut self, equip: Spot) {
+    /// The card that's being used goes to the graveyard even if it's one that stays.
+    pub fn use_up(&mut self) {
+        if let Some(link) = self.chain.last_mut() {
+            link.is_used_up = true;
+        }
+    }
+
+    /// Puts a card on a monster, wherever it was before. What it counts begins anew.
+    pub fn attach(&mut self, equip: Spot, monster: Spot) {
+        self.untie(equip);
+        if let Some(state) = self.state_mut(equip) {
+            state.turns = 0;
+            state.put_on = Some(monster.side);
+        }
+        if let Some(equipped) = self.monster_mut(monster) {
+            equipped.ties.push(Tie::Equip(equip));
+            self.events.push(Event::Equipped { equip, monster });
+            self.happened(Moment::Equipped);
+        }
+    }
+
+    pub fn untie(&mut self, equip: Spot) {
         for monster in self.players.iter_mut().flat_map(|player| player.monsters.iter_mut().flatten()) {
             monster.ties.retain(|&tie| tie != Tie::Equip(equip));
         }
@@ -121,11 +140,12 @@ impl Duel {
     /// Equips stay only on a face-up monster they fit, and every monster lies with the player it fights for. Whether
     /// something had to be done.
     pub(crate) fn settle_monster(&mut self, spot: Spot) -> bool {
-        let Some(monster) = self.monster(spot) else { return false };
-        let is_face_up = monster.position.is_face_up();
+        if !self.is_face_up(spot) {
+            self.keep_controller(spot);
+        }
         for equip in self.equips(spot).collect::<Vec<_>>() {
-            let sticks = is_face_up && self.rules_at(equip).and_then(|rules| rules.equip).is_some_and(|rule| rule.sticks);
-            if !sticks && !self.can_equip(equip, spot) {
+            let stays = self.rules_at(equip).and_then(|rules| rules.equip).is_none_or(|rule| rule.sticks) || self.can_equip(equip, spot);
+            if !stays || !self.is_face_up(spot) || !self.allows(Act::Carry(spot)) {
                 self.destroy(&[equip]);
             }
         }
@@ -134,15 +154,31 @@ impl Duel {
             return false;
         }
         match self[side].free_zone() {
-            Some(zone) => {
-                let monster = self[spot.side].monsters.iter_mut().enumerate().find(|(i, _)| Zone::Monster(*i) == spot.zone);
-                let monster = monster.and_then(|(_, monster)| monster.take());
-                self[side].monsters[zone] = monster;
-                self.events.push(Event::ChangedSides { from: spot, to: Spot::monster(side, zone) });
-            }
+            Some(zone) => self.move_monster(spot, Spot::monster(side, zone)),
             None => self.destroy(&[spot]),
         }
         true
+    }
+
+    /// A monster that's turned face down stays with the player an equip card gave it to, and the card has nothing to do
+    /// with it any more.
+    fn keep_controller(&mut self, spot: Spot) {
+        let ties = self.monster(spot).map_or(&[][..], |monster| &monster.ties);
+        let given = ties.iter().enumerate().rev().find_map(|(i, tie)| match (tie, self.change_by(tie, spot)) {
+            (Tie::Equip(equip), change @ Change::Control(_)) => Some((i, self.card_at(*equip)?.id, change)),
+            _ => None,
+        });
+        let since = self.next_number();
+        if let (Some((i, by, change)), Some(monster)) = (given, self.monster_mut(spot)) {
+            monster.ties[i] = Tie::Mark(Mark { by, change, turns: None, is_doomed: false, since });
+        }
+    }
+
+    /// To a free zone of the other player.
+    fn move_monster(&mut self, from: Spot, to: Spot) {
+        let (Zone::Monster(old), Zone::Monster(new)) = (from.zone, to.zone) else { return };
+        self[to.side].monsters[new] = self[from.side].monsters[old].take();
+        self.note(Event::ChangedSides { from, to });
     }
 
     /// The player this monster fights for.

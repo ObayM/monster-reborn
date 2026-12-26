@@ -28,7 +28,7 @@ pub use battle::Fight;
 pub use card::{Attribute, Card, CardId, CardInfo, CardTable, Kind, Race, Spell, Stats, Trap};
 pub use chain::Link;
 pub use duel::{Deck, Duel, Event, Monster, Outcome, Phase, Player, Position, Side, SpellCard, HAND_LIMIT, START_HAND, START_LIFE, ZONES};
-pub use effect::{Act, How, Moment, Nature, OwnSummon, Rules, SpecialOnly, Target, Use};
+pub use effect::{Act, How, Moment, OwnSummon, Rules, SpecialOnly, Target, Use};
 pub use fighting::{Fighter, Fighting};
 pub use moves::{IllegalMove, Move, Tributes};
 pub use question::{Ask, Choice, Question};

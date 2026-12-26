@@ -14,7 +14,7 @@ pub const CARDS: Cards = &[
     (
         "Imperial Order",
         Rules {
-            negates: Some(|duel, _, spot| duel.card_at(spot).is_some_and(|card| matches!(duel.kind(card), Kind::Spell(_)))),
+            negates: Some(|duel, _, spot| duel.spell(spot).is_some_and(|spell| !matches!(duel.kind(spell.card), Kind::Trap(_)))),
             standby: upkeep::<700>(),
             ..used(EFFECT)
         },

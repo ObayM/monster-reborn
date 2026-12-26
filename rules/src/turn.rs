@@ -96,7 +96,7 @@ impl Duel {
         let cards = on_table.chain(graveyards.map(|&card| (None, Some(card)))).enumerate();
         let duties = cards.filter_map(|(place, (spot, card))| {
             let card = card?;
-            let rules = self.rules(card);
+            let rules = spot.map_or(Some(self.rules(card)), |spot| self.rules_at(spot))?;
             let duty = match phase {
                 Phase::Standby => &rules.standby,
                 Phase::Battle => &rules.battle_end,
@@ -192,6 +192,7 @@ impl Duel {
         }
         self.count_down_marks();
         self.is_reversed = false;
+        self.negated_today.clear();
         self.active = self.active.other();
         self.turn += 1;
         self.begin_turn();
