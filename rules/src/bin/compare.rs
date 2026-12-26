@@ -18,13 +18,14 @@ fn main() {
         process::exit(2)
     };
     let cards = card_table(&props, &names);
+    let names: Vec<String> = names.as_chunks::<64>().0.iter().map(|name| read_name(name)).collect();
     let (mut duels, mut questions, mut different, mut unfinished) = (0, 0, 0, 0);
     let mut seen: BTreeMap<String, usize> = BTreeMap::new();
     for path in args {
         let text = String::from_utf8_lossy(&fs::read(&path).expect("recording")).into_owned();
         for (number, duel) in split_duels(&text).into_iter().enumerate() {
             duels += 1;
-            match compare(&cards, &duel, &mut questions, &mut seen) {
+            match compare(&cards, &names, &duel, &mut questions, &mut seen) {
                 Ok(true) => {}
                 Ok(false) => unfinished += 1,
                 Err(why) => {
@@ -42,10 +43,13 @@ fn main() {
 fn card_table(props: &[u8], names: &[u8]) -> CardTable {
     let cards = props.as_chunks::<4>().0.iter().zip(names.as_chunks::<64>().0);
     let info = cards.map(|(bytes, name)| {
-        let name: String = name.iter().take_while(|&&byte| byte != 0).map(|&byte| byte as char).collect();
-        CardInfo::new(&name, card_kind(u32::from_le_bytes(*bytes)))
+        CardInfo::new(&read_name(name), card_kind(u32::from_le_bytes(*bytes)))
     });
     CardTable::new(info.collect())
+}
+
+fn read_name(name: &[u8]) -> String {
+    name.iter().take_while(|&&byte| byte != 0).map(|&byte| byte as char).collect()
 }
 
 fn card_kind(p: u32) -> Kind {
@@ -339,7 +343,13 @@ impl Picking {
 }
 
 /// Whether the duel was played to its end, or what's different.
-fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize, seen: &mut BTreeMap<String, usize>) -> Result<bool> {
+fn compare(
+    cards: &CardTable,
+    names: &[String],
+    recorded: &Recorded,
+    questions: &mut usize,
+    seen: &mut BTreeMap<String, usize>,
+) -> Result<bool> {
     let Some(first) = recorded.questions.first() else { return Ok(false) };
     let decks = [0, 1].map(|p| {
         let player = &first.players[p];
@@ -420,7 +430,7 @@ fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize, seen: 
             if duel.shuffles_expected() > 0 {
                 return fail(format!("after {answer:?} the original shuffled {} times more", duel.shuffles_expected()));
             }
-            count(&duel.take_events(), chosen, &duel, seen);
+            count(names, &duel.take_events(), chosen, &duel, seen);
         }
     }
 
@@ -459,7 +469,7 @@ fn answer_to(duel: &Duel, answer: &Choice, said_yes: &mut bool) -> Option<Move> 
     }
 }
 
-fn count(events: &[Event], played: Move, duel: &Duel, seen: &mut BTreeMap<String, usize>) {
+fn count(names: &[String], events: &[Event], played: Move, duel: &Duel, seen: &mut BTreeMap<String, usize>) {
     let mut add = |what: &str| *seen.entry(what.to_string()).or_default() += 1;
     let in_battle = matches!(played, Move::Attack { .. });
     for event in events {
@@ -473,7 +483,7 @@ fn count(events: &[Event], played: Move, duel: &Duel, seen: &mut BTreeMap<String
             Event::Destroyed { .. } => add(if in_battle { "destroyed in battle" } else { "destroyed" }),
             Event::Discarded { .. } => add("discarded"),
             Event::Attacked { target, .. } => add(if target.is_some() { "attacked a monster" } else { "attacked directly" }),
-            Event::Used { card, .. } => add(&format!("used {}", card.id)),
+            Event::Used { card, .. } => add(&format!("used {}", names[card.id as usize])),
             Event::Negated { .. } => add("negated"),
             Event::Equipped { .. } => add("equipped"),
             Event::ToHand { .. } => add("back to the hand"),
