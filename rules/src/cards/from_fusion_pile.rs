@@ -66,9 +66,9 @@ pub const CARDS: Cards = &[
     (
         "Wroughtweiler",
         on_flip(Effect {
-            can_use: |duel, by| from_play(duel, by.user).len() >= 2,
+            can_use: |duel, by| materials_buried(duel, by.user).len() >= 2,
             run: |duel, by| {
-                let cards = from_play(duel, by.user);
+                let cards = materials_buried(duel, by.user);
                 if cards.len() >= 2 {
                     duel.ask_cards(by.user, by, cards, 2, false, |duel, _, picked| {
                         picked.into_iter().for_each(|card| duel.graveyard_to_hand(card));
@@ -84,7 +84,7 @@ fn pile(duel: &Duel, side: Side) -> Vec<Card> {
     duel[side].fusions.clone()
 }
 
-/// What's in their graveyard that got there from the table or as fusion material.
-fn from_play(duel: &Duel, side: Side) -> Vec<Card> {
-    duel[side].graveyard.iter().copied().filter(|&card| duel.came_from_play(card)).collect()
+/// What's in their graveyard that got there as fusion material.
+fn materials_buried(duel: &Duel, side: Side) -> Vec<Card> {
+    duel[side].graveyard.iter().copied().filter(|&card| duel.was_material(card)).collect()
 }

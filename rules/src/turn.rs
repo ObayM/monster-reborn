@@ -422,7 +422,8 @@ impl Duel {
                 monster.state.has_fought = false;
             }
             for spell in player.spells.iter_mut().chain([&mut player.field]).flatten() {
-                let is_ready = are_spells_ready || matches!(self.cards.info(spell.card.id).kind, Kind::Trap(_));
+                let kind = self.cards.info(spell.card.id).kind;
+                let is_ready = !kind.is_monster() && (are_spells_ready || matches!(kind, Kind::Trap(_)));
                 spell.ready |= !spell.face_up && is_ready;
                 spell.state.was_used = false;
             }

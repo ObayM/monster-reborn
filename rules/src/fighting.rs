@@ -25,6 +25,8 @@ pub struct Fighting {
     pub result: fn(&mut Duel, &mut Fighter, &mut Fighter),
     /// what it does once the damage is dealt, without going on the chain
     pub after_damage: fn(&mut Duel, &Fighter, &Fighter),
+    /// while it holds a monster, the other player loses what its own player does
+    pub shares_damage: bool,
     /// the same just before beaten monsters go to the graveyard
     pub at_the_end: fn(&mut Duel, &Fighter, &Fighter),
     /// what it does when it's all over and it's still there
@@ -41,6 +43,7 @@ pub const PLAIN: Fighting = Fighting {
     against: |_, _, _| Change::Nothing,
     result: |_, _, _| {},
     after_damage: |_, _, _| {},
+    shares_damage: false,
     at_the_end: |_, _, _| {},
     afterwards: |_, _| {},
 };

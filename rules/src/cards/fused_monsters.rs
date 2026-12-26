@@ -52,7 +52,7 @@ fn gives_up_instead(duel: &mut Duel, me: &mut Fighter, _: &mut Fighter) {
 }
 
 pub const CARDS: Cards = &[
-    ("Relinquished", ABSORBING),
+    ("Relinquished", Rules { fighting: Fighting { result: gives_up_instead, shares_damage: true, ..PLAIN }, ..ABSORBING }),
     (
         "Thousand-Eyes Restrict",
         Rules { forbids: Some(|_, own, act| matches!(act, Act::ChangePosition(spot) | Act::Attack(spot) if spot != own)), ..ABSORBING },

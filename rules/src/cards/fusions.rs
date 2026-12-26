@@ -106,8 +106,8 @@ pub const CARDS: Cards = &[
         "Monster Eye",
         Rules {
             power: Some(Effect {
-                can_use: |duel, by| duel[by.user].life >= 1000 && polymerization_buried(duel, by.user),
-                cost: Cost::Other(|duel, by| duel.lose_life(by.user, 1000)),
+                can_use: |duel, by| polymerization_buried(duel, by.user),
+                cost: Cost::Life(1000),
                 run: |duel, by| {
                     // the original looks for the cards with the numbers of the two spells, which are other ones
                     let find = |name| duel[by.user].graveyard.iter().rev().copied().find(|&card| duel.name(card) == name);
@@ -242,9 +242,10 @@ fn fuse(duel: &mut Duel, by: &Use, fusion: Card, picked: &[Spot]) {
             if banishes {
                 duel.remove(card);
             } else {
-                duel.material_to_graveyard(card);
+                duel.hand_to_graveyard(card);
             }
         }
+        duel.count_as_material(card);
     }
     duel.ask_position(by.user, by, fusion, Position::Defense, move |duel, by, position| {
         duel.special_summon(by.user, fusion, position);
@@ -284,7 +285,7 @@ fn buried_materials(duel: &Duel, side: Side, fusion: Card) -> Option<Vec<Card>> 
     if !duel.can_special_summon(side) || zones < recipe.len() {
         return None;
     }
-    let can_come = |&card: &Card| duel.came_from_play(card) && duel.is_revivable(side, card);
+    let can_come = |&card: &Card| duel.was_material(card) && duel.is_revivable(side, card);
     let mut found: Vec<Card> = Vec::new();
     let mut has_substitute = false;
     for &material in recipe.iter().rev() {

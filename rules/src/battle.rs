@@ -496,8 +496,12 @@ impl Duel {
             if let Some(target) = target {
                 duel.battle_damage(attacker.side(), attacker.damage, if attacker.hurts_itself { &attacker } else { &target });
             }
+            duel.share_damage(&attacker);
             let (side, damage) = target.map_or((attacker.side().other(), direct_damage), |target| (target.side(), target.damage));
             duel.battle_damage(side, damage, &attacker);
+            if let Some(target) = target {
+                duel.share_damage(&target);
+            }
         });
     }
 
@@ -511,6 +515,12 @@ impl Duel {
             self.trigger_all(On::OwnMonsterDealtDamage, by.side(), None);
         }
         self.happened(Moment::BattleDamage(side));
+    }
+
+    fn share_damage(&mut self, me: &Fighter) {
+        if self.rules(me.card).fighting.shares_damage && self.absorbed(me.spot).is_some() {
+            self.damage(me.side().other(), me.damage);
+        }
     }
 
     fn after_damage(&mut self) {

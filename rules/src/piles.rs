@@ -136,15 +136,15 @@ impl Duel {
         }
     }
 
-    /// From the hand, for a fusion.
-    pub fn material_to_graveyard(&mut self, card: Card) {
-        if self.leave_pile(card) && self.bury(card) {
-            self.from_play.push(card);
+    /// A card that was just given up for a fusion, if it got to the graveyard.
+    pub fn count_as_material(&mut self, card: Card) {
+        if self.is_in_graveyard(card) {
+            self.materials.push(card);
         }
     }
 
-    pub fn came_from_play(&self, card: Card) -> bool {
-        self.from_play.contains(&card)
+    pub fn was_material(&self, card: Card) -> bool {
+        self.materials.contains(&card)
     }
 
     /// A monster that's only special summoned was out the way it's meant to be.
@@ -230,7 +230,7 @@ impl Duel {
             return false;
         }
         self[card.owner].fallen.retain(|&other| other != card);
-        self.from_play.retain(|&other| other != card);
+        self.materials.retain(|&other| other != card);
         self[card.owner].graveyard.push(card);
         self.note(Event::Buried { card });
         self.trigger(On::Buried, card, card.owner, None);
@@ -306,9 +306,9 @@ impl Duel {
 
     pub fn removed_to_graveyard(&mut self, card: Card) {
         if self[card.owner].removed.contains(&card) && self.leave_pile(card) {
-            let was_in_play = self.came_from_play(card);
-            if self.bury(card) && was_in_play {
-                self.from_play.push(card);
+            let was_material = self.was_material(card);
+            if self.bury(card) && was_material {
+                self.materials.push(card);
             }
         }
     }
