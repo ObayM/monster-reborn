@@ -280,10 +280,10 @@ impl Duel {
         self.take_all_off_table(spots, Leaving::Buried);
     }
 
-    /// Puts a card on top of its owner's deck. Whether it got there.
-    pub fn return_to_deck(&mut self, spot: Spot) -> bool {
-        let can_leave = self.can_leave(spot, Leaving::ToDeck);
-        self.take_all_off_table(&[spot], Leaving::ToDeck);
+    /// Puts cards on top of their owners' decks. Whether they all got there.
+    pub fn return_to_deck(&mut self, spots: &[Spot]) -> bool {
+        let can_leave = spots.iter().all(|&spot| self.can_leave(spot, Leaving::ToDeck));
+        self.take_all_off_table(spots, Leaving::ToDeck);
         can_leave
     }
 
@@ -307,6 +307,17 @@ impl Duel {
 
     pub fn tribute(&mut self, spot: Spot) {
         self.together(|duel| duel.take_off_table(spot, Leaving::Tributed, &[]));
+    }
+
+    /// Nobody knows any more which of these monsters is which, as far as they're face down.
+    pub fn shuffle_set_monsters(&mut self, side: Side, cards: &[Card]) {
+        let is_hidden = |monster: &Monster| monster.position == Position::Set && cards.contains(&monster.card);
+        let zones: Vec<usize> = self[side].occupied().filter(|(_, monster)| is_hidden(monster)).map(|(zone, _)| zone).collect();
+        let mut monsters: Vec<Monster> = zones.iter().filter_map(|&zone| self[side].monsters[zone].take()).collect();
+        self.random.shuffle_monsters(&mut monsters);
+        for (zone, monster) in zones.into_iter().zip(monsters) {
+            self[side].monsters[zone] = Some(monster);
+        }
     }
 
     pub fn destroy_where(&mut self, which: impl Fn(&Duel, Spot) -> bool) {

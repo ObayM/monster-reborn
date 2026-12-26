@@ -519,6 +519,14 @@ impl Duel {
         });
     }
 
+    /// A card destroys the monsters that were beaten in this fight before that counts.
+    pub fn destroy_beaten_already(&mut self) {
+        let beaten = self.fight.as_mut().map(|fight| std::mem::take(&mut fight.beaten));
+        for (spot, monster) in beaten.unwrap_or_default() {
+            self.put_away(spot, monster.card, Some(monster), Leaving::Destroyed, &[]);
+        }
+    }
+
     /// Both monsters are out of the duel, also when they were beaten.
     pub fn remove_fighters(&mut self) {
         let Some(fight) = &mut self.fight else { return };

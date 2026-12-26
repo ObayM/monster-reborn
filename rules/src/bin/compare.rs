@@ -100,6 +100,13 @@ struct Question {
     rolls: Vec<(usize, usize)>,
 }
 
+impl Question {
+    /// All the monsters by serial, in the order they lie on the table.
+    fn monsters(&self) -> Vec<u8> {
+        self.players.iter().flat_map(|player| player.monsters.iter().flatten()).map(|monster| monster.card.serial).collect()
+    }
+}
+
 #[derive(Default)]
 struct Table {
     life: u16,
@@ -380,7 +387,7 @@ fn compare(
     // the original asks yes or no before a card can be picked
     let mut said_yes = false;
 
-    for question in &recorded.questions {
+    for (place, question) in recorded.questions.iter().enumerate() {
         *questions += 1;
         let fail = |why: String| Err(format!("line {}, turn {}: {why}", question.line, question.turn));
         if let Some(why) = different_table(&duel, question) {
@@ -454,7 +461,8 @@ fn compare(
         if let Some(chosen) = chosen {
             picking = None;
             said_yes = false;
-            duel.expect(question.shuffles.clone(), question.rolls.clone());
+            let then = recorded.questions.get(place + 1).map_or(Vec::new(), Question::monsters);
+            duel.expect(question.shuffles.clone(), question.rolls.clone(), then);
             duel.play(chosen).map_err(|e| e.to_string())?;
             if duel.shuffles_expected() > 0 {
                 return fail(format!("after {answer:?} the original shuffled {} times more", duel.shuffles_expected()));

@@ -285,6 +285,10 @@ impl Duel {
         })
     }
 
+    pub fn shuffle_hands(&mut self) {
+        self.players.iter_mut().for_each(|player| player.shuffle_hand = true);
+    }
+
     pub fn shuffle_deck(&mut self, side: Side) {
         let player = &mut self.players[side as usize];
         self.random.shuffle_cards(player.deck.make_contiguous());

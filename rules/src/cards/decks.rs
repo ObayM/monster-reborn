@@ -80,7 +80,7 @@ pub const CARDS: Cards = &[
                 duel.monster(spot).is_some_and(|monster| spot.side == by.user && monster.card.owner == by.user)
             }),
             run: |duel, by| {
-                if !duel.target(by).is_some_and(|spot| duel.return_to_deck(spot)) {
+                if !duel.target(by).is_some_and(|spot| duel.return_to_deck(&[spot])) {
                     return;
                 }
                 let count = duel[by.user].hand.len();

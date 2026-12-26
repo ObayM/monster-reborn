@@ -27,6 +27,7 @@ mod life;
 mod names;
 mod negating;
 mod next_forms;
+mod new_monsters;
 mod own_strength;
 mod own_summons;
 mod positions;
@@ -73,6 +74,7 @@ const ALL: &[Cards] = &[
     life::CARDS,
     negating::CARDS,
     next_forms::CARDS,
+    new_monsters::CARDS,
     own_strength::CARDS,
     own_summons::CARDS,
     positions::CARDS,

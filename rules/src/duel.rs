@@ -385,10 +385,10 @@ impl Duel {
         &self.lost_monsters
     }
 
-    /// For duels that were played elsewhere: the order of the cards after each of the next shuffles, by serial, and
-    /// what the next coins, dice and random picks give, each after its limit.
-    pub fn expect(&mut self, shuffles: Vec<Vec<u8>>, rolls: Vec<(usize, usize)>) {
-        self.random.expect(shuffles, rolls);
+    /// For duels that were played elsewhere: the order of the cards after each of the next shuffles, by serial,
+    /// what the next coins, dice and random picks give, each after its limit, and in which order the monsters lie then.
+    pub fn expect(&mut self, shuffles: Vec<Vec<u8>>, rolls: Vec<(usize, usize)>, monsters: Vec<u8>) {
+        self.random.expect(shuffles, rolls, monsters);
     }
 
     /// How many of the expected shuffles didn't happen yet.

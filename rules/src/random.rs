@@ -1,4 +1,5 @@
 use crate::card::Card;
+use crate::duel::Monster;
 use std::collections::VecDeque;
 
 /// A small random number generator, so the same seed always gives the same duel.
@@ -8,14 +9,17 @@ pub struct Random {
     /// what happened in a duel that was played elsewhere: shuffles by serial, and coins and dice with their limit
     shuffles: VecDeque<Vec<u8>>,
     rolls: VecDeque<(usize, usize)>,
+    /// where all the monsters lie at the next question
+    monsters: Vec<u8>,
 }
 
 impl Random {
     pub fn new(seed: u64) -> Self {
-        Random { state: seed, shuffles: VecDeque::new(), rolls: VecDeque::new() }
+        Random { state: seed, shuffles: VecDeque::new(), rolls: VecDeque::new(), monsters: Vec::new() }
     }
 
-    pub(crate) fn expect(&mut self, shuffles: Vec<Vec<u8>>, rolls: Vec<(usize, usize)>) {
+    pub(crate) fn expect(&mut self, shuffles: Vec<Vec<u8>>, rolls: Vec<(usize, usize)>, monsters: Vec<u8>) {
+        self.monsters = monsters;
         self.shuffles = shuffles.into();
         self.rolls = rolls.into();
     }
@@ -43,6 +47,14 @@ impl Random {
     pub fn shuffle<T>(&mut self, items: &mut [T]) {
         for i in (1..items.len()).rev() {
             items.swap(i, self.below(i + 1));
+        }
+    }
+
+    pub(crate) fn shuffle_monsters(&mut self, monsters: &mut [Monster]) {
+        if self.monsters.is_empty() {
+            self.shuffle(monsters);
+        } else {
+            monsters.sort_by_key(|monster| self.monsters.iter().position(|&serial| serial == monster.card.serial));
         }
     }
 
