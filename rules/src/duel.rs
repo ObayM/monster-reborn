@@ -110,6 +110,8 @@ pub struct Player {
     pub graveyard: Vec<Card>,
     /// those of them that were beaten in battle this turn
     pub fallen: Vec<Card>,
+    /// those that the opponent's cards sent there from the hand or the deck this turn
+    pub lost: Vec<Card>,
     /// out of the duel
     pub removed: Vec<Card>,
     pub fusions: Vec<Card>,

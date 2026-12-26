@@ -78,7 +78,7 @@ impl Duel {
         let card = self[side].hand.remove(hand);
         let discarded = Event::Discarded { side, card };
         self.events.push(discarded);
-        if self.bury(card) && card.owner == side && self.is_done_to(side) {
+        if self.lose(side, card) && card.owner == side {
             self.trigger(On::Discarded, card, side, None);
         }
         self.watch(discarded);
@@ -106,7 +106,7 @@ impl Duel {
     pub fn discard_from_deck(&mut self, side: Side, count: usize) {
         for _ in 0..count {
             let Some(card) = self[side].deck.pop_front() else { break };
-            if self.bury(card) && self.is_done_to(side) {
+            if self.lose(side, card) {
                 self.trigger(On::DiscardedFromDeck, card, side, None);
             }
         }
@@ -154,6 +154,15 @@ impl Duel {
         self[card.owner].graveyard.contains(&card)
     }
 
+    /// Puts a card this player had into the graveyard. Whether it got there because of the opponent.
+    fn lose(&mut self, side: Side, card: Card) -> bool {
+        let is_lost = self.bury(card) && self.is_done_to(side);
+        if is_lost {
+            self[card.owner].lost.push(card);
+        }
+        is_lost
+    }
+
     /// Puts a card that's nowhere now into its owner's graveyard. Whether it got there.
     pub(crate) fn bury(&mut self, card: Card) -> bool {
         if self.working().any(|spot| self.rules_at(spot).is_some_and(|rules| rules.empties_graveyards)) {
@@ -177,7 +186,7 @@ impl Duel {
     /// Destroys a card in a hand or a deck. It doesn't count as discarded.
     pub fn throw_away(&mut self, card: Card) {
         if self.leave_pile(card) {
-            self.bury(card);
+            self.lose(card.owner, card);
             self.happened(Moment::ThrownAway);
         }
     }
@@ -202,7 +211,8 @@ impl Duel {
     /// This player has it to themselves until the turn ends.
     pub fn steal_from_graveyard(&mut self, side: Side, card: Card) {
         if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) {
-            self.add_to_hand(side, card);
+            self[side].hand.push(card);
+            self.events.push(Event::ToHand { side, card });
             self.mark_player(side, PlayerMark::Stole(card), 0);
         }
     }
