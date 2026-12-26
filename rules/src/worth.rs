@@ -156,7 +156,11 @@ impl Duel {
         match *tie {
             Tie::Mark(mark) if matches!(mark.change, Change::Control(_)) && self.ignores_spells(spot) => {
                 let is_spell = matches!(self.cards.info(mark.by).kind, Kind::Spell(_));
-                if is_spell { Change::Nothing } else { mark.change }
+                if is_spell {
+                    Change::Nothing
+                } else {
+                    mark.change
+                }
             }
             Tie::Mark(mark) => mark.change,
             Tie::Equip(equip) if self.works(equip) && self.card_at(equip).is_some_and(|card| !self.ignores(spot, card)) => {

@@ -194,7 +194,9 @@ impl Duel {
 
     /// Turns a monster face down as it lies. It forgets most of what was done to it.
     pub fn turn_down(&mut self, spot: Spot) {
-        let Some(monster) = self.monster(spot).filter(|monster| monster.position.is_face_up() && !self.is_out_of_reach(spot)) else { return };
+        let Some(monster) = self.monster(spot).filter(|monster| monster.position.is_face_up() && !self.is_out_of_reach(spot)) else {
+            return;
+        };
         let has_flip = self.rules(monster.card).flip.is_some();
         let Some(monster) = self.monster_mut(spot) else { return };
         monster.position = if monster.position.is_attack() { Position::SetInAttack } else { Position::Set };

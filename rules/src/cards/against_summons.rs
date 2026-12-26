@@ -43,11 +43,9 @@ pub const CARDS: Cards = &[
     (
         "Vengeful Bog Spirit",
         Rules {
-            watches: Some(|duel, _, event| {
-                match event {
-                    Event::Summoned { spot, .. } if !duel.ignores_spells(spot) => cannot_attack_now(duel, spot),
-                    _ => {}
-                }
+            watches: Some(|duel, _, event| match event {
+                Event::Summoned { spot, .. } if !duel.ignores_spells(spot) => cannot_attack_now(duel, spot),
+                _ => {}
             }),
             ..used(EFFECT)
         },

@@ -297,7 +297,8 @@ impl Duel {
     pub(crate) fn targets(&self, by: &Use) -> Vec<Target> {
         let on_table = |fits: Fits, is_picked| {
             let is_new = |spot| !by.targets.iter().any(|target| target.spot == Some(spot));
-            let can_pick = |spot| if is_picked { is_new(spot) && self.allows(Act::Target(spot, by.card)) } else { !self.ignores(spot, by.card) };
+            let can_pick =
+                |spot| if is_picked { is_new(spot) && self.allows(Act::Target(spot, by.card)) } else { !self.ignores(spot, by.card) };
             let cards = self.table().filter_map(|spot| Some(Target { card: self.card_at(spot)?, spot: Some(spot) }));
             cards.filter(|target| target.spot.is_some_and(|spot| fits(self, by, spot) && can_pick(spot))).collect()
         };
