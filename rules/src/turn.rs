@@ -116,6 +116,7 @@ impl Duel {
             Step::Duties(last) => match self.next_duty(self.phase, last) {
                 Some((place, by, duty)) => {
                     self.step = Some(Step::Duties(Some(place)));
+                    self.later.retain(|later| later.order != place || later.phase != Some(self.phase) || later.turns > 0);
                     self.duty_of = Some(by.user);
                     (duty.run)(self, &by);
                     self.duty_of = None;
@@ -178,17 +179,23 @@ impl Duel {
         self.later.sort_by_key(|later| later.order);
     }
 
-    /// The card does this in that phase, so many turns after this one. For each player only the first of the same card does it.
+    /// The card does this in that phase, so many turns after this one.
     pub fn do_later(&mut self, by: &Use, phase: Phase, turns: u8, duty: &'static Duty) {
-        if !self.later.iter().any(|later| (later.by.card.id, later.by.user) == (by.card.id, by.user)) {
-            let order = (duty.order, by.user as usize);
-            self.later.push(Later { phase: Some(phase), turns, order, duty, can_start_now: false, by: by.clone() });
+        // the first player's before the other's, and the oldest first
+        let before = self.later.iter().filter(|later| later.by.user == by.user).map(|later| later.order.1 + 1);
+        let order = (duty.order, before.max().unwrap_or(by.user as usize * 1000));
+        self.later.push(Later { phase: Some(phase), turns, order, duty, can_start_now: false, by: by.clone() });
+    }
+
+    /// The card that does what it does in this phase isn't done yet.
+    pub fn go_on_with_duty(&mut self) {
+        if let Some(Step::Duties(Some((order, place)))) = &mut self.step {
+            (*order, *place) = place.checked_sub(1).map_or((order.saturating_sub(1), usize::MAX), |before| (*order, before));
         }
     }
 
     /// Its player can start this once until the turn ends.
     pub fn allow_today(&mut self, by: &Use, effect: &'static Effect) {
-        self.later.retain(|later| (later.by.card.id, later.by.user) != (by.card.id, by.user));
         let by = Use { is_power: true, ..Use::new(by.card, by.user, None, effect) };
         self.later.push(Later { phase: None, turns: 0, order: (0, 0), duty: &LATER, can_start_now: true, by });
     }

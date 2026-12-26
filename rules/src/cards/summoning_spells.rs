@@ -33,7 +33,7 @@ pub const CARDS: Cards = &[
             }),
             always_runs: true,
             run: |duel, by| {
-                let can_summon = duel.can_special_summon(by.user) && !duel[by.user].has_summoned && !duel.is_stopped_now();
+                let can_summon = duel.can_special_summon(by.user) && !duel[by.user].got_monster && !duel.is_stopped_now();
                 let Some(card) = dark_magician(duel, by).filter(|_| can_summon) else {
                     return duel.mark_player(by.user, PlayerMark::NoSummons, 0);
                 };

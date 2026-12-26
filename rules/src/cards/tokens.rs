@@ -75,11 +75,12 @@ pub const CARDS: Cards = &[
                 order: 14,
                 in_graveyard: false,
                 run: |duel, by| {
-                    let Some(spot) = by.spot.filter(|&spot| duel.works(spot) && duel.remembered(spot) == Some(by.card)) else { return };
-                    if duel.can_special_summon(by.user) {
+                    let Some(spot) = by.spot.filter(|&spot| duel.remembered(spot) == Some(by.card)) else { return };
+                    duel.forget(spot, by.card);
+                    if duel.works(spot) && duel.can_special_summon(by.user) {
                         duel.summon_token(by.user, "Insect Monster Token", Position::Attack);
-                        duel.forget(spot, by.card);
                     }
+                    duel.go_on_with_duty();
                 },
             }),
             ..NOTHING

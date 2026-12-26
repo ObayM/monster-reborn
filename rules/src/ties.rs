@@ -243,7 +243,9 @@ impl Duel {
 
     pub fn forget(&mut self, spot: Spot, card: Card) {
         if let Some(monster) = self.monster_mut(spot) {
-            monster.ties.retain(|&tie| tie != Tie::Remembered(card));
+            if let Some(place) = monster.ties.iter().position(|&tie| tie == Tie::Remembered(card)) {
+                monster.ties.remove(place);
+            }
         }
     }
 
