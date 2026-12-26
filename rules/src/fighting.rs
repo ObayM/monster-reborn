@@ -62,6 +62,8 @@ pub struct Fighter {
     pub hurts_itself: bool,
     /// it's destroyed when the fight is over if it's still there
     pub is_doomed: bool,
+    /// a card destroyed in its place
+    pub gives_up: Option<Spot>,
 }
 
 impl Fighter {
@@ -89,7 +91,8 @@ impl Duel {
         let card = self.card_at(spot)?;
         let (attack, defense, is_defending) = (0, 0, false);
         let (is_beaten, damage, hurts_itself, is_doomed) = (false, 0, false, false);
-        Some(Fighter { card, spot, is_attacker, attack, defense, is_defending, is_beaten, damage, hurts_itself, is_doomed })
+        let gives_up = None;
+        Some(Fighter { card, spot, is_attacker, attack, defense, is_defending, is_beaten, damage, hurts_itself, is_doomed, gives_up })
     }
 
     pub fn is_still_there(&self, fighter: &Fighter) -> bool {

@@ -151,6 +151,37 @@ impl Duel {
         true
     }
 
+    /// Takes a monster off the table onto the card being used, which needs room for it among the spells. It stays
+    /// face down if it was.
+    pub fn absorb(&mut self, by: &Use, monster: Spot) {
+        let Some(own) = by.spot.filter(|_| self.is_there(by)) else { return };
+        let Some(zone) = self[by.user].spells.iter().position(Option::is_none) else { return };
+        let Some(taken) = self.monster(monster).filter(|_| !self.is_out_of_reach(monster)).cloned() else { return };
+        self.together(|duel| {
+            duel.untie(monster);
+            if let Zone::Monster(old) = monster.zone {
+                duel[monster.side].monsters[old] = None;
+            }
+            for tie in &taken.ties {
+                if let Tie::Equip(equip) = *tie {
+                    duel.destroy(&[equip]);
+                }
+            }
+            let state = State { laid_by: Some(by.card), ..duel.new_state() };
+            let face_up = taken.position.is_face_up();
+            duel[by.user].spells[zone] = Some(SpellCard { card: taken.card, face_up, ready: false, state });
+            duel.attach(Spot { side: by.user, zone: Zone::Spell(zone) }, own);
+        });
+    }
+
+    /// The monster that was taken onto this one.
+    pub fn absorbed(&self, monster: Spot) -> Option<Spot> {
+        let card = self.card_at(monster)?;
+        let was_taken =
+            |&equip: &Spot| self.is_monster_on_another(equip) && self.state(equip).is_some_and(|state| state.laid_by == Some(card));
+        self.equips(monster).find(was_taken)
+    }
+
     /// The card that lay here is gone.
     pub fn untie(&mut self, from: Spot) {
         self.spare(from, Vec::new());

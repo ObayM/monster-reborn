@@ -522,6 +522,9 @@ impl Duel {
                     _ => Event::Destroyed { spot, card },
                 });
                 let is_buried = self.bury(card);
+                if is_buried {
+                    self.from_play.push(card);
+                }
                 self[card.owner].lost_monster |= is_buried && spot.side == card.owner && spot.monster_zone().is_some();
                 is_buried && why != Leaving::Negated
             }
@@ -535,6 +538,11 @@ impl Duel {
             let was_spent = monster.as_ref().is_some_and(|monster| monster.state.is_spent);
             for (_, effect) in self.rules(card).on.iter().filter(|(on, _)| *on == On::LeftTable) {
                 self.queue(Use { was_spent, ..Use::new(card, card.owner, None, effect) });
+            }
+        }
+        if monster.as_ref().is_some_and(|monster| monster.position.is_face_up()) && !is_token {
+            for (_, effect) in self.rules(card).on.iter().filter(|(on, _)| *on == On::Left) {
+                self.queue(Use::new(card, card.owner, None, effect));
             }
         }
         match why {

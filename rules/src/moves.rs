@@ -147,6 +147,10 @@ impl Duel {
         let can_use = |spot: &Spot| self.usable(side, *spot).is_some_and(|by| !is_locked(by.card));
         let usable = hand.chain(table).map(|zone| Spot { side, zone }).filter(can_use);
         moves.extend(usable.map(|spot| Move::Activate { spot }));
+        let theirs = Spot { side: side.other(), zone: Zone::Field };
+        if self.rules_at(theirs).is_some_and(|rules| rules.is_shared) && self.usable(side, theirs).is_some() {
+            moves.push(Move::Activate { spot: theirs });
+        }
         let left = self.later.iter().filter(|later| later.can_start_now && self.can_use(&later.by));
         moves.extend(left.map(|later| Move::StartNow { card: later.by.card }));
         if self.phase == Phase::Battle {

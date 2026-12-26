@@ -13,6 +13,8 @@ pub struct Rules {
     pub activate: Option<Effect>,
     /// what its player can start in their main phase while it lies face up
     pub power: Option<Effect>,
+    /// the other player can start that too
+    pub is_shared: bool,
     /// what its player can start in their main phase by discarding it
     pub from_hand: Option<Effect>,
     /// what starts when it's turned face up
@@ -98,6 +100,7 @@ pub type TakesAlong = fn(&Duel, Spot, Spot, Leaving) -> bool;
 pub const NOTHING: Rules = Rules {
     activate: None,
     power: None,
+    is_shared: false,
     from_hand: None,
     flip: None,
     on: &[],
@@ -186,6 +189,8 @@ pub enum On {
     ToDefense,
     /// it goes from the table to the graveyard
     LeftTable,
+    /// it leaves a monster zone face up, wherever it goes
+    Left,
     /// it comes to the graveyard from anywhere
     Buried,
     BeatenInBattle,

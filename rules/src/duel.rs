@@ -348,6 +348,8 @@ pub struct Duel {
     pub(crate) is_reversed: bool,
     /// monsters that are only special summoned and were out properly
     pub(crate) revivable: Vec<Card>,
+    /// cards in graveyards that got there from the table or as fusion material
+    pub(crate) from_play: Vec<Card>,
     /// whose card does what it does in this phase right now
     pub(crate) duty_of: Option<Side>,
     /// the first monster that attacked in this battle phase
@@ -409,6 +411,7 @@ impl Duel {
             last_number: 0,
             is_reversed: false,
             revivable: Vec::new(),
+            from_play: Vec::new(),
             duty_of: None,
             first_attacker: None,
             lost_monsters: Vec::new(),

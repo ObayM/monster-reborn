@@ -1,4 +1,4 @@
-use crate::card::Card;
+use crate::card::{Card, Frame};
 use crate::duel::{Duel, Event, Player, Side};
 use crate::effect::{Act, Moment, On, Use};
 use crate::table::{Spot, Zone};
@@ -136,6 +136,38 @@ impl Duel {
         }
     }
 
+    /// From the hand, for a fusion.
+    pub fn material_to_graveyard(&mut self, card: Card) {
+        if self.leave_pile(card) && self.bury(card) {
+            self.from_play.push(card);
+        }
+    }
+
+    pub fn came_from_play(&self, card: Card) -> bool {
+        self.from_play.contains(&card)
+    }
+
+    /// A monster that's only special summoned was out the way it's meant to be.
+    pub fn summoned_properly(&mut self, card: Card) {
+        self.revivable.push(card);
+    }
+
+    pub fn was_summoned_properly(&self, card: Card) -> bool {
+        self.revivable.contains(&card)
+    }
+
+    /// What's forgotten about a card that goes back to a hand or a deck. Whether it's a fusion monster, which goes
+    /// to the fusion pile instead.
+    fn goes_back(&mut self, card: Card) -> bool {
+        self.forget_spared(card);
+        self.revivable.retain(|&other| other != card);
+        let is_fusion = self.printed(card).frame == Frame::Fusion;
+        if is_fusion {
+            self[card.owner].fusions.push(card);
+        }
+        is_fusion
+    }
+
     pub fn remove_from_deck(&mut self, side: Side, count: usize) {
         for _ in 0..count {
             if let Some(card) = self[side].deck.pop_front() {
@@ -198,6 +230,7 @@ impl Duel {
             return false;
         }
         self[card.owner].fallen.retain(|&other| other != card);
+        self.from_play.retain(|&other| other != card);
         self[card.owner].graveyard.push(card);
         self.note(Event::Buried { card });
         self.trigger(On::Buried, card, card.owner, None);
@@ -258,7 +291,7 @@ impl Duel {
     }
 
     pub fn graveyard_to_deck_bottom(&mut self, card: Card) {
-        if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) {
+        if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) && !self.goes_back(card) {
             self[card.owner].deck.push_back(card);
         }
     }
@@ -273,7 +306,10 @@ impl Duel {
 
     pub fn removed_to_graveyard(&mut self, card: Card) {
         if self[card.owner].removed.contains(&card) && self.leave_pile(card) {
-            self.bury(card);
+            let was_in_play = self.came_from_play(card);
+            if self.bury(card) && was_in_play {
+                self.from_play.push(card);
+            }
         }
     }
 
@@ -284,15 +320,18 @@ impl Duel {
     }
 
     pub fn graveyard_into_deck(&mut self, side: Side) {
-        let graveyard = std::mem::take(&mut self[side].graveyard);
-        graveyard.iter().for_each(|&card| self.forget_spared(card));
-        self[side].deck.extend(graveyard);
+        for card in std::mem::take(&mut self[side].graveyard) {
+            if !self.goes_back(card) {
+                self[side].deck.push_back(card);
+            }
+        }
         self.shuffle_deck(side);
     }
 
     pub(crate) fn add_to_deck_top(&mut self, card: Card) {
-        self.forget_spared(card);
-        self[card.owner].deck.push_front(card);
+        if !self.goes_back(card) {
+            self[card.owner].deck.push_front(card);
+        }
     }
 
     pub fn hand_to_deck_top(&mut self, side: Side, hand: usize) {
@@ -305,7 +344,9 @@ impl Duel {
     pub fn hand_to_deck_bottom(&mut self, side: Side, hand: usize) {
         if hand < self[side].hand.len() {
             let card = self[side].hand.remove(hand);
-            self[card.owner].deck.push_back(card);
+            if !self.goes_back(card) {
+                self[card.owner].deck.push_back(card);
+            }
         }
     }
 
@@ -321,7 +362,9 @@ impl Duel {
 
     /// The other player saw it, so the hand is shuffled.
     pub(crate) fn add_to_hand(&mut self, side: Side, card: Card) {
-        self.forget_spared(card);
+        if self.goes_back(card) {
+            return;
+        }
         self[side].hand.push(card);
         self[side].shuffle_hand = true;
         self.events.push(Event::ToHand { side, card });

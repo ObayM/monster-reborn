@@ -544,8 +544,11 @@ impl Duel {
             if let (Some(attacker), Some(target)) = (attacker, target) {
                 attacker.is_doomed |= duel.is_marked(target.spot, Change::DestroysAttackers);
             }
-            for fighter in fighters.into_iter().flatten().filter(|fighter| fighter.is_doomed) {
-                if duel.is_still_there(&fighter) {
+            for fighter in fighters.into_iter().flatten() {
+                if let Some(given) = fighter.gives_up {
+                    duel.destroy(&[given]);
+                }
+                if fighter.is_doomed && duel.is_still_there(&fighter) {
                     duel.destroy(&[fighter.spot]);
                 }
             }
