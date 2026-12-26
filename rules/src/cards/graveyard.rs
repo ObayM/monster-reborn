@@ -1,8 +1,8 @@
-use super::equips::{anyone, equip, PUT_ON};
+use super::equips::PUT_ON;
 use super::Cards;
 use crate::card::Card;
 use crate::duel::{Duel, Position};
-use crate::effect::{used, Act, Cost, Effect, Rules, Settling, Targets, Use, EFFECT};
+use crate::effect::{used, Act, Cost, Effect, Equip, Rules, Settling, Targets, Use, EFFECT, NOTHING};
 use crate::table::{Leaving, Spot};
 use crate::worth::Change;
 
@@ -43,7 +43,8 @@ pub const CARDS: Cards = &[
                 ..PUT_ON
             }),
             takes_along: Some(takes_its_monster),
-            ..equip(anyone, |_, _, _| Change::Nothing)
+            equip: Some(Equip { fits: |_, _, _| false, sticks: true, change: |_, _, _| Change::Nothing }),
+            ..NOTHING
         },
     ),
 ];
