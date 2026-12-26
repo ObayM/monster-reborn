@@ -213,6 +213,9 @@ fn carrier_in_opponents_turn(duel: &Duel, by: &Use) -> Option<Spot> {
 
 fn blow_up(duel: &mut Duel, by: &Use) {
     let Some(monster) = carrier_in_opponents_turn(duel, by) else { return };
+    if duel.ignores_spells(monster) {
+        return by.spot.into_iter().for_each(|sphere| duel.destroy(&[sphere]));
+    }
     let attack = duel.stats(monster).attack;
     duel.destroy(&[monster]);
     duel.damage(by.user.other(), attack);

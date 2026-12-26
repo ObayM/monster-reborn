@@ -54,7 +54,10 @@ pub const CARDS: Cards = &[
     (
         "Nightmare Wheel",
         Rules {
-            forbids: Some(|duel, from, act| matches!(act, Act::Attack(spot) if duel.equipped(from) == Some(spot))),
+            // the original takes it for a spell here
+            forbids: Some(|duel, from, act| {
+                matches!(act, Act::Attack(spot) if duel.equipped(from) == Some(spot) && !duel.ignores_spells(spot))
+            }),
             standby: Some(Duty {
                 order: 9,
                 in_graveyard: false,

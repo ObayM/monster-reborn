@@ -3,7 +3,7 @@ use super::destroying::own_monster;
 use super::names::{is_named, is_token};
 use super::Cards;
 use crate::card::Card;
-use crate::duel::{Duel, Phase, Position};
+use crate::duel::{Duel, Phase, Position, Side};
 use crate::effect::{used, Act, Effect, Moment, Rules, Targets, Use, EFFECT};
 use crate::table::Spot;
 
@@ -135,7 +135,28 @@ fn is_open_to(duel: &Duel, by: &Use, spot: Spot) -> bool {
 
 /// The own monsters that the answered card would fit as well.
 fn others_for_card(duel: &Duel, by: &Use) -> Vec<Spot> {
-    let target = duel.answered(by).and_then(|link| duel.target(&link.by));
-    let others = target.filter(|target| target.side == by.user).map(|_| other_targets(duel, by));
-    others.into_iter().flatten().filter(|&spot| is_open_to(duel, by, spot)).collect()
+    let Some(card) = duel.answered(by).map(|link| &link.by).filter(|card| card.user != by.user) else { return Vec::new() };
+    let first = Spot::monster(Side::A, 0);
+    let mut others = match duel.target(card) {
+        Some(target) if target.side == by.user => other_targets(duel, by),
+        None if first.side == by.user && PICK_NOTHING.contains(&duel.name(card.card)) => {
+            duel.monsters().filter(|&spot| spot != first).collect()
+        }
+        _ => Vec::new(),
+    };
+    others.retain(|&spot| is_open_to(duel, by, spot));
+    others
 }
+
+/// They know their monster without a pick. The original takes that for a pick of the first player's first monster, so this
+/// player can waste a Shift on them.
+const PICK_NOTHING: [&str; 8] = [
+    "Trap Hole",
+    "House of Adhesive Tape",
+    "Eatgaboon",
+    "Negate Attack",
+    "Magic Cylinder",
+    "Enchanted Javelin",
+    "Mask of Weakness",
+    "Sebek's Blessing",
+];
