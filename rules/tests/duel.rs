@@ -13,9 +13,9 @@ fn cards() -> CardTable {
 
 /// Each deck is 40 cards, the given ones on top and small monsters below.
 fn duel(tops: [&[CardId]; 2]) -> Duel {
-    let deck = |owner: Side| {
+    let deck = |owner: Side| -> Deck {
         let ids = tops[owner as usize].iter().copied().chain(std::iter::repeat(SMALL)).take(40);
-        ids.enumerate().map(|(i, id)| Card { serial: i as u8 * 2 + owner as u8, id, owner }).collect()
+        ids.enumerate().map(|(i, id)| Card { serial: i as u8 * 2 + owner as u8, id, owner }).collect::<Vec<_>>().into()
     };
     Duel::new(cards(), [deck(Side::A), deck(Side::B)], Side::A, Random::new(1))
 }

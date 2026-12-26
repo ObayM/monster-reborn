@@ -20,8 +20,8 @@ fn main() {
     let (mut moves, mut turns) = (0u64, 0u64);
     for seed in 0..duels {
         let mut random = Random::new(seed);
-        let decks = [Side::A, Side::B]
-            .map(|owner| (0..40).map(|i| Card { serial: i * 2 + owner as u8, id: random.below(400) as u16, owner }).collect());
+        let mut card = |i, owner| Card { serial: i * 2 + owner as u8, id: random.below(400) as u16, owner };
+        let decks = [Side::A, Side::B].map(|owner| (0..40).map(|i| card(i, owner)).collect::<Vec<_>>().into());
         let mut duel = Duel::new(cards.clone(), decks, if seed % 2 == 0 { Side::A } else { Side::B }, random.clone());
         while duel.outcome().is_none() {
             let legal = duel.legal_moves();

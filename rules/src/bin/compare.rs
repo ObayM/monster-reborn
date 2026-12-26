@@ -2,7 +2,7 @@
 //! checks at every question that the table and everything that can be done are the same.
 
 use rules::{
-    Ask, Attribute, Card, CardInfo, CardTable, Choice as Picked, Duel, Event, How, Kind, Move, Outcome, Phase, Position, Race, Random,
+    Ask, Attribute, Card, CardInfo, CardTable, Choice as Picked, Deck, Duel, Event, How, Kind, Move, Outcome, Phase, Position, Race, Random,
     Side, Spell, Spot, Stats, Trap, Tributes, Zone,
 };
 use std::collections::{BTreeMap, BTreeSet};
@@ -116,6 +116,8 @@ struct Question {
     chain: Vec<u16>,
     /// every shuffle until the next question, by serial
     shuffles: Vec<Vec<u8>>,
+    /// coins, dice and random picks until then: out of how many, and which
+    rolls: Vec<(usize, usize)>,
 }
 
 #[derive(Default)]
@@ -125,12 +127,14 @@ struct Table {
     hand: Vec<Card>,
     deck: Vec<Card>,
     graveyard: Vec<Card>,
+    removed: Vec<Card>,
+    fusions: Vec<Card>,
     monsters: Vec<Option<Monster>>,
     spells: Vec<Option<SpellOrTrap>>,
 }
 
 impl Table {
-    fn parts(&self) -> [String; 6] {
+    fn parts(&self) -> [String; 8] {
         let cards = |what: &str, cards: &[Card]| {
             let cards: Vec<String> = cards.iter().map(|card| format!("{}:{}", card.serial, card.id)).collect();
             format!("{what} {}", cards.join(" "))
@@ -147,6 +151,8 @@ impl Table {
             format!("life {}, has summoned: {}", self.life, self.has_summoned),
             cards("hand", &self.hand),
             cards("graveyard", &self.graveyard),
+            cards("removed", &self.removed),
+            cards("fusions", &self.fusions),
             format!("monsters {}", monsters.collect::<Vec<_>>().join(", ")),
             format!("spells {}", spells.collect::<Vec<_>>().join(", ")),
             cards("deck", &self.deck),
@@ -206,6 +212,10 @@ fn split_duels(text: &str) -> Vec<Recorded> {
         match tag {
             "C" => question.chain = words.iter().map(|word| read_card_id(word)).collect(),
             "S" => question.shuffles.push(words[2..].iter().map(|word| read_card(word).serial).collect()),
+            "R" => {
+                let (limit, value) = rest.split_once(':').unwrap();
+                question.rolls.push((limit.parse().unwrap(), value.parse().unwrap()));
+            }
             "P" => question.players.push(read_table(rest)),
             "O" => {
                 question.kind = words[0].into();
@@ -237,7 +247,7 @@ fn read_card_id(word: &str) -> u16 {
 
 fn read_table(line: &str) -> Table {
     let parts: Vec<Vec<&str>> = line.split('|').map(|part| part.split_whitespace().collect()).collect();
-    let cards = |i: usize| parts[i].iter().map(|word| read_card(word)).collect();
+    let cards = |i: usize| parts.get(i).into_iter().flatten().map(|word| read_card(word)).collect();
     let monster = |word: &&str| {
         if *word == "-" {
             return None;
@@ -274,6 +284,8 @@ fn read_table(line: &str) -> Table {
         hand: cards(1),
         deck: cards(2),
         graveyard: cards(3),
+        removed: cards(6),
+        fusions: cards(7),
         monsters: parts[4].iter().map(monster).collect(),
         spells: parts[5].iter().map(spell).collect(),
     }
@@ -298,6 +310,8 @@ fn table_of(duel: &Duel, number: usize) -> Table {
         hand: player.hand.clone(),
         deck: player.deck.iter().copied().collect(),
         graveyard: player.graveyard.clone(),
+        removed: player.removed.clone(),
+        fusions: player.fusions.clone(),
         monsters: monsters.collect(),
         spells: spells.map(|s| s.map(|s| SpellOrTrap { card: s.card, face_up: s.face_up, ready: s.ready, in_use: s.in_use })).collect(),
     }
@@ -348,7 +362,10 @@ impl Picking {
 /// Whether the duel was played to its end, or what's different.
 fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize, seen: &mut BTreeMap<String, usize>) -> Result<bool> {
     let Some(first) = recorded.questions.first() else { return Ok(false) };
-    let decks = [0, 1].map(|p| first.players[p].hand.iter().chain(&first.players[p].deck).copied().collect());
+    let decks = [0, 1].map(|p| {
+        let player = &first.players[p];
+        Deck { main: player.hand.iter().chain(&player.deck).copied().collect(), fusions: player.fusions.clone() }
+    });
     let mut duel = Duel::new(cards.clone(), decks, side(first.active), Random::new(0));
     let mut picking: Option<Picking> = None;
     // the original asks yes or no before a card can be picked
@@ -422,7 +439,13 @@ fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize, seen: 
             for serials in &question.shuffles {
                 duel.expect_shuffle(serials.clone());
             }
+            for &(limit, value) in &question.rolls {
+                duel.expect_roll(limit, value);
+            }
             duel.play(chosen).map_err(|e| e.to_string())?;
+            if duel.still_expected() > 0 {
+                return fail(format!("after {answer:?} the original shuffled or rolled {} times more", duel.still_expected()));
+            }
             count(&duel.take_events(), chosen, &duel, seen);
         }
     }

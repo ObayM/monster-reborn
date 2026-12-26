@@ -81,6 +81,9 @@ pub struct Player {
     pub deck: VecDeque<Card>,
     /// the last one is the top
     pub graveyard: Vec<Card>,
+    /// out of the duel
+    pub removed: Vec<Card>,
+    pub fusions: Vec<Card>,
     pub monsters: [Option<Monster>; ZONES],
     pub spells: [Option<SpellCard>; ZONES],
     pub field: Option<SpellCard>,
@@ -102,6 +105,18 @@ impl Player {
 
     pub fn has_monsters(&self) -> bool {
         self.occupied().next().is_some()
+    }
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Deck {
+    pub main: Vec<Card>,
+    pub fusions: Vec<Card>,
+}
+
+impl From<Vec<Card>> for Deck {
+    fn from(main: Vec<Card>) -> Self {
+        Deck { main, fusions: Vec::new() }
     }
 }
 
@@ -229,8 +244,8 @@ impl IndexMut<Side> for Duel {
 
 impl Duel {
     /// Begins a duel with decks that are already shuffled, the first card is the top one.
-    pub fn new(cards: CardTable, decks: [Vec<Card>; 2], first: Side, random: Random) -> Self {
-        let players = decks.map(|deck| Player { life: START_LIFE, deck: deck.into(), ..Player::default() });
+    pub fn new(cards: CardTable, decks: [Deck; 2], first: Side, random: Random) -> Self {
+        let players = decks.map(|deck| Player { life: START_LIFE, deck: deck.main.into(), fusions: deck.fusions, ..Player::default() });
         let mut duel = Duel {
             cards,
             players,
@@ -293,6 +308,16 @@ impl Duel {
     /// The next shuffle gives this order, by serial. For duels that were played elsewhere.
     pub fn expect_shuffle(&mut self, serials: Vec<u8>) {
         self.random.expect_shuffle(serials);
+    }
+
+    /// The next coin, die or random pick out of `limit` gives this.
+    pub fn expect_roll(&mut self, limit: usize, value: usize) {
+        self.random.expect_roll(limit, value);
+    }
+
+    /// How many of the expected shuffles and rolls didn't happen yet.
+    pub fn still_expected(&self) -> usize {
+        self.random.still_expected()
     }
 
     /// Everything that happened since the last call.
