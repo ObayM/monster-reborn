@@ -1,3 +1,4 @@
+use super::against_cards::other_targets;
 use super::destroying::own_monster;
 use super::names::is_named;
 use super::Cards;
@@ -128,13 +129,7 @@ fn is_open_to(duel: &Duel, by: &Use, spot: Spot) -> bool {
 
 /// The own monsters that the answered card would fit as well.
 fn others_for_card(duel: &Duel, by: &Use) -> Vec<Spot> {
-    let Some(link) = duel.answered(by).filter(|link| link.by.user != by.user && !duel.kind(link.by.card).is_monster()) else {
-        return Vec::new();
-    };
-    match duel.all_targets(&link.by).first() {
-        Some(&target) if own_monster(duel, by, target) => {
-            duel.fitting(&link.by).into_iter().filter(|&spot| is_open_to(duel, by, spot)).collect()
-        }
-        _ => Vec::new(),
-    }
+    let target = duel.answered(by).and_then(|link| duel.target(&link.by));
+    let others = target.filter(|target| target.side == by.user).map(|_| other_targets(duel, by));
+    others.into_iter().flatten().filter(|&spot| is_open_to(duel, by, spot)).collect()
 }

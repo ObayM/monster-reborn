@@ -26,7 +26,7 @@ pub const CARDS: Cards = &[
     (
         "Fairy's Hand Mirror",
         used(Effect {
-            can_use: |duel, by| duel.answered(by).is_some_and(|link| link.by.user != by.user && !other_targets(duel, by).is_empty()),
+            can_use: |duel, by| answers(duel, by, |kind| matches!(kind, Kind::Spell(_))) && !other_targets(duel, by).is_empty(),
             target: Targets::Ask(|duel, by| duel.ask_target_of(by, other_targets(duel, by))),
             run: |duel, by| {
                 if let (Some(_), Some(&target)) = (duel.target(by), by.targets.first()) {
@@ -46,12 +46,13 @@ pub const CARDS: Cards = &[
     ),
 ];
 
-/// The other monsters the answered spell could have been used on.
-fn other_targets(duel: &Duel, by: &Use) -> Vec<Spot> {
+/// The other monsters that the opponent's spell or trap could have been used on.
+pub fn other_targets(duel: &Duel, by: &Use) -> Vec<Spot> {
     let is_monster = |spot: &Spot| duel.monster(*spot).is_some();
-    let spell = duel.answered(by).map(|link| &link.by).filter(|spell| !spell.is_power && matches!(duel.kind(spell.card), Kind::Spell(_)));
-    let spell = spell.filter(|spell| matches!(duel.all_targets(spell)[..], [target] if is_monster(&target)));
-    spell.map_or(Vec::new(), |spell| duel.fitting(spell).into_iter().filter(is_monster).collect())
+    let is_card = |other: &&Use| other.user != by.user && !other.is_power && !duel.kind(other.card).is_monster();
+    let card = duel.answered(by).map(|link| &link.by).filter(is_card);
+    let card = card.filter(|card| matches!(duel.all_targets(card)[..], [target] if is_monster(&target)));
+    card.map_or(Vec::new(), |card| duel.fitting(card).into_iter().filter(is_monster).collect())
 }
 
 /// Only with cards in hand against the cards that look at a hand, no matter whose they look at.
