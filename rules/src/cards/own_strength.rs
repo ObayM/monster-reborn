@@ -10,6 +10,8 @@ use crate::worth::Change;
 pub const CARDS: Cards = &[
     ("Machine King", itself(|duel, _| Change::Add(100 * with_race(duel, Race::Machine), 0))),
     ("Botanical Lion", itself(|duel, _| Change::Add(100 * with_race(duel, Race::Plant), 0))),
+    ("Berserk Dragon", itself(|duel, spot| Change::Add(if opponents(duel, spot) > 0 { -1000 } else { 0 }, 0))),
+    ("Rare Metal Dragon", itself(|duel, spot| Change::Add(-200 * opponents(duel, spot), 0))),
     ("Amazoness Tiger", itself(|duel, spot| Change::Add(500 * own(duel, spot.side, "Amazoness Paladin"), 0))),
     ("Amazoness Paladin", itself(|duel, spot| Change::Add(500 * own(duel, spot.side, "Amazoness Tiger"), 0))),
     (
@@ -123,6 +125,10 @@ const fn itself(own_change: fn(&Duel, Spot) -> Change) -> Rules {
 /// How many monsters that fit lie in a player's graveyard.
 fn buried(duel: &Duel, side: Side, fits: fn(&Duel, Card) -> bool) -> i32 {
     duel[side].graveyard.iter().filter(|&&card| duel.kind(card).is_monster() && fits(duel, card)).count() as i32
+}
+
+fn opponents(duel: &Duel, spot: Spot) -> i32 {
+    duel.monsters().filter(|other| other.side != spot.side).count() as i32
 }
 
 fn with_race(duel: &Duel, race: Race) -> i32 {

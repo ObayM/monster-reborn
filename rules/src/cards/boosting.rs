@@ -56,13 +56,13 @@ pub const CARDS: Cards = &[
                         duel.ask_option(by.user, by, 3, move |duel, by, option| {
                             duel.pick_option(option);
                             if option != ONLY_DEFENSE {
-                                duel.pick_target(by, &own);
+                                duel.pick_target_among(by, &own);
                             }
                         });
                     }
                     (false, own) => {
                         duel.pick_option(ONLY_EQUIP);
-                        duel.pick_target(by, &own);
+                        duel.pick_target_among(by, &own);
                     }
                 }),
                 run: |duel, by| {

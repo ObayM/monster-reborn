@@ -472,7 +472,7 @@ impl Duel {
     }
 
     /// For cards that decide on their own what they ask about: a target among these.
-    pub fn pick_target(&mut self, by: &Use, spots: &[Spot]) {
+    pub fn pick_target_among(&mut self, by: &Use, spots: &[Spot]) {
         let choices = spots.iter().map(|&spot| Choice::Spot(spot)).collect();
         self.ask(by.user, Ask::Target(choices), Then::Target { can_pass: false });
     }
