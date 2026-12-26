@@ -285,6 +285,10 @@ pub struct Duel {
     pub(crate) is_reversed: bool,
     /// monsters that are only special summoned and were out properly
     pub(crate) revivable: Vec<Card>,
+    /// whose card does what it does in this phase right now
+    pub(crate) duty_of: Option<Side>,
+    /// monsters their owners lost to the other player this turn, in battle or to a card
+    pub(crate) lost_monsters: Vec<Card>,
 }
 
 impl Index<Side> for Duel {
@@ -328,6 +332,8 @@ impl Duel {
             last_number: 0,
             is_reversed: false,
             revivable: Vec::new(),
+            duty_of: None,
+            lost_monsters: Vec::new(),
         };
         for side in [first, first.other()] {
             for _ in 0..START_HAND {
@@ -365,6 +371,11 @@ impl Duel {
     /// Who plays the next move.
     pub fn asked(&self) -> Side {
         self.question.as_ref().map_or(self.active, |question| question.side)
+    }
+
+    /// The monsters their owners lost to the other player this turn, the first one first.
+    pub fn lost_monsters(&self) -> &[Card] {
+        &self.lost_monsters
     }
 
     /// For duels that were played elsewhere: the order of the cards after each of the next shuffles, by serial, and

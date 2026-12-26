@@ -1,7 +1,7 @@
-use crate::card::{CardId, Kind};
-use crate::duel::{Duel, Event, Monster, Side};
+use crate::card::{Card, CardId, Kind};
+use crate::duel::{Duel, Event, Monster, Phase, Side, SpellCard};
 use crate::effect::{Act, Moment, Use};
-use crate::table::{Spot, Zone};
+use crate::table::{Spot, State, Zone};
 use crate::worth::Change;
 
 /// Something that hangs on a monster.
@@ -32,8 +32,8 @@ pub struct Mark {
     pub change: Change,
     /// how many more turns after this one, None for as long as the monster is out
     pub turns: Option<u8>,
-    /// the monster is destroyed when the turn ends
-    pub is_doomed: bool,
+    /// the monster is destroyed at the end of this phase
+    pub doom: Option<Phase>,
     /// it goes as soon as the battle phase is over
     pub only_in_battle: bool,
     /// like `State::since`
@@ -124,6 +124,21 @@ impl Duel {
         }
     }
 
+    /// Lays a card from wherever it is face up among this player's spells and puts it on a monster. Without room
+    /// nothing happens.
+    pub fn put_on(&mut self, by: &Use, card: Card, monster: Spot) -> bool {
+        let Some(zone) = self[by.user].spells.iter().position(Option::is_none) else { return false };
+        if let Some(Zone::Monster(old)) = by.spot.filter(|&spot| self.card_at(spot) == Some(card)).map(|spot| spot.zone) {
+            self[by.user].monsters[old] = None;
+        } else if !self.leave_pile(card) {
+            return false;
+        }
+        let state = State { laid_by: Some(by.card), ..self.new_state() };
+        self[by.user].spells[zone] = Some(SpellCard { card, face_up: true, ready: true, state });
+        self.attach(Spot { side: by.user, zone: Zone::Spell(zone) }, monster);
+        true
+    }
+
     /// The card that lay here is gone.
     pub fn untie(&mut self, from: Spot) {
         self.every_monster().for_each(|monster| monster.ties.retain(|tie| tie.needs() != Some(from)));
@@ -143,28 +158,33 @@ impl Duel {
 
     /// The effect of this card stays on the monster until the turn ends.
     pub fn mark(&mut self, by: &Use, spot: Spot, change: Change) {
-        self.leave_mark(by, spot, change, Some(0), false);
+        self.leave_mark(by, spot, change, Some(0), None);
     }
 
     /// The effect of this card stays on the monster for as long as it's out.
     pub fn mark_for_good(&mut self, by: &Use, spot: Spot, change: Change) {
-        self.leave_mark(by, spot, change, None, false);
+        self.leave_mark(by, spot, change, None, None);
     }
 
     /// The effect of this card stays on the monster for so many more turns after this one.
     pub fn mark_for_turns(&mut self, by: &Use, spot: Spot, change: Change, turns: u8) {
-        self.leave_mark(by, spot, change, Some(turns), false);
+        self.leave_mark(by, spot, change, Some(turns), None);
     }
 
     /// The effect of this card stays on the monster until the turn ends and it's destroyed.
     pub fn mark_and_doom(&mut self, by: &Use, spot: Spot, change: Change) {
-        self.leave_mark(by, spot, change, Some(0), true);
+        self.leave_mark(by, spot, change, Some(0), Some(Phase::End));
     }
 
-    fn leave_mark(&mut self, by: &Use, spot: Spot, change: Change, turns: Option<u8>, is_doomed: bool) {
+    /// The monster is destroyed when the battle phase ends.
+    pub fn doom_after_battle(&mut self, by: &Use, spot: Spot) {
+        self.leave_mark(by, spot, Change::Nothing, Some(0), Some(Phase::Battle));
+    }
+
+    fn leave_mark(&mut self, by: &Use, spot: Spot, change: Change, turns: Option<u8>, doom: Option<Phase>) {
         let since = self.next_number();
         if let Some(monster) = self.monster_mut(spot) {
-            monster.ties.push(Tie::Mark(Mark { by: by.card.id, change, turns, is_doomed, only_in_battle: false, since }));
+            monster.ties.push(Tie::Mark(Mark { by: by.card.id, change, turns, doom, only_in_battle: false, since }));
         }
     }
 
@@ -193,8 +213,9 @@ impl Duel {
         self.monster(spot).is_some_and(|monster| monster.ties.iter().any(holds))
     }
 
+    /// Whether it's destroyed at the end of the current phase.
     pub(crate) fn is_doomed(&self, spot: Spot) -> bool {
-        self.marks(spot).any(|mark| mark.is_doomed)
+        self.marks(spot).any(|mark| mark.doom == Some(self.phase))
     }
 
     /// The marks that don't last longer than this turn go.
@@ -248,7 +269,7 @@ impl Duel {
         });
         let since = self.next_number();
         if let (Some((i, by, change)), Some(monster)) = (given, self.monster_mut(spot)) {
-            monster.ties[i] = Tie::Mark(Mark { by, change, turns: None, is_doomed: false, only_in_battle: false, since });
+            monster.ties[i] = Tie::Mark(Mark { by, change, turns: None, doom: None, only_in_battle: false, since });
         }
     }
 

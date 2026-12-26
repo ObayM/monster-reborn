@@ -4,7 +4,7 @@ use crate::effect::{Cost, Use, EFFECT};
 use crate::table::Spot;
 use crate::worth::Change;
 
-/// What's special about how a monster fights. The rest is `..PLAIN`.
+/// What's special about how a monster fights, or one with this card on it. The rest is `..PLAIN`.
 #[derive(Clone, Copy)]
 pub struct Fighting {
     /// whether it can go past the other player's monsters now
@@ -15,7 +15,7 @@ pub struct Fighting {
     pub cost: Cost,
     /// how many attacks it has in a battle phase
     pub attacks: u8,
-    /// the damage goes through a monster in defense position
+    /// the damage goes through a monster in defense position. With the opponent's card on it to its own player
     pub pierces: bool,
     /// what it's worth more or less against this one
     pub against: fn(&Duel, &Fighter, &Fighter) -> Change,
@@ -52,6 +52,8 @@ pub struct Fighter {
     pub is_beaten: bool,
     /// what its player loses
     pub damage: u16,
+    /// that's from its own attack
+    pub hurts_itself: bool,
     /// it's destroyed when the fight is over if it's still there
     pub is_doomed: bool,
 }
@@ -80,17 +82,36 @@ impl Duel {
     pub(crate) fn fighter(&self, spot: Spot, is_attacker: bool) -> Option<Fighter> {
         let card = self.card_at(spot)?;
         let (attack, defense, is_defending) = (0, 0, false);
-        Some(Fighter { card, spot, is_attacker, attack, defense, is_defending, is_beaten: false, damage: 0, is_doomed: false })
+        let (is_beaten, damage, hurts_itself, is_doomed) = (false, 0, false, false);
+        Some(Fighter { card, spot, is_attacker, attack, defense, is_defending, is_beaten, damage, hurts_itself, is_doomed })
     }
 
     pub fn is_still_there(&self, fighter: &Fighter) -> bool {
         self.card_at(fighter.spot) == Some(fighter.card)
     }
 
+    /// Its own and what the cards on it add.
+    pub(crate) fn ways_to_fight(&self, me: &Fighter) -> Vec<&'static Fighting> {
+        [&self.rules(me.card).fighting].into_iter().chain(self.fighting_equips(me.spot).map(|(_, how)| how)).collect()
+    }
+
+    fn fighting_equips(&self, spot: Spot) -> impl Iterator<Item = (Side, &'static Fighting)> + '_ {
+        let working = self.equips(spot).filter(|&equip| self.works(equip));
+        working.filter_map(|equip| Some((equip.side, &self.rules_at(equip)?.fighting)))
+    }
+
+    /// Whether damage to this player goes through a monster in defense position.
+    pub(crate) fn pierces(&self, attacker: &Fighter, hurt: Side) -> bool {
+        let is_its_own = hurt != attacker.side();
+        is_its_own && self.rules(attacker.card).fighting.pierces
+            || self.fighting_equips(attacker.spot).any(|(side, how)| how.pierces && side != hurt)
+    }
+
     /// Fills in what a monster is worth against the other one.
     pub(crate) fn measure(&self, me: &mut Fighter, other: Option<&Fighter>) {
-        let change = other.map_or(Change::Nothing, |other| (self.rules(me.card).fighting.against)(self, me, other));
-        let stats = self.stats_with(me.spot, change);
+        let ways = self.ways_to_fight(me);
+        let changes: Vec<Change> = other.map_or(Vec::new(), |other| ways.iter().map(|how| (how.against)(self, me, other)).collect());
+        let stats = self.stats_with(me.spot, &changes);
         (me.attack, me.defense, me.is_defending) = (stats.attack, stats.defense, self.is_defending(me.spot));
     }
 }

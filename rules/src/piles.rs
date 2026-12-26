@@ -83,9 +83,14 @@ impl Duel {
         hand.map(|(place, _)| Spot { side: by.user, zone: Zone::Hand(place) }).collect()
     }
 
+    /// Whose card does what it does right now.
+    pub(crate) fn who_acts(&self) -> Option<Side> {
+        self.duty_of.or(self.working_link().map(|link| link.by.user))
+    }
+
     /// Whether it's the opponent's card that does what happens to this player now.
     pub(crate) fn is_done_to(&self, side: Side) -> bool {
-        self.working_link().is_some_and(|link| link.by.user != side)
+        self.who_acts().is_some_and(|user| user != side)
     }
 
     /// Puts a card that's nowhere now into its owner's graveyard. Whether it got there.

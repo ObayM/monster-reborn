@@ -59,6 +59,8 @@ pub struct State {
     pub put_on: Option<Side>,
     /// the card it has to remember
     pub noted: Option<Card>,
+    /// the card that put this one on a monster, which doesn't have to be an equip card
+    pub laid_by: Option<Card>,
     /// which card was put down first, the older ones have a lower number
     pub since: u32,
 }
@@ -292,7 +294,7 @@ impl Duel {
     /// Takes a card off the table and destroys the cards equipped to it. Those among `later` have their own turn.
     pub(crate) fn take_off_table(&mut self, spot: Spot, why: Leaving, later: &[Spot]) {
         let Some(card) = self.card_at(spot).filter(|_| self.can_leave(spot, why)) else { return };
-        let mut along: Vec<Spot> = match self.rules(card).takes_along {
+        let mut along: Vec<Spot> = match self.rules_at(spot).and_then(|rules| rules.takes_along) {
             Some(takes_along) => self.table().filter(|&other| other != spot && takes_along(self, spot, other, why)).collect(),
             None => Vec::new(),
         };
@@ -355,6 +357,10 @@ impl Duel {
             }
         };
         if is_buried {
+            let is_lost = why == Leaving::DestroyedInBattle || why == Leaving::Destroyed && self.is_done_to(card.owner);
+            if is_lost && spot.side == card.owner && spot.monster_zone().is_some() {
+                self.lost_monsters.push(card);
+            }
             self.trigger(On::LeftTable, card, card.owner, None);
         }
         match why {
@@ -366,7 +372,7 @@ impl Duel {
                 self.happened(Moment::DestroyedInBattle(card));
             }
             _ => {
-                let by = self.working_link().map_or(spot.side, |link| link.by.user);
+                let by = self.who_acts().unwrap_or(spot.side);
                 self.happened(Moment::LeftTable { card, from: spot, by, is_buried });
             }
         }

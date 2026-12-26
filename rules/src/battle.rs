@@ -352,6 +352,12 @@ impl Duel {
         self.step = Some(Step::Fight(FightStep::AfterDamage));
     }
 
+    /// The attack does nothing any more, but what follows a fight still comes.
+    pub fn break_off_fight(&mut self) {
+        self.compare();
+        self.step = Some(Step::Fight(FightStep::AfterDamage));
+    }
+
     fn meet(&mut self) {
         let Some(Fight { attacker, target, .. }) = self.fight.clone() else { return };
         self.mark_attacked(attacker.spot);
@@ -376,11 +382,10 @@ impl Duel {
     /// Works out what the attack and the monster against it are worth.
     fn compare(&mut self) -> (u16, u16) {
         let Some(mut fight) = self.fight.take() else { return (0, 0) };
-        let attacker = fight.attacker;
-        self.measure(&mut fight.attacker, fight.target.as_ref());
         if let Some(target) = &mut fight.target {
-            self.measure(target, Some(&attacker));
+            self.measure(target, Some(&fight.attacker));
         }
+        self.measure(&mut fight.attacker, fight.target.as_ref());
         let strength = (fight.attacker.attack, fight.target.map_or(0, |target| target.opposing()));
         self.fight = Some(fight);
         strength
@@ -399,11 +404,14 @@ impl Duel {
         attacker.is_beaten = !target.is_defending && attack <= opposing && opposing > 0;
         target.is_beaten = attack > opposing || !target.is_defending && attack == opposing && attack > 0;
         attacker.damage = opposing.saturating_sub(attack);
-        if !target.is_defending || self.rules(attacker.card).fighting.pierces {
+        if !target.is_defending || self.pierces(attacker, target.side()) {
             target.damage = attack.saturating_sub(opposing);
         }
-        (self.rules(attacker.card).fighting.result)(self, attacker, target);
-        (self.rules(target.card).fighting.result)(self, target, attacker);
+        if target.is_defending && attack > opposing && self.pierces(attacker, attacker.side()) {
+            (attacker.damage, attacker.hurts_itself) = (attack - opposing, true);
+        }
+        self.ways_to_fight(attacker).into_iter().for_each(|how| (how.result)(self, attacker, target));
+        self.ways_to_fight(target).into_iter().for_each(|how| (how.result)(self, target, attacker));
         for fighter in [attacker, target] {
             if !self.allows(Act::BattleDamage(fighter.side())) {
                 fighter.damage = 0;
@@ -442,7 +450,7 @@ impl Duel {
         let Some(Fight { attacker, target, direct_damage, .. }) = self.fight.clone() else { return };
         self.together(|duel| {
             if let Some(target) = target {
-                duel.battle_damage(attacker.side(), attacker.damage, &target);
+                duel.battle_damage(attacker.side(), attacker.damage, if attacker.hurts_itself { &attacker } else { &target });
             }
             let (side, damage) = target.map_or((attacker.side().other(), direct_damage), |target| (target.side(), target.damage));
             duel.battle_damage(side, damage, &attacker);

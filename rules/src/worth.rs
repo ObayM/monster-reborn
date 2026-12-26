@@ -11,6 +11,8 @@ pub enum Change {
     Add(i32, i32),
     /// to its printed attack
     AddBase(i32),
+    /// to its attack after everything else, even while other changes are turned around
+    AddLast(i32),
     /// this instead of its printed attack, or attack and defense
     BaseAttack(i32),
     Base(i32, i32),
@@ -63,6 +65,7 @@ impl Worth {
                 self.more_defense += defense;
             }
             Change::AddBase(attack) => self.attack += attack,
+            Change::AddLast(attack) => self.on_top.0 += attack,
             Change::BaseAttack(attack) => self.attack = attack,
             Change::Base(attack, defense) => (self.attack, self.defense) = (attack, defense),
             Change::Attack(attack) => (self.attack, self.more_attack) = (attack, 0),
@@ -83,9 +86,8 @@ impl Worth {
         }
         let limit = |points: i32| points.clamp(0, u16::MAX as i32) as u16;
         let halve = |points: u16, times| (0..times).fold(points, |points, _| points.div_ceil(2));
-        let (more_attack, more_defense) = if is_reversed { (-self.on_top.0, -self.on_top.1) } else { self.on_top };
-        let attack = limit(limit(self.attack + self.more_attack) as i32 + more_attack);
-        let defense = limit(limit(self.defense + self.more_defense) as i32 + more_defense);
+        let attack = limit(limit(self.attack + self.more_attack) as i32 + self.on_top.0);
+        let defense = limit(limit(self.defense + self.more_defense) as i32 + self.on_top.1);
         (halve(attack, self.halvings), halve(defense, self.defense_halvings))
     }
 }
@@ -93,11 +95,11 @@ impl Worth {
 impl Duel {
     /// What a monster on the table is worth now, with everything other cards do to it.
     pub fn stats(&self, spot: Spot) -> Stats {
-        self.stats_with(spot, Change::Nothing)
+        self.stats_with(spot, &[])
     }
 
-    /// With this on top of everything else.
-    pub(crate) fn stats_with(&self, spot: Spot, on_top: Change) -> Stats {
+    /// With these on top of everything else.
+    pub(crate) fn stats_with(&self, spot: Spot, on_top: &[Change]) -> Stats {
         let Some(monster) = self.monster(spot) else { return Stats::default() };
         let mut stats = self.printed(monster.card);
         if !self.is_face_up(spot) {
@@ -130,9 +132,15 @@ impl Duel {
         if let Some((_, change)) = field {
             worth.apply(change);
         }
-        match on_top {
-            Change::Add(attack, defense) => worth.on_top = (attack, defense),
-            other => worth.apply(other),
+        let sign = if self.is_reversed { -1 } else { 1 };
+        for &change in on_top {
+            match change {
+                Change::Add(attack, defense) => {
+                    worth.on_top.0 += sign * attack;
+                    worth.on_top.1 += sign * defense;
+                }
+                other => worth.apply(other),
+            }
         }
         (stats.attack, stats.defense) = worth.total(self.is_reversed);
         stats

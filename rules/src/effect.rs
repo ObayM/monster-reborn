@@ -50,7 +50,7 @@ pub struct Rules {
     /// when it can be summoned without the tributes it needs
     pub needs_no_tributes: Option<fn(&Duel, Side) -> bool>,
     pub summons_itself: Option<OwnSummon>,
-    /// what a monster does instead while it lies among the spells, put on another monster
+    /// what a monster does instead while it lies among the spells, put on another one by this card
     pub as_equip: Option<&'static Rules>,
     /// whether the card at the first spot makes its opponent attack the monster at the second before others
     pub draws_attack: Option<fn(&Duel, Spot, Spot) -> bool>,
@@ -424,11 +424,11 @@ impl Duel {
 
     /// What the card in this place does there.
     pub fn rules_at(&self, spot: Spot) -> Option<&'static Rules> {
-        let rules = self.rules(self.card_at(spot)?);
+        let card = self.card_at(spot)?;
         if self.is_monster_on_another(spot) {
-            rules.as_equip
+            self.state(spot)?.laid_by.and_then(|by| self.rules(by).as_equip)
         } else {
-            Some(rules)
+            Some(self.rules(card))
         }
     }
 

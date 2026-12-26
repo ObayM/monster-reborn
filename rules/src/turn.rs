@@ -20,13 +20,17 @@ pub(crate) enum Step {
     HandLimit,
 }
 
-/// Monsters that were given strength for this turn only and have to pay for it go one after another.
+/// Monsters that are destroyed when the phase ends go one after another.
 const DOOM: Duty = Duty {
     order: 6,
     in_graveyard: false,
     run: |duel, _| {
         let doomed: Vec<Spot> = duel.monsters().filter(|&spot| duel.is_doomed(spot)).collect();
-        doomed.into_iter().for_each(|spot| duel.destroy(&[spot]));
+        for spot in doomed {
+            // after a battle that's the opponent's doing
+            duel.duty_of = Some(if duel.phase == Phase::Battle { spot.side.other() } else { spot.side });
+            duel.destroy(&[spot]);
+        }
     },
 };
 
@@ -70,7 +74,9 @@ impl Duel {
             Step::Duties(last) => match self.next_duty(self.phase, last) {
                 Some((place, by, duty)) => {
                     self.step = Some(Step::Duties(Some(place)));
+                    self.duty_of = Some(by.user);
                     (duty.run)(self, &by);
+                    self.duty_of = None;
                 }
                 None if self.phase == Phase::Standby => self.begin_phase(Phase::Main1),
                 None if self.phase == Phase::Battle => self.after_battle(),
@@ -110,7 +116,7 @@ impl Duel {
             let user = spot.map_or(card.owner, |spot| spot.side);
             (duty.in_graveyard == spot.is_none()).then(|| ((duty.order, place), Use::new(card, user, spot, &EFFECT), duty))
         });
-        let doomed = self.monsters().find(|&spot| phase == Phase::End && self.is_doomed(spot));
+        let doomed = self.monsters().find(|&spot| self.is_doomed(spot));
         let doom = doomed.and_then(|spot| Some(((DOOM.order, 0), Use::new(self.card_at(spot)?, spot.side, Some(spot), &EFFECT), &DOOM)));
         duties.chain(doom).filter(|(place, ..)| Some(*place) > last).min_by_key(|(place, ..)| *place)
     }
@@ -145,7 +151,7 @@ impl Duel {
     fn settle_cards(&mut self) -> bool {
         let settling = self.table().enumerate().filter(|&(_, spot)| self.is_face_up(spot)).filter_map(|(place, spot)| {
             let card = self.card_at(spot)?;
-            let settles = self.rules(card).settles?;
+            let settles = self.rules_at(spot)?.settles?;
             Some((settles.order, place, settles.run, Use::new(card, spot.side, Some(spot), &EFFECT)))
         });
         let mut settling: Vec<_> = settling.collect();
@@ -204,6 +210,7 @@ impl Duel {
         self.count_down_marks();
         self.is_reversed = false;
         self.negated_today.clear();
+        self.lost_monsters.clear();
         self.active = self.active.other();
         self.turn += 1;
         self.begin_turn();
