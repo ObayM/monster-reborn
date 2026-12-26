@@ -33,7 +33,7 @@ pub const CARDS: Cards = &[
         "Magical Hats",
         used(Effect {
             can_use: |duel, by| {
-                let has_room = duel[by.user].monsters.iter().filter(|monster| monster.is_none()).count() >= 2;
+                let has_room = duel.free_zones(by.user).count() >= 2;
                 let is_attacked = by.user != duel.active() && duel.phase() == Phase::Battle;
                 is_attacked
                     && !hideable(duel, by).is_empty()
