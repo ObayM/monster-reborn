@@ -1,7 +1,7 @@
 use super::destroying::{opponents_monster, own_monster};
 use super::Cards;
 use crate::duel::{Duel, Phase};
-use crate::effect::{on_flip, used, Cost, Effect, Moment, Targets, Use, EFFECT};
+use crate::effect::{on_flip, used, Cost, Effect, Moment, Rules, Targets, Use, EFFECT};
 use crate::table::Spot;
 
 pub const CARDS: Cards = &[
@@ -58,16 +58,19 @@ pub const CARDS: Cards = &[
     ),
     (
         "Mystic Box",
-        used(Effect {
-            target: Targets::Each(&[opponents_monster, own_monster]),
-            run: |duel, by| {
-                if let [target, gift] = duel.all_targets(by)[..] {
-                    duel.destroy(&[target]);
-                    duel.give_away(by, gift, target);
-                }
-            },
-            ..EFFECT
-        }),
+        Rules {
+            tries_all: true,
+            ..used(Effect {
+                target: Targets::Each(&[opponents_monster, own_monster]),
+                run: |duel, by| {
+                    if let [target, gift] = duel.all_targets(by)[..] {
+                        duel.destroy(&[target]);
+                        duel.give_away(by, gift, target);
+                    }
+                },
+                ..EFFECT
+            })
+        },
     ),
 ];
 

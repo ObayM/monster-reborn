@@ -37,6 +37,8 @@ pub struct Rules {
     pub negates: Option<fn(&Duel, Spot, Spot) -> bool>,
     /// whether spells do nothing to this monster
     pub ignores_spells: Option<fn(&Duel, Spot) -> bool>,
+    /// a spell that can be used on monsters like that, though it does nothing to them. So can equip cards
+    pub tries_all: bool,
     /// what can't be done while the card at this spot works
     pub forbids: Option<fn(&Duel, Spot, Act) -> bool>,
     /// what it does whenever a monster attacks while it works: where the card lies, and the attacker
@@ -101,6 +103,7 @@ pub const NOTHING: Rules = Rules {
     makes: None,
     negates: None,
     ignores_spells: None,
+    tries_all: false,
     forbids: None,
     toll: None,
     shields: false,
@@ -572,7 +575,7 @@ impl Duel {
             _ => false,
         };
         let forbids = |from| self.rules_at(from).and_then(|rules| rules.forbids).is_some_and(|forbids| forbids(self, from, act));
-        let is_no_target = matches!(act, Act::Target(spot, card) if self.ignores(spot, card));
+        let is_no_target = matches!(act, Act::Target(spot, card) if !self.can_try(spot, card));
         !is_no_target && !self.marks_forbid(act) && !self.working().any(|from| forbids(from) && !is_beyond(from))
     }
 
@@ -585,6 +588,12 @@ impl Duel {
     /// Whether this card does nothing to the monster here.
     pub(crate) fn ignores(&self, spot: Spot, card: Card) -> bool {
         matches!(self.kind(card), Kind::Spell(_)) && self.ignores_spells(spot)
+    }
+
+    /// Whether this card can go at the monster here, even if it does nothing to it.
+    pub(crate) fn can_try(&self, spot: Spot, card: Card) -> bool {
+        let rules = self.rules(card);
+        rules.tries_all || rules.equip.is_some() || !self.ignores(spot, card)
     }
 
     /// Whether what happens now is done by a card that does nothing to the monster here.

@@ -224,6 +224,9 @@ impl Duel {
         if self.ignores(spot, by.card) {
             return;
         }
+        if self.is_out_of_reach(spot) && !matches!(change, Change::Control(_)) {
+            return;
+        }
         let since = self.next_number();
         if let Some(monster) = self.monster_mut(spot) {
             monster.ties.push(Tie::Mark(Mark { by: by.card.id, change, turns, doom, only_in_battle: false, since }));
@@ -377,7 +380,9 @@ impl Duel {
     /// The monster goes to a free zone of the other player for good.
     pub fn give_away(&mut self, by: &Use, from: Spot, to: Spot) {
         self.mark_for_good(by, from, Change::Control(to.side));
-        self.move_monster(from, to);
+        if !self.is_out_of_reach(from) {
+            self.move_monster(from, to);
+        }
     }
 
     /// Two monsters change sides for good.

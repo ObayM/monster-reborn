@@ -19,7 +19,10 @@ pub const CARDS: Cards = &[
             })
         },
     ),
-    ("Tailor of the Fickle", used(Effect { target: Targets::Each(&[can_move, can_move_to]), run: move_equip, ..EFFECT })),
+    (
+        "Tailor of the Fickle",
+        Rules { tries_all: true, ..used(Effect { target: Targets::Each(&[can_move, can_move_to]), run: move_equip, ..EFFECT }) },
+    ),
     (
         "Collected Power",
         used(Effect {

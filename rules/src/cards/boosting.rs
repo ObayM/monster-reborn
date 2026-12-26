@@ -38,18 +38,21 @@ pub const CARDS: Cards = &[
     ("Reverse Trap", boost(Effect { run: |duel, _| duel.reverse_changes(), ..EFFECT })),
     (
         "Riryoku",
-        used(Effect {
-            target: Targets::Each(&[face_up_monster, face_up_monster]),
-            run: |duel, by| {
-                let targets: Vec<Spot> = duel.all_targets(by).into_iter().filter(|&spot| duel.is_face_up(spot)).collect();
-                if let [weakened, helped] = targets[..] {
-                    let half = duel.stats(weakened).attack.div_ceil(2) as i32 / 5 * 5;
-                    duel.mark(by, weakened, Change::Attack(half));
-                    duel.mark(by, helped, Change::AddBase(half));
-                }
-            },
-            ..EFFECT
-        }),
+        Rules {
+            tries_all: true,
+            ..used(Effect {
+                target: Targets::Each(&[face_up_monster, face_up_monster]),
+                run: |duel, by| {
+                    let targets: Vec<Spot> = duel.all_targets(by).into_iter().filter(|&spot| duel.is_face_up(spot)).collect();
+                    if let [weakened, helped] = targets[..] {
+                        let half = duel.stats(weakened).attack.div_ceil(2) as i32 / 5 * 5;
+                        duel.mark(by, weakened, Change::Attack(half));
+                        duel.mark(by, helped, Change::AddBase(half));
+                    }
+                },
+                ..EFFECT
+            })
+        },
     ),
     (
         "Kunai with Chain",
