@@ -1,7 +1,7 @@
 use crate::card::{Attribute, Race, Stats};
 use crate::duel::{Duel, Side};
 use crate::effect::Nature;
-use crate::table::Spot;
+use crate::table::{Spot, Zone};
 use crate::ties::Tie;
 
 /// What a card does to a monster. They count one after another, in the order they began.
@@ -10,11 +10,16 @@ pub enum Change {
     Nothing,
     /// to its attack and defense
     Add(i32, i32),
+    /// to its printed attack
+    AddBase(i32),
     /// this instead of its printed attack, or attack and defense
     BaseAttack(i32),
     Base(i32, i32),
     /// this instead of all the attack it has so far
     Attack(i32),
+    /// twice or half the attack it has so far
+    DoubleSoFar,
+    HalveSoFar,
     /// the other way round, when everything else is counted
     Swap,
     /// half the attack, rounded up, after everything else
@@ -42,17 +47,23 @@ impl Worth {
                 self.more_attack += attack;
                 self.more_defense += defense;
             }
+            Change::AddBase(attack) => self.attack += attack,
             Change::BaseAttack(attack) => self.attack = attack,
             Change::Base(attack, defense) => (self.attack, self.defense) = (attack, defense),
             Change::Attack(attack) => (self.attack, self.more_attack) = (attack, 0),
+            Change::DoubleSoFar => self.apply(Change::Attack((self.attack + self.more_attack) * 2)),
+            Change::HalveSoFar => self.apply(Change::Attack((self.attack + self.more_attack + 1).div_euclid(2))),
             Change::Swap => self.is_swapped = !self.is_swapped,
             Change::HalveAttack => self.halvings += 1,
         }
     }
 
-    fn total(mut self) -> (u16, u16) {
+    fn total(mut self, is_reversed: bool) -> (u16, u16) {
         if self.is_swapped {
             std::mem::swap(&mut self.attack, &mut self.defense);
+        }
+        if is_reversed {
+            (self.more_attack, self.more_defense) = (-self.more_attack, -self.more_defense);
         }
         let limit = |points: i32| points.clamp(0, u16::MAX as i32) as u16;
         let mut attack = limit(self.attack + self.more_attack);
@@ -73,16 +84,38 @@ impl Duel {
         }
         (stats.race, stats.attribute) = self.nature(spot, stats, None);
         let mut worth = Worth { attack: stats.attack as i32, defense: stats.defense as i32, ..Worth::default() };
+        if let Some(change) = self.rules(monster.card).own_change.filter(|_| !monster.state.negated) {
+            worth.apply(change(self, spot));
+        }
+        // the field card counts among the marks, in the order they came
+        let mut field = None;
         for from in self.working() {
-            if let Some(change) = self.rules_at(from).and_then(|rules| rules.change) {
-                worth.apply(change(self, from, spot));
+            let Some(change) = self.rules_at(from).and_then(|rules| rules.change) else { continue };
+            let change = change(self, from, spot);
+            if from.zone == Zone::Field {
+                field = self.state(from).map(|state| (state.since, change));
+            } else {
+                worth.apply(change);
             }
         }
         for tie in &monster.ties {
+            if let Tie::Mark(mark) = tie {
+                if let Some((_, change)) = field.take_if(|(since, _)| *since < mark.since) {
+                    worth.apply(change);
+                }
+            }
             worth.apply(self.change_by(tie, spot));
         }
-        (stats.attack, stats.defense) = worth.total();
+        if let Some((_, change)) = field {
+            worth.apply(change);
+        }
+        (stats.attack, stats.defense) = worth.total(self.is_reversed);
         stats
+    }
+
+    /// Until the turn ends, what cards add to a monster is taken away instead and the other way round.
+    pub fn reverse_changes(&mut self) {
+        self.is_reversed = true;
     }
 
     /// What an equip card or a mark does to the monster it's on.

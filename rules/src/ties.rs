@@ -20,6 +20,10 @@ pub struct Mark {
     pub change: Change,
     /// how many more turns after this one, None for as long as the monster is out
     pub turns: Option<u8>,
+    /// the monster is destroyed when the turn ends
+    pub is_doomed: bool,
+    /// like `State::since`
+    pub since: u32,
 }
 
 impl Duel {
@@ -65,9 +69,28 @@ impl Duel {
 
     /// The effect of this card stays on the monster until the turn ends.
     pub fn mark(&mut self, by: &Use, spot: Spot, change: Change) {
+        self.leave_mark(by, spot, change, Some(0), false);
+    }
+
+    /// The effect of this card stays on the monster for as long as it's out.
+    pub fn mark_for_good(&mut self, by: &Use, spot: Spot, change: Change) {
+        self.leave_mark(by, spot, change, None, false);
+    }
+
+    /// The effect of this card stays on the monster until the turn ends and it's destroyed.
+    pub fn mark_and_doom(&mut self, by: &Use, spot: Spot, change: Change) {
+        self.leave_mark(by, spot, change, Some(0), true);
+    }
+
+    fn leave_mark(&mut self, by: &Use, spot: Spot, change: Change, turns: Option<u8>, is_doomed: bool) {
+        let since = self.next_number();
         if let Some(monster) = self.monster_mut(spot) {
-            monster.ties.push(Tie::Mark(Mark { by: by.card.id, change, turns: Some(0) }));
+            monster.ties.push(Tie::Mark(Mark { by: by.card.id, change, turns, is_doomed, since }));
         }
+    }
+
+    pub(crate) fn is_doomed(&self, spot: Spot) -> bool {
+        self.monster(spot).is_some_and(|monster| monster.ties.iter().any(|tie| matches!(tie, Tie::Mark(mark) if mark.is_doomed)))
     }
 
     /// The marks that don't last longer than this turn go.

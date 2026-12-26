@@ -18,6 +18,16 @@ pub(crate) enum Step {
     HandLimit,
 }
 
+/// Monsters that were given strength for this turn only and have to pay for it go one after another.
+const DOOM: Duty = Duty {
+    order: 6,
+    in_graveyard: false,
+    run: |duel, _| {
+        let doomed: Vec<Spot> = duel.monsters().filter(|&spot| duel.is_doomed(spot)).collect();
+        doomed.into_iter().for_each(|spot| duel.destroy(&[spot]));
+    },
+};
+
 impl Duel {
     /// Goes on until somebody has to decide something or the duel is over.
     pub(crate) fn run(&mut self) {
@@ -81,7 +91,9 @@ impl Duel {
             let user = spot.map_or(card.owner, |spot| spot.side);
             (duty.in_graveyard == spot.is_none()).then(|| ((duty.order, place), Use::new(card, user, spot, &EFFECT), duty))
         });
-        duties.filter(|(place, ..)| Some(*place) > last).min_by_key(|(place, ..)| *place)
+        let doomed = self.monsters().find(|&spot| phase == Phase::End && self.is_doomed(spot));
+        let doom = doomed.and_then(|spot| Some(((DOOM.order, 0), Use::new(self.card_at(spot)?, spot.side, Some(spot), &EFFECT), &DOOM)));
+        duties.chain(doom).filter(|(place, ..)| Some(*place) > last).min_by_key(|(place, ..)| *place)
     }
 
     /// What follows by itself from how the table looks: cards that stop working, equips that don't fit any more,
@@ -158,6 +170,7 @@ impl Duel {
             }
         }
         self.count_down_marks();
+        self.is_reversed = false;
         self.active = self.active.other();
         self.turn += 1;
         self.begin_turn();

@@ -140,7 +140,7 @@ impl Duel {
         self.step = Some(Step::Fight(fight));
     }
 
-    fn is_defending(&self, spot: Spot) -> bool {
+    pub(crate) fn is_defending(&self, spot: Spot) -> bool {
         self.monster(spot).is_some_and(|monster| !monster.position.is_attack())
     }
 

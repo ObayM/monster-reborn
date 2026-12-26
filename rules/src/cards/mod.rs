@@ -11,7 +11,9 @@ mod getting_cards;
 mod graveyard;
 mod lasting;
 mod life;
+mod names;
 mod negating;
+mod own_strength;
 mod returning;
 mod summoning;
 
@@ -33,6 +35,7 @@ const ALL: &[Cards] = &[
     lasting::CARDS,
     life::CARDS,
     negating::CARDS,
+    own_strength::CARDS,
     returning::CARDS,
     summoning::CARDS,
 ];

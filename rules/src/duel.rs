@@ -258,7 +258,9 @@ pub struct Duel {
     pub(crate) used_up: Vec<(Spot, Card)>,
     /// from the hit to the end of a fight only counter traps and cards that fit the moment can be used
     pub(crate) in_fight: bool,
-    pub(crate) cards_put_down: u32,
+    pub(crate) last_number: u32,
+    /// until the turn ends, what would add to a monster takes away and the other way round
+    pub(crate) is_reversed: bool,
 }
 
 impl Index<Side> for Duel {
@@ -298,7 +300,8 @@ impl Duel {
             picking_for: 0,
             used_up: Vec::new(),
             in_fight: false,
-            cards_put_down: 0,
+            last_number: 0,
+            is_reversed: false,
         };
         for side in [first, first.other()] {
             for _ in 0..START_HAND {

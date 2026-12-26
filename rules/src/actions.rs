@@ -20,8 +20,11 @@ impl Duel {
     }
 
     pub fn gain_life(&mut self, side: Side, amount: u16) {
-        self[side].life = self[side].life.saturating_add(amount);
-        self.events.push(Event::GainedLife { side, amount });
+        if amount > 0 {
+            self[side].life = self[side].life.saturating_add(amount);
+            self.events.push(Event::GainedLife { side, amount });
+            self.happened(Moment::GainedLife(side));
+        }
     }
 
     /// A number below the limit: a die is `roll(6) + 1`, a coin `roll(2)` with 0 for heads.

@@ -19,7 +19,9 @@ pub struct Rules {
     pub end: Option<Duty>,
     /// for equip cards
     pub equip: Option<Equip>,
-    /// what the card at the first spot does to the monster at the second while it works, which may be itself
+    /// what a monster's own effect does to it
+    pub own_change: Option<fn(&Duel, Spot) -> Change>,
+    /// what the card at the first spot does to the monster at the second while it works
     pub change: Option<fn(&Duel, Spot, Spot) -> Change>,
     /// the race or attribute that monster has instead
     pub makes: Option<Makes>,
@@ -42,6 +44,7 @@ pub const NOTHING: Rules = Rules {
     standby: None,
     end: None,
     equip: None,
+    own_change: None,
     change: None,
     makes: None,
     negates: None,
@@ -156,6 +159,13 @@ pub enum Targets {
     InGraveyard(fn(&Duel, &Use, Card) -> bool),
     /// up to so many on the table, asking before each one
     UpTo(usize, fn(&Duel, &Use, Spot) -> bool),
+    /// the player who uses it or the other one, `Use::player` says who. Another card can turn it around
+    User,
+    Opponent,
+    /// one of the two, whoever uses it picks
+    Player,
+    /// one of so many things the card can do, `Use::option` says which
+    Option(usize),
     /// something else has to be decided
     Ask(fn(&mut Duel, &Use)),
 }
@@ -180,13 +190,25 @@ pub struct Use {
     /// the link of the chain it answers
     pub answers: Option<usize>,
     pub targets: Vec<Target>,
+    /// who a card is for that goes at one of the players
+    pub player: Side,
+    /// which of the things it can do was picked
+    pub option: usize,
     /// the monsters given up for it, as they were on the table
     pub tributes: Vec<(Card, Stats)>,
 }
 
+impl Targets {
+    /// Whether it needs cards to pick from.
+    pub(crate) fn are_cards(self) -> bool {
+        matches!(self, Targets::OnTable(_) | Targets::InGraveyard(_) | Targets::UpTo(..))
+    }
+}
+
 impl Use {
     pub(crate) fn new(card: Card, user: Side, spot: Option<Spot>, effect: &'static Effect) -> Self {
-        Use { card, user, spot, effect, moment: None, answers: None, targets: Vec::new(), tributes: Vec::new() }
+        let player = if matches!(effect.target, Targets::Opponent) { user.other() } else { user };
+        Use { card, user, spot, effect, moment: None, answers: None, targets: Vec::new(), player, option: 0, tributes: Vec::new() }
     }
 }
 
@@ -225,6 +247,7 @@ pub enum Moment {
     },
     BattleDamage(Side),
     Damage(Side),
+    GainedLife(Side),
     DestroyedInBattle(Card),
     LeftTable(Card),
     Discarded(Card),

@@ -1,0 +1,21 @@
+use crate::card::Card;
+use crate::duel::Duel;
+use crate::table::Spot;
+
+/// Cards that count as the same one.
+const NAMESAKES: &[&[&str]] = &[
+    &["Blue-Eyes White Dragon", "Blue-Eyes Baby Dragon"],
+    &["Dark Magician", "Skilled Dark Magician", "Dark Eradicator Warlock"],
+    &["Harpie Lady", "Cyber Harpie Lady"],
+    &["Kuriboh", "Arcana Force XIV - The Temperance"],
+    &["Polymerization", "Super Polymerization"],
+];
+
+pub fn same_name(duel: &Duel, a: Card, b: Card) -> bool {
+    let (a, b) = (duel.name(a), duel.name(b));
+    a == b || NAMESAKES.iter().any(|names| names.contains(&a) && names.contains(&b))
+}
+
+pub fn is_named(duel: &Duel, spot: Spot, name: &str) -> bool {
+    duel.card_at(spot).is_some_and(|card| duel.name(card) == name)
+}

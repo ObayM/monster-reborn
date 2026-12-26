@@ -31,6 +31,10 @@ pub enum Ask {
     Position(Card),
     /// something this card offers or wants to be paid for
     YesOrNo(Card),
+    /// the player this card is for
+    Player(Card),
+    /// one of so many things this card can do
+    Option(Card, usize),
     /// heads or tails
     Coin,
     Race,
@@ -43,6 +47,8 @@ pub enum Choice {
     Position(Position),
     Yes,
     No,
+    Player(Side),
+    Option(usize),
     Heads,
     Tails,
     Race(Race),
@@ -64,6 +70,9 @@ pub(crate) enum Then {
     Target {
         can_pass: bool,
     },
+    Player,
+    /// which of the things the card can do
+    Option,
     /// whether to pick one more target
     MoreTargets,
     AttackTarget(Fight),

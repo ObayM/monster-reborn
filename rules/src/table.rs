@@ -184,8 +184,13 @@ impl Duel {
     }
 
     pub(crate) fn new_state(&mut self) -> State {
-        self.cards_put_down += 1;
-        State { since: self.cards_put_down, ..State::default() }
+        State { since: self.next_number(), ..State::default() }
+    }
+
+    /// To tell later what came first.
+    pub(crate) fn next_number(&mut self) -> u32 {
+        self.last_number += 1;
+        self.last_number
     }
 
     /// Destroys the cards in these places at once.
