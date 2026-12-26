@@ -55,6 +55,8 @@ pub enum PlayerMark {
     NoTurning,
     /// they lose neither monsters nor life points in battle
     SafeInBattle,
+    /// they can't summon a monster, only set it
+    NoSummons,
     /// they can have another battle phase
     OneMoreBattle,
     /// they took this card from the other player's graveyard. It hurts them when they use it, and goes back when the turn ends
@@ -98,7 +100,7 @@ impl Duel {
     /// Puts the equip card that's being used on its target. Without one it's used up, like a trap that doesn't work.
     pub fn equip(&mut self, by: &Use) {
         let Some(equip) = by.spot.filter(|_| self.is_there(by)) else { return };
-        let is_lost = matches!(self.kind(by.card), Kind::Trap(_)) && self.chain.last().is_some_and(|link| self.is_stopped(link));
+        let is_lost = matches!(self.kind(by.card), Kind::Trap(_)) && self.is_stopped_now();
         let fits = |&monster: &Spot| !is_lost && self.can_equip(equip, monster) && self.allows(Act::Target(monster, by.card));
         match self.target(by).filter(fits) {
             Some(monster) => {
@@ -249,6 +251,9 @@ impl Duel {
     pub(crate) fn marks_forbid(&self, act: Act) -> bool {
         let (spot, forbidden) = match act {
             Act::Attack(spot) => (spot, Change::NoAttack),
+            Act::NormalSummon(side) | Act::SpecialSummon(side) | Act::SummonToken(side) => {
+                return self.has_mark(side, PlayerMark::NoSummons);
+            }
             Act::ChangePosition(spot) if self.has_mark(spot.side, PlayerMark::NoTurning) => return true,
             Act::ChangePosition(spot) => (spot, Change::NoTurning),
             Act::BattleDamage(side) => return self.has_mark(side, PlayerMark::SafeInBattle),

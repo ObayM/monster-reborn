@@ -175,7 +175,7 @@ fn opponents(duel: &Duel, spot: Spot) -> i32 {
     duel.monsters().filter(|other| other.side != spot.side).count() as i32
 }
 
-fn with_race(duel: &Duel, race: Race) -> i32 {
+pub fn with_race(duel: &Duel, race: Race) -> i32 {
     duel.monsters().filter(|&spot| duel.is_face_up(spot) && duel.race(spot) == race).count() as i32
 }
 

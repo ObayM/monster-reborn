@@ -119,11 +119,17 @@ pub struct Player {
     pub spells: [Option<SpellCard>; ZONES],
     pub field: Option<SpellCard>,
     pub has_summoned: bool,
+    /// a monster came out face up or was special summoned this turn
+    pub got_monster: bool,
+    /// one of their own monsters went from their side of the table to the graveyard this turn
+    pub lost_monster: bool,
     pub(crate) shuffle_hand: bool,
     /// with how many more turns they last
     pub marks: Vec<(PlayerMark, u8)>,
     /// they had to draw and couldn't
     pub(crate) out_of_cards: bool,
+    /// tokens get the numbers after it
+    pub(crate) last_serial: u8,
 }
 
 impl Player {
@@ -332,7 +338,10 @@ impl IndexMut<Side> for Duel {
 impl Duel {
     /// Begins a duel with decks that are already shuffled, the first card is the top one.
     pub fn new(cards: CardTable, decks: [Deck; 2], first: Side, random: Random) -> Self {
-        let players = decks.map(|deck| Player { life: START_LIFE, deck: deck.main.into(), fusions: deck.fusions, ..Player::default() });
+        let players = decks.map(|deck| {
+            let last_serial = deck.main.iter().chain(&deck.fusions).map(|card| card.serial).max().unwrap_or(0);
+            Player { life: START_LIFE, deck: deck.main.into(), fusions: deck.fusions, last_serial, ..Player::default() }
+        });
         let mut duel = Duel {
             cards,
             players,

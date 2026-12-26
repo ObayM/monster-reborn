@@ -480,6 +480,11 @@ impl Duel {
         link.is_negated || link.by.spot.is_some_and(|spot| self.is_there(&link.by) && self.is_negated(spot))
     }
 
+    /// Whether the card that does what it always does is negated.
+    pub fn is_stopped_now(&self) -> bool {
+        self.chain.last().is_some_and(|link| self.is_stopped(link))
+    }
+
     fn ask_answer(&mut self, side: Side) {
         let spots = if self.chain.len() < LONGEST { self.usable_spots(side) } else { Vec::new() };
         if !spots.is_empty() {

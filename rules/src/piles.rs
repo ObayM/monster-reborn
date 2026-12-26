@@ -165,6 +165,9 @@ impl Duel {
 
     /// Puts a card that's nowhere now into its owner's graveyard. Whether it got there.
     pub(crate) fn bury(&mut self, card: Card) -> bool {
+        if self.rules(card).is_token {
+            return false;
+        }
         if self.working().any(|spot| self.rules_at(spot).is_some_and(|rules| rules.empties_graveyards)) {
             self.remove(card);
             return false;

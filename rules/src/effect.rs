@@ -74,6 +74,8 @@ pub struct Rules {
     pub no_hand_limit: bool,
     /// life points that using or setting a card from the hand costs both players while it works
     pub hand_toll: u16,
+    /// it isn't a real card, and vanishes when it leaves the table
+    pub is_token: bool,
     /// nobody can use or set it themselves
     pub is_unplayable: bool,
     /// whether its player wins the duel by having it here, in the hand or working on the table
@@ -118,6 +120,7 @@ pub const NOTHING: Rules = Rules {
     shows_hand: None,
     no_hand_limit: false,
     hand_toll: 0,
+    is_token: false,
     is_unplayable: false,
     wins: None,
 };
@@ -231,9 +234,11 @@ pub enum Act {
     TributeForSummon(Spot),
     /// picking this card for the effect of the other one
     Target(Spot, Card),
-    /// face up, setting is always allowed
+    /// also a flip summon. Setting is always allowed
     NormalSummon(Side),
     SpecialSummon(Side),
+    /// a token that comes by itself every turn
+    SummonToken(Side),
     /// taking cards in graveyards out of the duel
     RemoveBuried(Side),
     Use(Card),

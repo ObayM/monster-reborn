@@ -408,7 +408,9 @@ impl Duel {
     /// Sends a card from the table where it goes. What it does then still finds it in its place.
     pub(crate) fn put_away(&mut self, spot: Spot, card: Card, monster: Option<Monster>, why: Leaving, later: &[Spot]) {
         self.untie(spot);
+        let is_token = self.rules(card).is_token;
         let is_buried = match why {
+            Leaving::ToHand | Leaving::ToDeck | Leaving::Removed if is_token => false,
             Leaving::ToHand => {
                 self.add_to_hand(card.owner, card);
                 false
@@ -428,7 +430,9 @@ impl Duel {
                     Leaving::UsedUp => Event::UsedUp { spot, card },
                     _ => Event::Destroyed { spot, card },
                 });
-                self.bury(card) && why != Leaving::Negated
+                let is_buried = self.bury(card);
+                self[card.owner].lost_monster |= is_buried && spot.side == card.owner && spot.monster_zone().is_some();
+                is_buried && why != Leaving::Negated
             }
         };
         if is_buried {
@@ -444,6 +448,7 @@ impl Duel {
         }
         match why {
             Leaving::UsedUp => {}
+            _ if is_token && why != Leaving::DestroyedInBattle => {}
             Leaving::DestroyedInBattle => {
                 if is_buried {
                     self[card.owner].fallen.push(card);

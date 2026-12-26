@@ -266,6 +266,8 @@ impl Duel {
             player.has_summoned = false;
             player.fallen.clear();
             player.lost.clear();
+            player.got_monster = false;
+            player.lost_monster = false;
             for monster in player.monsters.iter_mut().flatten() {
                 monster.position_locked = false;
                 monster.has_attacked = false;

@@ -98,6 +98,14 @@ impl Duel {
         }
     }
 
+    /// Summons a new token with this name, if there's room.
+    pub fn summon_token(&mut self, side: Side, name: &str, position: Position) {
+        let (Some(zone), Some(id)) = (self[side].free_zone(), self.cards.ids().find(|&id| self.cards.info(id).name == name)) else { return };
+        let serial = self[side].last_serial.wrapping_add(2);
+        self[side].last_serial = serial;
+        self.put_monster(Spot::monster(side, zone), Card { serial, id, owner: side }, position, How::Special, false);
+    }
+
     pub(crate) fn put_monster(&mut self, spot: Spot, card: Card, position: Position, how: How, was_revived: bool) {
         let Zone::Monster(zone) = spot.zone else { return };
         let position = if position.is_face_up() || self.allows(Act::FaceDown) { position } else { position.face_up() };
@@ -117,6 +125,7 @@ impl Duel {
             state,
         };
         self[spot.side].monsters[zone] = Some(monster);
+        self[spot.side].got_monster |= is_special;
         if position == Position::Set {
             self.note(Event::Set { spot, card });
             self.happened(Moment::Set(spot));
@@ -128,6 +137,7 @@ impl Duel {
     /// A monster lies face up now, however it was summoned.
     pub(crate) fn summoned(&mut self, spot: Spot, how: How) {
         let Some(card) = self.card_at(spot) else { return };
+        self[spot.side].got_monster = true;
         self.note(Event::Summoned { spot, card, how });
         if self.card_at(spot) != Some(card) {
             return;
