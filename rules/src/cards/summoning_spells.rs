@@ -138,7 +138,7 @@ fn summon_one_more(duel: &mut Duel, by: &Use) {
 
 fn weak_in_deck(duel: &Duel, by: &Use) -> Vec<Card> {
     let is_weak = |card: &Card| duel.is_summonable(by.user, *card) && duel.printed(*card).attack <= 1500;
-    duel[by.user].deck.iter().copied().filter(is_weak).collect()
+    duel.in_deck(by.user).filter(is_weak).collect()
 }
 
 /// Insects in the deck one level above this tribute.
@@ -148,7 +148,7 @@ fn next_insects(duel: &Duel, by: &Use, tribute: Card) -> Vec<Card> {
         let stats = duel.printed(card);
         duel.is_summonable(by.user, card) && stats.race == Race::Insect && stats.level == level
     };
-    duel[by.user].deck.iter().copied().filter(fits).collect()
+    duel.in_deck(by.user).filter(fits).collect()
 }
 
 fn dark_magician(duel: &Duel, by: &Use) -> Option<Card> {

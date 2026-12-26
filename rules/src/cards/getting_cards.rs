@@ -39,7 +39,9 @@ pub const CARDS: Cards = &[
             target: Targets::User,
             run: |duel, by| {
                 duel.draw_cards(by.player, 3);
-                duel.ask_discard(by.player, by, 2, |_, _| {});
+                let own = &duel[by.player];
+                let planted = own.hand.iter().filter(|card| own.planted.contains(card)).count();
+                duel.ask_discard(by.player, by, 3 - planted.clamp(1, 3), |_, _| {});
             },
             ..EFFECT
         }),

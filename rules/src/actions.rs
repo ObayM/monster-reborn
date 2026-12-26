@@ -62,7 +62,7 @@ impl Duel {
 
     fn monsters_in_deck(&self, side: Side, fits: impl Fn(Stats) -> bool) -> Vec<Card> {
         let fits = |&card: &Card| matches!(self.kind(card), Kind::Monster(stats) if fits(stats));
-        self[side].deck.iter().copied().filter(fits).collect()
+        self.in_deck(side).filter(fits).collect()
     }
 
     /// Brings a monster back to this player's side, in the position they pick.

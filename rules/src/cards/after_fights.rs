@@ -83,5 +83,5 @@ pub const fn does(run: fn(&mut Duel, &Use)) -> Effect {
 }
 
 fn parasite(duel: &Duel, by: &Use) -> Option<Card> {
-    duel[by.user].deck.iter().copied().find(|&card| duel.name(card) == "Parasite Paracide")
+    duel.in_deck(by.user).find(|&card| duel.name(card) == "Parasite Paracide")
 }

@@ -115,6 +115,8 @@ pub struct Player {
     /// out of the duel
     pub removed: Vec<Card>,
     pub fusions: Vec<Card>,
+    /// cards the opponent hid in this deck. Nobody can pick or discard them, they do something when they're drawn
+    pub planted: Vec<Card>,
     pub monsters: [Option<Monster>; ZONES],
     pub spells: [Option<SpellCard>; ZONES],
     pub field: Option<SpellCard>,

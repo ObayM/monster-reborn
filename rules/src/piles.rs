@@ -1,6 +1,6 @@
 use crate::card::Card;
 use crate::duel::{Duel, Event, Player, Side};
-use crate::effect::{Moment, On, Use};
+use crate::effect::{Act, Moment, On, Use};
 use crate::table::{Spot, Zone};
 use crate::ties::PlayerMark;
 
@@ -28,6 +28,13 @@ impl Duel {
             if self.printed(card).attack >= 1500 {
                 self.throw_away(card);
                 return None;
+            }
+        }
+        if !self.can_pick(side, card) {
+            if self.allows(Act::Use(card)) {
+                self.trigger(On::Drawn, card, side, None);
+            } else {
+                self[side].planted.retain(|&planted| planted != card);
             }
         }
         Some(card)
@@ -143,8 +150,17 @@ impl Duel {
     }
 
     pub(crate) fn fitting_in_hand(&self, by: &Use, fits: fn(&Duel, Card) -> bool) -> Vec<Spot> {
-        let hand = self[by.user].hand.iter().enumerate().filter(|(_, &card)| card != by.card && fits(self, card));
+        let hand = self[by.user].hand.iter().enumerate().filter(|(_, &card)| card != by.card && self.can_pick(by.user, card) && fits(self, card));
         hand.map(|(place, _)| Spot { side: by.user, zone: Zone::Hand(place) }).collect()
+    }
+
+    /// The cards of a deck a player can look for.
+    pub fn in_deck(&self, side: Side) -> impl Iterator<Item = Card> + '_ {
+        self[side].deck.iter().copied().filter(move |&card| self.can_pick(side, card))
+    }
+
+    pub(crate) fn can_pick(&self, side: Side, card: Card) -> bool {
+        !self[side].planted.contains(&card)
     }
 
     /// Whose card does what it does right now.

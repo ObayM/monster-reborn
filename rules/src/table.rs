@@ -80,6 +80,8 @@ pub enum Leaving {
     ToHand,
     /// on top of its owner's deck
     ToDeck,
+    /// on top of the deck of the player who doesn't have it
+    ToOtherDeck,
     /// out of the duel
     Removed,
 }
@@ -94,6 +96,7 @@ impl Leaving {
         Leaving::Buried,
         Leaving::ToHand,
         Leaving::ToDeck,
+        Leaving::ToOtherDeck,
         Leaving::Removed,
     ];
 }
@@ -278,7 +281,7 @@ impl Duel {
     fn put_spell(&mut self, spot: Spot, card: Card, face_up: bool) -> Option<Spot> {
         let is_slow = matches!(self.kind(card), Kind::Spell(spell) if spell != Spell::Quick);
         let ready = !face_up && is_slow && self.allows(Act::UseAtOnce);
-        let state = self.new_state();
+        let state = State { laid_by: self.kind(card).is_monster().then_some(card), ..self.new_state() };
         *self.spell_slot(spot)? = Some(SpellCard { card, face_up, ready, state });
         Some(spot)
     }
@@ -313,6 +316,15 @@ impl Duel {
         let can_leave = spots.iter().all(|&spot| self.can_leave(spot, Leaving::ToDeck));
         self.take_all_off_table(spots, Leaving::ToDeck);
         can_leave
+    }
+
+    /// Hides the card that's being used in the opponent's deck, for when they draw it.
+    pub fn plant(&mut self, by: &Use) {
+        let Some(spot) = by.spot.filter(|_| self.is_there(by)) else { return };
+        let other = spot.side.other();
+        self[other].planted.push(by.card);
+        self.take_all_off_table(&[spot], Leaving::ToOtherDeck);
+        self.shuffle_deck(other);
     }
 
     /// Takes a card on the table out of the duel.
@@ -383,7 +395,7 @@ impl Duel {
             if why != Leaving::Tributed && self.is_out_of_reach(spot) {
                 return false;
             }
-            !matches!(why, Leaving::ToHand | Leaving::ToDeck | Leaving::Removed) || !self.used_up.contains(&(spot, card))
+            !matches!(why, Leaving::ToHand | Leaving::ToDeck | Leaving::ToOtherDeck | Leaving::Removed) || !self.used_up.contains(&(spot, card))
         })
     }
 
@@ -410,13 +422,18 @@ impl Duel {
         self.untie(spot);
         let is_token = self.rules(card).is_token;
         let is_buried = match why {
-            Leaving::ToHand | Leaving::ToDeck | Leaving::Removed if is_token => false,
+            Leaving::ToHand | Leaving::ToDeck | Leaving::ToOtherDeck | Leaving::Removed if is_token => false,
             Leaving::ToHand => {
                 self.add_to_hand(card.owner, card);
                 false
             }
             Leaving::ToDeck => {
                 self.add_to_deck_top(card);
+                false
+            }
+            Leaving::ToOtherDeck => {
+                self.forget_spared(card);
+                self[spot.side.other()].deck.push_front(card);
                 false
             }
             Leaving::Removed => {

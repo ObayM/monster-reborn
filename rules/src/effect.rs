@@ -185,6 +185,8 @@ pub enum On {
     /// the opponent's card makes its owner discard it, or sends it from the deck to the graveyard
     Discarded,
     DiscardedFromDeck,
+    /// a player draws it after the opponent hid it in their deck
+    Drawn,
 }
 
 /// Something a card does every turn while it's face up. Cards with a lower order go first, those with the same

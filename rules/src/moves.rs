@@ -114,6 +114,7 @@ impl Duel {
                 Ask::Discard => {
                     let is_cost = matches!(question.then, Then::Pay(_));
                     let hand = self[question.side].hand.iter().enumerate();
+                    let hand = hand.filter(|(_, &card)| self.can_pick(question.side, card));
                     let fits = hand.filter(|(_, &card)| !is_cost || self.allows(Act::DiscardAsCost(card)));
                     fits.map(|(hand, _)| Move::Discard { hand }).collect()
                 }

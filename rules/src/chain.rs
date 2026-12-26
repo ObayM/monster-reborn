@@ -344,7 +344,7 @@ impl Duel {
     pub(crate) fn use_card(&mut self, side: Side, spot: Spot) {
         let Some(mut by) = self.usable(side, spot) else { return };
         if let Zone::Hand(hand) = spot.zone {
-            if self.kind(by.card).is_monster() {
+            if self.kind(by.card).is_monster() && self.rules(by.card).as_equip.is_none() {
                 self.pay_toll(side);
                 self.discard_as_cost(side, hand);
                 by.spot = None;

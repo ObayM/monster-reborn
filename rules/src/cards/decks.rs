@@ -1,9 +1,9 @@
 use super::destroying_spells::other_spell;
 use super::names::same_name;
 use super::Cards;
-use crate::card::{Card, Kind};
-use crate::duel::Duel;
-use crate::effect::{on_flip, used, Effect, On, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::card::{Card, Kind, Race};
+use crate::duel::{Duel, Position};
+use crate::effect::{on_flip, Cost, used, Effect, On, Rules, Targets, Use, EFFECT, NOTHING};
 
 pub const CARDS: Cards = &[
     ("Needle Worm", on_flip(Effect { run: |duel, by| duel.discard_from_deck(by.user.other(), 5), ..EFFECT })),
@@ -18,6 +18,26 @@ pub const CARDS: Cards = &[
                     ..EFFECT
                 },
             )],
+            ..NOTHING
+        },
+    ),
+    (
+        "Parasite Paracide",
+        Rules {
+            flip: Some(Effect { can_use: |duel, by| duel.is_there(by), run: |duel, by| duel.plant(by), ..EFFECT }),
+            on: &[(
+                On::Drawn,
+                Effect {
+                    cost: Cost::Other(|duel, by| {
+                        if duel[by.user].hand.contains(&by.card) {
+                            duel[by.user].planted.retain(|&card| card != by.card);
+                        }
+                    }),
+                    run: bite,
+                    ..EFFECT
+                },
+            )],
+            makes: Some(|duel, from, spot| (duel.state(from)?.put_on == Some(spot.side)).then_some(Race::Insect)),
             ..NOTHING
         },
     ),
@@ -162,4 +182,19 @@ fn take_copies(duel: &mut Duel, by: &Use, most: usize) {
         }
     }
     duel.shuffle_deck(by.user);
+}
+
+/// It comes out for the player who drew it, or it's destroyed.
+fn bite(duel: &mut Duel, by: &Use) {
+    if !duel[by.user].hand.contains(&by.card) {
+        return;
+    }
+    if !duel.can_special_summon(by.user) {
+        return duel.throw_away(by.card);
+    }
+    duel.special_summon(by.user, by.card, Position::Defense);
+    if let Some(state) = duel.where_is(by.card).and_then(|spot| duel.state_mut(spot)) {
+        state.put_on = Some(by.user);
+    }
+    duel.damage(by.user, 1000);
 }

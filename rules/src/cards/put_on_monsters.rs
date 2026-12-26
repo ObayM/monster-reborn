@@ -1,5 +1,5 @@
 //! Monsters (and a mask) that end up on other monsters like equip cards.
-use super::equips::{anyone, equip};
+use super::equips::{anyone, equip, PUT_ON};
 use super::names::is_named;
 use super::own_summons::{anything, can_take, comes_out_for, comes_out_paying, take_from_graveyard};
 use super::Cards;
@@ -79,6 +79,39 @@ pub const CARDS: Cards = &[
         },
     ),
     (
+        "Cocoon of Evolution",
+        Rules {
+            from_hand: Some(Effect {
+                can_use: |duel, by| {
+                    let has_room = duel.free_zone(by.user).is_some() && duel.spell_room(by.user, by.card).is_some();
+                    has_room && !duel[by.user].has_summoned
+                },
+                cost: Cost::Other(|duel, by| duel[by.user].has_summoned = true),
+                target: Targets::OnTable(|duel, by, spot| spot.side == by.user && is_bare_moth(duel, by.card, spot)),
+                ..PUT_ON
+            }),
+            as_equip: Some(&Rules {
+                equip: Some(Equip {
+                    fits: |duel, from, spot| spot.side == from.side && duel.card_at(from).is_some_and(|own| is_bare_moth(duel, own, spot)),
+                    sticks: true,
+                    change: |_, _, _| Change::Base(0, 2000),
+                }),
+                end: Some(Duty {
+                    order: 3,
+                    in_graveyard: false,
+                    run: |duel, by| {
+                        let counts = by.user == duel.active() && by.spot.is_some_and(|spot| duel.works(spot));
+                        if let Some(state) = duel.own_state(by).filter(|_| counts) {
+                            state.turns += 1;
+                        }
+                    },
+                }),
+                ..NOTHING
+            }),
+            ..NOTHING
+        },
+    ),
+    (
         "Dark Necrofear",
         Rules {
             end: Some(Duty {
@@ -144,6 +177,12 @@ pub const CARDS: Cards = &[
 
 /// A card that isn't for any monster but stays on the one it's on.
 const STAYS_ON: Rules = Rules { equip: Some(Equip { fits: |_, _, _| false, sticks: true, change: |_, _, _| Change::Nothing }), ..NOTHING };
+
+/// A face-up Petit Moth in no other cocoon than this one.
+fn is_bare_moth(duel: &Duel, cocoon: Card, spot: Spot) -> bool {
+    let is_other = |equip| is_named(duel, equip, "Cocoon of Evolution") && duel.card_at(equip) != Some(cocoon);
+    duel.is_face_up(spot) && is_named(duel, spot, "Petit Moth") && !duel.equips(spot).any(is_other)
+}
 
 /// When it's attacked face down it breaks off the fight and sticks to the attacker.
 const CLINGS_TO_ATTACKER: Rules = Rules {
