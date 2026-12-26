@@ -1,9 +1,9 @@
 use super::destroying::is_set_monster;
 use super::names::{copies_in_graveyard, has_effect};
-use super::Cards;
+use super::{duty, works_in_own_turn, Cards};
 use crate::card::Kind;
 use crate::duel::{Duel, Event};
-use crate::effect::{on_flip, used, Act, Cost, Duty, Effect, Moment, On, Rules, Settling, Targets, EFFECT, NOTHING};
+use crate::effect::{on_flip, used, Act, Cost, Effect, Moment, On, Rules, Settling, Targets, EFFECT, NOTHING};
 use crate::table::Spot;
 
 pub const CARDS: Cards = &[
@@ -149,14 +149,10 @@ pub const CARDS: Cards = &[
     (
         "White Magician Pikeru",
         Rules {
-            standby: Some(Duty {
-                order: 5,
-                in_graveyard: false,
-                run: |duel, by| {
-                    if by.user == duel.active() && by.spot.is_some_and(|spot| duel.works(spot)) {
-                        duel.gain_life(by.user, 800);
-                    }
-                },
+            standby: duty(5, |duel, by| {
+                if works_in_own_turn(duel, by).is_some() {
+                    duel.gain_life(by.user, 800);
+                }
             }),
             ..NOTHING
         },

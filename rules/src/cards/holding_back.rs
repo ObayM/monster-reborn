@@ -96,7 +96,7 @@ fn infect(duel: &mut Duel, spot: Spot) {
     let Some(monster) = duel.equipped(spot).filter(|monster| monster.side == duel.active()) else { return };
     let Some(state) = duel.state_mut(spot) else { return };
     state.turns += 1;
-    if state.turns == 2 && duel.works(spot) {
+    if state.turns == 2 && duel.works(spot) && !duel.is_turn_skipped() {
         duel.untie(spot);
         duel.destroy(&[monster]);
         duel.return_to_hand(&[spot]);

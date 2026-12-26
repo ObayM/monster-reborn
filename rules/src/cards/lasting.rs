@@ -1,6 +1,6 @@
 use super::destroying::{is_face_up, opponents_monster};
 use super::names::is_toon;
-use super::{tribute_or_lose, upkeep, Cards};
+use super::{duty, tribute_or_lose, upkeep, Cards};
 use crate::card::Race;
 use crate::duel::Duel;
 use crate::effect::{on_flip, used, Act, Cost, Duty, Effect, Rules, Targets, Use, EFFECT, NOTHING};
@@ -20,7 +20,7 @@ pub const CARDS: Cards = &[
             ..used(EFFECT)
         },
     ),
-    ("Majestic Mech - Ohka", Rules { standby: Some(Duty { order: 100, in_graveyard: false, run: tribute_or_lose }), ..NOTHING }),
+    ("Majestic Mech - Ohka", Rules { standby: duty(100, tribute_or_lose), ..NOTHING }),
     (
         "Swords of Revealing Light",
         Rules {
@@ -79,23 +79,29 @@ pub const CARDS: Cards = &[
             ..EFFECT
         }),
     ),
+    ("DNA Surgery", Rules { makes: Some(|duel, from, _| duel.state(from)?.race), ..used(PICKS_RACE) }),
     (
-        "DNA Surgery",
+        "The Regulation of Tribe",
         Rules {
-            makes: Some(|duel, from, _| duel.state(from)?.race),
-            ..used(Effect {
-                target: Targets::Ask(|duel, by| {
-                    duel.ask_race(by.user, by, |duel, by, race| {
-                        if let Some(state) = duel.own_state(by) {
-                            state.race = Some(race);
-                        }
-                    });
-                }),
-                ..EFFECT
-            })
+            forbids: Some(|duel, from, act| {
+                matches!(act, Act::DeclareAttack(spot) if duel.state(from).and_then(|state| state.race) == Some(duel.race(spot)))
+            }),
+            standby: duty(100, tribute_or_lose),
+            ..used(PICKS_RACE)
         },
     ),
 ];
+
+const PICKS_RACE: Effect = Effect {
+    target: Targets::Ask(|duel, by| {
+        duel.ask_race(by.user, by, |duel, by, race| {
+            if let Some(state) = duel.own_state(by) {
+                state.race = Some(race);
+            }
+        });
+    }),
+    ..EFFECT
+};
 
 /// The monster picked for it can't attack while this one is out.
 pub const HOLDS_ONE: Effect = Effect {
@@ -120,14 +126,14 @@ fn holdable(duel: &Duel, by: &Use) -> Vec<Spot> {
 
 /// A card that counts the other player's turns and goes when there were so many.
 const fn goes_after<const TURNS: u8>() -> Option<Duty> {
-    Some(Duty { order: 4, in_graveyard: false, run: count_turn::<TURNS> })
+    duty(4, count_turn::<TURNS>)
 }
 
 fn count_turn<const TURNS: u8>(duel: &mut Duel, by: &Use) {
     let (Some(spot), true) = (by.spot, by.user != duel.active()) else { return };
     let Some(state) = duel.state_mut(spot) else { return };
     state.turns += 1;
-    if state.turns == TURNS {
+    if state.turns == TURNS && !duel.is_turn_skipped() {
         duel.destroy(&[spot]);
     }
 }

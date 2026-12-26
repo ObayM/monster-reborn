@@ -180,10 +180,14 @@ impl Duel {
         let mut by = Use::new(card, user, Some(spot), effect);
         by.is_power = is_out;
         by.answers = self.chain.len().checked_sub(1);
-        let in_main_phase = user == self.active && matches!(self.phase, Phase::Main1 | Phase::Main2);
+        let is_its_phase = match self.phase {
+            Phase::Standby => effect.in_standby,
+            _ if effect.in_standby => return None,
+            phase => user == self.active && matches!(phase, Phase::Main1 | Phase::Main2),
+        };
         let enough = match self.chain.last() {
             Some(link) => self.speed(&link.by).max(2),
-            None if in_main_phase && (self.moments.is_empty() || kind.is_monster()) => 1,
+            None if is_its_phase && (self.moments.is_empty() || kind.is_monster()) => 1,
             None => 2,
         };
         if self.speed(&by) < enough {
@@ -604,7 +608,7 @@ impl Duel {
     }
 
     /// A card that's used or picked from the graveyard comes to lie on top.
-    fn show_in_graveyard(&mut self, card: Card) {
+    pub(crate) fn show_in_graveyard(&mut self, card: Card) {
         let graveyard = &mut self[card.owner].graveyard;
         if let Some(place) = graveyard.iter().position(|&other| other == card) {
             graveyard[place..].rotate_left(1);

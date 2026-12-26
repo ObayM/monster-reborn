@@ -22,6 +22,19 @@ pub(crate) enum Step {
     HandLimit,
 }
 
+/// What a player goes without the next time it comes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Skip {
+    Draw,
+    /// upkeep too, but cards still count their turns
+    Standby,
+    /// everything but what counts turns
+    Turn,
+}
+
+/// The duties after this one only count turns, and come even in a standby phase that's skipped.
+const LAST_SKIPPED: DutyPlace = (199, usize::MAX);
+
 /// Monsters that are destroyed when the phase ends go one after another.
 const DOOM: Duty = Duty {
     order: 6,
@@ -111,7 +124,8 @@ impl Duel {
             }
             Step::BeginStandby => {
                 self.begin_phase(Phase::Standby);
-                self.step = Some(Step::Duties(None));
+                let is_skipped = self.take_skip(Skip::Standby) || self.is_turn_skipped;
+                self.step = Some(Step::Duties(is_skipped.then_some(LAST_SKIPPED)));
             }
             Step::Duties(last) => match self.next_duty(self.phase, last) {
                 Some((place, by, duty)) => {
@@ -121,8 +135,10 @@ impl Duel {
                     (duty.run)(self, &by);
                     self.duty_of = None;
                 }
-                None if self.phase == Phase::Standby => self.begin_phase(Phase::Main1),
                 None if self.phase == Phase::Battle => self.after_battle(),
+                None if self.phase == Phase::Standby && !self.is_turn_skipped => self.begin_phase(Phase::Main1),
+                None if self.phase == Phase::Standby => self.begin_end_phase(),
+                None if self.is_turn_skipped => self.finish_turn(),
                 None => self.step = Some(Step::HandLimit),
             },
             Step::Fight(step) => self.run_fight(step),
@@ -144,7 +160,7 @@ impl Duel {
 
     /// The next card that does something in this phase, after the one that was there last.
     fn next_duty(&self, phase: Phase, last: Option<DutyPlace>) -> Option<(DutyPlace, Use, &'static Duty)> {
-        let on_table = self.table().map(|spot| (Some(spot), self.card_at(spot).filter(|_| self.is_face_up(spot))));
+        let on_table = self.table().map(|spot| (Some(spot), self.card_at(spot).filter(|_| self.has_duties(spot))));
         let graveyards = [self.active, self.active.other()].into_iter().flat_map(|side| self[side].graveyard.iter());
         let cards = on_table.chain(graveyards.map(|&card| (None, Some(card)))).enumerate();
         let duties = cards.filter_map(|(place, (spot, card))| {
@@ -168,7 +184,14 @@ impl Duel {
         let give_back = stolen.map(|card| ((RETURN.order, 0), Use::new(card, self.active, None, &EFFECT), &RETURN));
         let is_due = |later: &&Later| later.phase == Some(phase) && later.turns == 0;
         let later = self.later.iter().filter(is_due).map(|later| (later.order, later.by.clone(), later.duty));
-        duties.chain(doom).chain(give_back).chain(later).filter(|(place, ..)| Some(*place) > last).min_by_key(|(place, ..)| *place)
+        let duties = duties.chain(doom).chain(give_back).chain(later).filter(|(place, ..)| Some(*place) > last);
+        let next = duties.min_by_key(|(place, ..)| *place);
+        next.filter(|((order, _), ..)| !self.is_turn_skipped || phase != Phase::End || *order <= DOOM.order)
+    }
+
+    /// Cards that lie face down only have something to do if they can be used in the standby phase.
+    fn has_duties(&self, spot: Spot) -> bool {
+        self.is_face_up(spot) || self.rules_at(spot).and_then(|rules| rules.activate).is_some_and(|effect| effect.in_standby)
     }
 
     /// This starts at the end of the turn. Two of the same card do that only once.
@@ -191,6 +214,13 @@ impl Duel {
     pub fn go_on_with_duty(&mut self) {
         if let Some(Step::Duties(Some((order, place)))) = &mut self.step {
             (*order, *place) = place.checked_sub(1).map_or((order.saturating_sub(1), usize::MAX), |before| (*order, before));
+        }
+    }
+
+    /// The other cards that do the same don't have their turn any more.
+    pub fn skip_other_duties(&mut self) {
+        if let Some(Step::Duties(Some((_, place)))) = &mut self.step {
+            *place = usize::MAX;
         }
     }
 
@@ -272,7 +302,25 @@ impl Duel {
         let (side, turn) = (self.active, self.turn);
         self.events.push(Event::TurnBegan { side, turn });
         self.begin_phase(Phase::Draw);
-        self.step = Some(Step::Draw);
+        self.is_turn_skipped = self.take_skip(Skip::Turn);
+        let is_skipped = self.take_skip(Skip::Draw) || self.is_turn_skipped;
+        self.step = Some(if is_skipped { Step::BeginStandby } else { Step::Draw });
+    }
+
+    pub fn is_turn_skipped(&self) -> bool {
+        self.is_turn_skipped
+    }
+
+    pub fn skip_next(&mut self, side: Side, what: Skip) {
+        self[side].skips.push(what);
+    }
+
+    /// Whether the turn player goes without that this time.
+    fn take_skip(&mut self, what: Skip) -> bool {
+        let skips = &mut self.players[self.active as usize].skips;
+        let count = skips.len();
+        skips.retain(|&skip| skip != what);
+        skips.len() < count
     }
 
     pub(crate) fn begin_phase(&mut self, phase: Phase) {
@@ -283,7 +331,9 @@ impl Duel {
     /// The turn ends by itself, unless there are too many cards in the hand.
     pub(crate) fn begin_end_phase(&mut self) {
         self.begin_phase(Phase::End);
-        self.happened(Moment::EndPhase);
+        if !self.is_turn_skipped {
+            self.happened(Moment::EndPhase);
+        }
         self.step = Some(Step::Duties(None));
     }
 

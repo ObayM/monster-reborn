@@ -273,6 +273,8 @@ pub struct Effect {
     pub once_a_turn: bool,
     /// a monster's effect that can answer other cards, like a quick-play spell
     pub is_quick: bool,
+    /// it's used in the standby phase instead of the main phase, whoever's turn it is
+    pub in_standby: bool,
     /// it runs even when it's negated, like putting an equip card on its monster
     pub always_runs: bool,
     pub run: fn(&mut Duel, &Use),
@@ -286,6 +288,7 @@ pub const EFFECT: Effect = Effect {
     also: Targets::None,
     once_a_turn: false,
     is_quick: false,
+    in_standby: false,
     always_runs: false,
     run: |_, _| {},
 };

@@ -6,7 +6,7 @@ use crate::question::Question;
 use crate::random::Random;
 use crate::table::{Spot, State};
 use crate::ties::{PlayerMark, Tie};
-use crate::turn::{Later, Step};
+use crate::turn::{Later, Skip, Step};
 use std::collections::VecDeque;
 use std::ops::{Index, IndexMut};
 
@@ -128,6 +128,7 @@ pub struct Player {
     pub(crate) shuffle_hand: bool,
     /// with how many more turns they last
     pub marks: Vec<(PlayerMark, u8)>,
+    pub skips: Vec<Skip>,
     /// they had to draw and couldn't
     pub(crate) out_of_cards: bool,
     /// tokens get the numbers after it
@@ -286,6 +287,7 @@ pub struct Duel {
     pub(crate) active: Side,
     pub(crate) turn: u16,
     pub(crate) phase: Phase,
+    pub(crate) is_turn_skipped: bool,
     pub(crate) outcome: Option<Outcome>,
     pub(crate) events: Vec<Event>,
     pub(crate) random: Random,
@@ -350,6 +352,7 @@ impl Duel {
             active: first,
             turn: 0,
             phase: Phase::Draw,
+            is_turn_skipped: false,
             outcome: None,
             events: Vec::new(),
             random,

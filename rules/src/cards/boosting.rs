@@ -159,7 +159,7 @@ const fn boost(effect: Effect) -> Rules {
 
 const FACE_UP_MONSTER: Effect = Effect { target: Targets::OnTable(face_up_monster), ..EFFECT };
 
-fn face_up_monster(duel: &Duel, _: &Use, spot: Spot) -> bool {
+pub fn face_up_monster(duel: &Duel, _: &Use, spot: Spot) -> bool {
     duel.monster(spot).is_some() && duel.is_face_up(spot)
 }
 

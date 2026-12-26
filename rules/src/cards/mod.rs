@@ -13,6 +13,7 @@ mod destroying;
 mod destroying_spells;
 mod discarding;
 mod equips;
+mod every_turn;
 mod fewer_attacks;
 mod fields;
 mod fighters;
@@ -22,6 +23,7 @@ mod getting_cards;
 mod graveyard;
 mod hands;
 mod holding_back;
+mod in_standby;
 mod lasting;
 mod leaving;
 mod life;
@@ -36,6 +38,7 @@ mod put_on_monsters;
 mod removing;
 mod returning;
 mod reviving;
+mod skipping;
 mod summoning;
 mod summoning_spells;
 mod taking_back;
@@ -67,6 +70,7 @@ const ALL: &[Cards] = &[
     destroying_spells::CARDS,
     discarding::CARDS,
     equips::CARDS,
+    every_turn::CARDS,
     fewer_attacks::CARDS,
     fields::CARDS,
     fighters::CARDS,
@@ -76,6 +80,7 @@ const ALL: &[Cards] = &[
     graveyard::CARDS,
     hands::CARDS,
     holding_back::CARDS,
+    in_standby::CARDS,
     lasting::CARDS,
     leaving::CARDS,
     life::CARDS,
@@ -89,6 +94,7 @@ const ALL: &[Cards] = &[
     removing::CARDS,
     returning::CARDS,
     reviving::CARDS,
+    skipping::CARDS,
     summoning::CARDS,
     taking_back::CARDS,
     turning_aside::CARDS,
@@ -109,9 +115,23 @@ fn cannot_attack_now(duel: &mut Duel, spot: Spot) {
     }
 }
 
+/// Something a card does while it lies face up.
+const fn duty(order: u8, run: fn(&mut Duel, &Use)) -> Option<Duty> {
+    Some(Duty { order, in_graveyard: false, run })
+}
+
+/// Where the card lies, if it works and it's its player's turn.
+fn works_in_own_turn(duel: &Duel, by: &Use) -> Option<Spot> {
+    by.spot.filter(|&spot| by.user == duel.active() && duel.works(spot))
+}
+
+fn works_in_opponents_turn(duel: &Duel, by: &Use) -> bool {
+    by.user != duel.active() && by.spot.is_some_and(|spot| duel.works(spot))
+}
+
 /// Life points its player has to pay in each of their standby phases, or the card is destroyed.
 const fn upkeep<const COST: u16>() -> Option<Duty> {
-    Some(Duty { order: 100, in_graveyard: false, run: pay_or_lose::<COST> })
+    duty(100, pay_or_lose::<COST>)
 }
 
 fn pay_or_lose<const COST: u16>(duel: &mut Duel, by: &Use) {
