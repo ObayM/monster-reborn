@@ -35,7 +35,11 @@ pub const CARDS: Cards = &[
             can_use: |duel, by| {
                 let has_room = duel[by.user].monsters.iter().filter(|monster| monster.is_none()).count() >= 2;
                 let is_attacked = by.user != duel.active() && duel.phase() == Phase::Battle;
-                is_attacked && !hideable(duel, by).is_empty() && has_room && decoys(duel, by).len() >= 2 && duel.allows(Act::SpecialSummon(by.user))
+                is_attacked
+                    && !hideable(duel, by).is_empty()
+                    && has_room
+                    && decoys(duel, by).len() >= 2
+                    && duel.allows(Act::SpecialSummon(by.user))
             },
             run: |duel, by| {
                 if (by.effect.can_use)(duel, by) {
