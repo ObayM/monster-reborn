@@ -78,7 +78,7 @@ fn turn_up_five(duel: &mut Duel, by: &Use, side: Side, left: usize, came: Vec<Ca
         turn_up_five(duel, by, side, left - 1, came.iter().copied().chain(new).collect());
     };
     let Some(&card) = duel[side].deck.front() else { return next(duel, by, None) };
-    if !is_weak(duel, card) || duel.rules(card).special_only.is_some() {
+    if !is_weak(duel, card) || duel.special_only(card).is_some() {
         duel.deck_to_hand(side, card);
         next(duel, by, None);
     } else if duel.can_special_summon(card.owner) {
@@ -98,7 +98,7 @@ fn turn_up_monsters(duel: &mut Duel, side: Side, count: usize) -> Vec<Card> {
     while let Some(&card) = duel[side].deck.front().filter(|_| left > 0) {
         left -= duel.kind(card).is_monster() as usize;
         if is_weak(duel, card) && duel.is_summonable(side, card) && duel.can_special_summon(card.owner) {
-            let is_shown = duel.rules(card).special_only.is_some();
+            let is_shown = duel.special_only(card).is_some();
             duel.special_summon(card.owner, card, if is_shown { Position::Defense } else { Position::Set });
             came.push(card);
         } else {
@@ -110,7 +110,7 @@ fn turn_up_monsters(duel: &mut Duel, side: Side, count: usize) -> Vec<Card> {
 
 /// Each player sets as many weak monsters as they got back.
 fn set_from_hand(duel: &mut Duel, by: &Use, side: Side, left: [usize; 2], came: Vec<Card>) {
-    let can_set = |&card: &Card| is_weak(duel, card) && duel.rules(card).special_only.is_none();
+    let can_set = |&card: &Card| is_weak(duel, card) && duel.special_only(card).is_none();
     let hand = duel[side].hand.iter().enumerate().filter(|(_, card)| can_set(card));
     let choices: Vec<Spot> = hand.map(|(place, _)| Spot { side, zone: Zone::Hand(place) }).collect();
     if left[side as usize] == 0 || choices.is_empty() || !duel.can_special_summon(side) {

@@ -1,4 +1,4 @@
-use crate::card::{Card, Kind, Race, Stats};
+use crate::card::{Card, Frame, Kind, Race, Stats};
 use crate::chain::Link;
 use crate::duel::{Duel, Event, Position, Side};
 use crate::fighting::{Fighting, PLAIN};
@@ -536,10 +536,16 @@ impl Duel {
         }
     }
 
+    /// Fusion and ritual monsters are all like that.
+    pub fn special_only(&self, card: Card) -> Option<SpecialOnly> {
+        let is_made = matches!(self.printed(card).frame, Frame::Fusion | Frame::Ritual);
+        self.rules(card).special_only.or(is_made.then_some(SpecialOnly::ByItself))
+    }
+
     /// Whether a card of this player can summon a monster from the hand or deck, as far as the monster itself goes.
     pub fn is_summonable(&self, side: Side, card: Card) -> bool {
         self.kind(card).is_monster()
-            && match self.rules(card).special_only {
+            && match self.special_only(card) {
                 None => true,
                 Some(SpecialOnly::ByItself) => false,
                 Some(SpecialOnly::With(is_fine)) => is_fine(self, side),
@@ -549,7 +555,7 @@ impl Duel {
     /// Whether a card of this player can bring a monster back from the graveyard.
     pub fn is_revivable(&self, side: Side, card: Card) -> bool {
         self.kind(card).is_monster()
-            && match self.rules(card).special_only {
+            && match self.special_only(card) {
                 None => true,
                 Some(SpecialOnly::ByItself) => self.revivable.contains(&card),
                 Some(SpecialOnly::With(is_fine)) => self.revivable.contains(&card) && is_fine(self, side),

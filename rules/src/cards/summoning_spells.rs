@@ -163,7 +163,7 @@ fn finds_harpie(duel: &Duel, by: &Use) -> bool {
 fn dragons_in_hand(duel: &Duel, by: &Use) -> Vec<Spot> {
     duel.fitting_in_hand(by, |duel, card| {
         let is_dragon = duel.kind(card).is_monster() && duel.printed(card).race == Race::Dragon;
-        is_dragon && duel.rules(card).special_only.is_none()
+        is_dragon && duel.special_only(card).is_none()
     })
 }
 

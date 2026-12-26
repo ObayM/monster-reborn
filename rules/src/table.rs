@@ -395,7 +395,8 @@ impl Duel {
             if why != Leaving::Tributed && self.is_out_of_reach(spot) {
                 return false;
             }
-            !matches!(why, Leaving::ToHand | Leaving::ToDeck | Leaving::ToOtherDeck | Leaving::Removed) || !self.used_up.contains(&(spot, card))
+            !matches!(why, Leaving::ToHand | Leaving::ToDeck | Leaving::ToOtherDeck | Leaving::Removed)
+                || !self.used_up.contains(&(spot, card))
         })
     }
 

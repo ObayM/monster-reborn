@@ -150,7 +150,8 @@ impl Duel {
     }
 
     pub(crate) fn fitting_in_hand(&self, by: &Use, fits: fn(&Duel, Card) -> bool) -> Vec<Spot> {
-        let hand = self[by.user].hand.iter().enumerate().filter(|(_, &card)| card != by.card && self.can_pick(by.user, card) && fits(self, card));
+        let hand =
+            self[by.user].hand.iter().enumerate().filter(|(_, &card)| card != by.card && self.can_pick(by.user, card) && fits(self, card));
         hand.map(|(place, _)| Spot { side: by.user, zone: Zone::Hand(place) }).collect()
     }
 

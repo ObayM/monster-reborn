@@ -216,7 +216,7 @@ impl Duel {
         for (hand, &card) in self[side].hand.iter().enumerate() {
             let rules = self.rules(card);
             let Kind::Monster(stats) = self.kind(card) else { continue };
-            if rules.special_only.is_some() || !self.can_play(side, card) || !self.allows(Act::Play(card)) {
+            if self.special_only(card).is_some() || !self.can_play(side, card) || !self.allows(Act::Play(card)) {
                 continue;
             }
             for tributes in self.tribute_choices(side, stats.tributes_needed(), fits) {

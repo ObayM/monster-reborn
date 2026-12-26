@@ -260,7 +260,7 @@ fn bring_back(duel: &mut Duel, by: &Use, mut left: Vec<(Side, Card)>) {
     if duel.free_zone(side).is_none() || !duel.is_in_graveyard(card) {
         return bring_back(duel, by, left);
     }
-    let other = if duel.rules(card).special_only.is_some() { Position::Defense } else { Position::Set };
+    let other = if duel.special_only(card).is_some() { Position::Defense } else { Position::Set };
     duel.ask_position(side, by, card, other, move |duel, by, position| {
         duel.special_summon(side, card, position);
         bring_back(duel, by, left.clone());
