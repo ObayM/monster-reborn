@@ -89,10 +89,11 @@ impl Worth {
             (self.more_attack, self.more_defense) = (-self.more_attack, -self.more_defense);
         }
         let limit = |points: i32| points.clamp(0, u16::MAX as i32) as u16;
-        let halve = |points: u16, times| (0..times).fold(points, |points, _| points.div_ceil(2));
-        let attack = limit(limit(self.attack + self.more_attack) as i32 + self.on_top.0);
-        let defense = limit(limit(self.defense + self.more_defense) as i32 + self.on_top.1);
-        (halve(attack, self.halvings), halve(defense, self.defense_halvings))
+        let halve = |points: i32, times| (0..times).fold(points, |points, _| (points + 1) / 2);
+        let attack = halve(limit(self.attack + self.more_attack) as i32, self.halvings);
+        let defense = halve(limit(self.defense + self.more_defense) as i32, self.defense_halvings);
+        // what halves the attack halves both of these
+        (limit(attack + halve(self.on_top.0, self.halvings)), limit(defense + halve(self.on_top.1, self.halvings)))
     }
 }
 
