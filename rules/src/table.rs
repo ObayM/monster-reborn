@@ -479,8 +479,9 @@ impl Duel {
 
     /// Starts what the card does when this happens to it.
     pub(crate) fn trigger(&mut self, on: On, card: Card, user: Side, spot: Option<Spot>) {
+        let is_power = spot.is_some_and(|spot| self.spell(spot).is_some());
         for (_, effect) in self.rules(card).on.iter().filter(|(when, _)| *when == on) {
-            self.queue(Use::new(card, user, spot, effect));
+            self.queue(Use { is_power, ..Use::new(card, user, spot, effect) });
         }
     }
 }

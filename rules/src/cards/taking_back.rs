@@ -19,10 +19,12 @@ pub const CARDS: Cards = &[
     ),
 ];
 
-const TO_DECK_TOP: Effect = take_back(|duel, by| duel.ask_card(by.user, by, fallen(duel, by.user), |duel, _, card| duel.graveyard_to_deck_top(card)));
+const TO_DECK_TOP: Effect =
+    take_back(|duel, by| duel.ask_card(by.user, by, fallen(duel, by.user), |duel, _, card| duel.graveyard_to_deck_top(card)));
 const TO_DECK_BOTTOM: Effect =
     take_back(|duel, by| duel.ask_card(by.user, by, fallen(duel, by.user), |duel, _, card| duel.graveyard_to_deck_bottom(card)));
-const TO_HAND: Effect = take_back(|duel, by| duel.ask_card(by.user, by, fallen(duel, by.user), |duel, _, card| duel.graveyard_to_hand(card)));
+const TO_HAND: Effect =
+    take_back(|duel, by| duel.ask_card(by.user, by, fallen(duel, by.user), |duel, _, card| duel.graveyard_to_hand(card)));
 
 const fn take_back(run: fn(&mut Duel, &Use)) -> Effect {
     Effect { can_use: |duel, by| !fallen(duel, by.user).is_empty(), run, ..EFFECT }
