@@ -48,10 +48,7 @@ pub const CARDS: Cards = &[
     (
         "La Jinn the Mystical Genie of the Lamp",
         Rules {
-            summons_itself: Some(OwnSummon {
-                can: |duel, _| duel.working().any(|spot| is_named(duel, spot, "Ancient Lamp")),
-                ..COMES_OUT
-            }),
+            summons_itself: Some(OwnSummon { can: |duel, _| duel.working().any(|spot| is_named(duel, spot, "Ancient Lamp")), ..COMES_OUT }),
             ..NOTHING
         },
     ),
@@ -61,7 +58,9 @@ pub const CARDS: Cards = &[
             on: &[(
                 On::Attacked,
                 Effect {
-                    can_use: |duel, by| duel.fight().is_some_and(|fight| fight.was_set) && by.spot.is_some_and(|own| duel.is_defending(own)),
+                    can_use: |duel, by| {
+                        duel.fight().is_some_and(|fight| fight.was_set) && by.spot.is_some_and(|own| duel.is_defending(own))
+                    },
                     target: Targets::UpTo(1, |duel, by, spot| {
                         let is_attacker = duel.fight().is_some_and(|fight| fight.attacker.spot == spot);
                         spot.side != by.user && duel.monster(spot).is_some() && !is_attacker
