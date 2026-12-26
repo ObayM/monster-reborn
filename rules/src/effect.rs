@@ -1,6 +1,6 @@
 use crate::card::{Attribute, Card, Kind, Race, Stats};
 use crate::chain::Link;
-use crate::duel::{Duel, Event, Side};
+use crate::duel::{Duel, Event, Position, Side};
 use crate::fighting::{Fighting, PLAIN};
 use crate::question::Choice;
 use crate::table::{Leaving, Spot, State};
@@ -41,6 +41,11 @@ pub struct Rules {
     pub shields: bool,
     /// a normal spell or trap that isn't used up at once
     pub stays: bool,
+    /// a monster that can't be summoned or set the normal way
+    pub special_only: Option<SpecialOnly>,
+    /// when it can be summoned without the tributes it needs
+    pub needs_no_tributes: Option<fn(&Duel, Side) -> bool>,
+    pub summons_itself: Option<OwnSummon>,
     /// whether to ask about this card after a summon and the like. After an attack every card counts
     pub fits: fn(&Moment) -> bool,
     /// what it does or counts the moment something happens while it works
@@ -71,6 +76,9 @@ pub const NOTHING: Rules = Rules {
     toll: None,
     shields: false,
     stays: false,
+    special_only: None,
+    needs_no_tributes: None,
+    summons_itself: None,
     fits: |_| false,
     watches: None,
     settles: None,
@@ -87,9 +95,34 @@ pub const fn on_flip(effect: Effect) -> Rules {
     Rules { flip: Some(effect), ..NOTHING }
 }
 
+/// What other cards can do with a monster that's only special summoned. They bring it back only if it was out properly.
+#[derive(Clone, Copy)]
+pub enum SpecialOnly {
+    /// they can't get it out of a hand or a deck
+    ByItself,
+    /// they can do what they want with it while this is true, and nothing otherwise
+    With(fn(&Duel, Side) -> bool),
+}
+
+/// How a monster comes out of its player's hand on its own.
+#[derive(Clone, Copy)]
+pub struct OwnSummon {
+    pub can: fn(&Duel, &Use) -> bool,
+    /// the monsters given up for it, in this order
+    pub tributes: &'static [Fits],
+    /// anything else it costs. This also has to summon it
+    pub pay: Option<fn(&mut Duel, &Use, Position)>,
+}
+
+/// To fill in the rest of it.
+pub const COMES_OUT: OwnSummon = OwnSummon { can: |_, _| true, tributes: &[], pay: None };
+
 /// What a monster's effect starts on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum On {
+    /// normal or flip summoned
+    NormalSummoned,
+    /// also special summoned, but always face up
     Summoned,
     /// it's switched to this position. Not when it's turned up, but a flip summon from defense position counts
     ToAttack,
@@ -155,8 +188,12 @@ pub enum Act {
     BeAttacked(Spot),
     ChangePosition(Spot),
     Tribute(Spot),
+    /// for a normal summon
+    TributeForSummon(Spot),
     /// picking this card for the effect of the other one
     Target(Spot, Card),
+    /// face up, setting is always allowed
+    NormalSummon(Side),
     SpecialSummon(Side),
     Use(Card),
 }
@@ -305,6 +342,8 @@ pub enum Moment {
     GainedLife(Side),
     DestroyedInBattle(Card),
     LeftTable(Card),
+    /// a card was destroyed in a hand or a deck
+    ThrownAway,
     /// by this player
     Discarded(Side),
     DiscardedFromDeck(Side),
@@ -377,6 +416,26 @@ impl Duel {
         if self.is_there(&answered) {
             self.together(|duel| duel.take_off_table(answered.spot.unwrap(), Leaving::Negated, &[]));
         }
+    }
+
+    /// Whether a card of this player can summon a monster from the hand or deck, as far as the monster itself goes.
+    pub fn is_summonable(&self, side: Side, card: Card) -> bool {
+        self.kind(card).is_monster()
+            && match self.rules(card).special_only {
+                None => true,
+                Some(SpecialOnly::ByItself) => false,
+                Some(SpecialOnly::With(is_fine)) => is_fine(self, side),
+            }
+    }
+
+    /// Whether a card of this player can bring a monster back from the graveyard.
+    pub fn is_revivable(&self, side: Side, card: Card) -> bool {
+        self.kind(card).is_monster()
+            && match self.rules(card).special_only {
+                None => true,
+                Some(SpecialOnly::ByItself) => self.revivable.contains(&card),
+                Some(SpecialOnly::With(is_fine)) => self.revivable.contains(&card) && is_fine(self, side),
+            }
     }
 
     /// Whether no card on the table forbids this.

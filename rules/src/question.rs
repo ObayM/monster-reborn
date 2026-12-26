@@ -26,8 +26,8 @@ pub enum Ask {
     Discard,
     /// pick one of these cards
     Card(Vec<Card>),
-    /// attack or defense position for a monster about to be summoned
-    Position(Card),
+    /// attack position or this one for a monster about to be summoned
+    Position(Card, Position),
     /// something this card offers or wants to be paid for
     YesOrNo(Card),
     /// the player this card is for
@@ -144,8 +144,15 @@ impl Duel {
         self.ask_for(side, by, Ask::YesOrNo(by.card), move |duel, by, choice| then(duel, by, choice == Choice::Yes));
     }
 
-    pub fn ask_position(&mut self, side: Side, by: &Use, card: Card, then: impl Fn(&mut Duel, &Use, Position) + Send + Sync + 'static) {
-        self.ask_for(side, by, Ask::Position(card), move |duel, by, choice| {
+    pub fn ask_position(
+        &mut self,
+        side: Side,
+        by: &Use,
+        card: Card,
+        other: Position,
+        then: impl Fn(&mut Duel, &Use, Position) + Send + Sync + 'static,
+    ) {
+        self.ask_for(side, by, Ask::Position(card, other), move |duel, by, choice| {
             if let Choice::Position(position) = choice {
                 then(duel, by, position);
             }

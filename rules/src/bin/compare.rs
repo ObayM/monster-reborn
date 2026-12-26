@@ -322,23 +322,36 @@ fn write_spot(what: &str, spot: Spot) -> Choice {
 
 /// The original asks for some moves in several steps: this is what was picked so far.
 struct Picking {
+    user: Side,
     verb: String,
     from: usize,
-    picked: Vec<usize>,
-    /// whether to go past the other player's monsters
-    asks_directly: bool,
+    picked: Vec<Spot>,
+    /// first it asks whether to summon without tributes or to go past the monsters, if that is possible
+    free: Option<Move>,
 }
 
 impl Picking {
     /// The next pick this move would need, if it begins with what was picked already.
-    fn next_pick(&self, a_move: &Move) -> Option<Option<usize>> {
-        let (from, picks): (usize, Vec<usize>) = match *a_move {
-            Move::Summon { hand, tributes } if self.verb == "summon" => (hand, tributes.zones().collect()),
-            Move::Set { hand, tributes } if self.verb == "set" => (hand, tributes.zones().collect()),
-            Move::Attack { zone, target } if self.verb == "attack" => (zone, target.into_iter().collect()),
+    fn next_pick(&self, a_move: &Move) -> Option<Option<Spot>> {
+        let (from, picks): (usize, Vec<Spot>) = match *a_move {
+            Move::Summon { hand, tributes } if self.verb == "summon" => (hand, tributes.spots().collect()),
+            Move::Set { hand, tributes } if self.verb == "set" => (hand, tributes.spots().collect()),
+            Move::SummonItself { hand, tributes, position } if self.verb == special(position) => (hand, tributes.spots().collect()),
+            Move::Attack { zone, target } if self.verb == "attack" => {
+                (zone, target.into_iter().map(|target| Spot::monster(self.user.other(), target)).collect())
+            }
             _ => return None,
         };
         (from == self.from && picks.starts_with(&self.picked)).then(|| picks.get(self.picked.len()).copied())
+    }
+}
+
+/// What the menu calls a monster coming out by itself.
+fn special(position: Position) -> &'static str {
+    if position.is_attack() {
+        "special-attack"
+    } else {
+        "special-defense"
     }
 }
 
@@ -383,34 +396,32 @@ fn compare(
                 let simple = match verb {
                     "summon" => Some(Move::Summon { hand: number, tributes: Tributes::None }),
                     "set" => Some(Move::Set { hand: number, tributes: Tributes::None }),
+                    "special-attack" => Some(Move::SummonItself { hand: number, tributes: Tributes::None, position: Position::Attack }),
+                    "special-defense" => Some(Move::SummonItself { hand: number, tributes: Tributes::None, position: Position::Defense }),
                     "flip" => Some(Move::FlipSummon { zone: number }),
                     "defense" | "offense" => Some(Move::ChangePosition { zone: number }),
-                    "attack" if !has_target(&moves, number) => Some(Move::Attack { zone: number, target: None }),
-                    "attack" => None,
+                    "attack" => Some(Move::Attack { zone: number, target: None }),
                     "battle" => Some(Move::BeginBattle),
                     "main2" => Some(Move::EndBattle),
                     "end" => Some(Move::EndTurn),
                     "activate" => Some(Move::Activate { spot: read_spot(answer.1, answer.2, number) }),
                     _ => return fail(format!("unknown move {verb}")),
                 };
-                simple.filter(|a_move| moves.contains(a_move)).or_else(|| {
-                    let asks_directly = verb == "attack" && moves.contains(&Move::Attack { zone: number, target: None });
-                    picking = Some(Picking { verb: verb.into(), from: number, picked: Vec::new(), asks_directly });
+                let simple = simple.filter(|a_move| moves.contains(a_move));
+                let asks = Picking { user: duel.active(), verb: verb.into(), from: number, picked: Vec::new(), free: simple };
+                if moves.iter().any(|a_move| asks.next_pick(a_move).flatten().is_some()) {
+                    picking = Some(asks);
                     None
-                })
-            }
-            ("dialog", what) if picking.as_ref().is_some_and(|p| p.asks_directly) => picking.as_mut().and_then(|p| {
-                p.asks_directly = false;
-                (what == "yes").then_some(Move::Attack { zone: p.from, target: None })
-            }),
-            ("dialog", "yes") => {
-                if let Some(picking) = &mut picking {
-                    picking.picked.clear();
+                } else {
+                    simple
                 }
-                None
             }
+            ("dialog", "yes") => picking.as_mut().and_then(|picking| {
+                picking.picked.clear();
+                picking.free
+            }),
             ("dialog", "no") => {
-                picking = None;
+                picking = picking.filter(|picking| picking.free.is_some()).map(|picking| Picking { free: None, ..picking });
                 None
             }
             ("card", "cancel") => {
@@ -422,7 +433,7 @@ fn compare(
             ("card", _) => match &mut picking {
                 None => return fail("a card picked for nothing".into()),
                 Some(p) => {
-                    p.picked.push(answer.3);
+                    p.picked.push(read_spot(answer.1, answer.2, answer.3));
                     moves.iter().copied().find(|a_move| p.next_pick(a_move) == Some(None))
                 }
             },
@@ -448,10 +459,6 @@ fn compare(
     Ok(true)
 }
 
-fn has_target(moves: &[Move], attacker: usize) -> bool {
-    moves.iter().any(|a_move| matches!(a_move, Move::Attack { zone, target: Some(_) } if *zone == attacker))
-}
-
 /// The answer to a question of the duel, if the original doesn't still have to ask for the card.
 fn answer_to(duel: &Duel, answer: &Choice, said_yes: &mut bool) -> Option<Move> {
     let (what, whose, place, number) = (answer.0.as_str(), answer.1, answer.2, answer.3);
@@ -475,8 +482,8 @@ fn answer_to(duel: &Duel, answer: &Choice, said_yes: &mut bool) -> Option<Move> 
         (Ask::Race, "type") => Some(Move::Choose(Picked::Race(Race::ALL[number]))),
         (Ask::Card(cards), "pick") => cards.get(number).map(|&card| Move::Choose(Picked::Card(card))),
         (Ask::Discard, "card") => Some(Move::Discard { hand: number }),
-        (Ask::Position(_), "attack-position") => Some(Move::Choose(Picked::Position(Position::Attack))),
-        (Ask::Position(_), _) => Some(Move::Choose(Picked::Position(Position::Defense))),
+        (Ask::Position(..), "attack-position") => Some(Move::Choose(Picked::Position(Position::Attack))),
+        (Ask::Position(_, other), _) => Some(Move::Choose(Picked::Position(*other))),
         _ => None,
     }
 }
@@ -570,21 +577,21 @@ fn possible(duel: &Duel, moves: &[Move], picking: &Option<Picking>, said_yes: bo
             Ask::Option(_, count) => possible.extend((0..*count).map(|option| choice("button", me, 0, option))),
             Ask::Coin => possible.extend([choice("heads", me, 0, 0), choice("tails", me, 0, 1)]),
             Ask::Race => possible.extend((0..Race::ALL.len()).map(|race| choice("type", me, 0, race))),
-            Ask::Position(_) => possible.extend([choice("attack-position", me, 0, 0), choice("defense-positio", me, 0, 1)]),
+            Ask::Position(..) => possible.extend([choice("attack-position", me, 0, 0), choice("defense-positio", me, 0, 1)]),
         }
         return possible;
     }
     match (question.kind.as_str(), picking) {
-        ("dialog", Some(p)) if p.verb != "attack" || p.asks_directly => possible.extend([choice("no", me, 0, 0), choice("yes", me, 0, 1)]),
-        ("card", Some(p)) if !p.asks_directly => {
-            let whose = if p.verb == "attack" { 1 - me } else { me };
-            possible.extend(moves.iter().filter_map(|a_move| p.next_pick(a_move)?).map(|zone| choice("card", whose, 0, zone)));
+        ("dialog", Some(p)) if p.verb != "attack" || p.free.is_some() => possible.extend([choice("no", me, 0, 0), choice("yes", me, 0, 1)]),
+        ("card", Some(p)) if p.verb != "attack" || p.free.is_none() => {
+            possible.extend(moves.iter().filter_map(|a_move| p.next_pick(a_move)?).map(|spot| write_spot("card", spot)));
         }
         ("menu", _) => {
             for a_move in moves {
                 possible.insert(match *a_move {
                     Move::Summon { hand, .. } => choice("summon", me, 11, hand),
                     Move::Set { hand, .. } => choice("set", me, 11, hand),
+                    Move::SummonItself { hand, position, .. } => choice(special(position), me, 11, hand),
                     Move::FlipSummon { zone } => choice("flip", me, 0, zone),
                     Move::ChangePosition { zone } => {
                         let in_attack = question.players[me].monsters[zone].as_ref().is_some_and(|m| m.position.is_attack());

@@ -50,6 +50,11 @@ impl Duel {
         &self.chain
     }
 
+    /// What just happened and can be answered.
+    pub fn moments(&self) -> &[Moment] {
+        &self.moments
+    }
+
     /// Something happened that cards can be used on. While cards are put on the chain that doesn't count.
     pub(crate) fn happened(&mut self, moment: Moment) {
         if self.is_building_chain() {

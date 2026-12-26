@@ -20,6 +20,10 @@ fn duel(tops: [&[CardId]; 2]) -> Duel {
     Duel::new(cards(), [deck(Side::A), deck(Side::B)], Side::A, Random::new(1))
 }
 
+fn own(zone: usize) -> Spot {
+    Spot::monster(Side::A, zone)
+}
+
 fn summon(hand: usize) -> Move {
     Move::Summon { hand, tributes: Tributes::None }
 }
@@ -105,9 +109,9 @@ fn big_monsters_need_tributes() {
     pass(&mut duel);
     pass(&mut duel);
     let seven = in_hand(&duel, SEVEN);
-    assert!(duel.play(Move::Summon { hand: seven, tributes: Tributes::Two(0, 0) }).is_err());
+    assert!(duel.play(Move::Summon { hand: seven, tributes: Tributes::Two(own(0), own(0)) }).is_err());
     let five = in_hand(&duel, FIVE);
-    play(&mut duel, &[Move::Summon { hand: five, tributes: Tributes::One(0) }]);
+    play(&mut duel, &[Move::Summon { hand: five, tributes: Tributes::One(own(0)) }]);
     assert_eq!(duel[Side::A].monsters[0].as_ref().unwrap().card.id, FIVE);
     assert_eq!(graves(&duel), [1, 0]);
     pass(&mut duel);
@@ -117,7 +121,7 @@ fn big_monsters_need_tributes() {
     pass(&mut duel);
     pass(&mut duel);
     let seven = in_hand(&duel, SEVEN);
-    play(&mut duel, &[Move::Summon { hand: seven, tributes: Tributes::Two(1, 0) }]);
+    play(&mut duel, &[Move::Summon { hand: seven, tributes: Tributes::Two(own(1), own(0)) }]);
     assert_eq!(duel[Side::A].monsters[1].as_ref().unwrap().card.id, SEVEN);
     assert_eq!(duel[Side::A].occupied().count(), 1);
 }

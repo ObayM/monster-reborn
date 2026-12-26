@@ -2,6 +2,7 @@
 
 mod against_attacks;
 mod against_cards;
+mod against_summons;
 mod boosting;
 mod control;
 mod decks;
@@ -21,10 +22,12 @@ mod positions;
 mod removing;
 mod returning;
 mod summoning;
+mod when_summoned;
 
 use crate::duel::Duel;
-use crate::effect::{Duty, Rules, Use, NOTHING};
+use crate::effect::{Duty, Rules, Use, EFFECT, NOTHING};
 use crate::fighting::Fighter;
+use crate::table::Spot;
 use crate::worth::Change;
 
 type Cards = &'static [(&'static str, Rules)];
@@ -32,6 +35,7 @@ type Cards = &'static [(&'static str, Rules)];
 const ALL: &[Cards] = &[
     against_attacks::CARDS,
     against_cards::CARDS,
+    against_summons::CARDS,
     boosting::CARDS,
     control::CARDS,
     decks::CARDS,
@@ -50,11 +54,18 @@ const ALL: &[Cards] = &[
     removing::CARDS,
     returning::CARDS,
     summoning::CARDS,
+    when_summoned::CARDS,
 ];
 
 pub(crate) fn rules_of(name: &str) -> &'static Rules {
     let known = ALL.iter().flat_map(|cards| cards.iter()).find(|(card, _)| *card == name);
     known.map_or(&NOTHING, |(_, rules)| rules)
+}
+
+fn cannot_attack_now(duel: &mut Duel, spot: Spot) {
+    if let Some(card) = duel.card_at(spot) {
+        duel.mark(&Use::new(card, spot.side, Some(spot), &EFFECT), spot, Change::NoAttack);
+    }
 }
 
 /// Life points its player has to pay in each of their standby phases, or the card is destroyed.

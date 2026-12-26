@@ -43,7 +43,8 @@ impl Duel {
 
     /// Lets a player summon a monster that fits from their deck, in attack position.
     pub fn summon_from_deck(&mut self, by: &Use, fits: impl Fn(Stats) -> bool) {
-        let found = self.monsters_in_deck(by.user, fits);
+        let mut found = self.monsters_in_deck(by.user, fits);
+        found.retain(|&card| self.is_summonable(by.user, card));
         if found.is_empty() || self[by.user].free_zone().is_none() || !self.allows(Act::SpecialSummon(by.user)) {
             return;
         }
@@ -65,7 +66,7 @@ impl Duel {
     /// Brings a monster back to this player's side, in the position they pick.
     pub fn revive(&mut self, by: &Use, card: Card) {
         if self[by.user].free_zone().is_some() && self[card.owner].graveyard.contains(&card) {
-            self.ask_position(by.user, by, card, move |duel, by, position| duel.special_summon(by.user, card, position));
+            self.ask_position(by.user, by, card, Position::Defense, move |duel, by, position| duel.special_summon(by.user, card, position));
         }
     }
 
@@ -80,10 +81,13 @@ impl Duel {
     pub(crate) fn put_monster(&mut self, spot: Spot, card: Card, position: Position, how: How) {
         let Zone::Monster(zone) = spot.zone else { return };
         let state = self.new_state();
+        let is_special = how == How::Special;
         let monster = Monster {
             card,
             position,
             home: spot.side,
+            was_special_summoned: is_special,
+            was_summoned_now: !is_special,
             position_locked: true,
             has_attacked: false,
             more_attacks: 0,
@@ -92,13 +96,22 @@ impl Duel {
         };
         self[spot.side].monsters[zone] = Some(monster);
         if position == Position::Set {
-            self.events.push(Event::Set { spot, card });
+            self.note(Event::Set { spot, card });
             self.happened(Moment::Set(spot));
         } else {
-            self.events.push(Event::Summoned { spot, card, how });
-            self.happened(Moment::Summoned { spot, card, how });
-            self.trigger(On::Summoned, card, spot.side, Some(spot));
+            self.summoned(spot, how);
         }
+    }
+
+    /// A monster lies face up now, however it was summoned.
+    pub(crate) fn summoned(&mut self, spot: Spot, how: How) {
+        let Some(card) = self.card_at(spot) else { return };
+        self.note(Event::Summoned { spot, card, how });
+        self.happened(Moment::Summoned { spot, card, how });
+        if how != How::Special {
+            self.trigger(On::NormalSummoned, card, spot.side, Some(spot));
+        }
+        self.trigger(On::Summoned, card, spot.side, Some(spot));
     }
 
     /// Turns a face-down monster up without changing its position, and its flip effect starts.

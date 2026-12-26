@@ -181,6 +181,7 @@ impl Duel {
             for monster in player.monsters.iter_mut().flatten() {
                 monster.position_locked = false;
                 monster.has_attacked = false;
+                monster.was_summoned_now = false;
                 monster.state.was_used = false;
                 monster.state.has_fought = false;
             }

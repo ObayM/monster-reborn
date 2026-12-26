@@ -1,27 +1,39 @@
-use crate::card::{Kind, Race};
+use crate::card::{Card, Kind, Race};
 use crate::chain::Window;
 use crate::duel::{Duel, Event, Phase, Position, Side, ZONES};
-use crate::effect::{Act, How, Moment, On};
+use crate::effect::{Act, How, Moment, On, Use, EFFECT};
 use crate::question::{Ask, Choice, Then};
 use crate::table::{Leaving, Spot, Zone};
 use std::fmt;
 
-/// The zones of the monsters given up for a summon, in the order they were picked.
+/// The monsters given up for a summon, in the order they were picked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tributes {
     None,
-    One(usize),
-    Two(usize, usize),
+    One(Spot),
+    Two(Spot, Spot),
+    Three(Spot, Spot, Spot),
 }
 
 impl Tributes {
-    pub fn zones(self) -> impl Iterator<Item = usize> {
-        let (first, second) = match self {
-            Tributes::None => (None, None),
-            Tributes::One(zone) => (Some(zone), None),
-            Tributes::Two(first, second) => (Some(first), Some(second)),
+    pub fn spots(self) -> impl Iterator<Item = Spot> + Clone {
+        let spots = match self {
+            Tributes::None => [None; 3],
+            Tributes::One(first) => [Some(first), None, None],
+            Tributes::Two(first, second) => [Some(first), Some(second), None],
+            Tributes::Three(first, second, third) => [Some(first), Some(second), Some(third)],
         };
-        first.into_iter().chain(second)
+        spots.into_iter().flatten()
+    }
+
+    fn and(self, spot: Spot) -> Option<Self> {
+        match self {
+            _ if self.spots().any(|picked| picked == spot) => None,
+            Tributes::None => Some(Tributes::One(spot)),
+            Tributes::One(first) => Some(Tributes::Two(first, spot)),
+            Tributes::Two(first, second) => Some(Tributes::Three(first, second, spot)),
+            Tributes::Three(..) => None,
+        }
     }
 }
 
@@ -36,6 +48,12 @@ pub enum Move {
     Set {
         hand: usize,
         tributes: Tributes,
+    },
+    /// a monster that comes out of the hand by its own rules
+    SummonItself {
+        hand: usize,
+        tributes: Tributes,
+        position: Position,
     },
     FlipSummon {
         zone: usize,
@@ -91,7 +109,7 @@ impl Duel {
                 Ask::Discard => (0..self[question.side].hand.len()).map(|hand| Move::Discard { hand }).collect(),
                 Ask::Card(cards) => cards.iter().map(|&card| Move::Choose(Choice::Card(card))).collect(),
                 Ask::Tribute(spots) => spots.iter().map(|&spot| Move::Choose(Choice::Spot(spot))).collect(),
-                Ask::Position(_) => [Position::Attack, Position::Defense].map(|p| Move::Choose(Choice::Position(p))).into(),
+                Ask::Position(_, other) => [Position::Attack, *other].map(|p| Move::Choose(Choice::Position(p))).into(),
                 Ask::YesOrNo(_) => [Choice::Yes, Choice::No].map(Move::Choose).into(),
                 Ask::Player(_) => [question.side, question.side.other()].map(|side| Move::Choose(Choice::Player(side))).into(),
                 Ask::Option(_, count) => (0..*count).map(|option| Move::Choose(Choice::Option(option))).collect(),
@@ -144,27 +162,54 @@ impl Duel {
     }
 
     fn add_summons(&self, side: Side, moves: &mut Vec<Move>) {
-        let player = &self[side];
-        if player.has_summoned {
-            return;
-        }
-        let tributes: Vec<usize> = (0..ZONES).filter(|&zone| self.can_tribute(Spot::monster(side, zone))).collect();
-        for (hand, &card) in player.hand.iter().enumerate() {
+        for (hand, &card) in self[side].hand.iter().enumerate() {
             let Kind::Monster(stats) = self.kind(card) else { continue };
-            let mut add = |tributes| moves.extend([Move::Summon { hand, tributes }, Move::Set { hand, tributes }]);
-            match stats.tributes_needed() {
-                0 if player.free_zone().is_some() => add(Tributes::None),
-                0 => {}
-                1 => tributes.iter().for_each(|&zone| add(Tributes::One(zone))),
-                _ => {
-                    for &first in &tributes {
-                        for &second in tributes.iter().filter(|&&zone| zone != first) {
-                            add(Tributes::Two(first, second));
-                        }
-                    }
+            let rules = self.rules(card);
+            if !self[side].has_summoned && rules.special_only.is_none() {
+                let can_summon = self.allows(Act::NormalSummon(side));
+                let fits = |spot| self.can_tribute(spot) && self.allows(Act::TributeForSummon(spot));
+                for tributes in self.tribute_choices(side, stats.tributes_needed(), |_, spot| fits(spot)) {
+                    moves.extend(can_summon.then_some(Move::Summon { hand, tributes }));
+                    moves.push(Move::Set { hand, tributes });
+                }
+                let is_free = stats.tributes_needed() > 0 && rules.needs_no_tributes.is_some_and(|free| free(self, side));
+                if is_free && can_summon && self[side].free_zone().is_some() {
+                    moves.push(Move::Summon { hand, tributes: Tributes::None });
+                }
+            }
+            if let Some(own) = rules.summons_itself.filter(|_| self.allows(Act::SpecialSummon(side))) {
+                let by = self.using_hand(side, card);
+                if (own.can)(self, &by) {
+                    let fits = |i: usize, spot| self.can_tribute(spot) && own.tributes[i](self, &by, spot);
+                    let choices =
+                        if own.pay.is_some() { vec![Tributes::None] } else { self.tribute_choices(side, own.tributes.len(), fits) };
+                    moves.extend(choices.into_iter().flat_map(|tributes| {
+                        [Position::Attack, Position::Defense].map(|position| Move::SummonItself { hand, tributes, position })
+                    }));
                 }
             }
         }
+    }
+
+    fn using_hand(&self, side: Side, card: Card) -> Use {
+        Use::new(card, side, None, &EFFECT)
+    }
+
+    /// Every way to give up so many monsters, as long as there's room for a new one then.
+    fn tribute_choices(&self, side: Side, count: usize, fits: impl Fn(usize, Spot) -> bool) -> Vec<Tributes> {
+        let mut choices = vec![Tributes::None];
+        for i in 0..count {
+            let spots: Vec<Spot> = (0..ZONES).map(|zone| Spot::monster(side, zone)).filter(|&spot| fits(i, spot)).collect();
+            choices = choices.iter().flat_map(|picked| spots.iter().filter_map(|&spot| picked.and(spot))).collect();
+        }
+        choices.retain(|tributes| self.zone_after(side, *tributes).is_some());
+        choices
+    }
+
+    /// The new monster goes where the first tribute was, or into the first free zone.
+    fn zone_after(&self, side: Side, tributes: Tributes) -> Option<usize> {
+        let own = tributes.spots().find(|spot| spot.side == side);
+        own.and_then(|spot| if let Zone::Monster(zone) = spot.zone { Some(zone) } else { None }).or(self[side].free_zone())
     }
 
     pub fn play(&mut self, chosen: Move) -> Result<(), IllegalMove> {
@@ -179,13 +224,16 @@ impl Duel {
                 Move::Summon { hand, tributes } => self.summon(hand, tributes, Position::Attack),
                 Move::Set { hand, tributes } if self.kind(self[side].hand[hand]).is_monster() => self.summon(hand, tributes, Position::Set),
                 Move::Set { hand, .. } => self.set_spell(hand),
+                Move::SummonItself { hand, tributes, position } => self.summon_itself(hand, tributes, position),
                 Move::FlipSummon { zone } => {
                     let spot = Spot::monster(side, zone);
                     let was_in_defense = self.monster(spot).is_some_and(|monster| !monster.position.is_attack());
                     self.turn_up(spot, Position::Attack);
                     self.lock_position(spot);
-                    if let Some(card) = self.card_at(spot) {
-                        self.happened(Moment::Summoned { spot, card, how: How::Flip });
+                    if let Some(monster) = self.monster_mut(spot) {
+                        monster.was_summoned_now = true;
+                        let card = monster.card;
+                        self.summoned(spot, How::Flip);
                         if was_in_defense {
                             self.trigger(On::ToAttack, card, side, Some(spot));
                         }
@@ -237,16 +285,29 @@ impl Duel {
         }
     }
 
-    /// The monster goes where the first tribute was, or into the first free zone.
     fn summon(&mut self, hand: usize, tributes: Tributes, position: Position) {
         let side = self.active;
-        let Some(zone) = tributes.zones().next().or(self[side].free_zone()) else { return };
-        let card = self[side].hand.remove(hand);
-        for zone in tributes.zones() {
-            self.together(|duel| duel.take_off_table(Spot::monster(side, zone), Leaving::Tributed, &[]));
-        }
         self[side].has_summoned = true;
-        self.put_monster(Spot::monster(side, zone), card, position, How::Normal);
+        self.summon_from_hand(hand, tributes, position, How::Normal);
+    }
+
+    fn summon_itself(&mut self, hand: usize, tributes: Tributes, position: Position) {
+        let card = self[self.active].hand[hand];
+        self.revivable.push(card);
+        match self.rules(card).summons_itself.and_then(|own| own.pay) {
+            Some(pay) => pay(self, &self.using_hand(self.active, card), position),
+            None => self.summon_from_hand(hand, tributes, position, How::Special),
+        }
+    }
+
+    fn summon_from_hand(&mut self, hand: usize, tributes: Tributes, position: Position, how: How) {
+        let side = self.active;
+        let Some(zone) = self.zone_after(side, tributes) else { return };
+        let card = self[side].hand.remove(hand);
+        for spot in tributes.spots() {
+            self.together(|duel| duel.take_off_table(spot, Leaving::Tributed, &[]));
+        }
+        self.put_monster(Spot::monster(side, zone), card, position, how);
     }
 
     fn set_spell(&mut self, hand: usize) {

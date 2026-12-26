@@ -102,6 +102,14 @@ impl Duel {
         self.note(Event::Removed { card });
     }
 
+    /// Destroys a card in a hand or a deck. It doesn't count as discarded.
+    pub fn throw_away(&mut self, card: Card) {
+        if self.leave_pile(card) {
+            self.bury(card);
+            self.happened(Moment::ThrownAway);
+        }
+    }
+
     /// Takes the topmost of the same cards, whichever was picked.
     pub fn deck_to_hand(&mut self, side: Side, card: Card) {
         let place = self[side].deck.iter().position(|other| other.id == card.id);

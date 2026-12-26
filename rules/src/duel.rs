@@ -74,7 +74,11 @@ pub struct Monster {
     pub position: Position,
     /// who it fights for when no card gives it to somebody else
     pub home: Side,
-    /// both only until the turn ends
+    /// also face down
+    pub was_special_summoned: bool,
+    /// normal summoned, set or flip summoned this turn
+    pub was_summoned_now: bool,
+    /// these only until the turn ends
     pub position_locked: bool,
     pub has_attacked: bool,
     /// how often it can attack in this battle phase after the next time
@@ -271,6 +275,8 @@ pub struct Duel {
     pub(crate) last_number: u32,
     /// until the turn ends, what would add to a monster takes away and the other way round
     pub(crate) is_reversed: bool,
+    /// monsters that are only special summoned and were out properly
+    pub(crate) revivable: Vec<Card>,
 }
 
 impl Index<Side> for Duel {
@@ -312,6 +318,7 @@ impl Duel {
             fight: None,
             last_number: 0,
             is_reversed: false,
+            revivable: Vec::new(),
         };
         for side in [first, first.other()] {
             for _ in 0..START_HAND {

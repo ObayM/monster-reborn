@@ -2,7 +2,7 @@ use super::names::counts_as;
 use super::Cards;
 use crate::card::Race;
 use crate::duel::Duel;
-use crate::effect::{on_flip, used, Cost, Effect, Fits, How, Moment, On, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{on_flip, used, Cost, Effect, Fits, On, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
 
 pub const CARDS: Cards = &[
@@ -26,21 +26,6 @@ pub const CARDS: Cards = &[
     ),
     ("Tribute to The Doomed", used(Effect { cost: Cost::Discard(1), ..destroy_one(|duel, _, spot| duel.monster(spot).is_some()) })),
     ("Final Destiny", used(Effect { cost: Cost::Discard(5), ..destroy_all(|duel, _, spot| duel.card_at(spot).is_some()) })),
-    (
-        "Trap Hole",
-        Rules {
-            fits: |moment| matches!(moment, Moment::Summoned { how: How::Normal | How::Flip, .. }),
-            ..used(Effect {
-                can_use: |duel, by| trapped(duel, by).is_some(),
-                run: |duel, by| {
-                    if let Some(spot) = trapped(duel, by) {
-                        duel.destroy(&[spot]);
-                    }
-                },
-                ..EFFECT
-            })
-        },
-    ),
     (
         "Two-Pronged Attack",
         used(Effect {
@@ -147,15 +132,4 @@ fn is_face_up(duel: &Duel, spot: Spot, race: Race) -> bool {
 
 fn has_four_stars(duel: &Duel, spot: Spot) -> bool {
     duel.monster(spot).is_some_and(|monster| monster.position.is_face_up() && duel.printed(monster.card).level == 4)
-}
-
-/// Where the monster that was just summoned lies, if Trap Hole takes it.
-fn trapped(duel: &Duel, by: &Use) -> Option<Spot> {
-    match by.moment {
-        Some(Moment::Summoned { spot, card, how: How::Normal | How::Flip }) => {
-            let still_there = duel.card_at(spot) == Some(card) && duel.is_face_up(spot);
-            (still_there && spot.side != by.user && duel.stats(spot).attack >= 1000).then_some(spot)
-        }
-        _ => None,
-    }
 }
