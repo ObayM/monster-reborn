@@ -1,7 +1,8 @@
 use crate::card::{Card, Kind, Stats};
-use crate::duel::{Duel, Event, Monster, Player, Position, Side};
+use crate::duel::{Duel, Event, Monster, Player, Position, Side, ZONES};
 use crate::effect::{Act, How, Moment, On, Use};
-use crate::table::{Spot, Zone};
+use crate::question::{Ask, Choice};
+use crate::table::{Leaving, Spot, Zone};
 
 /// What cards do to the duel.
 impl Duel {
@@ -148,7 +149,7 @@ impl Duel {
     pub fn flip_up(&mut self, spot: Spot) {
         if let Some(card) = self.card_at(spot).filter(|_| self.monster(spot).is_some() && !self.is_face_up(spot)) {
             self.turn_up_as_it_lies(spot);
-            self.trigger(On::Flip, card, spot.side, Some(spot));
+            self.start_flip_effect(card, spot);
         }
     }
 
@@ -168,18 +169,49 @@ impl Duel {
 
     /// Switches a monster between attack and defense position.
     pub fn change_position(&mut self, spot: Spot) {
+        let Some(monster) = self.monster(spot) else { return };
+        self.switch_to(
+            spot,
+            match monster.position {
+                Position::Attack => Position::Defense,
+                Position::Defense => Position::Attack,
+                Position::Set => Position::SetInAttack,
+                Position::SetInAttack => Position::Set,
+            },
+        );
+    }
+
+    /// Lays a monster the other way. This doesn't start a flip effect.
+    pub fn switch_to(&mut self, spot: Spot, position: Position) {
         let Some(monster) = self.monster_mut(spot) else { return };
-        let position = match monster.position {
-            Position::Attack => Position::Defense,
-            Position::Defense => Position::Attack,
-            Position::Set => Position::SetInAttack,
-            Position::SetInAttack => Position::Set,
-        };
         monster.position = position;
         let card = monster.card;
         self.events.push(Event::ChangedPosition { spot, position });
         if position.is_face_up() {
             self.trigger(if position.is_attack() { On::ToAttack } else { On::ToDefense }, card, spot.side, Some(spot));
+        }
+    }
+
+    pub(crate) fn start_flip_effect(&mut self, card: Card, spot: Spot) {
+        if let Some(effect) = &self.rules(card).flip {
+            self.queue(Use::new(card, spot.side, Some(spot), effect));
+        }
+    }
+
+    /// The monsters a player could give up.
+    pub fn possible_tributes(&self, side: Side) -> Vec<Spot> {
+        (0..ZONES).map(|zone| Spot::monster(side, zone)).filter(|&spot| self.can_tribute(spot)).collect()
+    }
+
+    /// Has a player give up a monster, if they can.
+    pub fn ask_tribute(&mut self, side: Side, by: &Use) {
+        let spots = self.possible_tributes(side);
+        if !spots.is_empty() {
+            self.ask_for(side, by, Ask::Tribute(spots), |duel, _, choice| {
+                if let Choice::Spot(spot) = choice {
+                    duel.together(|duel| duel.take_off_table(spot, Leaving::Tributed, &[]));
+                }
+            });
         }
     }
 }

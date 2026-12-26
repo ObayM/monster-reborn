@@ -16,6 +16,12 @@ pub fn same_name(duel: &Duel, a: Card, b: Card) -> bool {
     a == b || NAMESAKES.iter().any(|names| names.contains(&a) && names.contains(&b))
 }
 
+/// Whether the card here is one of those that count as the one with this name.
+pub fn counts_as(duel: &Duel, spot: Spot, name: &str) -> bool {
+    let is_any = |names: &&[&str]| names.contains(&name) && names.iter().any(|name| is_named(duel, spot, name));
+    NAMESAKES.iter().any(is_any)
+}
+
 pub fn is_named(duel: &Duel, spot: Spot, name: &str) -> bool {
     duel.card_at(spot).is_some_and(|card| duel.name(card) == name)
 }

@@ -12,7 +12,9 @@ pub struct Rules {
     pub activate: Option<Effect>,
     /// what its player can start in their main phase while it lies face up
     pub power: Option<Effect>,
-    /// what starts by itself when something happens to it
+    /// what starts when it's turned face up
+    pub flip: Option<Effect>,
+    /// what starts by itself when something else happens to it
     pub on: &'static [(On, Effect)],
     /// in the standby phase, and in the end phase before cards are discarded
     pub standby: Option<Duty>,
@@ -40,6 +42,7 @@ pub type Makes = fn(&Duel, Spot, Spot) -> Option<Nature>;
 pub const NOTHING: Rules = Rules {
     activate: None,
     power: None,
+    flip: None,
     on: &[],
     standby: None,
     end: None,
@@ -58,11 +61,14 @@ pub const fn used(effect: Effect) -> Rules {
     Rules { activate: Some(effect), ..NOTHING }
 }
 
+/// A monster that does something when it's flipped.
+pub const fn on_flip(effect: Effect) -> Rules {
+    Rules { flip: Some(effect), ..NOTHING }
+}
+
 /// What a monster's effect starts on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum On {
-    /// it's turned face up
-    Flip,
     Summoned,
     /// it's switched to this position, not when it's turned up
     ToAttack,
@@ -146,19 +152,25 @@ pub enum Cost {
     Life(u16),
     Discard(usize),
     /// so many own monsters that fit
-    Tribute(usize, fn(&Duel, &Use, Spot) -> bool),
+    Tribute(usize, Fits),
     /// this if the player wants to. Otherwise the effect doesn't happen
     Offer(&'static Cost),
 }
+
+pub type Fits = fn(&Duel, &Use, Spot) -> bool;
 
 /// What has to be picked when the card is used.
 #[derive(Clone, Copy)]
 pub enum Targets {
     None,
-    OnTable(fn(&Duel, &Use, Spot) -> bool),
+    OnTable(Fits),
     InGraveyard(fn(&Duel, &Use, Card) -> bool),
     /// up to so many on the table, asking before each one
-    UpTo(usize, fn(&Duel, &Use, Spot) -> bool),
+    UpTo(usize, Fits),
+    /// one on the table for each of these
+    Each(&'static [Fits]),
+    /// everything on the table that fits. Nothing is picked, see `Duel::fitting`
+    All(Fits),
     /// the player who uses it or the other one, `Use::player` says who. Another card can turn it around
     User,
     Opponent,
@@ -201,7 +213,7 @@ pub struct Use {
 impl Targets {
     /// Whether it needs cards to pick from.
     pub(crate) fn are_cards(self) -> bool {
-        matches!(self, Targets::OnTable(_) | Targets::InGraveyard(_) | Targets::UpTo(..))
+        matches!(self, Targets::OnTable(_) | Targets::InGraveyard(_) | Targets::UpTo(..) | Targets::Each(_) | Targets::All(_))
     }
 }
 
@@ -287,6 +299,11 @@ impl Duel {
     pub fn all_targets(&self, by: &Use) -> Vec<Spot> {
         let still_there = |target: &Target| target.spot.filter(|&spot| self.card_at(spot) == Some(target.card));
         by.targets.iter().filter_map(still_there).collect()
+    }
+
+    /// All the places the card that's being used works on.
+    pub fn fitting(&self, by: &Use) -> Vec<Spot> {
+        self.targets(by).iter().filter_map(|target| target.spot).collect()
     }
 
     /// Whether the card that's being used still lies where it was.

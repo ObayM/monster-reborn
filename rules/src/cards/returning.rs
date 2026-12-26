@@ -1,6 +1,6 @@
 use super::Cards;
 use crate::duel::Duel;
-use crate::effect::{used, Effect, On, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{on_flip, used, Effect, Targets, Use, EFFECT};
 use crate::table::Spot;
 
 pub const CARDS: Cards = &[
@@ -14,17 +14,11 @@ pub const CARDS: Cards = &[
     ),
     (
         "Penguin Soldier",
-        Rules {
-            on: &[(
-                On::Flip,
-                Effect {
-                    target: Targets::UpTo(2, |duel, _, spot| duel.monster(spot).is_some()),
-                    run: |duel, by| duel.return_to_hand(&duel.all_targets(by)),
-                    ..EFFECT
-                },
-            )],
-            ..NOTHING
-        },
+        on_flip(Effect {
+            target: Targets::UpTo(2, |duel, _, spot| duel.monster(spot).is_some()),
+            run: |duel, by| duel.return_to_hand(&duel.all_targets(by)),
+            ..EFFECT
+        }),
     ),
 ];
 

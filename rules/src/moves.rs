@@ -1,7 +1,7 @@
 use crate::card::{Kind, Race};
 use crate::chain::Window;
 use crate::duel::{Duel, Event, Phase, Position, Side, ZONES};
-use crate::effect::{Act, How, Moment, On};
+use crate::effect::{Act, How, Moment};
 use crate::question::{Ask, Choice, Then};
 use crate::table::{Leaving, Spot, Zone};
 use std::fmt;
@@ -184,7 +184,7 @@ impl Duel {
                     self.lock_position(spot);
                     if let Some(card) = self.card_at(spot) {
                         self.happened(Moment::Summoned { spot, card, how: How::Flip });
-                        self.trigger(On::Flip, card, side, Some(spot));
+                        self.start_flip_effect(card, spot);
                     }
                 }
                 Move::ChangePosition { zone } => {

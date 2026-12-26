@@ -1,6 +1,6 @@
 use super::Cards;
 use crate::card::Kind;
-use crate::effect::{used, Effect, On, Rules, Targets, EFFECT, NOTHING};
+use crate::effect::{on_flip, used, Effect, On, Rules, Targets, EFFECT, NOTHING};
 
 pub const CARDS: Cards = &[
     (
@@ -16,20 +16,14 @@ pub const CARDS: Cards = &[
     ),
     (
         "Magician of Faith",
-        Rules {
-            on: &[(
-                On::Flip,
-                Effect {
-                    target: Targets::InGraveyard(|duel, by, card| card.owner == by.user && matches!(duel.kind(card), Kind::Spell(_))),
-                    run: |duel, by| {
-                        if let Some(target) = by.targets.first() {
-                            duel.graveyard_to_hand(target.card);
-                        }
-                    },
-                    ..EFFECT
-                },
-            )],
-            ..NOTHING
-        },
+        on_flip(Effect {
+            target: Targets::InGraveyard(|duel, by, card| card.owner == by.user && matches!(duel.kind(card), Kind::Spell(_))),
+            run: |duel, by| {
+                if let Some(target) = by.targets.first() {
+                    duel.graveyard_to_hand(target.card);
+                }
+            },
+            ..EFFECT
+        }),
     ),
 ];

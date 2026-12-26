@@ -1,31 +1,27 @@
+use super::names::counts_as;
 use super::Cards;
+use crate::card::Race;
 use crate::duel::Duel;
-use crate::effect::{used, Effect, How, Moment, On, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{on_flip, used, Cost, Effect, Fits, How, Moment, On, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
 
 pub const CARDS: Cards = &[
+    ("Dark Hole", used(destroy_all(|duel, _, spot| duel.monster(spot).is_some()))),
+    ("Raigeki", used(destroy_all(|duel, by, spot| spot.side != by.user && duel.monster(spot).is_some()))),
+    ("Warrior Elimination", used(destroy_all(|duel, _, spot| is_face_up(duel, spot, Race::Warrior)))),
+    ("Eradicating Aerosol", used(destroy_all(|duel, _, spot| is_face_up(duel, spot, Race::Insect)))),
+    ("Stain Storm", used(destroy_all(|duel, _, spot| is_face_up(duel, spot, Race::Machine)))),
+    ("Breath of Light", used(destroy_all(|duel, _, spot| is_face_up(duel, spot, Race::Rock)))),
+    ("Eternal Draught", used(destroy_all(|duel, _, spot| is_face_up(duel, spot, Race::Fish)))),
+    ("Last Day of Witch", used(destroy_all(|duel, _, spot| is_face_up(duel, spot, Race::Spellcaster)))),
+    ("Exile of the Wicked", used(destroy_all(|duel, _, spot| is_face_up(duel, spot, Race::Fiend)))),
+    ("4-Starred Ladybug of Doom", on_flip(destroy_all(|duel, by, spot| spot.side != by.user && has_four_stars(duel, spot)))),
+    ("Old Vindictive Magician", on_flip(destroy_one(|duel, _, spot| duel.monster(spot).is_some()))),
     (
-        "Dark Hole",
+        "Thousand Knives",
         used(Effect {
-            can_use: |duel, _| duel.monsters().next().is_some(),
-            run: |duel, _| duel.destroy_where(|duel, spot| duel.monster(spot).is_some()),
-            ..EFFECT
-        }),
-    ),
-    (
-        "Raigeki",
-        used(Effect {
-            can_use: |duel, by| duel[by.user.other()].has_monsters(),
-            run: |duel, by| duel.destroy_where(|duel, spot| spot.side != by.user && duel.monster(spot).is_some()),
-            ..EFFECT
-        }),
-    ),
-    (
-        "Mystical Space Typhoon",
-        used(Effect {
-            target: Targets::OnTable(|duel, by, spot| duel.spell(spot).is_some() && by.spot != Some(spot)),
-            run: destroy_target,
-            ..EFFECT
+            can_use: |duel, by| duel.working().any(|spot| spot.side == by.user && counts_as(duel, spot, "Dark Magician")),
+            ..destroy_one(opponents_monster)
         }),
     ),
     (
@@ -44,17 +40,56 @@ pub const CARDS: Cards = &[
         },
     ),
     (
+        "Two-Pronged Attack",
+        used(Effect {
+            target: Targets::Each(&[own_monster, own_monster, opponents_monster]),
+            run: |duel, by| {
+                let targets = duel.all_targets(by);
+                if targets.len() == 3 {
+                    duel.destroy(&targets);
+                }
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Share the Pain",
+        used(Effect {
+            can_use: |duel, by| !duel.possible_tributes(by.user.other()).is_empty(),
+            cost: Cost::Tribute(1, |_, _, _| true),
+            run: |duel, by| duel.ask_tribute(by.user.other(), by),
+            ..EFFECT
+        }),
+    ),
+    (
         "Dream Clown",
         Rules {
             on: &[(
                 On::ToDefense,
-                Effect {
-                    can_use: |duel, by| by.spot.is_some_and(|spot| duel.is_face_up(spot)),
-                    target: Targets::OnTable(|duel, by, spot| spot.side != by.user && duel.monster(spot).is_some()),
-                    run: destroy_target,
-                    ..EFFECT
-                },
+                Effect { can_use: |duel, by| by.spot.is_some_and(|spot| duel.is_face_up(spot)), ..destroy_one(opponents_monster) },
             )],
+            ..NOTHING
+        },
+    ),
+    (
+        "Barrel Dragon",
+        Rules {
+            power: Some(Effect {
+                once_a_turn: true,
+                run: |duel, by| {
+                    let Some(target) = duel.target(by) else {
+                        if let Some(state) = duel.own_state(by) {
+                            state.was_used = false;
+                        }
+                        return;
+                    };
+                    let heads = (0..3).filter(|_| duel.roll(2) == 0).count();
+                    if heads >= 2 {
+                        duel.destroy(&[target]);
+                    }
+                },
+                ..destroy_one(opponents_monster)
+            }),
             ..NOTHING
         },
     ),
@@ -82,10 +117,34 @@ pub const CARDS: Cards = &[
     ),
 ];
 
+pub const fn destroy_all(which: Fits) -> Effect {
+    Effect { target: Targets::All(which), run: |duel, by| duel.destroy(&duel.fitting(by)), ..EFFECT }
+}
+
+pub const fn destroy_one(which: Fits) -> Effect {
+    Effect { target: Targets::OnTable(which), run: destroy_target, ..EFFECT }
+}
+
 fn destroy_target(duel: &mut Duel, by: &Use) {
     if let Some(target) = duel.target(by) {
         duel.destroy(&[target]);
     }
+}
+
+fn own_monster(duel: &Duel, by: &Use, spot: Spot) -> bool {
+    spot.side == by.user && duel.monster(spot).is_some()
+}
+
+pub fn opponents_monster(duel: &Duel, by: &Use, spot: Spot) -> bool {
+    spot.side != by.user && duel.monster(spot).is_some()
+}
+
+fn is_face_up(duel: &Duel, spot: Spot, race: Race) -> bool {
+    duel.monster(spot).is_some() && duel.is_face_up(spot) && duel.race(spot) == race
+}
+
+fn has_four_stars(duel: &Duel, spot: Spot) -> bool {
+    duel.monster(spot).is_some_and(|monster| monster.position.is_face_up() && duel.printed(monster.card).level == 4)
 }
 
 /// Where the monster that was just summoned lies, if Trap Hole takes it.

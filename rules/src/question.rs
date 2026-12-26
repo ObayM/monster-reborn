@@ -87,7 +87,7 @@ impl Duel {
         self.question = Some(Question { side, ask, then });
     }
 
-    fn ask_for(&mut self, side: Side, by: &Use, ask: Ask, then: impl Fn(&mut Duel, &Use, Choice) + Send + Sync + 'static) {
+    pub(crate) fn ask_for(&mut self, side: Side, by: &Use, ask: Ask, then: impl Fn(&mut Duel, &Use, Choice) + Send + Sync + 'static) {
         let by = by.clone();
         self.ask(side, ask, Then::Go(Arc::new(move |duel, choice| then(duel, &by, choice))));
     }

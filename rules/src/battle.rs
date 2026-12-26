@@ -1,6 +1,6 @@
 use crate::card::Card;
 use crate::duel::{Duel, Event, Monster, Phase, Side, ZONES};
-use crate::effect::{Act, Moment, On};
+use crate::effect::{Act, Moment};
 use crate::question::{Ask, Then};
 use crate::table::{Leaving, Spot, Zone};
 use crate::turn::Step;
@@ -135,13 +135,9 @@ impl Duel {
             self.battle_damage(fight.attacker.side, opposing - attack);
         }
         if fight.was_set {
-            self.trigger(On::Flip, card, target.side, Some(target));
+            self.start_flip_effect(card, target);
         }
         self.step = Some(Step::Fight(fight));
-    }
-
-    pub(crate) fn is_defending(&self, spot: Spot) -> bool {
-        self.monster(spot).is_some_and(|monster| !monster.position.is_attack())
     }
 
     fn battle_damage(&mut self, side: Side, amount: u16) {

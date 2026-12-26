@@ -1,6 +1,6 @@
 use crate::card::{Card, Kind, Trap};
 use crate::duel::{Duel, Event, Phase, Side, ZONES};
-use crate::effect::{Act, Cost, Moment, Target, Targets, Use};
+use crate::effect::{Act, Cost, Fits, Moment, Target, Targets, Use};
 use crate::question::{Ask, Choice, Then};
 use crate::table::{Leaving, Spot, Zone};
 
@@ -174,8 +174,20 @@ impl Duel {
     }
 
     pub(crate) fn can_use(&self, by: &Use) -> bool {
-        let has_target = !by.effect.target.are_cards() || !self.targets(by).is_empty();
-        self.allows(Act::Use(by.card)) && self.can_pay(by, by.effect.cost) && (by.effect.can_use)(self, by) && has_target
+        self.allows(Act::Use(by.card)) && self.can_pay(by, by.effect.cost) && (by.effect.can_use)(self, by) && self.has_targets(by)
+    }
+
+    fn has_targets(&self, by: &Use) -> bool {
+        match by.effect.target {
+            Targets::Each(all) => {
+                let mut by = by.clone();
+                while let Some(&target) = self.targets(&by).first() {
+                    by.targets.push(target);
+                }
+                by.targets.len() == all.len()
+            }
+            target => !target.are_cards() || !self.targets(by).is_empty(),
+        }
     }
 
     fn can_pay(&self, by: &Use, cost: Cost) -> bool {
@@ -211,13 +223,16 @@ impl Duel {
     }
 
     pub(crate) fn targets(&self, by: &Use) -> Vec<Target> {
+        let on_table = |fits: Fits, is_picked| {
+            let is_new = |spot| !by.targets.iter().any(|target| target.spot == Some(spot));
+            let can_pick = |spot| !is_picked || is_new(spot) && self.allows(Act::Target(spot, by.card));
+            let cards = self.table().filter_map(|spot| Some(Target { card: self.card_at(spot)?, spot: Some(spot) }));
+            cards.filter(|target| target.spot.is_some_and(|spot| fits(self, by, spot) && can_pick(spot))).collect()
+        };
         match by.effect.target {
-            Targets::OnTable(fits) | Targets::UpTo(_, fits) => {
-                let is_new = |spot| !by.targets.iter().any(|target| target.spot == Some(spot));
-                let can_pick = |&spot: &Spot| fits(self, by, spot) && is_new(spot) && self.allows(Act::Target(spot, by.card));
-                let spots = self.table().filter(can_pick);
-                spots.filter_map(|spot| Some(Target { card: self.card_at(spot)?, spot: Some(spot) })).collect()
-            }
+            Targets::All(fits) => on_table(fits, false),
+            Targets::OnTable(fits) | Targets::UpTo(_, fits) => on_table(fits, true),
+            Targets::Each(all) => all.get(by.targets.len()).map_or(Vec::new(), |&fits| on_table(fits, true)),
             Targets::InGraveyard(fits) => {
                 let cards = [by.user, by.user.other()].into_iter().flat_map(|side| self[side].graveyard.iter().copied());
                 cards.filter(|&card| fits(self, by, card)).map(|card| Target { card, spot: None }).collect()
@@ -231,8 +246,7 @@ impl Duel {
         match cost {
             Cost::Offer(cost) => self.tributes(by, *cost),
             Cost::Tribute(_, fits) => {
-                let own = (0..ZONES).map(|zone| Spot::monster(by.user, zone));
-                own.filter(|&spot| self.can_tribute(spot) && fits(self, by, spot)).collect()
+                self.possible_tributes(by.user).into_iter().filter(|&spot| fits(self, by, spot)).collect()
             }
             _ => Vec::new(),
         }
@@ -312,11 +326,12 @@ impl Duel {
                 self.picking_for = i;
                 let by = self.chain[i].by.clone();
                 match by.effect.target {
-                    Targets::None | Targets::User | Targets::Opponent => {}
+                    Targets::None | Targets::All(_) | Targets::User | Targets::Opponent => {}
                     Targets::Player => self.ask(by.user, Ask::Player(by.card), Then::Player),
                     Targets::Option(count) => self.ask(by.user, Ask::Option(by.card, count), Then::Option),
                     Targets::Ask(ask) => ask(self, &by),
                     Targets::UpTo(..) => self.offer_targets(),
+                    Targets::Each(_) if !self.has_targets(&by) => {}
                     _ => self.ask_target(&by),
                 }
                 ChainStep::Picked(i)
@@ -412,8 +427,13 @@ impl Duel {
         };
         let by = &mut self.chain[self.picking_for].by;
         by.targets.extend(target);
-        if matches!(by.effect.target, Targets::UpTo(most, _) if by.targets.len() < most) {
-            self.offer_targets();
+        match by.effect.target {
+            Targets::UpTo(most, _) if by.targets.len() < most => self.offer_targets(),
+            Targets::Each(all) if by.targets.len() < all.len() => {
+                let by = by.clone();
+                self.ask_target(&by);
+            }
+            _ => {}
         }
     }
 

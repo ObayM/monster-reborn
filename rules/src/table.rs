@@ -97,6 +97,10 @@ impl Duel {
         self.monster(spot).is_some_and(|monster| monster.position.is_face_up()) || self.spell(spot).is_some_and(|spell| spell.face_up)
     }
 
+    pub fn is_defending(&self, spot: Spot) -> bool {
+        self.monster(spot).is_some_and(|monster| !monster.position.is_attack())
+    }
+
     /// Every place on the table, the turn player's first.
     pub fn table(&self) -> impl Iterator<Item = Spot> {
         let zones = |side| {
