@@ -1,4 +1,8 @@
 //! Monsters that come out of the hand on their own, and what they do besides.
+use super::names::is_named;
+use super::removing::pays_with_monsters;
+use super::reviving::can_bring_back;
+use super::{cannot_attack_now, Cards};
 use crate::card::{Attribute, Card, Kind, Race};
 use crate::duel::{Duel, Event, Phase, Position, Side};
 use crate::effect::{Act, Cost, Duty, Effect, Fits, On, OwnSummon, Rules, SpecialOnly, Targets, Use, COMES_OUT, EFFECT, NOTHING};
@@ -6,10 +10,6 @@ use crate::fighting::{Fighting, PLAIN};
 use crate::question::{Ask, Choice};
 use crate::table::{Spot, Zone};
 use crate::worth::Change;
-use super::names::is_named;
-use super::removing::pays_with_monsters;
-use super::reviving::can_bring_back;
-use super::{cannot_attack_now, Cards};
 
 pub const CARDS: Cards = &[
     (
