@@ -24,6 +24,8 @@ mod summoning;
 
 use crate::duel::Duel;
 use crate::effect::{Duty, Rules, Use, NOTHING};
+use crate::fighting::Fighter;
+use crate::worth::Change;
 
 type Cards = &'static [(&'static str, Rules)];
 
@@ -72,4 +74,11 @@ fn pay_or_lose<const COST: u16>(duel: &mut Duel, by: &Use) {
             duel.destroy(&[spot]);
         }
     });
+}
+
+/// The monster that beat this one stays weaker.
+fn weaken_winner(duel: &mut Duel, me: &Fighter, other: &Fighter) {
+    if me.is_beaten && !other.is_beaten {
+        duel.mark_for_good(&me.as_use(), other.spot, Change::Add(-500, -500));
+    }
 }

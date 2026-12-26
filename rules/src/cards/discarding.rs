@@ -1,8 +1,9 @@
 use crate::card::Kind;
 use crate::duel::{Duel, Event, Side};
 use crate::effect::{on_flip, used, Cost, Effect, Moment, On, Rules, Settling, Use, EFFECT, NOTHING};
+use crate::fighting::{Fighting, PLAIN};
 use crate::table::{Spot, Zone};
-use super::Cards;
+use super::{weaken_winner, Cards};
 
 pub const CARDS: Cards = &[
     (
@@ -58,18 +59,20 @@ pub const CARDS: Cards = &[
     ("The Cheerful Coffin", used(Effect { can_use: has_monster, run: |duel, by| discard_monsters(duel, by, 3), ..EFFECT })),
     (
         "Rigras Leever",
-        on_flip(Effect {
-            run: |duel, by| {
-                duel.ask_discard(by.user, by, 1, |duel, by| duel.ask_discard(by.user.other(), by, 1, |_, _| {}));
-            },
-            ..EFFECT
-        }),
+        Rules {
+            fighting: Fighting { at_the_end: weaken_winner, ..PLAIN },
+            ..on_flip(Effect {
+                run: |duel, by| duel.ask_discard(by.user, by, 1, |duel, by| duel.ask_discard(by.user.other(), by, 1, |_, _| {})),
+                ..EFFECT
+            })
+        },
     ),
     (
         "Hiro's Shadow Scout",
         on_flip(Effect {
             run: |duel, by| {
                 let side = by.user.other();
+                duel[side].shuffle_hand = true;
                 let mut has_spells = false;
                 for _ in 0..3 {
                     duel.draw(side);
