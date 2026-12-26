@@ -1,9 +1,9 @@
-use super::names::{counts_as, has_effect};
-use super::Cards;
 use crate::card::{Card, Kind};
 use crate::duel::{Duel, Event, Player, Position};
-use crate::effect::{on_flip, used, Act, Effect, On, Rules, Settling, SpecialOnly, Target, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{on_flip, used, Act, Effect, On, Rules, Settling, SpecialOnly, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
+use super::Cards;
+use super::names::{counts_as, has_effect};
 
 pub const CARDS: Cards = &[
     (
@@ -115,9 +115,7 @@ pub const CARDS: Cards = &[
                 monsters >= 5 && !weak_and_plain(duel, by).is_empty()
             },
             target: Targets::Ask(|duel, by| {
-                duel.ask_cards(by.user, by, weak_and_plain(duel, by), 3, true, |duel, _, picked| {
-                    duel.using().targets = picked.into_iter().map(Target::from).collect();
-                });
+                duel.ask_cards(by.user, by, weak_and_plain(duel, by), 3, true, |duel, _, picked| duel.target_cards(picked));
             }),
             run: |duel, by| by.targets.iter().rev().for_each(|target| duel.graveyard_to_hand(target.card)),
             ..EFFECT

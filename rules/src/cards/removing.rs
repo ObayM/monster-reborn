@@ -1,10 +1,10 @@
-use super::Cards;
 use crate::card::Card;
 use crate::duel::Duel;
 use crate::effect::{on_flip, used, Act, Cost, Effect, On, Rules, Target, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
 use crate::ties::PlayerMark;
 use crate::worth::Change;
+use super::Cards;
 
 pub const CARDS: Cards = &[
     ("Dark Magician of Chaos", Rules { empties_graveyards: true, ..NOTHING }),
@@ -201,9 +201,7 @@ fn pick_to_remove(duel: &mut Duel, by: &Use, buried: Vec<Card>, most: usize) {
     } else if pays_with_monsters(duel, by) {
         pick_own_monsters(duel, by, Vec::new(), most);
     } else {
-        duel.ask_cards(by.user, by, buried, most, true, |duel, _, picked| {
-            duel.using().targets = picked.into_iter().map(Target::from).collect();
-        });
+        duel.ask_cards(by.user, by, buried, most, true, |duel, _, picked| duel.target_cards(picked));
     }
 }
 

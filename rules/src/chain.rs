@@ -528,6 +528,12 @@ impl Duel {
         &mut self.chain[self.picking_for].by
     }
 
+    /// These cards in graveyards are what the card being used works on.
+    pub fn target_cards(&mut self, cards: Vec<Card>) {
+        cards.iter().for_each(|&card| self.show_in_graveyard(card));
+        self.using().targets = cards.into_iter().map(Target::from).collect();
+    }
+
     pub(crate) fn target_picked(&mut self, choice: Choice) {
         let target = match choice {
             Choice::Spot(spot) => self.card_at(spot).map(|card| Target { card, spot: Some(spot) }),
