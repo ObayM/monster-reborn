@@ -97,8 +97,8 @@ impl Duel {
     pub fn drawn_to(&self, attacker: Spot) -> Vec<Spot> {
         let draws =
             |from: Spot, spot| self.rules_at(from).and_then(|rules| rules.draws_attack).is_some_and(|draws| draws(self, from, spot));
-        let can_draw = |from| self.card_at(from).is_some_and(|card| !self.ignores(attacker, card));
-        self.opposing(attacker).filter(|&spot| self.working().any(|from| draws(from, spot) && can_draw(from))).collect()
+        let can_draw = |from, spot| self.card_at(from).is_some_and(|card| !self.ignores(attacker, card) && !self.ignores(spot, card));
+        self.opposing(attacker).filter(|&spot| self.working().any(|from| draws(from, spot) && can_draw(from, spot))).collect()
     }
 
     fn opposing(&self, attacker: Spot) -> impl Iterator<Item = Spot> + '_ {
