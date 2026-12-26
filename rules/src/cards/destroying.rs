@@ -24,24 +24,8 @@ pub const CARDS: Cards = &[
             ..destroy_one(opponents_monster)
         }),
     ),
-    (
-        "Tribute to The Doomed",
-        used(Effect {
-            cost: Cost::Discard(1),
-            target: Targets::OnTable(|duel, _, spot| duel.monster(spot).is_some()),
-            run: destroy_target,
-            ..EFFECT
-        }),
-    ),
-    (
-        "Final Destiny",
-        used(Effect {
-            can_use: |duel, _| duel.table().any(|spot| duel.card_at(spot).is_some()),
-            cost: Cost::Discard(5),
-            run: |duel, _| duel.destroy_where(|_, _| true),
-            ..EFFECT
-        }),
-    ),
+    ("Tribute to The Doomed", used(Effect { cost: Cost::Discard(1), ..destroy_one(|duel, _, spot| duel.monster(spot).is_some()) })),
+    ("Final Destiny", used(Effect { cost: Cost::Discard(5), ..destroy_all(|duel, _, spot| duel.card_at(spot).is_some()) })),
     (
         "Trap Hole",
         Rules {

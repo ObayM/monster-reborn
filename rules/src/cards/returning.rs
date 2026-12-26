@@ -23,10 +23,7 @@ pub const CARDS: Cards = &[
     ("Evilswarm Hraesvelg", on_flip(return_one(|duel, _, spot| duel.monster(spot).is_some()))),
     (
         "Crass Clown",
-        Rules {
-            on: &[(On::ToAttack, return_one(|duel, by, spot| spot.side != by.user && duel.monster(spot).is_some()))],
-            ..NOTHING
-        },
+        Rules { on: &[(On::ToAttack, return_one(|duel, by, spot| spot.side != by.user && duel.monster(spot).is_some()))], ..NOTHING },
     ),
 ];
 

@@ -104,13 +104,7 @@ impl Duel {
     }
 
     /// Makes a player discard so many cards of their choice, or all there are.
-    pub fn ask_discard(
-        &mut self,
-        side: Side,
-        by: &Use,
-        count: usize,
-        then: impl Fn(&mut Duel, &Use) + Clone + Send + Sync + 'static,
-    ) {
+    pub fn ask_discard(&mut self, side: Side, by: &Use, count: usize, then: impl Fn(&mut Duel, &Use) + Clone + Send + Sync + 'static) {
         if count == 0 || self[side].hand.is_empty() {
             return then(self, by);
         }
