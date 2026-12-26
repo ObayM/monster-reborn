@@ -312,10 +312,11 @@ impl Duel {
     /// Equips stay only on a face-up monster they fit, and every monster lies with the player it fights for. Whether
     /// something had to be done.
     pub(crate) fn settle_monster(&mut self, spot: Spot) -> bool {
+        let equips: Vec<Spot> = self.equips(spot).collect();
         if !self.is_face_up(spot) {
             self.keep_controller(spot);
         }
-        for equip in self.equips(spot).collect::<Vec<_>>() {
+        for equip in equips {
             let stays = self.rules_at(equip).and_then(|rules| rules.equip).is_none_or(|rule| rule.sticks) || self.can_equip(equip, spot);
             if !stays || !self.is_face_up(spot) || !self.allows(Act::Carry(spot)) {
                 self.destroy(&[equip]);
@@ -332,8 +333,7 @@ impl Duel {
         true
     }
 
-    /// A monster that's turned face down stays with the player an equip card gave it to, and the card has nothing to do
-    /// with it any more.
+    /// A monster that's turned face down stays with the player an equip card gave it to, even without the card.
     fn keep_controller(&mut self, spot: Spot) {
         let ties = self.monster(spot).map_or(&[][..], |monster| &monster.ties);
         let given = ties.iter().enumerate().rev().find_map(|(i, tie)| match (tie, self.change_by(tie, spot)) {
