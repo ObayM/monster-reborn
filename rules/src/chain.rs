@@ -164,9 +164,9 @@ impl Duel {
         .as_ref()?;
         match spot.zone {
             _ if is_out => self.state(spot).filter(|state| !state.in_use && !(effect.once_a_turn && state.was_used)).map(|_| ())?,
-            _ if is_monster_in_hand => self.moments.is_empty().then_some(())?,
+            _ if is_monster_in_hand => (self.moments.is_empty() && self.can_play(user, card)).then_some(())?,
             Zone::Hand(_) => {
-                if !matches!(kind, Kind::Spell(_)) || user != self.active {
+                if !matches!(kind, Kind::Spell(_)) || user != self.active || !self.can_play(user, card) {
                     return None;
                 }
                 self.spell_room(user, card)?;
@@ -224,12 +224,12 @@ impl Duel {
     pub(crate) fn can_pay(&self, by: &Use, cost: Cost) -> bool {
         match cost {
             Cost::Free => true,
-            Cost::Life(amount) => self[by.user].life > amount,
+            Cost::Life(amount) => self[by.user].life > amount.saturating_add(self.toll(by.spot)),
             Cost::Discard(count) => self.hand_besides(by) >= count,
             Cost::DiscardOne(fits) => !self.fitting_in_hand(by, fits).is_empty(),
             Cost::Tribute(count, _) => self.tributes(by, cost).len() >= count,
             Cost::Offer(cost) => self.can_pay(by, *cost),
-            Cost::Try(_) | Cost::Other(_) => true,
+            Cost::PowerNow | Cost::Other(_) => true,
         }
     }
 
@@ -240,7 +240,7 @@ impl Duel {
             Cost::Discard(count) => self.ask(by.user, Ask::Discard, Then::Pay(count - 1)),
             Cost::DiscardOne(fits) => self.ask_spot(by.user, by, self.fitting_in_hand(by, fits), |duel, by, spot| {
                 if let Zone::Hand(hand) = spot.zone {
-                    duel.discard(by.user, hand);
+                    duel.discard_as_cost(by.user, hand);
                 }
             }),
             Cost::Tribute(count, _) => self.ask(by.user, Ask::Tribute(self.tributes(by, cost)), Then::Pay(count - 1)),
@@ -252,14 +252,17 @@ impl Duel {
                     self.ask(by.user, Ask::YesOrNo(by.card), Then::PayOffer(cost));
                 }
             }
-            Cost::Try(cost) if self.can_pay(by, *cost) => self.ask_yes_or_no(by.user, by, |duel, by, yes| {
-                if yes {
-                    duel.pay(by, *cost);
-                } else {
-                    duel.chain[duel.picking_for].is_idle = true;
+            Cost::PowerNow => match &self.rules(by.card).power {
+                Some(power) if (power.can_use)(self, by) && self.can_pay(by, power.cost) => {
+                    self.ask_yes_or_no(by.user, by, |duel, by, yes| {
+                        duel.chain[duel.picking_for].is_idle = !yes;
+                        if yes {
+                            duel.pay(by, power.cost);
+                        }
+                    });
                 }
-            }),
-            Cost::Try(_) => self.chain[self.picking_for].is_idle = true,
+                _ => self.chain[self.picking_for].is_idle = true,
+            },
             Cost::Other(pay) => pay(self, by),
         }
     }
@@ -337,7 +340,8 @@ impl Duel {
         let Some(mut by) = self.usable(side, spot) else { return };
         if let Zone::Hand(hand) = spot.zone {
             if self.kind(by.card).is_monster() {
-                self.discard(side, hand);
+                self.pay_toll(side);
+                self.discard_as_cost(side, hand);
                 by.spot = None;
             } else {
                 by.spot = self.lay_spell(side, hand, true);
@@ -480,6 +484,11 @@ impl Duel {
     }
 
     fn finish_link(&mut self) {
+        if let Some(link) = self.chain.last().filter(|link| !link.is_negated && !link.by.is_power) {
+            if let (Some(_), Use { user, card, .. }) = (link.by.spot, link.by) {
+                self.pay_for_stolen(user, card);
+            }
+        }
         let Some(link) = self.chain.pop() else { return };
         let Some(spot) = link.by.spot else { return };
         if self.card_at(spot) != Some(link.by.card) {

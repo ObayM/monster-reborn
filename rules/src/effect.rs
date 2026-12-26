@@ -66,6 +66,12 @@ pub struct Rules {
     pub shows_hand: Option<fn(&Duel, Spot, Side) -> bool>,
     /// while it works nobody has to discard at the end of their turn
     pub no_hand_limit: bool,
+    /// life points that using or setting a card from the hand costs both players while it works
+    pub hand_toll: u16,
+    /// nobody can use or set it themselves
+    pub is_unplayable: bool,
+    /// whether this player wins the duel by having it in their hand, or working on their side of the table
+    pub wins: Option<fn(&Duel, Side) -> bool>,
 }
 
 pub type Makes = fn(&Duel, Spot, Spot) -> Option<Race>;
@@ -102,6 +108,9 @@ pub const NOTHING: Rules = Rules {
     empties_graveyards: false,
     shows_hand: None,
     no_hand_limit: false,
+    hand_toll: 0,
+    is_unplayable: false,
+    wins: None,
 };
 
 /// A spell or trap that only does something when it's used.
@@ -261,8 +270,8 @@ pub enum Cost {
     Tribute(usize, Fits),
     /// this if the player wants to, for a card that just left the table. Otherwise the effect doesn't happen
     Offer(&'static Cost),
-    /// this if the player can and wants to. Otherwise the card is only laid down
-    Try(&'static Cost),
+    /// what the card's power costs, if the player can and wants to use it right away. Otherwise the card is only laid down
+    PowerNow,
     /// something else that `can_use` checks
     Other(fn(&mut Duel, &Use)),
 }
@@ -318,6 +327,8 @@ pub struct Use {
     pub player: Side,
     /// which of the things it can do was picked
     pub option: usize,
+    /// `State::is_spent` when it left the table
+    pub was_spent: bool,
     /// the monsters given up for it, as they were on the table
     pub tributes: Vec<(Card, Stats)>,
 }

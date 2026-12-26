@@ -435,7 +435,8 @@ impl Duel {
         let answered = move |duel: &mut Duel, choice| {
             if choice == Choice::Yes {
                 if let Some(place) = duel[side].hand.iter().position(|&other| other == card) {
-                    duel.discard(side, place);
+                    duel.discard_as_cost(side, place);
+                    duel.pay_toll(side);
                 }
                 duel.change_fight(|fight| match &mut fight.target {
                     Some(target) => target.damage = 0,
@@ -499,7 +500,7 @@ impl Duel {
         let mut fighters = [Some(fight.attacker), fight.target];
         self.together(|duel| {
             for (spot, monster) in beaten {
-                duel.put_away(spot, monster.card, monster.ties, Leaving::DestroyedInBattle, &[]);
+                duel.put_away(spot, monster.card, Some(monster), Leaving::DestroyedInBattle, &[]);
             }
             let [attacker, target] = &mut fighters;
             if let (Some(attacker), Some(target)) = (attacker, target) {

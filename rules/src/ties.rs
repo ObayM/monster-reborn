@@ -53,6 +53,8 @@ pub enum PlayerMark {
     NoTurning,
     /// they can have another battle phase
     OneMoreBattle,
+    /// they took this card from the other player's graveyard. It hurts them when they use it, and goes back when the turn ends
+    Stole(Card),
 }
 
 impl Duel {

@@ -12,13 +12,59 @@ impl Duel {
         }
     }
 
-    pub(crate) fn draw(&mut self, side: Side) {
-        match self[side].deck.pop_front() {
-            Some(card) => {
-                self[side].hand.push(card);
-                self.note(Event::Drew { side, card });
+    /// The card, if it stays in the hand.
+    pub(crate) fn draw(&mut self, side: Side) -> Option<Card> {
+        let Some(card) = self[side].deck.pop_front() else {
+            self[side].out_of_cards = true;
+            return None;
+        };
+        self[side].hand.push(card);
+        self.note(Event::Drew { side, card });
+        if self.has_mark(side, PlayerMark::LosesStrongMonsters) {
+            self[side].shuffle_hand = true;
+            if self.printed(card).attack >= 1500 {
+                self.throw_away(card);
+                return None;
             }
-            None => self[side].out_of_cards = true,
+        }
+        Some(card)
+    }
+
+    /// Using or setting a card from the hand can cost something.
+    pub(crate) fn hand_toll(&self) -> u16 {
+        self.working().filter_map(|spot| self.rules_at(spot)).map(|rules| rules.hand_toll).sum()
+    }
+
+    fn toll(&self, spot: Option<Spot>) -> u16 {
+        if matches!(spot, Some(Spot { zone: Zone::Hand(_), .. })) {
+            self.hand_toll()
+        } else {
+            0
+        }
+    }
+
+    pub(crate) fn pay_toll(&mut self, side: Side) {
+        let toll = self.hand_toll();
+        if toll > 0 {
+            self.lose_life(side, toll);
+        }
+    }
+
+    /// Whether the player can play this card from the hand at all.
+    pub fn can_play(&self, side: Side, card: Card) -> bool {
+        !self.rules(card).is_unplayable && self[side].life > self.hand_toll()
+    }
+
+    pub(crate) fn pay_for_stolen(&mut self, side: Side, card: Card) {
+        if self.has_mark(side, PlayerMark::Stole(card)) {
+            self.damage(side, 2000);
+        }
+    }
+
+    pub(crate) fn discard_as_cost(&mut self, side: Side, hand: usize) {
+        if let Some(&card) = self[side].hand.get(hand) {
+            self.discard(side, hand);
+            self.pay_for_stolen(side, card);
         }
     }
 
@@ -142,6 +188,14 @@ impl Duel {
             if self.leave_pile(card) {
                 self[side].deck.push_front(card);
             }
+        }
+    }
+
+    /// This player has it to themselves until the turn ends.
+    pub fn steal_from_graveyard(&mut self, side: Side, card: Card) {
+        if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) {
+            self.add_to_hand(side, card);
+            self.mark_player(side, PlayerMark::Stole(card), 0);
         }
     }
 

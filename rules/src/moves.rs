@@ -146,7 +146,7 @@ impl Duel {
         }
         self.add_summons(side, &mut moves);
         for (hand, &card) in self[side].hand.iter().enumerate() {
-            if !self.kind(card).is_monster() && self.spell_room(side, card).is_some() {
+            if !self.kind(card).is_monster() && self.spell_room(side, card).is_some() && self.can_play(side, card) {
                 moves.push(Move::Set { hand, tributes: Tributes::None });
             }
         }
@@ -169,7 +169,7 @@ impl Duel {
 
     fn add_summons(&self, side: Side, moves: &mut Vec<Move>) {
         for (hand, &card) in self[side].hand.iter().enumerate() {
-            let Kind::Monster(stats) = self.kind(card) else { continue };
+            let (Kind::Monster(stats), true) = (self.kind(card), self.can_play(side, card)) else { continue };
             let rules = self.rules(card);
             if !self[side].has_summoned && rules.special_only.is_none() {
                 let can_summon = self.allows(Act::NormalSummon(side));
@@ -272,7 +272,7 @@ impl Duel {
             (Then::Window | Then::Chain, Move::Activate { spot }) => self.use_card(side, spot),
             (Then::Window, _) => self.pass_window(if side == self.active { Window::First } else { Window::Second }),
             (Then::Pay(more), Move::Discard { hand }) => {
-                self.discard(side, hand);
+                self.discard_as_cost(side, hand);
                 if more > 0 {
                     self.ask(side, Ask::Discard, Then::Pay(more - 1));
                 }
@@ -297,12 +297,14 @@ impl Duel {
     fn summon(&mut self, hand: usize, tributes: Tributes, position: Position) {
         let side = self.active;
         self[side].has_summoned = true;
+        self.pay_toll(side);
         self.summon_from_hand(hand, tributes, position, How::Normal);
     }
 
     fn summon_itself(&mut self, hand: usize, tributes: Tributes, position: Position) {
         let card = self[self.active].hand[hand];
         self.revivable.push(card);
+        self.pay_toll(self.active);
         match self.rules(card).summons_itself.and_then(|own| own.pay) {
             Some(pay) => pay(self, &self.using_hand(self.active, card), position),
             None => self.summon_from_hand(hand, tributes, position, How::Special),

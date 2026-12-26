@@ -34,6 +34,26 @@ const DOOM: Duty = Duty {
     },
 };
 
+/// So are cards that were stolen for this turn.
+const RETURN: Duty = Duty {
+    order: 19,
+    in_graveyard: false,
+    run: |duel, _| {
+        for side in [duel.active, duel.active.other()] {
+            for hand in (0..duel[side].hand.len()).rev() {
+                if duel.has_mark(side, PlayerMark::Stole(duel[side].hand[hand])) {
+                    duel.discard(side, hand);
+                }
+            }
+            let is_stolen = |&spot: &Spot| {
+                spot.side == side && !duel.is_face_up(spot) && duel.card_at(spot).is_some_and(|card| duel.has_mark(side, PlayerMark::Stole(card)))
+            };
+            let stolen: Vec<Spot> = duel.spells().filter(is_stolen).collect();
+            stolen.into_iter().for_each(|spot| duel.send_to_graveyard(&[spot]));
+        }
+    },
+};
+
 impl Duel {
     /// Goes on until somebody has to decide something or the duel is over.
     pub(crate) fn run(&mut self) {
@@ -162,11 +182,9 @@ impl Duel {
     /// Whoever has no life points or had to draw from an empty deck loses.
     fn is_won(&mut self) -> bool {
         if self.outcome.is_none() {
-            let lost = [Side::A, Side::B].map(|side| self[side].life == 0 || self[side].out_of_cards);
-            self.outcome = match lost {
-                [false, false] => None,
-                [true, true] => Some(Outcome::Draw),
-                [a_lost, _] => Some(Outcome::Won(if a_lost { Side::B } else { Side::A })),
+            let sides = [Side::A, Side::B];
+            let on_table = |side: Side, wins: fn(&Duel, Side) -> bool| {
+                self.working().any(|spot| spot.side == side && self.rules_at(spot).and_then(|rules| rules.wins) == Some(wins))
             };
             self.events.extend(self.outcome.map(Event::Ended));
         }

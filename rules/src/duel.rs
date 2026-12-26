@@ -235,6 +235,11 @@ pub enum Event {
         limit: usize,
         value: usize,
     },
+    /// to the graveyard, without being destroyed
+    SentAway {
+        spot: Spot,
+        card: Card,
+    },
     Destroyed {
         spot: Spot,
         card: Card,

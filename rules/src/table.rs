@@ -74,6 +74,8 @@ pub enum Leaving {
     Negated,
     Tributed,
     UsedUp,
+    /// sent to the graveyard, but not destroyed
+    Buried,
     /// back to its owner's hand
     ToHand,
     /// on top of its owner's deck
@@ -227,6 +229,7 @@ impl Duel {
     /// Lays a spell or trap from the hand on the table. A player has only one field card, the old one goes.
     pub(crate) fn lay_spell(&mut self, side: Side, hand: usize, face_up: bool) -> Option<Spot> {
         let spot = self.spell_room(side, self[side].hand[hand])?;
+        self.pay_toll(side);
         let card = self[side].hand.remove(hand);
         if spot.zone == Zone::Field {
             self.destroy(&[spot]);
@@ -255,6 +258,11 @@ impl Duel {
     /// Their owners take these cards back to the hand.
     pub fn return_to_hand(&mut self, spots: &[Spot]) {
         self.take_all_off_table(spots, Leaving::ToHand);
+    }
+
+    /// Sends these cards to the graveyard without destroying them.
+    pub fn send_to_graveyard(&mut self, spots: &[Spot]) {
+        self.take_all_off_table(spots, Leaving::Buried);
     }
 
     /// Puts a card on top of its owner's deck. Whether it got there.
@@ -300,15 +308,15 @@ impl Duel {
         };
         along.retain(|other| !later.contains(other));
         self.mark_leaving(&[&[spot], &along[..]].concat());
-        let mut ties = Vec::new();
+        let mut monster = None;
         if let Zone::Monster(zone) = spot.zone {
-            ties = self[spot.side].monsters[zone].take().map(|monster| monster.ties).unwrap_or_default();
+            monster = self[spot.side].monsters[zone].take();
         } else {
             if let Some(slot) = self.spell_slot(spot) {
                 *slot = None;
             }
         }
-        self.put_away(spot, card, ties, why, later);
+        self.put_away(spot, card, monster, why, later);
         for other in along {
             self.take_off_table(other, Leaving::Destroyed, later);
         }
@@ -332,7 +340,7 @@ impl Duel {
     }
 
     /// The rest of a card leaving the table, once its place is empty.
-    pub(crate) fn put_away(&mut self, spot: Spot, card: Card, ties: Vec<Tie>, why: Leaving, later: &[Spot]) {
+    pub(crate) fn put_away(&mut self, spot: Spot, card: Card, monster: Option<Monster>, why: Leaving, later: &[Spot]) {
         self.untie(spot);
         let is_buried = match why {
             Leaving::ToHand => {
@@ -349,6 +357,7 @@ impl Duel {
             }
             _ => {
                 self.events.push(match why {
+                    Leaving::Buried => Event::SentAway { spot, card },
                     Leaving::Tributed => Event::Tributed { spot, card },
                     Leaving::UsedUp => Event::UsedUp { spot, card },
                     _ => Event::Destroyed { spot, card },
@@ -361,7 +370,10 @@ impl Duel {
             if is_lost && spot.side == card.owner && spot.monster_zone().is_some() {
                 self.lost_monsters.push(card);
             }
-            self.trigger(On::LeftTable, card, card.owner, None);
+            let was_spent = monster.as_ref().is_some_and(|monster| monster.state.is_spent);
+            for (_, effect) in self.rules(card).on.iter().filter(|(on, _)| *on == On::LeftTable) {
+                self.queue(Use { was_spent, ..Use::new(card, card.owner, None, effect) });
+            }
         }
         match why {
             Leaving::UsedUp => {}
@@ -376,7 +388,7 @@ impl Duel {
                 self.happened(Moment::LeftTable { card, from: spot, by, is_buried });
             }
         }
-        for tie in ties {
+        for tie in monster.map(|monster| monster.ties).unwrap_or_default() {
             if let Tie::Equip(equip) = tie {
                 if !later.contains(&equip) {
                     self.take_off_table(equip, Leaving::Destroyed, later);
