@@ -58,7 +58,7 @@ pub const CARDS: Cards = &[
         "Kunai with Chain",
         Rules {
             stays: true,
-            equip: Some(Equip { fits: |_, own, spot| spot.side == own.side, sticks: false, change: |_, _, _| Change::Add(500, 0) }),
+            equip: Some(Equip { fits: |_, own, spot| spot.side == own.side, sticks: true, change: |_, _, _| Change::Add(500, 0) }),
             ..boost(Effect {
                 can_use: |duel, by| attacker(duel, by).is_some() || !own_monsters(duel, by).is_empty(),
                 target: Targets::Ask(|duel, by| match (attacker(duel, by).is_some(), own_monsters(duel, by)) {

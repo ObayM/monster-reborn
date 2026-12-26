@@ -580,7 +580,7 @@ impl Duel {
 
     fn goes_with(&self, spot: Spot, why: Leaving) -> bool {
         let is_negated = self.state(spot).is_none_or(|state| state.negated);
-        !is_negated && self.rules_at(spot).is_some_and(|rules| rules.goes_with.contains(&why))
+        self.rules_at(spot).is_some_and(|rules| rules.equip.is_some() || !is_negated && rules.goes_with.contains(&why))
     }
 
     /// Shows what happened, to the cards that wait for it too.

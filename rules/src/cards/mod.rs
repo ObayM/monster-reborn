@@ -189,10 +189,10 @@ fn tribute_or_lose(duel: &mut Duel, by: &Use) {
         if !yes {
             return duel.destroy(&[spot]);
         }
-        duel.ask_for(by.user, by, Ask::Tribute(others.clone()), |duel, _, choice| {
-            if let Choice::Spot(other) = choice {
-                duel.tribute(other);
-            }
+        let choices = others.iter().copied().map(Choice::Spot).chain([Choice::No]).collect();
+        duel.ask_for(by.user, by, Ask::Target(choices), |duel, by, choice| match choice {
+            Choice::Spot(other) => duel.tribute(other),
+            _ => tribute_or_lose(duel, by),
         });
     });
 }

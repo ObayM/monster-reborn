@@ -137,17 +137,24 @@ impl Duel {
     }
 
     /// Lays a card from wherever it is face up among this player's spells and puts it on a monster. Without room
-    /// nothing happens.
+    /// nothing happens. What was on it as a monster stays on it.
     pub fn put_on(&mut self, by: &Use, card: Card, monster: Spot) -> bool {
         let Some(zone) = self[by.user].spells.iter().position(Option::is_none) else { return false };
+        let mut ties = Vec::new();
         if let Some(Zone::Monster(old)) = by.spot.filter(|&spot| self.card_at(spot) == Some(card)).map(|spot| spot.zone) {
-            self[by.user].monsters[old] = None;
+            ties = self[by.user].monsters[old].take().map_or(ties, |monster| monster.ties);
         } else if !self.leave_pile(card) {
             return false;
         }
         let state = State { laid_by: Some(by.card), ..self.new_state() };
         self[by.user].spells[zone] = Some(SpellCard { card, face_up: true, ready: false, state });
-        self.attach(Spot { side: by.user, zone: Zone::Spell(zone) }, monster);
+        let own = Spot { side: by.user, zone: Zone::Spell(zone) };
+        self.attach(own, monster);
+        for from in ties.into_iter().filter_map(Tie::needs) {
+            if let Some(state) = self.state_mut(from) {
+                state.tied_to = Some(own);
+            }
+        }
         true
     }
 
