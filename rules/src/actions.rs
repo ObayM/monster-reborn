@@ -79,6 +79,14 @@ impl Duel {
         }
     }
 
+    /// The same for a monster from the deck, which is shuffled then.
+    pub fn ask_to_summon_from_deck(&mut self, by: &Use, card: Card) {
+        self.ask_position(by.user, by, card, Position::Defense, move |duel, by, position| {
+            duel.special_summon(by.user, card, position);
+            duel.shuffle_deck(by.user);
+        });
+    }
+
     /// Whether there's room and nothing forbids it.
     pub fn can_special_summon(&self, side: Side) -> bool {
         self.free_zone(side).is_some() && self.allows(Act::SpecialSummon(side))

@@ -219,7 +219,25 @@ fn split_duels(text: &str) -> Vec<Recorded> {
             _ => {}
         }
     }
+    duels.iter_mut().for_each(only_last_picks);
     duels
+}
+
+/// In one list of the original a player can pick another card until they're done. Only the last one counts.
+fn only_last_picks(duel: &mut Recorded) {
+    let mut questions: Vec<Question> = Vec::new();
+    for question in duel.questions.drain(..) {
+        let is_same = question.text.starts_with("Select one card from the list") && question.choices.iter().any(|choice| choice.0 == "done");
+        match questions.last_mut().filter(|_| is_same) {
+            Some(first) => {
+                first.answer = question.answer.filter(|answer| answer.0 == "pick").or(first.answer.take());
+                first.shuffles.extend(question.shuffles);
+                first.rolls.extend(question.rolls);
+            }
+            None => questions.push(question),
+        }
+    }
+    duel.questions = questions;
 }
 
 fn read_choice(word: &str) -> Choice {

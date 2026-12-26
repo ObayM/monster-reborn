@@ -114,6 +114,13 @@ impl Duel {
     }
 
     /// Not as a discard.
+    pub fn hand_to_graveyard(&mut self, card: Card) {
+        if self.leave_pile(card) {
+            self.bury(card);
+        }
+    }
+
+    /// Not as a discard.
     pub fn deck_to_graveyard(&mut self, side: Side, card: Card) {
         if self.leave_pile(card) {
             self.bury(card);
