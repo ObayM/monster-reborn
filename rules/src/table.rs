@@ -47,6 +47,8 @@ pub struct State {
     pub leaving: bool,
     /// it did what it only does once while it's out
     pub is_spent: bool,
+    /// a field card that doesn't change anything
+    pub is_no_terrain: bool,
     /// how many turns it has counted
     pub turns: u8,
     /// how often what it waits for has happened, for each player

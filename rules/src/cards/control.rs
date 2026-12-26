@@ -3,6 +3,7 @@ use super::Cards;
 use crate::duel::{Duel, Phase};
 use crate::effect::{on_flip, used, Cost, Effect, Moment, Rules, Targets, Use, EFFECT};
 use crate::table::Spot;
+use crate::worth::Change;
 
 pub const CARDS: Cards = &[
     (
@@ -63,9 +64,13 @@ pub const CARDS: Cards = &[
             ..used(Effect {
                 target: Targets::Each(&[opponents_monster, own_monster]),
                 run: |duel, by| {
-                    if let [target, gift] = duel.all_targets(by)[..] {
-                        duel.destroy(&[target]);
-                        duel.give_away(by, gift, target);
+                    let [target, gift] = duel.all_targets(by)[..] else { return };
+                    duel.destroy(&[target]);
+                    let is_gone = duel.monster(target).is_none();
+                    match duel.free_zone(target.side) {
+                        _ if is_gone => duel.give_away(by, gift, target),
+                        Some(zone) => duel.give_away(by, gift, Spot::monster(target.side, zone)),
+                        None => duel.mark_for_good(by, gift, Change::Control(target.side)),
                     }
                 },
                 ..EFFECT

@@ -62,6 +62,9 @@ pub(super) const fn field(change: fn(&Duel, Spot, Spot) -> Change) -> Rules {
         always_runs: true,
         run: |duel, by| {
             let other = Spot { side: by.user.other(), zone: Zone::Field };
+            // the original doesn't make a terrain that the other player's card seems to have made already
+            let is_same = duel.card_at(other).is_some_and(|card| card.id == by.card.id);
+            let is_no_terrain = is_same && !makes_terrain(duel, other);
             if duel.is_there(by) && duel.is_face_up(other) {
                 let was_umi = is_named(duel, other, "Umi");
                 duel.destroy(&[other]);
@@ -72,6 +75,7 @@ pub(super) const fn field(change: fn(&Duel, Spot, Spot) -> Change) -> Rules {
             let now = duel.next_number();
             if let Some(state) = duel.own_state(by) {
                 state.since = now;
+                state.is_no_terrain = is_no_terrain;
             }
         },
         ..EFFECT
@@ -82,8 +86,11 @@ pub(super) const fn field(change: fn(&Duel, Spot, Spot) -> Change) -> Rules {
 /// Whether this field card makes the terrain now, even if another card keeps it from working.
 pub fn is_terrain(duel: &Duel, name: &str) -> bool {
     let fields = [Side::A, Side::B].map(|side| Spot { side, zone: Zone::Field });
-    let is_out = |spot| duel.is_face_up(spot) && duel.state(spot).is_some_and(|state| !state.in_use);
-    fields.into_iter().any(|spot| is_out(spot) && is_named(duel, spot, name))
+    fields.into_iter().any(|spot| makes_terrain(duel, spot) && is_named(duel, spot, name))
+}
+
+fn makes_terrain(duel: &Duel, spot: Spot) -> bool {
+    duel.is_face_up(spot) && duel.state(spot).is_some_and(|state| !state.in_use && !state.is_no_terrain)
 }
 
 fn is_tornado_wall(duel: &Duel, spot: Spot) -> bool {

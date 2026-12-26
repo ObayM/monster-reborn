@@ -121,7 +121,7 @@ impl Duel {
             let Some(change) = self.rules_at(from).and_then(|rules| rules.change) else { continue };
             let change = change(self, from, spot);
             if from.zone == Zone::Field {
-                field = self.state(from).map(|state| (state.since, change));
+                field = self.state(from).filter(|state| !state.is_no_terrain).map(|state| (state.since, change));
             } else {
                 worth.apply(change);
             }
