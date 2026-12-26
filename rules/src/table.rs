@@ -41,8 +41,6 @@ pub struct State {
     pub in_use: bool,
     /// its effect was already used this turn
     pub was_used: bool,
-    /// it did what it can only do once
-    pub is_spent: bool,
     /// it attacked this turn and got as far as the fight
     pub has_fought: bool,
     /// it's on its way off the table
