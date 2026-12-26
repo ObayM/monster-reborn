@@ -56,6 +56,7 @@ use crate::effect::{Cost, Duty, Rules, Use, EFFECT, NOTHING};
 use crate::fighting::Fighter;
 use crate::question::{Ask, Choice};
 use crate::table::Spot;
+use crate::turn::UPKEEP;
 use crate::worth::Change;
 
 type Cards = &'static [(&'static str, Rules)];
@@ -152,7 +153,7 @@ const HALF_THE_LIFE: Cost = Cost::Other(|duel, by| {
 
 /// Life points its player has to pay in each of their standby phases, or the card is destroyed.
 const fn upkeep<const COST: u16>() -> Option<Duty> {
-    duty(100, pay_or_lose::<COST>)
+    duty(UPKEEP, pay_or_lose::<COST>)
 }
 
 fn pay_or_lose<const COST: u16>(duel: &mut Duel, by: &Use) {

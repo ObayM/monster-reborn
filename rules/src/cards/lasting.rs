@@ -6,6 +6,7 @@ use crate::duel::{Duel, Phase};
 use crate::effect::{on_flip, used, Act, Cost, Duty, Effect, Moment, On, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::{Leaving, Spot};
 use crate::ties::PlayerMark;
+use crate::turn::UPKEEP;
 
 pub const CARDS: Cards = &[
     (
@@ -20,7 +21,7 @@ pub const CARDS: Cards = &[
             ..used(EFFECT)
         },
     ),
-    ("Majestic Mech - Ohka", Rules { standby: duty(100, tribute_or_lose), ..NOTHING }),
+    ("Majestic Mech - Ohka", Rules { standby: duty(UPKEEP, tribute_or_lose), ..NOTHING }),
     (
         "Swords of Revealing Light",
         Rules {
@@ -105,7 +106,7 @@ pub const CARDS: Cards = &[
             forbids: Some(
                 |duel, from, act| matches!(act, Act::DeclareAttack(spot) if duel.state(from).and_then(|state| state.race) == Some(duel.race(spot))),
             ),
-            standby: duty(100, tribute_or_lose),
+            standby: duty(UPKEEP, tribute_or_lose),
             ..used(PICKS_RACE)
         },
     ),

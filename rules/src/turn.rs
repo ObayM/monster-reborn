@@ -51,6 +51,9 @@ const DOOM: Duty = Duty {
     },
 };
 
+/// What cards cost in the standby phase comes after everything they do.
+pub(crate) const UPKEEP: u8 = 100;
+
 /// So are cards that were stolen for this turn.
 const RETURN: Duty = Duty {
     order: 19,
@@ -86,6 +89,13 @@ pub(crate) struct Later {
     /// its player doesn't have to wait that long
     pub can_start_now: bool,
     pub by: Use,
+}
+
+#[derive(Clone)]
+pub(crate) struct PutOff {
+    by: Use,
+    pub can_be_answered: bool,
+    run: fn(&mut Duel, &Use),
 }
 
 /// What a card left for the end of the turn starts then.
@@ -133,12 +143,21 @@ impl Duel {
                 self.step = Some(Step::Duties(is_skipped.then_some(LAST_SKIPPED)));
             }
             Step::Duties(last) => match self.next_duty(self.phase, last) {
+                next if !self.put_off.is_empty() && next.as_ref().is_none_or(|((order, _), ..)| *order >= UPKEEP) => {
+                    self.step = Some(Step::Duties(Some((UPKEEP - 1, usize::MAX))));
+                    self.do_what_was_put_off();
+                }
                 Some((place, by, duty)) => {
                     self.step = Some(Step::Duties(Some(place)));
                     self.later.retain(|later| later.order != place || later.phase != Some(self.phase) || later.turns > 0);
                     self.duty_of = Some(by.user);
+                    let (events, put_off) = (self.events.len(), self.put_off.len());
                     (duty.run)(self, &by);
                     self.duty_of = None;
+                    let has_done_something = self.events.len() > events || self.question.is_some() || !self.waiting.is_empty();
+                    if has_done_something && self.put_off.len() == put_off {
+                        self.do_what_was_put_off();
+                    }
                 }
                 None if self.phase == Phase::Battle => self.after_battle(),
                 None if self.phase == Phase::Standby && !self.is_turn_skipped => self.begin_phase(Phase::Main1),
@@ -220,6 +239,22 @@ impl Duel {
     pub fn go_on_with_duty(&mut self) {
         if let Some(Step::Duties(Some((order, place)))) = &mut self.step {
             (*order, *place) = place.checked_sub(1).map_or((order.saturating_sub(1), usize::MAX), |before| (*order, before));
+        }
+    }
+
+    /// This only happens after the next card that does something in this phase, until then the others see the table as it is.
+    pub fn put_off(&mut self, by: Use, can_be_answered: bool, run: fn(&mut Duel, &Use)) {
+        self.put_off.push(PutOff { by, can_be_answered, run });
+    }
+
+    /// What the last card did is what can be answered.
+    fn do_what_was_put_off(&mut self) {
+        let last = std::mem::take(&mut self.moments);
+        for PutOff { by, run, .. } in std::mem::take(&mut self.put_off) {
+            run(self, &by);
+        }
+        if !last.is_empty() {
+            self.moments = last;
         }
     }
 

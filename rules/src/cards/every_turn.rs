@@ -1,7 +1,7 @@
 use super::{duty, works_in_opponents_turn, works_in_own_turn, Cards};
 use crate::card::{Card, Kind};
 use crate::duel::{Duel, Side};
-use crate::effect::{used, Cost, Duty, Effect, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{used, Act, Cost, Duty, Effect, Rules, Target, Targets, Use, EFFECT, NOTHING};
 use crate::table::{Leaving, Spot, Zone};
 
 /// Cards that do something in every standby phase.
@@ -25,15 +25,12 @@ pub const CARDS: Cards = &[
                 order: 6,
                 in_graveyard: true,
                 run: |duel, by| {
-                    if by.user != duel.active() {
-                        return;
+                    if by.user == duel.active() && duel.allows(Act::Use(by.card)) {
+                        duel.put_off(by.clone(), true, |duel, by| {
+                            duel.show_in_graveyard(by.card);
+                            duel.gain_life(by.user, 200);
+                        });
                     }
-                    let copies = duel[by.user].graveyard.iter().copied().filter(|card| card.id == by.card.id);
-                    for copy in copies.collect::<Vec<_>>() {
-                        duel.show_in_graveyard(copy);
-                        duel.gain_life(by.user, 200);
-                    }
-                    duel.skip_other_duties();
                 },
             }),
             ..NOTHING
@@ -153,22 +150,17 @@ fn count_monsters(duel: &Duel, cards: &[Card]) -> u16 {
     cards.iter().filter(|&&card| duel.kind(card).is_monster()).count() as u16
 }
 
-/// All of a player's copies do that at once.
 fn roll_for_levels(duel: &mut Duel, by: &Use) {
     if works_in_own_turn(duel, by).is_none() || !duel.monsters().any(|spot| duel.is_face_up(spot)) {
         return;
     }
-    for place in duel.spells().filter(|spot| spot.side == by.user).collect::<Vec<_>>() {
-        if !duel.works(place) || duel.card_at(place).is_none_or(|card| card.id != by.card.id) {
-            continue;
-        }
-        let rolled = duel.roll(6) as u8 + 1;
-        duel.destroy_where(|duel, spot| {
-            let level = |card| duel.printed(card).level.min(6);
-            duel.monster(spot).is_some_and(|monster| monster.position.is_face_up() && level(monster.card) == rolled)
-        });
+    let rolled = duel.roll(6) as u8 + 1;
+    let is_hit = |&spot: &Spot| duel.is_face_up(spot) && duel.monster(spot).is_some_and(|it| duel.printed(it.card).level.min(6) == rolled);
+    let hit: Vec<Spot> = duel.monsters().filter(is_hit).collect();
+    if !hit.is_empty() {
+        let targets = hit.into_iter().filter_map(|spot| Some(Target { card: duel.card_at(spot)?, spot: Some(spot) })).collect();
+        duel.put_off(Use { targets, ..by.clone() }, true, |duel, by| duel.destroy(&duel.all_targets(by)));
     }
-    duel.skip_other_duties();
 }
 
 const GO_OVER: Effect = Effect {

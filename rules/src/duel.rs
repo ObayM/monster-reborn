@@ -7,7 +7,7 @@ use crate::question::Question;
 use crate::random::Random;
 use crate::table::{Away, Spot, State};
 use crate::ties::{PlayerMark, Tie};
-use crate::turn::{Later, Skip, Step};
+use crate::turn::{Later, PutOff, Skip, Step};
 use std::collections::VecDeque;
 use std::ops::{Index, IndexMut};
 
@@ -340,6 +340,7 @@ pub struct Duel {
     pub(crate) arriving: Option<Arrival>,
     /// effects that start at the end of this turn
     pub(crate) later: Vec<Later>,
+    pub(crate) put_off: Vec<PutOff>,
     /// cards that don't work until the turn ends
     pub(crate) negated_today: Vec<Group>,
     pub(crate) last_number: u32,
@@ -403,6 +404,7 @@ impl Duel {
             fight: None,
             arriving: None,
             later: Vec::new(),
+            put_off: Vec::new(),
             negated_today: Vec::new(),
             last_number: 0,
             is_reversed: false,

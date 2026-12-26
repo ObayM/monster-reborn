@@ -42,7 +42,13 @@ pub const CARDS: Cards = &[
 ];
 
 const TO_ITS_PLACE: Duty = Duty { order: 0, in_graveyard: false, run: |duel, by| gone(by).for_each(|card| duel.come_back(card)) };
-const TO_HAND: Duty = Duty { order: 1, in_graveyard: false, run: |duel, by| gone(by).for_each(|card| duel.removed_to_hand(by.user, card)) };
+const TO_HAND: Duty = Duty {
+    order: 1,
+    in_graveyard: false,
+    run: |duel, by| {
+        duel.put_off(by.clone(), false, |duel, by| gone(by).for_each(|card| duel.removed_to_hand(by.user, card)));
+    },
+};
 
 fn gone(by: &Use) -> impl Iterator<Item = Card> + '_ {
     by.targets.iter().map(|target| target.card)
