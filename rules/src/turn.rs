@@ -36,16 +36,22 @@ pub enum Skip {
 /// The duties after this one only count turns, and come even in a standby phase that's skipped.
 const LAST_SKIPPED: DutyPlace = (199, usize::MAX);
 
-/// Monsters that are destroyed when the phase ends go one after another.
+/// Monsters that are destroyed when a turn ends go one after another, those of a battle together.
 const DOOM: Duty = Duty {
     order: 6,
     in_graveyard: false,
     run: |duel, _| {
+        if duel.phase == Phase::Battle {
+            let doomed: Vec<Spot> = duel.monsters().filter(|&spot| duel.is_doomed(spot)).collect();
+            duel.duty_of = doomed.first().map(|spot| spot.side.other());
+            return duel.destroy(&doomed);
+        }
+
         for spot in duel.monsters().collect::<Vec<_>>() {
             let is_over = duel.has_no_turns_left(spot);
             if is_over || duel.is_doomed(spot) {
-                // after a battle or when its turns are over that's the opponent's doing
-                duel.duty_of = Some(if is_over || duel.phase == Phase::Battle { spot.side.other() } else { spot.side });
+                // when its turns are over that's the opponent's doing
+                duel.duty_of = Some(if is_over { spot.side.other() } else { spot.side });
                 duel.destroy(&[spot]);
             }
         }
