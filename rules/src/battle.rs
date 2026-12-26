@@ -413,8 +413,8 @@ impl Duel {
             if let Some(target) = target {
                 duel.battle_damage(attacker.side(), attacker.damage, &target);
             }
-            let damage = target.map_or(direct_damage, |target| target.damage);
-            duel.battle_damage(attacker.side().other(), damage, &attacker);
+            let (side, damage) = target.map_or((attacker.side().other(), direct_damage), |target| (target.side(), target.damage));
+            duel.battle_damage(side, damage, &attacker);
         });
     }
 
