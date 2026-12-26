@@ -62,12 +62,8 @@ pub struct Rules {
     pub empties_graveyards: bool,
 }
 
-<<<<<<< HEAD
 pub type Makes = fn(&Duel, Spot, Spot) -> Option<Race>;
-=======
 pub type TakesAlong = fn(&Duel, Spot, Spot, Leaving) -> bool;
-pub type Makes = fn(&Duel, Spot, Spot) -> Option<Nature>;
->>>>>>> 6c5c7a39 (damage that depends on the duel, cards that take others along, turning monsters down)
 
 pub const NOTHING: Rules = Rules {
     activate: None,

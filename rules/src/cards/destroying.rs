@@ -28,6 +28,23 @@ pub const CARDS: Cards = &[
     ("Tribute to The Doomed", used(Effect { cost: Cost::Discard(1), ..destroy_one(|duel, _, spot| duel.monster(spot).is_some()) })),
     ("Final Destiny", used(Effect { cost: Cost::Discard(5), ..destroy_all(|duel, _, spot| duel.card_at(spot).is_some()) })),
     (
+        "Fissure",
+        used(Effect {
+            target: Targets::All(|duel, by, spot| opponents_monster(duel, by, spot) && duel.is_face_up(spot)),
+            run: |duel, by| {
+                let mut weakest = duel.fitting(by);
+                let attack = weakest.iter().map(|&spot| duel.stats(spot).attack).min();
+                weakest.retain(|&spot| Some(duel.stats(spot).attack) == attack);
+                if weakest.len() == 1 {
+                    duel.destroy(&weakest);
+                } else {
+                    duel.ask_spot(by.user, by, weakest, |duel, _, spot| duel.destroy(&[spot]));
+                }
+            },
+            ..EFFECT
+        }),
+    ),
+    (
         "Acid Trap Hole",
         used(Effect {
             target: Targets::OnTable(|duel, _, spot| is_set_monster(duel, spot)),

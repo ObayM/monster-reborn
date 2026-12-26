@@ -19,7 +19,7 @@ impl Duel {
     pub fn gain_life(&mut self, side: Side, amount: u16) {
         if amount > 0 {
             self[side].life = self[side].life.saturating_add(amount);
-            self.events.push(Event::GainedLife { side, amount });
+            self.note(Event::GainedLife { side, amount });
             self.happened(Moment::GainedLife(side));
         }
     }

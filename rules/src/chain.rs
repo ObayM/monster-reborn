@@ -213,10 +213,14 @@ impl Duel {
             Cost::Life(amount) => self.lose_life(by.user, amount),
             Cost::Discard(count) => self.ask(by.user, Ask::Discard, Then::Pay(count - 1)),
             Cost::Tribute(count, _) => self.ask(by.user, Ask::Tribute(self.tributes(by, cost)), Then::Pay(count - 1)),
-            Cost::Offer(cost) if self.has_just_left(by.card) && self.can_pay(by, *cost) => {
-                self.ask(by.user, Ask::YesOrNo(by.card), Then::PayOffer(cost))
+            Cost::Offer(cost) => {
+                let is_too_late = by.spot.is_none() && !self.has_just_left(by.card);
+                if is_too_late || !self.can_pay(by, *cost) {
+                    self.chain[self.picking_for].is_dropped = true;
+                } else {
+                    self.ask(by.user, Ask::YesOrNo(by.card), Then::PayOffer(cost));
+                }
             }
-            Cost::Offer(_) => self.chain[self.picking_for].is_dropped = true,
             Cost::Other(pay) => pay(self, by),
         }
     }

@@ -73,6 +73,47 @@ pub const CARDS: Cards = &[
         },
     ),
     (
+        "Rapid-Fire Magician",
+        Rules {
+            watches: Some(|duel, own, event| {
+                if matches!(event, Event::GainedLife { side, .. } if side == own.side) {
+                    duel.count(own, own.side);
+                }
+            }),
+            settles: Some(Settling {
+                order: 4,
+                run: |duel, by| {
+                    let Some([a, b]) = duel.take_count(by) else { return false };
+                    duel.damage(by.user.other(), (a + b) as u16 * 500);
+                    true
+                },
+            }),
+            ..NOTHING
+        },
+    ),
+    (
+        "Ameba",
+        Rules {
+            watches: Some(|duel, own, event| {
+                if is_first_given_away(duel, own, event) {
+                    duel.damage(own.side, 2000);
+                }
+            }),
+            ..NOTHING
+        },
+    ),
+    (
+        "Griggle",
+        Rules {
+            watches: Some(|duel, own, event| {
+                if is_first_given_away(duel, own, event) {
+                    duel.gain_life(own.side.other(), 3000);
+                }
+            }),
+            ..NOTHING
+        },
+    ),
+    (
         "White Magician Pikeru",
         Rules {
             standby: Some(Duty {
@@ -202,4 +243,12 @@ fn has_effect(duel: &Duel, spot: Spot) -> bool {
         ["Relinquished", "Thousand-Eyes Restrict", "Chimera the Flying Mythical Beast", "The Last Warrior from Another Planet"];
     let Some(card) = duel.card_at(spot).filter(|_| duel.is_face_up(spot)) else { return false };
     matches!(duel.kind(card), Kind::Monster(stats) if stats.frame == Frame::Effect) || ALSO.contains(&duel.name(card))
+}
+
+/// Whether the monster that lies here now changes sides for the first time while it's face up.
+fn is_first_given_away(duel: &mut Duel, own: Spot, event: Event) -> bool {
+    let is_new_here = matches!(event, Event::ChangedSides { to, .. } if to == own);
+    let Some(state) = duel.state_mut(own).filter(|state| is_new_here && !state.is_spent) else { return false };
+    state.is_spent = true;
+    true
 }
