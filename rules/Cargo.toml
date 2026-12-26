@@ -1,0 +1,8 @@
+[package]
+name = "rules"
+version = "0.1.0"
+edition = "2021"
+description = "The rules of a duel, without a window or graphics"
+
+[profile.release]
+debug = 1

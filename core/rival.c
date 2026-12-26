@@ -1,6 +1,7 @@
 /* YGO_RIVAL=<folder>: whoever watches the folder plays the CPU's side (tools/rival.py). The CPU player is switched off
  * and the game asks that side everything it would ask a person: menus, clicks on cards, dialogs and card lists. Each
- * question goes to ask.txt with every legal answer, next to state.bin, and the game waits for answer.txt. */
+ * question goes to ask.txt with every legal answer, next to state.bin, and the game waits for answer.txt.
+ * YGO_RECORD=<file>: with YGO_RIVAL_RANDOM, writes down every question, the table it was asked at and the answer (rules/README.md) */
 #include "win.h"
 #include "../decomp/decomp.h"
 #include <sys/mman.h>
@@ -106,6 +107,30 @@ static void note(const char *s) {
     size_t n = strlen(g_notes);
     snprintf(g_notes + n, sizeof g_notes - n, "%s%s", n ? " / " : "", s);
 }
+static FILE *g_record;
+static void record_card(uint32_t word) { fprintf(g_record, " %u:%u", (word >> 24 & 0x7f) << 1 | (word >> 12 & 1), word & 0xfff); }
+static void record_ask(void) {
+    if (!g_record) return;
+    static const uint16_t from[] = { 0x6d0, 0x810, 0x98c }, count[] = { 4, 5, 6 };
+    fprintf(g_record, "Q %u %d %d %d\n", TURN, GAME_VAR(uint8_t, 0xa577fa) & 1, GAME_VAR(uint8_t, 0xa577fa) >> 1 & 7, g_ask.seat);
+    for (uint32_t s = SIDE0; s <= SIDE0 + SIDE_SIZE; s += SIDE_SIZE) {
+        fprintf(g_record, "P %u %x %x", GAME_VAR(uint16_t, s), GAME_VAR(uint16_t, s + 0xc), GAME_VAR(uint32_t, s + 0x10 + 11 * 0x90 + 0x8c));
+        for (int k = 0; k < 3; k++) {
+            fprintf(g_record, " |");
+            for (int i = 0; i < GAME_VAR(uint8_t, s + count[k]); i++) record_card(GAME_VAR(uint32_t, s + from[k] + i * 4));
+        }
+        fprintf(g_record, " |");
+        for (int z = 0; z < 5; z++) {
+            uint32_t at = s + 0x10 + z * 0x90;
+            if (!(GAME_VAR(uint32_t, at) & 0xfff)) { fprintf(g_record, " -"); continue; }
+            record_card(GAME_VAR(uint32_t, at)); fprintf(g_record, ":%u:%x", GAME_VAR(uint16_t, at + 6) & 3, GAME_VAR(uint32_t, at + 0x8c));
+        }
+        fprintf(g_record, "\n");
+    }
+    fprintf(g_record, "O %s", g_kind[g_ask.kind]);
+    for (int i = 0; i < g_ask.n; i++) fprintf(g_record, " %s:%d:%d:%d", g_ask.o[i].verb, g_ask.o[i].side, g_ask.o[i].zone, g_ask.o[i].index);
+    fprintf(g_record, "\nT %.60s\n", g_ask.text);
+}
 static uint32_t ask_key(void) {
     uint32_t h = 2166136261u;
     #define MIX(p, n) for (size_t i = 0; i < (size_t)(n); i++) h = (h ^ ((const uint8_t *)(p))[i]) * 16777619u
@@ -113,6 +138,7 @@ static uint32_t ask_key(void) {
     return h;
 }
 static void send_ask(void) {
+    record_ask();
     /* an answer that keeps leading back to the same question is not really open: stop offering it */
     uint32_t key = ask_key();
     if (key != g_last_key) { g_nforbid = 0; g_repeat = 0; }
@@ -174,6 +200,7 @@ static int read_answer(void) {   /* the chosen option, or -1 while there is none
     if (!g_random) { path(p, sizeof p, "ask.txt"); unlink(p); }
     struct option *o = &g_ask.o[pick];
     ylog("rival: %u turn %u side %d %s: %s %d %d %d", g_seq, TURN, g_ask.seat, g_kind[g_ask.kind], o->verb, o->side, o->zone, o->index);
+    if (g_record) fprintf(g_record, "A %s:%d:%d:%d\n", o->verb, o->side, o->zone, o->index);
     g_open = 0; g_last_pick = pick; g_do = *o;
     return pick;
 }
@@ -435,6 +462,10 @@ CDECLCALL uint32_t rival_step(void) {
     static int over;
     int won = GAME_VAR(uint8_t, 0xa577fa) >> 6 & 3;   /* 1 the side on the screen, 2 the other one, 3 a draw */
     if (won && !over) ylog("rival: duel over, %s, life points %u and %u", won == 3 ? "a draw" : (won == 1) == (g_user == 0) ? "side 0 wins" : "side 1 wins", GAME_VAR(uint16_t, SIDE0), GAME_VAR(uint16_t, SIDE0 + SIDE_SIZE));
+    if (won && !over && g_record) {
+        fprintf(g_record, "E %d %u %u %u\n", won == 3 ? 2 : (won == 1) == (g_user == 0) ? 0 : 1, GAME_VAR(uint16_t, SIDE0), GAME_VAR(uint16_t, SIDE0 + SIDE_SIZE), TURN);
+        fflush(g_record);
+    }
     over = won;
     return r;
 }
@@ -621,6 +652,7 @@ void rival_init(void) {
     if (getenv("YGO_RIVAL_RANDOM")) g_random = atoi(getenv("YGO_RIVAL_RANDOM"));
     if (!(g_dir = getenv("YGO_RIVAL")) || !*g_dir) g_dir = g_random ? "random moves" : NULL;
     if (!g_dir) return;
+    if (g_random && getenv("YGO_RECORD") && !(g_record = fopen(getenv("YGO_RECORD"), "w"))) yfatal("rival: can't write %s", getenv("YGO_RECORD"));
     if (getenv("YGO_RIVAL_LIMIT")) g_limit = atoi(getenv("YGO_RIVAL_LIMIT"));
     if (!g_random) { char p[512]; path(p, sizeof p, "ask.txt"); unlink(p); }
     g_code = mmap(NULL, 0x4000, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
