@@ -156,7 +156,7 @@ impl Duel {
     /// The marks that don't last longer than this turn go.
     pub(crate) fn count_down_marks(&mut self) {
         let goes_on = |turns: &mut u8| turns.checked_sub(1).map(|left| *turns = left).is_some();
-        for player in &mut self.players {
+        for player in self.players.iter_mut() {
             player.marks.retain_mut(|(_, turns)| goes_on(turns));
         }
         for monster in self.every_monster() {

@@ -1,6 +1,7 @@
 use crate::card::{Attribute, Card, CardId, Kind, Race, Spell, Trap};
+use crate::cards::has_rules;
 use crate::duel::{Duel, Monster, Position, Side, SpellCard, ZONES};
-use crate::rules::Act;
+use crate::rules::{Act, Rules};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Zone {
@@ -146,11 +147,31 @@ impl Duel {
     }
 
     pub fn monsters(&self) -> impl Iterator<Item = Spot> + '_ {
-        self.table().filter(|&spot| self.monster(spot).is_some())
+        [self.active, self.active.other()]
+            .into_iter()
+            .flat_map(|side| self[side].occupied().map(move |(zone, _)| Spot::monster(side, zone)))
     }
 
     pub fn spells(&self) -> impl Iterator<Item = Spot> + '_ {
         self.table().filter(|&spot| self.spell(spot).is_some())
+    }
+
+    /// The cards on the table that have this rule, whether they work or not.
+    pub(crate) fn having<'a, T>(&'a self, rule: impl Fn(&'static Rules) -> Option<T> + Copy + 'a) -> impl Iterator<Item = (Spot, T)> + 'a {
+        let all = self.players.with_rules(|side, zone, card| {
+            let spot = Spot { side, zone };
+            self.rules_there(spot, card).filter(|rules| has_rules(rules)).map(|rules| (spot, rules))
+        });
+        let of = move |side| all.iter().filter(move |(spot, _)| spot.side == side);
+        of(self.active).chain(of(self.active.other())).filter_map(move |&(spot, rules)| Some((spot, rule(rules)?)))
+    }
+
+    /// The same for cards that work.
+    pub(crate) fn working_with<'a, T: 'a>(
+        &'a self,
+        rule: impl Fn(&'static Rules) -> Option<T> + Copy + 'a,
+    ) -> impl Iterator<Item = (Spot, T)> + 'a {
+        self.having(rule).filter(|&(spot, _)| self.works(spot))
     }
 
     pub fn state(&self, spot: Spot) -> Option<&State> {

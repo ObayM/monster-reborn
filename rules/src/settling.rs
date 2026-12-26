@@ -18,10 +18,12 @@ impl Duel {
         }
         for side in [self.active, self.active.other()] {
             let is_shown = self.is_hand_shown(side);
-            let player = &mut self.players[side as usize];
-            if is_shown {
-                player.shuffle_hand = true;
-            } else if std::mem::take(&mut player.shuffle_hand) {
+            if is_shown == self[side].shuffle_hand {
+                continue;
+            }
+            let player = &mut self.players[side];
+            player.shuffle_hand = is_shown;
+            if !is_shown {
                 self.random.shuffle_cards(&mut player.hand);
             }
         }
@@ -30,34 +32,32 @@ impl Duel {
     }
 
     fn is_hand_shown(&self, side: Side) -> bool {
-        self.working().any(|spot| self.rules_at(spot).and_then(|rules| rules.shows_hand).is_some_and(|shows| shows(self, spot, side)))
+        self.working_with(|rules| rules.shows_hand).any(|(spot, shows)| shows(self, spot, side))
     }
 
     fn settle_cards(&mut self) -> bool {
-        let settling = self.table().enumerate().filter(|&(_, spot)| self.is_face_up(spot)).filter_map(|(place, spot)| {
-            let card = self.card_at(spot)?;
-            let settles = self.rules_at(spot)?.settles?;
-            Some((settles.order, place, settles.run, Use::new(card, spot.side, Some(spot), &EFFECT)))
-        });
-        let mut settling: Vec<_> = settling.collect();
-        settling.sort_by_key(|&(order, place, ..)| (order, place));
-        settling.into_iter().any(|(_, _, run, by)| run(self, &by))
+        let face_up = self.having(|rules| rules.settles).filter(|&(spot, _)| self.is_face_up(spot));
+        let mut settling: Vec<_> =
+            face_up.filter_map(|(spot, it)| Some((it, Use::new(self.card_at(spot)?, spot.side, Some(spot), &EFFECT)))).collect();
+        settling.sort_by_key(|(it, _)| it.order);
+        settling.into_iter().any(|(it, by)| (it.run)(self, &by))
     }
 
     /// Whether some card started or stopped working because of another one.
     pub(crate) fn settle_negation(&mut self) -> bool {
         let face_up = self.table().filter(|&spot| self.is_face_up(spot));
-        let now: Vec<(Spot, bool)> = face_up.map(|spot| (spot, self.is_negated(spot))).collect();
-        let mut has_changed = false;
-        for (spot, negated) in now {
-            let Some(state) = self.state_mut(spot).filter(|state| state.negated != negated) else { continue };
-            state.negated = negated;
-            has_changed = true;
+        let now = face_up.map(|spot| (spot, self.is_negated(spot)));
+        let changed: Vec<(Spot, bool)> =
+            now.filter(|&(spot, negated)| self.state(spot).is_some_and(|state| state.negated != negated)).collect();
+        for &(spot, negated) in &changed {
+            if let Some(state) = self.state_mut(spot) {
+                state.negated = negated;
+            }
             if let Some(works_again) = self.rules_at(spot).and_then(|rules| rules.works_again).filter(|_| !negated) {
                 works_again(self, spot);
             }
         }
-        has_changed
+        !changed.is_empty()
     }
 
     /// Whether one of the cards on the table keeps this one from working.
@@ -69,14 +69,11 @@ impl Duel {
     pub(crate) fn is_card_negated(&self, card: Card, spot: Spot) -> bool {
         !self.rules(card).cannot_be_negated
             && (self.negated_today.iter().any(|&group| self.is_in(group, card, spot))
-                || self.table().any(|from| {
-                    let negates = self.rules_at(from).and_then(|rules| rules.negates);
-                    negates.is_some_and(|negates| {
-                        self.is_face_up(from)
-                            && self.state(from).is_some_and(|state| (!state.in_use || from.monster_zone().is_some()) && !state.leaving)
-                            && negates(self, from, card, spot)
-                            && !self.is_negated(from)
-                    })
+                || self.having(|rules| rules.negates).any(|(from, negates)| {
+                    self.is_face_up(from)
+                        && self.state(from).is_some_and(|state| (!state.in_use || from.monster_zone().is_some()) && !state.leaving)
+                        && negates(self, from, card, spot)
+                        && !self.is_negated(from)
                 }))
     }
 

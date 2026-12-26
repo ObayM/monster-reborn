@@ -34,9 +34,8 @@ impl Duel {
     }
 
     pub(crate) fn watch(&mut self, event: Event) {
-        let watching: Vec<Spot> = self.working().filter(|&spot| self.rules_at(spot).is_some_and(|rules| rules.watches.is_some())).collect();
-        for spot in watching {
-            if let Some(watches) = self.rules_at(spot).and_then(|rules| rules.watches) {
+        for (spot, watches) in self.working_with(|rules| rules.watches).collect::<Vec<_>>() {
+            if self.card_at(spot).is_some() {
                 watches(self, spot, event);
             }
         }

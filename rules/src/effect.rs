@@ -3,7 +3,7 @@ use crate::chain::Link;
 use crate::duel::{Duel, Event, Position, Side};
 use crate::question::Choice;
 use crate::rules::Rules;
-use crate::table::{Spot, State};
+use crate::table::{Spot, State, Zone};
 
 /// Something that goes on the chain.
 #[derive(Clone, Copy)]
@@ -222,14 +222,15 @@ impl Duel {
 
     /// What the card in this place does there. A spell or trap laid down like a monster does nothing.
     pub fn rules_at(&self, spot: Spot) -> Option<&'static Rules> {
-        let card = self.card_at(spot)?;
-        if spot.monster_zone().is_some() && !self.kind(card).is_monster() {
-            return None;
-        }
-        if self.is_monster_on_another(spot) {
-            self.state(spot)?.laid_by.and_then(|by| self.rules(by).as_equip)
-        } else {
-            Some(self.rules(card))
+        self.rules_there(spot, self.card_at(spot)?)
+    }
+
+    pub(crate) fn rules_there(&self, spot: Spot, card: Card) -> Option<&'static Rules> {
+        let is_monster = self.kind(card).is_monster();
+        match spot.zone {
+            Zone::Monster(_) => is_monster.then(|| self.rules(card)),
+            Zone::Spell(_) | Zone::Field if is_monster => self.state(spot)?.laid_by.and_then(|by| self.rules(by).as_equip),
+            _ => Some(self.rules(card)),
         }
     }
 

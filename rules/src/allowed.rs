@@ -11,9 +11,10 @@ impl Duel {
             Act::Attack(spot) | Act::DeclareAttack(spot) => self.card_at(from).is_some_and(|card| self.ignores(spot, card)),
             _ => false,
         };
-        let forbids = |from| self.rules_at(from).and_then(|rules| rules.forbids).is_some_and(|forbids| forbids(self, from, act));
         let is_no_target = matches!(act, Act::Target(spot, card) if !self.can_try(spot, card));
-        !is_no_target && !self.marks_forbid(act) && !self.working().any(|from| forbids(from) && !is_beyond(from))
+        !is_no_target
+            && !self.marks_forbid(act)
+            && !self.working_with(|rules| rules.forbids).any(|(from, forbids)| forbids(self, from, act) && !is_beyond(from))
     }
 
     /// Whether spells do nothing to the monster here.

@@ -425,7 +425,7 @@ fn compare(
             return fail(why);
         }
         let moves = duel.legal_moves();
-        let (offered, possible) = (offered(question), possible(&duel, &moves, &picking, said_yes, question));
+        let (offered, possible) = (offered(question), possible(&duel, moves, &picking, said_yes, question));
         if offered != possible {
             return fail(format!(
                 "\"{}\" with {:?} picked\n  original {offered:?}\n  here     {possible:?}",
@@ -556,7 +556,7 @@ fn answer_to(duel: &Duel, answer: &Choice, named: Option<CardId>, said_yes: &mut
             None
         }
         (Ask::AnyCard, "button") if named.is_some() => named.map(|id| Move::Choose(Picked::Named(id))),
-        (Ask::AnyCard, "button") => duel.legal_moves().into_iter().find(|a_move| is_unused(duel, a_move)),
+        (Ask::AnyCard, "button") => duel.legal_moves().iter().copied().find(|a_move| is_unused(duel, a_move)),
         (Ask::Coin, "heads") => Some(Move::Choose(Picked::Heads)),
         (Ask::Coin, "tails") => Some(Move::Choose(Picked::Tails)),
         (Ask::Attribute(_), "attribute") => Some(Move::Choose(Picked::Attribute(Attribute::ALL[number]))),

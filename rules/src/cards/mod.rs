@@ -123,7 +123,13 @@ const ALL: &[Cards] = &[
 
 pub(crate) fn rules_of(name: &str) -> &'static Rules {
     let known = ALL.iter().flat_map(|cards| cards.iter()).find(|(card, _)| *card == name);
-    known.map_or(&NOTHING, |(_, rules)| rules)
+    known.map_or(&NO_RULES, |(_, rules)| rules)
+}
+
+static NO_RULES: Rules = NOTHING;
+
+pub(crate) fn has_rules(rules: &'static Rules) -> bool {
+    !std::ptr::eq(rules, &NO_RULES)
 }
 
 fn cannot_attack_now(duel: &mut Duel, spot: Spot) {

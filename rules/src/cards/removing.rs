@@ -103,10 +103,10 @@ pub const CARDS: Cards = &[
     (
         "Burial from a Different Dimension",
         used(Effect {
-            can_use: |duel, by| own_removed_monsters(duel, by).len() >= 5 && !removes_the_dead(duel),
+            can_use: |duel, by| own_removed_monsters(duel, by).len() >= 5 && !duel.are_graveyards_closed(),
             run: |duel, by| {
                 let monsters = own_removed_monsters(duel, by);
-                if monsters.len() >= 5 && !removes_the_dead(duel) {
+                if monsters.len() >= 5 && !duel.are_graveyards_closed() {
                     duel.ask_cards(by.user, by, monsters, 3, false, |duel, _, picked| {
                         picked.into_iter().for_each(|card| duel.removed_to_graveyard(card));
                     });
@@ -164,10 +164,6 @@ fn remove_for_level(duel: &mut Duel, by: &Use, removed: usize) {
             remove_for_level(duel, by, removed + 1);
         });
     }
-}
-
-fn removes_the_dead(duel: &Duel) -> bool {
-    duel.working().any(|spot| duel.rules_at(spot).is_some_and(|rules| rules.empties_graveyards))
 }
 
 /// So many cards in graveyards go out of the duel, the one picked last first.

@@ -111,7 +111,7 @@ impl Duel {
                 self.step = Some(Step::Duties(None));
             }
             Step::HandLimit => {
-                let no_limit = self.working().any(|spot| self.rules_at(spot).is_some_and(|rules| rules.no_hand_limit));
+                let no_limit = self.working_with(|rules| rules.no_hand_limit.then_some(())).next().is_some();
                 if self[self.active].hand.len() > HAND_LIMIT && !no_limit {
                     self.step = Some(Step::HandLimit);
                     self.ask(self.active, Ask::Discard, Then::HandLimit);
@@ -128,7 +128,7 @@ impl Duel {
             let sides = [Side::A, Side::B];
             let wins = |spot: Spot| self.rules_at(spot).and_then(|rules| rules.wins).is_some_and(|wins| wins(self, spot));
             let in_hand = |side: Side| (0..self[side].hand.len()).any(|hand| wins(Spot { side, zone: Zone::Hand(hand) }));
-            let on_table = |side: Side| self.working().any(|spot| spot.side == side && wins(spot));
+            let on_table = |side: Side| self.working_with(|rules| rules.wins).any(|(spot, wins)| spot.side == side && wins(self, spot));
             let ways = [
                 sides.map(|side| self[side].out_of_cards),
                 sides.map(|side| in_hand(side.other())),
@@ -169,7 +169,7 @@ impl Duel {
 
     /// Whether the turn player goes without that this time.
     fn take_skip(&mut self, what: Skip) -> bool {
-        let skips = &mut self.players[self.active as usize].skips;
+        let skips = &mut self.players[self.active].skips;
         let count = skips.len();
         skips.retain(|&skip| skip != what);
         skips.len() < count

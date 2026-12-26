@@ -13,7 +13,7 @@ pub const CARDS: Cards = &[
     (
         "Monster Reincarnation",
         used(Effect {
-            can_use: |duel, _| !duel.working().any(|spot| duel.rules_at(spot).is_some_and(|rules| rules.empties_graveyards)),
+            can_use: |duel, _| !duel.are_graveyards_closed(),
             cost: Cost::DiscardOne(|duel, card| duel.kind(card).is_monster()),
             run: |duel, by| duel.start_later(by, (12, 0), false, &TO_HAND),
             ..EFFECT

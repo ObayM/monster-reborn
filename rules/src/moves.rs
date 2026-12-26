@@ -99,7 +99,11 @@ impl std::error::Error for IllegalMove {}
 
 impl Duel {
     /// Everything that can be done now by the player who is asked, nothing when the duel is over.
-    pub fn legal_moves(&self) -> Vec<Move> {
+    pub fn legal_moves(&self) -> &[Move] {
+        self.legal_moves.get_or_init(|| self.find_moves())
+    }
+
+    fn find_moves(&self) -> Vec<Move> {
         if self.outcome.is_some() {
             return Vec::new();
         }
@@ -264,6 +268,7 @@ impl Duel {
         if !self.legal_moves().contains(&chosen) {
             return Err(IllegalMove(chosen));
         }
+        self.legal_moves.take();
         let side = self.active;
         if let Some(question) = self.question.take() {
             self.answer(question.side, question.then, chosen);

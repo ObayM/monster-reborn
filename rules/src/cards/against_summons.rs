@@ -14,7 +14,7 @@ pub const CARDS: Cards = &[
             forbids: Some(|_, _, act| matches!(act, Act::SpecialSummon(_) | Act::SummonToken(_))),
             power: Some(Effect {
                 can_use: |duel, by| {
-                    let goes_nowhere = duel.working().any(|spot| duel.rules_at(spot).is_some_and(|rules| rules.empties_graveyards));
+                    let goes_nowhere = duel.are_graveyards_closed();
                     !duel[by.user].hand.is_empty() && !goes_nowhere
                 },
                 cost: Cost::Other(|duel, by| duel.discard_at_random(by.user)),

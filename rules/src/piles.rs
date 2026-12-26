@@ -44,7 +44,7 @@ impl Duel {
 
     /// What both players pay to use or set a card from the hand.
     pub(crate) fn hand_toll(&self) -> u16 {
-        self.working().filter_map(|spot| self.rules_at(spot)).map(|rules| rules.hand_toll).sum()
+        self.working_with(|rules| Some(rules.hand_toll).filter(|&toll| toll > 0)).map(|(_, toll)| toll).sum()
     }
 
     pub(crate) fn toll(&self, by: &Use) -> u16 {
@@ -208,6 +208,11 @@ impl Duel {
         self.who_acts().is_some_and(|user| user != side)
     }
 
+    /// Whether cards go out of the duel instead of to a graveyard now.
+    pub fn are_graveyards_closed(&self) -> bool {
+        self.working_with(|rules| rules.empties_graveyards.then_some(())).next().is_some()
+    }
+
     pub fn is_in_graveyard(&self, card: Card) -> bool {
         self[card.owner].graveyard.contains(&card)
     }
@@ -226,7 +231,7 @@ impl Duel {
         if self.rules(card).is_token {
             return false;
         }
-        if self.working().any(|spot| self.rules_at(spot).is_some_and(|rules| rules.empties_graveyards)) {
+        if self.are_graveyards_closed() {
             self.remove(card);
             return false;
         }
@@ -391,7 +396,7 @@ impl Duel {
     }
 
     pub fn shuffle_deck(&mut self, side: Side) {
-        let player = &mut self.players[side as usize];
+        let player = &mut self.players[side];
         self.random.shuffle_cards(player.deck.make_contiguous());
         self.events.push(Event::ShuffledDeck { side });
     }

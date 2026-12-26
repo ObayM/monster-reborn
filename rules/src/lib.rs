@@ -24,6 +24,7 @@ mod leaving;
 mod marks;
 mod moves;
 mod piles;
+mod players;
 mod question;
 mod random;
 mod rules;

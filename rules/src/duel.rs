@@ -6,6 +6,8 @@ use crate::duties::{Later, PutOff};
 use crate::effect::{How, Moment, Use};
 use crate::leaving::Away;
 use crate::marks::PlayerMark;
+use crate::moves::Move;
+use crate::players::Players;
 use crate::question::Question;
 use crate::random::Random;
 use crate::rules::Group;
@@ -14,6 +16,7 @@ use crate::ties::Tie;
 use crate::turn::{Skip, Step};
 use std::collections::VecDeque;
 use std::ops::{Index, IndexMut};
+use std::sync::OnceLock;
 
 pub const START_LIFE: u16 = 8000;
 pub const START_HAND: usize = 5;
@@ -312,7 +315,7 @@ pub enum Event {
 #[derive(Clone)]
 pub struct Duel {
     pub(crate) cards: CardTable,
-    pub(crate) players: [Player; 2],
+    pub(crate) players: Players,
     pub(crate) active: Side,
     pub(crate) turn: u16,
     pub(crate) phase: Phase,
@@ -334,6 +337,8 @@ pub struct Duel {
     pub(crate) before_leaving: Option<Box<Duel>>,
     /// effects that begin the next chain
     pub(crate) waiting: Vec<Use>,
+    /// worked out when somebody asks for them
+    pub(crate) legal_moves: OnceLock<Vec<Move>>,
     pub(crate) chain: Vec<Link>,
     pub(crate) chain_step: Option<ChainStep>,
     pub(crate) picking_for: usize,
@@ -369,13 +374,13 @@ pub struct Duel {
 impl Index<Side> for Duel {
     type Output = Player;
     fn index(&self, side: Side) -> &Player {
-        &self.players[side as usize]
+        &self.players[side]
     }
 }
 
 impl IndexMut<Side> for Duel {
     fn index_mut(&mut self, side: Side) -> &mut Player {
-        &mut self.players[side as usize]
+        &mut self.players[side]
     }
 }
 
@@ -388,7 +393,7 @@ impl Duel {
         });
         let mut duel = Duel {
             cards,
-            players,
+            players: Players::new(players),
             active: first,
             turn: 0,
             phase: Phase::Draw,
@@ -405,6 +410,7 @@ impl Duel {
             is_together: 0,
             before_leaving: None,
             waiting: Vec::new(),
+            legal_moves: OnceLock::new(),
             chain: Vec::new(),
             chain_step: None,
             picking_for: 0,

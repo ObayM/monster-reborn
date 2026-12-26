@@ -117,8 +117,10 @@ impl Duel {
         }
         // the field card counts among the marks, in the order they came
         let mut field = None;
-        for from in self.working().filter(|&from| self.card_at(from).is_some_and(|card| !self.ignores(spot, card))) {
-            let Some(change) = self.rules_at(from).and_then(|rules| rules.change) else { continue };
+        for (from, change) in self.working_with(|rules| rules.change) {
+            if self.card_at(from).is_some_and(|card| self.ignores(spot, card)) {
+                continue;
+            }
             let change = change(self, from, spot);
             if from.zone == Zone::Field {
                 field = self.state(from).filter(|state| !state.is_no_terrain).map(|state| (state.since, change));
@@ -196,8 +198,8 @@ impl Duel {
         let (mut race, mut attribute) = (printed.race, printed.attribute);
         let Some(monster) = self.monster(spot).filter(|monster| monster.position.is_face_up()) else { return (race, attribute) };
         let mut newest = 0;
-        for from in self.working().filter(|&from| Some(from) != without) {
-            let made = self.rules_at(from).and_then(|rules| rules.makes).and_then(|makes| makes(self, from, spot));
+        for (from, makes) in self.working_with(|rules| rules.makes).filter(|&(from, _)| Some(from) != without) {
+            let made = makes(self, from, spot);
             let since = self.state(from).map_or(0, |state| state.since);
             if let Some(made) = made.filter(|_| since > newest) {
                 (race, newest) = (made, since);

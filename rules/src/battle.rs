@@ -94,10 +94,12 @@ impl Duel {
 
     /// The monsters with a card that makes this one attack them and no others.
     pub fn drawn_to(&self, attacker: Spot) -> Vec<Spot> {
-        let draws =
-            |from: Spot, spot| self.rules_at(from).and_then(|rules| rules.draws_attack).is_some_and(|draws| draws(self, from, spot));
         let can_draw = |from, spot| self.card_at(from).is_some_and(|card| !self.ignores(attacker, card) && !self.ignores(spot, card));
-        self.opposing(attacker).filter(|&spot| self.working().any(|from| draws(from, spot) && can_draw(from, spot))).collect()
+        self.opposing(attacker)
+            .filter(|&spot| {
+                self.working_with(|rules| rules.draws_attack).any(|(from, draws)| draws(self, from, spot) && can_draw(from, spot))
+            })
+            .collect()
     }
 
     fn opposing(&self, attacker: Spot) -> impl Iterator<Item = Spot> + '_ {
@@ -201,8 +203,8 @@ impl Duel {
                     return;
                 }
                 self.first_attacker = self.first_attacker.or(self.card_at(attacker));
-                for from in self.working().collect::<Vec<_>>() {
-                    if let Some(toll) = self.rules_at(from).and_then(|rules| rules.toll) {
+                for (from, toll) in self.working_with(|rules| rules.toll).collect::<Vec<_>>() {
+                    if self.card_at(from).is_some() {
                         toll(self, from, attacker);
                     }
                 }

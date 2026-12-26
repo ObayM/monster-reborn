@@ -117,7 +117,7 @@ fn plays(duel: &Duel, id: CardId) -> Vec<Move> {
         Move::Activate { spot } => spot.zone == Zone::Hand(place),
         _ => false,
     };
-    duel.legal_moves().into_iter().filter(is_with_it).collect()
+    duel.legal_moves().iter().copied().filter(is_with_it).collect()
 }
 
 fn pass(duel: &mut Duel) {
