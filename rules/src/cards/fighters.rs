@@ -142,6 +142,20 @@ pub const CARDS: Cards = &[
         }),
     ),
     (
+        "Big Shield Gardna",
+        Rules {
+            turns_away: true,
+            ..fights(Fighting {
+                afterwards: |duel, me| {
+                    if !me.is_attacker && me.is_defending && duel.is_defending(me.spot) {
+                        duel.change_position(me.spot);
+                    }
+                },
+                ..PLAIN
+            })
+        },
+    ),
+    (
         "Harpie Lady 3",
         fights(Fighting {
             after_damage: |duel, me, other| {

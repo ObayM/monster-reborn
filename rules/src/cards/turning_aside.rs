@@ -1,4 +1,5 @@
 use super::against_cards::other_targets;
+use super::control::another_attacker;
 use super::destroying::own_monster;
 use super::names::{is_named, is_token};
 use super::Cards;
@@ -46,6 +47,26 @@ pub const CARDS: Cards = &[
                     duel.ask_spot(by.user, by, hideable(duel, by), |duel, by, spot| {
                         duel.ask_cards(by.user, by, decoys(duel, by), 2, false, move |duel, by, picked| hide(duel, by, spot, picked));
                     });
+                }
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Dark Spirit of the Silent",
+        used(Effect {
+            can_use: |duel, by| {
+                let is_open = |spot: Spot| spot.side != by.user && duel.allows(Act::Target(spot, by.card));
+                matches!(by.moment, Some(Moment::Attack { attacker, .. }) if is_open(attacker))
+            },
+            target: Targets::OnTable(another_attacker),
+            run: |duel, by| {
+                let target = duel.target(by).filter(|&target| duel.declared_attack().is_some() && duel.is_face_up(target));
+                if let Some(attacker) = target {
+                    if duel.is_defending(attacker) {
+                        duel.change_position(attacker);
+                    }
+                    duel.replace_attacker(attacker);
                 }
             },
             ..EFFECT

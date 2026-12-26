@@ -11,7 +11,7 @@ pub const CARDS: Cards = &[
             can_use: |duel, by| duel.free_zone(by.user).is_some(),
             target: Targets::OnTable(opponents_monster),
             run: |duel, by| {
-                if let Some(target) = duel.target(by) {
+                if let Some(target) = duel.reach_target(by) {
                     duel.take_control(by, target);
                 }
             },
@@ -75,7 +75,7 @@ pub const CARDS: Cards = &[
 ];
 
 /// A face-up monster on the attacker's side that isn't the attacker.
-fn another_attacker(duel: &Duel, by: &Use, spot: Spot) -> bool {
+pub fn another_attacker(duel: &Duel, by: &Use, spot: Spot) -> bool {
     let is_attacker = matches!(by.moment, Some(Moment::Attack { attacker, .. }) if attacker == spot);
     opponents_monster(duel, by, spot) && duel.is_face_up(spot) && !is_attacker
 }

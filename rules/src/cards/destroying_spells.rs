@@ -31,6 +31,30 @@ pub const CARDS: Cards = &[
         }),
     ),
     ("Harpie's Feather Duster", used(destroy_all(|duel, by, spot| spot.side != by.user && duel.spell(spot).is_some()))),
+    (
+        "Bait Doll",
+        used(Effect {
+            target: Targets::OnTable(|duel, by, spot| spot.zone != Zone::Field && other_spell(duel, by, spot) && is_set(duel, by, spot)),
+            run: |duel, by| {
+                let Some(target) = duel.target(by) else { return };
+                if is_set(duel, by, target) {
+                    let is_spared = duel.working_link().is_some_and(|link| link.decoy.is_some());
+                    if is_trap(duel, target) && !is_spared {
+                        if !duel.use_set_card(target) {
+                            duel.destroy(&[target]);
+                        }
+                    } else {
+                        duel.show(|spot| spot == target);
+                    }
+                }
+                if let Some(own) = by.spot.filter(|_| duel.is_there(by)) {
+                    duel.return_to_deck(&[own]);
+                    duel.shuffle_deck(by.card.owner);
+                }
+            },
+            ..EFFECT
+        }),
+    ),
     ("Remove Trap", used(destroy_one(|duel, _, spot| duel.is_face_up(spot) && is_trap(duel, spot)))),
     ("Trap Master", on_flip(DESTROY_TRAP)),
     ("Toy Magician", on_flip(DESTROY_TRAP)),

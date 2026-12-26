@@ -30,10 +30,36 @@ pub const CARDS: Cards = &[
     (
         "Enchanted Javelin",
         used(Effect {
-            can_use: |duel, by| attacker(by).is_some_and(|spot| duel.allows(Act::Target(spot, by.card))),
+            can_use: is_attacked,
             run: |duel, by| {
                 if let Some(spot) = attacker(by).filter(|&spot| duel.declared_attack().is_some() && duel.is_face_up(spot)) {
                     duel.gain_life(by.user, duel.stats(spot).attack);
+                }
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Magic Cylinder",
+        used(Effect {
+            can_use: is_attacked,
+            run: |duel, by| {
+                if let Some(spot) = attacker(by).filter(|&spot| duel.declared_attack().is_some() && duel.is_face_up(spot)) {
+                    duel.call_off_attack(spot);
+                    duel.damage(spot.side, duel.stats(spot).attack);
+                }
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Negate Attack",
+        used(Effect {
+            can_use: is_attacked,
+            run: |duel, by| {
+                if let Some(spot) = attacker(by) {
+                    duel.call_off_attack(spot);
+                    duel.end_battle();
                 }
             },
             ..EFFECT
@@ -128,6 +154,10 @@ const LEGENDARY_KNIGHT: Rules = Rules {
 /// The other player's monster that just attacked.
 fn attacker(by: &Use) -> Option<Spot> {
     fighting(by).filter(|spot| spot.side != by.user && !matches!(by.moment, Some(Moment::Met { .. })))
+}
+
+fn is_attacked(duel: &Duel, by: &Use) -> bool {
+    attacker(by).is_some_and(|spot| duel.allows(Act::Target(spot, by.card)))
 }
 
 /// Whoever's monster is attacking, also when it met its target already.

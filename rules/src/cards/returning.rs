@@ -14,6 +14,21 @@ pub const CARDS: Cards = &[
         }),
     ),
     (
+        "Spiritualism",
+        Rules {
+            cannot_be_negated: true,
+            ..used(Effect {
+                target: Targets::OnTable(|duel, by, spot| spot.side != by.user && duel.spell(spot).is_some()),
+                run: |duel, by| {
+                    if let Some(target) = duel.target(by) {
+                        duel.return_to_hand(&[target]);
+                    }
+                },
+                ..EFFECT
+            })
+        },
+    ),
+    (
         "Penguin Soldier",
         on_flip(Effect {
             target: Targets::UpTo(2, |duel, _, spot| duel.monster(spot).is_some()),
