@@ -480,6 +480,7 @@ fn answer_to(duel: &Duel, answer: &Choice, said_yes: &mut bool) -> Option<Move> 
             *said_yes = what == "yes";
             None
         }
+        (Ask::Target(choices), "cancel") if choices.contains(&Picked::No) => Some(Move::Choose(Picked::No)),
         (Ask::AttackTarget(_) | Ask::Target(_), "cancel") => Some(Move::Pass).filter(|pass| duel.legal_moves().contains(pass)),
         (Ask::Target(_) | Ask::AttackTarget(_), "card") => Some(Move::Choose(Picked::Spot(read_spot(whose, place, number)))),
         (Ask::Target(choices), "pick") => choices.get(number).map(|&choice| Move::Choose(choice)),
@@ -493,6 +494,8 @@ fn answer_to(duel: &Duel, answer: &Choice, said_yes: &mut bool) -> Option<Move> 
         (Ask::Attribute(_), "attribute") => Some(Move::Choose(Picked::Attribute(Attribute::ALL[number]))),
         (Ask::Race, "type") => Some(Move::Choose(Picked::Race(Race::ALL[number]))),
         (Ask::Card(cards), "pick") => cards.get(number).map(|&card| Move::Choose(Picked::Card(card))),
+        (Ask::Cards { cards, .. }, "pick") => cards.get(number).map(|&card| Move::Choose(Picked::Card(card))),
+        (Ask::Cards { .. }, "done") => Some(Move::Pass),
         (Ask::Discard, "card") => Some(Move::Discard { hand: number }),
         (Ask::Position(..), "attack-position") => Some(Move::Choose(Picked::Position(Position::Attack))),
         (Ask::Position(_, other), _) => Some(Move::Choose(Picked::Position(*other))),
@@ -576,14 +579,18 @@ fn possible(duel: &Duel, moves: &[Move], picking: &Option<Picking>, said_yes: bo
         match &asked.ask {
             Ask::Answer(spots) if said_yes => possible.extend(spots.iter().map(|&spot| write_spot("activate", spot))),
             Ask::Answer(_) => possible.extend([choice("no", me, 0, 0), choice("yes", me, 0, 1)]),
-            Ask::Target(choices) => possible.extend(choices.iter().enumerate().map(|(number, picked)| match picked {
-                Picked::Card(picked) => card((number, picked)),
-                Picked::Spot(picked) => spot(*picked),
-                other => unreachable!("{other:?} as a target"),
+            Ask::Target(choices) => possible.extend(choices.iter().enumerate().filter_map(|(number, picked)| match picked {
+                Picked::Card(picked) => Some(card((number, picked))),
+                Picked::Spot(picked) => Some(spot(*picked)),
+                _ => None,
             })),
             Ask::AttackTarget(spots) | Ask::Tribute(spots) => possible.extend(spots.iter().map(|&picked| spot(picked))),
             Ask::Discard => possible.extend((0..duel[asked.side].hand.len()).map(|hand| choice("card", me, 11, hand))),
             Ask::Card(cards) => possible.extend(cards.iter().enumerate().map(card)),
+            Ask::Cards { cards, picked, can_stop } => {
+                possible.extend(cards.iter().enumerate().filter(|(_, card)| !picked.contains(card)).map(card));
+                possible.extend(can_stop.then(|| choice("done", me, 0, 0)));
+            }
             Ask::YesOrNo(_) => possible.extend([choice("no", me, 0, 0), choice("yes", me, 0, 1)]),
             Ask::Player(_) => possible.extend([choice("button", me, 0, 0), choice("button", me, 0, 1)]),
             Ask::Option(_, count) => possible.extend((0..*count).map(|option| choice("button", me, 0, option))),

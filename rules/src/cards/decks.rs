@@ -31,6 +31,38 @@ pub const CARDS: Cards = &[
     ),
     ("Ancient Telescope", used(EFFECT)),
     (
+        "Big Eye",
+        on_flip(Effect {
+            can_use: |duel, by| !duel[by.user].deck.is_empty(),
+            run: |duel, by| {
+                let top = duel[by.user].deck.iter().take(5).copied().collect();
+                duel.ask_cards(by.user, by, top, 5, false, |duel, by, order| duel.put_on_deck(by.user, &order));
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Painful Choice",
+        used(Effect {
+            can_use: |duel, by| duel[by.user].deck.len() >= 5,
+            run: |duel, by| {
+                let deck: Vec<Card> = duel[by.user].deck.iter().copied().collect();
+                if deck.len() >= 5 {
+                    duel.ask_cards(by.user, by, deck, 5, false, |duel, by, picked| {
+                        duel.put_on_deck(by.user, &picked);
+                        duel.ask_card(by.user.other(), by, picked, |duel, by, card| {
+                            duel.deck_to_hand(by.user, card);
+                            duel.discard_from_deck(by.user, 4);
+                            duel.shuffle_deck(by.user);
+                        });
+                    });
+                }
+            },
+            ..EFFECT
+        }),
+    ),
+    ("Thunder Dragon", Rules { from_hand: Some(Effect { run: |duel, by| take_copies(duel, by, 2), ..EFFECT }), ..NOTHING }),
+    (
         "Yado Karu",
         Rules {
             on: &[(
@@ -101,4 +133,22 @@ fn remove_all_copies(duel: &mut Duel, by: &Use, is_one: fn(&Duel, Card) -> bool)
     for side in sides {
         duel.shuffle_deck(side);
     }
+}
+
+/// The first one comes unasked.
+fn take_copies(duel: &mut Duel, by: &Use, most: usize) {
+    let copy = duel[by.user].deck.iter().copied().find(|card| card.id == by.card.id);
+    if let Some(copy) = copy {
+        duel.deck_to_hand(by.user, copy);
+        if most > 1 && duel[by.user].deck.iter().any(|card| card.id == by.card.id) {
+            return duel.ask_yes_or_no(by.user, by, move |duel, by, yes| {
+                if yes {
+                    take_copies(duel, by, most - 1);
+                } else {
+                    duel.shuffle_deck(by.user);
+                }
+            });
+        }
+    }
+    duel.shuffle_deck(by.user);
 }

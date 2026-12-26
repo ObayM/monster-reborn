@@ -13,6 +13,8 @@ pub struct Rules {
     pub activate: Option<Effect>,
     /// what its player can start in their main phase while it lies face up
     pub power: Option<Effect>,
+    /// what its player can start in their main phase by discarding it
+    pub from_hand: Option<Effect>,
     /// what starts when it's turned face up
     pub flip: Option<Effect>,
     /// what starts by itself when something else happens to it
@@ -72,6 +74,7 @@ pub type TakesAlong = fn(&Duel, Spot, Spot, Leaving) -> bool;
 pub const NOTHING: Rules = Rules {
     activate: None,
     power: None,
+    from_hand: None,
     flip: None,
     on: &[],
     fighting: PLAIN,
@@ -207,6 +210,8 @@ pub enum Act {
     /// face up, setting is always allowed
     NormalSummon(Side),
     SpecialSummon(Side),
+    /// taking cards in graveyards out of the duel
+    RemoveBuried(Side),
     Use(Card),
     /// damage to this player in battle
     BattleDamage(Side),
@@ -246,10 +251,14 @@ pub enum Cost {
     Free,
     Life(u16),
     Discard(usize),
+    /// one card like this
+    DiscardOne(fn(&Duel, Card) -> bool),
     /// so many own monsters that fit
     Tribute(usize, Fits),
     /// this if the player wants to, for a card that just left the table. Otherwise the effect doesn't happen
     Offer(&'static Cost),
+    /// this if the player can and wants to. Otherwise the card is only laid down
+    Try(&'static Cost),
     /// something else that `can_use` checks
     Other(fn(&mut Duel, &Use)),
 }
@@ -293,6 +302,8 @@ pub struct Use {
     pub user: Side,
     /// None when the card isn't on the table any more
     pub spot: Option<Spot>,
+    /// it was out already, and goes on working meanwhile
+    pub is_power: bool,
     pub effect: &'static Effect,
     /// what it's used on, if something just happened
     pub moment: Option<Moment>,
@@ -317,7 +328,7 @@ impl Targets {
 impl Use {
     pub(crate) fn new(card: Card, user: Side, spot: Option<Spot>, effect: &'static Effect) -> Self {
         let player = if matches!(effect.target, Targets::Opponent) { user.other() } else { user };
-        Use { card, user, spot, effect, moment: None, answers: None, targets: Vec::new(), player, option: 0, tributes: Vec::new() }
+        Use { card, user, spot, is_power: false, effect, moment: None, answers: None, targets: Vec::new(), player, option: 0, tributes: Vec::new() }
     }
 }
 
@@ -482,6 +493,13 @@ impl Duel {
             && !self
                 .working()
                 .any(|from| self.rules_at(from).and_then(|rules| rules.forbids).is_some_and(|forbids| forbids(self, from, act)))
+    }
+}
+
+/// A card in a graveyard.
+impl From<Card> for Target {
+    fn from(card: Card) -> Self {
+        Target { card, spot: None }
     }
 }
 

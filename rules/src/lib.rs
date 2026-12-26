@@ -34,5 +34,5 @@ pub use moves::{IllegalMove, Move, Tributes};
 pub use question::{Ask, Choice, Question};
 pub use random::Random;
 pub use table::{Leaving, Spot, State, Zone};
-pub use ties::{Mark, Tie};
+pub use ties::{Mark, PlayerMark, Tie};
 pub use worth::Change;

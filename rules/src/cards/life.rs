@@ -114,6 +114,10 @@ pub const CARDS: Cards = &[
         },
     ),
     (
+        "Type Zero Magic Crusher",
+        Rules { power: Some(CRUSH_SPELL), ..used(Effect { cost: Cost::Try(&CRUSH_SPELL.cost), ..CRUSH_SPELL }) },
+    ),
+    (
         "White Magician Pikeru",
         Rules {
             standby: Some(Duty {
@@ -192,13 +196,13 @@ pub const CARDS: Cards = &[
     (
         "Ceasefire",
         used(Effect {
-            can_use: |duel, _| duel.monsters().any(|spot| is_set_monster(duel, spot) || has_effect(duel, spot)),
+            can_use: |duel, _| duel.monsters().any(|spot| is_set_monster(duel, spot) || shows_effect(duel, spot)),
             run: |duel, by| {
                 for side in [by.user.other(), by.user] {
                     let set: Vec<Spot> = duel.monsters().filter(|&spot| spot.side == side && is_set_monster(duel, spot)).collect();
                     set.into_iter().for_each(|spot| duel.turn_up_as_it_lies(spot));
                 }
-                let monsters = duel.monsters().filter(|&spot| has_effect(duel, spot)).count();
+                let monsters = duel.monsters().filter(|&spot| shows_effect(duel, spot)).count();
                 duel.damage(by.user.other(), monsters as u16 * 500);
             },
             ..EFFECT
@@ -226,6 +230,16 @@ pub const CARDS: Cards = &[
     ),
 ];
 
+const CRUSH_SPELL: Effect = Effect {
+    cost: Cost::DiscardOne(|duel, card| matches!(duel.kind(card), Kind::Spell(_))),
+    run: |duel, by| {
+        if duel.is_there(by) {
+            duel.damage(by.user.other(), 500);
+        }
+    },
+    ..EFFECT
+};
+
 const ANY: Cost = Cost::Tribute(1, |_, _, _| true);
 const ANY_TWO: Cost = Cost::Tribute(2, |_, _, _| true);
 
@@ -237,12 +251,8 @@ const fn burn<const AMOUNT: u16>() -> Effect {
     Effect { target: Targets::Opponent, run: |duel, by| duel.damage(by.player, AMOUNT), ..EFFECT }
 }
 
-/// Of the fusion and ritual monsters only these count as effect monsters.
-fn has_effect(duel: &Duel, spot: Spot) -> bool {
-    const ALSO: [&str; 4] =
-        ["Relinquished", "Thousand-Eyes Restrict", "Chimera the Flying Mythical Beast", "The Last Warrior from Another Planet"];
-    let Some(card) = duel.card_at(spot).filter(|_| duel.is_face_up(spot)) else { return false };
-    matches!(duel.kind(card), Kind::Monster(stats) if stats.frame == Frame::Effect) || ALSO.contains(&duel.name(card))
+fn shows_effect(duel: &Duel, spot: Spot) -> bool {
+    duel.is_face_up(spot) && duel.card_at(spot).is_some_and(|card| has_effect(duel, card))
 }
 
 /// Whether the monster that lies here now changes sides for the first time while it's face up.

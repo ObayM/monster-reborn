@@ -26,7 +26,25 @@ pub struct Mark {
     pub since: u32,
 }
 
+/// What a card did to a player for a while.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PlayerMark {
+    /// their own monsters go out of the duel instead of cards in a graveyard
+    PaysWithMonsters,
+    /// monsters they draw with a printed attack of 1500 or more are destroyed
+    LosesStrongMonsters,
+}
+
 impl Duel {
+    /// Lasts for so many more turns after this one.
+    pub fn mark_player(&mut self, side: Side, mark: PlayerMark, turns: u8) {
+        self[side].marks.push((mark, turns));
+    }
+
+    pub fn has_mark(&self, side: Side, mark: PlayerMark) -> bool {
+        self[side].marks.iter().any(|&(other, _)| other == mark)
+    }
+
     pub fn can_equip(&self, equip: Spot, monster: Spot) -> bool {
         let rule = self.rules_at(equip).and_then(|rules| rules.equip);
         self.monster(monster).is_some() && self.is_face_up(monster) && rule.is_some_and(|rule| (rule.fits)(self, equip, monster))
@@ -129,6 +147,9 @@ impl Duel {
 
     /// The marks that don't last longer than this turn go.
     pub(crate) fn count_down_marks(&mut self) {
+        for player in &mut self.players {
+            player.marks.retain_mut(|(_, turns)| turns.checked_sub(1).map(|left| *turns = left).is_some());
+        }
         for monster in self.players.iter_mut().flat_map(|player| player.monsters.iter_mut().flatten()) {
             monster.ties.retain_mut(|tie| match tie {
                 Tie::Mark(Mark { turns: Some(turns), .. }) => turns.checked_sub(1).map(|left| *turns = left).is_some(),

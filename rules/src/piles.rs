@@ -27,10 +27,12 @@ impl Duel {
             return;
         }
         let card = self[side].hand.remove(hand);
-        self.note(Event::Discarded { side, card });
+        let discarded = Event::Discarded { side, card };
+        self.events.push(discarded);
         if self.bury(card) && card.owner == side && self.is_done_to(side) {
             self.trigger(On::Discarded, card, side, None);
         }
+        self.watch(discarded);
         self.happened(Moment::Discarded(side));
     }
 
@@ -76,6 +78,11 @@ impl Duel {
         self[by.user].hand.len() - is_from_hand as usize
     }
 
+    pub(crate) fn fitting_in_hand(&self, by: &Use, fits: fn(&Duel, Card) -> bool) -> Vec<Spot> {
+        let hand = self[by.user].hand.iter().enumerate().filter(|(_, &card)| card != by.card && fits(self, card));
+        hand.map(|(place, _)| Spot { side: by.user, zone: Zone::Hand(place) }).collect()
+    }
+
     /// Whether it's the opponent's card that does what happens to this player now.
     pub(crate) fn is_done_to(&self, side: Side) -> bool {
         self.working_link().is_some_and(|link| link.by.user != side)
@@ -116,6 +123,15 @@ impl Duel {
         }
     }
 
+    /// Puts these cards of a deck on top of it, the first one topmost.
+    pub fn put_on_deck(&mut self, side: Side, cards: &[Card]) {
+        for &card in cards.iter().rev() {
+            if self.leave_pile(card) {
+                self[side].deck.push_front(card);
+            }
+        }
+    }
+
     pub fn graveyard_to_hand(&mut self, card: Card) {
         if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) {
             self.add_to_hand(card.owner, card);
@@ -125,6 +141,12 @@ impl Duel {
     pub fn graveyard_to_deck_top(&mut self, card: Card) {
         if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) {
             self.add_to_deck_top(card);
+        }
+    }
+
+    pub fn removed_to_graveyard(&mut self, card: Card) {
+        if self[card.owner].removed.contains(&card) && self.leave_pile(card) {
+            self.bury(card);
         }
     }
 

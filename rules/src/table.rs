@@ -378,6 +378,10 @@ impl Duel {
     /// Shows what happened, to the cards that wait for it too.
     pub(crate) fn note(&mut self, event: Event) {
         self.events.push(event);
+        self.watch(event);
+    }
+
+    pub(crate) fn watch(&mut self, event: Event) {
         let watching: Vec<Spot> = self.working().filter(|&spot| self.rules_at(spot).is_some_and(|rules| rules.watches.is_some())).collect();
         for spot in watching {
             if let Some(watches) = self.rules_at(spot).and_then(|rules| rules.watches) {

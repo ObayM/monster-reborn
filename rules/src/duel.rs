@@ -5,7 +5,7 @@ use crate::effect::{How, Moment, Use};
 use crate::question::Question;
 use crate::random::Random;
 use crate::table::{Spot, State};
-use crate::ties::Tie;
+use crate::ties::{PlayerMark, Tie};
 use crate::turn::Step;
 use std::collections::VecDeque;
 use std::ops::{Index, IndexMut};
@@ -114,6 +114,8 @@ pub struct Player {
     pub field: Option<SpellCard>,
     pub has_summoned: bool,
     pub(crate) shuffle_hand: bool,
+    /// with how many more turns they last
+    pub marks: Vec<(PlayerMark, u8)>,
     /// they had to draw and couldn't
     pub(crate) out_of_cards: bool,
 }

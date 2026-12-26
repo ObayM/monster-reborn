@@ -97,6 +97,22 @@ pub const CARDS: Cards = &[
         Rules { on: &[(On::Discarded, Effect { run: |duel, by| duel.draw_cards(by.user, 2), ..EFFECT })], ..NOTHING },
     ),
     (
+        "Forced Requisition",
+        Rules {
+            fits: |moment| matches!(moment, Moment::Discarded(_)),
+            watches: Some(|duel, from, event| {
+                if matches!(event, Event::Discarded { side, .. } if side == from.side) {
+                    let is_first = duel.state(from).is_some_and(|state| state.counted == [0, 0]);
+                    duel.count(from, from.side);
+                    if let Some(card) = duel.card_at(from).filter(|_| is_first) {
+                        duel.queue(Use { is_power: true, ..Use::new(card, from.side, Some(from), &DISCARD_AS_MANY) });
+                    }
+                }
+            }),
+            ..used(Effect { can_use: |_, by| by.moment == Some(Moment::Discarded(by.user)), ..EFFECT })
+        },
+    ),
+    (
         "Magic Thorn",
         Rules {
             watches: Some(|duel, from, event| {
@@ -116,6 +132,15 @@ pub const CARDS: Cards = &[
         },
     ),
 ];
+
+const DISCARD_AS_MANY: Effect = Effect {
+    run: |duel, by| {
+        if let Some([a, b]) = duel.take_count(by) {
+            duel.ask_discard(by.user.other(), by, (a + b) as usize, |_, _| {});
+        }
+    },
+    ..EFFECT
+};
 
 pub(super) fn opponent_has_hand(duel: &Duel, by: &Use) -> bool {
     !duel[by.user.other()].hand.is_empty()

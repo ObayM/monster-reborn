@@ -13,6 +13,8 @@ pub struct Link {
     pub is_negated: bool,
     /// it goes to the graveyard even if it's a card that stays
     pub is_used_up: bool,
+    /// it's only laid down
+    pub(crate) is_idle: bool,
     /// it does what it does right now
     pub(crate) is_working: bool,
     /// it wasn't paid for or has no targets, so it leaves the chain before it begins
@@ -21,7 +23,7 @@ pub struct Link {
 
 impl Link {
     fn new(by: Use) -> Self {
-        Link { by, is_negated: false, is_used_up: false, is_working: false, is_dropped: false }
+        Link { by, is_negated: false, is_used_up: false, is_idle: false, is_working: false, is_dropped: false }
     }
 }
 
@@ -153,9 +155,16 @@ impl Duel {
         let card = self.card_at(spot)?;
         let kind = self.kind(card);
         let is_out = self.is_face_up(spot);
-        let effect = if is_out { &self.rules_at(spot)?.power } else { &self.rules(card).activate }.as_ref()?;
+        let is_monster_in_hand = kind.is_monster() && matches!(spot.zone, Zone::Hand(_));
+        let effect = match self.rules_at(spot)? {
+            rules if is_out => &rules.power,
+            rules if is_monster_in_hand => &rules.from_hand,
+            rules => &rules.activate,
+        }
+        .as_ref()?;
         match spot.zone {
             _ if is_out => self.state(spot).filter(|state| !state.in_use && !(effect.once_a_turn && state.was_used)).map(|_| ())?,
+            _ if is_monster_in_hand => self.moments.is_empty().then_some(())?,
             Zone::Hand(_) => {
                 if !matches!(kind, Kind::Spell(_)) || user != self.active {
                     return None;
@@ -165,6 +174,7 @@ impl Duel {
             _ => self.spell(spot).filter(|spell| spell.ready).map(|_| ())?,
         }
         let mut by = Use::new(card, user, Some(spot), effect);
+        by.is_power = is_out;
         by.answers = self.chain.len().checked_sub(1);
         let in_main_phase = user == self.active && matches!(self.phase, Phase::Main1 | Phase::Main2);
         let enough = match self.chain.last() {
@@ -215,9 +225,10 @@ impl Duel {
             Cost::Free => true,
             Cost::Life(amount) => self[by.user].life > amount,
             Cost::Discard(count) => self.hand_besides(by) >= count,
+            Cost::DiscardOne(fits) => !self.fitting_in_hand(by, fits).is_empty(),
             Cost::Tribute(count, _) => self.tributes(by, cost).len() >= count,
             Cost::Offer(cost) => self.can_pay(by, *cost),
-            Cost::Other(_) => true,
+            Cost::Try(_) | Cost::Other(_) => true,
         }
     }
 
@@ -226,6 +237,11 @@ impl Duel {
             Cost::Free => {}
             Cost::Life(amount) => self.lose_life(by.user, amount),
             Cost::Discard(count) => self.ask(by.user, Ask::Discard, Then::Pay(count - 1)),
+            Cost::DiscardOne(fits) => self.ask_spot(by.user, by, self.fitting_in_hand(by, fits), |duel, by, spot| {
+                if let Zone::Hand(hand) = spot.zone {
+                    duel.discard(by.user, hand);
+                }
+            }),
             Cost::Tribute(count, _) => self.ask(by.user, Ask::Tribute(self.tributes(by, cost)), Then::Pay(count - 1)),
             Cost::Offer(cost) => {
                 let is_too_late = by.spot.is_none() && !self.has_just_left(by.card);
@@ -235,13 +251,21 @@ impl Duel {
                     self.ask(by.user, Ask::YesOrNo(by.card), Then::PayOffer(cost));
                 }
             }
+            Cost::Try(cost) if self.can_pay(by, *cost) => self.ask_yes_or_no(by.user, by, |duel, by, yes| {
+                if yes {
+                    duel.pay(by, *cost);
+                } else {
+                    duel.chain[duel.picking_for].is_idle = true;
+                }
+            }),
+            Cost::Try(_) => self.chain[self.picking_for].is_idle = true,
             Cost::Other(pay) => pay(self, by),
         }
     }
 
     /// Whether that's the last thing that happened.
     pub(crate) fn has_just_left(&self, card: Card) -> bool {
-        self.moments.iter().any(|moment| matches!(moment, Moment::LeftTable(left) | Moment::DestroyedInBattle(left) if left.id == card.id))
+        self.moments.iter().any(|moment| matches!(moment, Moment::LeftTable { card: left, .. } | Moment::DestroyedInBattle(left) if left.id == card.id))
     }
 
     /// Whether the player pays for the card after all.
@@ -302,7 +326,12 @@ impl Duel {
     pub(crate) fn use_card(&mut self, side: Side, spot: Spot) {
         let Some(mut by) = self.usable(side, spot) else { return };
         if let Zone::Hand(hand) = spot.zone {
-            by.spot = self.lay_spell(side, hand, true);
+            if self.kind(by.card).is_monster() {
+                self.discard(side, hand);
+                by.spot = None;
+            } else {
+                by.spot = self.lay_spell(side, hand, true);
+            }
         }
         if let Some(Some(spell)) = by.spot.and_then(|spot| self.spell_slot(spot)) {
             spell.face_up = true;
@@ -319,7 +348,7 @@ impl Duel {
     }
 
     fn set_in_use(&mut self, by: &Use, in_use: bool) {
-        if let Some(state) = self.own_state(by) {
+        if let Some(state) = self.own_state(by).filter(|_| !by.is_power) {
             state.in_use = in_use;
         }
     }
@@ -393,7 +422,7 @@ impl Duel {
                 if let Some(link) = self.chain.last_mut() {
                     link.is_working = true;
                 }
-                if let Some(link) = self.chain.last().filter(|link| link.by.effect.always_runs || !self.is_stopped(link)) {
+                if let Some(link) = self.chain.last().filter(|link| !link.is_idle && (link.by.effect.always_runs || !self.is_stopped(link))) {
                     let by = link.by.clone();
                     (by.effect.run)(self, &by);
                 }
@@ -457,6 +486,11 @@ impl Duel {
             Targets::Each(_) if !self.has_targets(by) => {}
             _ => self.ask_target(by),
         }
+    }
+
+    /// The card that's being paid for or gets its targets now.
+    pub(crate) fn using(&mut self) -> &mut Use {
+        &mut self.chain[self.picking_for].by
     }
 
     pub(crate) fn target_picked(&mut self, choice: Choice) {

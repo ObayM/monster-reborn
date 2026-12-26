@@ -86,7 +86,28 @@ pub const CARDS: Cards = &[
             ..EFFECT
         }),
     ),
+    (
+        "Backup Soldier",
+        used(Effect {
+            can_use: |duel, by| {
+                let monsters = duel[by.user].graveyard.iter().filter(|&&card| duel.kind(card).is_monster()).count();
+                monsters >= 5 && !weak_and_plain(duel, by).is_empty()
+            },
+            target: Targets::Ask(|duel, by| {
+                duel.ask_cards(by.user, by, weak_and_plain(duel, by), 3, true, |duel, _, picked| {
+                    duel.using().targets = picked.into_iter().map(Target::from).collect();
+                });
+            }),
+            run: |duel, by| by.targets.iter().rev().for_each(|target| duel.graveyard_to_hand(target.card)),
+            ..EFFECT
+        }),
+    ),
 ];
+
+fn weak_and_plain(duel: &Duel, by: &Use) -> Vec<Card> {
+    let fits = |card: &Card| duel.kind(*card).is_monster() && duel.printed(*card).attack <= 1500 && !has_effect(duel, *card);
+    duel[by.user].graveyard.iter().copied().filter(fits).collect()
+}
 
 fn take_back_target(duel: &mut Duel, by: &Use) {
     if let Some(target) = by.targets.first() {

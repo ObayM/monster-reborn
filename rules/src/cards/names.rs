@@ -36,3 +36,10 @@ pub fn is_toon(duel: &Duel, spot: Spot) -> bool {
     const TOONS: [&str; 4] = ["Toon Dark Magician Girl", "Toon Gemini Elf", "Toon Summoned Skull", "Blue-Eyes Toon Dragon"];
     duel.is_face_up(spot) && TOONS.iter().any(|name| is_named(duel, spot, name))
 }
+
+/// Of the fusion and ritual monsters only these count as effect monsters.
+pub fn has_effect(duel: &Duel, card: Card) -> bool {
+    const ALSO: [&str; 4] =
+        ["Relinquished", "Thousand-Eyes Restrict", "Chimera the Flying Mythical Beast", "The Last Warrior from Another Planet"];
+    matches!(duel.kind(card), Kind::Monster(stats) if stats.frame == Frame::Effect) || ALSO.contains(&duel.name(card))
+}

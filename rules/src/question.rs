@@ -26,6 +26,13 @@ pub enum Ask {
     Discard,
     /// pick one of these cards
     Card(Vec<Card>),
+    /// pick one more of these cards
+    Cards {
+        cards: Vec<Card>,
+        picked: Vec<Card>,
+        /// or have enough
+        can_stop: bool,
+    },
     /// attack position or this one for a monster about to be summoned
     Position(Card, Position),
     /// something this card offers or wants to be paid for
@@ -105,6 +112,48 @@ impl Duel {
         });
     }
 
+    /// Lets a player pick so many of these cards, one after another. With `can_stop` it can be less, but at least one.
+    pub fn ask_cards(
+        &mut self,
+        side: Side,
+        by: &Use,
+        cards: Vec<Card>,
+        count: usize,
+        can_stop: bool,
+        then: impl Fn(&mut Duel, &Use, Vec<Card>) + Clone + Send + Sync + 'static,
+    ) {
+        if !cards.is_empty() {
+            self.ask_more_cards(side, by, cards, Vec::new(), count, can_stop, then);
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn ask_more_cards(
+        &mut self,
+        side: Side,
+        by: &Use,
+        cards: Vec<Card>,
+        picked: Vec<Card>,
+        count: usize,
+        can_stop: bool,
+        then: impl Fn(&mut Duel, &Use, Vec<Card>) + Clone + Send + Sync + 'static,
+    ) {
+        if picked.len() == count.min(cards.len()) {
+            return then(self, by, picked);
+        }
+        let ask = Ask::Cards { cards: cards.clone(), picked: picked.clone(), can_stop: can_stop && !picked.is_empty() };
+        self.ask_for(side, by, ask, move |duel, by, choice| {
+            let mut picked = picked.clone();
+            match choice {
+                Choice::Card(card) => {
+                    picked.push(card);
+                    duel.ask_more_cards(side, by, cards.clone(), picked, count, can_stop, then.clone());
+                }
+                _ => then(duel, by, picked),
+            }
+        });
+    }
+
     /// Makes a player discard so many cards of their choice, or all there are.
     pub fn ask_discard(&mut self, side: Side, by: &Use, count: usize, then: impl Fn(&mut Duel, &Use) + Clone + Send + Sync + 'static) {
         if count == 0 || self[side].hand.is_empty() {
@@ -139,6 +188,21 @@ impl Duel {
                 then(duel, by, spot);
             }
         });
+    }
+
+    /// The same, but the player can also have enough.
+    pub fn ask_spot_or_stop(
+        &mut self,
+        side: Side,
+        by: &Use,
+        spots: Vec<Spot>,
+        can_stop: bool,
+        then: impl Fn(&mut Duel, &Use, Spot) + Send + Sync + 'static,
+    ) {
+        self.ask_spot(side, by, spots, then);
+        if let Some(Question { ask: Ask::Target(choices), .. }) = &mut self.question {
+            choices.extend(can_stop.then_some(Choice::No));
+        }
     }
 
     pub fn ask_yes_or_no(&mut self, side: Side, by: &Use, then: impl Fn(&mut Duel, &Use, bool) + Send + Sync + 'static) {

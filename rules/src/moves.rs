@@ -108,6 +108,10 @@ impl Duel {
                 Ask::AttackTarget(spots) => spots.iter().map(|&spot| Move::Choose(Choice::Spot(spot))).chain([Move::Pass]).collect(),
                 Ask::Discard => (0..self[question.side].hand.len()).map(|hand| Move::Discard { hand }).collect(),
                 Ask::Card(cards) => cards.iter().map(|&card| Move::Choose(Choice::Card(card))).collect(),
+                Ask::Cards { cards, picked, can_stop } => {
+                    let left = cards.iter().filter(|card| !picked.contains(card)).map(|&card| Move::Choose(Choice::Card(card)));
+                    left.chain(can_stop.then_some(Move::Pass)).collect()
+                }
                 Ask::Tribute(spots) => spots.iter().map(|&spot| Move::Choose(Choice::Spot(spot))).collect(),
                 Ask::Position(_, other) => [Position::Attack, *other].map(|p| Move::Choose(Choice::Position(p))).into(),
                 Ask::YesOrNo(_) => [Choice::Yes, Choice::No].map(Move::Choose).into(),
@@ -279,6 +283,7 @@ impl Duel {
             (Then::Option, Move::Choose(Choice::Option(option))) => self.pick_option(option),
             (Then::MoreTargets, Move::Choose(choice)) => self.pick_more_targets(choice == Choice::Yes),
             (Then::Go(then), Move::Choose(choice)) => then(self, choice),
+            (Then::Go(then), Move::Pass) => then(self, Choice::No),
             (Then::Go(then), Move::Discard { hand }) => then(self, Choice::Spot(Spot { side, zone: Zone::Hand(hand) })),
             (Then::AttackTarget, Move::Choose(Choice::Spot(target))) => self.aim(Some(target)),
             (Then::AttackTarget, _) => self.give_up_attack(),
