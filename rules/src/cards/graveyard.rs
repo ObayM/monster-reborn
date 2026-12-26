@@ -2,7 +2,7 @@ use super::equips::{anyone, equip, PUT_ON};
 use super::Cards;
 use crate::card::Card;
 use crate::duel::{Duel, Position};
-use crate::effect::{used, Cost, Effect, Rules, Settling, Targets, Use, EFFECT};
+use crate::effect::{used, Act, Cost, Effect, Rules, Settling, Targets, Use, EFFECT};
 use crate::table::{Leaving, Spot};
 use crate::worth::Change;
 
