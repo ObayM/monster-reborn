@@ -3,7 +3,7 @@ use crate::chain::Window;
 use crate::duel::{Duel, Event, Phase, Position, Side, ZONES};
 use crate::effect::{Act, How, Moment, On, Use, EFFECT};
 use crate::question::{Ask, Choice, Then};
-use crate::table::{Leaving, Spot, Zone};
+use crate::table::{Spot, Zone};
 use std::fmt;
 
 /// The monsters given up for a summon, in the order they were picked.
@@ -306,7 +306,7 @@ impl Duel {
         let Some(zone) = self.zone_after(side, tributes) else { return };
         let card = self[side].hand.remove(hand);
         for spot in tributes.spots() {
-            self.together(|duel| duel.take_off_table(spot, Leaving::Tributed, &[]));
+            self.tribute(spot);
         }
         self.put_monster(Spot::monster(side, zone), card, position, how);
     }
@@ -318,7 +318,7 @@ impl Duel {
         }
     }
 
-    fn lock_position(&mut self, spot: Spot) {
+    pub(crate) fn lock_position(&mut self, spot: Spot) {
         if let Some(monster) = self.monster_mut(spot) {
             monster.position_locked = true;
         }

@@ -2,7 +2,7 @@ use crate::card::{Card, Kind, Stats};
 use crate::duel::{Duel, Event, Monster, Position, Side, ZONES};
 use crate::effect::{Act, How, Moment, On, Use};
 use crate::question::{Ask, Choice};
-use crate::table::{Leaving, Spot, Zone};
+use crate::table::{Spot, Zone};
 use crate::ties::Tie;
 use crate::worth::Change;
 
@@ -67,9 +67,24 @@ impl Duel {
 
     /// Brings a monster back to this player's side, in the position they pick.
     pub fn revive(&mut self, by: &Use, card: Card) {
-        if self[by.user].free_zone().is_some() && self[card.owner].graveyard.contains(&card) {
-            self.ask_position(by.user, by, card, Position::Defense, move |duel, by, position| duel.special_summon(by.user, card, position));
+        if self[card.owner].graveyard.contains(&card) {
+            self.ask_to_summon(by.user, by, card, Position::Defense);
         }
+    }
+
+    /// Has a player pick attack or this position for a monster, and summons it if there's room.
+    pub fn ask_to_summon(&mut self, side: Side, by: &Use, card: Card, other: Position) {
+        if self[side].free_zone().is_some() {
+            self.ask_position(side, by, card, other, move |duel, _, position| duel.special_summon(side, card, position));
+        }
+    }
+
+    /// The monsters in a player's own graveyard that can come back to them now.
+    pub fn own_revivable(&self, side: Side) -> Vec<Card> {
+        if self[side].free_zone().is_none() || !self.allows(Act::SpecialSummon(side)) {
+            return Vec::new();
+        }
+        self[side].graveyard.iter().copied().filter(|&card| self.is_revivable(side, card)).collect()
     }
 
     /// Summons a monster from the hand, the deck or a pile, if there's room.
@@ -202,7 +217,7 @@ impl Duel {
         if !spots.is_empty() {
             self.ask_for(side, by, Ask::Tribute(spots), |duel, _, choice| {
                 if let Choice::Spot(spot) = choice {
-                    duel.together(|duel| duel.take_off_table(spot, Leaving::Tributed, &[]));
+                    duel.tribute(spot);
                 }
             });
         }

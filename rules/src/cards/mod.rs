@@ -20,6 +20,7 @@ mod life;
 mod names;
 mod negating;
 mod own_strength;
+mod own_summons;
 mod positions;
 mod removing;
 mod returning;
@@ -54,6 +55,7 @@ const ALL: &[Cards] = &[
     life::CARDS,
     negating::CARDS,
     own_strength::CARDS,
+    own_summons::CARDS,
     positions::CARDS,
     removing::CARDS,
     returning::CARDS,

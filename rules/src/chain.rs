@@ -79,6 +79,13 @@ impl Duel {
         self.is_together -= 1;
     }
 
+    /// The rest of what the card does counts as happening at the same time, even with questions in between.
+    pub fn hold(&mut self) {
+        self.is_together += 1;
+        self.moments.clear();
+        self.window = None;
+    }
+
     /// Or tidying up after it.
     fn is_building_chain(&self) -> bool {
         self.chain_step.is_some_and(|step| !matches!(step, ChainStep::Work | ChainStep::Finish))
@@ -275,7 +282,7 @@ impl Duel {
     pub(crate) fn pay_tribute(&mut self, spot: Spot, more: usize) {
         let Some(card) = self.card_at(spot) else { return };
         let stats = self.stats(spot);
-        self.together(|duel| duel.take_off_table(spot, Leaving::Tributed, &[]));
+        self.tribute(spot);
         let by = &mut self.chain[self.picking_for].by;
         by.tributes.push((card, stats));
         if more > 0 {
@@ -383,6 +390,7 @@ impl Duel {
                 ChainStep::Finish
             }
             ChainStep::Finish => {
+                self.is_together = 0;
                 self.finish_link();
                 self.settle();
                 if self.chain.is_empty() {

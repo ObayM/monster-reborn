@@ -1,7 +1,7 @@
 use crate::card::Card;
 use crate::duel::{Duel, Event, Monster, Phase, Position, Side, ZONES};
 use crate::effect::{Act, Cost, Moment, On, Use};
-use crate::fighting::Fighter;
+use crate::fighting::{Fighter, PLAIN};
 use crate::question::{Ask, Choice, Then};
 use crate::table::{Leaving, Spot, Zone};
 use crate::turn::Step;
@@ -81,7 +81,8 @@ impl Duel {
         if !drawn.is_empty() {
             return drawn;
         }
-        self.opposing(attacker).filter(|&spot| self.can_be_attacked(spot)).collect()
+        let can_fight = self.rules_at(attacker).map_or(PLAIN.can_fight, |rules| rules.fighting.can_fight);
+        self.opposing(attacker).filter(|&spot| self.can_be_attacked(spot) && can_fight(self, attacker, spot)).collect()
     }
 
     /// The monsters with a card that makes this one attack them and no others.
@@ -241,7 +242,7 @@ impl Duel {
             Cost::Tribute(..) => {
                 let paid = Then::Go(Arc::new(|duel, choice| {
                     if let Choice::Spot(spot) = choice {
-                        duel.together(|duel| duel.take_off_table(spot, Leaving::Tributed, &[]));
+                        duel.tribute(spot);
                     }
                 }));
                 self.ask(by.user, Ask::Tribute(self.tributes(by, cost)), paid);

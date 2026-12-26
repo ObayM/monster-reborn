@@ -262,6 +262,10 @@ impl Duel {
         });
     }
 
+    pub fn tribute(&mut self, spot: Spot) {
+        self.together(|duel| duel.take_off_table(spot, Leaving::Tributed, &[]));
+    }
+
     pub fn destroy_where(&mut self, which: impl Fn(&Duel, Spot) -> bool) {
         let spots: Vec<Spot> = self.table().filter(|&spot| which(self, spot)).collect();
         self.destroy(&spots);
