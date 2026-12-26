@@ -175,7 +175,9 @@ impl Duel {
     pub fn flip_at_once(&mut self, spot: Spot) {
         self.turn_up_as_it_lies(spot);
         if let Some((card, effect)) = self.card_at(spot).and_then(|card| Some((card, self.rules(card).flip.as_ref()?))) {
-            (effect.run)(self, &Use::new(card, spot.side, Some(spot), effect));
+            let by = Use::new(card, spot.side, Some(spot), effect);
+            self.pay(&by, effect.cost);
+            (effect.run)(self, &by);
         }
     }
 
