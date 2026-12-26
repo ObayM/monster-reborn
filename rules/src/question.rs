@@ -1,5 +1,5 @@
-use crate::card::{Attribute, Card, Race};
-use crate::duel::{Duel, Position, Side};
+use crate::card::{Attribute, Card, CardId, Race};
+use crate::duel::{Duel, Event, Position, Side};
 use crate::effect::{Cost, Use};
 use crate::table::{Spot, Zone};
 use std::sync::Arc;
@@ -47,6 +47,8 @@ pub enum Ask {
     Coin,
     Race,
     Attribute(Vec<Attribute>),
+    /// name any card there is
+    AnyCard,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -63,6 +65,7 @@ pub enum Choice {
     Tails,
     Race(Race),
     Attribute(Attribute),
+    Named(CardId),
 }
 
 type Answered = Arc<dyn Fn(&mut Duel, Choice) + Send + Sync>;
@@ -247,6 +250,15 @@ impl Duel {
         self.ask_for(side, by, Ask::Race, move |duel, by, choice| {
             if let Choice::Race(race) = choice {
                 then(duel, by, race);
+            }
+        });
+    }
+
+    pub fn ask_any_card(&mut self, side: Side, by: &Use, then: impl Fn(&mut Duel, &Use, CardId) + Send + Sync + 'static) {
+        self.ask_for(side, by, Ask::AnyCard, move |duel, by, choice| {
+            if let Choice::Named(id) = choice {
+                duel.events.push(Event::Named { side, id });
+                then(duel, by, id);
             }
         });
     }

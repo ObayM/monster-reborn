@@ -166,7 +166,7 @@ impl Duel {
             _ if is_out => self.state(spot).filter(|state| !state.in_use && !(effect.once_a_turn && state.was_used)).map(|_| ())?,
             _ if is_monster_in_hand => (self.moments.is_empty() && self.can_play(user, card)).then_some(())?,
             Zone::Hand(_) => {
-                if !matches!(kind, Kind::Spell(_)) || user != self.active || !self.can_play(user, card) {
+                if !matches!(kind, Kind::Spell(_)) || user != self.active || !self.can_play(user, card) || !self.allows(Act::UseAtOnce) {
                     return None;
                 }
                 self.spell_room(user, card)?;
@@ -228,7 +228,7 @@ impl Duel {
         match cost {
             Cost::Free => true,
             Cost::Life(amount) => self[by.user].life > amount.saturating_add(self.toll(by)),
-            Cost::Discard(count) => self.hand_besides(by) >= count,
+            Cost::Discard(count) => self.fitting_in_hand(by, |duel, card| duel.allows(Act::DiscardAsCost(card))).len() >= count,
             Cost::DiscardOne(fits) => !self.fitting_in_hand(by, fits).is_empty(),
             Cost::Tribute(count, _) => self.tributes(by, cost).len() >= count,
             Cost::Offer(cost) => self.can_pay(by, *cost),
@@ -372,7 +372,7 @@ impl Duel {
 
     /// An effect that starts by itself, as soon as nothing else is going on.
     pub(crate) fn queue(&mut self, by: Use) {
-        if self.can_use(&by) {
+        if self.before_leaving.as_deref().unwrap_or(self).can_use(&by) {
             self.start(by);
         }
     }

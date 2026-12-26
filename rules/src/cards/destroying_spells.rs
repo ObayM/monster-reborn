@@ -21,7 +21,15 @@ pub const CARDS: Cards = &[
             ..destroy_one(|duel, by, spot| spot.side != by.user && duel.spell(spot).is_some())
         }),
     ),
-    ("Heavy Storm", used(destroy_all(other_spell))),
+    (
+        "Heavy Storm",
+        used(Effect {
+            target: Targets::All(other_spell),
+            // itself too, wherever it's its turn
+            run: |duel, _| duel.destroy_where(|duel, spot| duel.spell(spot).is_some()),
+            ..EFFECT
+        }),
+    ),
     ("Harpie's Feather Duster", used(destroy_all(|duel, by, spot| spot.side != by.user && duel.spell(spot).is_some()))),
     ("Remove Trap", used(destroy_one(|duel, _, spot| duel.is_face_up(spot) && is_trap(duel, spot)))),
     ("Trap Master", on_flip(DESTROY_TRAP)),

@@ -110,7 +110,7 @@ pub const CARDS: Cards = &[
                 can_use: |duel, by| {
                     let lost = duel.moments().iter().filter_map(lost_in_battle).filter(|&(card, ..)| duel.is_in_graveyard(card)).count();
                     let fits = |(card, from, _): (Card, Spot, _)| {
-                        duel.is_in_graveyard(card) && duel.is_revivable(by.user, card) && duel[from.side].free_zone().is_some()
+                        duel.is_in_graveyard(card) && duel.is_revivable(by.user, card) && duel.free_zone(from.side).is_some()
                     };
                     lost == 1 && by.moment.as_ref().and_then(lost_in_battle).is_some_and(fits) && duel.allows(Act::SpecialSummon(by.user))
                 },
@@ -181,7 +181,7 @@ fn bring_back(duel: &mut Duel, by: &Use, mut left: Vec<(Side, Card)>) {
         return;
     }
     let (side, card) = left.remove(0);
-    if duel[side].free_zone().is_none() || !duel.is_in_graveyard(card) {
+    if duel.free_zone(side).is_none() || !duel.is_in_graveyard(card) {
         return bring_back(duel, by, left);
     }
     let other = if duel.rules(card).special_only.is_some() { Position::Defense } else { Position::Set };

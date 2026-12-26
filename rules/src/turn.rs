@@ -1,7 +1,7 @@
 use crate::battle::FightStep;
-use crate::card::Card;
+use crate::card::{Card, Kind};
 use crate::duel::{Duel, Event, Outcome, Phase, Side, HAND_LIMIT};
-use crate::effect::{Duty, Effect, Moment, Use, EFFECT};
+use crate::effect::{Act, Duty, Effect, Moment, Use, EFFECT};
 use crate::question::{Ask, Then};
 use crate::table::{Spot, Zone};
 use crate::ties::PlayerMark;
@@ -260,7 +260,9 @@ impl Duel {
     }
 
     fn finish_turn(&mut self) {
-        for player in &mut self.players {
+        let next = self.active.other();
+        let are_spells_ready = [Side::A, Side::B].map(|side| side == next || self.allows(Act::UseAtOnce));
+        for (player, are_spells_ready) in self.players.iter_mut().zip(are_spells_ready) {
             player.has_summoned = false;
             player.fallen.clear();
             for monster in player.monsters.iter_mut().flatten() {
@@ -271,7 +273,8 @@ impl Duel {
                 monster.state.has_fought = false;
             }
             for spell in player.spells.iter_mut().chain([&mut player.field]).flatten() {
-                spell.ready |= !spell.face_up;
+                let is_ready = are_spells_ready || matches!(self.cards.info(spell.card.id).kind, Kind::Trap(_));
+                spell.ready |= !spell.face_up && is_ready;
                 spell.state.was_used = false;
             }
         }
@@ -280,7 +283,7 @@ impl Duel {
         self.negated_today.clear();
         self.lost_monsters.clear();
         self.later.clear();
-        self.active = self.active.other();
+        self.active = next;
         self.turn += 1;
         self.begin_turn();
     }

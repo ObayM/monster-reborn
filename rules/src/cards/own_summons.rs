@@ -3,7 +3,7 @@ use super::names::is_named;
 use super::reviving::can_bring_back;
 use super::{cannot_attack_now, Cards};
 use crate::card::Card;
-use crate::duel::{Duel, Event, Phase, Position, Side, ZONES};
+use crate::duel::{Duel, Event, Phase, Position, Side};
 use crate::effect::{Act, Cost, Duty, Effect, Fits, On, OwnSummon, Rules, SpecialOnly, Targets, Use, COMES_OUT, EFFECT, NOTHING};
 use crate::fighting::{Fighting, PLAIN};
 use crate::question::{Ask, Choice};
@@ -87,7 +87,7 @@ pub const CARDS: Cards = &[
         "Gilasaurus",
         Rules {
             summons_itself: Some(OwnSummon {
-                can: |duel, by| duel[by.user].free_zone().is_some(),
+                can: |duel, by| duel.free_zone(by.user).is_some(),
                 pay: Some(|duel, by, position| {
                     duel.special_summon(by.user, by.card, position);
                     duel.queue(Use::new(by.card, by.user, None, &LETS_REVIVE));
@@ -104,10 +104,10 @@ pub const CARDS: Cards = &[
         "Valkyrion the Magna Warrior",
         Rules {
             power: Some(Effect {
-                can_use: |duel, by| free_zones(duel, by.user) >= 2 && can_revive_magnets(duel, by.user),
+                can_use: |duel, by| duel.free_zones(by.user).count() >= 2 && can_revive_magnets(duel, by.user),
                 cost: Cost::Tribute(1, |_, by, spot| by.spot == Some(spot)),
                 run: |duel, by| {
-                    if free_zones(duel, by.user) >= 3 && can_revive_magnets(duel, by.user) {
+                    if duel.free_zones(by.user).count() >= 3 && can_revive_magnets(duel, by.user) {
                         duel.all_at_once();
                         revive_magnets(duel, by, MAGNETS);
                     }
@@ -209,7 +209,7 @@ type Takes = fn(&Duel, &Use, Card) -> bool;
 
 /// Whether it can come out for so many monsters that fit, out of its player's graveyard.
 pub(super) fn can_take(duel: &Duel, by: &Use, count: usize, fits: Takes) -> bool {
-    duel[by.user].free_zone().is_some() && in_graveyard(duel, by, fits, &[]).len() >= count
+    duel.free_zone(by.user).is_some() && in_graveyard(duel, by, fits, &[]).len() >= count
 }
 
 fn in_graveyard(duel: &Duel, by: &Use, fits: Takes, without: &[Card]) -> Vec<Card> {
@@ -251,10 +251,6 @@ const LETS_REVIVE: Effect = Effect {
     ..EFFECT
 };
 
-fn free_zones(duel: &Duel, side: Side) -> usize {
-    ZONES - duel[side].occupied().count()
-}
-
 fn magnet_in_graveyard(duel: &Duel, side: Side, name: &str) -> Option<Card> {
     duel[side].graveyard.iter().copied().find(|&card| duel.name(card) == name)
 }
@@ -276,7 +272,7 @@ fn revive_magnets(duel: &mut Duel, by: &Use, names: &'static [&'static str]) {
 fn magnets(duel: &Duel, side: Side, name: &str, later: &[&str]) -> Vec<Spot> {
     let is_one = |spot: &Spot, name: &str| duel.card_at(*spot).is_some_and(|card| duel.name(card) == name);
     let on_table = duel.possible_tributes(side);
-    let has_room = duel[side].free_zone().is_some() || on_table.iter().any(|spot| later.iter().any(|name| is_one(spot, name)));
+    let has_room = duel.free_zone(side).is_some() || on_table.iter().any(|spot| later.iter().any(|name| is_one(spot, name)));
     let hand = (0..duel[side].hand.len()).filter(|_| has_room).map(|place| Spot { side, zone: Zone::Hand(place) });
     on_table.iter().copied().chain(hand).filter(|spot| is_one(spot, name)).collect()
 }

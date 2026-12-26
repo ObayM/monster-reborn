@@ -100,6 +100,7 @@ pub const CARDS: Cards = &[
             ..used(EFFECT)
         },
     ),
+    ("The Stern Mystic", on_flip(Effect { run: |duel, _| duel.show(|_| true), ..EFFECT })),
     (
         "Dragon Piper",
         on_flip(Effect {

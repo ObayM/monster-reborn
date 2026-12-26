@@ -239,11 +239,13 @@ impl Duel {
 
     pub fn graveyard_into_deck(&mut self, side: Side) {
         let graveyard = std::mem::take(&mut self[side].graveyard);
+        graveyard.iter().for_each(|&card| self.forget_spared(card));
         self[side].deck.extend(graveyard);
         self.shuffle_deck(side);
     }
 
     pub(crate) fn add_to_deck_top(&mut self, card: Card) {
+        self.forget_spared(card);
         self[card.owner].deck.push_front(card);
     }
 
@@ -273,6 +275,7 @@ impl Duel {
 
     /// The other player saw it, so the hand is shuffled.
     pub(crate) fn add_to_hand(&mut self, side: Side, card: Card) {
+        self.forget_spared(card);
         self[side].hand.push(card);
         self[side].shuffle_hand = true;
         self.events.push(Event::ToHand { side, card });
@@ -280,6 +283,7 @@ impl Duel {
 
     /// Takes a card out of whichever pile or hand it's in.
     pub(crate) fn leave_pile(&mut self, card: Card) -> bool {
+        self.forget_spared(card);
         self.players.iter_mut().any(|player| {
             if let Some(place) = player.deck.iter().position(|&other| other == card) {
                 return player.deck.remove(place).is_some();

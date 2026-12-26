@@ -8,7 +8,7 @@ pub const CARDS: Cards = &[
     (
         "Change of Heart",
         used(Effect {
-            can_use: |duel, by| duel[by.user].free_zone().is_some(),
+            can_use: |duel, by| duel.free_zone(by.user).is_some(),
             target: Targets::OnTable(opponents_monster),
             run: |duel, by| {
                 if let Some(target) = duel.target(by) {
@@ -23,7 +23,7 @@ pub const CARDS: Cards = &[
         used(Effect {
             can_use: |duel, by| {
                 let is_attacked = matches!(by.moment, Some(Moment::Attack { attacker, .. }) if attacker.side != by.user);
-                is_attacked && duel[by.user].has_monsters() && duel[by.user].free_zone().is_some()
+                is_attacked && duel[by.user].has_monsters() && duel.free_zone(by.user).is_some()
             },
             target: Targets::OnTable(another_attacker),
             run: |duel, by| {

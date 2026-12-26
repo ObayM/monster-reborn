@@ -1,6 +1,6 @@
-use crate::card::{Attribute, Card, Kind, Race, Spell, Trap};
+use crate::card::{Attribute, Card, CardId, Kind, Race, Spell, Trap};
 use crate::duel::{Duel, Event, Monster, Position, Side, SpellCard, ZONES};
-use crate::effect::{Moment, On, Use};
+use crate::effect::{Act, Moment, On, Use};
 use crate::ties::Tie;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -55,6 +55,8 @@ pub struct State {
     pub race: Option<Race>,
     pub attribute: Option<Attribute>,
     pub option: usize,
+    pub zones: [Option<Spot>; 2],
+    pub named: Option<CardId>,
     /// whose monster it was put on
     pub put_on: Option<Side>,
     /// the card it has to remember
@@ -228,12 +230,25 @@ impl Duel {
         let now: Vec<(Spot, bool)> = face_up.map(|spot| (spot, self.is_negated(spot))).collect();
         let mut has_changed = false;
         for (spot, negated) in now {
-            if let Some(state) = self.state_mut(spot) {
-                has_changed |= state.negated != negated;
-                state.negated = negated;
+            let Some(state) = self.state_mut(spot).filter(|state| state.negated != negated) else { continue };
+            state.negated = negated;
+            has_changed = true;
+            if let Some(works_again) = self.rules_at(spot).and_then(|rules| rules.works_again).filter(|_| !negated) {
+                works_again(self, spot);
             }
         }
         has_changed
+    }
+
+    pub fn free_zones(&self, side: Side) -> impl Iterator<Item = usize> + '_ {
+        let spots = (0..ZONES).map(move |zone| (zone, Spot::monster(side, zone)));
+        spots.filter(|&(_, spot)| self.monster(spot).is_none() && self.allows(Act::UseZone(spot))).map(|(zone, _)| zone)
+    }
+
+    /// Where the next monster goes. Not where a monster was beaten in the fight that's going on, if there's another one.
+    pub fn free_zone(&self, side: Side) -> Option<usize> {
+        let was_beaten = |zone| self.fight().is_some_and(|fight| fight.beaten.iter().any(|&(spot, _)| spot == Spot::monster(side, zone)));
+        self.free_zones(side).find(|&zone| !was_beaten(zone)).or_else(|| self.free_zones(side).next())
     }
 
     /// Where a spell or trap would go, if there's room.
@@ -263,7 +278,8 @@ impl Duel {
     }
 
     fn put_spell(&mut self, spot: Spot, card: Card, face_up: bool) -> Option<Spot> {
-        let ready = !face_up && matches!(self.kind(card), Kind::Spell(spell) if spell != Spell::Quick);
+        let is_slow = matches!(self.kind(card), Kind::Spell(spell) if spell != Spell::Quick);
+        let ready = !face_up && is_slow && self.allows(Act::UseAtOnce);
         let state = self.new_state();
         *self.spell_slot(spot)? = Some(SpellCard { card, face_up, ready, state });
         Some(spot)
@@ -312,7 +328,7 @@ impl Duel {
             return;
         }
         self.mark_leaving(&spots);
-        self.together(|duel| {
+        self.leave_together(|duel| {
             for spot in duel.table().filter(|spot| spots.contains(spot)) {
                 duel.take_off_table(spot, why, &spots);
             }
@@ -320,7 +336,15 @@ impl Duel {
     }
 
     pub fn tribute(&mut self, spot: Spot) {
-        self.together(|duel| duel.take_off_table(spot, Leaving::Tributed, &[]));
+        self.mark_leaving(&[spot]);
+        self.leave_together(|duel| duel.take_off_table(spot, Leaving::Tributed, &[]));
+    }
+
+    /// Whether the effects of cards that leave can start is settled while all of them are still there.
+    fn leave_together(&mut self, all: impl FnOnce(&mut Duel)) {
+        self.before_leaving = Some(Box::new(self.clone()));
+        self.together(all);
+        self.before_leaving = None;
     }
 
     /// Nobody knows any more which of these monsters is which, as far as they're face down.

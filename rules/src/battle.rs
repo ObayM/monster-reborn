@@ -65,13 +65,6 @@ impl Duel {
         self.fight().is_some_and(|fight| fight.has_begun)
     }
 
-    /// Where a monster would go. Not where one was just beaten as long as there are other places.
-    pub(crate) fn next_zone(&self, side: Side) -> Option<usize> {
-        let is_beaten = |zone| self.fight().is_some_and(|fight| fight.beaten.iter().any(|(spot, _)| *spot == Spot::monster(side, zone)));
-        let mut free = (0..ZONES).filter(|&zone| self[side].monsters[zone].is_none());
-        free.clone().find(|&zone| !is_beaten(zone)).or(free.next())
-    }
-
     pub(crate) fn can_attack(&self, spot: Spot) -> bool {
         let is_ready = |monster: &Monster| match monster.position {
             Position::Attack => !monster.has_attacked,
@@ -418,6 +411,11 @@ impl Duel {
         attacker.damage = opposing.saturating_sub(attack);
         if !target.is_defending || self.pierces(attacker, target.side()) {
             target.damage = attack.saturating_sub(opposing);
+        }
+        for fighter in [&mut *attacker, &mut *target] {
+            if self.has_mark(fighter.side(), PlayerMark::SafeInBattle) {
+                (fighter.is_beaten, fighter.damage) = (false, 0);
+            }
         }
         if target.is_defending && attack > opposing && self.pierces(attacker, attacker.side()) {
             (attacker.damage, attacker.hurts_itself) = (attack - opposing, true);

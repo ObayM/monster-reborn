@@ -53,6 +53,8 @@ pub enum PlayerMark {
     LosesStrongMonsters,
     /// their monsters can't change position by themselves
     NoTurning,
+    /// they lose neither monsters nor life points in battle
+    SafeInBattle,
     /// they can have another battle phase
     OneMoreBattle,
     /// they took this card from the other player's graveyard. It hurts them when they use it, and goes back when the turn ends
@@ -147,7 +149,22 @@ impl Duel {
 
     /// The card that lay here is gone.
     pub fn untie(&mut self, from: Spot) {
+        self.spare(from, Vec::new());
         self.every_monster().for_each(|monster| monster.ties.retain(|tie| tie.needs() != Some(from)));
+    }
+
+    /// The card in this place leaves these alone until they go back to a hand or a deck, or out of the duel. No others.
+    pub fn spare(&mut self, from: Spot, cards: Vec<Card>) {
+        self.spared.retain(|&(place, _)| place != from);
+        self.spared.extend(cards.into_iter().map(|card| (from, card)));
+    }
+
+    pub fn is_spared(&self, from: Spot, card: Card) -> bool {
+        self.spared.contains(&(from, card))
+    }
+
+    pub(crate) fn forget_spared(&mut self, card: Card) {
+        self.spared.retain(|&(_, spared)| spared != card);
     }
 
     fn every_monster(&mut self) -> impl Iterator<Item = &mut Monster> {
@@ -231,6 +248,7 @@ impl Duel {
             Act::Attack(spot) => (spot, Change::NoAttack),
             Act::ChangePosition(spot) if self.has_mark(spot.side, PlayerMark::NoTurning) => return true,
             Act::ChangePosition(spot) => (spot, Change::NoTurning),
+            Act::BattleDamage(side) => return self.has_mark(side, PlayerMark::SafeInBattle),
             _ => return false,
         };
         self.is_marked(spot, forbidden) || forbidden == Change::NoAttack && self.is_held_down(spot)
@@ -294,7 +312,7 @@ impl Duel {
         if side == spot.side {
             return false;
         }
-        match self.next_zone(side) {
+        match self.free_zone(side) {
             Some(zone) => self.move_monster(spot, Spot::monster(side, zone)),
             None => self.destroy(&[spot]),
         }
@@ -337,7 +355,7 @@ impl Duel {
 
     /// The player who uses this card gets the monster right now, until the battle phase ends. Where it lies then.
     pub fn take_for_battle(&mut self, by: &Use, spot: Spot) -> Option<Spot> {
-        let to = Spot::monster(by.user, self.next_zone(by.user)?);
+        let to = Spot::monster(by.user, self.free_zone(by.user)?);
         self.mark(by, spot, Change::Control(by.user));
         if let Some(Tie::Mark(mark)) = self.monster_mut(spot)?.ties.last_mut() {
             mark.only_in_battle = true;

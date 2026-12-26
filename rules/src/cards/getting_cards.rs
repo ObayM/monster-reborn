@@ -8,7 +8,12 @@ use crate::table::Spot;
 pub const CARDS: Cards = &[
     (
         "Pot of Greed",
-        used(Effect { can_use: |duel, by| duel[by.user].deck.len() >= 2, run: |duel, by| duel.draw_cards(by.user, 2), ..EFFECT }),
+        used(Effect {
+            can_use: |duel, by| duel[by.user].deck.len() >= 2,
+            target: Targets::User,
+            run: |duel, by| duel.draw_cards(by.player, 2),
+            ..EFFECT
+        }),
     ),
     (
         "Jar of Greed",
@@ -31,9 +36,10 @@ pub const CARDS: Cards = &[
         "Graceful Charity",
         used(Effect {
             can_use: |duel, by| duel[by.user].deck.len() >= 3,
+            target: Targets::User,
             run: |duel, by| {
-                duel.draw_cards(by.user, 3);
-                duel.ask_discard(by.user, by, 2, |_, _| {});
+                duel.draw_cards(by.player, 3);
+                duel.ask_discard(by.player, by, 2, |_, _| {});
             },
             ..EFFECT
         }),
@@ -132,7 +138,7 @@ fn take_back_target(duel: &mut Duel, by: &Use) {
 
 /// A Dark Magician that lived through a won coin toss can make way for a Dark Sage, who gets a spell from the deck.
 pub fn call_dark_sage(duel: &mut Duel, by: &Use) {
-    let has_room = duel[by.user].free_zone().is_some() && duel.allows(Act::SpecialSummon(by.user));
+    let has_room = duel.free_zone(by.user).is_some() && duel.allows(Act::SpecialSummon(by.user));
     let has_magician = own_dark_magicians(duel, by).into_iter().any(|spot| duel.works(spot));
     if !has_room || !has_magician || dark_sages(duel, by).is_empty() {
         return;

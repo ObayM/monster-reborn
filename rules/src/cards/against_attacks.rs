@@ -3,6 +3,7 @@ use super::Cards;
 use crate::duel::{Duel, Side};
 use crate::effect::{used, Act, Effect, Moment, Rules, Use, EFFECT, NOTHING};
 use crate::table::Spot;
+use crate::ties::PlayerMark;
 use crate::worth::Change;
 
 pub const CARDS: Cards = &[
@@ -96,6 +97,7 @@ pub const CARDS: Cards = &[
             ..EFFECT
         }),
     ),
+    ("Waboku", used(Effect { run: |duel, by| duel.mark_player(by.user, PlayerMark::SafeInBattle, 0), ..EFFECT })),
     ("Legendary Knight Critias", LEGENDARY_KNIGHT),
     ("Legendary Knight Hermos", LEGENDARY_KNIGHT),
     ("Legendary Knight Timaeus", LEGENDARY_KNIGHT),

@@ -53,7 +53,7 @@ fn summon_copies(duel: &mut Duel, by: &Use, position: Position, most: usize) {
 }
 
 fn offer_copy(duel: &mut Duel, by: &Use, position: Position, left: usize, came_out: bool) {
-    let copy = copy_in_deck(duel, by).filter(|_| left > 0 && duel[by.user].free_zone().is_some());
+    let copy = copy_in_deck(duel, by).filter(|_| left > 0 && duel.free_zone(by.user).is_some());
     let stop = move |duel: &mut Duel, by: &Use| {
         if came_out {
             duel.shuffle_deck(by.user);

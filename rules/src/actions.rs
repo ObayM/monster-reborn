@@ -74,14 +74,14 @@ impl Duel {
 
     /// Has a player pick attack or this position for a monster, and summons it if there's room.
     pub fn ask_to_summon(&mut self, side: Side, by: &Use, card: Card, other: Position) {
-        if self[side].free_zone().is_some() {
+        if self.free_zone(side).is_some() {
             self.ask_position(side, by, card, other, move |duel, _, position| duel.special_summon(side, card, position));
         }
     }
 
     /// Whether there's room and nothing forbids it.
     pub fn can_special_summon(&self, side: Side) -> bool {
-        self[side].free_zone().is_some() && self.allows(Act::SpecialSummon(side))
+        self.free_zone(side).is_some() && self.allows(Act::SpecialSummon(side))
     }
 
     /// The monsters in a player's own graveyard that can come back to them.
@@ -91,7 +91,7 @@ impl Duel {
 
     /// Summons a monster from the hand, the deck or a pile, if there's room.
     pub fn special_summon(&mut self, side: Side, card: Card, position: Position) {
-        let Some(zone) = self.next_zone(side) else { return };
+        let Some(zone) = self.free_zone(side) else { return };
         let was_revived = self.is_in_graveyard(card);
         if self.leave_pile(card) {
             self.put_monster(Spot::monster(side, zone), card, position, How::Special, was_revived);
@@ -183,6 +183,13 @@ impl Duel {
         if let Some(position) = self.monster(spot).map(|monster| monster.position.face_up()) {
             self.turn_up(spot, position);
         }
+    }
+
+    /// Everybody sees the cards that lie face down in these places. Nothing starts because of that.
+    pub fn show(&mut self, which: impl Fn(Spot) -> bool) {
+        let hidden = self.table().filter(|&spot| which(spot) && !self.is_face_up(spot));
+        let shown: Vec<Event> = hidden.filter_map(|spot| Some(Event::Shown { spot, card: self.card_at(spot)? })).collect();
+        self.events.extend(shown);
     }
 
     /// Turns a monster face down as it lies. It forgets most of what was done to it.

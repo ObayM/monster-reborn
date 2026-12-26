@@ -481,6 +481,17 @@ fn compare(
     Ok(true)
 }
 
+/// Whether this names a card neither player has.
+fn is_unused(duel: &Duel, named: &Move) -> bool {
+    let Move::Choose(Picked::Named(id)) = named else { return false };
+    [0, 1].iter().all(|&player| {
+        let Table { hand, deck, graveyard, removed, fusions, monsters, spells, .. } = table_of(duel, player);
+        let monsters = monsters.iter().flatten().map(|monster| monster.card);
+        let on_table = monsters.chain(spells.iter().flatten().map(|spell| spell.card));
+        [hand, deck, graveyard, removed, fusions].concat().into_iter().chain(on_table).all(|card| card.id != *id)
+    })
+}
+
 /// The answer to a question of the duel, if the original doesn't still have to ask for the card.
 fn answer_to(duel: &Duel, answer: &Choice, said_yes: &mut bool) -> Option<Move> {
     let (what, whose, place, number) = (answer.0.as_str(), answer.1, answer.2, answer.3);
@@ -501,6 +512,12 @@ fn answer_to(duel: &Duel, answer: &Choice, said_yes: &mut bool) -> Option<Move> 
         (Ask::Player(_), "button") => Some(Move::Choose(Picked::Player(side(whose ^ number)))),
         (Ask::Option(..), "button") => Some(Move::Choose(Picked::Option(number))),
         (Ask::NextBattle, "button") => [Picked::Yes, Picked::No, Picked::Back].get(number).map(|&choice| Move::Choose(choice)),
+        // first which kind of card and maybe which kind of monster. Which card it was isn't recorded, it's one that isn't there
+        (Ask::AnyCard, "button") if number == 0 && !*said_yes => {
+            *said_yes = true;
+            None
+        }
+        (Ask::AnyCard, "button") => duel.legal_moves().into_iter().find(|a_move| is_unused(duel, a_move)),
         (Ask::Coin, "heads") => Some(Move::Choose(Picked::Heads)),
         (Ask::Coin, "tails") => Some(Move::Choose(Picked::Tails)),
         (Ask::Attribute(_), "attribute") => Some(Move::Choose(Picked::Attribute(Attribute::ALL[number]))),
@@ -597,7 +614,10 @@ fn possible(duel: &Duel, moves: &[Move], picking: &Option<Picking>, said_yes: bo
                 _ => None,
             })),
             Ask::AttackTarget(spots) | Ask::Tribute(spots) => possible.extend(spots.iter().map(|&picked| spot(picked))),
-            Ask::Discard => possible.extend((0..duel[asked.side].hand.len()).map(|hand| choice("card", me, 11, hand))),
+            Ask::Discard => possible.extend(moves.iter().filter_map(|a_move| match a_move {
+                Move::Discard { hand } => Some(choice("card", me, 11, *hand)),
+                _ => None,
+            })),
             Ask::Card(cards) => possible.extend(cards.iter().enumerate().map(card)),
             Ask::Cards { cards, picked, can_stop } => {
                 possible.extend(cards.iter().enumerate().filter(|(_, card)| !picked.contains(card)).map(card));
@@ -606,6 +626,7 @@ fn possible(duel: &Duel, moves: &[Move], picking: &Option<Picking>, said_yes: bo
             Ask::YesOrNo(_) => possible.extend([choice("no", me, 0, 0), choice("yes", me, 0, 1)]),
             Ask::Player(_) => possible.extend([choice("button", me, 0, 0), choice("button", me, 0, 1)]),
             Ask::Option(_, count) => possible.extend((0..*count).map(|option| choice("button", me, 0, option))),
+            Ask::AnyCard => possible.extend((0..3).map(|option| choice("button", me, 0, option))),
             Ask::NextBattle => possible.extend((0..3).map(|option| choice("button", me, 0, option))),
             Ask::Coin => possible.extend([choice("heads", me, 0, 0), choice("tails", me, 0, 1)]),
             Ask::Attribute(choices) => possible.extend(choices.iter().map(|&attribute| choice("attribute", me, 0, attribute as usize))),

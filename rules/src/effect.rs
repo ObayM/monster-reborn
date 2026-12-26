@@ -58,6 +58,8 @@ pub struct Rules {
     pub draws_attack: Option<fn(&Duel, Spot, Spot) -> bool>,
     /// whether to ask about this card after a summon and the like. After an attack every card counts
     pub fits: fn(&Moment) -> bool,
+    /// what it does when it works again after another card kept it from that
+    pub works_again: Option<fn(&mut Duel, Spot)>,
     /// what it does or counts the moment something happens while it works
     pub watches: Option<fn(&mut Duel, Spot, Event)>,
     /// what follows from that as soon as nothing else is going on
@@ -106,6 +108,7 @@ pub const NOTHING: Rules = Rules {
     as_equip: None,
     draws_attack: None,
     fits: |_| false,
+    works_again: None,
     watches: None,
     settles: None,
     empties_graveyards: false,
@@ -229,6 +232,16 @@ pub enum Act {
     /// taking cards in graveyards out of the duel
     RemoveBuried(Side),
     Use(Card),
+    /// summoning or setting this card. It can't come out by a fusion, a ritual or the like either
+    Play(Card),
+    /// by its own rules
+    SummonItself(Card),
+    /// putting a monster into this zone
+    UseZone(Spot),
+    /// using a spell from the hand, or in the turn it was set
+    UseAtOnce,
+    /// paying for a card with this one from the hand
+    DiscardAsCost(Card),
     /// damage to this player in battle
     BattleDamage(Side),
 }
@@ -529,6 +542,13 @@ impl Duel {
     pub fn redirect(&mut self, by: &Use, target: Target) {
         if let Some(link) = by.answers.and_then(|i| self.chain.get_mut(i)) {
             link.by.targets = vec![target];
+        }
+    }
+
+    /// The card this one answers is for the other player instead.
+    pub fn turn_around(&mut self, by: &Use) {
+        if let Some(link) = by.answers.and_then(|i| self.chain.get_mut(i)) {
+            link.by.player = link.by.player.other();
         }
     }
 

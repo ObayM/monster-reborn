@@ -110,7 +110,12 @@ impl Duel {
                     choices.iter().map(|&choice| Move::Choose(choice)).chain(pass).collect()
                 }
                 Ask::AttackTarget(spots) => spots.iter().map(|&spot| Move::Choose(Choice::Spot(spot))).chain([Move::Pass]).collect(),
-                Ask::Discard => (0..self[question.side].hand.len()).map(|hand| Move::Discard { hand }).collect(),
+                Ask::Discard => {
+                    let is_cost = matches!(question.then, Then::Pay(_));
+                    let hand = self[question.side].hand.iter().enumerate();
+                    let fits = hand.filter(|(_, &card)| !is_cost || self.allows(Act::DiscardAsCost(card)));
+                    fits.map(|(hand, _)| Move::Discard { hand }).collect()
+                }
                 Ask::Card(cards) => cards.iter().map(|&card| Move::Choose(Choice::Card(card))).collect(),
                 Ask::Cards { cards, picked, can_stop } => {
                     let left = cards.iter().filter(|card| !picked.contains(card)).map(|&card| Move::Choose(Choice::Card(card)));
@@ -123,6 +128,7 @@ impl Duel {
                 Ask::Option(_, count) => (0..*count).map(|option| Move::Choose(Choice::Option(option))).collect(),
                 Ask::NextBattle => [Choice::Yes, Choice::No, Choice::Back].map(Move::Choose).into(),
                 Ask::Coin => [Choice::Heads, Choice::Tails].map(Move::Choose).into(),
+                Ask::AnyCard => self.cards.ids().map(|id| Move::Choose(Choice::Named(id))).collect(),
                 Ask::Race => Race::ALL.map(|race| Move::Choose(Choice::Race(race))).into(),
                 Ask::Attribute(choices) => choices.iter().map(|&attribute| Move::Choose(Choice::Attribute(attribute))).collect(),
             },
@@ -152,7 +158,8 @@ impl Duel {
         }
         self.add_summons(side, &mut moves);
         for (hand, &card) in self[side].hand.iter().enumerate() {
-            if !self.kind(card).is_monster() && self.spell_room(side, card).is_some() && self.can_play(side, card) {
+            let can_set = self.spell_room(side, card).is_some() && self.can_play(side, card) && self.allows(Act::Play(card));
+            if !self.kind(card).is_monster() && can_set {
                 moves.push(Move::Set { hand, tributes: Tributes::None });
             }
         }
@@ -177,19 +184,22 @@ impl Duel {
         for (hand, &card) in self[side].hand.iter().enumerate() {
             let (Kind::Monster(stats), true) = (self.kind(card), self.can_play(side, card)) else { continue };
             let rules = self.rules(card);
-            if !self[side].has_summoned && rules.special_only.is_none() {
+            if !self[side].has_summoned && rules.special_only.is_none() && self.allows(Act::Play(card)) {
                 let can_summon = self.allows(Act::NormalSummon(side));
+                let can_set = can_summon || self.allows(Act::FaceDown);
                 let fits = |spot| self.can_tribute(spot) && self.allows(Act::TributeForSummon(spot));
                 for tributes in self.tribute_choices(side, stats.tributes_needed(), |_, spot| fits(spot)) {
                     moves.extend(can_summon.then_some(Move::Summon { hand, tributes }));
-                    moves.push(Move::Set { hand, tributes });
+                    moves.extend(can_set.then_some(Move::Set { hand, tributes }));
                 }
                 let is_free = stats.tributes_needed() > 0 && rules.needs_no_tributes.is_some_and(|free| free(self, side));
-                if is_free && can_summon && self[side].free_zone().is_some() {
+                if is_free && can_summon && self.free_zone(side).is_some() {
                     moves.push(Move::Summon { hand, tributes: Tributes::None });
                 }
             }
-            if let Some(own) = rules.summons_itself.filter(|_| self.allows(Act::SpecialSummon(side))) {
+            if let Some(own) =
+                rules.summons_itself.filter(|_| self.allows(Act::SpecialSummon(side)) && self.allows(Act::SummonItself(card)))
+            {
                 let by = self.using_hand(side, card);
                 if (own.can)(self, &by) {
                     let fits = |i: usize, spot| self.can_tribute(spot) && own.tributes[i](self, &by, spot);
@@ -220,8 +230,8 @@ impl Duel {
 
     /// The new monster goes where the first tribute was, or into the first free zone.
     fn zone_after(&self, side: Side, tributes: Tributes) -> Option<usize> {
-        let own = tributes.spots().find(|spot| spot.side == side);
-        own.and_then(|spot| if let Zone::Monster(zone) = spot.zone { Some(zone) } else { None }).or(self[side].free_zone())
+        let own = tributes.spots().find(|&spot| spot.side == side && self.allows(Act::UseZone(spot)));
+        own.and_then(|spot| if let Zone::Monster(zone) = spot.zone { Some(zone) } else { None }).or(self.free_zone(side))
     }
 
     pub fn play(&mut self, chosen: Move) -> Result<(), IllegalMove> {

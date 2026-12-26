@@ -18,7 +18,7 @@ pub const CARDS: Cards = &[
     (
         "Monster Reborn",
         used(Effect {
-            can_use: |duel, by| duel[by.user].free_zone().is_some(),
+            can_use: |duel, by| duel.free_zone(by.user).is_some(),
             target: Targets::InGraveyard(|duel, by, card| duel.is_revivable(by.user, card)),
             run: |duel, by| {
                 if let Some(target) = by.targets.first() {
@@ -70,7 +70,7 @@ fn takes_its_monster(duel: &Duel, own: Spot, other: Spot, why: Leaving) -> bool 
 
 /// The mark is for Call of the Dark.
 fn revive_with_mark(duel: &mut Duel, by: &Use, card: Card) {
-    if duel[by.user].free_zone().is_none() || !duel[card.owner].graveyard.contains(&card) {
+    if duel.free_zone(by.user).is_none() || !duel[card.owner].graveyard.contains(&card) {
         return;
     }
     duel.ask_position(by.user, by, card, Position::Defense, move |duel, by, position| {

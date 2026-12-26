@@ -185,4 +185,9 @@ impl CardTable {
     pub fn info(&self, id: CardId) -> &CardInfo {
         &self.0[id as usize]
     }
+
+    /// The first place is no card.
+    pub fn ids(&self) -> impl Iterator<Item = CardId> {
+        1..self.0.len() as CardId
+    }
 }

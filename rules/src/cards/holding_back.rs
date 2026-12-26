@@ -26,7 +26,7 @@ pub const CARDS: Cards = &[
                 },
             }),
             ..used(Effect {
-                can_use: |duel, by| duel[by.user].free_zone().is_some(),
+                can_use: |duel, by| duel.free_zone(by.user).is_some(),
                 // when the monster is gone it stays on the table for nothing
                 run: |duel, by| {
                     if duel.target(by).is_some() {

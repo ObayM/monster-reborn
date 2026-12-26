@@ -1,5 +1,5 @@
 use crate::battle::Fight;
-use crate::card::{Card, CardTable};
+use crate::card::{Card, CardId, CardTable};
 use crate::chain::{ChainStep, Link, Window};
 use crate::effect::{How, Moment, Use};
 use crate::question::Question;
@@ -125,10 +125,6 @@ pub struct Player {
 }
 
 impl Player {
-    pub fn free_zone(&self) -> Option<usize> {
-        self.monsters.iter().position(Option::is_none)
-    }
-
     /// The zones with a monster in them.
     pub fn occupied(&self) -> impl Iterator<Item = (usize, &Monster)> {
         self.monsters.iter().enumerate().filter_map(|(zone, monster)| Some((zone, monster.as_ref()?)))
@@ -188,6 +184,11 @@ pub enum Event {
         card: Card,
         position: Position,
     },
+    /// everybody sees a card that lies face down, then it's turned back
+    Shown {
+        spot: Spot,
+        card: Card,
+    },
     TurnedDown {
         spot: Spot,
         card: Card,
@@ -210,6 +211,11 @@ pub enum Event {
     },
     Negated {
         card: Card,
+    },
+    /// a player named a card
+    Named {
+        side: Side,
+        id: CardId,
     },
     Equipped {
         equip: Spot,
@@ -279,6 +285,8 @@ pub struct Duel {
     pub(crate) moments: Vec<Moment>,
     pub(crate) window: Option<Window>,
     pub(crate) is_together: u8,
+    /// how everything was before the cards that leave the table right now did
+    pub(crate) before_leaving: Option<Box<Duel>>,
     /// effects that begin the next chain
     pub(crate) waiting: Vec<Use>,
     pub(crate) chain: Vec<Link>,
@@ -300,6 +308,8 @@ pub struct Duel {
     pub(crate) duty_of: Option<Side>,
     /// monsters their owners lost to the other player this turn, in battle or to a card
     pub(crate) lost_monsters: Vec<Card>,
+    /// cards that the one in a place leaves alone because they were there before it
+    pub(crate) spared: Vec<(Spot, Card)>,
 }
 
 impl Index<Side> for Duel {
@@ -333,6 +343,7 @@ impl Duel {
             moments: Vec::new(),
             window: None,
             is_together: 0,
+            before_leaving: None,
             waiting: Vec::new(),
             chain: Vec::new(),
             chain_step: None,
@@ -346,6 +357,7 @@ impl Duel {
             revivable: Vec::new(),
             duty_of: None,
             lost_monsters: Vec::new(),
+            spared: Vec::new(),
         };
         for side in [first, first.other()] {
             for _ in 0..START_HAND {

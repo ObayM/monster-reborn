@@ -67,13 +67,13 @@ fn in_deck(duel: &Duel, side: Side, name: &str) -> Option<Card> {
 }
 
 fn can_become(duel: &Duel, by: &Use, monster: Option<Spot>, name: &str) -> bool {
-    let can_go = |spot: Spot| duel.can_tribute(spot) && (spot.side == by.user || duel[by.user].free_zone().is_some());
+    let can_go = |spot: Spot| duel.can_tribute(spot) && (spot.side == by.user || duel.free_zone(by.user).is_some());
     monster.is_some_and(can_go) && duel.allows(Act::SpecialSummon(by.user)) && in_deck(duel, by.user, name).is_some()
 }
 
 fn become_next(duel: &mut Duel, by: &Use, name: &str) {
     let Some(next) = in_deck(duel, by.user, name) else { return };
-    if duel[by.user].free_zone().is_none() || !duel.allows(Act::SpecialSummon(by.user)) {
+    if duel.free_zone(by.user).is_none() || !duel.allows(Act::SpecialSummon(by.user)) {
         return;
     }
     duel.ask_position(by.user, by, next, Position::Defense, move |duel, by, position| {

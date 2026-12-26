@@ -1,5 +1,5 @@
 use super::getting_cards::call_dark_sage;
-use super::names::{counts_as, is_named};
+use super::names::{counts_as, has_effect, is_named};
 use super::Cards;
 use crate::card::{Attribute, Card, Race};
 use crate::duel::{Duel, Position};
@@ -67,6 +67,23 @@ pub const CARDS: Cards = &[
         }),
     ),
     (
+        "Earthshaker",
+        used(Effect {
+            can_use: |duel, _| duel.monsters().any(|spot| duel.is_face_up(spot)),
+            run: |duel, by| {
+                duel.ask_attribute(by.user, by, Attribute::ALL.into(), |duel, by, first| {
+                    let others = Attribute::ALL.into_iter().filter(|&other| other != first).collect();
+                    duel.ask_attribute(by.user, by, others, move |duel, by, second| {
+                        duel.ask_attribute(by.user.other(), by, vec![first, second], |duel, _, picked| {
+                            duel.destroy_where(|duel, spot| duel.is_face_up(spot) && duel.stats(spot).attribute == picked);
+                        });
+                    });
+                });
+            },
+            ..EFFECT
+        }),
+    ),
+    (
         "Crush Card",
         used(Effect {
             cost: Cost::Tribute(1, |duel, _, spot| duel.stats(spot).attack <= 1000 && duel.attribute(spot) == Attribute::Dark),
@@ -90,6 +107,20 @@ pub const CARDS: Cards = &[
                 let targets = duel.all_targets(by);
                 if targets.len() == 3 {
                     duel.destroy(&targets);
+                }
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Brotherhood of the Fire Fist - Bear",
+        on_flip(Effect {
+            target: Targets::OnTable(|duel, by, spot| opponents_monster(duel, by, spot) && is_set_monster(duel, spot)),
+            run: |duel, by| {
+                let Some(target) = duel.target(by).filter(|&target| is_set_monster(duel, target)) else { return };
+                duel.show(|spot| spot == target);
+                if duel.card_at(target).is_some_and(|card| has_effect(duel, card)) {
+                    duel.destroy(&[target]);
                 }
             },
             ..EFFECT

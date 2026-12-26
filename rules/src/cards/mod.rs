@@ -17,6 +17,7 @@ mod fewer_attacks;
 mod fields;
 mod fighters;
 mod fighting_equips;
+mod forbidding;
 mod getting_cards;
 mod graveyard;
 mod hands;
@@ -67,6 +68,7 @@ const ALL: &[Cards] = &[
     fields::CARDS,
     fighters::CARDS,
     fighting_equips::CARDS,
+    forbidding::CARDS,
     getting_cards::CARDS,
     graveyard::CARDS,
     hands::CARDS,

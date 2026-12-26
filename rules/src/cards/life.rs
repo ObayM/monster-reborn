@@ -48,7 +48,8 @@ pub const CARDS: Cards = &[
         "Restructer Revolution",
         used(Effect {
             can_use: |duel, by| !duel[by.user.other()].hand.is_empty(),
-            run: |duel, by| duel.damage(by.user.other(), duel[by.user.other()].hand.len() as u16 * 200),
+            target: Targets::Opponent,
+            run: |duel, by| duel.damage(by.player, duel[by.player].hand.len() as u16 * 200),
             ..EFFECT
         }),
     ),

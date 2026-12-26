@@ -1,7 +1,7 @@
 use super::{weaken_winner, Cards};
 use crate::card::Kind;
 use crate::duel::{Duel, Event, Side};
-use crate::effect::{on_flip, used, Cost, Effect, Moment, On, Rules, Settling, Use, EFFECT, NOTHING};
+use crate::effect::{on_flip, used, Cost, Effect, Moment, On, Rules, Settling, Targets, Use, EFFECT, NOTHING};
 use crate::fighting::{Fighting, PLAIN};
 use crate::table::{Spot, Zone};
 
@@ -11,10 +11,10 @@ pub const CARDS: Cards = &[
         used(Effect {
             can_use: opponent_has_hand,
             cost: Cost::Life(1000),
+            target: Targets::Opponent,
             run: |duel, by| {
-                let other = by.user.other();
-                duel.discard_at_random(other);
-                duel.ask_discard(other, by, 1, |_, _| {});
+                duel.discard_at_random(by.player);
+                duel.ask_discard(by.player, by, 1, |_, _| {});
             },
             ..EFFECT
         }),
@@ -24,7 +24,8 @@ pub const CARDS: Cards = &[
         used(Effect {
             can_use: opponent_has_hand,
             cost: Cost::Life(1000),
-            run: |duel, by| duel.ask_hand(by.user, by, by.user.other(), |duel, by, hand| duel.discard(by.user.other(), hand)),
+            target: Targets::Opponent,
+            run: |duel, by| duel.ask_hand(by.user, by, by.player, |duel, by, hand| duel.discard(by.player, hand)),
             ..EFFECT
         }),
     ),
@@ -56,7 +57,10 @@ pub const CARDS: Cards = &[
             ..EFFECT
         }),
     ),
-    ("The Cheerful Coffin", used(Effect { can_use: has_monster, run: |duel, by| discard_monsters(duel, by, 3), ..EFFECT })),
+    (
+        "The Cheerful Coffin",
+        used(Effect { can_use: has_monster, target: Targets::User, run: |duel, by| discard_monsters(duel, by, 3), ..EFFECT }),
+    ),
     (
         "Rigras Leever",
         Rules {
@@ -159,18 +163,26 @@ fn has_monster(duel: &Duel, by: &Use) -> bool {
 
 /// One, and then as many more as the player wants.
 fn discard_monsters(duel: &mut Duel, by: &Use, most: usize) {
-    let hand = duel[by.user].hand.iter().enumerate().filter(|(_, &card)| duel.kind(card).is_monster());
-    let monsters: Vec<Spot> = hand.map(|(hand, _)| Spot { side: by.user, zone: Zone::Hand(hand) }).collect();
-    duel.ask_spot(by.user, by, monsters, move |duel, by, spot| {
+    let hand = duel[by.player].hand.iter().enumerate().filter(|(_, &card)| duel.kind(card).is_monster());
+    let monsters: Vec<Spot> = hand.map(|(hand, _)| Spot { side: by.player, zone: Zone::Hand(hand) }).collect();
+    if monsters.is_empty() {
+        return offer_discard(duel, by, most - 1);
+    }
+    duel.ask_spot(by.player, by, monsters, move |duel, by, spot| {
         if let Zone::Hand(hand) = spot.zone {
-            duel.discard(by.user, hand);
+            duel.discard(by.player, hand);
         }
-        if most > 1 && has_monster(duel, by) {
-            duel.ask_yes_or_no(by.user, by, move |duel, by, yes| {
-                if yes {
-                    discard_monsters(duel, by, most - 1);
-                }
-            });
-        }
+        offer_discard(duel, by, most - 1);
     });
+}
+
+/// Even when the discarding was turned around the original looks for monsters in the user's own hand.
+fn offer_discard(duel: &mut Duel, by: &Use, most: usize) {
+    if most > 0 && has_monster(duel, by) {
+        duel.ask_yes_or_no(by.player, by, move |duel, by, yes| {
+            if yes {
+                discard_monsters(duel, by, most);
+            }
+        });
+    }
 }
