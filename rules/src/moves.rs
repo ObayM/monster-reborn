@@ -1,7 +1,7 @@
-use crate::card::{Card, Kind};
+use crate::card::{Kind, Race};
 use crate::chain::Window;
-use crate::duel::{Duel, Event, Monster, Phase, Position, Side, ZONES};
-use crate::effect::{How, Moment};
+use crate::duel::{Duel, Event, Phase, Position, Side, ZONES};
+use crate::effect::{Act, How, Moment, On};
 use crate::question::{Ask, Choice, Then};
 use crate::table::{Leaving, Spot, Zone};
 use std::fmt;
@@ -58,7 +58,7 @@ pub enum Move {
         hand: usize,
     },
     Choose(Choice),
-    /// use nothing, or attack nothing after all
+    /// use nothing, or pick no target or nothing to attack after all
     Pass,
 }
 
@@ -83,11 +83,18 @@ impl Duel {
             None => self.turn_moves(),
             Some(question) => match &question.ask {
                 Ask::Answer(spots) => spots.iter().map(|&spot| Move::Activate { spot }).chain([Move::Pass]).collect(),
-                Ask::Target(choices) => choices.iter().map(|&choice| Move::Choose(choice)).collect(),
+                Ask::Target(choices) => {
+                    let pass = matches!(question.then, Then::Target { can_pass: true }).then_some(Move::Pass);
+                    choices.iter().map(|&choice| Move::Choose(choice)).chain(pass).collect()
+                }
                 Ask::AttackTarget(spots) => spots.iter().map(|&spot| Move::Choose(Choice::Spot(spot))).chain([Move::Pass]).collect(),
                 Ask::Discard => (0..self[question.side].hand.len()).map(|hand| Move::Discard { hand }).collect(),
                 Ask::Card(cards) => cards.iter().map(|&card| Move::Choose(Choice::Card(card))).collect(),
+                Ask::Tribute(spots) => spots.iter().map(|&spot| Move::Choose(Choice::Spot(spot))).collect(),
                 Ask::Position(_) => [Position::Attack, Position::Defense].map(|p| Move::Choose(Choice::Position(p))).into(),
+                Ask::YesOrNo(_) => [Choice::Yes, Choice::No].map(Move::Choose).into(),
+                Ask::Coin => [Choice::Heads, Choice::Tails].map(Move::Choose).into(),
+                Ask::Race => Race::ALL.map(|race| Move::Choose(Choice::Race(race))).into(),
             },
         }
     }
@@ -96,11 +103,11 @@ impl Duel {
         let mut moves = Vec::new();
         let side = self.active;
         let hand = (0..self[side].hand.len()).map(Zone::Hand);
-        let table = (0..ZONES).map(Zone::Spell).chain([Zone::Field]);
+        let table = (0..ZONES).map(Zone::Monster).chain((0..ZONES).map(Zone::Spell)).chain([Zone::Field]);
         let usable = hand.chain(table).map(|zone| Spot { side, zone }).filter(|&spot| self.usable(side, spot).is_some());
         moves.extend(usable.map(|spot| Move::Activate { spot }));
         if self.phase == Phase::Battle {
-            for zone in (0..ZONES).filter(|&zone| self.can_attack(Spot::monster(side, zone))) {
+            for zone in (0..ZONES).filter(|&zone| self.can_declare_attack(Spot::monster(side, zone))) {
                 if self[side.other()].has_monsters() {
                     moves.extend(self[side.other()].occupied().map(|(target, _)| Move::Attack { zone, target: Some(target) }));
                 } else {
@@ -117,7 +124,7 @@ impl Duel {
             }
         }
         for (zone, monster) in self[side].occupied() {
-            if !monster.position_locked {
+            if !monster.position_locked && self.allows(Act::ChangePosition(Spot::monster(side, zone))) {
                 moves.push(if monster.position == Position::Set { Move::FlipSummon { zone } } else { Move::ChangePosition { zone } });
             }
         }
@@ -133,16 +140,17 @@ impl Duel {
         if player.has_summoned {
             return;
         }
+        let tributes: Vec<usize> = (0..ZONES).filter(|&zone| self.can_tribute(Spot::monster(side, zone))).collect();
         for (hand, &card) in player.hand.iter().enumerate() {
             let Kind::Monster(stats) = self.kind(card) else { continue };
             let mut add = |tributes| moves.extend([Move::Summon { hand, tributes }, Move::Set { hand, tributes }]);
             match stats.tributes_needed() {
                 0 if player.free_zone().is_some() => add(Tributes::None),
                 0 => {}
-                1 => player.occupied().for_each(|(zone, _)| add(Tributes::One(zone))),
+                1 => tributes.iter().for_each(|&zone| add(Tributes::One(zone))),
                 _ => {
-                    for (first, _) in player.occupied() {
-                        for (second, _) in player.occupied().filter(|&(zone, _)| zone != first) {
+                    for &first in &tributes {
+                        for &second in tributes.iter().filter(|&&zone| zone != first) {
                             add(Tributes::Two(first, second));
                         }
                     }
@@ -169,10 +177,13 @@ impl Duel {
                     self.lock_position(spot);
                     if let Some(card) = self.card_at(spot) {
                         self.happened(Moment::Summoned { spot, card, how: How::Flip });
-                        self.queue_flip(spot, card);
+                        self.trigger(On::Flip, card, side, Some(spot));
                     }
                 }
-                Move::ChangePosition { zone } => self.change_position(Spot::monster(side, zone)),
+                Move::ChangePosition { zone } => {
+                    self.lock_position(Spot::monster(side, zone));
+                    self.change_position(Spot::monster(side, zone));
+                }
                 Move::BeginBattle => self.begin_phase(Phase::Battle),
                 Move::Attack { zone, target } => {
                     let target = target.map(|target| Spot::monster(side.other(), target));
@@ -202,14 +213,11 @@ impl Duel {
                 }
             }
             (Then::HandLimit, Move::Discard { hand }) => self.discard(side, hand),
-            (Then::Target, Move::Choose(choice)) => self.target_picked(choice),
-            (Then::Picked(then), Move::Choose(Choice::Card(card))) => {
-                if let Some(link) = self.chain.last() {
-                    let by = link.by.clone();
-                    then(self, &by, card);
-                }
-            }
-            (Then::Summon(card), Move::Choose(Choice::Position(position))) => self.special_summon(side, card, position),
+            (Then::Pay(more), Move::Choose(Choice::Spot(spot))) => self.pay_tribute(spot, more),
+            (Then::Target { .. }, Move::Choose(choice)) => self.target_picked(choice),
+            (Then::Target { .. }, _) => self.offer_targets(),
+            (Then::MoreTargets, Move::Choose(choice)) => self.pick_more_targets(choice == Choice::Yes),
+            (Then::Go(then), Move::Choose(choice)) => then(self, choice),
             (Then::AttackTarget(fight), Move::Choose(Choice::Spot(target))) => self.attack(fight.attacker, Some(target)),
             (Then::AttackTarget(fight), _) => self.mark_attacked(fight.attacker),
             _ => {}
@@ -228,41 +236,11 @@ impl Duel {
         self.put_monster(Spot::monster(side, zone), card, position, How::Normal);
     }
 
-    pub(crate) fn put_monster(&mut self, spot: Spot, card: Card, position: Position, how: How) {
-        let Zone::Monster(zone) = spot.zone else { return };
-        let monster = Monster { card, position, position_locked: true, has_attacked: false, equips: Vec::new() };
-        self[spot.side].monsters[zone] = Some(monster);
-        if position == Position::Set {
-            self.events.push(Event::Set { spot, card });
-            self.happened(Moment::Set(spot));
-        } else {
-            self.events.push(Event::Summoned { spot, card, how });
-            self.happened(Moment::Summoned { spot, card, how });
-        }
-    }
-
     fn set_spell(&mut self, hand: usize) {
         if let Some(spot) = self.lay_spell(self.active, hand, false) {
             self.events.extend(self.card_at(spot).map(|card| Event::Set { spot, card }));
             self.happened(Moment::Set(spot));
         }
-    }
-
-    pub(crate) fn turn_up(&mut self, spot: Spot, position: Position) {
-        if let Some(monster) = self.monster_mut(spot) {
-            monster.position = position;
-            let card = monster.card;
-            self.events.push(Event::TurnedUp { spot, card, position });
-        }
-    }
-
-    fn change_position(&mut self, spot: Spot) {
-        if let Some(monster) = self.monster_mut(spot) {
-            let position = if monster.position == Position::Attack { Position::Defense } else { Position::Attack };
-            monster.position = position;
-            self.events.push(Event::ChangedPosition { spot, position });
-        }
-        self.lock_position(spot);
     }
 
     fn lock_position(&mut self, spot: Spot) {

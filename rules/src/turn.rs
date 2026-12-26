@@ -1,15 +1,20 @@
 use crate::battle::Fight;
 use crate::duel::{Duel, Event, Outcome, Phase, Side, HAND_LIMIT};
-use crate::effect::Moment;
+use crate::effect::{Duty, Moment, Use, EFFECT};
 use crate::question::{Ask, Then};
+use crate::table::Spot;
+
+/// The order of a card's duty, and where it lies.
+type DutyPlace = (u8, usize);
 
 /// What comes next in the turn once everything else is done.
 #[derive(Clone)]
 pub(crate) enum Step {
     Draw,
-    MainPhase,
+    BeginStandby,
+    /// what cards do in the standby or end phase: the place in the order of the one that was last
+    Duties(Option<DutyPlace>),
     Fight(Fight),
-    FinishFight(Fight),
     HandLimit,
 }
 
@@ -38,11 +43,21 @@ impl Duel {
             Step::Draw => {
                 self.draw(self.active);
                 self.happened(Moment::DrawPhaseOver);
-                self.step = Some(Step::MainPhase);
+                self.step = Some(Step::BeginStandby);
             }
-            Step::MainPhase => self.begin_phase(Phase::Main1),
+            Step::BeginStandby => {
+                self.begin_phase(Phase::Standby);
+                self.step = Some(Step::Duties(None));
+            }
+            Step::Duties(last) => match self.next_duty(self.phase, last) {
+                Some((place, by, duty)) => {
+                    self.step = Some(Step::Duties(Some(place)));
+                    (duty.run)(self, &by);
+                }
+                None if self.phase == Phase::Standby => self.begin_phase(Phase::Main1),
+                None => self.step = Some(Step::HandLimit),
+            },
             Step::Fight(fight) => self.fight(fight),
-            Step::FinishFight(fight) => self.finish_fight(fight),
             Step::HandLimit => {
                 if self[self.active].hand.len() > HAND_LIMIT {
                     self.step = Some(Step::HandLimit);
@@ -54,15 +69,39 @@ impl Duel {
         }
     }
 
-    /// Equips that don't fit any more go, and hands with a card everybody saw are shuffled.
+    /// The next card that does something in this phase, after the one that was there last.
+    fn next_duty(&self, phase: Phase, last: Option<DutyPlace>) -> Option<(DutyPlace, Use, &'static Duty)> {
+        let on_table = self.table().map(|spot| (Some(spot), self.card_at(spot).filter(|_| self.is_face_up(spot))));
+        let graveyards = [self.active, self.active.other()].into_iter().flat_map(|side| self[side].graveyard.iter());
+        let cards = on_table.chain(graveyards.map(|&card| (None, Some(card)))).enumerate();
+        let duties = cards.filter_map(|(place, (spot, card))| {
+            let card = card?;
+            let rules = self.rules(card);
+            let duty = if phase == Phase::End { &rules.end } else { &rules.standby }.as_ref()?;
+            let user = spot.map_or(card.owner, |spot| spot.side);
+            (duty.in_graveyard == spot.is_none()).then(|| ((duty.order, place), Use::new(card, user, spot, &EFFECT), duty))
+        });
+        duties.filter(|(place, ..)| Some(*place) > last).min_by_key(|(place, ..)| *place)
+    }
+
+    /// What follows by itself from how the table looks: cards that stop working, equips that don't fit any more,
+    /// monsters that change sides. Hands with a card everybody saw are shuffled.
     pub(crate) fn settle(&mut self) {
+        while self.settle_once() {}
+    }
+
+    fn settle_once(&mut self) -> bool {
+        if self.settle_negation() {
+            return true;
+        }
         for side in [self.active, self.active.other()] {
             let player = &mut self.players[side as usize];
             if std::mem::take(&mut player.shuffle_hand) {
                 self.random.shuffle_cards(&mut player.hand);
             }
         }
-        self.settle_equips();
+        let monsters: Vec<Spot> = self.monsters().collect();
+        monsters.into_iter().any(|spot| self.settle_monster(spot))
     }
 
     /// Whoever has no life points or had to draw from an empty deck loses.
@@ -95,7 +134,7 @@ impl Duel {
     pub(crate) fn begin_end_phase(&mut self) {
         self.begin_phase(Phase::End);
         self.happened(Moment::EndPhase);
-        self.step = Some(Step::HandLimit);
+        self.step = Some(Step::Duties(None));
     }
 
     pub(crate) fn discard(&mut self, side: Side, hand: usize) {
@@ -111,11 +150,14 @@ impl Duel {
             for monster in player.monsters.iter_mut().flatten() {
                 monster.position_locked = false;
                 monster.has_attacked = false;
+                monster.state.was_used = false;
             }
             for spell in player.spells.iter_mut().chain([&mut player.field]).flatten() {
                 spell.ready |= !spell.face_up;
+                spell.state.was_used = false;
             }
         }
+        self.count_down_marks();
         self.active = self.active.other();
         self.turn += 1;
         self.begin_turn();

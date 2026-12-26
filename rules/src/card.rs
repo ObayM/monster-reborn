@@ -50,6 +50,34 @@ pub enum Race {
     Reptile,
 }
 
+impl Race {
+    pub const ALL: [Race; 20] = {
+        use Race::*;
+        [
+            Dragon,
+            Zombie,
+            Fiend,
+            Pyro,
+            SeaSerpent,
+            Rock,
+            Machine,
+            Fish,
+            Dinosaur,
+            Insect,
+            Beast,
+            BeastWarrior,
+            Plant,
+            Aqua,
+            Warrior,
+            WingedBeast,
+            Fairy,
+            Spellcaster,
+            Thunder,
+            Reptile,
+        ]
+    };
+}
+
 /// What a monster is worth. On the table other cards can change it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Stats {

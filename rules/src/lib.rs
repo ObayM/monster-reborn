@@ -7,6 +7,7 @@
 //! for event in duel.take_events() { .. }
 //! ```
 
+mod actions;
 mod battle;
 mod card;
 mod cards;
@@ -17,13 +18,17 @@ mod moves;
 mod question;
 mod random;
 mod table;
+mod ties;
 mod turn;
+mod worth;
 
 pub use card::{Attribute, Card, CardId, CardInfo, CardTable, Kind, Race, Spell, Stats, Trap};
 pub use chain::Link;
 pub use duel::{Deck, Duel, Event, Monster, Outcome, Phase, Player, Position, Side, SpellCard, HAND_LIMIT, START_HAND, START_LIFE, ZONES};
-pub use effect::{How, Moment, Rules, Target, Use};
+pub use effect::{Act, How, Moment, Nature, Rules, Target, Use};
 pub use moves::{IllegalMove, Move, Tributes};
 pub use question::{Ask, Choice, Question};
 pub use random::Random;
-pub use table::{Spot, Zone};
+pub use table::{Spot, State, Zone};
+pub use ties::{Mark, Tie};
+pub use worth::Change;

@@ -8,7 +8,7 @@ pub const CARDS: Cards = &[(
         target: Targets::InGraveyard(|duel, _, card| duel.kind(card).is_monster()),
         run: |duel, by| {
             if let Some(target) = by.targets.first() {
-                duel.revive(by.user, target.card);
+                duel.revive(by, target.card);
             }
         },
         ..EFFECT

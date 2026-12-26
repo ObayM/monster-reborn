@@ -2,8 +2,8 @@
 //! checks at every question that the table and everything that can be done are the same.
 
 use rules::{
-    Ask, Attribute, Card, CardInfo, CardTable, Choice as Picked, Deck, Duel, Event, How, Kind, Move, Outcome, Phase, Position, Race, Random,
-    Side, Spell, Spot, Stats, Trap, Tributes, Zone,
+    Ask, Attribute, Card, CardInfo, CardTable, Choice as Picked, Deck, Duel, Event, How, Kind, Move, Outcome, Phase, Position, Race,
+    Random, Side, Spell, Spot, Stats, Trap, Tributes, Zone,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::{env, fs, process};
@@ -50,29 +50,6 @@ fn card_table(props: &[u8], names: &[u8]) -> CardTable {
 
 fn card_kind(p: u32) -> Kind {
     use Attribute::*;
-    use Race::*;
-    const RACES: [Race; 20] = [
-        Dragon,
-        Zombie,
-        Fiend,
-        Pyro,
-        SeaSerpent,
-        Rock,
-        Machine,
-        Fish,
-        Dinosaur,
-        Insect,
-        Beast,
-        BeastWarrior,
-        Plant,
-        Aqua,
-        Warrior,
-        WingedBeast,
-        Fairy,
-        Spellcaster,
-        Thunder,
-        Reptile,
-    ];
     let (icon, race) = (p >> 17 & 7, p >> 20 & 31);
     match race {
         21 => Kind::Trap(match icon {
@@ -89,7 +66,7 @@ fn card_kind(p: u32) -> Kind {
             _ => Spell::Normal,
         }),
         _ => Kind::Monster(Stats {
-            race: RACES.get((race as usize).wrapping_sub(1)).copied().unwrap_or_default(),
+            race: Race::ALL.get((race as usize).wrapping_sub(1)).copied().unwrap_or_default(),
             attribute: [Light, Dark, Water, Fire, Earth, Wind].get((p >> 29).wrapping_sub(1) as usize).copied().unwrap_or_default(),
             level: (p >> 25 & 15) as u8,
             attack: (p >> 9 & 0x1ff) as u16 * 10,
@@ -313,7 +290,9 @@ fn table_of(duel: &Duel, number: usize) -> Table {
         removed: player.removed.clone(),
         fusions: player.fusions.clone(),
         monsters: monsters.collect(),
-        spells: spells.map(|s| s.map(|s| SpellOrTrap { card: s.card, face_up: s.face_up, ready: s.ready, in_use: s.in_use })).collect(),
+        spells: spells
+            .map(|s| s.map(|s| SpellOrTrap { card: s.card, face_up: s.face_up, ready: s.ready, in_use: s.state.in_use }))
+            .collect(),
     }
 }
 
@@ -436,15 +415,10 @@ fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize, seen: 
         if let Some(chosen) = chosen {
             picking = None;
             said_yes = false;
-            for serials in &question.shuffles {
-                duel.expect_shuffle(serials.clone());
-            }
-            for &(limit, value) in &question.rolls {
-                duel.expect_roll(limit, value);
-            }
+            duel.expect(question.shuffles.clone(), question.rolls.clone());
             duel.play(chosen).map_err(|e| e.to_string())?;
-            if duel.still_expected() > 0 {
-                return fail(format!("after {answer:?} the original shuffled or rolled {} times more", duel.still_expected()));
+            if duel.shuffles_expected() > 0 {
+                return fail(format!("after {answer:?} the original shuffled {} times more", duel.shuffles_expected()));
             }
             count(&duel.take_events(), chosen, &duel, seen);
         }
@@ -468,9 +442,15 @@ fn answer_to(duel: &Duel, answer: &Choice, said_yes: &mut bool) -> Option<Move> 
             *said_yes = what == "yes";
             None
         }
-        (Ask::AttackTarget(_), "cancel") => Some(Move::Pass),
+        (Ask::AttackTarget(_) | Ask::Target(_), "cancel") => Some(Move::Pass).filter(|pass| duel.legal_moves().contains(pass)),
         (Ask::Target(_) | Ask::AttackTarget(_), "card") => Some(Move::Choose(Picked::Spot(read_spot(whose, place, number)))),
         (Ask::Target(choices), "pick") => choices.get(number).map(|&choice| Move::Choose(choice)),
+        (Ask::Tribute(_), "card") => Some(Move::Choose(Picked::Spot(read_spot(whose, place, number)))),
+        (Ask::YesOrNo(_), "yes") => Some(Move::Choose(Picked::Yes)),
+        (Ask::YesOrNo(_), "no") => Some(Move::Choose(Picked::No)),
+        (Ask::Coin, "heads") => Some(Move::Choose(Picked::Heads)),
+        (Ask::Coin, "tails") => Some(Move::Choose(Picked::Tails)),
+        (Ask::Race, "type") => Some(Move::Choose(Picked::Race(Race::ALL[number]))),
         (Ask::Card(cards), "pick") => cards.get(number).map(|&card| Move::Choose(Picked::Card(card))),
         (Ask::Discard, "card") => Some(Move::Discard { hand: number }),
         (Ask::Position(_), "attack-position") => Some(Move::Choose(Picked::Position(Position::Attack))),
@@ -517,6 +497,7 @@ fn count(events: &[Event], played: Move, duel: &Duel, seen: &mut BTreeMap<String
 fn different_table(duel: &Duel, question: &Question) -> Option<String> {
     let phase = match duel.phase() {
         Phase::Draw => 0,
+        Phase::Standby => 1,
         Phase::Main1 => 2,
         Phase::Battle => 3,
         Phase::Main2 => 4,
@@ -557,11 +538,14 @@ fn possible(duel: &Duel, moves: &[Move], picking: &Option<Picking>, said_yes: bo
             Ask::Target(choices) => possible.extend(choices.iter().enumerate().map(|(number, picked)| match picked {
                 Picked::Card(picked) => card((number, picked)),
                 Picked::Spot(picked) => spot(*picked),
-                Picked::Position(_) => unreachable!("a position as a target"),
+                other => unreachable!("{other:?} as a target"),
             })),
-            Ask::AttackTarget(spots) => possible.extend(spots.iter().map(|&picked| spot(picked))),
+            Ask::AttackTarget(spots) | Ask::Tribute(spots) => possible.extend(spots.iter().map(|&picked| spot(picked))),
             Ask::Discard => possible.extend((0..duel[asked.side].hand.len()).map(|hand| choice("card", me, 11, hand))),
             Ask::Card(cards) => possible.extend(cards.iter().enumerate().map(card)),
+            Ask::YesOrNo(_) => possible.extend([choice("no", me, 0, 0), choice("yes", me, 0, 1)]),
+            Ask::Coin => possible.extend([choice("heads", me, 0, 0), choice("tails", me, 0, 1)]),
+            Ask::Race => possible.extend((0..Race::ALL.len()).map(|race| choice("type", me, 0, race))),
             Ask::Position(_) => possible.extend([choice("attack-position", me, 0, 0), choice("defense-positio", me, 0, 1)]),
         }
         return possible;

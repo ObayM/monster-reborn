@@ -3,7 +3,8 @@ use crate::chain::{ChainStep, Link, Window};
 use crate::effect::{How, Moment, Use};
 use crate::question::Question;
 use crate::random::Random;
-use crate::table::Spot;
+use crate::table::{Spot, State};
+use crate::ties::Tie;
 use crate::turn::Step;
 use std::collections::VecDeque;
 use std::ops::{Index, IndexMut};
@@ -31,6 +32,7 @@ impl Side {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Phase {
     Draw,
+    Standby,
     Main1,
     Battle,
     Main2,
@@ -49,11 +51,14 @@ pub enum Position {
 pub struct Monster {
     pub card: Card,
     pub position: Position,
+    /// who it fights for when no card gives it to somebody else
+    pub home: Side,
     /// both only until the turn ends
     pub position_locked: bool,
     pub has_attacked: bool,
-    /// the places of its equip cards, the oldest first
-    pub equips: Vec<Spot>,
+    /// the oldest first
+    pub ties: Vec<Tie>,
+    pub state: State,
 }
 
 /// A spell or trap on the table.
@@ -63,14 +68,7 @@ pub struct SpellCard {
     pub face_up: bool,
     /// it can be used: quick-play spells and traps only from the turn after they were set
     pub ready: bool,
-    /// it's on the chain
-    pub in_use: bool,
-}
-
-impl SpellCard {
-    pub fn works(&self) -> bool {
-        self.face_up && !self.in_use
-    }
+    pub state: State,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -161,6 +159,10 @@ pub enum Event {
         spot: Spot,
         position: Position,
     },
+    ChangedSides {
+        from: Spot,
+        to: Spot,
+    },
     Attacked {
         attacker: Spot,
         target: Option<Spot>,
@@ -190,6 +192,15 @@ pub enum Event {
     LostLife {
         side: Side,
         amount: u16,
+    },
+    GainedLife {
+        side: Side,
+        amount: u16,
+    },
+    /// a coin or a die: a number below the limit
+    Rolled {
+        limit: usize,
+        value: usize,
     },
     Destroyed {
         spot: Spot,
@@ -227,6 +238,7 @@ pub struct Duel {
     pub(crate) used_up: Vec<(Spot, Card)>,
     /// from the hit to the end of a fight only counter traps and cards that fit the moment can be used
     pub(crate) in_fight: bool,
+    pub(crate) cards_put_down: u32,
 }
 
 impl Index<Side> for Duel {
@@ -266,6 +278,7 @@ impl Duel {
             picking_for: 0,
             used_up: Vec::new(),
             in_fight: false,
+            cards_put_down: 0,
         };
         for side in [first, first.other()] {
             for _ in 0..START_HAND {
@@ -305,19 +318,15 @@ impl Duel {
         self.question.as_ref().map_or(self.active, |question| question.side)
     }
 
-    /// The next shuffle gives this order, by serial. For duels that were played elsewhere.
-    pub fn expect_shuffle(&mut self, serials: Vec<u8>) {
-        self.random.expect_shuffle(serials);
+    /// For duels that were played elsewhere: the order of the cards after each of the next shuffles, by serial, and
+    /// what the next coins, dice and random picks give, each after its limit.
+    pub fn expect(&mut self, shuffles: Vec<Vec<u8>>, rolls: Vec<(usize, usize)>) {
+        self.random.expect(shuffles, rolls);
     }
 
-    /// The next coin, die or random pick out of `limit` gives this.
-    pub fn expect_roll(&mut self, limit: usize, value: usize) {
-        self.random.expect_roll(limit, value);
-    }
-
-    /// How many of the expected shuffles and rolls didn't happen yet.
-    pub fn still_expected(&self) -> usize {
-        self.random.still_expected()
+    /// How many of the expected shuffles didn't happen yet.
+    pub fn shuffles_expected(&self) -> usize {
+        self.random.shuffles_expected()
     }
 
     /// Everything that happened since the last call.

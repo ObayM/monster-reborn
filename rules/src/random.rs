@@ -15,16 +15,13 @@ impl Random {
         Random { state: seed, shuffles: VecDeque::new(), rolls: VecDeque::new() }
     }
 
-    pub(crate) fn expect_shuffle(&mut self, serials: Vec<u8>) {
-        self.shuffles.push_back(serials);
+    pub(crate) fn expect(&mut self, shuffles: Vec<Vec<u8>>, rolls: Vec<(usize, usize)>) {
+        self.shuffles = shuffles.into();
+        self.rolls = rolls.into();
     }
 
-    pub(crate) fn expect_roll(&mut self, limit: usize, value: usize) {
-        self.rolls.push_back((limit, value));
-    }
-
-    pub(crate) fn still_expected(&self) -> usize {
-        self.shuffles.len() + self.rolls.len()
+    pub(crate) fn shuffles_expected(&self) -> usize {
+        self.shuffles.len()
     }
 
     /// Coins, dice and cards picked at random.

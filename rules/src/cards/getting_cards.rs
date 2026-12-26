@@ -1,6 +1,6 @@
 use super::Cards;
 use crate::card::Kind;
-use crate::effect::{used, Effect, Rules, Targets, EFFECT, NOTHING};
+use crate::effect::{used, Effect, On, Rules, Targets, EFFECT, NOTHING};
 
 pub const CARDS: Cards = &[
     (
@@ -9,20 +9,26 @@ pub const CARDS: Cards = &[
     ),
     (
         "Sangan",
-        Rules { left_table: Some(Effect { run: |duel, by| duel.search_deck(by.user, |stats| stats.attack <= 1500), ..EFFECT }), ..NOTHING },
+        Rules {
+            on: &[(On::LeftTable, Effect { run: |duel, by| duel.search_deck(by, |stats| stats.attack <= 1500), ..EFFECT })],
+            ..NOTHING
+        },
     ),
     (
         "Magician of Faith",
         Rules {
-            flip: Some(Effect {
-                target: Targets::InGraveyard(|duel, by, card| card.owner == by.user && matches!(duel.kind(card), Kind::Spell(_))),
-                run: |duel, by| {
-                    if let Some(target) = by.targets.first() {
-                        duel.graveyard_to_hand(target.card);
-                    }
+            on: &[(
+                On::Flip,
+                Effect {
+                    target: Targets::InGraveyard(|duel, by, card| card.owner == by.user && matches!(duel.kind(card), Kind::Spell(_))),
+                    run: |duel, by| {
+                        if let Some(target) = by.targets.first() {
+                            duel.graveyard_to_hand(target.card);
+                        }
+                    },
+                    ..EFFECT
                 },
-                ..EFFECT
-            }),
+            )],
             ..NOTHING
         },
     ),

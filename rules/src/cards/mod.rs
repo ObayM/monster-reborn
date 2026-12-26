@@ -2,29 +2,61 @@
 
 mod against_attacks;
 mod against_cards;
+mod boosting;
+mod control;
 mod destroying;
 mod equips;
 mod fields;
 mod getting_cards;
 mod graveyard;
 mod lasting;
+mod life;
+mod negating;
+mod returning;
+mod summoning;
 
-use crate::effect::{Rules, NOTHING};
+use crate::duel::Duel;
+use crate::effect::{Duty, Rules, Use, NOTHING};
 
 type Cards = &'static [(&'static str, Rules)];
 
 const ALL: &[Cards] = &[
     against_attacks::CARDS,
     against_cards::CARDS,
+    boosting::CARDS,
+    control::CARDS,
     destroying::CARDS,
     equips::CARDS,
     fields::CARDS,
     getting_cards::CARDS,
     graveyard::CARDS,
     lasting::CARDS,
+    life::CARDS,
+    negating::CARDS,
+    returning::CARDS,
+    summoning::CARDS,
 ];
 
 pub(crate) fn rules_of(name: &str) -> &'static Rules {
     let known = ALL.iter().flat_map(|cards| cards.iter()).find(|(card, _)| *card == name);
     known.map_or(&NOTHING, |(_, rules)| rules)
+}
+
+/// Life points its player has to pay in each of their standby phases, or the card is destroyed.
+const fn upkeep<const COST: u16>() -> Option<Duty> {
+    Some(Duty { order: 100, in_graveyard: false, run: pay_or_lose::<COST> })
+}
+
+fn pay_or_lose<const COST: u16>(duel: &mut Duel, by: &Use) {
+    let Some(spot) = by.spot.filter(|_| by.user == duel.active()) else { return };
+    if duel[by.user].life <= COST {
+        return duel.destroy(&[spot]);
+    }
+    duel.ask_yes_or_no(by.user, by, move |duel, by, yes| {
+        if yes {
+            duel.lose_life(by.user, COST);
+        } else {
+            duel.destroy(&[spot]);
+        }
+    });
 }

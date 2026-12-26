@@ -1,6 +1,7 @@
-use crate::card::{Card, Kind, Spell, Stats};
+use crate::card::{Card, Kind, Spell};
 use crate::duel::{Duel, Event, Monster, Position, Side, SpellCard, ZONES};
-use crate::effect::{Moment, Use};
+use crate::effect::{Moment, Nature, On, Use};
+use crate::ties::Tie;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Zone {
@@ -23,6 +24,23 @@ impl Spot {
     }
 }
 
+/// What's remembered about a card while it lies on the table.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct State {
+    /// another card keeps it from working
+    pub negated: bool,
+    /// it's on the chain
+    pub in_use: bool,
+    /// its effect was already used this turn
+    pub was_used: bool,
+    /// how many turns it has counted
+    pub turns: u8,
+    /// what was picked for it
+    pub declared: Option<Nature>,
+    /// which card was put down first, the older ones have a lower number
+    pub since: u32,
+}
+
 /// Why a card leaves the table.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Leaving {
@@ -32,6 +50,8 @@ pub(crate) enum Leaving {
     Negated,
     Tributed,
     UsedUp,
+    /// back to its owner's hand
+    ToHand,
 }
 
 impl Duel {
@@ -94,29 +114,51 @@ impl Duel {
         self.table().filter(|&spot| self.spell(spot).is_some())
     }
 
-    /// The spells and traps whose lasting effects count now.
-    pub fn working(&self) -> impl Iterator<Item = Spot> + '_ {
-        self.spells().filter(|&spot| self.spell(spot).is_some_and(SpellCard::works))
+    pub fn state(&self, spot: Spot) -> Option<&State> {
+        self.monster(spot).map(|monster| &monster.state).or_else(|| self.spell(spot).map(|spell| &spell.state))
     }
 
-    /// What a monster on the table is worth now, with everything other cards add.
-    pub fn stats(&self, spot: Spot) -> Stats {
-        let Some(monster) = self.monster(spot) else { return Stats::default() };
-        let mut stats = self.printed(monster.card);
-        if monster.position == Position::Set {
-            return stats;
+    pub(crate) fn state_mut(&mut self, spot: Spot) -> Option<&mut State> {
+        match spot.zone {
+            Zone::Monster(_) => self.monster_mut(spot).map(|monster| &mut monster.state),
+            _ => self.spell_slot(spot)?.as_mut().map(|spell| &mut spell.state),
         }
-        let (mut attack, mut defense) = (stats.attack as i32, stats.defense as i32);
-        let equips = monster.equips.iter().filter(|&&equip| self.spell(equip).is_some_and(SpellCard::works));
-        let boosts = equips.filter_map(|&equip| self.rules_at(equip)?.equip.map(|equip| (equip.boost)(self, spot)));
-        let lasting = self.working().filter_map(|from| self.rules_at(from)?.boost.map(|boost| boost(self, from, spot)));
-        for (more_attack, more_defense) in boosts.chain(lasting) {
-            attack += more_attack;
-            defense += more_defense;
+    }
+
+    /// Whether what the card does while it lies there counts now.
+    pub fn works(&self, spot: Spot) -> bool {
+        self.is_face_up(spot) && self.state(spot).is_some_and(|state| !state.in_use && !state.negated)
+    }
+
+    pub fn working(&self) -> impl Iterator<Item = Spot> + '_ {
+        self.table().filter(|&spot| self.works(spot))
+    }
+
+    /// Whether one of the cards on the table keeps this one from working.
+    pub(crate) fn is_negated(&self, spot: Spot) -> bool {
+        self.table().any(|from| {
+            let negates = self.rules_at(from).and_then(|rules| rules.negates);
+            negates.is_some_and(|negates| {
+                self.is_face_up(from)
+                    && self.state(from).is_some_and(|state| !state.in_use)
+                    && negates(self, from, spot)
+                    && !self.is_negated(from)
+            })
+        })
+    }
+
+    /// Whether some card started or stopped working because of another one.
+    pub(crate) fn settle_negation(&mut self) -> bool {
+        let face_up = self.table().filter(|&spot| self.is_face_up(spot));
+        let now: Vec<(Spot, bool)> = face_up.map(|spot| (spot, self.is_negated(spot))).collect();
+        let mut has_changed = false;
+        for (spot, negated) in now {
+            if let Some(state) = self.state_mut(spot) {
+                has_changed |= state.negated != negated;
+                state.negated = negated;
+            }
         }
-        stats.attack = attack.clamp(0, u16::MAX as i32) as u16;
-        stats.defense = defense.clamp(0, u16::MAX as i32) as u16;
-        stats
+        has_changed
     }
 
     /// Where a spell or trap would go, if there's room.
@@ -136,18 +178,33 @@ impl Duel {
             self.destroy(&[spot]);
         }
         let ready = !face_up && matches!(self.kind(card), Kind::Spell(spell) if spell != Spell::Quick);
-        *self.spell_slot(spot)? = Some(SpellCard { card, face_up, ready, in_use: false });
+        let state = self.new_state();
+        *self.spell_slot(spot)? = Some(SpellCard { card, face_up, ready, state });
         Some(spot)
+    }
+
+    pub(crate) fn new_state(&mut self) -> State {
+        self.cards_put_down += 1;
+        State { since: self.cards_put_down, ..State::default() }
     }
 
     /// Destroys the cards in these places at once.
     pub fn destroy(&mut self, spots: &[Spot]) {
+        self.take_all_off_table(spots, Leaving::Destroyed);
+    }
+
+    /// Their owners take these cards back to the hand.
+    pub fn return_to_hand(&mut self, spots: &[Spot]) {
+        self.take_all_off_table(spots, Leaving::ToHand);
+    }
+
+    fn take_all_off_table(&mut self, spots: &[Spot], why: Leaving) {
         if spots.iter().all(|&spot| self.card_at(spot).is_none()) {
             return;
         }
         self.together(|duel| {
             for spot in duel.table().filter(|spot| spots.contains(spot)) {
-                duel.take_off_table(spot, Leaving::Destroyed, spots);
+                duel.take_off_table(spot, why, spots);
             }
         });
     }
@@ -157,81 +214,59 @@ impl Duel {
         self.destroy(&spots);
     }
 
-    /// Sends a card from the table to its owner's graveyard and destroys the cards equipped to it. Those among
-    /// `later` have their own turn.
+    /// Takes a card off the table and destroys the cards equipped to it. Those among `later` have their own turn.
     pub(crate) fn take_off_table(&mut self, spot: Spot, why: Leaving, later: &[Spot]) {
         let Some(card) = self.card_at(spot) else { return };
-        let mut equips = Vec::new();
+        // it was used and goes to the graveyard when the chain is over
+        if why == Leaving::ToHand && self.used_up.contains(&(spot, card)) {
+            return;
+        }
+        let mut ties = Vec::new();
         if let Zone::Monster(zone) = spot.zone {
-            equips = self[spot.side].monsters[zone].take().map(|monster| monster.equips).unwrap_or_default();
+            ties = self[spot.side].monsters[zone].take().map(|monster| monster.ties).unwrap_or_default();
         } else {
-            self.unequip(spot);
+            self.untie(spot);
             if let Some(slot) = self.spell_slot(spot) {
                 *slot = None;
             }
         }
-        self.bury(spot, card, equips, why, later);
+        self.put_away(spot, card, ties, why, later);
     }
 
     /// The rest of a card leaving the table, once its place is empty.
-    pub(crate) fn bury(&mut self, spot: Spot, card: Card, equips: Vec<Spot>, why: Leaving, later: &[Spot]) {
-        self[card.owner].graveyard.push(card);
-        self.events.push(match why {
-            Leaving::Tributed => Event::Tributed { spot, card },
-            Leaving::UsedUp => Event::UsedUp { spot, card },
-            _ => Event::Destroyed { spot, card },
-        });
-        if why != Leaving::Negated {
-            if let Some(effect) = &self.rules(card).left_table {
-                self.queue(Use::new(card, card.owner, None, effect));
+    pub(crate) fn put_away(&mut self, spot: Spot, card: Card, ties: Vec<Tie>, why: Leaving, later: &[Spot]) {
+        if why == Leaving::ToHand {
+            self.add_to_hand(card.owner, card);
+        } else {
+            self[card.owner].graveyard.push(card);
+            self.events.push(match why {
+                Leaving::Tributed => Event::Tributed { spot, card },
+                Leaving::UsedUp => Event::UsedUp { spot, card },
+                _ => Event::Destroyed { spot, card },
+            });
+            if why != Leaving::Negated {
+                self.trigger(On::LeftTable, card, card.owner, None);
+            }
+            if why == Leaving::DestroyedInBattle {
+                self.trigger(On::BeatenInBattle, card, card.owner, None);
+                self.happened(Moment::DestroyedInBattle(card));
+            } else if why != Leaving::UsedUp {
+                self.happened(Moment::LeftTable(card));
             }
         }
-        self.happened(if why == Leaving::DestroyedInBattle { Moment::DestroyedInBattle(card) } else { Moment::LeftTable(card) });
-        for equip in equips.into_iter().filter(|equip| !later.contains(equip)) {
-            self.take_off_table(equip, Leaving::Destroyed, later);
-        }
-    }
-
-    pub fn can_equip(&self, equip: Card, monster: Spot) -> bool {
-        self.monster(monster).is_some()
-            && self.is_face_up(monster)
-            && self.rules(equip).equip.is_some_and(|rule| (rule.fits)(self, monster))
-    }
-
-    /// Puts the equip card that's being used on its target. Without one it's used up.
-    pub fn equip(&mut self, by: &Use) {
-        let Some(equip) = by.spot.filter(|_| self.is_there(by)) else { return };
-        match self.target(by).filter(|&monster| self.can_equip(by.card, monster)) {
-            Some(monster) => {
-                if let Some(equipped) = self.monster_mut(monster) {
-                    equipped.equips.push(equip);
-                    self.events.push(Event::Equipped { equip, monster });
-                }
-            }
-            None => {
-                if let Some(link) = self.chain.last_mut() {
-                    link.is_used_up = true;
+        for tie in ties {
+            if let Tie::Equip(equip) = tie {
+                if !later.contains(&equip) {
+                    self.take_off_table(equip, Leaving::Destroyed, later);
                 }
             }
         }
     }
 
-    fn unequip(&mut self, equip: Spot) {
-        for monster in self.players.iter_mut().flat_map(|player| player.monsters.iter_mut().flatten()) {
-            monster.equips.retain(|&other| other != equip);
-        }
-    }
-
-    /// Equips stay only on a face-up monster they fit.
-    pub(crate) fn settle_equips(&mut self) {
-        let spots: Vec<Spot> = self.monsters().filter(|&spot| self.monster(spot).is_some_and(|m| !m.equips.is_empty())).collect();
-        for spot in spots {
-            let equips = self.monster(spot).map(|monster| monster.equips.clone()).unwrap_or_default();
-            for equip in equips {
-                if !self.card_at(equip).is_some_and(|card| self.can_equip(card, spot)) {
-                    self.destroy(&[equip]);
-                }
-            }
+    /// Starts what the card does when this happens to it.
+    pub(crate) fn trigger(&mut self, on: On, card: Card, user: Side, spot: Option<Spot>) {
+        for (_, effect) in self.rules(card).on.iter().filter(|(when, _)| *when == on) {
+            self.queue(Use::new(card, user, spot, effect));
         }
     }
 }

@@ -1,0 +1,125 @@
+use crate::card::{Attribute, Race, Stats};
+use crate::duel::{Duel, Side};
+use crate::effect::Nature;
+use crate::table::Spot;
+use crate::ties::Tie;
+
+/// What a card does to a monster. They count one after another, in the order they began.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Change {
+    Nothing,
+    /// to its attack and defense
+    Add(i32, i32),
+    /// this instead of its printed attack, or attack and defense
+    BaseAttack(i32),
+    Base(i32, i32),
+    /// this instead of all the attack it has so far
+    Attack(i32),
+    /// the other way round, when everything else is counted
+    Swap,
+    /// half the attack, rounded up, after everything else
+    HalveAttack,
+    /// it fights for this player
+    Control(Side),
+}
+
+/// A monster's attack and defense while they're being worked out.
+#[derive(Default)]
+struct Worth {
+    attack: i32,
+    defense: i32,
+    more_attack: i32,
+    more_defense: i32,
+    is_swapped: bool,
+    halvings: u32,
+}
+
+impl Worth {
+    fn apply(&mut self, change: Change) {
+        match change {
+            Change::Nothing | Change::Control(_) => {}
+            Change::Add(attack, defense) => {
+                self.more_attack += attack;
+                self.more_defense += defense;
+            }
+            Change::BaseAttack(attack) => self.attack = attack,
+            Change::Base(attack, defense) => (self.attack, self.defense) = (attack, defense),
+            Change::Attack(attack) => (self.attack, self.more_attack) = (attack, 0),
+            Change::Swap => self.is_swapped = !self.is_swapped,
+            Change::HalveAttack => self.halvings += 1,
+        }
+    }
+
+    fn total(mut self) -> (u16, u16) {
+        if self.is_swapped {
+            std::mem::swap(&mut self.attack, &mut self.defense);
+        }
+        let limit = |points: i32| points.clamp(0, u16::MAX as i32) as u16;
+        let mut attack = limit(self.attack + self.more_attack);
+        for _ in 0..self.halvings {
+            attack = attack.div_ceil(2);
+        }
+        (attack, limit(self.defense + self.more_defense))
+    }
+}
+
+impl Duel {
+    /// What a monster on the table is worth now, with everything other cards do to it.
+    pub fn stats(&self, spot: Spot) -> Stats {
+        let Some(monster) = self.monster(spot) else { return Stats::default() };
+        let mut stats = self.printed(monster.card);
+        if !self.is_face_up(spot) {
+            return stats;
+        }
+        (stats.race, stats.attribute) = self.nature(spot, stats);
+        let mut worth = Worth { attack: stats.attack as i32, defense: stats.defense as i32, ..Worth::default() };
+        for from in self.working() {
+            if let Some(change) = self.rules_at(from).and_then(|rules| rules.change) {
+                worth.apply(change(self, from, spot));
+            }
+        }
+        for tie in &monster.ties {
+            worth.apply(self.change_by(tie, spot));
+        }
+        (stats.attack, stats.defense) = worth.total();
+        stats
+    }
+
+    /// What an equip card or a mark does to the monster it's on.
+    pub(crate) fn change_by(&self, tie: &Tie, spot: Spot) -> Change {
+        match *tie {
+            Tie::Mark(mark) => mark.change,
+            Tie::Equip(equip) if self.works(equip) => {
+                self.rules_at(equip).and_then(|rules| rules.equip).map_or(Change::Nothing, |rule| (rule.change)(self, equip, spot))
+            }
+            _ => Change::Nothing,
+        }
+    }
+
+    pub fn race(&self, spot: Spot) -> Race {
+        self.card_at(spot).map_or(Race::default(), |card| self.nature(spot, self.printed(card)).0)
+    }
+
+    pub fn attribute(&self, spot: Spot) -> Attribute {
+        self.card_at(spot).map_or(Attribute::default(), |card| self.nature(spot, self.printed(card)).1)
+    }
+
+    /// The race and attribute of a monster. Of the cards that change them the newest counts.
+    fn nature(&self, spot: Spot, printed: Stats) -> (Race, Attribute) {
+        let mut nature = (printed.race, printed.attribute);
+        if !self.is_face_up(spot) {
+            return nature;
+        }
+        let mut newest = [0, 0];
+        for from in self.working() {
+            let Some(makes) = self.rules_at(from).and_then(|rules| rules.makes) else { continue };
+            let since = self.state(from).map_or(0, |state| state.since);
+            match makes(self, from, spot) {
+                Some(Nature::Race(race)) if since > newest[0] => (nature.0, newest[0]) = (race, since),
+                Some(Nature::Attribute(attribute)) if since > newest[1] => (nature.1, newest[1]) = (attribute, since),
+                _ => {}
+            }
+        }
+        nature
+    }
+}

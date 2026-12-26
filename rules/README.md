@@ -25,7 +25,17 @@ A card is its name and what it does, in the file of `src/cards/` that fits best.
 ),
 ```
 
-`src/effect.rs` has all the parts a card can have and the functions they're written with. The rest of the rules never names a card.
+A monster that's worth more with every other machine, or a trap that keeps monsters from attacking and has to be paid for every turn, looks like this:
+
+```rust
+Rules {
+    forbids: Some(|duel, _, act| matches!(act, Act::DeclareAttack(spot) if duel.stats(spot).attack >= 1500)),
+    standby: upkeep::<100>(),
+    ..used(EFFECT)
+}
+```
+
+`src/effect.rs` has all the parts a card can have, `src/actions.rs`, `src/question.rs` and `src/ties.rs` what they're written with: drawing, summoning, asking the player something, leaving a mark on a monster. A question gets its answer later, so asking is the last thing an effect does and what comes next goes into the closure. The rest of the rules never names a card.
 
 ## Checking against the original
 
@@ -41,10 +51,10 @@ cd GAME/Mege/bin# && cargo run --release --bin compare --manifest-path REPO/rule
 A recording has one question after another:
 
 - `Q` turn, whose turn it is, phase, who is asked
-- `P` for each player: life points, who attacked, flags, then hand, deck, graveyard, monsters, and spells with the field card last. A card is `serial:id`, a monster has its attack and defense behind it
+- `P` for each player: life points, who attacked, flags, then hand, deck, graveyard, monsters, spells with the field card last, removed cards and fusion deck. A card is `serial:id`, a monster has its attack and defense behind it
 - `C` the chain
 - `O` what kind of question, and every choice as `what:player:place:number`
-- `T` the text on the screen, `A` the answer, `S` the new order after a shuffle
+- `T` the text on the screen, `A` the answer, `S` the new order after a shuffle, `R` what a coin, a die or a random pick gave after its limit
 - `E` who won, both life points and the turn
 
 The original lets you answer with a spell from the other player's hand when you point at it. That's a mistake of its screens and not a rule, so the recordings leave it out.
