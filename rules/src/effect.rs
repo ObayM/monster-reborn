@@ -474,8 +474,12 @@ impl Duel {
 
     /// What's remembered about the card that's being used.
     pub fn own_state(&mut self, by: &Use) -> Option<&mut State> {
-        let spot = by.spot.filter(|_| self.is_there(by))?;
-        self.state_mut(spot)
+        let spot = by.spot?;
+        if self.is_there(by) {
+            return self.state_mut(spot);
+        }
+        let beaten = self.fight.as_mut()?.beaten.iter_mut().find(|(from, monster)| *from == spot && monster.card == by.card);
+        beaten.map(|(_, monster)| &mut monster.state)
     }
 
     /// The card this one answers.

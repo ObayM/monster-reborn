@@ -24,7 +24,8 @@ pub const CARDS: Cards = &[
     ),
 ];
 
-/// Whether it answers such a card on the table. What a card does from the graveyard can't be stopped.
+/// Whether it answers such a card on the table. What a card does from the graveyard can't be stopped, and neither can one
+/// that was out before.
 fn answers(duel: &Duel, by: &Use, fits: fn(Kind) -> bool) -> bool {
-    duel.answered(by).is_some_and(|link| link.by.spot.is_some() && fits(duel.kind(link.by.card)))
+    duel.answered(by).is_some_and(|link| link.by.spot.is_some() && !link.by.is_power && fits(duel.kind(link.by.card)))
 }
