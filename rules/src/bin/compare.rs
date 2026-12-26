@@ -42,9 +42,7 @@ fn main() {
 
 fn card_table(props: &[u8], names: &[u8]) -> CardTable {
     let cards = props.as_chunks::<4>().0.iter().zip(names.as_chunks::<64>().0);
-    let info = cards.map(|(bytes, name)| {
-        CardInfo::new(&read_name(name), card_kind(u32::from_le_bytes(*bytes)))
-    });
+    let info = cards.map(|(bytes, name)| CardInfo::new(&read_name(name), card_kind(u32::from_le_bytes(*bytes))));
     CardTable::new(info.collect())
 }
 
