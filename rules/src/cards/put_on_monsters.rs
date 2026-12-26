@@ -219,11 +219,10 @@ fn blow_up(duel: &mut Duel, by: &Use) {
 /// One after another they come out of the graveyard, but only behind the first one that can.
 fn collect_beaten(duel: &mut Duel, by: &Use) {
     let Some(own) = by.spot else { return };
-    while let Some(beaten) = duel.remembered(own) {
-        if !duel[beaten.owner].graveyard.contains(&beaten) || !duel.put_on(by, beaten, own) {
-            return;
-        }
+    let Some(beaten) = duel.remembered(own) else { return };
+    if duel[beaten.owner].graveyard.contains(&beaten) && duel.put_on(by, beaten, own) {
         duel.forget(own, beaten);
+        duel.go_on_with_duty();
     }
 }
 
