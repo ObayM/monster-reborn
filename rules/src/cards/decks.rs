@@ -64,9 +64,9 @@ pub const CARDS: Cards = &[
     (
         "Painful Choice",
         used(Effect {
-            can_use: |duel, by| duel[by.user].deck.len() >= 5,
+            can_use: |duel, by| duel.in_deck(by.user).count() >= 5,
             run: |duel, by| {
-                let deck: Vec<Card> = duel[by.user].deck.iter().copied().collect();
+                let deck: Vec<Card> = duel.in_deck(by.user).collect();
                 if deck.len() >= 5 {
                     duel.ask_cards(by.user, by, deck, 5, false, |duel, by, picked| {
                         duel.put_on_deck(by.user, &picked);
