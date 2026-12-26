@@ -52,7 +52,7 @@ pub const CARDS: Cards = &[
     ),
 ];
 
-const GIVES_ITSELF_UP: Effect = Effect { cost: Cost::Tribute(1, |_, by, spot| by.spot == Some(spot)), ..EFFECT };
+const GIVES_ITSELF_UP: Effect = Effect { cost: Cost::Other(|duel, by| by.spot.into_iter().for_each(|spot| duel.tribute(spot))), ..EFFECT };
 
 fn is_metal(duel: &Duel, by: &Use) -> bool {
     by.spot.is_some_and(|own| duel.equips(own).any(|equip| is_named(duel, equip, "Metalmorph")))
