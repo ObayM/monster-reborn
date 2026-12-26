@@ -380,6 +380,7 @@ impl Index<Side> for Duel {
 
 impl IndexMut<Side> for Duel {
     fn index_mut(&mut self, side: Side) -> &mut Player {
+        self.legal_moves.take();
         &mut self.players[side]
     }
 }

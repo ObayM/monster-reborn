@@ -475,6 +475,9 @@ fn compare(
                 picking.free
             }),
             ("dialog", "no") => {
+                // to the original's menu a summon that's called off is something they did
+                let player = duel.active();
+                duel[player].has_acted |= duel.phase() == Phase::Main1;
                 picking = picking.filter(|picking| picking.free.is_some()).map(|picking| Picking { free: None, ..picking });
                 None
             }
