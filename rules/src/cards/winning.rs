@@ -1,9 +1,9 @@
-use super::names::is_named;
-use super::Cards;
 use crate::card::Card;
 use crate::duel::Duel;
 use crate::effect::{used, Duty, Effect, Rules, Use, EFFECT, NOTHING};
 use crate::table::{Leaving, Spot, Zone};
+use super::Cards;
+use super::names::is_named;
 
 const PIECES: [&str; 5] = [
     "Right Leg of the Forbidden One",
@@ -81,7 +81,8 @@ const NEXT_MESSAGE: Effect = Effect {
 /// The board and its messages go together.
 fn falls_with(duel: &Duel, own: Spot, other: Spot, _: Leaving) -> bool {
     let is_part = |spot: Spot| duel.is_face_up(spot) && (is_board(duel, spot) || MESSAGES.iter().any(|name| is_named(duel, spot, name)));
-    let has_board = duel.working().any(|spot| spot.side == own.side && is_board(duel, spot));
+    let was_working = |spot| duel.is_face_up(spot) && duel.state(spot).is_some_and(|state| !state.in_use && !state.negated);
+    let has_board = duel.spells().any(|spot| spot.side == own.side && is_board(duel, spot) && was_working(spot));
     has_board && own.side == other.side && is_part(own) && is_part(other)
 }
 
