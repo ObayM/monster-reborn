@@ -220,6 +220,10 @@ impl Duel {
         self.cards.info(card.id).kind
     }
 
+    pub fn name(&self, card: Card) -> &str {
+        &self.cards.info(card.id).name
+    }
+
     pub fn rules(&self, card: Card) -> &'static Rules {
         self.cards.info(card.id).rules
     }

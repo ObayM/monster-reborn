@@ -143,8 +143,9 @@ impl Kind {
 }
 
 /// What a card is and what it does.
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub struct CardInfo {
+    pub name: String,
     pub kind: Kind,
     pub rules: &'static Rules,
 }
@@ -152,7 +153,7 @@ pub struct CardInfo {
 impl CardInfo {
     /// The name decides what the card does.
     pub fn new(name: &str, kind: Kind) -> Self {
-        CardInfo { kind, rules: cards::rules_of(name) }
+        CardInfo { name: name.into(), kind, rules: cards::rules_of(name) }
     }
 }
 
@@ -165,7 +166,7 @@ impl CardTable {
         CardTable(cards.into())
     }
 
-    pub fn info(&self, id: CardId) -> CardInfo {
-        self.0[id as usize]
+    pub fn info(&self, id: CardId) -> &CardInfo {
+        &self.0[id as usize]
     }
 }
