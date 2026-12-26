@@ -245,9 +245,7 @@ impl Duel {
     fn tributes(&self, by: &Use, cost: Cost) -> Vec<Spot> {
         match cost {
             Cost::Offer(cost) => self.tributes(by, *cost),
-            Cost::Tribute(_, fits) => {
-                self.possible_tributes(by.user).into_iter().filter(|&spot| fits(self, by, spot)).collect()
-            }
+            Cost::Tribute(_, fits) => self.possible_tributes(by.user).into_iter().filter(|&spot| fits(self, by, spot)).collect(),
             _ => Vec::new(),
         }
     }
