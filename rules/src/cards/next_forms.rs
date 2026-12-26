@@ -1,7 +1,7 @@
 //! Monsters that give themselves up for a better one out of the deck.
-use super::own_summons::SPECIAL_ONLY;
 use super::equips::{equip, PUT_ON};
 use super::names::is_named;
+use super::own_summons::SPECIAL_ONLY;
 use super::Cards;
 use crate::card::Card;
 use crate::duel::{Duel, Position, Side};

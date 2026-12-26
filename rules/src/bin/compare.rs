@@ -398,6 +398,11 @@ fn compare(
         let Some(answer) = &question.answer else { return Ok(false) };
         let chosen = match (question.kind.as_str(), answer.0.as_str()) {
             _ if duel.question().is_some() => answer_to(&duel, answer, &mut said_yes),
+            // when a card draws the attack to one monster, the original doesn't ask
+            ("menu", "attack") if duel.drawn_to(read_spot(answer.1, answer.2, answer.3)).len() == 1 => {
+                let target = duel.drawn_to(read_spot(answer.1, answer.2, answer.3))[0].monster_zone();
+                Some(Move::Attack { zone: answer.3, target })
+            }
             ("menu", verb) => {
                 let number = answer.3;
                 let simple = match verb {
@@ -407,11 +412,7 @@ fn compare(
                     "special-defense" => Some(Move::SummonItself { hand: number, tributes: Tributes::None, position: Position::Defense }),
                     "flip" => Some(Move::FlipSummon { zone: number }),
                     "defense" | "offense" => Some(Move::ChangePosition { zone: number }),
-                    // when a card draws the attack to one monster, the original doesn't ask
-                    "attack" => match duel.drawn_to(read_spot(answer.1, answer.2, number))[..] {
-                        [Spot { zone: Zone::Monster(target), .. }] => Some(Move::Attack { zone: number, target: Some(target) }),
-                        _ => Some(Move::Attack { zone: number, target: None }),
-                    },
+                    "attack" => Some(Move::Attack { zone: number, target: None }),
                     "battle" => Some(Move::BeginBattle),
                     "main2" => Some(Move::EndBattle),
                     "end" => Some(Move::EndTurn),

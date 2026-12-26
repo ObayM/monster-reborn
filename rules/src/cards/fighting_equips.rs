@@ -3,7 +3,7 @@ use super::equips::{anyone, equip};
 use super::names::is_named;
 use super::Cards;
 use crate::card::Race;
-use crate::effect::Rules;
+use crate::effect::{Moment, Rules};
 use crate::fighting::{Fighting, PLAIN};
 use crate::worth::Change;
 
@@ -34,6 +34,7 @@ pub const CARDS: Cards = &[
         "Metalmorph",
         Rules {
             stays: true,
+            fits: |moment| matches!(moment, Moment::Met { .. }),
             fighting: Fighting {
                 against: |_, me, other| if me.is_attacker { Change::AddLast(other.attack.div_ceil(2) as i32) } else { Change::Nothing },
                 ..PLAIN

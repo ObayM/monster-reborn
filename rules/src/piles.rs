@@ -64,6 +64,14 @@ impl Duel {
         self.happened(Moment::DiscardedFromDeck(side));
     }
 
+    /// Not as a discard.
+    pub fn deck_to_graveyard(&mut self, side: Side, card: Card) {
+        if self.leave_pile(card) {
+            self.bury(card);
+            self.happened(Moment::DiscardedFromDeck(side));
+        }
+    }
+
     pub fn remove_from_deck(&mut self, side: Side, count: usize) {
         for _ in 0..count {
             if let Some(card) = self[side].deck.pop_front() {

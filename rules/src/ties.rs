@@ -136,7 +136,7 @@ impl Duel {
             return false;
         }
         let state = State { laid_by: Some(by.card), ..self.new_state() };
-        self[by.user].spells[zone] = Some(SpellCard { card, face_up: true, ready: true, state });
+        self[by.user].spells[zone] = Some(SpellCard { card, face_up: true, ready: false, state });
         self.attach(Spot { side: by.user, zone: Zone::Spell(zone) }, monster);
         true
     }

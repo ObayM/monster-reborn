@@ -32,10 +32,7 @@ pub const CARDS: Cards = &[
     (
         "Blast Sphere",
         Rules {
-            as_equip: Some(&Rules {
-                standby: Some(Duty { order: 18, in_graveyard: false, run: blow_up }),
-                ..STAYS_ON
-            }),
+            as_equip: Some(&Rules { standby: Some(Duty { order: 18, in_graveyard: false, run: blow_up }), ..STAYS_ON }),
             ..CLINGS_TO_ATTACKER
         },
     ),
@@ -74,7 +71,10 @@ pub const CARDS: Cards = &[
                     ..EFFECT
                 },
             )],
-            as_equip: Some(&Rules { equip: Some(Equip { fits: anyone, sticks: false, change: |_, _, _| Change::Add(-500, 0) }), ..NOTHING }),
+            as_equip: Some(&Rules {
+                equip: Some(Equip { fits: anyone, sticks: false, change: |_, _, _| Change::Add(-500, 0) }),
+                ..NOTHING
+            }),
             ..NOTHING
         },
     ),

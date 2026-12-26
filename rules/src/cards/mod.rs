@@ -15,6 +15,7 @@ mod equips;
 mod fewer_attacks;
 mod fields;
 mod fighters;
+mod fighting_equips;
 mod getting_cards;
 mod graveyard;
 mod hands;
@@ -24,9 +25,11 @@ mod leaving;
 mod life;
 mod names;
 mod negating;
+mod next_forms;
 mod own_strength;
 mod own_summons;
 mod positions;
+mod put_on_monsters;
 mod removing;
 mod returning;
 mod summoning;
@@ -56,6 +59,7 @@ const ALL: &[Cards] = &[
     fewer_attacks::CARDS,
     fields::CARDS,
     fighters::CARDS,
+    fighting_equips::CARDS,
     getting_cards::CARDS,
     graveyard::CARDS,
     hands::CARDS,
@@ -64,9 +68,11 @@ const ALL: &[Cards] = &[
     leaving::CARDS,
     life::CARDS,
     negating::CARDS,
+    next_forms::CARDS,
     own_strength::CARDS,
     own_summons::CARDS,
     positions::CARDS,
+    put_on_monsters::CARDS,
     removing::CARDS,
     returning::CARDS,
     summoning::CARDS,
