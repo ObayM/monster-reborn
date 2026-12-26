@@ -1,9 +1,9 @@
+use super::Cards;
 use crate::card::Race;
 use crate::duel::{Duel, Side};
 use crate::effect::{used, Act, Cost, Effect, Equip, Moment, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
 use crate::worth::Change;
-use super::Cards;
 
 pub const CARDS: Cards = &[
     ("Rush Recklessly", boost(Effect { run: |duel, by| mark_target(duel, by, Change::Add(700, 0)), ..FACE_UP_MONSTER })),

@@ -1,8 +1,8 @@
+use super::destroying_spells::other_spell;
+use super::Cards;
 use crate::duel::Duel;
 use crate::effect::{on_flip, used, Duty, Effect, On, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
-use super::Cards;
-use super::destroying_spells::other_spell;
 
 pub const CARDS: Cards = &[
     (

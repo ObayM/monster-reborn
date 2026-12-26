@@ -1,10 +1,10 @@
+use super::Cards;
 use crate::card::Card;
 use crate::duel::Duel;
 use crate::effect::{on_flip, used, Act, Cost, Effect, Rules, Target, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
 use crate::ties::PlayerMark;
 use crate::worth::Change;
-use super::Cards;
 
 pub const CARDS: Cards = &[
     ("Dark Magician of Chaos", Rules { empties_graveyards: true, ..NOTHING }),

@@ -1,11 +1,11 @@
+use super::getting_cards::call_dark_sage;
+use super::names::{counts_as, is_named};
+use super::Cards;
 use crate::card::{Attribute, Card, Race};
 use crate::duel::{Duel, Position};
 use crate::effect::{on_flip, used, Cost, Effect, Fits, On, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
 use crate::ties::PlayerMark;
-use super::Cards;
-use super::getting_cards::call_dark_sage;
-use super::names::{counts_as, is_named};
 
 pub const CARDS: Cards = &[
     ("Dark Hole", used(destroy_all(|duel, _, spot| duel.monster(spot).is_some()))),

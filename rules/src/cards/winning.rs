@@ -1,9 +1,9 @@
+use super::names::is_named;
+use super::Cards;
 use crate::card::Card;
 use crate::duel::Duel;
 use crate::effect::{used, Duty, Effect, Rules, Use, EFFECT, NOTHING};
 use crate::table::{Leaving, Spot, Zone};
-use super::Cards;
-use super::names::is_named;
 
 const PIECES: [&str; 5] = [
     "Right Leg of the Forbidden One",
@@ -44,7 +44,9 @@ pub const CARDS: Cards = &[
             }),
             takes_along: Some(falls_with),
             wins: Some(|duel, spot| {
-                let is_out = |message: &&str| duel.spells().any(|other| other.side == spot.side && duel.is_face_up(other) && is_named(duel, other, message));
+                let is_out = |message: &&str| {
+                    duel.spells().any(|other| other.side == spot.side && duel.is_face_up(other) && is_named(duel, other, message))
+                };
                 MESSAGES.iter().all(is_out)
             }),
             ..used(EFFECT)

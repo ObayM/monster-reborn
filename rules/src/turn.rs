@@ -47,7 +47,9 @@ const RETURN: Duty = Duty {
                 }
             }
             let is_stolen = |&spot: &Spot| {
-                spot.side == side && !duel.is_face_up(spot) && duel.card_at(spot).is_some_and(|card| duel.has_mark(side, PlayerMark::Stole(card)))
+                spot.side == side
+                    && !duel.is_face_up(spot)
+                    && duel.card_at(spot).is_some_and(|card| duel.has_mark(side, PlayerMark::Stole(card)))
             };
             let stolen: Vec<Spot> = duel.spells().filter(is_stolen).collect();
             stolen.into_iter().for_each(|spot| duel.send_to_graveyard(&[spot]));

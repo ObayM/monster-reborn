@@ -1,11 +1,11 @@
+use super::destroying::{destroy_all, destroy_one};
+use super::names::is_named;
+use super::Cards;
 use crate::card::Kind;
 use crate::duel::{Duel, Phase};
 use crate::effect::{on_flip, used, Effect, Targets, Use, EFFECT};
 use crate::table::{Spot, Zone};
 use crate::ties::PlayerMark;
-use super::Cards;
-use super::destroying::{destroy_all, destroy_one};
-use super::names::is_named;
 
 pub const CARDS: Cards = &[
     ("Mystical Space Typhoon", used(destroy_one(other_spell))),
