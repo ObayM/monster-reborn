@@ -1,7 +1,7 @@
 use super::Cards;
 use crate::card::Card;
 use crate::duel::Duel;
-use crate::effect::{on_flip, used, Act, Cost, Effect, Rules, Target, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{on_flip, used, Act, Cost, Effect, On, Rules, Target, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
 use crate::ties::PlayerMark;
 use crate::worth::Change;
@@ -43,6 +43,28 @@ pub const CARDS: Cards = &[
         used(remove_buried(Targets::Ask(|duel, by| pick_to_remove(duel, by, all_buried(duel, by), 5)), |duel, by| {
             can_remove(duel, by, all_buried(duel, by))
         })),
+    ),
+    (
+        "Kycoo the Ghost Destroyer",
+        Rules {
+            forbids: Some(|_, from, act| matches!(act, Act::RemoveBuried(side) if side != from.side)),
+            on: &[(
+                On::DealtDamage,
+                remove_buried(
+                    Targets::Ask(|duel, by| {
+                        if can_remove(duel, by, opponents_buried_monsters(duel, by)) {
+                            duel.ask_yes_or_no(by.user, by, |duel, by, yes| {
+                                if yes {
+                                    pick_to_remove(duel, by, opponents_buried_monsters(duel, by), 2);
+                                }
+                            });
+                        }
+                    }),
+                    |duel, by| can_remove(duel, by, opponents_buried_monsters(duel, by)),
+                ),
+            )],
+            ..NOTHING
+        },
     ),
     ("Spirit Elimination", used(Effect { run: |duel, by| duel.mark_player(by.user, PlayerMark::PaysWithMonsters, 0), ..EFFECT })),
     (

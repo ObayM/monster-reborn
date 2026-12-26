@@ -160,6 +160,7 @@ impl Duel {
             self.remove(card);
             return false;
         }
+        self[card.owner].fallen.retain(|&other| other != card);
         self[card.owner].graveyard.push(card);
         self.note(Event::Buried { card });
         self.trigger(On::Buried, card, card.owner, None);
@@ -215,6 +216,12 @@ impl Duel {
     pub fn graveyard_to_deck_top(&mut self, card: Card) {
         if self.is_in_graveyard(card) && self.leave_pile(card) {
             self.add_to_deck_top(card);
+        }
+    }
+
+    pub fn graveyard_to_deck_bottom(&mut self, card: Card) {
+        if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) {
+            self[card.owner].deck.push_back(card);
         }
     }
 

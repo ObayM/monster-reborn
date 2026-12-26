@@ -36,6 +36,7 @@ mod removing;
 mod returning;
 mod reviving;
 mod summoning;
+mod taking_back;
 mod when_summoned;
 mod winning;
 
@@ -83,6 +84,7 @@ const ALL: &[Cards] = &[
     returning::CARDS,
     reviving::CARDS,
     summoning::CARDS,
+    taking_back::CARDS,
     when_summoned::CARDS,
     winning::CARDS,
 ];

@@ -405,6 +405,7 @@ impl Duel {
             Leaving::UsedUp => {}
             Leaving::DestroyedInBattle => {
                 if is_buried {
+                    self[card.owner].fallen.push(card);
                     self.trigger(On::BeatenInBattle, card, card.owner, None);
                 }
                 let position = monster.as_ref().map_or(Position::Attack, |monster| monster.position);

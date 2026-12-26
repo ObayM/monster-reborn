@@ -6,7 +6,7 @@ use crate::question::Question;
 use crate::random::Random;
 use crate::table::{Spot, State};
 use crate::ties::{PlayerMark, Tie};
-use crate::turn::Step;
+use crate::turn::{DutyPlace, Step};
 use std::collections::VecDeque;
 use std::ops::{Index, IndexMut};
 
@@ -108,6 +108,8 @@ pub struct Player {
     pub deck: VecDeque<Card>,
     /// the last one is the top
     pub graveyard: Vec<Card>,
+    /// those of them that were beaten in battle this turn
+    pub fallen: Vec<Card>,
     /// out of the duel
     pub removed: Vec<Card>,
     pub fusions: Vec<Card>,
@@ -286,6 +288,8 @@ pub struct Duel {
     pub(crate) used_up: Vec<(Spot, Card)>,
     pub(crate) fight: Option<Fight>,
     /// cards that don't work until the turn ends
+    /// effects that start at the end of this turn
+    pub(crate) later: Vec<(DutyPlace, Use)>,
     pub(crate) negated_today: Vec<fn(&Duel, Spot) -> bool>,
     pub(crate) last_number: u32,
     /// until the turn ends, what would add to a monster takes away and the other way round
@@ -335,6 +339,7 @@ impl Duel {
             picking_for: 0,
             used_up: Vec::new(),
             fight: None,
+            later: Vec::new(),
             negated_today: Vec::new(),
             last_number: 0,
             is_reversed: false,

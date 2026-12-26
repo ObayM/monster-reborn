@@ -1,7 +1,8 @@
+use super::destroying::own_monster;
 use super::Cards;
 use crate::card::Card;
 use crate::duel::Duel;
-use crate::effect::{used, Effect, On, Rules, Use, EFFECT, NOTHING};
+use crate::effect::{used, Effect, On, Rules, Targets, Use, EFFECT, NOTHING};
 
 /// What starts by itself in or after a fight.
 pub const CARDS: Cards = &[
@@ -18,6 +19,17 @@ pub const CARDS: Cards = &[
                         duel.return_to_hand(&[attacker.spot]);
                     }
                 },
+                ..EFFECT
+            },
+        )]),
+    ),
+    (
+        "Magician's Valkyria",
+        starts(&[(
+            On::Attacked,
+            Effect {
+                target: Targets::OnTable(|duel, by, spot| own_monster(duel, by, spot) && by.spot != Some(spot)),
+                run: |duel, by| duel.target(by).into_iter().for_each(|spot| duel.redirect_attack(spot)),
                 ..EFFECT
             },
         )]),

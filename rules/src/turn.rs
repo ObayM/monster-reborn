@@ -1,12 +1,12 @@
 use crate::battle::FightStep;
 use crate::duel::{Duel, Event, Outcome, Phase, Side, HAND_LIMIT};
-use crate::effect::{Duty, Moment, Use, EFFECT};
+use crate::effect::{Duty, Effect, Moment, Use, EFFECT};
 use crate::question::{Ask, Then};
 use crate::table::{Spot, Zone};
 use crate::ties::PlayerMark;
 
 /// The order of a card's duty, and where it lies.
-type DutyPlace = (u8, usize);
+pub(crate) type DutyPlace = (u8, usize);
 
 /// What comes next in the turn once everything else is done.
 #[derive(Clone)]
@@ -56,6 +56,9 @@ const RETURN: Duty = Duty {
         }
     },
 };
+
+/// What a card left for the end of the turn starts then.
+const LATER: Duty = Duty { order: 0, in_graveyard: false, run: |duel, by| duel.queue(by.clone()) };
 
 impl Duel {
     /// Goes on until somebody has to decide something or the duel is over.
@@ -146,7 +149,14 @@ impl Duel {
             _ => None,
         });
         let give_back = stolen.map(|card| ((RETURN.order, 0), Use::new(card, self.active, None, &EFFECT), &RETURN));
-        duties.chain(doom).chain(give_back).filter(|(place, ..)| Some(*place) > last).min_by_key(|(place, ..)| *place)
+        let later = self.later.iter().filter(|_| phase == Phase::End).map(|(place, by)| (*place, by.clone(), &LATER));
+        duties.chain(doom).chain(give_back).chain(later).filter(|(place, ..)| Some(*place) > last).min_by_key(|(place, ..)| *place)
+    }
+
+    /// This starts at the end of the turn, only once for the same card. The place is among the duties.
+    pub fn start_later(&mut self, by: &Use, place: (u8, usize), effect: &'static Effect) {
+        self.later.retain(|(other, later)| *other != place || later.user != by.user);
+        self.later.push((place, Use::new(by.card, by.user, None, effect)));
     }
 
     /// What follows by itself from how the table looks: cards that stop working, equips that don't fit any more,
@@ -232,6 +242,7 @@ impl Duel {
     fn finish_turn(&mut self) {
         for player in &mut self.players {
             player.has_summoned = false;
+            player.fallen.clear();
             for monster in player.monsters.iter_mut().flatten() {
                 monster.position_locked = false;
                 monster.has_attacked = false;
@@ -248,6 +259,7 @@ impl Duel {
         self.is_reversed = false;
         self.negated_today.clear();
         self.lost_monsters.clear();
+        self.later.clear();
         self.active = self.active.other();
         self.turn += 1;
         self.begin_turn();
