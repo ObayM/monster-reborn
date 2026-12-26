@@ -21,7 +21,7 @@ impl Tie {
     fn needs(self) -> Option<Spot> {
         match self {
             Tie::Equip(spot) | Tie::Hold(spot) => Some(spot),
-            Tie::Mark(_) => None,
+            Tie::Mark(_) | Tie::Remembered(_) => None,
         }
     }
 }

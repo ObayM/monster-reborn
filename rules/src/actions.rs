@@ -185,7 +185,7 @@ impl Duel {
         let Some(monster) = self.monster_mut(spot) else { return };
         monster.position = if monster.position.is_attack() { Position::SetInAttack } else { Position::Set };
         monster.ties.retain(|tie| match tie {
-            Tie::Equip(_) => true,
+            Tie::Equip(_) | Tie::Hold(_) => true,
             Tie::Mark(mark) => matches!(mark.change, Change::Control(_)),
             Tie::Remembered(_) => false,
         });
