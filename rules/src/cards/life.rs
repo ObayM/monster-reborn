@@ -1,6 +1,6 @@
+use super::Cards;
 use crate::duel::Event;
 use crate::effect::{used, Cost, Duty, Effect, Rules, Settling, Targets, EFFECT, NOTHING};
-use super::Cards;
 
 pub const CARDS: Cards = &[
     ("Mooyan Curry", used(Effect { target: Targets::Player, ..heal::<200>() })),

@@ -1,9 +1,9 @@
+use super::names::counts_as;
+use super::Cards;
 use crate::card::Race;
 use crate::duel::Duel;
 use crate::effect::{on_flip, used, Cost, Effect, Fits, How, Moment, On, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
-use super::Cards;
-use super::names::counts_as;
 
 pub const CARDS: Cards = &[
     ("Dark Hole", used(destroy_all(|duel, _, spot| duel.monster(spot).is_some()))),

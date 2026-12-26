@@ -1,10 +1,10 @@
+use super::names::{is_named, same_name};
+use super::Cards;
 use crate::card::{Card, Race};
 use crate::duel::{Duel, Position, Side};
 use crate::effect::{used, Moment, Rules, EFFECT, NOTHING};
 use crate::table::Spot;
 use crate::worth::Change;
-use super::Cards;
-use super::names::{is_named, same_name};
 
 pub const CARDS: Cards = &[
     ("Machine King", itself(|duel, _| Change::Add(100 * with_race(duel, Race::Machine), 0))),

@@ -1,11 +1,8 @@
-use crate::effect::{on_flip, used, Effect, On, Rules, EFFECT, NOTHING};
 use super::Cards;
+use crate::effect::{on_flip, used, Effect, On, Rules, EFFECT, NOTHING};
 
 pub const CARDS: Cards = &[
-    (
-        "Needle Worm",
-        on_flip(Effect { run: |duel, by| duel.discard_from_deck(by.user.other(), 5), ..EFFECT }),
-    ),
+    ("Needle Worm", on_flip(Effect { run: |duel, by| duel.discard_from_deck(by.user.other(), 5), ..EFFECT })),
     (
         "Tainted Wisdom",
         Rules {

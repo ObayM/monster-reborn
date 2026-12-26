@@ -1,5 +1,5 @@
-use crate::effect::{on_flip, Cost, Effect, Rules, EFFECT, NOTHING};
 use super::Cards;
+use crate::effect::{on_flip, Cost, Effect, Rules, EFFECT, NOTHING};
 
 pub const CARDS: Cards = &[
     ("Dark Magician of Chaos", Rules { empties_graveyards: true, ..NOTHING }),

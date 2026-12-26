@@ -1,7 +1,7 @@
+use super::Cards;
 use crate::card::Kind;
 use crate::duel::{Duel, Event};
 use crate::effect::{on_flip, used, Effect, On, Rules, Settling, Targets, Use, EFFECT, NOTHING};
-use super::Cards;
 
 pub const CARDS: Cards = &[
     (
