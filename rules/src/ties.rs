@@ -9,7 +9,7 @@ use crate::worth::Change;
 pub enum Tie {
     /// the place of an equip card
     Equip(Spot),
-    /// the place of a monster that keeps this one from attacking
+    /// the place of a card that keeps this monster from attacking
     Hold(Spot),
     /// the place of a spell or trap that works on it without being an equip card
     Card(Spot),
@@ -164,7 +164,8 @@ impl Duel {
 
     /// The monster the card in this place works on.
     pub fn tied(&self, from: Spot) -> Option<Spot> {
-        self.monsters().find(|&spot| self.monster(spot).is_some_and(|monster| monster.ties.contains(&Tie::Card(from))))
+        let is_from = |tie: &Tie| matches!(*tie, Tie::Card(card) | Tie::Hold(card) if card == from);
+        self.monsters().find(|&spot| self.monster(spot).is_some_and(|monster| monster.ties.iter().any(is_from)))
     }
 
     /// This monster can't attack while the one being used is out.

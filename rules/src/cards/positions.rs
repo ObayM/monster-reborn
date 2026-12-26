@@ -34,6 +34,20 @@ pub const CARDS: Cards = &[
         }),
     ),
     (
+        "Darkness Approaches",
+        used(Effect {
+            can_use: |duel, _| duel.allows(Act::FaceDown),
+            cost: Cost::Discard(2),
+            target: Targets::OnTable(|duel, _, spot| duel.monster(spot).is_some() && duel.is_face_up(spot)),
+            run: |duel, by| {
+                if let Some(target) = duel.target(by).filter(|_| duel.allows(Act::FaceDown)) {
+                    duel.turn_down(target);
+                }
+            },
+            ..EFFECT
+        }),
+    ),
+    (
         "Stop Defense",
         used(Effect {
             target: Targets::OnTable(|duel, by, spot| opponents_monster(duel, by, spot) && duel.is_defending(spot)),

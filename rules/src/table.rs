@@ -84,6 +84,20 @@ pub enum Leaving {
     Removed,
 }
 
+impl Leaving {
+    pub const ANY: &[Leaving] = &[
+        Leaving::Destroyed,
+        Leaving::DestroyedInBattle,
+        Leaving::Negated,
+        Leaving::Tributed,
+        Leaving::UsedUp,
+        Leaving::Buried,
+        Leaving::ToHand,
+        Leaving::ToDeck,
+        Leaving::Removed,
+    ];
+}
+
 impl Duel {
     pub fn monster(&self, spot: Spot) -> Option<&Monster> {
         match spot.zone {
@@ -419,7 +433,7 @@ impl Duel {
         for tie in monster.into_iter().flat_map(|monster| monster.ties) {
             let gone = match tie {
                 Tie::Equip(equip) => equip,
-                Tie::Card(card) if self.goes_with_monster(card, why) => card,
+                Tie::Card(card) | Tie::Hold(card) if self.goes_with_monster(card, why) => card,
                 _ => continue,
             };
             if !later.contains(&gone) {
