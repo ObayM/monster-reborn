@@ -300,6 +300,14 @@ CDECLCALL void rival_target_cursor(void) {
 }
 HOST_SIG(rival_target_cursor, CONV_CDECL, void, (void));
 
+/* Ground Collapse wants two empty zones and reads the mouse itself */
+CDECLCALL uint32_t rival_pick_zones(uint32_t effect) {
+    if (g_in && is_ai(g_seat) && (Ask_TargetStep == 1 || Ask_TargetStep == 3) && waiting() && !g_press && CUR_ZONE == 0 && CALL(Zone_IsFree, CUR_SIDE, CUR_INDEX))
+        g_probe.hit = Ask_TargetStep == 1 || FIELD(uint16_t, effect, 6) != (CUR_INDEX << 8 | CUR_SIDE);
+    return CALL_CDECL(0x596d70, effect);
+}
+HOST_SIG(rival_pick_zones, CONV_CDECL, uint32_t, (uint32_t effect));
+
 /* ---- the card menu and the phase buttons ---- */
 static uint32_t g_menu_step;   /* the original menu under the cursor, its actions are bits in 0xa57806 */
 CDECLCALL uint32_t rival_menu_step(void) {
@@ -431,7 +439,7 @@ static void ask_dialog(void) {
 static void close_dialog(uint32_t v) { RESULT = v; PROMPT_SET = 0; PROMPT_KIND = 0; }
 CDECLCALL uint32_t rival_dialog(void) {
     if (!PROMPT_SET || !is_ai(g_seat)) return CALL_CDECL(0x5bf9c0);
-    if (PROMPT_KIND == 0) { prompt_text(); note(g_ask.text); close_dialog(0); return 1; }
+    if (PROMPT_KIND == 0) { prompt_text(); note(g_ask.text); close_dialog(1); return 1; }
     if (PROMPT_KIND == 8 || PROMPT_KIND == 9) {   /* these stay open while cards are clicked */
         if (PROMPT_KIND == 8 ? CALL_CDECL(0x5a9060) : CALL_THIS(0x5995e0, 0)) close_dialog(0);
         return 1;
@@ -714,6 +722,7 @@ void rival_init(void) {
     swap_entry(0x413b20, FN(rival_target_cursor));
     g_list_open = keep_entry(0x40c940, 5);
     swap_entry(0x40c940, FN(rival_list));
+    for (uint32_t at = 0x5ed0a8; at < 0x5ed0a8 + 0x1bb * 0x18; at += 4) if (GAME_VAR(uint32_t, at) == 0x596d70) swap_ptr(at, 0x596d70, FN(rival_pick_zones));
     g_menu_step = keep_entry(0x5b8910, 7);
     swap_entry(0x5b8910, FN(rival_menu_step));
     if (g_record) {
