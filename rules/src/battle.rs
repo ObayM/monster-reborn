@@ -308,6 +308,7 @@ impl Duel {
         if is_good && self.others(spot) == others {
             return true;
         }
+        self.lock_position(spot);
         self.change_fight(|fight| fight.again_from = step);
         self.pick_target(attacker);
         false

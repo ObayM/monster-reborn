@@ -454,9 +454,12 @@ impl Duel {
         self.cards.info(card.id).rules
     }
 
-    /// What the card in this place does there.
+    /// What the card in this place does there. A spell or trap laid down like a monster does nothing.
     pub fn rules_at(&self, spot: Spot) -> Option<&'static Rules> {
         let card = self.card_at(spot)?;
+        if spot.monster_zone().is_some() && !self.kind(card).is_monster() {
+            return None;
+        }
         if self.is_monster_on_another(spot) {
             self.state(spot)?.laid_by.and_then(|by| self.rules(by).as_equip)
         } else {

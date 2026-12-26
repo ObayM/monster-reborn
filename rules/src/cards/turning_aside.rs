@@ -1,7 +1,8 @@
 use super::destroying::own_monster;
 use super::names::is_named;
 use super::Cards;
-use crate::duel::Duel;
+use crate::card::Card;
+use crate::duel::{Duel, Phase, Position};
 use crate::effect::{used, Act, Effect, Moment, Rules, Targets, Use, EFFECT};
 use crate::table::Spot;
 
@@ -23,6 +24,26 @@ pub const CARDS: Cards = &[
                 (Some(_), CARD) => duel.redirect(by, by.targets[0]),
                 (Some(target), _) if duel.declared_attack().is_some() => duel.redirect_attack(target),
                 _ => {}
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Magical Hats",
+        used(Effect {
+            can_use: |duel, by| {
+                let has_room = duel[by.user].monsters.iter().filter(|monster| monster.is_none()).count() >= 2;
+                let is_attacked = by.user != duel.active() && duel.phase() == Phase::Battle;
+                let can_hide = duel.monsters().any(|spot| is_open_to(duel, by, spot));
+                is_attacked && can_hide && has_room && decoys(duel, by).len() >= 2 && duel.allows(Act::SpecialSummon(by.user))
+            },
+            run: |duel, by| {
+                if (by.effect.can_use)(duel, by) {
+                    let own = duel.monsters().filter(|&spot| is_open_to(duel, by, spot)).collect();
+                    duel.ask_spot(by.user, by, own, |duel, by, spot| {
+                        duel.ask_cards(by.user, by, decoys(duel, by), 2, false, move |duel, by, picked| hide(duel, by, spot, picked));
+                    });
+                }
             },
             ..EFFECT
         }),
@@ -56,6 +77,31 @@ const ATTACK_THE_JAM: Effect = Effect {
 
 fn is_other_jam(duel: &Duel, by: &Use, spot: Spot) -> bool {
     own_monster(duel, by, spot) && is_named(duel, spot, "Revival Jam") && attacked(by) != Some(spot)
+}
+
+fn decoys(duel: &Duel, by: &Use) -> Vec<Card> {
+    let deck = duel[by.user].deck.iter().copied();
+    deck.filter(|&card| !duel.kind(card).is_monster() && !duel.rules(card).is_unplayable).collect()
+}
+
+/// The monster lies face down among two cards that are no monsters, until the battle phase is over.
+fn hide(duel: &mut Duel, by: &Use, spot: Spot, decoys: Vec<Card>) {
+    let Some(hidden) = duel.card_at(spot) else { return };
+    duel.all_at_once();
+    if duel.allows(Act::FaceDown) {
+        duel.turn_down(spot);
+    }
+    if !duel.is_defending(spot) {
+        duel.change_position(spot);
+    }
+    for &decoy in &decoys {
+        duel.special_summon(by.user, decoy, Position::Set);
+        if let Some(spot) = duel.where_is(decoy) {
+            duel.doom_after_battle(by, spot);
+        }
+    }
+    duel.shuffle_set_monsters(by.user, &[decoys, vec![hidden]].concat());
+    duel.shuffle_deck(by.user);
 }
 
 /// The own monster that's attacked.
