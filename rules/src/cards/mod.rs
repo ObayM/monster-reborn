@@ -19,6 +19,9 @@ mod fields;
 mod fighters;
 mod fighting_equips;
 mod forbidding;
+mod from_fusion_pile;
+mod fused_monsters;
+mod fusions;
 mod getting_cards;
 mod gone_for_a_while;
 mod graveyard;
@@ -41,6 +44,7 @@ mod put_on_monsters;
 mod removing;
 mod returning;
 mod reviving;
+mod rituals;
 mod skipping;
 mod summoning;
 mod summoning_spells;
@@ -81,6 +85,9 @@ const ALL: &[Cards] = &[
     fighters::CARDS,
     fighting_equips::CARDS,
     forbidding::CARDS,
+    from_fusion_pile::CARDS,
+    fused_monsters::CARDS,
+    fusions::CARDS,
     getting_cards::CARDS,
     gone_for_a_while::CARDS,
     graveyard::CARDS,
@@ -102,6 +109,7 @@ const ALL: &[Cards] = &[
     removing::CARDS,
     returning::CARDS,
     reviving::CARDS,
+    rituals::CARDS,
     skipping::CARDS,
     summoning::CARDS,
     taking_back::CARDS,
