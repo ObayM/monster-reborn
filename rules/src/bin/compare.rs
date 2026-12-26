@@ -2,8 +2,8 @@
 //! checks at every question that the table and everything that can be done are the same.
 
 use rules::{
-    Ask, Attribute, Card, CardId, CardInfo, CardTable, Choice as Picked, Deck, Duel, Event, Frame, How, Kind, Move, Outcome, Phase, Position, Race,
-    Random, Side, Spell, Spot, Stats, Trap, Tributes, Zone,
+    Ask, Attribute, Card, CardId, CardInfo, CardTable, Choice as Picked, Deck, Duel, Event, Frame, How, Kind, Move, Outcome, Phase,
+    Position, Race, Random, Side, Spell, Spot, Stats, Trap, Tributes, Zone,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::{env, fs, process};
