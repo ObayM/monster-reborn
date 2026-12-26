@@ -1,9 +1,9 @@
+use super::names::{counts_as, has_effect};
+use super::Cards;
 use crate::card::{Card, Kind};
 use crate::duel::{Duel, Event, Player, Position};
 use crate::effect::{on_flip, used, Act, Effect, On, Rules, Settling, SpecialOnly, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
-use super::Cards;
-use super::names::{counts_as, has_effect};
 
 pub const CARDS: Cards = &[
     (
