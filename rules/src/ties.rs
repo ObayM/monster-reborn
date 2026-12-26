@@ -12,6 +12,8 @@ pub enum Tie {
     /// the place of a monster that keeps this one from attacking
     Hold(Spot),
     Mark(Mark),
+    /// a card this monster has something to do with later
+    Remembered(Card),
 }
 
 impl Tie {
@@ -185,6 +187,23 @@ impl Duel {
         let since = self.next_number();
         if let Some(monster) = self.monster_mut(spot) {
             monster.ties.push(Tie::Mark(Mark { by: by.card.id, change, turns, doom, only_in_battle: false, since }));
+        }
+    }
+
+    pub fn remember(&mut self, spot: Spot, card: Card) {
+        if let Some(monster) = self.monster_mut(spot) {
+            monster.ties.push(Tie::Remembered(card));
+        }
+    }
+
+    /// The first card this monster remembers.
+    pub fn remembered(&self, spot: Spot) -> Option<Card> {
+        self.monster(spot)?.ties.iter().find_map(|tie| if let Tie::Remembered(card) = tie { Some(*card) } else { None })
+    }
+
+    pub fn forget(&mut self, spot: Spot, card: Card) {
+        if let Some(monster) = self.monster_mut(spot) {
+            monster.ties.retain(|&tie| tie != Tie::Remembered(card));
         }
     }
 

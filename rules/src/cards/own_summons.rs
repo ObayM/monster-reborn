@@ -120,18 +120,18 @@ pub const CARDS: Cards = &[
 
 const MAGNETS: &[&str] = &["Alpha The Magnet Warrior", "Beta The Magnet Warrior", "Gamma The Magnet Warrior"];
 
-const SPECIAL_ONLY: Rules = Rules { special_only: Some(SpecialOnly::ByItself), ..NOTHING };
+pub(super) const SPECIAL_ONLY: Rules = Rules { special_only: Some(SpecialOnly::ByItself), ..NOTHING };
 
 /// A monster that only comes out when these are given up.
-const fn comes_out_for(tributes: &'static [Fits]) -> Rules {
+pub(super) const fn comes_out_for(tributes: &'static [Fits]) -> Rules {
     Rules { summons_itself: Some(OwnSummon { tributes, ..COMES_OUT }), ..SPECIAL_ONLY }
 }
 
-const fn comes_out_paying(can: fn(&Duel, &Use) -> bool, pay: fn(&mut Duel, &Use, Position)) -> Rules {
+pub(super) const fn comes_out_paying(can: fn(&Duel, &Use) -> bool, pay: fn(&mut Duel, &Use, Position)) -> Rules {
     Rules { summons_itself: Some(OwnSummon { can, pay: Some(pay), ..COMES_OUT }), ..SPECIAL_ONLY }
 }
 
-fn anything(_: &Duel, _: &Use, _: Spot) -> bool {
+pub(super) fn anything(_: &Duel, _: &Use, _: Spot) -> bool {
     true
 }
 
@@ -167,9 +167,13 @@ fn is_in_cocoon(duel: &Duel, spot: Spot, turns: u8) -> bool {
 /// It takes so many monsters of its own attribute out of the duel.
 const fn takes_from_graveyard<const COUNT: usize>() -> Rules {
     comes_out_paying(
-        |duel, by| duel[by.user].free_zone().is_some() && same_attribute(duel, by, &[]).len() >= COUNT,
-        |duel, by, position| pick_from_graveyard(duel, by, position, COUNT, Vec::new()),
+        |duel, by| can_take(duel, by, COUNT, same_attribute),
+        |duel, by, position| take_from_graveyard(duel, by, position, COUNT, same_attribute),
     )
+}
+
+fn same_attribute(duel: &Duel, by: &Use, card: Card) -> bool {
+    duel.printed(card).attribute == duel.printed(by.card).attribute
 }
 
 fn in_battle(duel: &Duel, is_its_turn: bool) -> Change {
@@ -200,20 +204,31 @@ const fn turns_one<const ORDER: u8>() -> Option<Duty> {
     })
 }
 
-fn same_attribute(duel: &Duel, by: &Use, without: &[Card]) -> Vec<Card> {
-    let attribute = duel.printed(by.card).attribute;
-    let fits = |card: &Card| duel.kind(*card).is_monster() && duel.printed(*card).attribute == attribute && !without.contains(card);
-    duel[by.user].graveyard.iter().copied().filter(fits).collect()
+type Takes = fn(&Duel, &Use, Card) -> bool;
+
+/// Whether it can come out for so many monsters that fit, out of its player's graveyard.
+pub(super) fn can_take(duel: &Duel, by: &Use, count: usize, fits: Takes) -> bool {
+    duel[by.user].free_zone().is_some() && in_graveyard(duel, by, fits, &[]).len() >= count
 }
 
-fn pick_from_graveyard(duel: &mut Duel, by: &Use, position: Position, count: usize, picked: Vec<Card>) {
+fn in_graveyard(duel: &Duel, by: &Use, fits: Takes, without: &[Card]) -> Vec<Card> {
+    let can_go = |card: &Card| duel.kind(*card).is_monster() && fits(duel, by, *card) && !without.contains(card);
+    duel[by.user].graveyard.iter().copied().filter(can_go).collect()
+}
+
+/// They go out of the duel for it.
+pub(super) fn take_from_graveyard(duel: &mut Duel, by: &Use, position: Position, count: usize, fits: Takes) {
+    take_more(duel, by, position, count, fits, Vec::new());
+}
+
+fn take_more(duel: &mut Duel, by: &Use, position: Position, count: usize, fits: Takes, picked: Vec<Card>) {
     if picked.len() == count {
         picked.into_iter().for_each(|card| duel.remove(card));
         return duel.special_summon(by.user, by.card, position);
     }
-    duel.ask_card(by.user, by, same_attribute(duel, by, &picked), move |duel, by, card| {
+    duel.ask_card(by.user, by, in_graveyard(duel, by, fits, &picked), move |duel, by, card| {
         let picked = picked.iter().copied().chain([card]).collect();
-        pick_from_graveyard(duel, by, position, count, picked);
+        take_more(duel, by, position, count, fits, picked);
     });
 }
 

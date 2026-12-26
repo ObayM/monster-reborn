@@ -265,7 +265,7 @@ impl Duel {
     }
 
     /// Whether that's the last thing that happened.
-    pub(crate) fn has_just_left(&self, card: Card) -> bool {
+    pub fn has_just_left(&self, card: Card) -> bool {
         self.moments
             .iter()
             .any(|moment| matches!(moment, Moment::LeftTable { card: left, .. } | Moment::DestroyedInBattle(left) if left.id == card.id))

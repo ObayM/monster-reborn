@@ -184,7 +184,11 @@ impl Duel {
         let has_flip = self.rules(monster.card).flip.is_some();
         let Some(monster) = self.monster_mut(spot) else { return };
         monster.position = if monster.position.is_attack() { Position::SetInAttack } else { Position::Set };
-        monster.ties.retain(|tie| !matches!(tie, Tie::Mark(mark) if !matches!(mark.change, Change::Control(_))));
+        monster.ties.retain(|tie| match tie {
+            Tie::Equip(_) => true,
+            Tie::Mark(mark) => matches!(mark.change, Change::Control(_)),
+            Tie::Remembered(_) => false,
+        });
         monster.state.turns = 0;
         monster.state.is_spent &= !has_flip;
         let card = monster.card;
