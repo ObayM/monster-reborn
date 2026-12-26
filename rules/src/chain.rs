@@ -173,6 +173,9 @@ impl Duel {
             }
             _ => self.spell(spot).filter(|spell| spell.ready).map(|_| ())?,
         }
+        if kind.is_monster() && self.chain.iter().any(|link| link.by.spot == Some(spot)) {
+            return None;
+        }
         let mut by = Use::new(card, user, Some(spot), effect);
         by.is_power = is_out;
         by.answers = self.chain.len().checked_sub(1);
