@@ -1,7 +1,8 @@
-use super::Cards;
 use crate::duel::Duel;
 use crate::effect::{on_flip, used, Effect, On, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
+use super::Cards;
+use super::destroying_spells::other_spell;
 
 pub const CARDS: Cards = &[
     (
@@ -16,6 +17,14 @@ pub const CARDS: Cards = &[
         "Penguin Soldier",
         on_flip(Effect {
             target: Targets::UpTo(2, |duel, _, spot| duel.monster(spot).is_some()),
+            run: |duel, by| duel.return_to_hand(&duel.all_targets(by)),
+            ..EFFECT
+        }),
+    ),
+    (
+        "Tornado Bird",
+        on_flip(Effect {
+            target: Targets::Each(&[other_spell, other_spell]),
             run: |duel, by| duel.return_to_hand(&duel.all_targets(by)),
             ..EFFECT
         }),

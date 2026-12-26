@@ -14,8 +14,10 @@ mod equips;
 mod fields;
 mod getting_cards;
 mod graveyard;
+mod hands;
 mod holding_back;
 mod lasting;
+mod leaving;
 mod life;
 mod names;
 mod negating;
@@ -50,8 +52,10 @@ const ALL: &[Cards] = &[
     fields::CARDS,
     getting_cards::CARDS,
     graveyard::CARDS,
+    hands::CARDS,
     holding_back::CARDS,
     lasting::CARDS,
+    leaving::CARDS,
     life::CARDS,
     negating::CARDS,
     own_strength::CARDS,

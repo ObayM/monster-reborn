@@ -72,6 +72,10 @@ pub enum Leaving {
     UsedUp,
     /// back to its owner's hand
     ToHand,
+    /// on top of its owner's deck
+    ToDeck,
+    /// out of the duel
+    Removed,
 }
 
 impl Duel {
@@ -249,6 +253,18 @@ impl Duel {
         self.take_all_off_table(spots, Leaving::ToHand);
     }
 
+    /// Puts a card on top of its owner's deck. Whether it got there.
+    pub fn return_to_deck(&mut self, spot: Spot) -> bool {
+        let can_leave = self.can_leave(spot, Leaving::ToDeck);
+        self.take_all_off_table(&[spot], Leaving::ToDeck);
+        can_leave
+    }
+
+    /// Takes a card on the table out of the duel.
+    pub fn remove_at(&mut self, spot: Spot) {
+        self.take_all_off_table(&[spot], Leaving::Removed);
+    }
+
     fn take_all_off_table(&mut self, spots: &[Spot], why: Leaving) {
         let spots: Vec<Spot> = spots.iter().copied().filter(|&spot| self.can_leave(spot, why)).collect();
         if spots.is_empty() {
@@ -297,7 +313,7 @@ impl Duel {
 
     /// A card that was used already goes to the graveyard when the chain is over, nowhere else.
     fn can_leave(&self, spot: Spot, why: Leaving) -> bool {
-        self.card_at(spot).is_some_and(|card| why != Leaving::ToHand || !self.used_up.contains(&(spot, card)))
+        self.card_at(spot).is_some_and(|card| !matches!(why, Leaving::ToHand | Leaving::ToDeck | Leaving::Removed) || !self.used_up.contains(&(spot, card)))
     }
 
     /// What these cards do doesn't count any more when they leave.
@@ -312,26 +328,42 @@ impl Duel {
 
     /// The rest of a card leaving the table, once its place is empty.
     pub(crate) fn put_away(&mut self, spot: Spot, card: Card, ties: Vec<Tie>, why: Leaving, later: &[Spot]) {
-        if why == Leaving::ToHand {
-            self.add_to_hand(card.owner, card);
-            self.happened(Moment::LeftTable(card));
-        } else {
-            self.events.push(match why {
-                Leaving::Tributed => Event::Tributed { spot, card },
-                Leaving::UsedUp => Event::UsedUp { spot, card },
-                _ => Event::Destroyed { spot, card },
-            });
-            let is_buried = self.bury(card);
-            if is_buried && why != Leaving::Negated {
-                self.trigger(On::LeftTable, card, card.owner, None);
+        let is_buried = match why {
+            Leaving::ToHand => {
+                self.add_to_hand(card.owner, card);
+                false
             }
-            if why == Leaving::DestroyedInBattle {
+            Leaving::ToDeck => {
+                self.add_to_deck_top(card);
+                false
+            }
+            Leaving::Removed => {
+                self.remove(card);
+                false
+            }
+            _ => {
+                self.events.push(match why {
+                    Leaving::Tributed => Event::Tributed { spot, card },
+                    Leaving::UsedUp => Event::UsedUp { spot, card },
+                    _ => Event::Destroyed { spot, card },
+                });
+                self.bury(card) && why != Leaving::Negated
+            }
+        };
+        if is_buried {
+            self.trigger(On::LeftTable, card, card.owner, None);
+        }
+        match why {
+            Leaving::UsedUp => {}
+            Leaving::DestroyedInBattle => {
                 if is_buried {
                     self.trigger(On::BeatenInBattle, card, card.owner, None);
                 }
                 self.happened(Moment::DestroyedInBattle(card));
-            } else if why != Leaving::UsedUp {
-                self.happened(Moment::LeftTable(card));
+            }
+            _ => {
+                let by = self.working_link().map_or(spot.side, |link| link.by.user);
+                self.happened(Moment::LeftTable { card, from: spot, by, is_buried });
             }
         }
         for tie in ties {

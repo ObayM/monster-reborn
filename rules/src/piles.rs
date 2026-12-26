@@ -1,5 +1,4 @@
 use crate::card::Card;
-use crate::chain::ChainStep;
 use crate::duel::{Duel, Event, Player, Side};
 use crate::effect::{Moment, On, Use};
 use crate::table::{Spot, Zone};
@@ -79,8 +78,7 @@ impl Duel {
 
     /// Whether it's the opponent's card that does what happens to this player now.
     pub(crate) fn is_done_to(&self, side: Side) -> bool {
-        let is_working = matches!(self.chain_step, Some(ChainStep::Work | ChainStep::Finish));
-        is_working && self.chain.last().is_some_and(|link| link.by.user != side)
+        self.working_link().is_some_and(|link| link.by.user != side)
     }
 
     /// Puts a card that's nowhere now into its owner's graveyard. Whether it got there.
@@ -126,7 +124,7 @@ impl Duel {
 
     pub fn graveyard_to_deck_top(&mut self, card: Card) {
         if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) {
-            self[card.owner].deck.push_front(card);
+            self.add_to_deck_top(card);
         }
     }
 
@@ -134,6 +132,34 @@ impl Duel {
         let graveyard = std::mem::take(&mut self[side].graveyard);
         self[side].deck.extend(graveyard);
         self.shuffle_deck(side);
+    }
+
+    pub(crate) fn add_to_deck_top(&mut self, card: Card) {
+        self[card.owner].deck.push_front(card);
+    }
+
+    pub fn hand_to_deck_top(&mut self, side: Side, hand: usize) {
+        if hand < self[side].hand.len() {
+            let card = self[side].hand.remove(hand);
+            self.add_to_deck_top(card);
+        }
+    }
+
+    pub fn hand_to_deck_bottom(&mut self, side: Side, hand: usize) {
+        if hand < self[side].hand.len() {
+            let card = self[side].hand.remove(hand);
+            self[card.owner].deck.push_back(card);
+        }
+    }
+
+    /// Two players give each other a card of the hand.
+    pub fn swap_in_hands(&mut self, hands: [usize; 2]) {
+        let places = [Side::A, Side::B].map(|side| hands[side as usize] < self[side].hand.len());
+        if places == [true, true] {
+            let [a, b] = [Side::A, Side::B].map(|side| self[side].hand.remove(hands[side as usize]));
+            self[Side::A].hand.push(b);
+            self[Side::B].hand.push(a);
+        }
     }
 
     /// The other player saw it, so the hand is shuffled.

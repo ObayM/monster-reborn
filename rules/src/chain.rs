@@ -13,13 +13,15 @@ pub struct Link {
     pub is_negated: bool,
     /// it goes to the graveyard even if it's a card that stays
     pub is_used_up: bool,
+    /// it does what it does right now
+    pub(crate) is_working: bool,
     /// it wasn't paid for or has no targets, so it leaves the chain before it begins
     pub(crate) is_dropped: bool,
 }
 
 impl Link {
     fn new(by: Use) -> Self {
-        Link { by, is_negated: false, is_used_up: false, is_dropped: false }
+        Link { by, is_negated: false, is_used_up: false, is_working: false, is_dropped: false }
     }
 }
 
@@ -49,6 +51,11 @@ pub(crate) enum Window {
 impl Duel {
     pub fn chain(&self) -> &[Link] {
         &self.chain
+    }
+
+    /// The card that does something right now.
+    pub(crate) fn working_link(&self) -> Option<&Link> {
+        self.chain.last().filter(|link| link.is_working)
     }
 
     /// What just happened and can be answered.
@@ -383,6 +390,9 @@ impl Duel {
             ChainStep::Work => {
                 self.moments.clear();
                 self.window = None;
+                if let Some(link) = self.chain.last_mut() {
+                    link.is_working = true;
+                }
                 if let Some(link) = self.chain.last().filter(|link| link.by.effect.always_runs || !self.is_stopped(link)) {
                     let by = link.by.clone();
                     (by.effect.run)(self, &by);

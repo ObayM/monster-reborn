@@ -118,12 +118,11 @@ impl Duel {
         });
     }
 
-    /// Lets the user pick a card of the opponent's hand, which is shuffled then.
-    pub fn ask_opponents_hand(&mut self, by: &Use, then: impl Fn(&mut Duel, &Use, usize) + Send + Sync + 'static) {
-        let side = by.user.other();
-        self[side].shuffle_hand = true;
-        let cards = (0..self[side].hand.len()).map(|hand| Spot { side, zone: Zone::Hand(hand) }).collect();
-        self.ask_spot(by.user, by, cards, move |duel, by, spot| {
+    /// Lets a player pick a card of a hand. If it isn't their own it's shuffled then.
+    pub fn ask_hand(&mut self, side: Side, by: &Use, whose: Side, then: impl Fn(&mut Duel, &Use, usize) + Send + Sync + 'static) {
+        self[whose].shuffle_hand |= side != whose;
+        let cards = (0..self[whose].hand.len()).map(|hand| Spot { side: whose, zone: Zone::Hand(hand) }).collect();
+        self.ask_spot(side, by, cards, move |duel, by, spot| {
             if let Zone::Hand(hand) = spot.zone {
                 then(duel, by, hand);
             }

@@ -224,7 +224,7 @@ impl Duel {
             match chosen {
                 Move::Summon { hand, tributes } => self.summon(hand, tributes, Position::Attack),
                 Move::Set { hand, tributes } if self.kind(self[side].hand[hand]).is_monster() => self.summon(hand, tributes, Position::Set),
-                Move::Set { hand, .. } => self.set_spell(hand),
+                Move::Set { hand, .. } => self.set_spell(side, hand),
                 Move::SummonItself { hand, tributes, position } => self.summon_itself(hand, tributes, position),
                 Move::FlipSummon { zone } => {
                     let spot = Spot::monster(side, zone);
@@ -311,8 +311,8 @@ impl Duel {
         self.put_monster(Spot::monster(side, zone), card, position, how);
     }
 
-    fn set_spell(&mut self, hand: usize) {
-        if let Some(spot) = self.lay_spell(self.active, hand, false) {
+    pub(crate) fn set_spell(&mut self, side: Side, hand: usize) {
+        if let Some(spot) = self.lay_spell(side, hand, false) {
             self.events.extend(self.card_at(spot).map(|card| Event::Set { spot, card }));
             self.happened(Moment::Set(spot));
         }

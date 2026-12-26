@@ -1,12 +1,24 @@
-use super::destroying::{destroy_all, destroy_one};
-use super::Cards;
 use crate::card::Kind;
 use crate::duel::Duel;
 use crate::effect::{on_flip, used, Effect, Targets, Use, EFFECT};
 use crate::table::{Spot, Zone};
+use super::Cards;
+use super::destroying::{destroy_all, destroy_one};
 
 pub const CARDS: Cards = &[
     ("Mystical Space Typhoon", used(destroy_one(other_spell))),
+    (
+        "Dust Tornado",
+        used(Effect {
+            run: |duel, by| {
+                if let Some(target) = duel.target(by) {
+                    duel.destroy(&[target]);
+                }
+                offer_to_set(duel, by);
+            },
+            ..destroy_one(|duel, by, spot| spot.side != by.user && duel.spell(spot).is_some())
+        }),
+    ),
     ("Heavy Storm", used(destroy_all(other_spell))),
     ("Harpie's Feather Duster", used(destroy_all(|duel, by, spot| spot.side != by.user && duel.spell(spot).is_some()))),
     ("Remove Trap", used(destroy_one(|duel, _, spot| duel.is_face_up(spot) && is_trap(duel, spot)))),
@@ -37,6 +49,23 @@ const DESTROY_SPELL: Effect = Effect {
     run: |duel, by| destroy_target_if(duel, by, false),
     ..destroy_one(|duel, by, spot| other_spell(duel, by, spot) && (is_set(duel, by, spot) || !is_trap(duel, spot)))
 };
+
+fn offer_to_set(duel: &mut Duel, by: &Use) {
+    let hand = duel[by.user].hand.iter().enumerate().filter(|(_, &card)| !duel.kind(card).is_monster());
+    let cards: Vec<Spot> = hand.map(|(hand, _)| Spot { side: by.user, zone: Zone::Hand(hand) }).collect();
+    if cards.is_empty() || duel[by.user].spells.iter().all(Option::is_some) {
+        return;
+    }
+    duel.ask_yes_or_no(by.user, by, move |duel, by, yes| {
+        if yes {
+            duel.ask_spot(by.user, by, cards.clone(), |duel, by, spot| {
+                if let Zone::Hand(hand) = spot.zone {
+                    duel.set_spell(by.user, hand);
+                }
+            });
+        }
+    });
+}
 
 fn destroy_target_if(duel: &mut Duel, by: &Use, trap: bool) {
     if let Some(target) = duel.target(by).filter(|&spot| is_trap(duel, spot) == trap) {

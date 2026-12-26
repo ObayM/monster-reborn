@@ -79,7 +79,8 @@ impl Duel {
                 self.step = Some(Step::Duties(None));
             }
             Step::HandLimit => {
-                if self[self.active].hand.len() > HAND_LIMIT {
+                let no_limit = self.working().any(|spot| self.rules_at(spot).is_some_and(|rules| rules.no_hand_limit));
+                if self[self.active].hand.len() > HAND_LIMIT && !no_limit {
                     self.step = Some(Step::HandLimit);
                     self.ask(self.active, Ask::Discard, Then::HandLimit);
                 } else {
@@ -122,13 +123,20 @@ impl Duel {
             return true;
         }
         for side in [self.active, self.active.other()] {
+            let is_shown = self.is_hand_shown(side);
             let player = &mut self.players[side as usize];
-            if std::mem::take(&mut player.shuffle_hand) {
+            if is_shown {
+                player.shuffle_hand = true;
+            } else if std::mem::take(&mut player.shuffle_hand) {
                 self.random.shuffle_cards(&mut player.hand);
             }
         }
         let monsters: Vec<Spot> = self.monsters().collect();
         monsters.into_iter().any(|spot| self.settle_monster(spot))
+    }
+
+    fn is_hand_shown(&self, side: Side) -> bool {
+        self.working().any(|spot| self.rules_at(spot).and_then(|rules| rules.shows_hand).is_some_and(|shows| shows(self, spot, side)))
     }
 
     fn settle_cards(&mut self) -> bool {

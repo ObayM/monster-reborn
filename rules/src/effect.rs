@@ -60,6 +60,10 @@ pub struct Rules {
     pub settles: Option<Settling>,
     /// while it works cards go out of the duel instead of to a graveyard
     pub empties_graveyards: bool,
+    /// whether everybody sees this player's hand while it works. A hand isn't shuffled then
+    pub shows_hand: Option<fn(&Duel, Spot, Side) -> bool>,
+    /// while it works nobody has to discard at the end of their turn
+    pub no_hand_limit: bool,
 }
 
 pub type Makes = fn(&Duel, Spot, Spot) -> Option<Race>;
@@ -93,6 +97,8 @@ pub const NOTHING: Rules = Rules {
     watches: None,
     settles: None,
     empties_graveyards: false,
+    shows_hand: None,
+    no_hand_limit: false,
 };
 
 /// A spell or trap that only does something when it's used.
@@ -352,7 +358,14 @@ pub enum Moment {
     Damage(Side),
     GainedLife(Side),
     DestroyedInBattle(Card),
-    LeftTable(Card),
+    LeftTable {
+        card: Card,
+        from: Spot,
+        /// whose card did it, or whoever had it there
+        by: Side,
+        /// it got to the graveyard, and not because it was negated
+        is_buried: bool,
+    },
     /// a card was destroyed in a hand or a deck
     ThrownAway,
     /// by this player
