@@ -52,7 +52,12 @@ struct Worth {
 impl Worth {
     fn apply(&mut self, change: Change) {
         match change {
-            Change::Nothing | Change::Control(_) | Change::Attribute(_) | Change::NoAttack | Change::NoTurning | Change::DestroysAttackers => {}
+            Change::Nothing
+            | Change::Control(_)
+            | Change::Attribute(_)
+            | Change::NoAttack
+            | Change::NoTurning
+            | Change::DestroysAttackers => {}
             Change::Add(attack, defense) => {
                 self.more_attack += attack;
                 self.more_defense += defense;

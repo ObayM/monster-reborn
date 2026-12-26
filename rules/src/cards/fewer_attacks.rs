@@ -9,9 +9,9 @@ pub const CARDS: Cards = &[
     (
         "Insect Barrier",
         Rules {
-            forbids: Some(|duel, from, act| {
-                matches!(act, Act::DeclareAttack(spot) if spot.side != from.side && duel.race(spot) == Race::Insect)
-            }),
+            forbids: Some(
+                |duel, from, act| matches!(act, Act::DeclareAttack(spot) if spot.side != from.side && duel.race(spot) == Race::Insect),
+            ),
             ..used(EFFECT)
         },
     ),

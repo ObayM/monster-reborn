@@ -22,7 +22,11 @@ pub const CARDS: Cards = &[
         fights(Fighting {
             against: |duel, me, other| {
                 let is_stronger = me.is_attacker && duel.attribute(other.spot) == Attribute::Wind;
-                if is_stronger { Change::Add(1000, 0) } else { Change::Nothing }
+                if is_stronger {
+                    Change::Add(1000, 0)
+                } else {
+                    Change::Nothing
+                }
             },
             ..PLAIN
         }),
@@ -32,7 +36,11 @@ pub const CARDS: Cards = &[
         fights(Fighting {
             against: |duel, _, other| {
                 let is_stronger = duel.race(other.spot) == Race::Warrior;
-                if is_stronger { Change::Add(2000, 2000) } else { Change::Nothing }
+                if is_stronger {
+                    Change::Add(2000, 2000)
+                } else {
+                    Change::Nothing
+                }
             },
             ..PLAIN
         }),
@@ -42,7 +50,11 @@ pub const CARDS: Cards = &[
         fights(Fighting {
             against: |duel, me, other| {
                 let is_weaker = !me.is_attacker && duel.attribute(other.spot) == Attribute::Light;
-                if is_weaker { Change::HalveDefense } else { Change::Nothing }
+                if is_weaker {
+                    Change::HalveDefense
+                } else {
+                    Change::Nothing
+                }
             },
             ..PLAIN
         }),
