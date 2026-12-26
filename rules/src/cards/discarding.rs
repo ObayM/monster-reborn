@@ -1,9 +1,9 @@
-use super::{weaken_winner, Cards};
 use crate::card::Kind;
 use crate::duel::{Duel, Event, Side};
 use crate::effect::{on_flip, used, Cost, Effect, Moment, On, Rules, Settling, Targets, Use, EFFECT, NOTHING};
 use crate::fighting::{Fighting, PLAIN};
 use crate::table::{Spot, Zone};
+use super::{weaken_winner, Cards};
 
 pub const CARDS: Cards = &[
     (
@@ -25,7 +25,12 @@ pub const CARDS: Cards = &[
             can_use: opponent_has_hand,
             cost: Cost::Life(1000),
             target: Targets::Opponent,
-            run: |duel, by| duel.ask_hand(by.user, by, by.player, |duel, by, hand| duel.discard(by.player, hand)),
+            run: |duel, by| {
+                if by.player == by.user {
+                    return duel.ask_discard(by.user, by, 1, |_, _| {});
+                }
+                duel.ask_hand(by.user, by, by.player, |duel, by, hand| duel.discard(by.player, hand));
+            },
             ..EFFECT
         }),
     ),
