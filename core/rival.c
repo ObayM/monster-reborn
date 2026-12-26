@@ -124,13 +124,35 @@ static void record_ask(void) {
             uint32_t at = s + 0x10 + z * 0x90;
             if (!(GAME_VAR(uint32_t, at) & 0xfff)) { fprintf(g_record, " -"); continue; }
             record_card(GAME_VAR(uint32_t, at)); fprintf(g_record, ":%u:%x", GAME_VAR(uint16_t, at + 6) & 3, GAME_VAR(uint32_t, at + 0x8c));
+            fprintf(g_record, ":%d:%d", CALL(Monster_Attack, s != SIDE0, z), CALL(Monster_Defense, s != SIDE0, z));
+        }
+        fprintf(g_record, " |");
+        for (int z = 5; z < 11; z++) {
+            uint32_t at = s + 0x10 + z * 0x90;
+            if (!(GAME_VAR(uint32_t, at) & 0xfff)) { fprintf(g_record, " -"); continue; }
+            record_card(GAME_VAR(uint32_t, at)); fprintf(g_record, ":%x:%x", GAME_VAR(uint16_t, at + 6), GAME_VAR(uint32_t, at + 0x8c));
         }
         fprintf(g_record, "\n");
     }
+    fprintf(g_record, "C");
+    for (int i = 0; i < Chain_Count; i++) fprintf(g_record, " %u:%x:%x", GAME_VAR(uint16_t, ADDR(Chain_Links) + i * 20), GAME_VAR(uint16_t, ADDR(Chain_Links) + i * 20 + 2), GAME_VAR(uint16_t, ADDR(Chain_Links) + i * 20 + 4));
+    fprintf(g_record, "\n");
     fprintf(g_record, "O %s", g_kind[g_ask.kind]);
     for (int i = 0; i < g_ask.n; i++) fprintf(g_record, " %s:%d:%d:%d", g_ask.o[i].verb, g_ask.o[i].side, g_ask.o[i].zone, g_ask.o[i].index);
     fprintf(g_record, "\nT %.60s\n", g_ask.text);
 }
+/* the new order after a shuffle */
+static uint32_t g_shuffle_deck, g_shuffle_hand;   /* the original functions */
+static void record_order(uint32_t side, char pile, uint32_t cards, uint32_t count) {
+    uint32_t s = SIDE0 + (side & 1) * SIDE_SIZE;
+    fprintf(g_record, "S %u %c", side & 1, pile);
+    for (int i = 0; i < GAME_VAR(uint8_t, s + count); i++) record_card(GAME_VAR(uint32_t, s + cards + i * 4));
+    fprintf(g_record, "\n");
+}
+CDECLCALL void rival_shuffle_deck(uint32_t side, int32_t times) { CALL_CDECL(g_shuffle_deck, side, times); record_order(side, 'd', 0x810, 5); }
+HOST_SIG(rival_shuffle_deck, CONV_CDECL, void, (uint32_t side, int32_t times));
+CDECLCALL uint32_t rival_shuffle_hand(uint32_t side) { uint32_t r = CALL_CDECL(g_shuffle_hand, side); record_order(side, 'h', 0x6d0, 4); return r; }
+HOST_SIG(rival_shuffle_hand, CONV_CDECL, uint32_t, (uint32_t side));
 static uint32_t ask_key(void) {
     uint32_t h = 2166136261u;
     #define MIX(p, n) for (size_t i = 0; i < (size_t)(n); i++) h = (h ^ ((const uint8_t *)(p))[i]) * 16777619u
@@ -276,7 +298,8 @@ CDECLCALL uint32_t rival_menu_step(void) {
         GAME_VAR(uint16_t, 0xa57808) = (GAME_VAR(uint16_t, 0xa57808) & 0xff00) | 1;
         return CALL_CDECL(g_menu_step);
     }
-    if (g_probe.on) for (int a = 0; a < 12; a++) if (can >> a & 1) option(g_act[a], a, CUR_SIDE, CUR_ZONE, CUR_INDEX, cursor_card());
+    int others_hand = CUR_ZONE == 11 && CUR_SIDE != g_seat;   /* the game lets you answer with a card in the other player's hand */
+    if (g_probe.on && !others_hand) for (int a = 0; a < 12; a++) if (can >> a & 1) option(g_act[a], a, CUR_SIDE, CUR_ZONE, CUR_INDEX, cursor_card());
     GAME_VAR(uint16_t, 0xa57804) &= ~3;
     return 0;
 }
@@ -681,5 +704,9 @@ void rival_init(void) {
     swap_entry(0x40c940, FN(rival_list));
     g_menu_step = keep_entry(0x5b8910, 7);
     swap_entry(0x5b8910, FN(rival_menu_step));
+    if (g_record) {
+        g_shuffle_deck = keep_entry(0x568d80, 7); swap_entry(0x568d80, FN(rival_shuffle_deck));
+        g_shuffle_hand = keep_entry(0x56d460, 6); swap_entry(0x56d460, FN(rival_shuffle_hand));
+    }
     ylog("rival: the CPU's side is played from %s", g_dir);
 }

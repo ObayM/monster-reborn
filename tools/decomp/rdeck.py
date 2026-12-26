@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """rdeck.py GAMEDIR SEED: random decks for both sides of a test copy of the game, mostly cards with effects.
-NORMAL=1 in the environment: only normal monsters"""
+NORMAL=1 in the environment: only normal monsters. CARDS=name,name*3,..: about half of these, at most as many of each as it
+says, and the rest are normal monsters"""
 import glob, os, random, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from duelview import tables
@@ -22,6 +23,16 @@ spell, trap = [i for i in ok if race(i) == 22], [i for i in ok if race(i) == 21]
 poly = next(i for i in ok if name(i) == 'Polymerization')
 style = random.choice(('mixed', 'mixed', 'big', 'weak'))   # big: full hands and empty decks, weak: fights that end in a draw
 def deck():
+    if os.environ.get('CARDS'):
+        some = []
+        for card in os.environ['CARDS'].split(','):
+            card, _, most = card.partition('*')
+            some += [next(i for i in ok if name(i) == card)] * int(most or 1)
+        size = random.choice((40, 40, 40, 45)); d = random.sample(some, min(len(some), random.randint(14, 26)))
+        low, high = ([i for i in plain if (level(i) <= 4) == k and 'Forbidden One' not in name(i)] * 3 for k in (True, False))
+        more = random.randint(0, 4); d += random.sample(high, more) + random.sample(low, size - len(d) - more)
+        random.shuffle(d)
+        return d, []
     if os.environ.get('NORMAL'):   # three of a card at most
         big = random.choice((34, 37, 40, 40)) if style == 'big' else random.randint(0, 14); size = 40 if style == 'big' else random.choice((40, 40, 40, 45, 60))
         small = [i for i in plain if level(i) <= 4 and 'Forbidden One' not in name(i)]   # only one of those is allowed
