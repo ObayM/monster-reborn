@@ -1,7 +1,7 @@
 use crate::battle::Fight;
 use crate::card::{Card, Race};
 use crate::duel::{Duel, Position, Side};
-use crate::effect::Use;
+use crate::effect::{Cost, Use};
 use crate::table::Spot;
 use std::sync::Arc;
 
@@ -59,6 +59,8 @@ pub(crate) enum Then {
     Chain,
     /// so many more to discard or give up
     Pay(usize),
+    /// whether to pay this
+    PayOffer(&'static Cost),
     Target {
         can_pass: bool,
     },

@@ -78,6 +78,12 @@ impl Duel {
         }
     }
 
+    pub fn graveyard_to_deck_top(&mut self, card: Card) {
+        if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) {
+            self[card.owner].deck.push_front(card);
+        }
+    }
+
     /// The other player saw it, so the hand is shuffled.
     pub(crate) fn add_to_hand(&mut self, side: Side, card: Card) {
         self[side].hand.push(card);

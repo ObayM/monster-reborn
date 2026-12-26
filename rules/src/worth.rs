@@ -71,7 +71,7 @@ impl Duel {
         if !self.is_face_up(spot) {
             return stats;
         }
-        (stats.race, stats.attribute) = self.nature(spot, stats);
+        (stats.race, stats.attribute) = self.nature(spot, stats, None);
         let mut worth = Worth { attack: stats.attack as i32, defense: stats.defense as i32, ..Worth::default() };
         for from in self.working() {
             if let Some(change) = self.rules_at(from).and_then(|rules| rules.change) {
@@ -97,21 +97,26 @@ impl Duel {
     }
 
     pub fn race(&self, spot: Spot) -> Race {
-        self.card_at(spot).map_or(Race::default(), |card| self.nature(spot, self.printed(card)).0)
+        self.card_at(spot).map_or(Race::default(), |card| self.nature(spot, self.printed(card), None).0)
     }
 
     pub fn attribute(&self, spot: Spot) -> Attribute {
-        self.card_at(spot).map_or(Attribute::default(), |card| self.nature(spot, self.printed(card)).1)
+        self.card_at(spot).map_or(Attribute::default(), |card| self.nature(spot, self.printed(card), None).1)
+    }
+
+    /// Its race if this card weren't on the table.
+    pub fn race_without(&self, spot: Spot, without: Spot) -> Race {
+        self.card_at(spot).map_or(Race::default(), |card| self.nature(spot, self.printed(card), Some(without)).0)
     }
 
     /// The race and attribute of a monster. Of the cards that change them the newest counts.
-    fn nature(&self, spot: Spot, printed: Stats) -> (Race, Attribute) {
+    fn nature(&self, spot: Spot, printed: Stats, without: Option<Spot>) -> (Race, Attribute) {
         let mut nature = (printed.race, printed.attribute);
         if !self.is_face_up(spot) {
             return nature;
         }
         let mut newest = [0, 0];
-        for from in self.working() {
+        for from in self.working().filter(|&from| Some(from) != without) {
             let Some(makes) = self.rules_at(from).and_then(|rules| rules.makes) else { continue };
             let since = self.state(from).map_or(0, |state| state.since);
             match makes(self, from, spot) {

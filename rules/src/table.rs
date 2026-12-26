@@ -238,7 +238,7 @@ impl Duel {
         if why == Leaving::ToHand {
             self.add_to_hand(card.owner, card);
         } else {
-            self[card.owner].graveyard.push(card);
+            self.bury(card);
             self.events.push(match why {
                 Leaving::Tributed => Event::Tributed { spot, card },
                 Leaving::UsedUp => Event::UsedUp { spot, card },
@@ -261,6 +261,12 @@ impl Duel {
                 }
             }
         }
+    }
+
+    /// Puts a card in its owner's graveyard.
+    pub(crate) fn bury(&mut self, card: Card) {
+        self[card.owner].graveyard.push(card);
+        self.trigger(On::Buried, card, card.owner, None);
     }
 
     /// Starts what the card does when this happens to it.

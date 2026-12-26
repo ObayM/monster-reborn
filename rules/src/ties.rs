@@ -1,4 +1,4 @@
-use crate::card::{Card, CardId};
+use crate::card::CardId;
 use crate::duel::{Duel, Event, Side};
 use crate::effect::Use;
 use crate::table::{Spot, Zone};
@@ -23,16 +23,26 @@ pub struct Mark {
 }
 
 impl Duel {
-    pub fn can_equip(&self, equip: Card, monster: Spot) -> bool {
-        self.monster(monster).is_some()
-            && self.is_face_up(monster)
-            && self.rules(equip).equip.is_some_and(|rule| (rule.fits)(self, monster))
+    pub fn can_equip(&self, equip: Spot, monster: Spot) -> bool {
+        let rule = self.rules_at(equip).and_then(|rules| rules.equip);
+        self.monster(monster).is_some() && self.is_face_up(monster) && rule.is_some_and(|rule| (rule.fits)(self, equip, monster))
+    }
+
+    /// The monster this card is equipped to.
+    pub fn equipped(&self, equip: Spot) -> Option<Spot> {
+        self.monsters().find(|&spot| self.monster(spot).is_some_and(|monster| monster.ties.contains(&Tie::Equip(equip))))
+    }
+
+    /// The cards equipped to this monster, the oldest first.
+    pub fn equips(&self, monster: Spot) -> impl Iterator<Item = Spot> + '_ {
+        let ties = self.monster(monster).into_iter().flat_map(|monster| &monster.ties);
+        ties.filter_map(|tie| if let Tie::Equip(equip) = tie { Some(*equip) } else { None })
     }
 
     /// Puts the equip card that's being used on its target. Without one it's used up.
     pub fn equip(&mut self, by: &Use) {
         let Some(equip) = by.spot.filter(|_| self.is_there(by)) else { return };
-        match self.target(by).filter(|&monster| self.can_equip(by.card, monster)) {
+        match self.target(by).filter(|&monster| self.can_equip(equip, monster)) {
             Some(monster) => {
                 if let Some(equipped) = self.monster_mut(monster) {
                     equipped.ties.push(Tie::Equip(equip));
@@ -74,12 +84,11 @@ impl Duel {
     /// something had to be done.
     pub(crate) fn settle_monster(&mut self, spot: Spot) -> bool {
         let Some(monster) = self.monster(spot) else { return false };
-        let ties = monster.ties.clone();
-        for &tie in &ties {
-            if let Tie::Equip(equip) = tie {
-                if !self.card_at(equip).is_some_and(|card| self.can_equip(card, spot)) {
-                    self.destroy(&[equip]);
-                }
+        let is_face_up = monster.position.is_face_up();
+        for equip in self.equips(spot).collect::<Vec<_>>() {
+            let sticks = is_face_up && self.rules_at(equip).and_then(|rules| rules.equip).is_some_and(|rule| rule.sticks);
+            if !sticks && !self.can_equip(equip, spot) {
+                self.destroy(&[equip]);
             }
         }
         let side = self.controller(spot);

@@ -66,6 +66,8 @@ pub enum On {
     ToDefense,
     /// it goes from the table to the graveyard
     LeftTable,
+    /// it comes to the graveyard from anywhere
+    Buried,
     BeatenInBattle,
 }
 
@@ -81,7 +83,10 @@ pub struct Duty {
 
 #[derive(Clone, Copy)]
 pub struct Equip {
-    pub fits: fn(&Duel, Spot) -> bool,
+    /// whether the card at the first spot can be on the monster at the second
+    pub fits: fn(&Duel, Spot, Spot) -> bool,
+    /// it stays even when the monster doesn't fit any more
+    pub sticks: bool,
     /// what the card at the first spot does to the monster at the second
     pub change: fn(&Duel, Spot, Spot) -> Change,
 }
@@ -116,12 +121,21 @@ pub struct Effect {
     pub once_a_turn: bool,
     /// a monster's effect that can answer other cards, like a quick-play spell
     pub is_quick: bool,
+    /// it runs even when a card on the table keeps it from working, like putting an equip card on its monster
+    pub always_runs: bool,
     pub run: fn(&mut Duel, &Use),
 }
 
 /// To fill in the rest of an effect.
-pub const EFFECT: Effect =
-    Effect { can_use: |_, _| true, cost: Cost::Free, target: Targets::None, once_a_turn: false, is_quick: false, run: |_, _| {} };
+pub const EFFECT: Effect = Effect {
+    can_use: |_, _| true,
+    cost: Cost::Free,
+    target: Targets::None,
+    once_a_turn: false,
+    is_quick: false,
+    always_runs: false,
+    run: |_, _| {},
+};
 
 #[derive(Clone, Copy)]
 pub enum Cost {
@@ -130,6 +144,8 @@ pub enum Cost {
     Discard(usize),
     /// so many own monsters that fit
     Tribute(usize, fn(&Duel, &Use, Spot) -> bool),
+    /// this if the player wants to. Otherwise the effect doesn't happen
+    Offer(&'static Cost),
 }
 
 /// What has to be picked when the card is used.

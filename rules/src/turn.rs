@@ -139,7 +139,7 @@ impl Duel {
 
     pub(crate) fn discard(&mut self, side: Side, hand: usize) {
         let card = self[side].hand.remove(hand);
-        self[card.owner].graveyard.push(card);
+        self.bury(card);
         self.events.push(Event::Discarded { side, card });
         self.happened(Moment::Discarded(card));
     }

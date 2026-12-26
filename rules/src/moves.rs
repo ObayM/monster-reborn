@@ -217,6 +217,7 @@ impl Duel {
                     self.ask(side, Ask::Discard, Then::Pay(more - 1));
                 }
             }
+            (Then::PayOffer(cost), Move::Choose(choice)) => self.answer_offer(choice == Choice::Yes, *cost),
             (Then::HandLimit, Move::Discard { hand }) => self.discard(side, hand),
             (Then::Pay(more), Move::Choose(Choice::Spot(spot))) => self.pay_tribute(spot, more),
             (Then::Target { .. }, Move::Choose(choice)) => self.target_picked(choice),

@@ -13,6 +13,14 @@ pub struct Link {
     pub is_negated: bool,
     /// it goes to the graveyard even if it's a card that stays
     pub is_used_up: bool,
+    /// it wasn't paid for or has no targets, so it leaves the chain before it begins
+    pub(crate) is_dropped: bool,
+}
+
+impl Link {
+    fn new(by: Use) -> Self {
+        Link { by, is_negated: false, is_used_up: false, is_dropped: false }
+    }
 }
 
 /// What the chain does next.
@@ -20,7 +28,7 @@ pub struct Link {
 pub(crate) enum ChainStep {
     Pay(usize),
     PickTarget(usize),
-    /// a card that didn't get any targets leaves the chain
+    /// a card that wasn't paid for or didn't get any targets leaves the chain
     Picked(usize),
     /// the first to answer is the opponent of the player who used the last card
     AskFirst,
@@ -166,16 +174,40 @@ impl Duel {
     }
 
     pub(crate) fn can_use(&self, by: &Use) -> bool {
-        let player = &self[by.user];
-        let from_hand = matches!(by.spot, Some(Spot { zone: Zone::Hand(_), .. }));
-        let can_pay = match by.effect.cost {
-            Cost::Free => true,
-            Cost::Life(amount) => player.life > amount,
-            Cost::Discard(count) => player.hand.len() >= count + from_hand as usize,
-            Cost::Tribute(count, _) => self.tributes(by).len() >= count,
-        };
         let has_target = matches!(by.effect.target, Targets::None | Targets::Ask(_)) || !self.targets(by).is_empty();
-        self.allows(Act::Use(by.card)) && can_pay && (by.effect.can_use)(self, by) && has_target
+        self.allows(Act::Use(by.card)) && self.can_pay(by, by.effect.cost) && (by.effect.can_use)(self, by) && has_target
+    }
+
+    fn can_pay(&self, by: &Use, cost: Cost) -> bool {
+        let from_hand = matches!(by.spot, Some(Spot { zone: Zone::Hand(_), .. }));
+        match cost {
+            Cost::Free => true,
+            Cost::Life(amount) => self[by.user].life > amount,
+            Cost::Discard(count) => self[by.user].hand.len() >= count + from_hand as usize,
+            Cost::Tribute(count, _) => self.tributes(by, cost).len() >= count,
+            Cost::Offer(cost) => self.can_pay(by, *cost),
+        }
+    }
+
+    pub(crate) fn pay(&mut self, by: &Use, cost: Cost) {
+        match cost {
+            Cost::Free => {}
+            Cost::Life(amount) => self.lose_life(by.user, amount),
+            Cost::Discard(count) => self.ask(by.user, Ask::Discard, Then::Pay(count - 1)),
+            Cost::Tribute(count, _) => self.ask(by.user, Ask::Tribute(self.tributes(by, cost)), Then::Pay(count - 1)),
+            Cost::Offer(cost) if self.can_pay(by, *cost) => self.ask(by.user, Ask::YesOrNo(by.card), Then::PayOffer(cost)),
+            Cost::Offer(_) => self.chain[self.picking_for].is_dropped = true,
+        }
+    }
+
+    /// Whether the player pays for the card after all.
+    pub(crate) fn answer_offer(&mut self, wanted: bool, cost: Cost) {
+        let link = &mut self.chain[self.picking_for];
+        link.is_dropped = !wanted;
+        if wanted {
+            let by = link.by.clone();
+            self.pay(&by, cost);
+        }
     }
 
     pub(crate) fn targets(&self, by: &Use) -> Vec<Target> {
@@ -195,8 +227,9 @@ impl Duel {
     }
 
     /// The monsters that can be given up for a card.
-    fn tributes(&self, by: &Use) -> Vec<Spot> {
-        match by.effect.cost {
+    fn tributes(&self, by: &Use, cost: Cost) -> Vec<Spot> {
+        match cost {
+            Cost::Offer(cost) => self.tributes(by, *cost),
             Cost::Tribute(_, fits) => {
                 let own = (0..ZONES).map(|zone| Spot::monster(by.user, zone));
                 own.filter(|&spot| self.can_tribute(spot) && fits(self, by, spot)).collect()
@@ -217,7 +250,7 @@ impl Duel {
         by.tributes.push((card, stats));
         if more > 0 {
             let by = by.clone();
-            self.ask(by.user, Ask::Tribute(self.tributes(&by)), Then::Pay(more - 1));
+            self.ask(by.user, Ask::Tribute(self.tributes(&by, by.effect.cost)), Then::Pay(more - 1));
         }
     }
 
@@ -233,7 +266,7 @@ impl Duel {
         self.events.push(Event::Used { side, card: by.card });
         if self.chain_step.is_some() {
             self.set_in_use(&by, true);
-            self.chain.push(Link { by, is_negated: false, is_used_up: false });
+            self.chain.push(Link::new(by));
             self.chain_step = Some(ChainStep::Pay(self.chain.len() - 1));
         } else {
             self.set_in_use(&by, true);
@@ -258,7 +291,7 @@ impl Duel {
 
     pub(crate) fn begin_chain(&mut self) {
         let count = self.waiting.len().min(LONGEST);
-        self.chain = self.waiting.drain(..count).map(|by| Link { by, is_negated: false, is_used_up: false }).collect();
+        self.chain = self.waiting.drain(..count).map(Link::new).collect();
         self.chain_step = Some(ChainStep::Pay(0));
     }
 
@@ -268,18 +301,13 @@ impl Duel {
                 self.show_in_graveyard(self.chain[i].by.card);
                 self.picking_for = i;
                 let by = self.chain[i].by.clone();
-                let user = by.user;
                 if let Some(state) = self.own_state(&by) {
                     state.was_used = true;
                 }
-                match by.effect.cost {
-                    Cost::Free => {}
-                    Cost::Life(amount) => self.lose_life(user, amount),
-                    Cost::Discard(count) => self.ask(user, Ask::Discard, Then::Pay(count - 1)),
-                    Cost::Tribute(count, _) => self.ask(user, Ask::Tribute(self.tributes(&by)), Then::Pay(count - 1)),
-                }
+                self.pay(&by, by.effect.cost);
                 ChainStep::PickTarget(i)
             }
+            ChainStep::PickTarget(i) if self.chain[i].is_dropped => ChainStep::Picked(i),
             ChainStep::PickTarget(i) => {
                 self.picking_for = i;
                 let by = self.chain[i].by.clone();
@@ -292,7 +320,8 @@ impl Duel {
                 ChainStep::Picked(i)
             }
             ChainStep::Picked(i) => {
-                let is_dropped = matches!(self.chain[i].by.effect.target, Targets::UpTo(..)) && self.chain[i].by.targets.is_empty();
+                let link = &self.chain[i];
+                let is_dropped = link.is_dropped || matches!(link.by.effect.target, Targets::UpTo(..)) && link.by.targets.is_empty();
                 if is_dropped {
                     let link = self.chain.remove(i);
                     self.set_in_use(&link.by, false);
@@ -315,7 +344,9 @@ impl Duel {
             ChainStep::Work => {
                 self.moments.clear();
                 self.window = None;
-                if let Some(link) = self.chain.last().filter(|link| !link.is_negated && !self.is_stopped(&link.by)) {
+                if let Some(link) =
+                    self.chain.last().filter(|link| !link.is_negated && (link.by.effect.always_runs || !self.is_stopped(&link.by)))
+                {
                     let by = link.by.clone();
                     (by.effect.run)(self, &by);
                 }
