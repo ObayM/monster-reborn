@@ -59,7 +59,11 @@ impl Position {
     }
 
     pub fn face_up(self) -> Position {
-        if self.is_attack() { Position::Attack } else { Position::Defense }
+        if self.is_attack() {
+            Position::Attack
+        } else {
+            Position::Defense
+        }
     }
 }
 
