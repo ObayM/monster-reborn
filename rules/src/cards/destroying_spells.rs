@@ -3,7 +3,7 @@ use super::names::is_named;
 use super::Cards;
 use crate::card::Kind;
 use crate::duel::{Duel, Phase};
-use crate::effect::{on_flip, used, Effect, Targets, Use, EFFECT};
+use crate::effect::{on_flip, used, Act, Effect, Targets, Use, EFFECT};
 use crate::table::{Spot, Zone};
 use crate::ties::PlayerMark;
 
@@ -83,7 +83,8 @@ const DESTROY_SPELL: Effect = Effect {
 };
 
 fn offer_to_set(duel: &mut Duel, by: &Use) {
-    let hand = duel[by.user].hand.iter().enumerate().filter(|(_, &card)| !duel.kind(card).is_monster() && !duel.rules(card).is_unplayable);
+    let can_set = |card| !duel.kind(card).is_monster() && !duel.rules(card).is_unplayable && duel.allows(Act::Play(card));
+    let hand = duel[by.user].hand.iter().enumerate().filter(|(_, &card)| can_set(card));
     let cards: Vec<Spot> = hand.map(|(hand, _)| Spot { side: by.user, zone: Zone::Hand(hand) }).collect();
     if cards.is_empty() || duel[by.user].spells.iter().all(Option::is_some) {
         return;

@@ -16,7 +16,7 @@ pub const CARDS: Cards = &[
         "Zoa",
         Rules {
             power: Some(Effect {
-                can_use: |duel, by| can_become(duel, by, by.spot, "Metalzoa") && is_metal(duel, by),
+                can_use: |duel, by| can_be_metal(duel, by, "Metalzoa"),
                 run: |duel, by| become_next(duel, by, "Metalzoa"),
                 ..GIVES_ITSELF_UP
             }),
@@ -27,7 +27,7 @@ pub const CARDS: Cards = &[
         "Red-Eyes B. Dragon",
         Rules {
             power: Some(Effect {
-                can_use: |duel, by| can_become(duel, by, by.spot, "Red-Eyes Black Metal Dragon") && is_metal(duel, by),
+                can_use: |duel, by| can_be_metal(duel, by, "Red-Eyes Black Metal Dragon"),
                 run: |duel, by| become_next(duel, by, "Red-Eyes Black Metal Dragon"),
                 ..GIVES_ITSELF_UP
             }),
@@ -54,8 +54,10 @@ pub const CARDS: Cards = &[
 
 const GIVES_ITSELF_UP: Effect = Effect { cost: Cost::Other(|duel, by| by.spot.into_iter().for_each(|spot| duel.tribute(spot))), ..EFFECT };
 
-fn is_metal(duel: &Duel, by: &Use) -> bool {
-    by.spot.is_some_and(|own| duel.equips(own).any(|equip| is_named(duel, equip, "Metalmorph")))
+fn can_be_metal(duel: &Duel, by: &Use, name: &str) -> bool {
+    let is_metal = by.spot.is_some_and(|own| duel.equips(own).any(|equip| is_named(duel, equip, "Metalmorph")));
+    let is_allowed = in_deck(duel, by.user, name).is_some_and(|next| duel.allows(Act::Play(next)));
+    is_metal && is_allowed && can_become(duel, by, by.spot, name)
 }
 
 fn carrier(duel: &Duel, by: &Use) -> Option<Spot> {
@@ -67,7 +69,8 @@ fn in_deck(duel: &Duel, side: Side, name: &str) -> Option<Card> {
 }
 
 fn can_become(duel: &Duel, by: &Use, monster: Option<Spot>, name: &str) -> bool {
-    let can_go = |spot: Spot| duel.can_tribute(spot) && (spot.side == by.user || duel.free_zone(by.user).is_some());
+    let has_room = |spot: Spot| spot.side == by.user && duel.allows(Act::UseZone(spot)) || duel.free_zone(by.user).is_some();
+    let can_go = |spot: Spot| duel.can_tribute(spot) && has_room(spot);
     monster.is_some_and(can_go) && duel.allows(Act::SpecialSummon(by.user)) && in_deck(duel, by.user, name).is_some()
 }
 

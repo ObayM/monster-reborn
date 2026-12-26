@@ -16,6 +16,8 @@ const BIND: CardId = 12;
 const SANGAN: CardId = 13;
 const REBORN: CardId = 14;
 const POT: CardId = 15;
+const PROHIBITION: CardId = 16;
+const ORDER: CardId = 17;
 
 fn cards() -> CardTable {
     let monster = |name, attack, defense| {
@@ -29,7 +31,7 @@ fn cards() -> CardTable {
     let trap = |name, kind| CardInfo::new(name, Kind::Trap(kind));
     CardTable::new(vec![
         monster("", 1000, 1000),
-        CardInfo::new("", Kind::Monster(strong)),
+        CardInfo::new("Luster Dragon", Kind::Monster(strong)),
         spell("Dark Hole", Spell::Normal),
         spell("Mystical Space Typhoon", Spell::Quick),
         trap("Mirror Force", Trap::Normal),
@@ -44,6 +46,8 @@ fn cards() -> CardTable {
         monster("Sangan", 1000, 600),
         spell("Monster Reborn", Spell::Normal),
         spell("Pot of Greed", Spell::Normal),
+        spell("Prohibition", Spell::Lasting),
+        trap("Imperial Order", Trap::Lasting),
     ])
 }
 
@@ -82,6 +86,22 @@ fn answer(duel: &mut Duel, side: Side, zone: usize) {
 
 fn target(duel: &mut Duel, spot: Spot) {
     duel.play(Move::Choose(Choice::Spot(spot))).unwrap();
+}
+
+fn prohibit(duel: &mut Duel, id: CardId) {
+    activate(duel, PROHIBITION);
+    duel.play(Move::Choose(Choice::Named(id))).unwrap();
+}
+
+/// What the player on turn can do with this card out of their hand.
+fn plays(duel: &Duel, id: CardId) -> Vec<Move> {
+    let place = in_hand(duel, duel.active(), id);
+    let is_with_it = |a_move: &Move| match *a_move {
+        Move::Summon { hand, .. } | Move::Set { hand, .. } => hand == place,
+        Move::Activate { spot } => spot.zone == Zone::Hand(place),
+        _ => false,
+    };
+    duel.legal_moves().into_iter().filter(is_with_it).collect()
 }
 
 fn pass(duel: &mut Duel) {
@@ -256,4 +276,73 @@ fn gravity_bind_stops_big_monsters() {
     answer(&mut duel, Side::A, 0);
     next_turn(&mut duel);
     assert!(!duel.legal_moves().contains(&Move::BeginBattle));
+}
+
+#[test]
+fn a_named_card_cant_be_played() {
+    let mut duel = duel([&[PROHIBITION, STRONG, POT, FILLER], &[POT, STRONG]]);
+    prohibit(&mut duel, STRONG);
+    assert!(plays(&duel, STRONG).is_empty());
+    assert_eq!(plays(&duel, FILLER).len(), 2);
+    assert_eq!(plays(&duel, POT).len(), 2);
+    next_turn(&mut duel);
+    assert!(plays(&duel, STRONG).is_empty());
+}
+
+#[test]
+fn a_named_spell_cant_even_be_set() {
+    let mut duel = duel([&[PROHIBITION, POT], &[]]);
+    prohibit(&mut duel, POT);
+    assert!(plays(&duel, POT).is_empty());
+}
+
+#[test]
+fn naming_a_card_spares_those_that_are_out() {
+    let mut duel = duel([&[STRONG, STRONG, PROHIBITION], &[POT, TYPHOON]]);
+    summon(&mut duel, STRONG);
+    set(&mut duel, PROHIBITION);
+    next_turn(&mut duel);
+    set(&mut duel, POT);
+    next_turn(&mut duel);
+    let own = |zone| Spot { side: Side::A, zone: Zone::Spell(zone) };
+    duel.play(Move::Activate { spot: own(0) }).unwrap();
+    duel.play(Move::Choose(Choice::Named(STRONG))).unwrap();
+    assert!(plays(&duel, STRONG).is_empty());
+    attack(&mut duel, 0, None);
+    assert_eq!(duel[Side::B].life, 6200);
+}
+
+#[test]
+fn a_named_card_is_free_again_when_prohibition_goes() {
+    let mut duel = duel([&[PROHIBITION, TYPHOON, STRONG], &[]]);
+    prohibit(&mut duel, STRONG);
+    activate(&mut duel, TYPHOON);
+    target(&mut duel, Spot { side: Side::A, zone: Zone::Spell(0) });
+    assert_eq!(plays(&duel, STRONG).len(), 2);
+}
+
+#[test]
+fn a_named_card_that_came_while_prohibition_was_negated_is_spared() {
+    let mut duel = duel([&[PROHIBITION, STRONG, STRONG], &[ORDER]]);
+    set(&mut duel, PROHIBITION);
+    next_turn(&mut duel);
+    set(&mut duel, ORDER);
+    next_turn(&mut duel);
+    while !duel.legal_moves().contains(&Move::EndTurn) {
+        pass(&mut duel);
+    }
+    duel.play(Move::Activate { spot: Spot { side: Side::A, zone: Zone::Spell(0) } }).unwrap();
+    duel.play(Move::Choose(Choice::Named(STRONG))).unwrap();
+    answer(&mut duel, Side::B, 0);
+    summon(&mut duel, STRONG);
+    duel.play(Move::EndTurn).unwrap();
+    while duel[Side::B].spells[0].is_some() {
+        let moves = duel.legal_moves();
+        let no = Move::Choose(Choice::No);
+        duel.play(if moves.contains(&no) { no } else { Move::Pass }).unwrap();
+    }
+    next_turn(&mut duel);
+    assert!(plays(&duel, STRONG).is_empty());
+    attack(&mut duel, 0, None);
+    assert_eq!(duel[Side::B].life, 6200);
 }
