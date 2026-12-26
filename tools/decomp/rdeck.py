@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """rdeck.py GAMEDIR SEED: random decks for both sides of a test copy of the game, mostly cards with effects.
 NORMAL=1 in the environment: only normal monsters. CARDS=name,#number,name*3,..: about half of these, at most as many of each as it
-says, and the rest are normal monsters. Fusion monsters go to the fusion deck"""
+says, and the rest are normal monsters. SETS=kind*2+kind*3,..: each deck also gets three of these (by kind number) as a whole.
+Fusion monsters go to the fusion deck"""
 import glob, os, random, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from duelview import tables
@@ -28,8 +29,15 @@ def deck():
         for card in os.environ['CARDS'].split(','):
             card, _, most = card.partition('*')
             some += [int(card[1:]) if card[0] == '#' else next(i for i in ok if name(i) == card)] * int(most or 1)
-        fusions = [i for i in some if race(i) <= 20 and kind(i) == 2][:15]; some = [i for i in some if i not in fusions]
-        size = random.choice((40, 40, 40, 45)); d = random.sample(some, min(len(some), random.randint(14, 26)))
+        sets = os.environ['SETS'].split(',') if os.environ.get('SETS') else []; whole = {}
+        for card in '+'.join(random.sample(sets, min(3, len(sets)))).split('+') if sets else []:
+            k, _, most = card.partition('*'); i = next(i for i in ok if ids[i] == int(k)); whole[i] = max(whole.get(i, 0), int(most or 1))
+        whole = [i for i in whole for _ in range(whole[i])]; some = [i for i in some if i not in whole]
+        is_fusion = lambda i: race(i) <= 20 and kind(i) == 2
+        fusions = [i for i in whole if is_fusion(i)]; some_fusions = [i for i in some if is_fusion(i)]
+        fusions = (fusions + random.sample(some_fusions, len(some_fusions)))[:15] if sets else some_fusions[:15]
+        some = [i for i in some if not is_fusion(i)]; whole = [i for i in whole if not is_fusion(i)]
+        size = random.choice((40, 40, 40, 45)); d = whole + random.sample(some, min(len(some), max(6, random.randint(14, 26) - len(whole))))
         low, high = ([i for i in plain if (level(i) <= 4) == k and 'Forbidden One' not in name(i)] * 3 for k in (True, False))
         more = random.randint(0, 4); d += random.sample(high, more) + random.sample(low, size - len(d) - more)
         random.shuffle(d)
