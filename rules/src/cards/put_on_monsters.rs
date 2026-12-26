@@ -157,8 +157,8 @@ pub const CARDS: Cards = &[
                 run: |duel, by| {
                     if let Some(spot) = by.spot.filter(|_| duel.is_there(by)) {
                         duel.return_to_deck(&[spot]);
-                        duel.shuffle_deck(by.user);
                     }
+                    duel.shuffle_deck(by.user);
                 },
                 ..EFFECT
             }),
