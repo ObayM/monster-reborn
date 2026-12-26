@@ -2,7 +2,7 @@
 //! checks at every question that the table and everything that can be done are the same.
 
 use rules::{
-    Ask, Attribute, Card, CardInfo, CardTable, Choice as Picked, Deck, Duel, Event, Frame, How, Kind, Move, Outcome, Phase, Position, Race,
+    Ask, Attribute, Card, CardId, CardInfo, CardTable, Choice as Picked, Deck, Duel, Event, Frame, How, Kind, Move, Outcome, Phase, Position, Race,
     Random, Side, Spell, Spot, Stats, Trap, Tributes, Zone,
 };
 use std::collections::{BTreeMap, BTreeSet};
@@ -98,6 +98,8 @@ struct Question {
     shuffles: Vec<Vec<u8>>,
     /// coins, dice and random picks until then: out of how many, and which
     rolls: Vec<(usize, usize)>,
+    /// the card that was named
+    named: Option<CardId>,
 }
 
 impl Question {
@@ -203,6 +205,7 @@ fn split_duels(text: &str) -> Vec<Recorded> {
                 let (limit, value) = rest.split_once(':').unwrap();
                 question.rolls.push((limit.parse().unwrap(), value.parse().unwrap()));
             }
+            "N" => question.named = Some(number(0) as CardId),
             "P" => question.players.push(read_table(rest)),
             "O" => {
                 question.kind = words[0].into();
@@ -432,7 +435,7 @@ fn compare(
         }
         let Some(answer) = &question.answer else { return Ok(false) };
         let chosen = match (question.kind.as_str(), answer.0.as_str()) {
-            _ if duel.question().is_some() && !is_like_menu(&duel) => answer_to(&duel, answer, &mut said_yes),
+            _ if duel.question().is_some() && !is_like_menu(&duel) => answer_to(&duel, answer, question.named, &mut said_yes),
             // when a card draws the attack to one monster, the original doesn't ask
             ("menu", "attack") if duel.drawn_to(read_spot(answer.1, answer.2, answer.3)).len() == 1 => {
                 let target = duel.drawn_to(read_spot(answer.1, answer.2, answer.3))[0].monster_zone();
@@ -528,7 +531,7 @@ fn is_like_menu(duel: &Duel) -> bool {
 }
 
 /// The answer to a question of the duel, if the original doesn't still have to ask for the card.
-fn answer_to(duel: &Duel, answer: &Choice, said_yes: &mut bool) -> Option<Move> {
+fn answer_to(duel: &Duel, answer: &Choice, named: Option<CardId>, said_yes: &mut bool) -> Option<Move> {
     let (what, whose, place, number) = (answer.0.as_str(), answer.1, answer.2, answer.3);
     match (&duel.question()?.ask, what) {
         (Ask::Answer(_), "no") => Some(Move::Pass),
@@ -547,11 +550,12 @@ fn answer_to(duel: &Duel, answer: &Choice, said_yes: &mut bool) -> Option<Move> 
         (Ask::Player(_), "button") => Some(Move::Choose(Picked::Player(side(whose ^ number)))),
         (Ask::Option(..), "button") => Some(Move::Choose(Picked::Option(number))),
         (Ask::NextBattle, "button") => [Picked::Yes, Picked::No, Picked::Back].get(number).map(|&choice| Move::Choose(choice)),
-        // first which kind of card and maybe which kind of monster. Which card it was isn't recorded, it's one that isn't there
+        // first which kind of card and maybe which kind of monster. In recordings that don't say which card, nobody has it
         (Ask::AnyCard, "button") if number == 0 && !*said_yes => {
             *said_yes = true;
             None
         }
+        (Ask::AnyCard, "button") if named.is_some() => named.map(|id| Move::Choose(Picked::Named(id))),
         (Ask::AnyCard, "button") => duel.legal_moves().into_iter().find(|a_move| is_unused(duel, a_move)),
         (Ask::Coin, "heads") => Some(Move::Choose(Picked::Heads)),
         (Ask::Coin, "tails") => Some(Move::Choose(Picked::Tails)),
