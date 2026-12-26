@@ -91,7 +91,7 @@ impl Duel {
 
     /// Summons a monster from the hand, the deck or a pile, if there's room.
     pub fn special_summon(&mut self, side: Side, card: Card, position: Position) {
-        let Some(zone) = self[side].free_zone() else { return };
+        let Some(zone) = self.next_zone(side) else { return };
         let was_revived = self.is_in_graveyard(card);
         if self.leave_pile(card) {
             self.put_monster(Spot::monster(side, zone), card, position, How::Special, was_revived);

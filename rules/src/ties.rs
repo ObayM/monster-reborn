@@ -294,7 +294,7 @@ impl Duel {
         if side == spot.side {
             return false;
         }
-        match self[side].free_zone() {
+        match self.next_zone(side) {
             Some(zone) => self.move_monster(spot, Spot::monster(side, zone)),
             None => self.destroy(&[spot]),
         }
@@ -337,7 +337,7 @@ impl Duel {
 
     /// The player who uses this card gets the monster right now, until the battle phase ends. Where it lies then.
     pub fn take_for_battle(&mut self, by: &Use, spot: Spot) -> Option<Spot> {
-        let to = Spot::monster(by.user, self[by.user].free_zone()?);
+        let to = Spot::monster(by.user, self.next_zone(by.user)?);
         self.mark(by, spot, Change::Control(by.user));
         if let Some(Tie::Mark(mark)) = self.monster_mut(spot)?.ties.last_mut() {
             mark.only_in_battle = true;

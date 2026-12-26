@@ -65,6 +65,15 @@ impl Duel {
         self.fight().is_some_and(|fight| fight.has_begun)
     }
 
+    /// Where a monster would go. The places of the two that fight aren't taken as long as there are others.
+    pub(crate) fn next_zone(&self, side: Side) -> Option<usize> {
+        let fight = self.fight().filter(|fight| fight.has_begun);
+        let fighters = fight.into_iter().flat_map(|fight| [Some(fight.attacker.spot), fight.target.map(|target| target.spot)]).flatten();
+        let taken: Vec<Spot> = fighters.collect();
+        let mut free = (0..ZONES).filter(|&zone| self[side].monsters[zone].is_none());
+        free.clone().find(|&zone| !taken.contains(&Spot::monster(side, zone))).or(free.next())
+    }
+
     pub(crate) fn can_attack(&self, spot: Spot) -> bool {
         let is_ready = |monster: &Monster| match monster.position {
             Position::Attack => !monster.has_attacked,
