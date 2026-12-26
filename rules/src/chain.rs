@@ -265,7 +265,9 @@ impl Duel {
 
     /// Whether that's the last thing that happened.
     pub(crate) fn has_just_left(&self, card: Card) -> bool {
-        self.moments.iter().any(|moment| matches!(moment, Moment::LeftTable { card: left, .. } | Moment::DestroyedInBattle(left) if left.id == card.id))
+        self.moments
+            .iter()
+            .any(|moment| matches!(moment, Moment::LeftTable { card: left, .. } | Moment::DestroyedInBattle(left) if left.id == card.id))
     }
 
     /// Whether the player pays for the card after all.
@@ -422,7 +424,8 @@ impl Duel {
                 if let Some(link) = self.chain.last_mut() {
                     link.is_working = true;
                 }
-                if let Some(link) = self.chain.last().filter(|link| !link.is_idle && (link.by.effect.always_runs || !self.is_stopped(link))) {
+                if let Some(link) = self.chain.last().filter(|link| !link.is_idle && (link.by.effect.always_runs || !self.is_stopped(link)))
+                {
                     let by = link.by.clone();
                     (by.effect.run)(self, &by);
                 }

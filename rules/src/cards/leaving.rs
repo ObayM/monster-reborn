@@ -1,10 +1,10 @@
+use super::destroying::destroy_one;
+use super::destroying_spells::other_spell;
+use super::Cards;
 use crate::card::{Card, Kind};
 use crate::duel::Duel;
 use crate::effect::{used, Effect, Moment, Rules, Use};
 use crate::table::Zone;
-use super::Cards;
-use super::destroying::destroy_one;
-use super::destroying_spells::other_spell;
 
 pub const CARDS: Cards = &[
     ("Gust", when_lost(|duel, by| lost_spell(by).is_some_and(|card| !matches!(duel.kind(card), Kind::Trap(_))))),

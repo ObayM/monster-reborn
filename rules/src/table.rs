@@ -313,7 +313,9 @@ impl Duel {
 
     /// A card that was used already goes to the graveyard when the chain is over, nowhere else.
     fn can_leave(&self, spot: Spot, why: Leaving) -> bool {
-        self.card_at(spot).is_some_and(|card| !matches!(why, Leaving::ToHand | Leaving::ToDeck | Leaving::Removed) || !self.used_up.contains(&(spot, card)))
+        self.card_at(spot).is_some_and(|card| {
+            !matches!(why, Leaving::ToHand | Leaving::ToDeck | Leaving::Removed) || !self.used_up.contains(&(spot, card))
+        })
     }
 
     /// What these cards do doesn't count any more when they leave.

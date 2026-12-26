@@ -42,6 +42,9 @@ impl Duel {
                 self.ask_window(window);
             } else {
                 self.settle();
+                if self.window.is_some() || !self.waiting.is_empty() {
+                    continue;
+                }
                 match self.step.take() {
                     Some(step) => self.run_step(step),
                     None => return,

@@ -328,7 +328,19 @@ impl Targets {
 impl Use {
     pub(crate) fn new(card: Card, user: Side, spot: Option<Spot>, effect: &'static Effect) -> Self {
         let player = if matches!(effect.target, Targets::Opponent) { user.other() } else { user };
-        Use { card, user, spot, is_power: false, effect, moment: None, answers: None, targets: Vec::new(), player, option: 0, tributes: Vec::new() }
+        Use {
+            card,
+            user,
+            spot,
+            is_power: false,
+            effect,
+            moment: None,
+            answers: None,
+            targets: Vec::new(),
+            player,
+            option: 0,
+            tributes: Vec::new(),
+        }
     }
 }
 

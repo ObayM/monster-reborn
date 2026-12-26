@@ -1,9 +1,9 @@
+use super::destroying_spells::other_spell;
+use super::names::same_name;
+use super::Cards;
 use crate::card::{Card, Kind};
 use crate::duel::Duel;
 use crate::effect::{on_flip, used, Effect, On, Rules, Targets, Use, EFFECT, NOTHING};
-use super::Cards;
-use super::destroying_spells::other_spell;
-use super::names::same_name;
 
 pub const CARDS: Cards = &[
     ("Needle Worm", on_flip(Effect { run: |duel, by| duel.discard_from_deck(by.user.other(), 5), ..EFFECT })),
@@ -72,34 +72,45 @@ pub const CARDS: Cards = &[
             ..NOTHING
         },
     ),
-    ("Monster Recovery", used(Effect {
-        can_use: |duel, by| duel[by.user].hand.iter().all(|&card| card.owner == by.user || card == by.card),
-        target: Targets::OnTable(|duel, by, spot| duel.monster(spot).is_some_and(|monster| spot.side == by.user && monster.card.owner == by.user)),
-        run: |duel, by| {
-            if !duel.target(by).is_some_and(|spot| duel.return_to_deck(spot)) {
-                return;
-            }
-            let count = duel[by.user].hand.len();
-            let has_others = duel[by.user].hand.iter().any(|card| card.owner != by.user);
-            (0..count).for_each(|_| duel.hand_to_deck_top(by.user, 0));
-            duel.shuffle_deck(by.user);
-            if has_others {
-                duel.shuffle_deck(by.user.other());
-            }
-            duel.draw_cards(by.user, count);
-        },
-        ..EFFECT
-    })),
-    ("Nobleman of Crossout", used(Effect {
-        target: Targets::OnTable(|duel, _, spot| duel.monster(spot).is_some() && !duel.is_face_up(spot)),
-        run: |duel, by| remove_all_copies(duel, by, |duel, card| duel.rules(card).flip.is_some()),
-        ..EFFECT
-    })),
-    ("Nobleman of Extermination", used(Effect {
-        target: Targets::OnTable(|duel, by, spot| other_spell(duel, by, spot) && !duel.is_face_up(spot)),
-        run: |duel, by| remove_all_copies(duel, by, |duel, card| matches!(duel.kind(card), Kind::Trap(_))),
-        ..EFFECT
-    })),
+    (
+        "Monster Recovery",
+        used(Effect {
+            can_use: |duel, by| duel[by.user].hand.iter().all(|&card| card.owner == by.user || card == by.card),
+            target: Targets::OnTable(|duel, by, spot| {
+                duel.monster(spot).is_some_and(|monster| spot.side == by.user && monster.card.owner == by.user)
+            }),
+            run: |duel, by| {
+                if !duel.target(by).is_some_and(|spot| duel.return_to_deck(spot)) {
+                    return;
+                }
+                let count = duel[by.user].hand.len();
+                let has_others = duel[by.user].hand.iter().any(|card| card.owner != by.user);
+                (0..count).for_each(|_| duel.hand_to_deck_top(by.user, 0));
+                duel.shuffle_deck(by.user);
+                if has_others {
+                    duel.shuffle_deck(by.user.other());
+                }
+                duel.draw_cards(by.user, count);
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Nobleman of Crossout",
+        used(Effect {
+            target: Targets::OnTable(|duel, _, spot| duel.monster(spot).is_some() && !duel.is_face_up(spot)),
+            run: |duel, by| remove_all_copies(duel, by, |duel, card| duel.rules(card).flip.is_some()),
+            ..EFFECT
+        }),
+    ),
+    (
+        "Nobleman of Extermination",
+        used(Effect {
+            target: Targets::OnTable(|duel, by, spot| other_spell(duel, by, spot) && !duel.is_face_up(spot)),
+            run: |duel, by| remove_all_copies(duel, by, |duel, card| matches!(duel.kind(card), Kind::Trap(_))),
+            ..EFFECT
+        }),
+    ),
 ];
 
 fn offer_to_put_under(duel: &mut Duel, by: &Use) {

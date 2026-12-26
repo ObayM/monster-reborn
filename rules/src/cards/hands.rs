@@ -1,7 +1,7 @@
+use super::discarding::opponent_has_hand;
+use super::Cards;
 use crate::duel::Side;
 use crate::effect::{used, Effect, Rules, Targets, EFFECT};
-use super::Cards;
-use super::discarding::opponent_has_hand;
 
 pub const CARDS: Cards = &[
     (

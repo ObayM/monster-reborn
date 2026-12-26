@@ -1,10 +1,10 @@
+use super::Cards;
 use crate::card::Card;
 use crate::duel::Duel;
 use crate::effect::{on_flip, used, Act, Cost, Effect, Rules, Target, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
 use crate::ties::PlayerMark;
 use crate::worth::Change;
-use super::Cards;
 
 pub const CARDS: Cards = &[
     ("Dark Magician of Chaos", Rules { empties_graveyards: true, ..NOTHING }),
@@ -32,14 +32,18 @@ pub const CARDS: Cards = &[
             ..EFFECT
         }),
     ),
-    ("Gravedigger Ghoul", used(remove_buried(
-            Targets::Ask(|duel, by| pick_to_remove(duel, by, opponents_buried_monsters(duel, by), 2)),
-            |duel, by| can_remove(duel, by, opponents_buried_monsters(duel, by)),
-        ))),
-    ("Soul Release", used(remove_buried(
-            Targets::Ask(|duel, by| pick_to_remove(duel, by, all_buried(duel, by), 5)),
-            |duel, by| can_remove(duel, by, all_buried(duel, by)),
-        ))),
+    (
+        "Gravedigger Ghoul",
+        used(remove_buried(Targets::Ask(|duel, by| pick_to_remove(duel, by, opponents_buried_monsters(duel, by), 2)), |duel, by| {
+            can_remove(duel, by, opponents_buried_monsters(duel, by))
+        })),
+    ),
+    (
+        "Soul Release",
+        used(remove_buried(Targets::Ask(|duel, by| pick_to_remove(duel, by, all_buried(duel, by), 5)), |duel, by| {
+            can_remove(duel, by, all_buried(duel, by))
+        })),
+    ),
     ("Spirit Elimination", used(Effect { run: |duel, by| duel.mark_player(by.user, PlayerMark::PaysWithMonsters, 0), ..EFFECT })),
     (
         "Bazoo the Soul-Eater",
