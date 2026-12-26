@@ -2,7 +2,7 @@
 use super::names::is_named;
 use super::removing::pays_with_monsters;
 use super::reviving::can_bring_back;
-use super::{cannot_attack_now, Cards};
+use super::{cannot_attack_now, Cards, ITSELF};
 use crate::card::{Attribute, Card, Kind, Race};
 use crate::duel::{Duel, Event, Phase, Position, Side};
 use crate::effect::{Act, Cost, Duty, Effect, Fits, On, OwnSummon, Rules, SpecialOnly, Targets, Use, COMES_OUT, EFFECT, NOTHING};
@@ -109,8 +109,11 @@ pub const CARDS: Cards = &[
         "Valkyrion the Magna Warrior",
         Rules {
             power: Some(Effect {
-                can_use: |duel, by| duel.free_zones(by.user).count() >= 2 && can_revive_magnets(duel, by.user),
-                cost: Cost::Tribute(1, |_, by, spot| by.spot == Some(spot)),
+                can_use: |duel, by| {
+                    let can_go = by.spot.is_some_and(|spot| duel.can_tribute(spot));
+                    can_go && duel.free_zones(by.user).count() >= 2 && can_revive_magnets(duel, by.user)
+                },
+                cost: ITSELF,
                 run: |duel, by| {
                     if duel.free_zones(by.user).count() >= 3 && can_revive_magnets(duel, by.user) {
                         duel.all_at_once();

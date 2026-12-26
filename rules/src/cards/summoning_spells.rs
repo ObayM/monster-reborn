@@ -96,7 +96,7 @@ pub const CARDS: Cards = &[
             ..used(Effect { can_use: |duel, by| duel[by.user].life > 500, cost: Cost::PowerNow, run: summon_one_more, ..EFFECT })
         },
     ),
-    ("Last Will", used(Effect { run: |duel, by| duel.allow_today(by, &CALL_WEAK), ..EFFECT })),
+    ("Last Will", used(Effect { run: |duel, by| duel.allow_today(by, (13, 0), &CALL_WEAK), ..EFFECT })),
     (
         "Chosen One",
         used(Effect {

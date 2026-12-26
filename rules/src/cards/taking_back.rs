@@ -37,7 +37,6 @@ const fn take_back(run: fn(&mut Duel, &Use)) -> Effect {
     Effect { can_use: |duel, by| !fallen(duel, by.user).is_empty(), run, ..EFFECT }
 }
 
-/// The monster is its own price.
 const fn gives_itself(effect: Effect) -> Rules {
     Rules {
         power: Some(Effect { can_use: |duel, by| by.spot.is_some_and(|spot| duel.can_tribute(spot)), cost: ITSELF, ..effect }),

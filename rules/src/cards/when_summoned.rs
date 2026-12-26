@@ -4,8 +4,9 @@ use super::lasting::HOLDS_ONE;
 use super::Cards;
 use crate::card::Race;
 use crate::duel::Event;
-use crate::effect::{Effect, How, On, Rules, Targets, EFFECT, NOTHING};
+use crate::effect::{Act, Effect, How, On, Rules, Targets, EFFECT, NOTHING};
 use crate::fighting::{Fighting, PLAIN};
+use crate::table::Spot;
 use crate::worth::Change;
 
 pub const CARDS: Cards = &[
@@ -48,8 +49,11 @@ pub const CARDS: Cards = &[
             on: &[(
                 On::Summoned,
                 Effect {
-                    target: Targets::OnTable(|duel, by, spot| {
-                        spot.side != by.user && duel.monster(spot).is_some() && duel.is_face_up(spot)
+                    // it starts even with nobody to copy
+                    target: Targets::Ask(|duel, by| {
+                        let is_model =
+                            |&spot: &Spot| spot.side != by.user && duel.is_face_up(spot) && duel.allows(Act::Target(spot, by.card));
+                        duel.ask_target_of(by, duel.monsters().filter(is_model).collect());
                     }),
                     run: |duel, by| {
                         if let (Some(own), true) = (by.spot, duel.target(by).is_some_and(|target| duel.is_face_up(target))) {
