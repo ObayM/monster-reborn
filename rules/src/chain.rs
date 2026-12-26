@@ -1,4 +1,4 @@
-use crate::card::{Card, Kind};
+use crate::card::{Card, Kind, Trap};
 use crate::duel::{Duel, Event, Phase, Side};
 use crate::effect::{Cost, Moment, Target, Targets, Use};
 use crate::question::{Ask, Choice, Then};
@@ -133,16 +133,21 @@ impl Duel {
             None if self.moments.is_empty() && user == self.active && matches!(self.phase, Phase::Main1 | Phase::Main2) => 1,
             None => 2,
         };
-        if kind.speed() < if self.in_fight { 3 } else { enough } {
+        if kind.speed() < enough {
             return None;
         }
+        let can_use = |by: &Use| (!self.in_fight || self.works_in_fight(by)) && self.can_use(by);
         if self.moments.is_empty() {
-            return self.can_use(&by).then_some(by);
+            return can_use(&by).then_some(by);
         }
         self.moments.iter().find_map(|&moment| {
             by.moment = Some(moment);
-            self.can_use(&by).then(|| by.clone())
+            can_use(&by).then(|| by.clone())
         })
+    }
+
+    fn works_in_fight(&self, by: &Use) -> bool {
+        self.kind(by.card) == Kind::Trap(Trap::Counter) || by.moment.is_some_and(|moment| (self.rules(by.card).fits)(&moment))
     }
 
     pub(crate) fn can_use(&self, by: &Use) -> bool {

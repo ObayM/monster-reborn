@@ -502,7 +502,8 @@ fn different_table(duel: &Duel, question: &Question) -> Option<String> {
     let here = (duel.turn(), duel.active() as usize, phase, duel.asked() as usize, duel.outcome());
     let there = (question.turn, question.active, question.phase, question.seat, None);
     if here != there {
-        return Some(format!("turn, player, phase, who is asked, result\n  original {there:?}\n  here     {here:?}"));
+        let ask = duel.question().map(|question| &question.ask);
+        return Some(format!("turn, player, phase, who is asked, result\n  original {there:?}\n  here     {here:?} {ask:?}"));
     }
     let chain: Vec<u16> = duel.chain().iter().map(|link| link.by.card.id).collect();
     if chain != question.chain {

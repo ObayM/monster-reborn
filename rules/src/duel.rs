@@ -210,7 +210,7 @@ pub struct Duel {
     pub(crate) picking_for: usize,
     /// cards of the chain that leave the table when it's over
     pub(crate) used_up: Vec<(Spot, Card)>,
-    /// from the hit to the end of a fight only counter traps can be used
+    /// from the hit to the end of a fight only counter traps and cards that fit the moment can be used
     pub(crate) in_fight: bool,
 }
 

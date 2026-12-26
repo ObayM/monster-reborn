@@ -183,9 +183,23 @@ impl Duel {
         }
     }
 
+    /// Lets a player take a monster that fits from their deck.
+    pub fn search_deck(&mut self, side: Side, fits: fn(Stats) -> bool) {
+        let fits = |&card: &Card| matches!(self.kind(card), Kind::Monster(stats) if fits(stats));
+        let found: Vec<Card> = self[side].deck.iter().copied().filter(fits).collect();
+        if found.is_empty() {
+            self.shuffle_deck(side);
+        }
+        self.pick_card(side, found, |duel, by, card| {
+            duel.deck_to_hand(by.user, card);
+            duel.shuffle_deck(by.user);
+        });
+    }
+
+    /// Takes the topmost of the same cards, whichever was picked.
     pub fn deck_to_hand(&mut self, side: Side, card: Card) {
-        if let Some(place) = self[side].deck.iter().position(|&other| other == card) {
-            self[side].deck.remove(place);
+        let place = self[side].deck.iter().position(|other| other.id == card.id);
+        if let Some(card) = place.and_then(|place| self[side].deck.remove(place)) {
             self.add_to_hand(side, card);
         }
     }

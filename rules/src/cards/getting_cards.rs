@@ -9,23 +9,7 @@ pub const CARDS: Cards = &[
     ),
     (
         "Sangan",
-        Rules {
-            left_table: Some(Effect {
-                run: |duel, by| {
-                    let weak = duel[by.user]
-                        .deck
-                        .iter()
-                        .copied()
-                        .filter(|&card| duel.kind(card).is_monster() && duel.printed(card).attack <= 1500);
-                    duel.pick_card(by.user, weak.collect(), |duel, by, card| {
-                        duel.deck_to_hand(by.user, card);
-                        duel.shuffle_deck(by.user);
-                    });
-                },
-                ..EFFECT
-            }),
-            ..NOTHING
-        },
+        Rules { left_table: Some(Effect { run: |duel, by| duel.search_deck(by.user, |stats| stats.attack <= 1500), ..EFFECT }), ..NOTHING },
     ),
     (
         "Magician of Faith",
