@@ -302,7 +302,6 @@ impl Duel {
         if let Zone::Monster(zone) = spot.zone {
             ties = self[spot.side].monsters[zone].take().map(|monster| monster.ties).unwrap_or_default();
         } else {
-            self.untie(spot);
             if let Some(slot) = self.spell_slot(spot) {
                 *slot = None;
             }
@@ -332,6 +331,7 @@ impl Duel {
 
     /// The rest of a card leaving the table, once its place is empty.
     pub(crate) fn put_away(&mut self, spot: Spot, card: Card, ties: Vec<Tie>, why: Leaving, later: &[Spot]) {
+        self.untie(spot);
         let is_buried = match why {
             Leaving::ToHand => {
                 self.add_to_hand(card.owner, card);

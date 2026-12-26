@@ -1,7 +1,11 @@
+use super::destroying::{is_face_up, opponents_monster};
 use super::names::is_toon;
 use super::{upkeep, Cards};
-use crate::effect::{used, Act, Cost, Duty, Effect, Rules, Targets, EFFECT};
-use crate::table::Leaving;
+use crate::card::Race;
+use crate::duel::Duel;
+use crate::effect::{on_flip, used, Act, Cost, Duty, Effect, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::table::{Leaving, Spot};
+use crate::ties::PlayerMark;
 
 pub const CARDS: Cards = &[
     (
@@ -24,22 +28,11 @@ pub const CARDS: Cards = &[
                 let counts = duel.state(from).is_some_and(|state| state.turns < 3);
                 counts && matches!(act, Act::DeclareAttack(spot) if spot.side != from.side)
             }),
-            end: Some(Duty {
-                order: 4,
-                in_graveyard: false,
-                run: |duel, by| {
-                    let (Some(spot), true) = (by.spot, by.user != duel.active()) else { return };
-                    let Some(state) = duel.state_mut(spot) else { return };
-                    state.turns += 1;
-                    if state.turns == 3 {
-                        duel.destroy(&[spot]);
-                    }
-                },
-            }),
+            end: goes_after::<3>(),
             ..used(Effect {
                 run: |duel, by| {
                     let monsters: Vec<_> = duel.monsters().filter(|spot| spot.side != by.user).collect();
-                    monsters.into_iter().for_each(|spot| duel.flip_up(spot));
+                    duel.flip_up(&monsters);
                 },
                 ..EFFECT
             })
@@ -53,6 +46,54 @@ pub const CARDS: Cards = &[
             }),
             ..used(Effect { cost: Cost::Life(1000), ..EFFECT })
         },
+    ),
+    (
+        "Nightmare's Steelcage",
+        Rules {
+            stays: true,
+            forbids: Some(|duel, from, act| matches!(act, Act::Attack(_)) && duel.state(from).is_some_and(|state| state.turns < 2)),
+            end: goes_after::<2>(),
+            ..used(EFFECT)
+        },
+    ),
+    ("Mask of Restrict", Rules { forbids: Some(|_, _, act| matches!(act, Act::Tribute(_))), ..used(EFFECT) }),
+    ("Light of Intervention", Rules { forbids: Some(|_, _, act| act == Act::FaceDown), ..used(EFFECT) }),
+    (
+        "Goblin Fan",
+        Rules { forbids: Some(|duel, _, act| matches!(act, Act::FlipSummon(spot) if duel.stats(spot).level <= 2)), ..used(EFFECT) },
+    ),
+    (
+        "Lord of D.",
+        Rules { forbids: Some(|duel, _, act| matches!(act, Act::Target(spot, _) if is_face_up(duel, spot, Race::Dragon))), ..NOTHING },
+    ),
+    (
+        "Dark-Eyes Illusionist",
+        on_flip(Effect {
+            can_use: |duel, by| !holdable(duel, by).is_empty(),
+            // nothing is picked when it was beaten before
+            target: Targets::Ask(|duel, by| {
+                if duel.is_there(by) {
+                    duel.ask_target_of(by, holdable(duel, by));
+                }
+            }),
+            run: |duel, by| {
+                if let Some(target) = duel.target(by) {
+                    duel.hold_down(by, target);
+                }
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Mesmeric Control",
+        used(Effect {
+            target: Targets::Opponent,
+            run: |duel, by| {
+                let turns = (by.player != duel.active()) as u8;
+                duel.mark_player(by.player, PlayerMark::NoTurning, turns);
+            },
+            ..EFFECT
+        }),
     ),
     (
         "DNA Surgery",
@@ -71,3 +112,21 @@ pub const CARDS: Cards = &[
         },
     ),
 ];
+
+fn holdable(duel: &Duel, by: &Use) -> Vec<Spot> {
+    duel.monsters().filter(|&spot| opponents_monster(duel, by, spot) && duel.allows(Act::Target(spot, by.card))).collect()
+}
+
+/// A card that counts the other player's turns and goes when there were so many.
+const fn goes_after<const TURNS: u8>() -> Option<Duty> {
+    Some(Duty { order: 4, in_graveyard: false, run: count_turn::<TURNS> })
+}
+
+fn count_turn<const TURNS: u8>(duel: &mut Duel, by: &Use) {
+    let (Some(spot), true) = (by.spot, by.user != duel.active()) else { return };
+    let Some(state) = duel.state_mut(spot) else { return };
+    state.turns += 1;
+    if state.turns == TURNS {
+        duel.destroy(&[spot]);
+    }
+}

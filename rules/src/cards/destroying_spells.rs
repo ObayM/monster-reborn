@@ -1,9 +1,11 @@
 use super::destroying::{destroy_all, destroy_one};
+use super::names::is_named;
 use super::Cards;
 use crate::card::Kind;
-use crate::duel::Duel;
+use crate::duel::{Duel, Phase};
 use crate::effect::{on_flip, used, Effect, Targets, Use, EFFECT};
 use crate::table::{Spot, Zone};
+use crate::ties::PlayerMark;
 
 pub const CARDS: Cards = &[
     ("Mystical Space Typhoon", used(destroy_one(other_spell))),
@@ -37,7 +39,29 @@ pub const CARDS: Cards = &[
             ..EFFECT
         }),
     ),
+    (
+        "Weather Report",
+        on_flip(Effect {
+            can_use: |duel, by| duel.spells().any(|spot| opponents_swords(duel, by, spot)),
+            run: |duel, by| {
+                let turns = match duel.phase() {
+                    _ if by.user != duel.active() => 1,
+                    Phase::Main2 => 2,
+                    _ => 0,
+                };
+                if duel.spells().any(|spot| opponents_swords(duel, by, spot)) {
+                    duel.mark_player(by.user, PlayerMark::OneMoreBattle, turns);
+                    duel.destroy_where(|duel, spot| opponents_swords(duel, by, spot));
+                }
+            },
+            ..EFFECT
+        }),
+    ),
 ];
+
+fn opponents_swords(duel: &Duel, by: &Use, spot: Spot) -> bool {
+    spot.side != by.user && duel.is_face_up(spot) && is_named(duel, spot, "Swords of Revealing Light")
+}
 
 /// These look at a face-down card, and it stays when it's something else.
 const DESTROY_TRAP: Effect = Effect {

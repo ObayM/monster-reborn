@@ -53,7 +53,7 @@ pub const CARDS: Cards = &[
                 if is_named(duel, target, "The Immortal of Thunder") || is_named(duel, target, "Spear Cretin") {
                     duel.flip_at_once(target);
                 } else {
-                    duel.flip_up(target);
+                    duel.flip_up(&[target]);
                 }
                 if duel.stats(target).defense > 2000 {
                     duel.turn_down(target);
@@ -156,7 +156,7 @@ fn destroy_target(duel: &mut Duel, by: &Use) {
     }
 }
 
-fn own_monster(duel: &Duel, by: &Use, spot: Spot) -> bool {
+pub fn own_monster(duel: &Duel, by: &Use, spot: Spot) -> bool {
     spot.side == by.user && duel.monster(spot).is_some()
 }
 
@@ -168,7 +168,7 @@ pub fn is_set_monster(duel: &Duel, spot: Spot) -> bool {
     duel.monster(spot).is_some_and(|monster| monster.position == Position::Set)
 }
 
-fn is_face_up(duel: &Duel, spot: Spot, race: Race) -> bool {
+pub fn is_face_up(duel: &Duel, spot: Spot, race: Race) -> bool {
     duel.monster(spot).is_some() && duel.is_face_up(spot) && duel.race(spot) == race
 }
 

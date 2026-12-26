@@ -117,6 +117,7 @@ impl Duel {
                 Ask::YesOrNo(_) => [Choice::Yes, Choice::No].map(Move::Choose).into(),
                 Ask::Player(_) => [question.side, question.side.other()].map(|side| Move::Choose(Choice::Player(side))).into(),
                 Ask::Option(_, count) => (0..*count).map(|option| Move::Choose(Choice::Option(option))).collect(),
+                Ask::NextBattle => [Choice::Yes, Choice::No, Choice::Back].map(Move::Choose).into(),
                 Ask::Coin => [Choice::Heads, Choice::Tails].map(Move::Choose).into(),
                 Ask::Race => Race::ALL.map(|race| Move::Choose(Choice::Race(race))).into(),
                 Ask::Attribute(choices) => choices.iter().map(|&attribute| Move::Choose(Choice::Attribute(attribute))).collect(),
@@ -235,7 +236,9 @@ impl Duel {
                     let was_in_defense = self.monster(spot).is_some_and(|monster| !monster.position.is_attack());
                     self.turn_up(spot, Position::Attack);
                     self.lock_position(spot);
-                    if let Some(monster) = self.monster_mut(spot) {
+                    if !self.allows(Act::FlipSummon(spot)) {
+                        self.destroy(&[spot]);
+                    } else if let Some(monster) = self.monster_mut(spot) {
                         monster.was_summoned_now = true;
                         let card = monster.card;
                         self.summoned(spot, How::Flip);
@@ -254,7 +257,7 @@ impl Duel {
                     let target = target.map(|target| Spot::monster(side.other(), target));
                     self.attack(Spot::monster(side, zone), target);
                 }
-                Move::EndBattle => self.end_battle(),
+                Move::EndBattle => self.leave_battle(),
                 Move::EndTurn => self.begin_end_phase(),
                 Move::Activate { spot } => self.use_card(side, spot),
                 Move::Discard { .. } | Move::Choose(_) | Move::Pass => {}

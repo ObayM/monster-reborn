@@ -202,6 +202,10 @@ pub enum Act {
     /// being equipped with anything
     Carry(Spot),
     ChangePosition(Spot),
+    /// it's turned up, but destroyed instead of summoned
+    FlipSummon(Spot),
+    /// a monster that lies face down. It's turned up instead
+    FaceDown,
     Tribute(Spot),
     /// for a normal summon
     TributeForSummon(Spot),

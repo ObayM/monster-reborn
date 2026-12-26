@@ -41,6 +41,8 @@ pub enum Ask {
     Player(Card),
     /// one of so many things this card can do
     Option(Card, usize),
+    /// another battle phase after this one, or on to the second main phase, or back to this one
+    NextBattle,
     /// heads or tails
     Coin,
     Race,
@@ -56,6 +58,7 @@ pub enum Choice {
     No,
     Player(Side),
     Option(usize),
+    Back,
     Heads,
     Tails,
     Race(Race),

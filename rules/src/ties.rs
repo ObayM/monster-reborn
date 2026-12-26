@@ -1,5 +1,5 @@
 use crate::card::{CardId, Kind};
-use crate::duel::{Duel, Event, Side};
+use crate::duel::{Duel, Event, Monster, Side};
 use crate::effect::{Act, Moment, Use};
 use crate::table::{Spot, Zone};
 use crate::worth::Change;
@@ -9,7 +9,19 @@ use crate::worth::Change;
 pub enum Tie {
     /// the place of an equip card
     Equip(Spot),
+    /// the place of a monster that keeps this one from attacking
+    Hold(Spot),
     Mark(Mark),
+}
+
+impl Tie {
+    /// The place of the card it needs, if any.
+    fn needs(self) -> Option<Spot> {
+        match self {
+            Tie::Equip(spot) | Tie::Hold(spot) => Some(spot),
+            Tie::Mark(_) => None,
+        }
+    }
 }
 
 /// What a card did to a monster and that stays without the card.
@@ -22,6 +34,8 @@ pub struct Mark {
     pub turns: Option<u8>,
     /// the monster is destroyed when the turn ends
     pub is_doomed: bool,
+    /// it goes as soon as the battle phase is over
+    pub only_in_battle: bool,
     /// like `State::since`
     pub since: u32,
 }
@@ -33,6 +47,10 @@ pub enum PlayerMark {
     PaysWithMonsters,
     /// monsters they draw with a printed attack of 1500 or more are destroyed
     LosesStrongMonsters,
+    /// their monsters can't change position by themselves
+    NoTurning,
+    /// they can have another battle phase
+    OneMoreBattle,
 }
 
 impl Duel {
@@ -43,6 +61,14 @@ impl Duel {
 
     pub fn has_mark(&self, side: Side, mark: PlayerMark) -> bool {
         self[side].marks.iter().any(|&(other, _)| other == mark)
+    }
+
+    /// Whether there was such a mark.
+    pub(crate) fn take_mark(&mut self, side: Side, mark: PlayerMark) -> bool {
+        let marks = &mut self[side].marks;
+        let count = marks.len();
+        marks.retain(|&(other, _)| other != mark);
+        marks.len() < count
     }
 
     pub fn can_equip(&self, equip: Spot, monster: Spot) -> bool {
@@ -98,9 +124,20 @@ impl Duel {
         }
     }
 
-    pub fn untie(&mut self, equip: Spot) {
-        for monster in self.players.iter_mut().flat_map(|player| player.monsters.iter_mut().flatten()) {
-            monster.ties.retain(|&tie| tie != Tie::Equip(equip));
+    /// The card that lay here is gone.
+    pub fn untie(&mut self, from: Spot) {
+        self.every_monster().for_each(|monster| monster.ties.retain(|tie| tie.needs() != Some(from)));
+    }
+
+    fn every_monster(&mut self) -> impl Iterator<Item = &mut Monster> {
+        self.players.iter_mut().flat_map(|player| player.monsters.iter_mut().flatten())
+    }
+
+    /// This monster can't attack while the one being used is out.
+    pub fn hold_down(&mut self, by: &Use, spot: Spot) {
+        let Some(from) = by.spot.filter(|&from| self.card_at(from).is_some()) else { return };
+        if let Some(monster) = self.monster_mut(spot) {
+            monster.ties.push(Tie::Hold(from));
         }
     }
 
@@ -127,7 +164,7 @@ impl Duel {
     fn leave_mark(&mut self, by: &Use, spot: Spot, change: Change, turns: Option<u8>, is_doomed: bool) {
         let since = self.next_number();
         if let Some(monster) = self.monster_mut(spot) {
-            monster.ties.push(Tie::Mark(Mark { by: by.card.id, change, turns, is_doomed, since }));
+            monster.ties.push(Tie::Mark(Mark { by: by.card.id, change, turns, is_doomed, only_in_battle: false, since }));
         }
     }
 
@@ -135,10 +172,11 @@ impl Duel {
     pub(crate) fn marks_forbid(&self, act: Act) -> bool {
         let (spot, forbidden) = match act {
             Act::Attack(spot) => (spot, Change::NoAttack),
+            Act::ChangePosition(spot) if self.has_mark(spot.side, PlayerMark::NoTurning) => return true,
             Act::ChangePosition(spot) => (spot, Change::NoTurning),
             _ => return false,
         };
-        self.is_marked(spot, forbidden)
+        self.is_marked(spot, forbidden) || forbidden == Change::NoAttack && self.is_held_down(spot)
     }
 
     pub(crate) fn is_marked(&self, spot: Spot, change: Change) -> bool {
@@ -150,21 +188,31 @@ impl Duel {
         ties.filter_map(|tie| if let Tie::Mark(mark) = tie { Some(mark) } else { None })
     }
 
+    fn is_held_down(&self, spot: Spot) -> bool {
+        let holds = |tie: &Tie| matches!(*tie, Tie::Hold(from) if !self.is_negated(from));
+        self.monster(spot).is_some_and(|monster| monster.ties.iter().any(holds))
+    }
+
     pub(crate) fn is_doomed(&self, spot: Spot) -> bool {
         self.marks(spot).any(|mark| mark.is_doomed)
     }
 
     /// The marks that don't last longer than this turn go.
     pub(crate) fn count_down_marks(&mut self) {
+        let goes_on = |turns: &mut u8| turns.checked_sub(1).map(|left| *turns = left).is_some();
         for player in &mut self.players {
-            player.marks.retain_mut(|(_, turns)| turns.checked_sub(1).map(|left| *turns = left).is_some());
+            player.marks.retain_mut(|(_, turns)| goes_on(turns));
         }
-        for monster in self.players.iter_mut().flat_map(|player| player.monsters.iter_mut().flatten()) {
+        for monster in self.every_monster() {
             monster.ties.retain_mut(|tie| match tie {
-                Tie::Mark(Mark { turns: Some(turns), .. }) => turns.checked_sub(1).map(|left| *turns = left).is_some(),
+                Tie::Mark(Mark { turns: Some(turns), .. }) => goes_on(turns),
                 _ => true,
             });
         }
+    }
+
+    pub(crate) fn drop_battle_marks(&mut self) {
+        self.every_monster().for_each(|monster| monster.ties.retain(|tie| !matches!(tie, Tie::Mark(mark) if mark.only_in_battle)));
     }
 
     /// Equips stay only on a face-up monster they fit, and every monster lies with the player it fights for. Whether
@@ -200,15 +248,8 @@ impl Duel {
         });
         let since = self.next_number();
         if let (Some((i, by, change)), Some(monster)) = (given, self.monster_mut(spot)) {
-            monster.ties[i] = Tie::Mark(Mark { by, change, turns: None, is_doomed: false, since });
+            monster.ties[i] = Tie::Mark(Mark { by, change, turns: None, is_doomed: false, only_in_battle: false, since });
         }
-    }
-
-    /// To a free zone of the other player.
-    fn move_monster(&mut self, from: Spot, to: Spot) {
-        let (Zone::Monster(old), Zone::Monster(new)) = (from.zone, to.zone) else { return };
-        self[to.side].monsters[new] = self[from.side].monsters[old].take();
-        self.note(Event::ChangedSides { from, to });
     }
 
     /// The player this monster fights for.
@@ -227,9 +268,65 @@ impl Duel {
 
     /// The same for so many more turns after this one.
     pub fn take_control_for_turns(&mut self, by: &Use, spot: Spot, turns: u8) {
+        self.forget_marks(by, spot);
+        self.mark_for_turns(by, spot, Change::Control(by.user), turns);
+    }
+
+    /// The player who uses this card gets the monster right now, until the battle phase ends. Where it lies then.
+    pub fn take_for_battle(&mut self, by: &Use, spot: Spot) -> Option<Spot> {
+        let to = Spot::monster(by.user, self[by.user].free_zone()?);
+        self.mark(by, spot, Change::Control(by.user));
+        if let Some(Tie::Mark(mark)) = self.monster_mut(spot)?.ties.last_mut() {
+            mark.only_in_battle = true;
+        }
+        self.move_monster(spot, to);
+        Some(to)
+    }
+
+    /// The monster goes to a free zone of the other player for good.
+    pub fn give_away(&mut self, by: &Use, from: Spot, to: Spot) {
+        self.mark_for_good(by, from, Change::Control(to.side));
+        self.move_monster(from, to);
+    }
+
+    /// Two monsters change sides for good.
+    pub fn swap_monsters(&mut self, by: &Use, a: Spot, b: Spot) {
+        for (spot, side) in [(a, b.side), (b, a.side)] {
+            self.forget_marks(by, spot);
+            self.mark_for_good(by, spot, Change::Control(side));
+        }
+        let (Zone::Monster(first), Zone::Monster(second)) = (a.zone, b.zone) else { return };
+        let monster = self[a.side].monsters[first].take();
+        self[a.side].monsters[first] = std::mem::replace(&mut self[b.side].monsters[second], monster);
+        self.moved(&[(a, b), (b, a)]);
+    }
+
+    fn forget_marks(&mut self, by: &Use, spot: Spot) {
         if let Some(monster) = self.monster_mut(spot) {
             monster.ties.retain(|tie| !matches!(tie, Tie::Mark(mark) if mark.by == by.card.id));
         }
-        self.mark_for_turns(by, spot, Change::Control(by.user), turns);
+    }
+
+    fn move_monster(&mut self, from: Spot, to: Spot) {
+        let (Zone::Monster(old), Zone::Monster(new)) = (from.zone, to.zone) else { return };
+        self[to.side].monsters[new] = self[from.side].monsters[old].take();
+        self.moved(&[(from, to)]);
+    }
+
+    /// Monsters lie somewhere else now: what holds on to others from there goes with them.
+    fn moved(&mut self, moves: &[(Spot, Spot)]) {
+        for monster in self.every_monster() {
+            for tie in &mut monster.ties {
+                if let Tie::Hold(from) = tie {
+                    *from = moves.iter().find(|(old, _)| old == from).map_or(*from, |&(_, new)| new);
+                }
+            }
+        }
+        for &(from, to) in moves {
+            if let Some(monster) = self.monster_mut(to) {
+                monster.position_locked = false;
+            }
+            self.note(Event::ChangedSides { from, to });
+        }
     }
 }

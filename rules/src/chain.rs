@@ -247,7 +247,7 @@ impl Duel {
             Cost::Offer(cost) => {
                 let is_too_late = by.spot.is_none() && !self.has_just_left(by.card);
                 if is_too_late || !self.can_pay(by, *cost) {
-                    self.chain[self.picking_for].is_dropped = true;
+                    self.not_paid();
                 } else {
                     self.ask(by.user, Ask::YesOrNo(by.card), Then::PayOffer(cost));
                 }
@@ -269,6 +269,13 @@ impl Duel {
         self.moments
             .iter()
             .any(|moment| matches!(moment, Moment::LeftTable { card: left, .. } | Moment::DestroyedInBattle(left) if left.id == card.id))
+    }
+
+    /// The effect that's being paid for doesn't happen.
+    pub fn not_paid(&mut self) {
+        if let Some(link) = self.chain.get_mut(self.picking_for) {
+            link.is_dropped = true;
+        }
     }
 
     /// Whether the player pays for the card after all.
@@ -359,10 +366,14 @@ impl Duel {
     /// An effect that starts by itself, as soon as nothing else is going on.
     pub(crate) fn queue(&mut self, by: Use) {
         if self.can_use(&by) {
-            self.set_in_use(&by, true);
-            self.events.push(Event::Used { side: by.user, card: by.card });
-            self.waiting.push(by);
+            self.start(by);
         }
+    }
+
+    pub(crate) fn start(&mut self, by: Use) {
+        self.set_in_use(&by, true);
+        self.events.push(Event::Used { side: by.user, card: by.card });
+        self.waiting.push(by);
     }
 
     pub(crate) fn begin_chain(&mut self) {
@@ -515,6 +526,21 @@ impl Duel {
                 self.ask_target(&by);
             }
             _ => {}
+        }
+    }
+
+    /// Has the user pick one of these places, if there are several.
+    pub fn target_one_of(&mut self, by: &Use, spots: Vec<Spot>) {
+        match spots[..] {
+            [only] => self.target_picked(Choice::Spot(only)),
+            _ => self.ask_target_of(by, spots),
+        }
+    }
+
+    pub fn ask_target_of(&mut self, by: &Use, spots: Vec<Spot>) {
+        if !spots.is_empty() {
+            let choices = spots.into_iter().map(Choice::Spot).collect();
+            self.ask(by.user, Ask::Target(choices), Then::Target { can_pass: false });
         }
     }
 

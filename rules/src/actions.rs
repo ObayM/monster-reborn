@@ -97,6 +97,7 @@ impl Duel {
 
     pub(crate) fn put_monster(&mut self, spot: Spot, card: Card, position: Position, how: How) {
         let Zone::Monster(zone) = spot.zone else { return };
+        let position = if position.is_face_up() || self.allows(Act::FaceDown) { position } else { position.face_up() };
         let state = self.new_state();
         let is_special = how == How::Special;
         let monster = Monster {
@@ -131,12 +132,28 @@ impl Duel {
         self.trigger(On::Summoned, card, spot.side, Some(spot));
     }
 
-    /// Turns a face-down monster up without changing its position, and its flip effect starts.
-    pub fn flip_up(&mut self, spot: Spot) {
-        if let Some(card) = self.card_at(spot).filter(|_| self.monster(spot).is_some() && !self.is_face_up(spot)) {
-            self.turn_up_as_it_lies(spot);
-            self.start_flip_effect(card, spot);
-        }
+    /// Turns monsters up as they lie, and their flip effects start.
+    pub fn flip_up(&mut self, spots: &[Spot]) {
+        let effects = self.flip_effects(spots);
+        spots.iter().for_each(|&spot| self.turn_up_as_it_lies(spot));
+        effects.into_iter().for_each(|by| self.start(by));
+    }
+
+    /// The same for one monster, which goes to attack position.
+    pub fn flip_to_attack(&mut self, spot: Spot) {
+        let effects = self.flip_effects(&[spot]);
+        self.switch_to(spot, Position::Attack);
+        effects.into_iter().for_each(|by| self.start(by));
+    }
+
+    /// What starts when these monsters are turned up. Whether it can is settled while they're still face down.
+    fn flip_effects(&self, spots: &[Spot]) -> Vec<Use> {
+        let face_down = spots.iter().filter(|&&spot| !self.is_face_up(spot));
+        let effects = face_down.filter_map(|&spot| {
+            let card = self.card_at(spot)?;
+            Some(Use::new(card, spot.side, Some(spot), self.rules(card).flip.as_ref()?))
+        });
+        effects.filter(|by| self.can_use(by)).collect()
     }
 
     /// Its flip effect doesn't wait for its own chain.

@@ -73,7 +73,7 @@ impl Duel {
                     (duty.run)(self, &by);
                 }
                 None if self.phase == Phase::Standby => self.begin_phase(Phase::Main1),
-                None if self.phase == Phase::Battle => self.begin_phase(Phase::Main2),
+                None if self.phase == Phase::Battle => self.after_battle(),
                 None => self.step = Some(Step::HandLimit),
             },
             Step::Fight(step) => self.run_fight(step),

@@ -4,7 +4,6 @@ use super::{cannot_attack_now, Cards};
 use crate::card::Card;
 use crate::duel::{Duel, Event};
 use crate::effect::{used, Act, Duty, Effect, How, Moment, Rules, Target, Targets, Use, EFFECT};
-use crate::question::{Ask, Choice, Then};
 use crate::table::Spot;
 
 pub const CARDS: Cards = &[
@@ -27,10 +26,7 @@ pub const CARDS: Cards = &[
             fits: |moment| matches!(moment, Moment::Summoned { .. }),
             ..used(Effect {
                 can_use: |duel, by| !weak_newcomers(duel, by).is_empty(),
-                target: Targets::Ask(|duel, by| match weak_newcomers(duel, by) {
-                    several if several.len() > 1 => duel.ask(by.user, Ask::Target(several), Then::Target { can_pass: false }),
-                    only => only.into_iter().for_each(|target| duel.target_picked(target)),
-                }),
+                target: Targets::Ask(|duel, by| duel.target_one_of(by, weak_newcomers(duel, by))),
                 run: |duel, by| {
                     let Some(Target { card, spot: Some(spot) }) = by.targets.first() else { return };
                     let player = &duel[spot.side];
@@ -99,8 +95,8 @@ fn newcomer(duel: &Duel, by: &Use) -> Option<Spot> {
 }
 
 /// The monsters Chain Destruction can be used on.
-fn weak_newcomers(duel: &Duel, by: &Use) -> Vec<Choice> {
+fn weak_newcomers(duel: &Duel, by: &Use) -> Vec<Spot> {
     let summoned = duel.moments().iter().filter_map(|moment| if let Moment::Summoned { spot, .. } = moment { Some(*spot) } else { None });
     let fits = |&spot: &Spot| duel.is_face_up(spot) && duel.stats(spot).attack <= 2000 && duel.allows(Act::Target(spot, by.card));
-    summoned.filter(fits).map(Choice::Spot).collect()
+    summoned.filter(fits).collect()
 }

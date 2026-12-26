@@ -4,6 +4,7 @@ use crate::effect::{Act, Cost, Moment, On, Use};
 use crate::fighting::{Fighter, PLAIN};
 use crate::question::{Ask, Choice, Then};
 use crate::table::{Leaving, Spot, Zone};
+use crate::ties::PlayerMark;
 use crate::turn::Step;
 use crate::worth::Change;
 use std::sync::Arc;
@@ -64,7 +65,7 @@ impl Duel {
         self.fight().is_some_and(|fight| fight.has_begun)
     }
 
-    fn can_attack(&self, spot: Spot) -> bool {
+    pub(crate) fn can_attack(&self, spot: Spot) -> bool {
         self.monster(spot).is_some_and(|m| m.position == Position::Attack && !m.has_attacked) && self.allows(Act::Attack(spot))
     }
 
@@ -108,8 +109,37 @@ impl Duel {
             let spot = Spot::monster(self.active, zone);
             let attacks = self.rules_at(spot).map_or(1, |rules| rules.fighting.attacks);
             if let Some(monster) = self.monster_mut(spot) {
+                monster.has_attacked = false;
                 monster.more_attacks = attacks - 1;
             }
+        }
+    }
+
+    /// A player who can battle again is asked whether they want to, unless they go back to this battle.
+    pub(crate) fn leave_battle(&mut self) {
+        let side = self.active;
+        if !self.has_mark(side, PlayerMark::OneMoreBattle) {
+            return self.end_battle();
+        }
+        let answered = move |duel: &mut Duel, choice| {
+            if choice == Choice::Back {
+                return;
+            }
+            if choice == Choice::No {
+                duel.take_mark(side, PlayerMark::OneMoreBattle);
+            }
+            duel.end_battle();
+        };
+        self.ask(side, Ask::NextBattle, Then::Go(Arc::new(answered)));
+    }
+
+    /// What follows on the battle phase.
+    pub(crate) fn after_battle(&mut self) {
+        self.drop_battle_marks();
+        if self.take_mark(self.active, PlayerMark::OneMoreBattle) {
+            self.begin_battle();
+        } else {
+            self.begin_phase(Phase::Main2);
         }
     }
 
