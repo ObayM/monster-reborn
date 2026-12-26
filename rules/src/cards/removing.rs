@@ -1,5 +1,10 @@
+use crate::card::Card;
+use crate::duel::Duel;
+use crate::effect::{on_flip, used, Act, Cost, Effect, Rules, Target, Targets, Use, EFFECT, NOTHING};
+use crate::table::Spot;
+use crate::ties::PlayerMark;
+use crate::worth::Change;
 use super::Cards;
-use crate::effect::{on_flip, Cost, Effect, Rules, EFFECT, NOTHING};
 
 pub const CARDS: Cards = &[
     ("Dark Magician of Chaos", Rules { empties_graveyards: true, ..NOTHING }),
@@ -131,7 +136,8 @@ fn pick_own_monsters(duel: &mut Duel, by: &Use, picked: Vec<Spot>, most: usize) 
     if picked.len() < most {
         duel.ask_spot_or_stop(by.user, by, left, !picked.is_empty(), move |duel, by, spot| {
             let picked = [&picked[..], &[spot]].concat();
-            duel.using().targets.extend(duel.card_at(spot).map(|card| Target { card, spot: Some(spot) }));
+            let target = duel.card_at(spot).map(|card| Target { card, spot: Some(spot) });
+            duel.using().targets.extend(target);
             pick_own_monsters(duel, by, picked, most);
         });
     }

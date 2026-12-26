@@ -1,9 +1,10 @@
-use super::destroying::is_set_monster;
-use super::Cards;
-use crate::card::{Frame, Kind};
+use crate::card::Kind;
 use crate::duel::{Duel, Event};
 use crate::effect::{on_flip, used, Act, Cost, Duty, Effect, Moment, Rules, Settling, Targets, EFFECT, NOTHING};
 use crate::table::Spot;
+use super::Cards;
+use super::destroying::is_set_monster;
+use super::names::has_effect;
 
 pub const CARDS: Cards = &[
     ("Mooyan Curry", used(Effect { target: Targets::Player, ..heal::<200>() })),

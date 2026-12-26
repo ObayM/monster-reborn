@@ -1,4 +1,4 @@
-use crate::card::Card;
+use crate::card::{Card, Frame, Kind};
 use crate::duel::Duel;
 use crate::table::Spot;
 
