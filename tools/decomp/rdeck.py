@@ -20,10 +20,13 @@ mon = [i for i in ok if 1 <= race(i) <= 20]
 plain, effect, fusion, ritual = ([i for i in mon if kind(i) == k] for k in range(4))
 spell, trap = [i for i in ok if race(i) == 22], [i for i in ok if race(i) == 21]
 poly = next(i for i in ok if name(i) == 'Polymerization')
+style = random.choice(('mixed', 'mixed', 'big', 'weak'))   # big: full hands and empty decks, weak: fights that end in a draw
 def deck():
-    if os.environ.get('NORMAL'):   # three of a card at most, sometimes a big deck, mostly small monsters
-        big = random.randint(0, 14); size = random.choice((40, 40, 40, 45, 60))
-        d = random.sample([i for i in plain if level(i) > 4] * 3, big) + random.sample([i for i in plain if level(i) <= 4] * 3, size - big)
+    if os.environ.get('NORMAL'):   # three of a card at most
+        big = random.choice((34, 37, 40, 40)) if style == 'big' else random.randint(0, 14); size = 40 if style == 'big' else random.choice((40, 40, 40, 45, 60))
+        small = [i for i in plain if level(i) <= 4 and 'Forbidden One' not in name(i)]   # only one of those is allowed
+        if style == 'weak': small = sorted(small, key=lambda i: prop[i] >> 9 & 511)[:20]
+        d = random.sample([i for i in plain if level(i) > 4] * 3, big) + random.sample(small * 3, size - big)
         random.shuffle(d)
         return d, []
     low, high = [i for i in effect if level(i) <= 4], [i for i in effect if level(i) > 4]

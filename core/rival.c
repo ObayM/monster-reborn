@@ -1,7 +1,7 @@
 /* YGO_RIVAL=<folder>: whoever watches the folder plays the CPU's side (tools/rival.py). The CPU player is switched off
  * and the game asks that side everything it would ask a person: menus, clicks on cards, dialogs and card lists. Each
  * question goes to ask.txt with every legal answer, next to state.bin, and the game waits for answer.txt.
- * YGO_RECORD=<file>: with YGO_RIVAL_RANDOM, writes down every question, the table it was asked at and the answer (rules/README.md) */
+ * YGO_RECORD=<file>: with YGO_RIVAL_RANDOM, writes down every question of one duel, the table it was asked at and the answer (rules/README.md) */
 #include "win.h"
 #include "../decomp/decomp.h"
 #include <sys/mman.h>
@@ -464,7 +464,7 @@ CDECLCALL uint32_t rival_step(void) {
     if (won && !over) ylog("rival: duel over, %s, life points %u and %u", won == 3 ? "a draw" : (won == 1) == (g_user == 0) ? "side 0 wins" : "side 1 wins", GAME_VAR(uint16_t, SIDE0), GAME_VAR(uint16_t, SIDE0 + SIDE_SIZE));
     if (won && !over && g_record) {
         fprintf(g_record, "E %d %u %u %u\n", won == 3 ? 2 : (won == 1) == (g_user == 0) ? 0 : 1, GAME_VAR(uint16_t, SIDE0), GAME_VAR(uint16_t, SIDE0 + SIDE_SIZE), TURN);
-        fflush(g_record);
+        exit(fclose(g_record));
     }
     over = won;
     return r;

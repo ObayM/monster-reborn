@@ -58,7 +58,11 @@ impl Duel {
                 self.add_summons(side, &mut moves);
                 for (zone, monster) in self[side].occupied() {
                     if !monster.position_locked {
-                        moves.push(if monster.position == Position::Set { Move::FlipSummon { zone } } else { Move::ChangePosition { zone } });
+                        moves.push(if monster.position == Position::Set {
+                            Move::FlipSummon { zone }
+                        } else {
+                            Move::ChangePosition { zone }
+                        });
                     }
                 }
                 if self.can_battle(side) {
@@ -146,6 +150,10 @@ impl Duel {
         monster.position = position;
         monster.position_locked = true;
         let card = monster.card;
-        self.events.push(if was_set { Event::TurnedUp { side, zone, card, position } } else { Event::ChangedPosition { side, zone, position } });
+        self.events.push(if was_set {
+            Event::TurnedUp { side, zone, card, position }
+        } else {
+            Event::ChangedPosition { side, zone, position }
+        });
     }
 }

@@ -1,8 +1,8 @@
 //! compare CARD_PROP.BIN RECORDING..: plays duels recorded from the original game (YGO_RECORD, see README.md) and
 //! checks at every question that the table and everything that can be done are the same.
 
-use rules::{Card, CardTable, Duel, Move, Outcome, Phase, Position, Side, Stats, Tributes};
-use std::collections::BTreeSet;
+use rules::{Card, CardTable, Duel, Event, Move, Outcome, Phase, Position, Side, Stats, Tributes};
+use std::collections::{BTreeMap, BTreeSet};
 use std::{env, fs, process};
 
 type Result<T> = std::result::Result<T, String>;
@@ -15,11 +15,12 @@ fn main() {
     });
     let cards = card_table(&props);
     let (mut duels, mut questions, mut different, mut unfinished) = (0, 0, 0, 0);
+    let mut seen = BTreeMap::new();
     for path in args {
         let text = String::from_utf8_lossy(&fs::read(&path).expect("recording")).into_owned();
         for (number, duel) in split_duels(&text).into_iter().enumerate() {
             duels += 1;
-            match compare(&cards, &duel, &mut questions) {
+            match compare(&cards, &duel, &mut questions, &mut seen) {
                 Ok(true) => {}
                 Ok(false) => unfinished += 1,
                 Err(why) => {
@@ -29,16 +30,17 @@ fn main() {
             }
         }
     }
+    println!("how often things happened: {seen:?}");
     println!("{duels} duels ({unfinished} not played to the end), {questions} questions, {different} duels different");
     process::exit((different > 0) as i32);
 }
 
 fn card_table(props: &[u8]) -> CardTable {
-    let stats = |p: &[u8]| {
-        let p = u32::from_le_bytes([p[0], p[1], p[2], p[3]]);
+    let stats = |bytes: &[u8; 4]| {
+        let p = u32::from_le_bytes(*bytes);
         Stats { level: (p >> 25 & 15) as u8, attack: (p >> 9 & 0x1ff) as u16 * 10, defense: (p & 0x1ff) as u16 * 10 }
     };
-    CardTable::new(props.chunks_exact(4).map(stats).collect())
+    CardTable::new(props.as_chunks().0.iter().map(stats).collect())
 }
 
 /// Something that could be clicked, or was: what, whose, the place and the number in it.
@@ -90,7 +92,8 @@ fn split_duels(text: &str) -> Vec<Recorded> {
             if !continues {
                 duels.push(Recorded::default());
             }
-            let question = Question { line: line + 1, turn, active: number(1), phase: number(2) as u8, seat: number(3), ..Question::default() };
+            let question =
+                Question { line: line + 1, turn, active: number(1), phase: number(2) as u8, seat: number(3), ..Question::default() };
             duels.last_mut().unwrap().questions.push(question);
             continue;
         }
@@ -185,7 +188,7 @@ impl Picking {
 }
 
 /// Whether the duel was played to its end, or what's different.
-fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize) -> Result<bool> {
+fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize, seen: &mut BTreeMap<&str, usize>) -> Result<bool> {
     let Some(first) = recorded.questions.first() else { return Ok(false) };
     let decks = [0, 1].map(|p| first.players[p].hand.iter().chain(&first.players[p].deck).copied().collect());
     let mut duel = Duel::new(cards.clone(), decks, side(first.active));
@@ -200,7 +203,11 @@ fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize) -> Res
         let moves = duel.legal_moves();
         let (offered, possible) = (offered(question), possible(&moves, &picking, question));
         if offered != possible {
-            return fail(format!("\"{}\" with {:?} picked\n  original {offered:?}\n  here     {possible:?}", question.text, picking.map(|p| (p.verb, p.picked))));
+            return fail(format!(
+                "\"{}\" with {:?} picked\n  original {offered:?}\n  here     {possible:?}",
+                question.text,
+                picking.map(|p| (p.verb, p.picked))
+            ));
         }
         let Some(answer) = &question.answer else { return Ok(false) };
         let chosen = match (question.kind.as_str(), answer.0.as_str()) {
@@ -250,6 +257,7 @@ fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize) -> Res
         if let Some(chosen) = chosen {
             picking = None;
             duel.play(chosen).map_err(|e| e.to_string())?;
+            count(&duel.take_events(), chosen, &duel, seen);
         }
     }
 
@@ -259,6 +267,39 @@ fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize) -> Res
         return Err(format!("the end\n  original {:?}\n  here     {here:?}", (outcome, life, turn)));
     }
     Ok(true)
+}
+
+fn count(events: &[Event], played: Move, duel: &Duel, seen: &mut BTreeMap<&str, usize>) {
+    let mut add = |what| *seen.entry(what).or_default() += 1;
+    let destroyed = events.iter().filter(|e| matches!(e, Event::Destroyed { .. })).count();
+    let flipped = events.iter().any(|e| matches!(e, Event::TurnedUp { .. }));
+    let hurt = events.iter().find_map(|e| if let Event::LostLife { side, .. } = e { Some(*side == duel.active()) } else { None });
+    match played {
+        Move::Summon { tributes: Tributes::None, .. } => add("summon"),
+        Move::Summon { tributes: Tributes::One(_), .. } => add("summon for one"),
+        Move::Summon { .. } => add("summon for two"),
+        Move::Set { tributes: Tributes::None, .. } => add("set"),
+        Move::Set { tributes: Tributes::One(_), .. } => add("set for one"),
+        Move::Set { .. } => add("set for two"),
+        Move::FlipSummon { .. } => add("flip summon"),
+        Move::ChangePosition { .. } => add("change position"),
+        Move::Discard { .. } => add("discard"),
+        Move::Attack { target: None, .. } => add("attack directly"),
+        Move::Attack { .. } => {
+            add(if flipped { "attack a set one" } else { "attack an open one" });
+            add(["  nobody destroyed", "  one destroyed", "  both destroyed"][destroyed]);
+            add(match hurt {
+                None => "  nobody hurt",
+                Some(true) => "  attacker hurt",
+                Some(false) => "  defender hurt",
+            });
+        }
+        _ => {}
+    }
+    if duel.outcome().is_some() {
+        let no_life = [Side::A, Side::B].iter().any(|&side| duel[side].life == 0);
+        add(if no_life { "won by life points" } else { "won by empty deck" });
+    }
 }
 
 fn different_table(duel: &Duel, question: &Question) -> Option<String> {

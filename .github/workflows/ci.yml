@@ -19,6 +19,13 @@ jobs:
       - name: Smoke check launcher CLI
         run: ./build/yugioh-legend-reborn --help
 
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the duel rules
+        run: cargo test --manifest-path rules/Cargo.toml
+
   web:
     runs-on: ubuntu-latest
     steps:
