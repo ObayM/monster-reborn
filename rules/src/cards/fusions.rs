@@ -1,10 +1,12 @@
 //! Fusion monsters, the spells that make them and the one that takes them apart.
+use super::fields::field;
 use super::Cards;
 use crate::card::{Card, Frame, Kind};
 use crate::duel::{Duel, Phase, Position, Side, ZONES};
 use crate::effect::{used, Act, Cost, Effect, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::question::{Ask, Choice};
 use crate::table::{Spot, Zone};
+use crate::worth::Change;
 
 /// Every fusion monster and what it's made of.
 const RECIPES: &[(&str, &[&str])] = &[
@@ -81,7 +83,7 @@ pub const CARDS: Cards = &[
                 ..FUSE
             }),
             is_shared: true,
-            ..used(EFFECT)
+            ..field(|_, _, _| Change::Nothing)
         },
     ),
     ("De-Fusion", used(Effect { target: Targets::OnTable(|duel, _, spot| is_fused(duel, spot)), run: take_apart, ..EFFECT })),
@@ -104,10 +106,12 @@ pub const CARDS: Cards = &[
         "Monster Eye",
         Rules {
             power: Some(Effect {
-                can_use: |duel, by| duel[by.user].life >= 1000 && polymerization_buried(duel, by.user).is_some(),
+                can_use: |duel, by| duel[by.user].life >= 1000 && polymerization_buried(duel, by.user),
                 cost: Cost::Other(|duel, by| duel.lose_life(by.user, 1000)),
                 run: |duel, by| {
-                    if let Some(card) = polymerization_buried(duel, by.user) {
+                    // the original looks for the cards with the numbers of the two spells, which are other ones
+                    let find = |name| duel[by.user].graveyard.iter().rev().copied().find(|&card| duel.name(card) == name);
+                    if let Some(card) = find("Giga Gagagigo").or_else(|| find("The Cheerful Coffin")) {
                         duel.graveyard_to_hand(card);
                     }
                 },
@@ -248,9 +252,8 @@ fn fuse(duel: &mut Duel, by: &Use, fusion: Card, picked: &[Spot]) {
     });
 }
 
-fn polymerization_buried(duel: &Duel, side: Side) -> Option<Card> {
-    let find = |name| duel[side].graveyard.iter().rev().copied().find(|&card| duel.name(card) == name);
-    find("Polymerization").or_else(|| find("Super Polymerization"))
+fn polymerization_buried(duel: &Duel, side: Side) -> bool {
+    duel[side].graveyard.iter().any(|&card| ["Polymerization", "Super Polymerization"].contains(&duel.name(card)))
 }
 
 fn is_fused(duel: &Duel, spot: Spot) -> bool {

@@ -57,7 +57,7 @@ pub const CARDS: Cards = &[
 const IGNORES_SPELLS: Rules = Rules { ignores_spells: Some(|duel, _| is_terrain(duel, "Umi")), ..NOTHING };
 
 /// There's only one field card for both players, so the other player's goes.
-const fn field(change: fn(&Duel, Spot, Spot) -> Change) -> Rules {
+pub(super) const fn field(change: fn(&Duel, Spot, Spot) -> Change) -> Rules {
     let effect = Effect {
         always_runs: true,
         run: |duel, by| {
