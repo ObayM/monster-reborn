@@ -63,7 +63,7 @@ pub struct State {
     pub put_on: Option<Side>,
     /// the card that put this one on a monster, which doesn't have to be an equip card
     pub laid_by: Option<Card>,
-    /// which card was put down first, the older ones have a lower number
+    /// which card was put down or turned up to be used first, the older ones have a lower number
     pub since: u32,
 }
 

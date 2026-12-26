@@ -393,8 +393,10 @@ impl Duel {
                 by.spot = self.lay_spell(side, hand, true);
             }
         }
-        if let Some(Some(spell)) = by.spot.and_then(|spot| self.spell_slot(spot)) {
+        let since = self.next_number();
+        if let Some(Some(spell)) = by.spot.and_then(|spot| self.spell_slot(spot)).filter(|slot| slot.is_some_and(|spell| !spell.face_up)) {
             spell.face_up = true;
+            spell.state.since = since;
         }
         // the original forgets by now what happened, and a card that needs that is stuck on the table
         if self.moments.is_empty() && by.moment.take().is_some() && !self.can_use(&by) {
