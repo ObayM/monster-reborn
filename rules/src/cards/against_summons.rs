@@ -1,7 +1,7 @@
 use super::destroying::destroy_all;
 use super::names::same_name;
 use super::{cannot_attack_now, duty, Cards};
-use crate::card::Card;
+use crate::card::{Card, Frame};
 use crate::duel::{Duel, Event};
 use crate::effect::{used, Act, Cost, Effect, How, Moment, Rules, Target, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
@@ -49,7 +49,9 @@ pub const CARDS: Cards = &[
                     let piles = player.deck.iter().rev().chain(player.fusions.iter().rev());
                     let same: Vec<Card> = hand.chain(piles).copied().filter(|&other| same_name(duel, other, *card)).collect();
                     same.into_iter().for_each(|card| duel.throw_away(card));
-                    duel.shuffle_deck(spot.side);
+                    if duel.printed(*card).frame != Frame::Fusion {
+                        duel.shuffle_deck(spot.side);
+                    }
                 },
                 ..EFFECT
             })
