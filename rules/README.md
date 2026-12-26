@@ -35,7 +35,7 @@ Rules {
 }
 ```
 
-`src/effect.rs` has all the parts a card can have, `src/actions.rs`, `src/question.rs` and `src/ties.rs` what they're written with: drawing, summoning, asking the player something, leaving a mark on a monster. A question gets its answer later, so asking is the last thing an effect does and what comes next goes into the closure. The rest of the rules never names a card.
+`src/rules.rs` has all the parts a card can have and `src/effect.rs` those of an effect. `src/actions.rs`, `src/question.rs` and `src/marks.rs` are what they're written with: drawing, summoning, asking the player something, leaving a mark on a monster. A question gets its answer later, so asking is the last thing an effect does and what comes next goes into the closure. The rest of the rules never names a card.
 
 ## Checking against the original
 

@@ -97,6 +97,7 @@ pub const CARDS: Cards = &[
     (
         "Ameba",
         Rules {
+            cannot_be_negated: true,
             watches: Some(|duel, own, event| {
                 if is_first_given_away(duel, own, event) {
                     duel.damage(own.side, 2000);
@@ -108,6 +109,7 @@ pub const CARDS: Cards = &[
     (
         "Griggle",
         Rules {
+            cannot_be_negated: true,
             watches: Some(|duel, own, event| {
                 if is_first_given_away(duel, own, event) {
                     duel.gain_life(own.side.other(), 3000);
