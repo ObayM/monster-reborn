@@ -4,8 +4,10 @@ mod against_attacks;
 mod against_cards;
 mod boosting;
 mod control;
+mod decks;
 mod destroying;
 mod destroying_spells;
+mod discarding;
 mod equips;
 mod fields;
 mod getting_cards;
@@ -16,6 +18,7 @@ mod names;
 mod negating;
 mod own_strength;
 mod positions;
+mod removing;
 mod returning;
 mod summoning;
 
@@ -29,8 +32,10 @@ const ALL: &[Cards] = &[
     against_cards::CARDS,
     boosting::CARDS,
     control::CARDS,
+    decks::CARDS,
     destroying::CARDS,
     destroying_spells::CARDS,
+    discarding::CARDS,
     equips::CARDS,
     fields::CARDS,
     getting_cards::CARDS,
@@ -40,6 +45,7 @@ const ALL: &[Cards] = &[
     negating::CARDS,
     own_strength::CARDS,
     positions::CARDS,
+    removing::CARDS,
     returning::CARDS,
     summoning::CARDS,
 ];

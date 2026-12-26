@@ -11,6 +11,7 @@ type DutyPlace = (u8, usize);
 #[derive(Clone)]
 pub(crate) enum Step {
     Draw,
+    EndDraw,
     BeginStandby,
     /// what cards do in the standby phase, at the end of the battle or in the end phase: the place in the order of the one that was last
     Duties(Option<DutyPlace>),
@@ -52,7 +53,10 @@ impl Duel {
     fn run_step(&mut self, step: Step) {
         match step {
             Step::Draw => {
-                self.draw(self.active);
+                self.draw_cards(self.active, 1);
+                self.step = Some(Step::EndDraw);
+            }
+            Step::EndDraw => {
                 self.happened(Moment::DrawPhaseOver);
                 self.step = Some(Step::BeginStandby);
             }
@@ -114,7 +118,7 @@ impl Duel {
     }
 
     fn settle_once(&mut self) -> bool {
-        if self.settle_negation() {
+        if self.settle_negation() || self.settle_cards() {
             return true;
         }
         for side in [self.active, self.active.other()] {
@@ -125,6 +129,17 @@ impl Duel {
         }
         let monsters: Vec<Spot> = self.monsters().collect();
         monsters.into_iter().any(|spot| self.settle_monster(spot))
+    }
+
+    fn settle_cards(&mut self) -> bool {
+        let settling = self.table().enumerate().filter(|&(_, spot)| self.is_face_up(spot)).filter_map(|(place, spot)| {
+            let card = self.card_at(spot)?;
+            let settles = self.rules(card).settles?;
+            Some((settles.order, place, settles.run, Use::new(card, spot.side, Some(spot), &EFFECT)))
+        });
+        let mut settling: Vec<_> = settling.collect();
+        settling.sort_by_key(|&(order, place, ..)| (order, place));
+        settling.into_iter().any(|(_, _, run, by)| run(self, &by))
     }
 
     /// Whoever has no life points or had to draw from an empty deck loses.
@@ -158,13 +173,6 @@ impl Duel {
         self.begin_phase(Phase::End);
         self.happened(Moment::EndPhase);
         self.step = Some(Step::Duties(None));
-    }
-
-    pub(crate) fn discard(&mut self, side: Side, hand: usize) {
-        let card = self[side].hand.remove(hand);
-        self.bury(card);
-        self.events.push(Event::Discarded { side, card });
-        self.happened(Moment::Discarded(card));
     }
 
     fn finish_turn(&mut self) {

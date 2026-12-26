@@ -1,0 +1,157 @@
+use crate::card::Card;
+use crate::chain::ChainStep;
+use crate::duel::{Duel, Event, Player, Side};
+use crate::effect::{Moment, On, Use};
+use crate::table::{Spot, Zone};
+
+/// Cards that go between hands, decks, graveyards and out of the duel.
+impl Duel {
+    pub fn draw_cards(&mut self, side: Side, count: usize) {
+        if count > 0 {
+            (0..count).for_each(|_| self.draw(side));
+            self.happened(Moment::Drew(side));
+        }
+    }
+
+    pub(crate) fn draw(&mut self, side: Side) {
+        match self[side].deck.pop_front() {
+            Some(card) => {
+                self[side].hand.push(card);
+                self.note(Event::Drew { side, card });
+            }
+            None => self[side].out_of_cards = true,
+        }
+    }
+
+    pub fn discard(&mut self, side: Side, hand: usize) {
+        if hand >= self[side].hand.len() {
+            return;
+        }
+        let card = self[side].hand.remove(hand);
+        self.note(Event::Discarded { side, card });
+        if self.bury(card) && card.owner == side && self.is_done_to(side) {
+            self.trigger(On::Discarded, card, side, None);
+        }
+        self.happened(Moment::Discarded(side));
+    }
+
+    pub fn discard_all(&mut self, side: Side) {
+        while !self[side].hand.is_empty() {
+            self.discard(side, 0);
+        }
+    }
+
+    pub fn discard_at_random(&mut self, side: Side) {
+        if let Some(hand) = self.random_in_hand(side) {
+            self.discard(side, hand);
+        }
+    }
+
+    pub fn random_in_hand(&mut self, side: Side) -> Option<usize> {
+        let count = self[side].hand.len();
+        (count > 0).then(|| self.roll(count))
+    }
+
+    /// The top cards of a deck go to the graveyard.
+    pub fn discard_from_deck(&mut self, side: Side, count: usize) {
+        for _ in 0..count {
+            let Some(card) = self[side].deck.pop_front() else { break };
+            if self.bury(card) && self.is_done_to(side) {
+                self.trigger(On::DiscardedFromDeck, card, side, None);
+            }
+        }
+        self.happened(Moment::DiscardedFromDeck(side));
+    }
+
+    pub fn remove_from_deck(&mut self, side: Side, count: usize) {
+        for _ in 0..count {
+            if let Some(card) = self[side].deck.pop_front() {
+                self.remove(card);
+            }
+        }
+    }
+
+    /// How many cards the player holds besides the one being used.
+    pub fn hand_besides(&self, by: &Use) -> usize {
+        let is_from_hand = matches!(by.spot, Some(Spot { zone: Zone::Hand(_), .. }));
+        self[by.user].hand.len() - is_from_hand as usize
+    }
+
+    /// Whether it's the opponent's card that does what happens to this player now.
+    pub(crate) fn is_done_to(&self, side: Side) -> bool {
+        let is_working = matches!(self.chain_step, Some(ChainStep::Work | ChainStep::Finish));
+        is_working && self.chain.last().is_some_and(|link| link.by.user != side)
+    }
+
+    /// Puts a card that's nowhere now into its owner's graveyard. Whether it got there.
+    pub(crate) fn bury(&mut self, card: Card) -> bool {
+        if self.working().any(|spot| self.rules_at(spot).is_some_and(|rules| rules.empties_graveyards)) {
+            self.remove(card);
+            return false;
+        }
+        self[card.owner].graveyard.push(card);
+        self.note(Event::Buried { card });
+        self.trigger(On::Buried, card, card.owner, None);
+        true
+    }
+
+    /// Takes a card out of the duel, from wherever it is but the table.
+    pub fn remove(&mut self, card: Card) {
+        self.leave_pile(card);
+        self[card.owner].removed.push(card);
+        self.note(Event::Removed { card });
+    }
+
+    /// Takes the topmost of the same cards, whichever was picked.
+    pub fn deck_to_hand(&mut self, side: Side, card: Card) {
+        let place = self[side].deck.iter().position(|other| other.id == card.id);
+        if let Some(card) = place.and_then(|place| self[side].deck.remove(place)) {
+            self.add_to_hand(side, card);
+        }
+    }
+
+    pub fn graveyard_to_hand(&mut self, card: Card) {
+        if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) {
+            self.add_to_hand(card.owner, card);
+        }
+    }
+
+    pub fn graveyard_to_deck_top(&mut self, card: Card) {
+        if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) {
+            self[card.owner].deck.push_front(card);
+        }
+    }
+
+    pub fn graveyard_into_deck(&mut self, side: Side) {
+        let graveyard = std::mem::take(&mut self[side].graveyard);
+        self[side].deck.extend(graveyard);
+        self.shuffle_deck(side);
+    }
+
+    /// The other player saw it, so the hand is shuffled.
+    pub(crate) fn add_to_hand(&mut self, side: Side, card: Card) {
+        self[side].hand.push(card);
+        self[side].shuffle_hand = true;
+        self.events.push(Event::ToHand { side, card });
+    }
+
+    /// Takes a card out of whichever pile or hand it's in.
+    pub(crate) fn leave_pile(&mut self, card: Card) -> bool {
+        self.players.iter_mut().any(|player| {
+            if let Some(place) = player.deck.iter().position(|&other| other == card) {
+                return player.deck.remove(place).is_some();
+            }
+            let Player { hand, graveyard, removed, fusions, .. } = player;
+            [hand, graveyard, removed, fusions].into_iter().any(|pile| {
+                let place = pile.iter().position(|&other| other == card);
+                place.map(|place| pile.remove(place)).is_some()
+            })
+        })
+    }
+
+    pub fn shuffle_deck(&mut self, side: Side) {
+        let player = &mut self.players[side as usize];
+        self.random.shuffle_cards(player.deck.make_contiguous());
+        self.events.push(Event::ShuffledDeck { side });
+    }
+}

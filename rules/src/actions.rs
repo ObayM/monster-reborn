@@ -1,17 +1,11 @@
 use crate::card::{Card, Kind, Stats};
-use crate::duel::{Duel, Event, Monster, Player, Position, Side, ZONES};
+use crate::duel::{Duel, Event, Monster, Position, Side, ZONES};
 use crate::effect::{Act, How, Moment, On, Use};
 use crate::question::{Ask, Choice};
 use crate::table::{Leaving, Spot, Zone};
 
 /// What cards do to the duel.
 impl Duel {
-    pub fn draw_cards(&mut self, side: Side, count: usize) {
-        for _ in 0..count {
-            self.draw(side);
-        }
-    }
-
     /// Damage by a card, not in battle.
     pub fn damage(&mut self, side: Side, amount: u16) {
         if amount > 0 {
@@ -66,53 +60,6 @@ impl Duel {
     fn monsters_in_deck(&self, side: Side, fits: impl Fn(Stats) -> bool) -> Vec<Card> {
         let fits = |&card: &Card| matches!(self.kind(card), Kind::Monster(stats) if fits(stats));
         self[side].deck.iter().copied().filter(fits).collect()
-    }
-
-    /// Takes the topmost of the same cards, whichever was picked.
-    pub fn deck_to_hand(&mut self, side: Side, card: Card) {
-        let place = self[side].deck.iter().position(|other| other.id == card.id);
-        if let Some(card) = place.and_then(|place| self[side].deck.remove(place)) {
-            self.add_to_hand(side, card);
-        }
-    }
-
-    pub fn graveyard_to_hand(&mut self, card: Card) {
-        if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) {
-            self.add_to_hand(card.owner, card);
-        }
-    }
-
-    pub fn graveyard_to_deck_top(&mut self, card: Card) {
-        if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) {
-            self[card.owner].deck.push_front(card);
-        }
-    }
-
-    /// The other player saw it, so the hand is shuffled.
-    pub(crate) fn add_to_hand(&mut self, side: Side, card: Card) {
-        self[side].hand.push(card);
-        self[side].shuffle_hand = true;
-        self.events.push(Event::ToHand { side, card });
-    }
-
-    /// Takes a card out of whichever pile or hand it's in.
-    fn leave_pile(&mut self, card: Card) -> bool {
-        self.players.iter_mut().any(|player| {
-            if let Some(place) = player.deck.iter().position(|&other| other == card) {
-                return player.deck.remove(place).is_some();
-            }
-            let Player { hand, graveyard, removed, fusions, .. } = player;
-            [hand, graveyard, removed, fusions].into_iter().any(|pile| {
-                let place = pile.iter().position(|&other| other == card);
-                place.map(|place| pile.remove(place)).is_some()
-            })
-        })
-    }
-
-    pub fn shuffle_deck(&mut self, side: Side) {
-        let player = &mut self.players[side as usize];
-        self.random.shuffle_cards(player.deck.make_contiguous());
-        self.events.push(Event::ShuffledDeck { side });
     }
 
     /// Brings a monster back to this player's side, in the position they pick.

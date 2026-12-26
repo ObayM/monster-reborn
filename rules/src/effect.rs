@@ -43,6 +43,12 @@ pub struct Rules {
     pub stays: bool,
     /// whether to ask about this card after a summon and the like. After an attack every card counts
     pub fits: fn(&Moment) -> bool,
+    /// what it does or counts the moment something happens while it works
+    pub watches: Option<fn(&mut Duel, Spot, Event)>,
+    /// what follows from that as soon as nothing else is going on
+    pub settles: Option<Settling>,
+    /// while it works cards go out of the duel instead of to a graveyard
+    pub empties_graveyards: bool,
 }
 
 pub type Makes = fn(&Duel, Spot, Spot) -> Option<Nature>;
@@ -66,6 +72,9 @@ pub const NOTHING: Rules = Rules {
     shields: false,
     stays: false,
     fits: |_| false,
+    watches: None,
+    settles: None,
+    empties_graveyards: false,
 };
 
 /// A spell or trap that only does something when it's used.
@@ -82,7 +91,7 @@ pub const fn on_flip(effect: Effect) -> Rules {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum On {
     Summoned,
-    /// it's switched to this position, not when it's turned up
+    /// it's switched to this position. Not when it's turned up, but a flip summon from defense position counts
     ToAttack,
     ToDefense,
     /// it goes from the table to the graveyard
@@ -97,6 +106,9 @@ pub enum On {
     /// the other player lost life points in a fight with it
     DealtDamage,
     OwnMonsterDealtDamage,
+    /// the opponent's card makes its owner discard it, or sends it from the deck to the graveyard
+    Discarded,
+    DiscardedFromDeck,
 }
 
 /// Something a card does every turn while it's face up. Cards with a lower order go first, those with the same
@@ -107,6 +119,14 @@ pub struct Duty {
     /// it does it from the graveyard instead
     pub in_graveyard: bool,
     pub run: fn(&mut Duel, &Use),
+}
+
+/// Something a card does by itself between other things. Cards with a lower order go first.
+#[derive(Clone, Copy)]
+pub struct Settling {
+    pub order: u8,
+    /// whether anything happened
+    pub run: fn(&mut Duel, &Use) -> bool,
 }
 
 #[derive(Clone, Copy)]
@@ -176,6 +196,8 @@ pub enum Cost {
     Tribute(usize, Fits),
     /// this if the player wants to. Otherwise the effect doesn't happen
     Offer(&'static Cost),
+    /// something else that `can_use` checks
+    Other(fn(&mut Duel, &Use)),
 }
 
 pub type Fits = fn(&Duel, &Use, Spot) -> bool;
@@ -283,7 +305,10 @@ pub enum Moment {
     GainedLife(Side),
     DestroyedInBattle(Card),
     LeftTable(Card),
-    Discarded(Card),
+    /// by this player
+    Discarded(Side),
+    DiscardedFromDeck(Side),
+    Drew(Side),
 }
 
 /// What a card can look at to decide something.

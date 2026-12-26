@@ -1,0 +1,149 @@
+use crate::card::Kind;
+use crate::duel::{Duel, Event, Side};
+use crate::effect::{on_flip, used, Cost, Effect, Moment, On, Rules, Settling, Use, EFFECT, NOTHING};
+use crate::table::{Spot, Zone};
+use super::Cards;
+
+pub const CARDS: Cards = &[
+    (
+        "Delinquent Duo",
+        used(Effect {
+            can_use: opponent_has_hand,
+            cost: Cost::Life(1000),
+            run: |duel, by| {
+                let other = by.user.other();
+                duel.discard_at_random(other);
+                duel.ask_discard(other, by, 1, |_, _| {});
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Confiscation",
+        used(Effect {
+            can_use: opponent_has_hand,
+            cost: Cost::Life(1000),
+            run: |duel, by| duel.ask_opponents_hand(by, |duel, by, hand| duel.discard(by.user.other(), hand)),
+            ..EFFECT
+        }),
+    ),
+    (
+        "Card Destruction",
+        used(Effect {
+            can_use: |duel, by| duel[by.user].deck.len() >= duel.hand_besides(by),
+            run: |duel, _| {
+                let sides = [duel.active(), duel.active().other()];
+                let counts = sides.map(|side| duel[side].hand.len());
+                for (side, count) in sides.into_iter().zip(counts) {
+                    (0..count).rev().for_each(|hand| duel.discard(side, hand));
+                }
+                draw_together(duel, sides, counts);
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Morphing Jar",
+        on_flip(Effect {
+            run: |duel, by| {
+                let sides = [by.user, by.user.other()];
+                for side in sides {
+                    duel.discard_all(side);
+                }
+                draw_together(duel, sides, [5, 5]);
+            },
+            ..EFFECT
+        }),
+    ),
+    ("The Cheerful Coffin", used(Effect { can_use: has_monster, run: |duel, by| discard_monsters(duel, by, 3), ..EFFECT })),
+    (
+        "Rigras Leever",
+        on_flip(Effect {
+            run: |duel, by| {
+                duel.ask_discard(by.user, by, 1, |duel, by| duel.ask_discard(by.user.other(), by, 1, |_, _| {}));
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Hiro's Shadow Scout",
+        on_flip(Effect {
+            run: |duel, by| {
+                let side = by.user.other();
+                let mut has_spells = false;
+                for _ in 0..3 {
+                    duel.draw(side);
+                    let drawn = duel[side].hand.len().saturating_sub(1);
+                    if duel[side].hand.get(drawn).is_some_and(|&card| matches!(duel.kind(card), Kind::Spell(_))) {
+                        duel.discard(side, drawn);
+                        has_spells = true;
+                    }
+                }
+                duel.together(|duel| {
+                    if !has_spells {
+                        duel.happened(Moment::Drew(side));
+                    }
+                });
+            },
+            ..EFFECT
+        }),
+    ),
+    ("Minar", Rules { on: &[(On::Discarded, Effect { run: |duel, by| duel.damage(by.user.other(), 1000), ..EFFECT })], ..NOTHING }),
+    (
+        "Broww, Huntsman of Dark World",
+        Rules { on: &[(On::Discarded, Effect { run: |duel, by| duel.draw_cards(by.user, 2), ..EFFECT })], ..NOTHING },
+    ),
+    (
+        "Magic Thorn",
+        Rules {
+            watches: Some(|duel, from, event| {
+                if matches!(event, Event::Discarded { side, card } if side != from.side && card.owner == side) {
+                    duel.count(from, from.side.other());
+                }
+            }),
+            settles: Some(Settling {
+                order: 2,
+                run: |duel, by| {
+                    let Some([a, b]) = duel.take_count(by) else { return false };
+                    duel.damage(by.user.other(), (a + b) as u16 * 500);
+                    true
+                },
+            }),
+            ..used(EFFECT)
+        },
+    ),
+];
+
+pub(super) fn opponent_has_hand(duel: &Duel, by: &Use) -> bool {
+    !duel[by.user.other()].hand.is_empty()
+}
+
+fn draw_together(duel: &mut Duel, sides: [Side; 2], counts: [usize; 2]) {
+    duel.together(|duel| {
+        for (side, count) in sides.into_iter().zip(counts) {
+            duel.draw_cards(side, count);
+        }
+    });
+}
+
+fn has_monster(duel: &Duel, by: &Use) -> bool {
+    duel[by.user].hand.iter().any(|&card| duel.kind(card).is_monster())
+}
+
+/// One, and then as many more as the player wants.
+fn discard_monsters(duel: &mut Duel, by: &Use, most: usize) {
+    let hand = duel[by.user].hand.iter().enumerate().filter(|(_, &card)| duel.kind(card).is_monster());
+    let monsters: Vec<Spot> = hand.map(|(hand, _)| Spot { side: by.user, zone: Zone::Hand(hand) }).collect();
+    duel.ask_spot(by.user, by, monsters, move |duel, by, spot| {
+        if let Zone::Hand(hand) = spot.zone {
+            duel.discard(by.user, hand);
+        }
+        if most > 1 && has_monster(duel, by) {
+            duel.ask_yes_or_no(by.user, by, move |duel, by, yes| {
+                if yes {
+                    discard_monsters(duel, by, most - 1);
+                }
+            });
+        }
+    });
+}

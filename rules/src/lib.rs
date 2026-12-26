@@ -16,6 +16,7 @@ mod duel;
 mod effect;
 mod fighting;
 mod moves;
+mod piles;
 mod question;
 mod random;
 mod table;

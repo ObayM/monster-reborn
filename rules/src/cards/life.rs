@@ -1,5 +1,6 @@
+use crate::duel::Event;
+use crate::effect::{used, Cost, Duty, Effect, Rules, Settling, Targets, EFFECT, NOTHING};
 use super::Cards;
-use crate::effect::{used, Cost, Duty, Effect, Rules, Targets, EFFECT, NOTHING};
 
 pub const CARDS: Cards = &[
     ("Mooyan Curry", used(Effect { target: Targets::Player, ..heal::<200>() })),
@@ -20,6 +21,35 @@ pub const CARDS: Cards = &[
     ),
     ("Gift of The Mystical Elf", used(Effect { run: |duel, by| duel.gain_life(by.user, duel.monsters().count() as u16 * 300), ..EFFECT })),
     ("Hysteric Fairy", Rules { power: Some(Effect { cost: ANY_TWO, run: |duel, by| duel.gain_life(by.user, 1000), ..EFFECT }), ..NOTHING }),
+    (
+        "Restructer Revolution",
+        used(Effect {
+            can_use: |duel, by| !duel[by.user.other()].hand.is_empty(),
+            run: |duel, by| duel.damage(by.user.other(), duel[by.user.other()].hand.len() as u16 * 200),
+            ..EFFECT
+        }),
+    ),
+    (
+        "Coffin Seller",
+        Rules {
+            watches: Some(|duel, from, event| {
+                if let Event::Buried { card } = event {
+                    duel.count(from, card.owner);
+                }
+            }),
+            settles: Some(Settling {
+                order: 3,
+                run: |duel, by| {
+                    let Some(counts) = duel.take_count(by) else { return false };
+                    for side in [duel.active(), duel.active().other()] {
+                        duel.damage(side, counts[side as usize] as u16 * 300);
+                    }
+                    true
+                },
+            }),
+            ..used(EFFECT)
+        },
+    ),
     (
         "White Magician Pikeru",
         Rules {

@@ -233,6 +233,14 @@ pub enum Event {
         side: Side,
         card: Card,
     },
+    /// it's in its owner's graveyard now, after one of the above or from the deck
+    Buried {
+        card: Card,
+    },
+    /// it's out of the duel now
+    Removed {
+        card: Card,
+    },
     Ended(Outcome),
 }
 
@@ -357,16 +365,6 @@ impl Duel {
     /// Everything that happened since the last call.
     pub fn take_events(&mut self) -> Vec<Event> {
         std::mem::take(&mut self.events)
-    }
-
-    pub(crate) fn draw(&mut self, side: Side) {
-        match self[side].deck.pop_front() {
-            Some(card) => {
-                self[side].hand.push(card);
-                self.events.push(Event::Drew { side, card });
-            }
-            None => self[side].out_of_cards = true,
-        }
     }
 
     pub(crate) fn lose_life(&mut self, side: Side, amount: u16) {

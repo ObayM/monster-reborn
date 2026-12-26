@@ -1,7 +1,7 @@
 use crate::card::{Kind, Race};
 use crate::chain::Window;
 use crate::duel::{Duel, Event, Phase, Position, Side, ZONES};
-use crate::effect::{Act, How, Moment};
+use crate::effect::{Act, How, Moment, On};
 use crate::question::{Ask, Choice, Then};
 use crate::table::{Leaving, Spot, Zone};
 use std::fmt;
@@ -181,10 +181,14 @@ impl Duel {
                 Move::Set { hand, .. } => self.set_spell(hand),
                 Move::FlipSummon { zone } => {
                     let spot = Spot::monster(side, zone);
+                    let was_in_defense = self.monster(spot).is_some_and(|monster| !monster.position.is_attack());
                     self.turn_up(spot, Position::Attack);
                     self.lock_position(spot);
                     if let Some(card) = self.card_at(spot) {
                         self.happened(Moment::Summoned { spot, card, how: How::Flip });
+                        if was_in_defense {
+                            self.trigger(On::ToAttack, card, side, Some(spot));
+                        }
                         self.start_flip_effect(card, spot);
                     }
                 }
@@ -226,6 +230,7 @@ impl Duel {
             (Then::Option, Move::Choose(Choice::Option(option))) => self.chain[self.picking_for].by.option = option,
             (Then::MoreTargets, Move::Choose(choice)) => self.pick_more_targets(choice == Choice::Yes),
             (Then::Go(then), Move::Choose(choice)) => then(self, choice),
+            (Then::Go(then), Move::Discard { hand }) => then(self, Choice::Spot(Spot { side, zone: Zone::Hand(hand) })),
             (Then::AttackTarget, Move::Choose(Choice::Spot(target))) => self.aim(Some(target)),
             (Then::AttackTarget, _) => self.give_up_attack(),
             _ => {}

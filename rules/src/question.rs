@@ -1,7 +1,7 @@
 use crate::card::{Card, Race};
 use crate::duel::{Duel, Position, Side};
 use crate::effect::{Cost, Use};
-use crate::table::Spot;
+use crate::table::{Spot, Zone};
 use std::sync::Arc;
 
 /// Something a player has to decide before the duel goes on. Without one it's the turn player's move.
@@ -99,6 +99,49 @@ impl Duel {
         self.ask_for(side, by, Ask::Card(cards), move |duel, by, choice| {
             if let Choice::Card(card) = choice {
                 then(duel, by, card);
+            }
+        });
+    }
+
+    /// Makes a player discard so many cards of their choice, or all there are.
+    pub fn ask_discard(
+        &mut self,
+        side: Side,
+        by: &Use,
+        count: usize,
+        then: impl Fn(&mut Duel, &Use) + Clone + Send + Sync + 'static,
+    ) {
+        if count == 0 || self[side].hand.is_empty() {
+            return then(self, by);
+        }
+        self.ask_for(side, by, Ask::Discard, move |duel, by, choice| {
+            if let Choice::Spot(Spot { zone: Zone::Hand(hand), .. }) = choice {
+                duel.discard(side, hand);
+                duel.ask_discard(side, by, count - 1, then.clone());
+            }
+        });
+    }
+
+    /// Lets the user pick a card of the opponent's hand, which is shuffled then.
+    pub fn ask_opponents_hand(&mut self, by: &Use, then: impl Fn(&mut Duel, &Use, usize) + Send + Sync + 'static) {
+        let side = by.user.other();
+        self[side].shuffle_hand = true;
+        let cards = (0..self[side].hand.len()).map(|hand| Spot { side, zone: Zone::Hand(hand) }).collect();
+        self.ask_spot(by.user, by, cards, move |duel, by, spot| {
+            if let Zone::Hand(hand) = spot.zone {
+                then(duel, by, hand);
+            }
+        });
+    }
+
+    /// Lets a player pick one of these places.
+    pub fn ask_spot(&mut self, side: Side, by: &Use, spots: Vec<Spot>, then: impl Fn(&mut Duel, &Use, Spot) + Send + Sync + 'static) {
+        if spots.is_empty() {
+            return;
+        }
+        self.ask_for(side, by, Ask::Target(spots.into_iter().map(Choice::Spot).collect()), move |duel, by, choice| {
+            if let Choice::Spot(spot) = choice {
+                then(duel, by, spot);
             }
         });
     }

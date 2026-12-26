@@ -1,10 +1,10 @@
-use super::names::{is_named, same_name};
-use super::Cards;
-use crate::card::Race;
+use crate::card::{Card, Race};
 use crate::duel::{Duel, Position, Side};
 use crate::effect::{used, Moment, Rules, EFFECT, NOTHING};
 use crate::table::Spot;
 use crate::worth::Change;
+use super::Cards;
+use super::names::{is_named, same_name};
 
 pub const CARDS: Cards = &[
     ("Machine King", itself(|duel, _| Change::Add(100 * with_race(duel, Race::Machine), 0))),
@@ -17,6 +17,38 @@ pub const CARDS: Cards = &[
             let harpies = [Side::A, Side::B].map(|side| own(duel, side, "Harpie Lady") + own(duel, side, "Cyber Harpie Lady"));
             let more = 300 * harpies.iter().sum::<i32>();
             Change::Add(more, more)
+        }),
+    ),
+    ("Red-Eyes Darkness Dragon", itself(|duel, spot| Change::Add(100 * buried(duel, spot.side, |_, _| true), 0))),
+    (
+        "Buster Blader",
+        itself(|duel, spot| {
+            let other = spot.side.other();
+            let is_dragon = |spot: &Spot| spot.side == other && duel.is_face_up(*spot) && duel.race(*spot) == Race::Dragon;
+            let dead = buried(duel, other, |duel, card| duel.printed(card).race == Race::Dragon);
+            Change::Add(500 * (dead + duel.monsters().filter(is_dragon).count() as i32), 0)
+        }),
+    ),
+    (
+        "Dark Magician Girl",
+        itself(|duel, _| {
+            const MASTERS: &[&str] = &["Dark Magician", "Magician of Black Chaos", "Skilled Dark Magician", "Dark Eradicator Warlock"];
+            let masters = [Side::A, Side::B].map(|side| buried(duel, side, |duel, card| MASTERS.contains(&duel.name(card))));
+            Change::Add(300 * masters.iter().sum::<i32>(), 0)
+        }),
+    ),
+    (
+        "Muka Muka",
+        itself(|duel, spot| {
+            let more = 300 * duel[spot.side].hand.len() as i32;
+            Change::Add(more, more)
+        }),
+    ),
+    (
+        "Infernal Incinerator",
+        itself(|duel, spot| {
+            let less = -400 * duel[spot.side].hand.len() as i32;
+            Change::Add(less, less)
         }),
     ),
     (
@@ -56,6 +88,11 @@ pub const CARDS: Cards = &[
 /// A monster that's worth more or less than it says.
 const fn itself(own_change: fn(&Duel, Spot) -> Change) -> Rules {
     Rules { own_change: Some(own_change), ..NOTHING }
+}
+
+/// How many monsters that fit lie in a player's graveyard.
+fn buried(duel: &Duel, side: Side, fits: fn(&Duel, Card) -> bool) -> i32 {
+    duel[side].graveyard.iter().filter(|&&card| duel.kind(card).is_monster() && fits(duel, card)).count() as i32
 }
 
 fn with_race(duel: &Duel, race: Race) -> i32 {

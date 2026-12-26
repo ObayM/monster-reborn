@@ -1,7 +1,7 @@
-use super::Cards;
 use crate::duel::Duel;
-use crate::effect::{on_flip, used, Effect, Targets, Use, EFFECT};
+use crate::effect::{on_flip, used, Effect, On, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
+use super::Cards;
 
 pub const CARDS: Cards = &[
     (
@@ -20,7 +20,19 @@ pub const CARDS: Cards = &[
             ..EFFECT
         }),
     ),
+    ("Evilswarm Hraesvelg", on_flip(return_one(|duel, _, spot| duel.monster(spot).is_some()))),
+    (
+        "Crass Clown",
+        Rules {
+            on: &[(On::ToAttack, return_one(|duel, by, spot| spot.side != by.user && duel.monster(spot).is_some()))],
+            ..NOTHING
+        },
+    ),
 ];
+
+const fn return_one(fits: fn(&Duel, &Use, Spot) -> bool) -> Effect {
+    Effect { target: Targets::OnTable(fits), run: |duel, by| duel.return_to_hand(&duel.all_targets(by)), ..EFFECT }
+}
 
 fn other_spells(duel: &Duel, by: &Use) -> Vec<Spot> {
     duel.spells().filter(|&spot| by.spot != Some(spot)).collect()

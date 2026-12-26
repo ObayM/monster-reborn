@@ -1,9 +1,9 @@
-use super::names::counts_as;
-use super::Cards;
 use crate::card::Race;
 use crate::duel::Duel;
 use crate::effect::{on_flip, used, Cost, Effect, Fits, How, Moment, On, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
+use super::Cards;
+use super::names::counts_as;
 
 pub const CARDS: Cards = &[
     ("Dark Hole", used(destroy_all(|duel, _, spot| duel.monster(spot).is_some()))),
@@ -22,6 +22,24 @@ pub const CARDS: Cards = &[
         used(Effect {
             can_use: |duel, by| duel.working().any(|spot| spot.side == by.user && counts_as(duel, spot, "Dark Magician")),
             ..destroy_one(opponents_monster)
+        }),
+    ),
+    (
+        "Tribute to The Doomed",
+        used(Effect {
+            cost: Cost::Discard(1),
+            target: Targets::OnTable(|duel, _, spot| duel.monster(spot).is_some()),
+            run: destroy_target,
+            ..EFFECT
+        }),
+    ),
+    (
+        "Final Destiny",
+        used(Effect {
+            can_use: |duel, _| duel.table().any(|spot| duel.card_at(spot).is_some()),
+            cost: Cost::Discard(5),
+            run: |duel, _| duel.destroy_where(|_, _| true),
+            ..EFFECT
         }),
     ),
     (

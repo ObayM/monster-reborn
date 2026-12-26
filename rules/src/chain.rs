@@ -191,13 +191,13 @@ impl Duel {
     }
 
     pub(crate) fn can_pay(&self, by: &Use, cost: Cost) -> bool {
-        let from_hand = matches!(by.spot, Some(Spot { zone: Zone::Hand(_), .. }));
         match cost {
             Cost::Free => true,
             Cost::Life(amount) => self[by.user].life > amount,
-            Cost::Discard(count) => self[by.user].hand.len() >= count + from_hand as usize,
+            Cost::Discard(count) => self.hand_besides(by) >= count,
             Cost::Tribute(count, _) => self.tributes(by, cost).len() >= count,
             Cost::Offer(cost) => self.can_pay(by, *cost),
+            Cost::Other(_) => true,
         }
     }
 
@@ -209,6 +209,7 @@ impl Duel {
             Cost::Tribute(count, _) => self.ask(by.user, Ask::Tribute(self.tributes(by, cost)), Then::Pay(count - 1)),
             Cost::Offer(cost) if self.can_pay(by, *cost) => self.ask(by.user, Ask::YesOrNo(by.card), Then::PayOffer(cost)),
             Cost::Offer(_) => self.chain[self.picking_for].is_dropped = true,
+            Cost::Other(pay) => pay(self, by),
         }
     }
 

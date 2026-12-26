@@ -35,8 +35,12 @@ pub struct State {
     pub was_used: bool,
     /// it attacked this turn and got as far as the fight
     pub has_fought: bool,
+    /// it's on its way off the table
+    pub leaving: bool,
     /// how many turns it has counted
     pub turns: u8,
+    /// how often what it waits for has happened, for each player
+    pub counted: [u8; 2],
     /// what was picked for it
     pub declared: Option<Nature>,
     /// which card was put down first, the older ones have a lower number
@@ -133,7 +137,7 @@ impl Duel {
 
     /// Whether what the card does while it lies there counts now.
     pub fn works(&self, spot: Spot) -> bool {
-        self.is_face_up(spot) && self.state(spot).is_some_and(|state| !state.in_use && !state.negated)
+        self.is_face_up(spot) && self.state(spot).is_some_and(|state| !state.in_use && !state.negated && !state.leaving)
     }
 
     pub fn working(&self) -> impl Iterator<Item = Spot> + '_ {
@@ -146,7 +150,7 @@ impl Duel {
             let negates = self.rules_at(from).and_then(|rules| rules.negates);
             negates.is_some_and(|negates| {
                 self.is_face_up(from)
-                    && self.state(from).is_some_and(|state| !state.in_use)
+                    && self.state(from).is_some_and(|state| !state.in_use && !state.leaving)
                     && negates(self, from, spot)
                     && !self.is_negated(from)
             })
@@ -210,12 +214,14 @@ impl Duel {
     }
 
     fn take_all_off_table(&mut self, spots: &[Spot], why: Leaving) {
-        if spots.iter().all(|&spot| self.card_at(spot).is_none()) {
+        let spots: Vec<Spot> = spots.iter().copied().filter(|&spot| self.can_leave(spot, why)).collect();
+        if spots.is_empty() {
             return;
         }
+        self.mark_leaving(&spots);
         self.together(|duel| {
             for spot in duel.table().filter(|spot| spots.contains(spot)) {
-                duel.take_off_table(spot, why, spots);
+                duel.take_off_table(spot, why, &spots);
             }
         });
     }
@@ -227,11 +233,8 @@ impl Duel {
 
     /// Takes a card off the table and destroys the cards equipped to it. Those among `later` have their own turn.
     pub(crate) fn take_off_table(&mut self, spot: Spot, why: Leaving, later: &[Spot]) {
-        let Some(card) = self.card_at(spot) else { return };
-        // it was used and goes to the graveyard when the chain is over
-        if why == Leaving::ToHand && self.used_up.contains(&(spot, card)) {
-            return;
-        }
+        let Some(card) = self.card_at(spot).filter(|_| self.can_leave(spot, why)) else { return };
+        self.mark_leaving(&[spot]);
         let mut ties = Vec::new();
         if let Zone::Monster(zone) = spot.zone {
             ties = self[spot.side].monsters[zone].take().map(|monster| monster.ties).unwrap_or_default();
@@ -244,22 +247,39 @@ impl Duel {
         self.put_away(spot, card, ties, why, later);
     }
 
+    /// A card that was used already goes to the graveyard when the chain is over, nowhere else.
+    fn can_leave(&self, spot: Spot, why: Leaving) -> bool {
+        self.card_at(spot).is_some_and(|card| why != Leaving::ToHand || !self.used_up.contains(&(spot, card)))
+    }
+
+    /// What these cards do doesn't count any more when they leave.
+    fn mark_leaving(&mut self, spots: &[Spot]) {
+        for &spot in spots {
+            if let Some(state) = self.state_mut(spot) {
+                state.leaving = true;
+            }
+        }
+        self.settle_negation();
+    }
+
     /// The rest of a card leaving the table, once its place is empty.
     pub(crate) fn put_away(&mut self, spot: Spot, card: Card, ties: Vec<Tie>, why: Leaving, later: &[Spot]) {
         if why == Leaving::ToHand {
             self.add_to_hand(card.owner, card);
         } else {
-            self.bury(card);
             self.events.push(match why {
                 Leaving::Tributed => Event::Tributed { spot, card },
                 Leaving::UsedUp => Event::UsedUp { spot, card },
                 _ => Event::Destroyed { spot, card },
             });
-            if why != Leaving::Negated {
+            let is_buried = self.bury(card);
+            if is_buried && why != Leaving::Negated {
                 self.trigger(On::LeftTable, card, card.owner, None);
             }
             if why == Leaving::DestroyedInBattle {
-                self.trigger(On::BeatenInBattle, card, card.owner, None);
+                if is_buried {
+                    self.trigger(On::BeatenInBattle, card, card.owner, None);
+                }
                 self.happened(Moment::DestroyedInBattle(card));
             } else if why != Leaving::UsedUp {
                 self.happened(Moment::LeftTable(card));
@@ -274,10 +294,30 @@ impl Duel {
         }
     }
 
-    /// Puts a card in its owner's graveyard.
-    pub(crate) fn bury(&mut self, card: Card) {
-        self[card.owner].graveyard.push(card);
-        self.trigger(On::Buried, card, card.owner, None);
+    /// Shows what happened, to the cards that wait for it too.
+    pub(crate) fn note(&mut self, event: Event) {
+        self.events.push(event);
+        let watching: Vec<Spot> = self.working().filter(|&spot| self.rules_at(spot).is_some_and(|rules| rules.watches.is_some())).collect();
+        for spot in watching {
+            if let Some(watches) = self.rules_at(spot).and_then(|rules| rules.watches) {
+                watches(self, spot, event);
+            }
+        }
+    }
+
+    /// Counts one more for this card.
+    pub fn count(&mut self, spot: Spot, side: Side) {
+        if let Some(state) = self.state_mut(spot) {
+            let counted = &mut state.counted[side as usize];
+            *counted = counted.saturating_add(1);
+        }
+    }
+
+    /// Begins to count anew. Nothing if there wasn't anything or the card doesn't work.
+    pub fn take_count(&mut self, by: &Use) -> Option<[u8; 2]> {
+        let spot = by.spot?;
+        let counted = std::mem::take(&mut self.state_mut(spot)?.counted);
+        (counted != [0, 0] && self.works(spot)).then_some(counted)
     }
 
     /// Starts what the card does when this happens to it.
