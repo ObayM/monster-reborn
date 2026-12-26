@@ -19,6 +19,11 @@ const POT: CardId = 15;
 const PROHIBITION: CardId = 16;
 const ORDER: CardId = 17;
 const PIECES: [CardId; 5] = [18, 19, 20, 21, 22];
+const PETIT_MOTH: CardId = 23;
+const COCOON: CardId = 24;
+const SCARY_MOTH: CardId = 25;
+const GREAT_MOTH: CardId = 26;
+const GREATEST_MOTH: CardId = 27;
 
 fn cards() -> CardTable {
     let monster = |name, attack, defense| {
@@ -54,6 +59,11 @@ fn cards() -> CardTable {
         monster("Left Leg of the Forbidden One", 200, 300),
         monster("Right Arm of the Forbidden One", 200, 300),
         monster("Right Leg of the Forbidden One", 200, 300),
+        monster("Petit Moth", 300, 200),
+        monster("Cocoon of Evolution", 0, 2000),
+        monster("Scary Moth", 2300, 1800),
+        monster("Great Moth", 2600, 2500),
+        monster("Perfectly Ultimate Great Moth", 3500, 3000),
     ])
 }
 
@@ -103,7 +113,7 @@ fn prohibit(duel: &mut Duel, id: CardId) {
 fn plays(duel: &Duel, id: CardId) -> Vec<Move> {
     let place = in_hand(duel, duel.active(), id);
     let is_with_it = |a_move: &Move| match *a_move {
-        Move::Summon { hand, .. } | Move::Set { hand, .. } => hand == place,
+        Move::Summon { hand, .. } | Move::Set { hand, .. } | Move::SummonItself { hand, .. } => hand == place,
         Move::Activate { spot } => spot.zone == Zone::Hand(place),
         _ => false,
     };
@@ -365,4 +375,24 @@ fn a_part_of_exodia_isnt_enough() {
     let [head, left_arm, left_leg, right_arm, _] = PIECES;
     let duel = duel([&[head, left_arm, left_leg, right_arm, head], &[]]);
     assert_eq!(duel.outcome(), None);
+}
+
+#[test]
+fn a_moth_grows_in_its_cocoon() {
+    let own = [FILLER, FILLER, FILLER, PETIT_MOTH, COCOON, FILLER, FILLER, FILLER, SCARY_MOTH, GREAT_MOTH, GREATEST_MOTH];
+    let mut duel = duel([&own, &[]]);
+    summon(&mut duel, PETIT_MOTH);
+    next_turn(&mut duel);
+    next_turn(&mut duel);
+    activate(&mut duel, COCOON);
+    target(&mut duel, Spot::monster(Side::A, 0));
+    for (moth, turn) in [(SCARY_MOTH, 6), (GREAT_MOTH, 10), (GREATEST_MOTH, 14)] {
+        while duel.turn() < turn {
+            if duel.active() == Side::A && duel[Side::A].hand.iter().any(|card| card.id == moth) {
+                assert_eq!(plays(&duel, moth), []);
+            }
+            next_turn(&mut duel);
+        }
+        assert_eq!(plays(&duel, moth).len(), 2);
+    }
 }
