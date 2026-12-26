@@ -1,9 +1,9 @@
-use super::Cards;
 use crate::card::Race;
 use crate::duel::{Duel, Side};
 use crate::effect::{used, Act, Cost, Effect, Equip, Moment, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
 use crate::worth::Change;
+use super::Cards;
 
 pub const CARDS: Cards = &[
     ("Rush Recklessly", boost(Effect { run: |duel, by| mark_target(duel, by, Change::Add(700, 0)), ..FACE_UP_MONSTER })),
@@ -25,6 +25,14 @@ pub const CARDS: Cards = &[
             can_use: |duel, by| !face_up(duel, by.user.other()).is_empty(),
             run: |duel, by| roll_for(duel, by, by.user.other(), -100),
             ..EFFECT
+        }),
+    ),
+    (
+        "Deal of Phantom",
+        boost(Effect {
+            can_use: |duel, by| buried_monsters(duel, by) > 0,
+            run: |duel, by| mark_target(duel, by, Change::Add(buried_monsters(duel, by) * 100, 0)),
+            ..FACE_UP_MONSTER
         }),
     ),
     ("Reverse Trap", boost(Effect { run: |duel, _| duel.reverse_changes(), ..EFFECT })),
@@ -191,4 +199,8 @@ fn own_machines(duel: &Duel, by: &Use) -> Vec<Spot> {
 fn roll_for(duel: &mut Duel, by: &Use, side: Side, points: i32) {
     let more = (duel.roll(6) as i32 + 1) * points;
     face_up(duel, side).into_iter().for_each(|spot| duel.mark(by, spot, Change::Add(more, more)));
+}
+
+fn buried_monsters(duel: &Duel, by: &Use) -> i32 {
+    duel[by.user].graveyard.iter().filter(|&&card| duel.kind(card).is_monster()).count() as i32
 }

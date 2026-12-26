@@ -2,7 +2,8 @@ use crate::battle::FightStep;
 use crate::duel::{Duel, Event, Outcome, Phase, Side, HAND_LIMIT};
 use crate::effect::{Duty, Moment, Use, EFFECT};
 use crate::question::{Ask, Then};
-use crate::table::Spot;
+use crate::table::{Spot, Zone};
+use crate::ties::PlayerMark;
 
 /// The order of a card's duty, and where it lies.
 type DutyPlace = (u8, usize);
@@ -138,7 +139,12 @@ impl Duel {
         });
         let doomed = self.monsters().find(|&spot| self.is_doomed(spot));
         let doom = doomed.and_then(|spot| Some(((DOOM.order, 0), Use::new(self.card_at(spot)?, spot.side, Some(spot), &EFFECT), &DOOM)));
-        duties.chain(doom).filter(|(place, ..)| Some(*place) > last).min_by_key(|(place, ..)| *place)
+        let stolen = self.players.iter().flat_map(|player| &player.marks).find_map(|&(mark, _)| match mark {
+            PlayerMark::Stole(card) if phase == Phase::End => Some(card),
+            _ => None,
+        });
+        let give_back = stolen.map(|card| ((RETURN.order, 0), Use::new(card, self.active, None, &EFFECT), &RETURN));
+        duties.chain(doom).chain(give_back).filter(|(place, ..)| Some(*place) > last).min_by_key(|(place, ..)| *place)
     }
 
     /// What follows by itself from how the table looks: cards that stop working, equips that don't fit any more,
@@ -179,12 +185,23 @@ impl Duel {
         settling.into_iter().any(|(_, _, run, by)| run(self, &by))
     }
 
-    /// Whoever has no life points or had to draw from an empty deck loses.
+    /// Whoever had to draw from an empty deck loses, or whose opponent has cards that win, or who has no life points, in this order.
     fn is_won(&mut self) -> bool {
         if self.outcome.is_none() {
             let sides = [Side::A, Side::B];
-            let on_table = |side: Side, wins: fn(&Duel, Side) -> bool| {
-                self.working().any(|spot| spot.side == side && self.rules_at(spot).and_then(|rules| rules.wins) == Some(wins))
+            let wins = |spot: Spot| self.rules_at(spot).and_then(|rules| rules.wins).is_some_and(|wins| wins(self, spot));
+            let in_hand = |side: Side| (0..self[side].hand.len()).any(|hand| wins(Spot { side, zone: Zone::Hand(hand) }));
+            let on_table = |side: Side| self.working().any(|spot| spot.side == side && wins(spot));
+            let ways = [
+                sides.map(|side| self[side].out_of_cards),
+                sides.map(|side| in_hand(side.other())),
+                sides.map(|side| on_table(side.other())),
+                sides.map(|side| self[side].life == 0),
+            ];
+            self.outcome = match ways.into_iter().find(|lost| lost.contains(&true)) {
+                None => None,
+                Some([true, true]) => Some(Outcome::Draw),
+                Some([a_lost, _]) => Some(Outcome::Won(if a_lost { Side::B } else { Side::A })),
             };
             self.events.extend(self.outcome.map(Event::Ended));
         }

@@ -522,7 +522,7 @@ impl Duel {
             self.together(|duel| match beaten.iter().position(|(spot, _)| *spot == fighter.spot) {
                 Some(place) => {
                     let (spot, monster) = beaten.remove(place);
-                    duel.put_away(spot, monster.card, monster.ties, Leaving::Removed, &[]);
+                    duel.put_away(spot, monster.card, Some(monster), Leaving::Removed, &[]);
                 }
                 None if duel.is_still_there(&fighter) => duel.take_off_table(fighter.spot, Leaving::Removed, &[]),
                 None => {}

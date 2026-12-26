@@ -229,11 +229,21 @@ impl Duel {
     /// Lays a spell or trap from the hand on the table. A player has only one field card, the old one goes.
     pub(crate) fn lay_spell(&mut self, side: Side, hand: usize, face_up: bool) -> Option<Spot> {
         let spot = self.spell_room(side, self[side].hand[hand])?;
-        self.pay_toll(side);
         let card = self[side].hand.remove(hand);
         if spot.zone == Zone::Field {
             self.destroy(&[spot]);
         }
+        self.pay_toll(side);
+        self.put_spell(spot, card, face_up)
+    }
+
+    /// Lays a spell or trap from the hand or the deck face up on the table, without using it.
+    pub fn lay_open(&mut self, side: Side, card: Card) -> Option<Spot> {
+        let spot = self.spell_room(side, card).filter(|_| self.leave_pile(card))?;
+        self.put_spell(spot, card, true)
+    }
+
+    fn put_spell(&mut self, spot: Spot, card: Card, face_up: bool) -> Option<Spot> {
         let ready = !face_up && matches!(self.kind(card), Kind::Spell(spell) if spell != Spell::Quick);
         let state = self.new_state();
         *self.spell_slot(spot)? = Some(SpellCard { card, face_up, ready, state });

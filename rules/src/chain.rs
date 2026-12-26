@@ -224,7 +224,7 @@ impl Duel {
     pub(crate) fn can_pay(&self, by: &Use, cost: Cost) -> bool {
         match cost {
             Cost::Free => true,
-            Cost::Life(amount) => self[by.user].life > amount.saturating_add(self.toll(by.spot)),
+            Cost::Life(amount) => self[by.user].life > amount.saturating_add(self.toll(by)),
             Cost::Discard(count) => self.hand_besides(by) >= count,
             Cost::DiscardOne(fits) => !self.fitting_in_hand(by, fits).is_empty(),
             Cost::Tribute(count, _) => self.tributes(by, cost).len() >= count,
@@ -485,7 +485,8 @@ impl Duel {
 
     fn finish_link(&mut self) {
         if let Some(link) = self.chain.last().filter(|link| !link.is_negated && !link.by.is_power) {
-            if let (Some(_), Use { user, card, .. }) = (link.by.spot, link.by) {
+            let (user, card) = (link.by.user, link.by.card);
+            if link.by.spot.is_some() {
                 self.pay_for_stolen(user, card);
             }
         }

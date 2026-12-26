@@ -70,8 +70,8 @@ pub struct Rules {
     pub hand_toll: u16,
     /// nobody can use or set it themselves
     pub is_unplayable: bool,
-    /// whether this player wins the duel by having it in their hand, or working on their side of the table
-    pub wins: Option<fn(&Duel, Side) -> bool>,
+    /// whether its player wins the duel by having it here, in the hand or working on the table
+    pub wins: Option<fn(&Duel, Spot) -> bool>,
 }
 
 pub type Makes = fn(&Duel, Spot, Spot) -> Option<Race>;
@@ -354,6 +354,7 @@ impl Use {
             targets: Vec::new(),
             player,
             option: 0,
+            was_spent: false,
             tributes: Vec::new(),
         }
     }

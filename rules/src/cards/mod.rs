@@ -35,6 +35,7 @@ mod removing;
 mod returning;
 mod summoning;
 mod when_summoned;
+mod winning;
 
 use crate::duel::Duel;
 use crate::effect::{Duty, Rules, Use, EFFECT, NOTHING};
@@ -79,6 +80,7 @@ const ALL: &[Cards] = &[
     returning::CARDS,
     summoning::CARDS,
     when_summoned::CARDS,
+    winning::CARDS,
 ];
 
 pub(crate) fn rules_of(name: &str) -> &'static Rules {

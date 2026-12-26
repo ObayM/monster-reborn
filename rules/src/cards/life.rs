@@ -1,10 +1,10 @@
-use super::destroying::is_set_monster;
-use super::names::has_effect;
-use super::Cards;
 use crate::card::Kind;
 use crate::duel::{Duel, Event};
-use crate::effect::{on_flip, used, Act, Cost, Duty, Effect, Moment, Rules, Settling, Targets, EFFECT, NOTHING};
+use crate::effect::{on_flip, used, Act, Cost, Duty, Effect, Moment, On, Rules, Settling, Targets, EFFECT, NOTHING};
 use crate::table::Spot;
+use super::Cards;
+use super::destroying::is_set_monster;
+use super::names::{copies_in_graveyard, has_effect};
 
 pub const CARDS: Cards = &[
     ("Mooyan Curry", used(Effect { target: Targets::Player, ..heal::<200>() })),
@@ -114,7 +114,37 @@ pub const CARDS: Cards = &[
             ..NOTHING
         },
     ),
-    ("Type Zero Magic Crusher", Rules { power: Some(CRUSH_SPELL), ..used(Effect { cost: Cost::Try(&CRUSH_SPELL.cost), ..CRUSH_SPELL }) }),
+    ("Type Zero Magic Crusher", Rules { power: Some(CRUSH_SPELL), ..used(Effect { cost: Cost::PowerNow, ..CRUSH_SPELL }) }),
+    (
+        "Numinous Healer",
+        Rules {
+            fits: |moment| matches!(moment, Moment::Damage(_) | Moment::BattleDamage(_)),
+            ..used(Effect {
+                can_use: |_, by| matches!(by.moment, Some(Moment::Damage(side) | Moment::BattleDamage(side)) if side == by.user),
+                run: |duel, by| {
+                    duel.gain_life(by.user, 1000);
+                    (0..copies_in_graveyard(duel, by)).for_each(|_| duel.gain_life(by.user, 500));
+                },
+                ..EFFECT
+            })
+        },
+    ),
+    (
+        "The Immortal of Thunder",
+        Rules {
+            on: &[(On::LeftTable, Effect { can_use: |_, by| by.was_spent, run: |duel, by| duel.lose_life(by.user, 5000), ..EFFECT })],
+            ..on_flip(Effect {
+                cost: Cost::Other(|duel, by| {
+                    if let Some(state) = duel.own_state(by) {
+                        state.is_spent = true;
+                    }
+                }),
+                run: |duel, by| duel.gain_life(by.user, 3000),
+                ..EFFECT
+            })
+        },
+    ),
+    ("Chain Energy", Rules { hand_toll: 500, ..used(EFFECT) }),
     (
         "White Magician Pikeru",
         Rules {

@@ -1,9 +1,11 @@
-use super::names::{counts_as, is_named};
-use super::Cards;
-use crate::card::Race;
+use crate::card::{Attribute, Card, Race};
 use crate::duel::{Duel, Position};
 use crate::effect::{on_flip, used, Cost, Effect, Fits, On, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
+use crate::ties::PlayerMark;
+use super::Cards;
+use super::getting_cards::call_dark_sage;
+use super::names::{counts_as, is_named};
 
 pub const CARDS: Cards = &[
     ("Dark Hole", used(destroy_all(|duel, _, spot| duel.monster(spot).is_some()))),
@@ -60,6 +62,22 @@ pub const CARDS: Cards = &[
                 } else {
                     duel.destroy(&[target]);
                 }
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Crush Card",
+        used(Effect {
+            cost: Cost::Tribute(1, |duel, _, spot| duel.stats(spot).attack <= 1000 && duel.attribute(spot) == Attribute::Dark),
+            run: |duel, by| {
+                let side = by.user.other();
+                let monsters: Vec<Spot> = duel.monsters().filter(|&spot| spot.side == side && duel.stats(spot).attack >= 1500).collect();
+                monsters.into_iter().for_each(|spot| duel.destroy(&[spot]));
+                duel[side].shuffle_hand = true;
+                let in_hand: Vec<Card> = duel[side].hand.iter().copied().filter(|&card| duel.printed(card).attack >= 1500).collect();
+                in_hand.into_iter().for_each(|card| duel.throw_away(card));
+                duel.mark_player(side, PlayerMark::LosesStrongMonsters, if by.user == duel.active() { 5 } else { 4 });
             },
             ..EFFECT
         }),
@@ -127,7 +145,8 @@ pub const CARDS: Cards = &[
                 run: |duel, by| {
                     duel.toss_coin(by.user, by, |duel, by, won| {
                         if won {
-                            return duel.destroy_where(|duel, spot| spot.side != by.user && duel.monster(spot).is_some());
+                            duel.destroy_where(|duel, spot| spot.side != by.user && duel.monster(spot).is_some());
+                            return call_dark_sage(duel, by);
                         }
                         let own = |spot: &Spot| spot.side == by.user;
                         let attack: u32 = duel.monsters().filter(own).map(|spot| duel.stats(spot).attack as u32).sum();

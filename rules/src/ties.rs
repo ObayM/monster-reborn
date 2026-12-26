@@ -224,6 +224,11 @@ impl Duel {
         self.marks(spot).any(|mark| mark.change == change)
     }
 
+    /// Whether a card with this name left something on the monster.
+    pub fn is_marked_by(&self, spot: Spot, name: &str) -> bool {
+        self.marks(spot).any(|mark| self.cards.info(mark.by).name == name)
+    }
+
     fn marks(&self, spot: Spot) -> impl Iterator<Item = &Mark> {
         let ties = self.monster(spot).into_iter().flat_map(|monster| &monster.ties);
         ties.filter_map(|tie| if let Tie::Mark(mark) = tie { Some(mark) } else { None })

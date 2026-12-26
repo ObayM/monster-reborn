@@ -1,11 +1,11 @@
-use super::destroying::{destroy_all, destroy_one};
-use super::names::is_named;
-use super::Cards;
 use crate::card::Kind;
 use crate::duel::{Duel, Phase};
 use crate::effect::{on_flip, used, Effect, Targets, Use, EFFECT};
 use crate::table::{Spot, Zone};
 use crate::ties::PlayerMark;
+use super::Cards;
+use super::destroying::{destroy_all, destroy_one};
+use super::names::is_named;
 
 pub const CARDS: Cards = &[
     ("Mystical Space Typhoon", used(destroy_one(other_spell))),
@@ -75,7 +75,7 @@ const DESTROY_SPELL: Effect = Effect {
 };
 
 fn offer_to_set(duel: &mut Duel, by: &Use) {
-    let hand = duel[by.user].hand.iter().enumerate().filter(|(_, &card)| !duel.kind(card).is_monster());
+    let hand = duel[by.user].hand.iter().enumerate().filter(|(_, &card)| !duel.kind(card).is_monster() && !duel.rules(card).is_unplayable);
     let cards: Vec<Spot> = hand.map(|(hand, _)| Spot { side: by.user, zone: Zone::Hand(hand) }).collect();
     if cards.is_empty() || duel[by.user].spells.iter().all(Option::is_some) {
         return;

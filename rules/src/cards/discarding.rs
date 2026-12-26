@@ -1,9 +1,9 @@
-use super::{weaken_winner, Cards};
 use crate::card::Kind;
 use crate::duel::{Duel, Event, Side};
 use crate::effect::{on_flip, used, Cost, Effect, Moment, On, Rules, Settling, Use, EFFECT, NOTHING};
 use crate::fighting::{Fighting, PLAIN};
 use crate::table::{Spot, Zone};
+use super::{weaken_winner, Cards};
 
 pub const CARDS: Cards = &[
     (
@@ -75,10 +75,9 @@ pub const CARDS: Cards = &[
                 duel[side].shuffle_hand = true;
                 let mut has_spells = false;
                 for _ in 0..3 {
-                    duel.draw(side);
-                    let drawn = duel[side].hand.len().saturating_sub(1);
-                    if duel[side].hand.get(drawn).is_some_and(|&card| matches!(duel.kind(card), Kind::Spell(_))) {
-                        duel.discard(side, drawn);
+                    let drawn = duel.draw(side);
+                    if drawn.is_some_and(|card| matches!(duel.kind(card), Kind::Spell(_))) {
+                        duel.discard(side, duel[side].hand.len() - 1);
                         has_spells = true;
                     }
                 }

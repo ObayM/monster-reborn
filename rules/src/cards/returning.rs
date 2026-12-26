@@ -1,8 +1,8 @@
-use super::destroying_spells::other_spell;
-use super::Cards;
 use crate::duel::Duel;
-use crate::effect::{on_flip, used, Effect, On, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{on_flip, used, Duty, Effect, On, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
+use super::Cards;
+use super::destroying_spells::other_spell;
 
 pub const CARDS: Cards = &[
     (
@@ -28,6 +28,21 @@ pub const CARDS: Cards = &[
             run: |duel, by| duel.return_to_hand(&duel.all_targets(by)),
             ..EFFECT
         }),
+    ),
+    (
+        "Susa Soldier",
+        Rules {
+            end: Some(Duty {
+                order: 11,
+                in_graveyard: false,
+                run: |duel, by| {
+                    if let Some(spot) = by.spot.filter(|&spot| by.user == duel.active() && duel.works(spot)) {
+                        duel.return_to_hand(&[spot]);
+                    }
+                },
+            }),
+            ..NOTHING
+        },
     ),
     ("Evilswarm Hraesvelg", on_flip(return_one(|duel, _, spot| duel.monster(spot).is_some()))),
     (

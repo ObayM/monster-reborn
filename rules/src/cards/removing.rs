@@ -1,10 +1,10 @@
-use super::Cards;
 use crate::card::Card;
 use crate::duel::Duel;
 use crate::effect::{on_flip, used, Act, Cost, Effect, Rules, Target, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
 use crate::ties::PlayerMark;
 use crate::worth::Change;
+use super::Cards;
 
 pub const CARDS: Cards = &[
     ("Dark Magician of Chaos", Rules { empties_graveyards: true, ..NOTHING }),
@@ -76,6 +76,7 @@ pub const CARDS: Cards = &[
             ..NOTHING
         },
     ),
+    ("Skull Lair", Rules { power: Some(DESTROY_LEVEL), ..used(Effect { cost: Cost::PowerNow, run: DESTROY_LEVEL.run, ..EFFECT }) }),
     (
         "Burial from a Different Dimension",
         used(Effect {
@@ -92,6 +93,55 @@ pub const CARDS: Cards = &[
         }),
     ),
 ];
+
+/// `Use::option` is the level.
+const DESTROY_LEVEL: Effect = Effect {
+    can_use: |duel, by| {
+        let monsters = if pays_with_monsters(duel, by) { own_monsters(duel, by).len() } else { own_buried_monsters(duel, by).len() };
+        duel.allows(Act::RemoveBuried(by.user)) && (1..=monsters).any(|level| !of_level(duel, level).is_empty())
+    },
+    cost: Cost::Other(|duel, by| if pays_with_monsters(duel, by) { remove_for_level(duel, by, 0) } else { pick_for_level(duel, by) }),
+    run: |duel, by| {
+        if duel.is_there(by) {
+            duel.ask_spot(by.user, by, of_level(duel, by.option), |duel, _, spot| duel.destroy(&[spot]));
+        }
+    },
+    ..EFFECT
+};
+
+/// The face-up monsters with this level.
+fn of_level(duel: &Duel, level: usize) -> Vec<Spot> {
+    let has_level = |&spot: &Spot| duel.is_face_up(spot) && level > 0 && level_at(duel, spot) == level;
+    duel.monsters().filter(has_level).collect()
+}
+
+fn level_at(duel: &Duel, spot: Spot) -> usize {
+    duel.card_at(spot).map_or(0, |card| duel.printed(card).level.into())
+}
+
+/// Cards of the own graveyard, as many as a monster has levels.
+fn pick_for_level(duel: &mut Duel, by: &Use) {
+    duel.ask_cards(by.user, by, own_buried_monsters(duel, by), 12, true, |duel, by, picked| {
+        if of_level(duel, picked.len()).is_empty() {
+            return pick_for_level(duel, by);
+        }
+        duel.using().option = picked.len();
+        picked.into_iter().for_each(|card| duel.remove(card));
+    });
+}
+
+/// Own monsters one after another, for as long as that still leads to a level.
+fn remove_for_level(duel: &mut Duel, by: &Use, removed: usize) {
+    duel.using().option = removed;
+    let own = own_monsters(duel, by);
+    if duel.monsters().any(|spot| (removed + 1..=removed + own.len()).contains(&level_at(duel, spot))) {
+        let can_stop = !of_level(duel, removed).is_empty();
+        duel.ask_spot_or_stop(by.user, by, own, can_stop, move |duel, by, spot| {
+            duel.remove_at(spot);
+            remove_for_level(duel, by, removed + 1);
+        });
+    }
+}
 
 fn removes_the_dead(duel: &Duel) -> bool {
     duel.working().any(|spot| duel.rules_at(spot).is_some_and(|rules| rules.empties_graveyards))

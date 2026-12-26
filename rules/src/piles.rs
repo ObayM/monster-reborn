@@ -2,12 +2,15 @@ use crate::card::Card;
 use crate::duel::{Duel, Event, Player, Side};
 use crate::effect::{Moment, On, Use};
 use crate::table::{Spot, Zone};
+use crate::ties::PlayerMark;
 
 /// Cards that go between hands, decks, graveyards and out of the duel.
 impl Duel {
     pub fn draw_cards(&mut self, side: Side, count: usize) {
         if count > 0 {
-            (0..count).for_each(|_| self.draw(side));
+            for _ in 0..count {
+                self.draw(side);
+            }
             self.happened(Moment::Drew(side));
         }
     }
@@ -30,13 +33,13 @@ impl Duel {
         Some(card)
     }
 
-    /// Using or setting a card from the hand can cost something.
+    /// What both players pay to use or set a card from the hand.
     pub(crate) fn hand_toll(&self) -> u16 {
         self.working().filter_map(|spot| self.rules_at(spot)).map(|rules| rules.hand_toll).sum()
     }
 
-    fn toll(&self, spot: Option<Spot>) -> u16 {
-        if matches!(spot, Some(Spot { zone: Zone::Hand(_), .. })) {
+    pub(crate) fn toll(&self, by: &Use) -> u16 {
+        if matches!(by.spot, Some(Spot { zone: Zone::Hand(_), .. })) {
             self.hand_toll()
         } else {
             0
