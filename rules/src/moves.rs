@@ -1,7 +1,8 @@
+use crate::arriving::Arrival;
 use crate::card::{Card, Kind, Race};
 use crate::chain::Window;
 use crate::duel::{Duel, Event, Phase, Position, Side, ZONES};
-use crate::effect::{Act, How, Moment, On, Use, EFFECT};
+use crate::effect::{Act, How, Moment, OwnSummon, Use, EFFECT};
 use crate::question::{Ask, Choice, Then};
 use crate::table::{Spot, Zone};
 use std::fmt;
@@ -271,17 +272,10 @@ impl Duel {
                     let spot = Spot::monster(side, zone);
                     let was_in_defense = self.monster(spot).is_some_and(|monster| !monster.position.is_attack());
                     self.turn_up(spot, Position::Attack);
-                    self.lock_position(spot);
                     if !self.allows(Act::FlipSummon(spot)) {
                         self.destroy(&[spot]);
-                    } else if let Some(monster) = self.monster_mut(spot) {
-                        monster.was_summoned_now = true;
-                        let card = monster.card;
-                        self.summoned(spot, How::Flip);
-                        if was_in_defense {
-                            self.trigger(On::ToAttack, card, side, Some(spot));
-                        }
-                        self.start_flip_effect(card, spot);
+                    } else {
+                        self.arrive(Arrival { spot, how: How::Flip, was_in_defense });
                     }
                 }
                 Move::ChangePosition { zone } => {
@@ -349,9 +343,10 @@ impl Duel {
         let card = self[self.active].hand[hand];
         self.revivable.push(card);
         self.pay_toll(self.active);
-        match self.rules(card).summons_itself.and_then(|own| own.pay) {
-            Some(pay) => pay(self, &self.using_hand(self.active, card), position),
-            None => self.summon_from_hand(self.active, hand, tributes, position, How::Special),
+        match self.rules(card).summons_itself {
+            Some(OwnSummon { pay: Some(pay), .. }) => pay(self, &self.using_hand(self.active, card), position),
+            Some(own) if own.is_unstoppable => self.summon_from_hand(self.active, hand, tributes, position, How::Special),
+            _ => self.summon_from_hand(self.active, hand, tributes, position, How::Own),
         }
     }
 

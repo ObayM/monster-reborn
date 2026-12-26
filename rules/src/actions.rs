@@ -1,3 +1,4 @@
+use crate::arriving::Arrival;
 use crate::card::{Card, Kind, Stats};
 use crate::duel::{Duel, Event, Monster, Position, Side};
 use crate::effect::{Act, How, Moment, On, Use};
@@ -99,10 +100,19 @@ impl Duel {
 
     /// Summons a monster from the hand, the deck or a pile, if there's room.
     pub fn special_summon(&mut self, side: Side, card: Card, position: Position) {
+        self.bring_out(side, card, position, How::Special);
+    }
+
+    /// The card being used summons itself out of the hand.
+    pub fn come_out(&mut self, by: &Use, position: Position) {
+        self.bring_out(by.user, by.card, position, How::Own);
+    }
+
+    fn bring_out(&mut self, side: Side, card: Card, position: Position, how: How) {
         let Some(zone) = self.free_zone(side) else { return };
         let was_revived = self.is_in_graveyard(card);
         if self.leave_pile(card) {
-            self.put_monster(Spot::monster(side, zone), card, position, How::Special, was_revived);
+            self.put_monster(Spot::monster(side, zone), card, position, how, was_revived);
         }
     }
 
@@ -118,7 +128,7 @@ impl Duel {
         let Zone::Monster(zone) = spot.zone else { return };
         let position = if position.is_face_up() || self.allows(Act::FaceDown) { position } else { position.face_up() };
         let state = self.new_state();
-        let is_special = how == How::Special;
+        let is_special = how != How::Normal;
         let monster = Monster {
             was_special_summoned: is_special,
             was_revived,
@@ -132,23 +142,8 @@ impl Duel {
             self.note(Event::Set { spot, card });
             self.happened(Moment::Set(spot));
         } else {
-            self.summoned(spot, how);
+            self.arrive(Arrival { spot, how, was_in_defense: false });
         }
-    }
-
-    /// A monster lies face up now, however it was summoned.
-    pub(crate) fn summoned(&mut self, spot: Spot, how: How) {
-        let Some(card) = self.card_at(spot) else { return };
-        self[spot.side].got_monster = true;
-        self.note(Event::Summoned { spot, card, how });
-        if self.card_at(spot) != Some(card) {
-            return;
-        }
-        self.happened(Moment::Summoned { spot, card, how });
-        if how != How::Special {
-            self.trigger(On::NormalSummoned, card, spot.side, Some(spot));
-        }
-        self.trigger(On::Summoned, card, spot.side, Some(spot));
     }
 
     /// Turns monsters up as they lie, and their flip effects start.

@@ -11,6 +11,10 @@ const LONGEST: usize = 16;
 pub struct Link {
     pub by: Use,
     pub is_negated: bool,
+    /// it was destroyed by what negated it, so it doesn't even do what it does when it's negated
+    pub(crate) is_destroyed: bool,
+    /// this card takes the place of its player's traps when it would destroy them
+    pub(crate) decoy: Option<Spot>,
     /// it goes to the graveyard even if it's a card that stays
     pub is_used_up: bool,
     /// it's only laid down
@@ -23,7 +27,16 @@ pub struct Link {
 
 impl Link {
     fn new(by: Use) -> Self {
-        Link { by, is_negated: false, is_used_up: false, is_idle: false, is_working: false, is_dropped: false }
+        Link {
+            by,
+            is_negated: false,
+            is_destroyed: false,
+            decoy: None,
+            is_used_up: false,
+            is_idle: false,
+            is_working: false,
+            is_dropped: false,
+        }
     }
 }
 
@@ -151,6 +164,28 @@ impl Duel {
         }
     }
 
+    /// Uses the spell or trap that lies face down here on nothing in particular, even if its player doesn't want to.
+    /// Whether that's allowed now.
+    pub fn use_set_card(&mut self, spot: Spot) -> bool {
+        let by = self.set_card_to_use(spot, None);
+        by.map(|by| self.turn_up_to_use(by)).is_some()
+    }
+
+    /// Using the set card here on this and nothing else, if that's allowed.
+    pub(crate) fn set_card_to_use(&self, spot: Spot, moment: Option<Moment>) -> Option<Use> {
+        let card = self.spell(spot).filter(|spell| spell.ready && !spell.face_up)?.card;
+        let mut by = Use::new(card, spot.side, Some(spot), self.rules(card).activate.as_ref()?);
+        by.moment = moment;
+        self.can_use(&by).then_some(by)
+    }
+
+    pub(crate) fn turn_up_to_use(&mut self, by: Use) {
+        if let Some(Some(spell)) = by.spot.and_then(|spot| self.spell_slot(spot)) {
+            spell.face_up = true;
+        }
+        self.start(by);
+    }
+
     /// Using the spell or trap that lies here, if that's allowed now.
     pub(crate) fn usable(&self, user: Side, spot: Spot) -> Option<Use> {
         let card = self.card_at(spot)?;
@@ -195,6 +230,7 @@ impl Duel {
         }
         let can_use = |by: &Use| (!self.is_in_fight() || self.works_in_fight(by)) && self.can_use(by);
         if self.moments.is_empty() {
+            by.moment = self.chain.last().and_then(|link| link.by.moment);
             return can_use(&by).then_some(by);
         }
         self.moments.iter().find_map(|&moment| {
@@ -359,6 +395,12 @@ impl Duel {
         if let Some(Some(spell)) = by.spot.and_then(|spot| self.spell_slot(spot)) {
             spell.face_up = true;
         }
+        // the original forgets by now what happened, and a card that needs that is stuck on the table
+        if self.moments.is_empty() && by.moment.take().is_some() && !self.can_use(&by) {
+            self.set_in_use(&by, true);
+            self.chain_step = Some(ChainStep::AskFirst);
+            return;
+        }
         self.events.push(Event::Used { side, card: by.card });
         if self.chain_step.is_some() {
             self.set_in_use(&by, true);
@@ -449,8 +491,8 @@ impl Duel {
                 if let Some(link) = self.chain.last_mut() {
                     link.is_working = true;
                 }
-                let runs = |link: &&Link| !link.is_idle && !link.is_negated && (link.by.effect.always_runs || !self.is_stopped(link));
-                if let Some(link) = self.chain.last().filter(runs) {
+                let runs = |link: &&Link| link.by.effect.always_runs || !self.is_stopped(link);
+                if let Some(link) = self.chain.last().filter(|link| !link.is_idle && !link.is_destroyed).filter(runs) {
                     let by = link.by.clone();
                     (by.effect.run)(self, &by);
                 }
@@ -480,9 +522,12 @@ impl Duel {
         self.chain_step = Some(next);
     }
 
-    /// A spell or trap on the table can be negated until it works.
+    /// A spell or trap from the table can be negated until it works, even when it's gone by then. A monster's effect is
+    /// stopped by whatever forbids to use it.
     pub(crate) fn is_stopped(&self, link: &Link) -> bool {
-        link.is_negated || link.by.spot.is_some_and(|spot| self.is_there(&link.by) && self.is_negated(spot))
+        let card = link.by.card;
+        let is_forbidden = self.kind(card).is_monster() && !self.allows(Act::Use(card));
+        link.is_negated || is_forbidden || link.by.spot.is_some_and(|spot| self.is_card_negated(card, spot))
     }
 
     /// Whether the card that does what it always does is negated.
@@ -498,7 +543,7 @@ impl Duel {
     }
 
     fn finish_link(&mut self) {
-        if let Some(link) = self.chain.last().filter(|link| !link.is_negated && !link.by.is_power) {
+        if let Some(link) = self.chain.last().filter(|link| !link.is_destroyed && !link.by.is_power) {
             let (user, card) = (link.by.user, link.by.card);
             if link.by.spot.is_some() {
                 self.pay_for_stolen(user, card);

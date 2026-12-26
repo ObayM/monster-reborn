@@ -573,7 +573,7 @@ fn count(names: &[String], events: &[Event], played: Move, duel: &Duel, seen: &m
     for event in events {
         match event {
             Event::Summoned { how: How::Normal, .. } => add("summoned"),
-            Event::Summoned { how: How::Special, .. } => add("special summoned"),
+            Event::Summoned { how: How::Special | How::Own, .. } => add("special summoned"),
             Event::Tributed { .. } => add("tributed"),
             Event::Set { .. } => add("set"),
             Event::TurnedUp { .. } => add("turned up"),

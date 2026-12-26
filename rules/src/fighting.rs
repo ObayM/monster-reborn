@@ -27,6 +27,8 @@ pub struct Fighting {
     pub after_damage: fn(&mut Duel, &Fighter, &Fighter),
     /// the same just before beaten monsters go to the graveyard
     pub at_the_end: fn(&mut Duel, &Fighter, &Fighter),
+    /// what it does when it's all over and it's still there
+    pub afterwards: fn(&mut Duel, &Fighter),
 }
 
 pub const PLAIN: Fighting = Fighting {
@@ -40,6 +42,7 @@ pub const PLAIN: Fighting = Fighting {
     result: |_, _, _| {},
     after_damage: |_, _, _| {},
     at_the_end: |_, _, _| {},
+    afterwards: |_, _| {},
 };
 
 /// One of the two monsters in a fight.

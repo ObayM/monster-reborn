@@ -1,5 +1,6 @@
 use crate::card::{Attribute, Kind, Race, Stats};
 use crate::duel::{Duel, Side};
+use crate::effect::Act;
 use crate::table::{Spot, Zone};
 use crate::ties::Tie;
 
@@ -157,9 +158,9 @@ impl Duel {
     /// What an equip card or a mark does to the monster it's on.
     pub(crate) fn change_by(&self, tie: &Tie, spot: Spot) -> Change {
         match *tie {
-            Tie::Mark(mark) if matches!(mark.change, Change::Control(_)) && self.ignores_spells(spot) => {
+            Tie::Mark(mark) if matches!(mark.change, Change::Control(_)) => {
                 let is_spell = matches!(self.cards.info(mark.by).kind, Kind::Spell(_));
-                if is_spell {
+                if is_spell && self.ignores_spells(spot) || !self.allows(Act::Keep(mark.by)) {
                     Change::Nothing
                 } else {
                     mark.change

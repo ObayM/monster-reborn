@@ -52,7 +52,7 @@ mod when_summoned;
 mod winning;
 
 use crate::duel::Duel;
-use crate::effect::{Duty, Rules, Use, EFFECT, NOTHING};
+use crate::effect::{Cost, Duty, Rules, Use, EFFECT, NOTHING};
 use crate::fighting::Fighter;
 use crate::question::{Ask, Choice};
 use crate::table::Spot;
@@ -141,6 +141,14 @@ fn works_in_opponents_turn(duel: &Duel, by: &Use) -> bool {
 fn was_flipped(duel: &Duel, spot: Spot) -> bool {
     duel.state(spot).is_some_and(|state| state.counted != [0, 0])
 }
+
+/// The card gives itself up.
+const ITSELF: Cost = Cost::Other(|duel, by| by.spot.into_iter().for_each(|spot| duel.tribute(spot)));
+
+const HALF_THE_LIFE: Cost = Cost::Other(|duel, by| {
+    let half = duel[by.user].life / 2;
+    duel.lose_life(by.user, half);
+});
 
 /// Life points its player has to pay in each of their standby phases, or the card is destroyed.
 const fn upkeep<const COST: u16>() -> Option<Duty> {

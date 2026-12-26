@@ -1,5 +1,5 @@
 use super::destroying_spells::other_spell;
-use super::names::same_name;
+use super::names::{is_flip_monster, same_name};
 use super::Cards;
 use crate::card::{Card, Kind, Race};
 use crate::duel::{Duel, Position};
@@ -100,7 +100,7 @@ pub const CARDS: Cards = &[
                 duel.monster(spot).is_some_and(|monster| spot.side == by.user && monster.card.owner == by.user)
             }),
             run: |duel, by| {
-                if !duel.target(by).is_some_and(|spot| duel.return_to_deck(&[spot])) {
+                if !duel.reach_target(by).is_some_and(|spot| duel.return_to_deck(&[spot])) {
                     return;
                 }
                 let count = duel[by.user].hand.len();
@@ -119,7 +119,7 @@ pub const CARDS: Cards = &[
         "Nobleman of Crossout",
         used(Effect {
             target: Targets::OnTable(|duel, _, spot| duel.monster(spot).is_some() && !duel.is_face_up(spot)),
-            run: |duel, by| remove_all_copies(duel, by, |duel, card| duel.rules(card).flip.is_some()),
+            run: |duel, by| remove_all_copies(duel, by, |duel, card| is_flip_monster(duel, card.id)),
             ..EFFECT
         }),
     ),
@@ -149,7 +149,10 @@ fn offer_to_put_under(duel: &mut Duel, by: &Use) {
 
 /// Turns the target up and removes it, and if it's one of those also every copy of it in both decks.
 fn remove_all_copies(duel: &mut Duel, by: &Use, is_one: fn(&Duel, Card) -> bool) {
-    let Some(target) = duel.target(by).filter(|&spot| !duel.is_face_up(spot)) else { return };
+    if !duel.target(by).is_some_and(|spot| !duel.is_face_up(spot)) {
+        return;
+    }
+    let Some(target) = duel.reach_target(by) else { return };
     let card = by.targets[0].card;
     duel.turn_up_as_it_lies(target);
     duel.remove_at(target);

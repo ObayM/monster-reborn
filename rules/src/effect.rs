@@ -1,4 +1,4 @@
-use crate::card::{Card, Frame, Kind, Race, Stats};
+use crate::card::{Card, CardId, Frame, Kind, Race, Stats};
 use crate::chain::Link;
 use crate::duel::{Duel, Event, Position, Side};
 use crate::fighting::{Fighting, PLAIN};
@@ -33,12 +33,17 @@ pub struct Rules {
     pub change: Option<fn(&Duel, Spot, Spot) -> Change>,
     /// the race that monster has instead
     pub makes: Option<Makes>,
-    /// whether the card at the second spot doesn't work because of the one at the first
-    pub negates: Option<fn(&Duel, Spot, Spot) -> bool>,
+    /// whether a card at the second spot doesn't work because of the one at the first
+    pub negates: Option<Negates>,
+    pub cannot_be_negated: bool,
+    /// a trap that can be used on `Moment::Summoning`
+    pub stops_summons: bool,
     /// whether spells do nothing to this monster
     pub ignores_spells: Option<fn(&Duel, Spot) -> bool>,
     /// a spell that can be used on monsters like that, though it does nothing to them. So can equip cards
     pub tries_all: bool,
+    /// while it lies face down, some cards used on it turn it up instead and do nothing. See `Duel::reach_target`
+    pub turns_away: bool,
     /// what can't be done while the card at this spot works
     pub forbids: Option<fn(&Duel, Spot, Act) -> bool>,
     /// what it does whenever a monster attacks while it works: where the card lies, and the attacker
@@ -87,6 +92,7 @@ pub struct Rules {
 }
 
 pub type Makes = fn(&Duel, Spot, Spot) -> Option<Race>;
+pub type Negates = fn(&Duel, Spot, Card, Spot) -> bool;
 pub type TakesAlong = fn(&Duel, Spot, Spot, Leaving) -> bool;
 
 pub const NOTHING: Rules = Rules {
@@ -104,8 +110,11 @@ pub const NOTHING: Rules = Rules {
     change: None,
     makes: None,
     negates: None,
+    cannot_be_negated: false,
+    stops_summons: false,
     ignores_spells: None,
     tries_all: false,
+    turns_away: false,
     forbids: None,
     toll: None,
     shields: false,
@@ -158,10 +167,12 @@ pub struct OwnSummon {
     pub tributes: &'static [Fits],
     /// anything else it costs. This also has to summon it
     pub pay: Option<fn(&mut Duel, &Use, Position)>,
+    /// even by cards that stop summons
+    pub is_unstoppable: bool,
 }
 
 /// To fill in the rest of it.
-pub const COMES_OUT: OwnSummon = OwnSummon { can: |_, _| true, tributes: &[], pay: None };
+pub const COMES_OUT: OwnSummon = OwnSummon { can: |_, _| true, tributes: &[], pay: None, is_unstoppable: false };
 
 /// What a monster's effect starts on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -253,6 +264,8 @@ pub enum Act {
     /// taking cards in graveyards out of the duel
     RemoveBuried(Side),
     Use(Card),
+    /// keeping a monster that changed sides because of this card
+    Keep(CardId),
     /// summoning or setting this card. It can't come out by a fusion, a ritual or the like either
     Play(Card),
     /// by its own rules
@@ -265,6 +278,16 @@ pub enum Act {
     DiscardAsCost(Card),
     /// damage to this player in battle
     BattleDamage(Side),
+}
+
+/// Cards that others can keep from working until the turn ends.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Group {
+    /// also everything else that works like one
+    Equips,
+    FieldSpells,
+    LastingSpells,
+    LastingTraps,
 }
 
 /// Something that goes on the chain.
@@ -405,6 +428,8 @@ pub enum How {
     Normal,
     Flip,
     Special,
+    /// a monster that brings itself out of the hand, which also is a special summon
+    Own,
 }
 
 /// Something that happened and that cards can be used on.
@@ -413,6 +438,8 @@ pub enum Moment {
     DrawPhaseOver,
     EndPhase,
     BattleEnds,
+    /// a monster lies on the table and can be stopped before it counts as summoned
+    Summoning(Spot),
     Summoned {
         spot: Spot,
         card: Card,
@@ -534,15 +561,47 @@ impl Duel {
         self.chain.get(by.answers?)
     }
 
+    /// The card this one answers does nothing. It stays where it is until the chain is over.
+    pub fn negate(&mut self, by: &Use) {
+        if let Some(link) = by.answers.and_then(|i| self.chain.get_mut(i)) {
+            link.is_negated = true;
+            self.events.push(Event::Negated { card: link.by.card });
+        }
+    }
+
     /// The card this one answers does nothing and is destroyed.
     pub fn negate_and_destroy(&mut self, by: &Use) {
+        self.negate(by);
         let Some(link) = by.answers.and_then(|i| self.chain.get_mut(i)) else { return };
-        link.is_negated = true;
+        link.is_destroyed = true;
         let answered = link.by.clone();
-        self.events.push(Event::Negated { card: answered.card });
-        if self.is_there(&answered) {
-            self.together(|duel| duel.take_off_table(answered.spot.unwrap(), Leaving::Negated, &[]));
+        if let Some(spot) = answered.spot.filter(|_| self.is_there(&answered)) {
+            self.destroy_negated(spot);
         }
+    }
+
+    /// The card this one answers can't destroy any other trap of this player.
+    pub fn be_decoy(&mut self, by: &Use) {
+        if let Some(link) = by.answers.and_then(|i| self.chain.get_mut(i)) {
+            link.decoy = by.spot;
+        }
+    }
+
+    /// Where the target lies, unless it turns the card that's being used away.
+    pub fn reach_target(&mut self, by: &Use) -> Option<Spot> {
+        let target = self.target(by)?;
+        let turns_away = self.rules_at(target).is_some_and(|rules| rules.turns_away) && !self.is_face_up(target);
+        if !turns_away || !self.card_at(target).is_some_and(|card| self.allows(Act::Use(card))) {
+            return Some(target);
+        }
+        if !self.is_defending(target) {
+            self.switch_to(target, Position::Set);
+        }
+        self.turn_up_as_it_lies(target);
+        if let Some(link) = self.chain.last_mut() {
+            (link.is_negated, link.is_destroyed, link.is_used_up) = (true, true, true);
+        }
+        None
     }
 
     /// Fusion and ritual monsters are all like that.

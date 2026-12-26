@@ -226,6 +226,7 @@ impl Duel {
                 if !self.goes_on(FightStep::Declare) {
                     return;
                 }
+                self.mark_attacked(attacker);
                 self.meet();
                 self.happened_when_met();
                 FightStep::Compare
@@ -260,6 +261,13 @@ impl Duel {
                 FightStep::End
             }
             FightStep::End => {
+                if self.is_in_fight() {
+                    self.both_do(|duel, me, _| {
+                        if duel.works(me.spot) && duel.is_still_there(me) {
+                            (duel.rules(me.card).fighting.afterwards)(duel, me);
+                        }
+                    });
+                }
                 self.fight = None;
                 return;
             }
@@ -273,7 +281,7 @@ impl Duel {
         }
     }
 
-    fn call_off_attack(&mut self, attacker: Spot) {
+    pub fn call_off_attack(&mut self, attacker: Spot) {
         self.mark_attacked(attacker);
         self.fight = None;
         self.step = None;
@@ -354,10 +362,28 @@ impl Duel {
         }
     }
 
-    /// An effect turns the attack to another monster. Everything up to the damage happens at once.
+    /// An effect turns the attack to another monster.
     pub fn redirect_attack(&mut self, target: Spot) {
         let Some(target) = self.fighter(target, false) else { return };
         self.change_fight(|fight| fight.target = Some(target));
+        if let Some(fight) = &self.fight {
+            self.mark_attacked(fight.attacker.spot);
+        }
+        self.fight_at_once();
+    }
+
+    /// An effect makes another monster attack instead. That doesn't count as its own attack.
+    pub fn replace_attacker(&mut self, attacker: Spot) {
+        let Some(attacker) = self.fighter(attacker, true) else { return };
+        if let Some(fight) = &self.fight {
+            self.mark_attacked(fight.attacker.spot);
+        }
+        self.change_fight(|fight| fight.attacker = attacker);
+        self.fight_at_once();
+    }
+
+    /// Everything up to the damage, with nothing in between.
+    fn fight_at_once(&mut self) {
         self.meet();
         self.compare();
         self.work_out_result();
@@ -373,7 +399,6 @@ impl Duel {
 
     fn meet(&mut self) {
         let Some(Fight { attacker, target, .. }) = self.fight.clone() else { return };
-        self.mark_attacked(attacker.spot);
         if let Some(state) = self.state_mut(attacker.spot) {
             state.has_fought = true;
         }

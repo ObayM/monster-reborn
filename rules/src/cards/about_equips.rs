@@ -1,20 +1,20 @@
 use super::Cards;
 use crate::duel::Duel;
-use crate::effect::{used, Act, Effect, Moment, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{used, Act, Effect, Group, Moment, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::{Spot, Zone};
 use crate::worth::Change;
 
 pub const CARDS: Cards = &[
     ("Maha Vailo", Rules { own_change: Some(|duel, spot| Change::Add(duel.equips(spot).count() as i32 * 500, 0)), ..NOTHING }),
     ("Gearfried the Iron Knight", Rules { forbids: Some(|_, from, act| act == Act::Carry(from)), ..NOTHING }),
-    ("The Emperor's Holiday", Rules { negates: Some(|duel, _, spot| duel.is_equip(spot)), ..used(EFFECT) }),
+    ("The Emperor's Holiday", Rules { negates: Some(|duel, _, card, spot| duel.is_in(Group::Equips, card, spot)), ..used(EFFECT) }),
     (
         "Armored Glass",
         Rules {
             fits: |moment| *moment == Moment::Equipped,
             ..used(Effect {
                 can_use: |_, by| by.moment == Some(Moment::Equipped),
-                run: |duel, _| duel.negate_today(|duel, spot| duel.is_equip(spot)),
+                run: |duel, _| duel.negate_today(Group::Equips),
                 ..EFFECT
             })
         },

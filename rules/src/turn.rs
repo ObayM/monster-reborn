@@ -101,6 +101,8 @@ impl Duel {
                 self.begin_chain();
             } else if let Some(window) = self.window {
                 self.ask_window(window);
+            } else if let Some(arrival) = self.arriving.take() {
+                self.has_arrived(arrival);
             } else {
                 self.settle();
                 if self.window.is_some() || !self.waiting.is_empty() {

@@ -8,6 +8,7 @@
 //! ```
 
 mod actions;
+mod arriving;
 mod battle;
 mod card;
 mod cards;

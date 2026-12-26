@@ -50,7 +50,11 @@ pub const CARDS: Cards = &[
     (
         "La Jinn the Mystical Genie of the Lamp",
         Rules {
-            summons_itself: Some(OwnSummon { can: |duel, _| duel.working().any(|spot| is_named(duel, spot, "Ancient Lamp")), ..COMES_OUT }),
+            summons_itself: Some(OwnSummon {
+                can: |duel, _| duel.working().any(|spot| is_named(duel, spot, "Ancient Lamp")),
+                is_unstoppable: true,
+                ..COMES_OUT
+            }),
             ..NOTHING
         },
     ),
@@ -90,7 +94,7 @@ pub const CARDS: Cards = &[
             summons_itself: Some(OwnSummon {
                 can: |duel, by| duel.free_zone(by.user).is_some(),
                 pay: Some(|duel, by, position| {
-                    duel.special_summon(by.user, by.card, position);
+                    duel.come_out(by, position);
                     duel.queue(Use::new(by.card, by.user, None, &LETS_REVIVE));
                 }),
                 ..COMES_OUT
@@ -237,13 +241,13 @@ pub(super) fn take_from_graveyard(duel: &mut Duel, by: &Use, position: Position,
     }
     duel.ask_cards(by.user, by, in_graveyard(duel, by, fits), count, false, move |duel, by, picked| {
         picked.into_iter().for_each(|card| duel.remove(card));
-        duel.special_summon(by.user, by.card, position);
+        duel.come_out(by, position);
     });
 }
 
 fn take_from_table(duel: &mut Duel, by: &Use, position: Position, count: usize, fits: Takes) {
     if count == 0 {
-        return duel.special_summon(by.user, by.card, position);
+        return duel.come_out(by, position);
     }
     duel.ask_spot(by.user, by, on_table(duel, by, fits), move |duel, by, spot| {
         duel.remove_at(spot);
@@ -301,7 +305,7 @@ fn can_give_magnets(duel: &Duel, by: &Use) -> bool {
 }
 
 fn give_magnets(duel: &mut Duel, by: &Use, position: Position, names: &'static [&'static str]) {
-    let Some((name, later)) = names.split_first() else { return duel.special_summon(by.user, by.card, position) };
+    let Some((name, later)) = names.split_first() else { return duel.come_out(by, position) };
     duel.ask_for(by.user, by, Ask::Tribute(magnets(duel, by.user, name, later)), move |duel, by, choice| {
         let Choice::Spot(spot) = choice else { return };
         match spot.zone {

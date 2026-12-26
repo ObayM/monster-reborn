@@ -1,6 +1,6 @@
 use crate::card::{Attribute, Card, CardId, Kind, Race, Spell, Trap};
 use crate::duel::{Duel, Event, Monster, Position, Side, SpellCard, ZONES};
-use crate::effect::{Act, Moment, On, Use};
+use crate::effect::{Act, Group, Moment, On, Use};
 use crate::ties::Tie;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -218,21 +218,42 @@ impl Duel {
 
     /// Whether one of the cards on the table keeps this one from working.
     pub(crate) fn is_negated(&self, spot: Spot) -> bool {
-        self.negated_today.iter().any(|negates| negates(self, spot))
-            || self.table().any(|from| {
-                let negates = self.rules_at(from).and_then(|rules| rules.negates);
-                negates.is_some_and(|negates| {
-                    self.is_face_up(from)
-                        && self.state(from).is_some_and(|state| !state.in_use && !state.leaving)
-                        && negates(self, from, spot)
-                        && !self.is_negated(from)
-                })
-            })
+        self.card_at(spot).is_some_and(|card| self.is_card_negated(card, spot))
+    }
+
+    /// The same for a card that was used here and may be gone.
+    pub(crate) fn is_card_negated(&self, card: Card, spot: Spot) -> bool {
+        !self.rules(card).cannot_be_negated
+            && (self.negated_today.iter().any(|&group| self.is_in(group, card, spot))
+                || self.table().any(|from| {
+                    let negates = self.rules_at(from).and_then(|rules| rules.negates);
+                    negates.is_some_and(|negates| {
+                        self.is_face_up(from)
+                            && self.state(from).is_some_and(|state| (!state.in_use || from.monster_zone().is_some()) && !state.leaving)
+                            && negates(self, from, card, spot)
+                            && !self.is_negated(from)
+                    })
+                }))
+    }
+
+    /// Whether a card is one of these while it lies there.
+    pub fn is_in(&self, group: Group, card: Card, spot: Spot) -> bool {
+        let kind = self.kind(card);
+        match group {
+            Group::Equips => kind == Kind::Spell(Spell::Equip) || self.is_equip(spot),
+            Group::FieldSpells => kind == Kind::Spell(Spell::Field),
+            Group::LastingSpells => kind == Kind::Spell(Spell::Lasting),
+            Group::LastingTraps => kind == Kind::Trap(Trap::Lasting),
+        }
     }
 
     /// Until the turn ends these cards don't work.
-    pub fn negate_today(&mut self, which: fn(&Duel, Spot) -> bool) {
-        self.negated_today.push(which);
+    pub fn negate_today(&mut self, group: Group) {
+        self.negated_today.push(group);
+    }
+
+    pub fn is_negated_today(&self, group: Group) -> bool {
+        self.negated_today.contains(&group)
     }
 
     /// Whether some card started or stopped working because of another one.
@@ -311,6 +332,18 @@ impl Duel {
         self.take_all_off_table(spots, Leaving::Destroyed);
     }
 
+    /// Destroys a card that doesn't do anything any more, not even because it leaves.
+    pub fn destroy_negated(&mut self, spot: Spot) {
+        self.take_all_off_table(&[spot], Leaving::Negated);
+    }
+
+    /// Whether the card that does something now can't destroy the one here, because another one takes its place.
+    pub(crate) fn has_decoy(&self, spot: Spot) -> bool {
+        let decoy = self.working_link().and_then(|link| link.decoy);
+        let is_trap = self.spell(spot).is_some_and(|spell| matches!(self.kind(spell.card), Kind::Trap(_)));
+        is_trap && decoy.is_some_and(|decoy| decoy.side == spot.side && decoy != spot)
+    }
+
     /// Their owners take these cards back to the hand.
     pub fn return_to_hand(&mut self, spots: &[Spot]) {
         self.take_all_off_table(spots, Leaving::ToHand);
@@ -372,7 +405,8 @@ impl Duel {
     }
 
     fn take_all_off_table(&mut self, spots: &[Spot], why: Leaving) {
-        let spots: Vec<Spot> = spots.iter().copied().filter(|&spot| self.can_leave(spot, why)).collect();
+        let is_safe = |spot| why == Leaving::Destroyed && self.has_decoy(spot);
+        let spots: Vec<Spot> = spots.iter().copied().filter(|&spot| self.can_leave(spot, why) && !is_safe(spot)).collect();
         if spots.is_empty() {
             return;
         }

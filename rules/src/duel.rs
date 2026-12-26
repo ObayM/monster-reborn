@@ -1,7 +1,8 @@
+use crate::arriving::Arrival;
 use crate::battle::Fight;
 use crate::card::{Card, CardId, CardTable};
 use crate::chain::{ChainStep, Link, Window};
-use crate::effect::{How, Moment, Use};
+use crate::effect::{Group, How, Moment, Use};
 use crate::question::Question;
 use crate::random::Random;
 use crate::table::{Away, Spot, State};
@@ -335,10 +336,12 @@ pub struct Duel {
     /// cards of the chain that leave the table when it's over
     pub(crate) used_up: Vec<(Spot, Card)>,
     pub(crate) fight: Option<Fight>,
-    /// cards that don't work until the turn ends
+    /// a monster that isn't summoned yet because a card was used on it
+    pub(crate) arriving: Option<Arrival>,
     /// effects that start at the end of this turn
     pub(crate) later: Vec<Later>,
-    pub(crate) negated_today: Vec<fn(&Duel, Spot) -> bool>,
+    /// cards that don't work until the turn ends
+    pub(crate) negated_today: Vec<Group>,
     pub(crate) last_number: u32,
     /// until the turn ends, what would add to a monster takes away and the other way round
     pub(crate) is_reversed: bool,
@@ -398,6 +401,7 @@ impl Duel {
             picking_for: 0,
             used_up: Vec::new(),
             fight: None,
+            arriving: None,
             later: Vec::new(),
             negated_today: Vec::new(),
             last_number: 0,

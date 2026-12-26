@@ -24,10 +24,14 @@ pub const CARDS: Cards = &[
         "Thousand Knives",
         used(Effect {
             can_use: |duel, by| duel.working().any(|spot| spot.side == by.user && counts_as(duel, spot, "Dark Magician")),
+            run: destroy_reached,
             ..destroy_one(opponents_monster)
         }),
     ),
-    ("Tribute to The Doomed", used(Effect { cost: Cost::Discard(1), ..destroy_one(|duel, _, spot| duel.monster(spot).is_some()) })),
+    (
+        "Tribute to The Doomed",
+        used(Effect { cost: Cost::Discard(1), run: destroy_reached, ..destroy_one(|duel, _, spot| duel.monster(spot).is_some()) }),
+    ),
     ("Final Destiny", used(Effect { cost: Cost::Discard(5), ..destroy_all(|duel, _, spot| duel.card_at(spot).is_some()) })),
     (
         "Fissure",
@@ -205,6 +209,12 @@ pub const fn destroy_one(which: Fits) -> Effect {
 
 fn destroy_target(duel: &mut Duel, by: &Use) {
     if let Some(target) = duel.target(by) {
+        duel.destroy(&[target]);
+    }
+}
+
+fn destroy_reached(duel: &mut Duel, by: &Use) {
+    if let Some(target) = duel.reach_target(by) {
         duel.destroy(&[target]);
     }
 }

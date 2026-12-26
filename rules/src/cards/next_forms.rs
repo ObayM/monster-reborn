@@ -2,7 +2,7 @@
 use super::equips::{equip, PUT_ON};
 use super::names::is_named;
 use super::own_summons::SPECIAL_ONLY;
-use super::Cards;
+use super::{Cards, ITSELF};
 use crate::card::Card;
 use crate::duel::{Duel, Position, Side};
 use crate::effect::{Act, Cost, Effect, Rules, Use, EFFECT, NOTHING};
@@ -52,7 +52,7 @@ pub const CARDS: Cards = &[
     ),
 ];
 
-const GIVES_ITSELF_UP: Effect = Effect { cost: Cost::Other(|duel, by| by.spot.into_iter().for_each(|spot| duel.tribute(spot))), ..EFFECT };
+const GIVES_ITSELF_UP: Effect = Effect { cost: ITSELF, ..EFFECT };
 
 fn can_be_metal(duel: &Duel, by: &Use, name: &str) -> bool {
     let is_metal = by.spot.is_some_and(|own| duel.equips(own).any(|equip| is_named(duel, equip, "Metalmorph")));

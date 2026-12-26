@@ -1,4 +1,4 @@
-use crate::card::{Card, Frame, Kind};
+use crate::card::{Card, CardId, Frame, Kind};
 use crate::duel::Duel;
 use crate::effect::Use;
 use crate::table::Spot;
@@ -47,6 +47,12 @@ pub fn has_effect(duel: &Duel, card: Card) -> bool {
     const ALSO: [&str; 4] =
         ["Relinquished", "Thousand-Eyes Restrict", "Chimera the Flying Mythical Beast", "The Last Warrior from Another Planet"];
     matches!(duel.kind(card), Kind::Monster(stats) if stats.frame == Frame::Effect) || ALSO.contains(&duel.name(card))
+}
+
+/// Whether what other cards say about monsters with a flip effect goes for this one.
+pub fn is_flip_monster(duel: &Duel, card: CardId) -> bool {
+    let info = duel.cards.info(card);
+    info.name == "Wroughtweiler" || info.rules.flip.is_some() && info.name != "Dark Jeroid"
 }
 
 /// How many more of the card being used lie in its player's graveyard.

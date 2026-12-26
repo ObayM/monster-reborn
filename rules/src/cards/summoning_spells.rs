@@ -1,6 +1,6 @@
 //! Spells and traps that bring monsters out of the hand or the deck.
 use super::names::{counts_as, is_named};
-use super::Cards;
+use super::{Cards, HALF_THE_LIFE};
 use crate::card::{Card, Race};
 use crate::duel::{Duel, Phase, Position};
 use crate::effect::{used, Act, Cost, Effect, Moment, Rules, Use, EFFECT};
@@ -27,10 +27,7 @@ pub const CARDS: Cards = &[
         "Dark Magic Curtain",
         used(Effect {
             can_use: |duel, by| duel.can_special_summon(by.user) && !duel[by.user].got_monster && dark_magician(duel, by).is_some(),
-            cost: Cost::Other(|duel, by| {
-                let half = duel[by.user].life / 2;
-                duel.lose_life(by.user, half);
-            }),
+            cost: HALF_THE_LIFE,
             always_runs: true,
             run: |duel, by| {
                 let can_summon = duel.can_special_summon(by.user) && !duel[by.user].got_monster && !duel.is_stopped_now();

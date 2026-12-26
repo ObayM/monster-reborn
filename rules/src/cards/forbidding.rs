@@ -41,7 +41,7 @@ pub const CARDS: Cards = &[
     (
         "Prohibition",
         Rules {
-            negates: Some(|duel, from, spot| duel.card_at(spot).is_some_and(|card| is_prohibited(duel, from, card))),
+            negates: Some(|duel, from, card, _| is_prohibited(duel, from, card)),
             forbids: Some(|duel, from, act| {
                 let is_named = |card: Card, exceptions: &[&str]| is_prohibited(duel, from, card) && !exceptions.contains(&duel.name(card));
                 match act {

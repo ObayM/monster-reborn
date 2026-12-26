@@ -1,4 +1,4 @@
-use super::Cards;
+use super::{Cards, ITSELF};
 use crate::card::{Card, Kind};
 use crate::duel::{Duel, Side};
 use crate::effect::{used, Cost, Effect, Rules, Use, EFFECT, NOTHING};
@@ -40,11 +40,7 @@ const fn take_back(run: fn(&mut Duel, &Use)) -> Effect {
 /// The monster is its own price.
 const fn gives_itself(effect: Effect) -> Rules {
     Rules {
-        power: Some(Effect {
-            can_use: |duel, by| by.spot.is_some_and(|spot| duel.can_tribute(spot)),
-            cost: Cost::Other(|duel, by| by.spot.into_iter().for_each(|spot| duel.tribute(spot))),
-            ..effect
-        }),
+        power: Some(Effect { can_use: |duel, by| by.spot.is_some_and(|spot| duel.can_tribute(spot)), cost: ITSELF, ..effect }),
         ..NOTHING
     }
 }

@@ -52,7 +52,7 @@ pub const CARDS: Cards = &[
         used(Effect {
             target: Targets::OnTable(|duel, by, spot| opponents_monster(duel, by, spot) && duel.is_defending(spot)),
             run: |duel, by| {
-                if let Some(target) = duel.target(by).filter(|&spot| duel.is_defending(spot)) {
+                if let Some(target) = duel.reach_target(by).filter(|&spot| duel.is_defending(spot)) {
                     duel.flip_to_attack(target);
                 }
             },
