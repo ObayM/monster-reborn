@@ -3,7 +3,8 @@ use super::discarding::opponent_has_hand;
 use super::Cards;
 use crate::card::Card;
 use crate::duel::{Duel, Phase, Side};
-use crate::effect::{used, Duty, Effect, Target, Targets, Use, EFFECT};
+use crate::effect::{Effect, Target, Targets, Use, EFFECT};
+use crate::rules::{used, Duty};
 
 /// Cards that take others out of the duel until a later standby phase.
 pub const CARDS: Cards = &[

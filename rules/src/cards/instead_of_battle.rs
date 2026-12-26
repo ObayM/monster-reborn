@@ -3,9 +3,10 @@ use super::names::is_named;
 use super::Cards;
 use crate::card::Race;
 use crate::duel::{Duel, Phase};
-use crate::effect::{used, Act, Effect, Targets, Use, EFFECT};
+use crate::effect::{Effect, Targets, Use, EFFECT};
+use crate::marks::PlayerMark;
+use crate::rules::{used, Act};
 use crate::table::Spot;
-use crate::ties::PlayerMark;
 use crate::worth::Change;
 
 /// Their player can't battle this turn, even if they're negated.

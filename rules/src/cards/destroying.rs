@@ -3,9 +3,10 @@ use super::names::{counts_as, has_effect, is_named};
 use super::Cards;
 use crate::card::{Attribute, Card, Race};
 use crate::duel::{Duel, Position};
-use crate::effect::{on_flip, used, Cost, Effect, Fits, On, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Fits, Targets, Use, EFFECT};
+use crate::marks::PlayerMark;
+use crate::rules::{on_flip, used, On, Rules, NOTHING};
 use crate::table::Spot;
-use crate::ties::PlayerMark;
 
 pub const CARDS: Cards = &[
     ("Dark Hole", used(destroy_all(|duel, _, spot| duel.monster(spot).is_some()))),

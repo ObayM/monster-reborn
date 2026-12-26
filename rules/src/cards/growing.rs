@@ -3,7 +3,8 @@ use super::names::is_named;
 use super::{duty, was_flipped, Cards};
 use crate::card::Race;
 use crate::duel::Duel;
-use crate::effect::{on_flip, Effect, Rules, Settling, Use, EFFECT, NOTHING};
+use crate::effect::{Effect, Use, EFFECT};
+use crate::rules::{on_flip, Rules, Settling, NOTHING};
 use crate::table::Spot;
 use crate::worth::Change;
 

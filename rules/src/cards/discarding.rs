@@ -1,8 +1,9 @@
 use super::{weaken_winner, Cards};
 use crate::card::Kind;
 use crate::duel::{Duel, Event, Side};
-use crate::effect::{on_flip, used, Cost, Effect, Moment, On, Rules, Settling, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Moment, Targets, Use, EFFECT};
 use crate::fighting::{Fighting, PLAIN};
+use crate::rules::{on_flip, used, On, Rules, Settling, NOTHING};
 use crate::table::{Spot, Zone};
 
 pub const CARDS: Cards = &[

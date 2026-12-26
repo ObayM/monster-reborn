@@ -1,6 +1,6 @@
 use crate::card::{Attribute, Kind, Race, Stats};
 use crate::duel::{Duel, Side};
-use crate::effect::Act;
+use crate::rules::Act;
 use crate::table::{Spot, Zone};
 use crate::ties::Tie;
 

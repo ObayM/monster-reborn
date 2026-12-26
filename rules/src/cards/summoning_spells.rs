@@ -3,9 +3,10 @@ use super::names::{counts_as, is_named};
 use super::{Cards, HALF_THE_LIFE};
 use crate::card::{Card, Race};
 use crate::duel::{Duel, Phase, Position};
-use crate::effect::{used, Act, Cost, Effect, Moment, Rules, Use, EFFECT};
+use crate::effect::{Cost, Effect, Moment, Use, EFFECT};
+use crate::marks::PlayerMark;
+use crate::rules::{used, Act, Rules};
 use crate::table::{Spot, Zone};
-use crate::ties::PlayerMark;
 
 pub const CARDS: Cards = &[
     (

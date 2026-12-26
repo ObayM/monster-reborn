@@ -3,7 +3,8 @@ use super::names::same_name;
 use super::{cannot_attack_now, duty, Cards};
 use crate::card::{Card, Frame};
 use crate::duel::{Duel, Event};
-use crate::effect::{used, Act, Cost, Effect, How, Moment, Rules, Target, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, How, Moment, Target, Targets, Use, EFFECT};
+use crate::rules::{used, Act, Rules, NOTHING};
 use crate::table::Spot;
 
 pub const CARDS: Cards = &[

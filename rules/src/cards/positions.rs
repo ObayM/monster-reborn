@@ -3,7 +3,8 @@ use super::names::{is_named, is_token};
 use super::Cards;
 use crate::card::Race;
 use crate::duel::{Duel, Position};
-use crate::effect::{on_flip, used, Act, Cost, Effect, Moment, Rules, Settling, Targets, Use, EFFECT};
+use crate::effect::{Cost, Effect, Moment, Targets, Use, EFFECT};
+use crate::rules::{on_flip, used, Act, Rules, Settling};
 use crate::table::Spot;
 
 pub const CARDS: Cards = &[

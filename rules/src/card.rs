@@ -1,6 +1,6 @@
 use crate::cards;
 use crate::duel::Side;
-use crate::effect::Rules;
+use crate::rules::Rules;
 use std::sync::Arc;
 
 pub type CardId = u16;

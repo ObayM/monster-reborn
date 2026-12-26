@@ -2,7 +2,8 @@
 use super::Cards;
 use crate::card::{Card, Frame, Kind, Spell};
 use crate::duel::{Duel, Position, Side, ZONES};
-use crate::effect::{used, Act, Effect, On, Rules, Use, EFFECT, NOTHING};
+use crate::effect::{Effect, Use, EFFECT};
+use crate::rules::{used, Act, On, Rules, NOTHING};
 use crate::table::{Spot, Zone};
 
 /// Each ritual spell, the monster it brings and the levels that have to be given up for it.

@@ -3,7 +3,8 @@ use super::names::{is_flip_monster, same_name};
 use super::Cards;
 use crate::card::{Card, Kind, Race};
 use crate::duel::{Duel, Position};
-use crate::effect::{on_flip, used, Cost, Effect, On, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Targets, Use, EFFECT};
+use crate::rules::{on_flip, used, On, Rules, NOTHING};
 
 pub const CARDS: Cards = &[
     ("Needle Worm", on_flip(Effect { run: |duel, by| duel.discard_from_deck(by.user.other(), 5), ..EFFECT })),

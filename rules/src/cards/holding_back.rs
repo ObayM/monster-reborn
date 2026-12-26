@@ -2,7 +2,8 @@ use super::equips::{anyone, equip, PUT_ON};
 use super::Cards;
 use crate::card::Race;
 use crate::duel::{Duel, Event};
-use crate::effect::{used, Act, Duty, Effect, Equip, Rules};
+use crate::effect::Effect;
+use crate::rules::{used, Act, Duty, Equip, Rules};
 use crate::table::Spot;
 use crate::worth::Change;
 

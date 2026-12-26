@@ -2,8 +2,9 @@ use crate::arriving::Arrival;
 use crate::card::{Card, Kind, Race};
 use crate::chain::Window;
 use crate::duel::{Duel, Event, Phase, Position, Side, ZONES};
-use crate::effect::{Act, How, Moment, OwnSummon, Use, EFFECT};
+use crate::effect::{How, Moment, Use, EFFECT};
 use crate::question::{Ask, Choice, Then};
+use crate::rules::{Act, OwnSummon};
 use crate::table::{Spot, Zone};
 use std::fmt;
 

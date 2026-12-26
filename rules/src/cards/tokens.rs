@@ -4,9 +4,10 @@ use super::own_strength::with_race;
 use super::{duty, works_in_own_turn, Cards};
 use crate::card::Race;
 use crate::duel::{Duel, Position, ZONES};
-use crate::effect::{used, Act, Cost, Effect, Rules, Use, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Use, EFFECT};
 use crate::fighting::{Fighting, PLAIN};
-use crate::ties::PlayerMark;
+use crate::marks::PlayerMark;
+use crate::rules::{used, Act, Rules, NOTHING};
 use crate::worth::Change;
 
 const TOKEN: Rules = Rules { is_token: true, ..NOTHING };

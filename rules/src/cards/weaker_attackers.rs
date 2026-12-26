@@ -1,8 +1,9 @@
 use super::{duty, upkeep, Cards};
 use crate::duel::Duel;
-use crate::effect::{used, Effect, Moment, On, Rules, Use, EFFECT};
+use crate::effect::{Effect, Moment, Use, EFFECT};
+use crate::marks::PlayerMark;
+use crate::rules::{used, On, Rules};
 use crate::table::Spot;
-use crate::ties::PlayerMark;
 use crate::worth::Change;
 
 /// Traps that make the other player's attacking monsters weaker.

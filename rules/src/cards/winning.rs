@@ -2,8 +2,10 @@ use super::names::is_named;
 use super::Cards;
 use crate::card::Card;
 use crate::duel::Duel;
-use crate::effect::{used, Duty, Effect, Rules, Use, EFFECT, NOTHING};
-use crate::table::{Leaving, Spot, Zone};
+use crate::effect::{Effect, Use, EFFECT};
+use crate::leaving::Leaving;
+use crate::rules::{used, Duty, Rules, NOTHING};
+use crate::table::{Spot, Zone};
 
 const PIECES: [&str; 5] = [
     "Right Leg of the Forbidden One",

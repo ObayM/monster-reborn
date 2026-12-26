@@ -1,8 +1,9 @@
 use super::Cards;
 use crate::card::{Attribute, Race};
 use crate::duel::{Duel, Position};
-use crate::effect::{on_flip, Act, Cost, Duty, Effect, Rules, Targets, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Targets, EFFECT};
 use crate::fighting::{Fighter, Fighting, PLAIN};
+use crate::rules::{on_flip, Act, Duty, Rules, NOTHING};
 use crate::table::Spot;
 use crate::worth::Change;
 

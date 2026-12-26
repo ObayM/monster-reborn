@@ -3,10 +3,12 @@ use super::after_fights::starts;
 use super::Cards;
 use crate::card::Card;
 use crate::duel::{Duel, Event, Phase, Position, Side};
-use crate::effect::{used, Act, Cost, Duty, Effect, How, Moment, On, Rules, Settling, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, How, Moment, Targets, Use, EFFECT};
 use crate::fighting::{Fighting, PLAIN};
+use crate::leaving::Leaving;
 use crate::question::Choice;
-use crate::table::{Leaving, Spot};
+use crate::rules::{used, Act, Duty, On, Rules, Settling, NOTHING};
+use crate::table::Spot;
 
 pub const CARDS: Cards = &[
     (

@@ -2,7 +2,8 @@ use super::names::same_name;
 use super::Cards;
 use crate::card::{Card, Kind};
 use crate::duel::{Duel, Side};
-use crate::effect::{used, Act, Effect, Rules, Targets, Use, EFFECT};
+use crate::effect::{Effect, Targets, Use, EFFECT};
+use crate::rules::{used, Act, Rules};
 use crate::table::Spot;
 
 pub const CARDS: Cards = &[

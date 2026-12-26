@@ -1,7 +1,8 @@
 use super::Cards;
 use crate::card::Race;
 use crate::duel::{Duel, Side};
-use crate::effect::{used, Act, Cost, Effect, Equip, Moment, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Moment, Targets, Use, EFFECT};
+use crate::rules::{used, Act, Equip, Rules, NOTHING};
 use crate::table::Spot;
 use crate::worth::Change;
 
@@ -67,13 +68,13 @@ pub const CARDS: Cards = &[
                         duel.ask_option(by.user, by, 3, move |duel, by, option| {
                             duel.pick_option(option);
                             if option != ONLY_DEFENSE {
-                                duel.pick_target_among(by, &own);
+                                duel.ask_target_of(by, own.clone());
                             }
                         });
                     }
                     (false, own) => {
                         duel.pick_option(ONLY_EQUIP);
-                        duel.pick_target_among(by, &own);
+                        duel.ask_target_of(by, own);
                     }
                 }),
                 run: |duel, by| {

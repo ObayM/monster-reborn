@@ -3,7 +3,8 @@ use super::destroying_spells::other_spell;
 use super::Cards;
 use crate::card::{Card, Kind};
 use crate::duel::Duel;
-use crate::effect::{used, Effect, Moment, Rules, Use};
+use crate::effect::{Effect, Moment, Use};
+use crate::rules::{used, Rules};
 use crate::table::Zone;
 
 pub const CARDS: Cards = &[

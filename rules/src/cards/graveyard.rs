@@ -2,8 +2,10 @@ use super::equips::PUT_ON;
 use super::Cards;
 use crate::card::Card;
 use crate::duel::{Duel, Position};
-use crate::effect::{used, Act, Cost, Effect, Equip, Rules, Settling, Targets, Use, EFFECT, NOTHING};
-use crate::table::{Leaving, Spot};
+use crate::effect::{Cost, Effect, Targets, Use, EFFECT};
+use crate::leaving::Leaving;
+use crate::rules::{used, Act, Equip, Rules, Settling, NOTHING};
+use crate::table::Spot;
 use crate::worth::Change;
 
 pub const CARDS: Cards = &[

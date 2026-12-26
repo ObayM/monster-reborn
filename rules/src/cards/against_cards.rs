@@ -2,7 +2,8 @@ use super::destroying::opponents_monster;
 use super::{Cards, HALF_THE_LIFE, ITSELF};
 use crate::card::Kind;
 use crate::duel::{Duel, Side};
-use crate::effect::{used, Act, Cost, Effect, Moment, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Moment, Targets, Use, EFFECT};
+use crate::rules::{used, Act, Rules, NOTHING};
 use crate::table::Spot;
 
 pub const CARDS: Cards = &[

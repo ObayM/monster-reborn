@@ -5,9 +5,10 @@ use super::reviving::can_bring_back;
 use super::{cannot_attack_now, duty, Cards, ITSELF};
 use crate::card::{Attribute, Card, Kind, Race};
 use crate::duel::{Duel, Event, Phase, Position, Side};
-use crate::effect::{Act, Cost, Duty, Effect, Fits, On, OwnSummon, Rules, SpecialOnly, Targets, Use, COMES_OUT, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Fits, Targets, Use, EFFECT};
 use crate::fighting::{Fighting, PLAIN};
 use crate::question::{Ask, Choice};
+use crate::rules::{Act, Duty, On, OwnSummon, Rules, SpecialOnly, COMES_OUT, NOTHING};
 use crate::table::{Spot, Zone};
 use crate::worth::Change;
 

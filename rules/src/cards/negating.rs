@@ -2,7 +2,8 @@ use super::names::{is_flip_monster, is_named};
 use super::{upkeep, Cards};
 use crate::card::{Card, Kind, Spell, Trap};
 use crate::duel::Duel;
-use crate::effect::{used, Act, Effect, Group, Rules, Use, EFFECT, NOTHING};
+use crate::effect::{Effect, Use, EFFECT};
+use crate::rules::{used, Act, Group, Rules, NOTHING};
 
 pub const CARDS: Cards = &[
     (

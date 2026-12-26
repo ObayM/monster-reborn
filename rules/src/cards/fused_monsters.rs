@@ -2,8 +2,9 @@
 use super::Cards;
 use crate::card::Card;
 use crate::duel::Duel;
-use crate::effect::{Act, Cost, Effect, Equip, On, Rules, Targets, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Targets, EFFECT};
 use crate::fighting::{Fighter, Fighting, PLAIN};
+use crate::rules::{Act, Equip, On, Rules, NOTHING};
 use crate::table::Spot;
 use crate::worth::Change;
 

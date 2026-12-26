@@ -3,8 +3,9 @@ use super::fields::field;
 use super::Cards;
 use crate::card::{Card, Frame, Kind};
 use crate::duel::{Duel, Phase, Position, Side, ZONES};
-use crate::effect::{used, Act, Cost, Effect, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Targets, Use, EFFECT};
 use crate::question::{Ask, Choice};
+use crate::rules::{used, Act, Rules, NOTHING};
 use crate::table::{Spot, Zone};
 use crate::worth::Change;
 

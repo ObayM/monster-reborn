@@ -2,7 +2,8 @@ use super::names::is_named;
 use super::Cards;
 use crate::card::{Attribute, Race};
 use crate::duel::{Duel, Side};
-use crate::effect::{used, Act, Effect, Rules, EFFECT, NOTHING};
+use crate::effect::{Effect, EFFECT};
+use crate::rules::{used, Act, Rules, NOTHING};
 use crate::table::{Spot, Zone};
 use crate::worth::Change;
 

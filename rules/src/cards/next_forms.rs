@@ -5,7 +5,8 @@ use super::own_summons::SPECIAL_ONLY;
 use super::{Cards, ITSELF};
 use crate::card::Card;
 use crate::duel::{Duel, Position, Side};
-use crate::effect::{Act, Cost, Effect, Rules, Use, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Use, EFFECT};
+use crate::rules::{Act, Rules, NOTHING};
 use crate::table::Spot;
 use crate::worth::Change;
 

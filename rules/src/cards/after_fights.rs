@@ -2,7 +2,8 @@ use super::destroying::own_monster;
 use super::Cards;
 use crate::card::Card;
 use crate::duel::Duel;
-use crate::effect::{used, Effect, On, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{Effect, Targets, Use, EFFECT};
+use crate::rules::{used, On, Rules, NOTHING};
 
 /// What starts by itself in or after a fight.
 pub const CARDS: Cards = &[

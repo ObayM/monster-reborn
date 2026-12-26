@@ -1,6 +1,7 @@
 use super::Cards;
 use crate::duel::Duel;
-use crate::effect::{used, Act, Effect, Group, Moment, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{Effect, Moment, Targets, Use, EFFECT};
+use crate::rules::{used, Act, Group, Rules, NOTHING};
 use crate::table::{Spot, Zone};
 use crate::worth::Change;
 

@@ -1,8 +1,10 @@
 use super::{duty, works_in_opponents_turn, works_in_own_turn, Cards};
 use crate::card::{Card, Kind};
 use crate::duel::{Duel, Side};
-use crate::effect::{used, Act, Cost, Duty, Effect, Rules, Target, Targets, Use, EFFECT, NOTHING};
-use crate::table::{Leaving, Spot, Zone};
+use crate::effect::{Cost, Effect, Target, Targets, Use, EFFECT};
+use crate::leaving::Leaving;
+use crate::rules::{used, Act, Duty, Rules, NOTHING};
+use crate::table::{Spot, Zone};
 
 /// Cards that do something in every standby phase.
 pub const CARDS: Cards = &[

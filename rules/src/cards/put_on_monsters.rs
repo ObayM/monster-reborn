@@ -5,8 +5,9 @@ use super::own_summons::{anything, can_take, comes_out_for, comes_out_paying, ta
 use super::{duty, works_in_own_turn, Cards};
 use crate::card::{Attribute, Card, Race};
 use crate::duel::Duel;
-use crate::effect::{Cost, Duty, Effect, Equip, Moment, On, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Moment, Targets, Use, EFFECT};
 use crate::fighting::{Fighting, PLAIN};
+use crate::rules::{Duty, Equip, On, Rules, NOTHING};
 use crate::table::Spot;
 use crate::worth::Change;
 

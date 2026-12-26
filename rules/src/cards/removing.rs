@@ -1,9 +1,10 @@
 use super::Cards;
 use crate::card::Card;
 use crate::duel::Duel;
-use crate::effect::{on_flip, used, Act, Cost, Effect, On, Rules, Target, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Target, Targets, Use, EFFECT};
+use crate::marks::PlayerMark;
+use crate::rules::{on_flip, used, Act, On, Rules, NOTHING};
 use crate::table::Spot;
-use crate::ties::PlayerMark;
 use crate::worth::Change;
 
 pub const CARDS: Cards = &[

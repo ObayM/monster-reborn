@@ -1,7 +1,8 @@
 use super::destroying::is_set_monster;
 use super::{duty, was_flipped, works_in_own_turn, Cards, ITSELF};
 use crate::duel::{Duel, Phase};
-use crate::effect::{on_flip, used, Act, Cost, Effect, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Targets, Use, EFFECT};
+use crate::rules::{on_flip, used, Act, Rules, NOTHING};
 use crate::table::Spot;
 
 /// Cards that their player can use in a standby phase.

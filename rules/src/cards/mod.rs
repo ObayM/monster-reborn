@@ -1,4 +1,12 @@
 //! What every card does, by its name. Cards that aren't in here do nothing.
+use crate::duel::Duel;
+use crate::duties::UPKEEP;
+use crate::effect::{Cost, Use, EFFECT};
+use crate::fighting::Fighter;
+use crate::question::{Ask, Choice};
+use crate::rules::{Duty, Rules, NOTHING};
+use crate::table::Spot;
+use crate::worth::Change;
 
 mod about_equips;
 mod after_fights;
@@ -54,14 +62,6 @@ mod turning_aside;
 mod weaker_attackers;
 mod when_summoned;
 mod winning;
-
-use crate::duel::Duel;
-use crate::effect::{Cost, Duty, Rules, Use, EFFECT, NOTHING};
-use crate::fighting::Fighter;
-use crate::question::{Ask, Choice};
-use crate::table::Spot;
-use crate::turn::UPKEEP;
-use crate::worth::Change;
 
 type Cards = &'static [(&'static str, Rules)];
 

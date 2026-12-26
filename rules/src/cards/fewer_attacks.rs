@@ -2,8 +2,10 @@ use super::destroying::opponents_monster;
 use super::Cards;
 use crate::card::Race;
 use crate::duel::Duel;
-use crate::effect::{used, Act, Effect, Moment, Rules, Targets, EFFECT};
-use crate::table::{Leaving, Spot};
+use crate::effect::{Effect, Moment, Targets, EFFECT};
+use crate::leaving::Leaving;
+use crate::rules::{used, Act, Rules};
+use crate::table::Spot;
 use crate::worth::Change;
 
 /// Cards that keep monsters from attacking, or make it harder.

@@ -1,8 +1,10 @@
-use crate::card::{Card, Kind, Trap};
-use crate::duel::{Duel, Event, Phase, Side, ZONES};
-use crate::effect::{Act, Cost, Fits, Moment, Target, Targets, Use};
-use crate::question::{Ask, Choice, Then};
-use crate::table::{Leaving, Spot, Zone};
+use crate::card::{Card, Kind};
+use crate::duel::{Duel, Side};
+use crate::effect::{Moment, Targets, Use};
+use crate::leaving::Leaving;
+use crate::question::{Ask, Then};
+use crate::rules::Act;
+use crate::table::Spot;
 
 const LONGEST: usize = 16;
 
@@ -26,7 +28,7 @@ pub struct Link {
 }
 
 impl Link {
-    fn new(by: Use) -> Self {
+    pub(crate) fn new(by: Use) -> Self {
         Link {
             by,
             is_negated: false,
@@ -139,17 +141,6 @@ impl Duel {
         self.own_places(side).any(|spot| self.usable(side, spot).is_some_and(|by| self.fits_moment(&by)))
     }
 
-    /// The table without the field card, and the hand in the player's own turn.
-    fn own_places(&self, side: Side) -> impl Iterator<Item = Spot> {
-        let hand = if side == self.active { self[side].hand.len() } else { 0 };
-        let table = (0..ZONES).map(Zone::Monster).chain((0..ZONES).map(Zone::Spell));
-        table.chain((0..hand).map(Zone::Hand)).map(move |zone| Spot { side, zone })
-    }
-
-    fn usable_spots(&self, side: Side) -> Vec<Spot> {
-        self.own_places(side).filter(|&spot| self.usable(side, spot).is_some()).collect()
-    }
-
     /// The original only asks about cards that have something to do with what happened.
     fn fits_moment(&self, by: &Use) -> bool {
         let kind = self.kind(by.card);
@@ -164,284 +155,11 @@ impl Duel {
         }
     }
 
-    /// Uses the spell or trap that lies face down here on nothing in particular, even if its player doesn't want to.
-    /// Whether that's allowed now.
-    pub fn use_set_card(&mut self, spot: Spot) -> bool {
-        let by = self.set_card_to_use(spot, None);
-        by.map(|by| self.turn_up_to_use(by)).is_some()
-    }
-
-    /// Using the set card here on this and nothing else, if that's allowed.
-    pub(crate) fn set_card_to_use(&self, spot: Spot, moment: Option<Moment>) -> Option<Use> {
-        let card = self.spell(spot).filter(|spell| spell.ready && !spell.face_up)?.card;
-        let mut by = Use::new(card, spot.side, Some(spot), self.rules(card).activate.as_ref()?);
-        by.moment = moment;
-        self.can_use(&by).then_some(by)
-    }
-
-    pub(crate) fn turn_up_to_use(&mut self, by: Use) {
-        if let Some(Some(spell)) = by.spot.and_then(|spot| self.spell_slot(spot)) {
-            spell.face_up = true;
-        }
-        self.start(by);
-    }
-
-    /// Using the spell or trap that lies here, if that's allowed now.
-    pub(crate) fn usable(&self, user: Side, spot: Spot) -> Option<Use> {
-        let card = self.card_at(spot)?;
-        let kind = self.kind(card);
-        let is_out = self.is_face_up(spot);
-        let is_monster_in_hand = kind.is_monster() && matches!(spot.zone, Zone::Hand(_));
-        let effect = match self.rules_at(spot)? {
-            rules if is_out => &rules.power,
-            rules if is_monster_in_hand => &rules.from_hand,
-            rules => &rules.activate,
-        }
-        .as_ref()?;
-        match spot.zone {
-            _ if is_out => self.state(spot).filter(|state| !state.in_use && !(effect.once_a_turn && state.was_used)).map(|_| ())?,
-            _ if is_monster_in_hand => (self.moments.is_empty() && self.can_play(user, card)).then_some(())?,
-            Zone::Hand(_) => {
-                if !matches!(kind, Kind::Spell(_)) || user != self.active || !self.can_play(user, card) || !self.allows(Act::UseAtOnce) {
-                    return None;
-                }
-                self.spell_room(user, card)?;
-            }
-            _ => self.spell(spot).filter(|spell| spell.ready).map(|_| ())?,
-        }
-        if kind.is_monster() && self.chain.iter().any(|link| link.by.spot == Some(spot)) {
-            return None;
-        }
-        let mut by = Use::new(card, user, Some(spot), effect);
-        by.is_power = is_out;
-        by.answers = self.chain.len().checked_sub(1);
-        let is_its_phase = match self.phase {
-            Phase::Standby => effect.in_standby,
-            _ if effect.in_standby => return None,
-            phase => user == self.active && matches!(phase, Phase::Main1 | Phase::Main2),
-        };
-        let nothing_happened = self.moments.is_empty() && !self.put_off.iter().any(|it| it.can_be_answered);
-        let enough = match self.chain.last() {
-            Some(link) => self.speed(&link.by).max(2),
-            None if is_its_phase && (nothing_happened || kind.is_monster()) => 1,
-            None => 2,
-        };
-        if self.speed(&by) < enough {
-            return None;
-        }
-        let can_use = |by: &Use| (!self.is_in_fight() || self.works_in_fight(by)) && self.can_use(by);
-        if self.moments.is_empty() {
-            by.moment = self.chain.last().and_then(|link| link.by.moment);
-            return can_use(&by).then_some(by);
-        }
-        self.moments.iter().find_map(|&moment| {
-            by.moment = Some(moment);
-            can_use(&by).then(|| by.clone())
-        })
-    }
-
-    fn speed(&self, by: &Use) -> u8 {
-        self.kind(by.card).speed() + by.effect.is_quick as u8
-    }
-
-    fn works_in_fight(&self, by: &Use) -> bool {
-        self.kind(by.card) == Kind::Trap(Trap::Counter)
-            || by.moment.is_some_and(|moment| moment.is_of_fight() && (self.rules(by.card).fits)(&moment))
-    }
-
-    pub(crate) fn can_use(&self, by: &Use) -> bool {
-        self.allows(Act::Use(by.card)) && self.can_pay(by, by.effect.cost) && (by.effect.can_use)(self, by) && self.has_targets(by)
-    }
-
-    fn has_targets(&self, by: &Use) -> bool {
-        match by.effect.target {
-            Targets::Each(all) => {
-                let mut by = by.clone();
-                while let Some(&target) = self.targets(&by).first() {
-                    by.targets.push(target);
-                }
-                by.targets.len() == all.len()
-            }
-            target => !target.are_cards() || !self.targets(by).is_empty(),
-        }
-    }
-
-    pub(crate) fn can_pay(&self, by: &Use, cost: Cost) -> bool {
-        match cost {
-            Cost::Free => true,
-            Cost::Life(amount) => self[by.user].life > amount.saturating_add(self.toll(by)),
-            Cost::Discard(count) => self.fitting_in_hand(by, |duel, card| duel.allows(Act::DiscardAsCost(card))).len() >= count,
-            Cost::DiscardOne(fits) => !self.fitting_in_hand(by, fits).is_empty(),
-            Cost::Tribute(count, _) => self.tributes(by, cost).len() >= count,
-            Cost::Offer(cost) => self.can_pay(by, *cost),
-            Cost::PowerNow | Cost::Other(_) => true,
-        }
-    }
-
-    pub(crate) fn pay(&mut self, by: &Use, cost: Cost) {
-        match cost {
-            Cost::Free => {}
-            Cost::Life(amount) => self.lose_life(by.user, amount),
-            Cost::Discard(count) => self.ask(by.user, Ask::Discard, Then::Pay(count - 1)),
-            Cost::DiscardOne(fits) => self.ask_spot(by.user, by, self.fitting_in_hand(by, fits), |duel, by, spot| {
-                if let Zone::Hand(hand) = spot.zone {
-                    duel.discard_as_cost(by.user, hand);
-                }
-            }),
-            Cost::Tribute(count, _) => self.ask(by.user, Ask::Tribute(self.tributes(by, cost)), Then::Pay(count - 1)),
-            Cost::Offer(cost) => {
-                let is_too_late = by.spot.is_none() && !self.has_just_left(by.card);
-                if is_too_late || !self.can_pay(by, *cost) {
-                    self.not_paid();
-                } else {
-                    self.ask(by.user, Ask::YesOrNo(by.card), Then::PayOffer(cost));
-                }
-            }
-            Cost::PowerNow => match &self.rules(by.card).power {
-                Some(power) if (power.can_use)(self, by) && self.can_pay(by, power.cost) => {
-                    self.ask_yes_or_no(by.user, by, |duel, by, yes| {
-                        duel.chain[duel.picking_for].is_idle = !yes;
-                        if yes {
-                            duel.pay(by, power.cost);
-                        }
-                    });
-                }
-                _ => self.chain[self.picking_for].is_idle = true,
-            },
-            Cost::Other(pay) => pay(self, by),
-        }
-    }
-
     /// Whether that's the last thing that happened.
     pub fn has_just_left(&self, card: Card) -> bool {
         self.moments
             .iter()
             .any(|moment| matches!(moment, Moment::LeftTable { card: left, .. } | Moment::DestroyedInBattle { card: left, .. } if left.id == card.id))
-    }
-
-    /// The effect that's being paid for doesn't happen.
-    pub fn not_paid(&mut self) {
-        if let Some(link) = self.chain.get_mut(self.picking_for) {
-            link.is_dropped = true;
-        }
-    }
-
-    /// Whether the player pays for the card after all.
-    pub(crate) fn answer_offer(&mut self, wanted: bool, cost: Cost) {
-        let link = &mut self.chain[self.picking_for];
-        link.is_dropped = !wanted;
-        if wanted {
-            let by = link.by.clone();
-            self.pay(&by, cost);
-        }
-    }
-
-    pub(crate) fn targets(&self, by: &Use) -> Vec<Target> {
-        let on_table = |fits: Fits, is_picked| {
-            let is_new = |spot| !by.targets.iter().any(|target| target.spot == Some(spot));
-            let can_pick =
-                |spot| if is_picked { is_new(spot) && self.allows(Act::Target(spot, by.card)) } else { self.can_try(spot, by.card) };
-            let cards = self.table().filter_map(|spot| Some(Target { card: self.card_at(spot)?, spot: Some(spot) }));
-            cards.filter(|target| target.spot.is_some_and(|spot| fits(self, by, spot) && can_pick(spot))).collect()
-        };
-        match by.effect.target {
-            Targets::All(fits) => on_table(fits, false),
-            Targets::OnTable(fits) | Targets::UpTo(_, fits) => on_table(fits, true),
-            Targets::Each(all) => all.get(by.targets.len()).map_or(Vec::new(), |&fits| on_table(fits, true)),
-            Targets::InGraveyard(fits) => {
-                let cards = [by.user, by.user.other()].into_iter().flat_map(|side| self[side].graveyard.iter().copied());
-                cards.filter(|&card| fits(self, by, card)).map(|card| Target { card, spot: None }).collect()
-            }
-            _ => Vec::new(),
-        }
-    }
-
-    /// The monsters that can be given up for a card.
-    pub(crate) fn tributes(&self, by: &Use, cost: Cost) -> Vec<Spot> {
-        match cost {
-            Cost::Offer(cost) => self.tributes(by, *cost),
-            Cost::Tribute(_, fits) => self.possible_tributes(by.user).into_iter().filter(|&spot| fits(self, by, spot)).collect(),
-            _ => Vec::new(),
-        }
-    }
-
-    pub(crate) fn can_tribute(&self, spot: Spot) -> bool {
-        self.monster(spot).is_some() && self.allows(Act::Tribute(spot))
-    }
-
-    pub(crate) fn pay_tribute(&mut self, spot: Spot, more: usize) {
-        let Some(card) = self.card_at(spot) else { return };
-        let stats = self.stats(spot);
-        self.tribute(spot);
-        let by = &mut self.chain[self.picking_for].by;
-        by.tributes.push((card, stats));
-        if more > 0 {
-            let by = by.clone();
-            self.ask(by.user, Ask::Tribute(self.tributes(&by, by.effect.cost)), Then::Pay(more - 1));
-        }
-    }
-
-    /// Turns the card up or lays it on the table, and puts it on the chain.
-    pub(crate) fn use_card(&mut self, side: Side, spot: Spot) {
-        if let Some(by) = self.usable(side, spot) {
-            self.use_at_once(by);
-        }
-    }
-
-    /// Without looking again whether it's allowed.
-    pub(crate) fn use_at_once(&mut self, mut by: Use) {
-        let (Some(spot), side) = (by.spot, by.user) else { return };
-        if let Zone::Hand(hand) = spot.zone {
-            if self.kind(by.card).is_monster() && self.rules(by.card).as_equip.is_none() {
-                self.pay_toll(side);
-                self.discard_as_cost(side, hand);
-                by.spot = None;
-            } else {
-                by.spot = self.lay_spell(side, hand, true);
-            }
-        }
-        let since = self.next_number();
-        if let Some(Some(spell)) = by.spot.and_then(|spot| self.spell_slot(spot)).filter(|slot| slot.is_some_and(|spell| !spell.face_up)) {
-            spell.face_up = true;
-            spell.state.since = since;
-        }
-        // the original forgets by now what happened, and a card that needs that is stuck on the table. The next one is
-        // used without paying or picking targets for it
-        if self.moments.is_empty() && by.moment.take().is_some() && !self.can_use(&by) {
-            self.set_in_use(&by, true);
-            self.stuck += 1;
-            self.chain_step = Some(ChainStep::AskFirst);
-            return;
-        }
-        self.events.push(Event::Used { side, card: by.card });
-        if self.chain_step.is_some() {
-            self.set_in_use(&by, true);
-            self.chain.push(Link::new(by));
-            self.chain_step = Some(if self.stuck > 0 { ChainStep::AskFirst } else { ChainStep::Pay(self.chain.len() - 1) });
-            self.stuck = self.stuck.saturating_sub(1);
-        } else {
-            self.set_in_use(&by, true);
-            self.waiting.push(by);
-        }
-    }
-
-    fn set_in_use(&mut self, by: &Use, in_use: bool) {
-        if let Some(state) = self.own_state(by).filter(|_| !by.is_power) {
-            state.in_use = in_use;
-        }
-    }
-
-    /// An effect that starts by itself, as soon as nothing else is going on.
-    pub(crate) fn queue(&mut self, by: Use) {
-        if self.before_leaving.as_deref().unwrap_or(self).can_use(&by) {
-            self.start(by);
-        }
-    }
-
-    pub(crate) fn start(&mut self, by: Use) {
-        self.set_in_use(&by, true);
-        self.events.push(Event::Used { side: by.user, card: by.card });
-        self.waiting.push(by);
     }
 
     pub(crate) fn begin_chain(&mut self) {
@@ -574,103 +292,8 @@ impl Duel {
         }
     }
 
-    fn pick(&mut self, by: &Use, what: Targets) {
-        match what {
-            Targets::None | Targets::All(_) | Targets::User | Targets::Opponent => {}
-            Targets::Player => self.ask(by.user, Ask::Player(by.card), Then::Player),
-            Targets::Option(count) => self.ask(by.user, Ask::Option(by.card, count), Then::Option),
-            Targets::Ask(ask) => ask(self, by),
-            Targets::UpTo(..) => self.offer_targets(),
-            Targets::Each(_) if !self.has_targets(by) => {}
-            _ => self.ask_target(by),
-        }
-    }
-
     /// The card that's being paid for or gets its targets now.
     pub(crate) fn using(&mut self) -> &mut Use {
         &mut self.chain[self.picking_for].by
-    }
-
-    /// These cards in graveyards are what the card being used works on.
-    pub fn target_cards(&mut self, cards: Vec<Card>) {
-        cards.iter().for_each(|&card| self.show_in_graveyard(card));
-        self.using().targets = cards.into_iter().map(Target::from).collect();
-    }
-
-    pub(crate) fn target_picked(&mut self, choice: Choice) {
-        let target = match choice {
-            Choice::Spot(spot) => self.card_at(spot).map(|card| Target { card, spot: Some(spot) }),
-            Choice::Card(card) => {
-                self.show_in_graveyard(card);
-                Some(Target { card, spot: None })
-            }
-            _ => None,
-        };
-        let by = &mut self.chain[self.picking_for].by;
-        by.targets.extend(target);
-        match by.effect.target {
-            Targets::UpTo(most, _) if by.targets.len() < most => self.offer_targets(),
-            Targets::Each(all) if by.targets.len() < all.len() => {
-                let by = by.clone();
-                self.ask_target(&by);
-            }
-            _ => {}
-        }
-    }
-
-    /// Has the user pick one of these places, if there are several.
-    pub fn target_one_of(&mut self, by: &Use, spots: Vec<Spot>) {
-        match spots[..] {
-            [only] => self.target_picked(Choice::Spot(only)),
-            _ => self.ask_target_of(by, spots),
-        }
-    }
-
-    pub fn ask_target_of(&mut self, by: &Use, spots: Vec<Spot>) {
-        if !spots.is_empty() {
-            let choices = spots.into_iter().map(Choice::Spot).collect();
-            self.ask(by.user, Ask::Target(choices), Then::Target { can_pass: false });
-        }
-    }
-
-    /// Asks whether the player wants to pick one more.
-    pub(crate) fn offer_targets(&mut self) {
-        let by = self.chain[self.picking_for].by.clone();
-        if !self.targets(&by).is_empty() {
-            self.ask(by.user, Ask::YesOrNo(by.card), Then::MoreTargets);
-        }
-    }
-
-    pub(crate) fn pick_more_targets(&mut self, wanted: bool) {
-        if wanted {
-            let by = self.chain[self.picking_for].by.clone();
-            self.ask_target(&by);
-        }
-    }
-
-    /// For cards that decide on their own what they ask about: a target among these.
-    pub fn pick_target_among(&mut self, by: &Use, spots: &[Spot]) {
-        let choices = spots.iter().map(|&spot| Choice::Spot(spot)).collect();
-        self.ask(by.user, Ask::Target(choices), Then::Target { can_pass: false });
-    }
-
-    pub fn pick_option(&mut self, option: usize) {
-        self.chain[self.picking_for].by.option = option;
-    }
-
-    fn ask_target(&mut self, by: &Use) {
-        let choices: Vec<Choice> = self.targets(by).into_iter().map(Choice::from).collect();
-        if !choices.is_empty() {
-            let can_pass = matches!(by.effect.target, Targets::UpTo(..));
-            self.ask(by.user, Ask::Target(choices), Then::Target { can_pass });
-        }
-    }
-
-    /// A card that's used or picked from the graveyard comes to lie on top.
-    pub(crate) fn show_in_graveyard(&mut self, card: Card) {
-        let graveyard = &mut self[card.owner].graveyard;
-        if let Some(place) = graveyard.iter().position(|&other| other == card) {
-            graveyard[place..].rotate_left(1);
-        }
     }
 }

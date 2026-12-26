@@ -3,7 +3,8 @@ use super::names::{copies_in_graveyard, has_effect};
 use super::{duty, works_in_own_turn, Cards};
 use crate::card::Kind;
 use crate::duel::{Duel, Event};
-use crate::effect::{on_flip, used, Act, Cost, Effect, Moment, On, Rules, Settling, Targets, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Moment, Targets, EFFECT};
+use crate::rules::{on_flip, used, Act, On, Rules, Settling, NOTHING};
 use crate::table::Spot;
 
 pub const CARDS: Cards = &[

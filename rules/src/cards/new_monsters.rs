@@ -2,7 +2,8 @@
 use super::Cards;
 use crate::card::{Card, Frame};
 use crate::duel::{Duel, Position, Side};
-use crate::effect::{on_flip, used, Effect, Moment, Rules, Use, EFFECT};
+use crate::effect::{Effect, Moment, Use, EFFECT};
+use crate::rules::{on_flip, used, Rules};
 use crate::table::{Spot, Zone};
 
 pub const CARDS: Cards = &[

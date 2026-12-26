@@ -1,8 +1,9 @@
 use crate::arriving::Arrival;
 use crate::card::{Card, Kind, Stats};
 use crate::duel::{Duel, Event, Monster, Position, Side};
-use crate::effect::{Act, How, Moment, On, Use};
+use crate::effect::{How, Moment, Use};
 use crate::question::{Ask, Choice};
+use crate::rules::{Act, On};
 use crate::table::{Spot, Zone};
 use crate::ties::Tie;
 use crate::worth::Change;

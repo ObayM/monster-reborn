@@ -3,7 +3,8 @@ use super::after_fights::{does, starts};
 use super::Cards;
 use crate::card::{Attribute, Card, Stats};
 use crate::duel::{Duel, Position, ZONES};
-use crate::effect::{on_flip, Act, Effect, On, Use, EFFECT};
+use crate::effect::{Effect, Use, EFFECT};
+use crate::rules::{on_flip, Act, On};
 
 pub const CARDS: Cards = &[
     ("Mystic Tomato", starts(&[(On::BeatenInBattle, recruit(|duel, by| summon_weak(duel, by, Attribute::Dark)))])),

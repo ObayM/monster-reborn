@@ -1,7 +1,8 @@
 use super::boosting::face_up_monster;
 use super::Cards;
 use crate::duel::Phase;
-use crate::effect::{used, Effect, Targets, EFFECT};
+use crate::effect::{Effect, Targets, EFFECT};
+use crate::rules::used;
 use crate::turn::Skip;
 
 /// Cards that make a player go without a phase or a whole turn.

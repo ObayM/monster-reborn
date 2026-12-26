@@ -1,6 +1,7 @@
 //! Summoning a monster that can still be stopped before it counts as summoned.
 use crate::duel::{Duel, Event, ZONES};
-use crate::effect::{How, Moment, On, Use};
+use crate::effect::{How, Moment, Use};
+use crate::rules::On;
 use crate::table::{Spot, Zone};
 use std::cmp::Reverse;
 

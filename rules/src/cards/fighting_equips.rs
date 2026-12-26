@@ -3,8 +3,9 @@ use super::equips::{anyone, equip};
 use super::names::is_named;
 use super::Cards;
 use crate::card::Race;
-use crate::effect::{Moment, Rules};
+use crate::effect::Moment;
 use crate::fighting::{Fighting, PLAIN};
+use crate::rules::Rules;
 use crate::worth::Change;
 
 pub const CARDS: Cards = &[

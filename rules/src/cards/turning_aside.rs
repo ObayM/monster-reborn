@@ -5,7 +5,8 @@ use super::names::{is_named, is_token};
 use super::Cards;
 use crate::card::Card;
 use crate::duel::{Duel, Phase, Position, Side};
-use crate::effect::{used, Act, Effect, Moment, Rules, Targets, Use, EFFECT};
+use crate::effect::{Effect, Moment, Targets, Use, EFFECT};
+use crate::rules::{used, Act, Rules};
 use crate::table::Spot;
 
 /// Cards that turn an attack or another card to a different monster.

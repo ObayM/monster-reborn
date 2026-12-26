@@ -3,9 +3,10 @@ use super::names::is_named;
 use super::Cards;
 use crate::card::Kind;
 use crate::duel::{Duel, Phase};
-use crate::effect::{on_flip, used, Act, Effect, Targets, Use, EFFECT};
+use crate::effect::{Effect, Targets, Use, EFFECT};
+use crate::marks::PlayerMark;
+use crate::rules::{on_flip, used, Act};
 use crate::table::{Spot, Zone};
-use crate::ties::PlayerMark;
 
 pub const CARDS: Cards = &[
     ("Mystical Space Typhoon", used(destroy_one(other_spell))),

@@ -2,8 +2,9 @@ use super::names::{is_named, same_name};
 use super::{weaken_winner, Cards};
 use crate::card::{Card, Race};
 use crate::duel::{Duel, Event, Position, Side};
-use crate::effect::{on_flip, used, Duty, Effect, How, Moment, On, Rules, EFFECT, NOTHING};
+use crate::effect::{Effect, How, Moment, EFFECT};
 use crate::fighting::{Fighting, PLAIN};
+use crate::rules::{on_flip, used, Duty, On, Rules, NOTHING};
 use crate::table::Spot;
 use crate::worth::Change;
 

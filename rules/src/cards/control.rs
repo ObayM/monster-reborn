@@ -1,7 +1,8 @@
 use super::destroying::{opponents_monster, own_monster};
 use super::Cards;
 use crate::duel::{Duel, Phase};
-use crate::effect::{on_flip, used, Cost, Effect, Moment, Rules, Targets, Use, EFFECT};
+use crate::effect::{Cost, Effect, Moment, Targets, Use, EFFECT};
+use crate::rules::{on_flip, used, Rules};
 use crate::table::Spot;
 use crate::worth::Change;
 

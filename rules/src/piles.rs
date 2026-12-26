@@ -1,8 +1,9 @@
 use crate::card::{Card, Frame};
 use crate::duel::{Duel, Event, Player, Side};
-use crate::effect::{Act, Moment, On, Use};
+use crate::effect::{Moment, Use};
+use crate::marks::PlayerMark;
+use crate::rules::{Act, On};
 use crate::table::{Spot, Zone};
-use crate::ties::PlayerMark;
 
 /// Cards that go between hands, decks, graveyards and out of the duel.
 impl Duel {

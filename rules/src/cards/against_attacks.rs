@@ -1,9 +1,10 @@
 use super::names::copies_in_graveyard;
 use super::Cards;
 use crate::duel::{Duel, Side};
-use crate::effect::{used, Act, Effect, Moment, Rules, Use, EFFECT, NOTHING};
+use crate::effect::{Effect, Moment, Use, EFFECT};
+use crate::marks::PlayerMark;
+use crate::rules::{used, Act, Rules, NOTHING};
 use crate::table::Spot;
-use crate::ties::PlayerMark;
 use crate::worth::Change;
 
 pub const CARDS: Cards = &[

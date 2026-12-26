@@ -4,8 +4,9 @@ use super::lasting::HOLDS_ONE;
 use super::Cards;
 use crate::card::Race;
 use crate::duel::Event;
-use crate::effect::{Act, Effect, How, On, Rules, Targets, EFFECT, NOTHING};
+use crate::effect::{Effect, How, Targets, EFFECT};
 use crate::fighting::{Fighting, PLAIN};
+use crate::rules::{Act, On, Rules, NOTHING};
 use crate::table::Spot;
 use crate::worth::Change;
 

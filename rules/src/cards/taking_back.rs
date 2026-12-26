@@ -1,7 +1,8 @@
 use super::{Cards, ITSELF};
 use crate::card::{Card, Kind};
 use crate::duel::{Duel, Side};
-use crate::effect::{used, Cost, Effect, Rules, Use, EFFECT, NOTHING};
+use crate::effect::{Cost, Effect, Use, EFFECT};
+use crate::rules::{used, Rules, NOTHING};
 
 /// Monsters that were beaten in battle come back when the turn ends.
 pub const CARDS: Cards = &[

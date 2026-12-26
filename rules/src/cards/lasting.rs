@@ -3,10 +3,12 @@ use super::names::is_toon;
 use super::{duty, tribute_or_lose, upkeep, Cards};
 use crate::card::Race;
 use crate::duel::{Duel, Phase};
-use crate::effect::{on_flip, used, Act, Cost, Duty, Effect, Moment, On, Rules, Targets, Use, EFFECT, NOTHING};
-use crate::table::{Leaving, Spot};
-use crate::ties::PlayerMark;
-use crate::turn::UPKEEP;
+use crate::duties::UPKEEP;
+use crate::effect::{Cost, Effect, Moment, Targets, Use, EFFECT};
+use crate::leaving::Leaving;
+use crate::marks::PlayerMark;
+use crate::rules::{on_flip, used, Act, Duty, On, Rules, NOTHING};
+use crate::table::Spot;
 
 pub const CARDS: Cards = &[
     (
