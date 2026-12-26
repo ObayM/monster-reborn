@@ -20,10 +20,13 @@ mod fighters;
 mod fighting_equips;
 mod forbidding;
 mod getting_cards;
+mod gone_for_a_while;
 mod graveyard;
+mod growing;
 mod hands;
 mod holding_back;
 mod in_standby;
+mod instead_of_battle;
 mod lasting;
 mod leaving;
 mod life;
@@ -44,6 +47,7 @@ mod summoning_spells;
 mod taking_back;
 mod tokens;
 mod turning_aside;
+mod weaker_attackers;
 mod when_summoned;
 mod winning;
 
@@ -77,10 +81,13 @@ const ALL: &[Cards] = &[
     fighting_equips::CARDS,
     forbidding::CARDS,
     getting_cards::CARDS,
+    gone_for_a_while::CARDS,
     graveyard::CARDS,
+    growing::CARDS,
     hands::CARDS,
     holding_back::CARDS,
     in_standby::CARDS,
+    instead_of_battle::CARDS,
     lasting::CARDS,
     leaving::CARDS,
     life::CARDS,
@@ -100,6 +107,7 @@ const ALL: &[Cards] = &[
     turning_aside::CARDS,
     summoning_spells::CARDS,
     tokens::CARDS,
+    weaker_attackers::CARDS,
     when_summoned::CARDS,
     winning::CARDS,
 ];
@@ -127,6 +135,11 @@ fn works_in_own_turn(duel: &Duel, by: &Use) -> Option<Spot> {
 
 fn works_in_opponents_turn(duel: &Duel, by: &Use) -> bool {
     by.user != duel.active() && by.spot.is_some_and(|spot| duel.works(spot))
+}
+
+/// Whether its flip effect did something, even if it was turned down since then.
+fn was_flipped(duel: &Duel, spot: Spot) -> bool {
+    duel.state(spot).is_some_and(|state| state.counted != [0, 0])
 }
 
 /// Life points its player has to pay in each of their standby phases, or the card is destroyed.

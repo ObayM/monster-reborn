@@ -1,5 +1,6 @@
 use super::boosting::face_up_monster;
 use super::Cards;
+use crate::duel::Phase;
 use crate::effect::{used, Effect, Targets, EFFECT};
 use crate::turn::Skip;
 
@@ -17,6 +18,14 @@ pub const CARDS: Cards = &[
                     duel.skip_next(by.user, Skip::Draw);
                 }
             },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Cold Wave",
+        used(Effect {
+            can_use: |duel, by| duel.phase() == Phase::Main1 && !duel[by.user].has_acted,
+            run: |duel, by| duel.lock_spells(by.user),
             ..EFFECT
         }),
     ),

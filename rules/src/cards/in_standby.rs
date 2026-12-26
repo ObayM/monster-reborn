@@ -1,5 +1,5 @@
 use super::destroying::is_set_monster;
-use super::{duty, works_in_own_turn, Cards};
+use super::{duty, was_flipped, works_in_own_turn, Cards};
 use crate::duel::{Duel, Phase};
 use crate::effect::{on_flip, used, Act, Cost, Effect, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
@@ -102,8 +102,8 @@ pub const CARDS: Cards = &[
             ..on_flip(Effect {
                 can_use: |duel, by| by.user != duel.active() || duel.phase() != Phase::Standby,
                 run: |duel, by| {
-                    if let Some(state) = duel.own_state(by) {
-                        state.is_spent = true;
+                    if let Some(spot) = by.spot.filter(|_| duel.is_there(by)) {
+                        duel.count(spot, by.user);
                     }
                 },
                 ..EFFECT
@@ -115,7 +115,7 @@ pub const CARDS: Cards = &[
 const TRIBUTE_ITSELF: Cost = Cost::Other(|duel, by| by.spot.into_iter().for_each(|spot| duel.tribute(spot)));
 
 const BLOW_UP: Effect = Effect {
-    can_use: |duel, by| by.spot.is_some_and(|spot| duel.can_tribute(spot) && duel.state(spot).is_some_and(|state| state.is_spent)),
+    can_use: |duel, by| by.spot.is_some_and(|spot| duel.can_tribute(spot) && was_flipped(duel, spot)),
     cost: TRIBUTE_ITSELF,
     run: |duel, by| {
         let monsters: Vec<Spot> = duel.monsters().filter(|spot| spot.side == by.user).collect();

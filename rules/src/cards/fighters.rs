@@ -128,6 +128,19 @@ pub const CARDS: Cards = &[
             })
         },
     ),
+    ("Swordsman from a Foreign Land", fights(DOOMS_TARGET)),
+    ("Cyber Dragon Zwei", fights(DOOMS_TARGET)),
+    (
+        "Steel Scorpion",
+        fights(Fighting {
+            after_damage: |duel, me, other| {
+                if !me.is_attacker && duel.is_still_there(other) && duel.race(other.spot) != Race::Machine {
+                    duel.doom_after_turns(other.spot, 3);
+                }
+            },
+            ..PLAIN
+        }),
+    ),
     (
         "Harpie Lady 3",
         fights(Fighting {
@@ -158,6 +171,15 @@ pub const CARDS: Cards = &[
         },
     ),
 ];
+
+const DOOMS_TARGET: Fighting = Fighting {
+    after_damage: |duel, me, other| {
+        if me.is_attacker && duel.is_still_there(other) {
+            duel.doom_after_turns(other.spot, 5);
+        }
+    },
+    ..PLAIN
+};
 
 pub const fn fights(fighting: Fighting) -> Rules {
     Rules { fighting, ..NOTHING }

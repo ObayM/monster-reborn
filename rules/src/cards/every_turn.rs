@@ -1,8 +1,8 @@
 use super::{duty, works_in_opponents_turn, works_in_own_turn, Cards};
 use crate::card::{Card, Kind};
 use crate::duel::{Duel, Side};
-use crate::effect::{used, Cost, Duty, Effect, Rules, Use, EFFECT, NOTHING};
-use crate::table::{Spot, Zone};
+use crate::effect::{used, Cost, Duty, Effect, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::table::{Leaving, Spot, Zone};
 
 /// Cards that do something in every standby phase.
 pub const CARDS: Cards = &[
@@ -63,6 +63,28 @@ pub const CARDS: Cards = &[
             })
         },
     ),
+    (
+        "Mask of Dispel",
+        Rules {
+            goes_with: Leaving::ANY,
+            standby: duty(8, |duel, by| {
+                let tied = works_in_own_turn(duel, by).and_then(|spot| duel.state(spot)?.tied_to);
+                if let Some(spell) = tied {
+                    duel.damage(spell.side, 500);
+                }
+            }),
+            ..used(Effect {
+                target: Targets::OnTable(other_open_spell),
+                always_runs: true,
+                run: |duel, by| {
+                    if let Some(target) = duel.target(by).filter(|&target| other_open_spell(duel, by, target)) {
+                        duel.tie(by, target);
+                    }
+                },
+                ..EFFECT
+            })
+        },
+    ),
     ("Blind Destruction", lasting(12, roll_for_levels)),
     (
         "Burning Land",
@@ -115,6 +137,12 @@ const fn lasting(order: u8, run: fn(&mut Duel, &Use)) -> Rules {
     Rules { standby: duty(order, run), ..used(EFFECT) }
 }
 
+/// Also a monster that lies among the spells.
+fn other_open_spell(duel: &Duel, by: &Use, spot: Spot) -> bool {
+    let is_trap = duel.card_at(spot).is_some_and(|card| matches!(duel.kind(card), Kind::Trap(_)));
+    by.spot != Some(spot) && duel.spell(spot).is_some_and(|spell| spell.face_up) && !is_trap
+}
+
 fn heal_in_position(duel: &mut Duel, by: &Use, in_defense: bool) {
     if works_in_own_turn(duel, by).is_some_and(|spot| duel.is_defending(spot) == in_defense) {
         duel.gain_life(by.user, 1000);
@@ -139,7 +167,8 @@ fn roll_for_levels(duel: &mut Duel, by: &Use) {
             let level = |card| duel.printed(card).level.min(6);
             duel.monster(spot).is_some_and(|monster| monster.position.is_face_up() && level(monster.card) == rolled)
         });
-    }    duel.skip_other_duties();
+    }
+    duel.skip_other_duties();
 }
 
 const GO_OVER: Effect = Effect {

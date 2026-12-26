@@ -2,8 +2,8 @@ use super::destroying::{is_face_up, opponents_monster};
 use super::names::is_toon;
 use super::{duty, tribute_or_lose, upkeep, Cards};
 use crate::card::Race;
-use crate::duel::Duel;
-use crate::effect::{on_flip, used, Act, Cost, Duty, Effect, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::duel::{Duel, Phase};
+use crate::effect::{on_flip, used, Act, Cost, Duty, Effect, Moment, On, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::{Leaving, Spot};
 use crate::ties::PlayerMark;
 
@@ -79,18 +79,42 @@ pub const CARDS: Cards = &[
             ..EFFECT
         }),
     ),
+    (
+        "Appropriate",
+        Rules {
+            fits: |moment| matches!(moment, Moment::Drew(_)),
+            on: &[(
+                On::OpponentDrew,
+                Effect {
+                    can_use: drew_more,
+                    run: |duel, by| {
+                        if duel.is_there(by) {
+                            duel.draw_cards(by.user, 2);
+                        }
+                    },
+                    ..EFFECT
+                },
+            )],
+            ..used(Effect { can_use: drew_more, ..EFFECT })
+        },
+    ),
     ("DNA Surgery", Rules { makes: Some(|duel, from, _| duel.state(from)?.race), ..used(PICKS_RACE) }),
     (
         "The Regulation of Tribe",
         Rules {
-            forbids: Some(|duel, from, act| {
-                matches!(act, Act::DeclareAttack(spot) if duel.state(from).and_then(|state| state.race) == Some(duel.race(spot)))
-            }),
+            forbids: Some(
+                |duel, from, act| matches!(act, Act::DeclareAttack(spot) if duel.state(from).and_then(|state| state.race) == Some(duel.race(spot))),
+            ),
             standby: duty(100, tribute_or_lose),
             ..used(PICKS_RACE)
         },
     ),
 ];
+
+/// The other player drew a card, but not as they do every turn.
+fn drew_more(duel: &Duel, by: &Use) -> bool {
+    duel.phase() != Phase::Draw && matches!(by.moment, Some(Moment::Drew(side)) if side != by.user)
+}
 
 const PICKS_RACE: Effect = Effect {
     target: Targets::Ask(|duel, by| {
