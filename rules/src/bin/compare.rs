@@ -1,7 +1,10 @@
-//! compare CARD_PROP.BIN RECORDING..: plays duels recorded from the original game (YGO_RECORD, see README.md) and
+//! compare CARD_PROP.BIN CARD_NAMEENG.BIN RECORDING..: plays duels recorded from the original game (YGO_RECORD, see README.md) and
 //! checks at every question that the table and everything that can be done are the same.
 
-use rules::{Card, CardTable, Duel, Event, Move, Outcome, Phase, Position, Side, Stats, Tributes};
+use rules::{
+    Ask, Attribute, Card, CardInfo, CardTable, Choice as Picked, Duel, Event, How, Kind, Move, Outcome, Phase, Position, Race, Random,
+    Side, Spell, Spot, Stats, Trap, Tributes, Zone,
+};
 use std::collections::{BTreeMap, BTreeSet};
 use std::{env, fs, process};
 
@@ -9,13 +12,14 @@ type Result<T> = std::result::Result<T, String>;
 
 fn main() {
     let mut args = env::args().skip(1);
-    let props = args.next().and_then(|path| fs::read(path).ok()).unwrap_or_else(|| {
-        eprintln!("usage: compare CARD_PROP.BIN RECORDING..");
+    let mut file = || args.next().and_then(|path| fs::read(path).ok());
+    let (Some(props), Some(names)) = (file(), file()) else {
+        eprintln!("usage: compare CARD_PROP.BIN CARD_NAMEENG.BIN RECORDING..");
         process::exit(2)
-    });
-    let cards = card_table(&props);
+    };
+    let cards = card_table(&props, &names);
     let (mut duels, mut questions, mut different, mut unfinished) = (0, 0, 0, 0);
-    let mut seen = BTreeMap::new();
+    let mut seen: BTreeMap<String, usize> = BTreeMap::new();
     for path in args {
         let text = String::from_utf8_lossy(&fs::read(&path).expect("recording")).into_owned();
         for (number, duel) in split_duels(&text).into_iter().enumerate() {
@@ -35,12 +39,63 @@ fn main() {
     process::exit((different > 0) as i32);
 }
 
-fn card_table(props: &[u8]) -> CardTable {
-    let stats = |bytes: &[u8; 4]| {
-        let p = u32::from_le_bytes(*bytes);
-        Stats { level: (p >> 25 & 15) as u8, attack: (p >> 9 & 0x1ff) as u16 * 10, defense: (p & 0x1ff) as u16 * 10 }
-    };
-    CardTable::new(props.as_chunks().0.iter().map(stats).collect())
+fn card_table(props: &[u8], names: &[u8]) -> CardTable {
+    let cards = props.as_chunks::<4>().0.iter().zip(names.as_chunks::<64>().0);
+    let info = cards.map(|(bytes, name)| {
+        let name: String = name.iter().take_while(|&&byte| byte != 0).map(|&byte| byte as char).collect();
+        CardInfo::new(&name, card_kind(u32::from_le_bytes(*bytes)))
+    });
+    CardTable::new(info.collect())
+}
+
+fn card_kind(p: u32) -> Kind {
+    use Attribute::*;
+    use Race::*;
+    const RACES: [Race; 20] = [
+        Dragon,
+        Zombie,
+        Fiend,
+        Pyro,
+        SeaSerpent,
+        Rock,
+        Machine,
+        Fish,
+        Dinosaur,
+        Insect,
+        Beast,
+        BeastWarrior,
+        Plant,
+        Aqua,
+        Warrior,
+        WingedBeast,
+        Fairy,
+        Spellcaster,
+        Thunder,
+        Reptile,
+    ];
+    let (icon, race) = (p >> 17 & 7, p >> 20 & 31);
+    match race {
+        21 => Kind::Trap(match icon {
+            1 => Trap::Counter,
+            4 => Trap::Lasting,
+            _ => Trap::Normal,
+        }),
+        22 => Kind::Spell(match icon {
+            2 => Spell::Field,
+            3 => Spell::Equip,
+            4 => Spell::Lasting,
+            5 => Spell::Quick,
+            6 => Spell::Ritual,
+            _ => Spell::Normal,
+        }),
+        _ => Kind::Monster(Stats {
+            race: RACES.get((race as usize).wrapping_sub(1)).copied().unwrap_or_default(),
+            attribute: [Light, Dark, Water, Fire, Earth, Wind].get((p >> 29).wrapping_sub(1) as usize).copied().unwrap_or_default(),
+            level: (p >> 25 & 15) as u8,
+            attack: (p >> 9 & 0x1ff) as u16 * 10,
+            defense: (p & 0x1ff) as u16 * 10,
+        }),
+    }
 }
 
 /// Something that could be clicked, or was: what, whose, the place and the number in it.
@@ -58,16 +113,60 @@ struct Question {
     choices: Vec<Choice>,
     text: String,
     answer: Option<Choice>,
+    chain: Vec<u16>,
+    /// every shuffle until the next question, by serial
+    shuffles: Vec<Vec<u8>>,
 }
 
-#[derive(Debug, Default, PartialEq)]
+#[derive(Default)]
 struct Table {
     life: u16,
     has_summoned: bool,
     hand: Vec<Card>,
     deck: Vec<Card>,
     graveyard: Vec<Card>,
-    monsters: Vec<Option<(Card, Position, bool)>>,
+    monsters: Vec<Option<Monster>>,
+    spells: Vec<Option<SpellOrTrap>>,
+}
+
+impl Table {
+    fn parts(&self) -> [String; 6] {
+        let cards = |what: &str, cards: &[Card]| {
+            let cards: Vec<String> = cards.iter().map(|card| format!("{}:{}", card.serial, card.id)).collect();
+            format!("{what} {}", cards.join(" "))
+        };
+        let monsters = self.monsters.iter().map(|monster| match monster {
+            Some(m) => format!("{}:{} {:?} {}/{} locked: {}", m.card.serial, m.card.id, m.position, m.attack, m.defense, m.is_locked),
+            None => "-".into(),
+        });
+        let spells = self.spells.iter().map(|spell| match spell {
+            Some(s) => format!("{}:{} up: {} ready: {} in use: {}", s.card.serial, s.card.id, s.face_up, s.ready, s.in_use),
+            None => "-".into(),
+        });
+        [
+            format!("life {}, has summoned: {}", self.life, self.has_summoned),
+            cards("hand", &self.hand),
+            cards("graveyard", &self.graveyard),
+            format!("monsters {}", monsters.collect::<Vec<_>>().join(", ")),
+            format!("spells {}", spells.collect::<Vec<_>>().join(", ")),
+            cards("deck", &self.deck),
+        ]
+    }
+}
+
+struct Monster {
+    card: Card,
+    position: Position,
+    is_locked: bool,
+    attack: u16,
+    defense: u16,
+}
+
+struct SpellOrTrap {
+    card: Card,
+    face_up: bool,
+    ready: bool,
+    in_use: bool,
 }
 
 #[derive(Default)]
@@ -103,8 +202,10 @@ fn split_duels(text: &str) -> Vec<Recorded> {
             duel.end = Some((outcome, [number(1) as u16, number(2) as u16], number(3) as u16));
             continue;
         }
-        let question = duel.questions.last_mut().unwrap();
+        let Some(question) = duel.questions.last_mut() else { continue };
         match tag {
+            "C" => question.chain = words.iter().map(|word| read_card_id(word)).collect(),
+            "S" => question.shuffles.push(words[2..].iter().map(|word| read_card(word).serial).collect()),
             "P" => question.players.push(read_table(rest)),
             "O" => {
                 question.kind = words[0].into();
@@ -126,7 +227,12 @@ fn read_choice(word: &str) -> Choice {
 fn read_card(word: &str) -> Card {
     let mut parts = word.split(':');
     let mut next = || parts.next().unwrap().parse::<u16>().unwrap();
-    Card { serial: next() as u8, id: next() }
+    let serial = next() as u8;
+    Card { serial, id: next(), owner: side(serial as usize & 1) }
+}
+
+fn read_card_id(word: &str) -> u16 {
+    word.split(':').next().unwrap().parse().unwrap()
 }
 
 fn read_table(line: &str) -> Table {
@@ -143,7 +249,24 @@ fn read_table(line: &str) -> Table {
             "1" => Position::Set,
             other => panic!("position {other}"),
         };
-        Some((read_card(word), position, u32::from_str_radix(fields[3], 16).unwrap() >> 17 & 1 == 1))
+        let is_locked = u32::from_str_radix(fields[3], 16).unwrap() >> 17 & 1 == 1;
+        Some(Monster {
+            card: read_card(word),
+            position,
+            is_locked,
+            attack: fields[4].parse().unwrap(),
+            defense: fields[5].parse().unwrap(),
+        })
+    };
+    let spell = |word: &&str| {
+        let fields: Vec<&str> = word.split(':').collect();
+        let bits = |i: usize| u32::from_str_radix(fields[i], 16).unwrap();
+        (*word != "-").then(|| SpellOrTrap {
+            card: read_card(word),
+            face_up: bits(2) & 2 != 0,
+            ready: bits(2) & 0x400 != 0,
+            in_use: bits(3) & 2 != 0,
+        })
     };
     Table {
         life: parts[0][0].parse().unwrap(),
@@ -152,19 +275,54 @@ fn read_table(line: &str) -> Table {
         deck: cards(2),
         graveyard: cards(3),
         monsters: parts[4].iter().map(monster).collect(),
+        spells: parts[5].iter().map(spell).collect(),
     }
 }
 
 fn table_of(duel: &Duel, number: usize) -> Table {
     let player = &duel[side(number)];
+    let monsters = player.monsters.iter().enumerate().map(|(zone, monster)| {
+        let stats = duel.stats(Spot::monster(side(number), zone));
+        monster.as_ref().map(|m| Monster {
+            card: m.card,
+            position: m.position,
+            is_locked: m.position_locked,
+            attack: stats.attack,
+            defense: stats.defense,
+        })
+    });
+    let spells = player.spells.iter().chain([&player.field]);
     Table {
         life: player.life,
         has_summoned: player.has_summoned,
         hand: player.hand.clone(),
         deck: player.deck.iter().copied().collect(),
         graveyard: player.graveyard.clone(),
-        monsters: player.monsters.iter().map(|m| m.map(|m| (m.card, m.position, m.position_locked))).collect(),
+        monsters: monsters.collect(),
+        spells: spells.map(|s| s.map(|s| SpellOrTrap { card: s.card, face_up: s.face_up, ready: s.ready, in_use: s.in_use })).collect(),
     }
+}
+
+/// The original counts places through: monsters from 0, spells from 5, the field card 10, the hand 11.
+fn read_spot(whose: usize, place: usize, number: usize) -> Spot {
+    let zone = match place {
+        0 => Zone::Monster(number),
+        5 => Zone::Spell(number),
+        10 => Zone::Field,
+        11 => Zone::Hand(number),
+        other => panic!("place {other}"),
+    };
+    Spot { side: side(whose), zone }
+}
+
+fn write_spot(what: &str, spot: Spot) -> Choice {
+    let (place, number) = match spot.zone {
+        Zone::Monster(number) => (0, number),
+        Zone::Spell(number) => (5, number),
+        Zone::Field => (10, 0),
+        Zone::Hand(number) => (11, number),
+    };
+    (what.into(), spot.side as usize, place, number)
 }
 
 /// The original asks for some moves in several steps: this is what was picked so far.
@@ -188,11 +346,13 @@ impl Picking {
 }
 
 /// Whether the duel was played to its end, or what's different.
-fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize, seen: &mut BTreeMap<&str, usize>) -> Result<bool> {
+fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize, seen: &mut BTreeMap<String, usize>) -> Result<bool> {
     let Some(first) = recorded.questions.first() else { return Ok(false) };
     let decks = [0, 1].map(|p| first.players[p].hand.iter().chain(&first.players[p].deck).copied().collect());
-    let mut duel = Duel::new(cards.clone(), decks, side(first.active));
+    let mut duel = Duel::new(cards.clone(), decks, side(first.active), Random::new(0));
     let mut picking: Option<Picking> = None;
+    // the original asks yes or no before a card can be picked
+    let mut said_yes = false;
 
     for question in &recorded.questions {
         *questions += 1;
@@ -201,7 +361,7 @@ fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize, seen: 
             return fail(why);
         }
         let moves = duel.legal_moves();
-        let (offered, possible) = (offered(question), possible(&moves, &picking, question));
+        let (offered, possible) = (offered(question), possible(&duel, &moves, &picking, said_yes, question));
         if offered != possible {
             return fail(format!(
                 "\"{}\" with {:?} picked\n  original {offered:?}\n  here     {possible:?}",
@@ -211,6 +371,7 @@ fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize, seen: 
         }
         let Some(answer) = &question.answer else { return Ok(false) };
         let chosen = match (question.kind.as_str(), answer.0.as_str()) {
+            _ if duel.question().is_some() => answer_to(&duel, answer, &mut said_yes),
             ("menu", verb) => {
                 let number = answer.3;
                 let simple = match verb {
@@ -222,6 +383,7 @@ fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize, seen: 
                     "battle" => Some(Move::BeginBattle),
                     "main2" => Some(Move::EndBattle),
                     "end" => Some(Move::EndTurn),
+                    "activate" => Some(Move::Activate { spot: read_spot(answer.1, answer.2, number) }),
                     _ => return fail(format!("unknown move {verb}")),
                 };
                 simple.filter(|a_move| moves.contains(a_move)).or_else(|| {
@@ -246,7 +408,7 @@ fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize, seen: 
                 None
             }
             ("card", _) => match &mut picking {
-                None => Some(Move::Discard { hand: answer.3 }),
+                None => return fail("a card picked for nothing".into()),
                 Some(p) => {
                     p.picked.push(answer.3);
                     moves.iter().copied().find(|a_move| p.next_pick(a_move) == Some(None))
@@ -256,6 +418,10 @@ fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize, seen: 
         };
         if let Some(chosen) = chosen {
             picking = None;
+            said_yes = false;
+            for serials in &question.shuffles {
+                duel.expect_shuffle(serials.clone());
+            }
             duel.play(chosen).map_err(|e| e.to_string())?;
             count(&duel.take_events(), chosen, &duel, seen);
         }
@@ -269,33 +435,56 @@ fn compare(cards: &CardTable, recorded: &Recorded, questions: &mut usize, seen: 
     Ok(true)
 }
 
-fn count(events: &[Event], played: Move, duel: &Duel, seen: &mut BTreeMap<&str, usize>) {
-    let mut add = |what| *seen.entry(what).or_default() += 1;
-    let destroyed = events.iter().filter(|e| matches!(e, Event::Destroyed { .. })).count();
-    let flipped = events.iter().any(|e| matches!(e, Event::TurnedUp { .. }));
-    let hurt = events.iter().find_map(|e| if let Event::LostLife { side, .. } = e { Some(*side == duel.active()) } else { None });
-    match played {
-        Move::Summon { tributes: Tributes::None, .. } => add("summon"),
-        Move::Summon { tributes: Tributes::One(_), .. } => add("summon for one"),
-        Move::Summon { .. } => add("summon for two"),
-        Move::Set { tributes: Tributes::None, .. } => add("set"),
-        Move::Set { tributes: Tributes::One(_), .. } => add("set for one"),
-        Move::Set { .. } => add("set for two"),
-        Move::FlipSummon { .. } => add("flip summon"),
-        Move::ChangePosition { .. } => add("change position"),
-        Move::Discard { .. } => add("discard"),
-        Move::Attack { target: None, .. } => add("attack directly"),
-        Move::Attack { .. } => {
-            add(if flipped { "attack a set one" } else { "attack an open one" });
-            add(["  nobody destroyed", "  one destroyed", "  both destroyed"][destroyed]);
-            add(match hurt {
-                None => "  nobody hurt",
-                Some(true) => "  attacker hurt",
-                Some(false) => "  defender hurt",
-            });
+/// The answer to a question of the duel, if the original doesn't still have to ask for the card.
+fn answer_to(duel: &Duel, answer: &Choice, said_yes: &mut bool) -> Option<Move> {
+    let (what, whose, place, number) = (answer.0.as_str(), answer.1, answer.2, answer.3);
+    match (&duel.question()?.ask, what) {
+        (Ask::Answer(_), "no") => Some(Move::Pass),
+        (Ask::Answer(_), "activate") => Some(Move::Activate { spot: read_spot(whose, place, number) }),
+        (Ask::Answer(_), _) => {
+            *said_yes = what == "yes";
+            None
         }
-        _ => {}
+        (Ask::AttackTarget(_), "cancel") => Some(Move::Pass),
+        (Ask::Target(_) | Ask::AttackTarget(_), "card") => Some(Move::Choose(Picked::Spot(read_spot(whose, place, number)))),
+        (Ask::Target(choices), "pick") => choices.get(number).map(|&choice| Move::Choose(choice)),
+        (Ask::Card(cards), "pick") => cards.get(number).map(|&card| Move::Choose(Picked::Card(card))),
+        (Ask::Discard, "card") => Some(Move::Discard { hand: number }),
+        (Ask::Position(_), "attack-position") => Some(Move::Choose(Picked::Position(Position::Attack))),
+        (Ask::Position(_), _) => Some(Move::Choose(Picked::Position(Position::Defense))),
+        _ => None,
     }
+}
+
+fn count(events: &[Event], played: Move, duel: &Duel, seen: &mut BTreeMap<String, usize>) {
+    let mut add = |what: &str| *seen.entry(what.to_string()).or_default() += 1;
+    let in_battle = matches!(played, Move::Attack { .. });
+    for event in events {
+        match event {
+            Event::Summoned { how: How::Normal, .. } => add("summoned"),
+            Event::Summoned { how: How::Special, .. } => add("special summoned"),
+            Event::Tributed { .. } => add("tributed"),
+            Event::Set { .. } => add("set"),
+            Event::TurnedUp { .. } => add("turned up"),
+            Event::ChangedPosition { .. } => add("changed position"),
+            Event::Destroyed { .. } => add(if in_battle { "destroyed in battle" } else { "destroyed" }),
+            Event::Discarded { .. } => add("discarded"),
+            Event::Attacked { target, .. } => add(if target.is_some() { "attacked a monster" } else { "attacked directly" }),
+            Event::Used { card, .. } => add(&format!("used {}", card.id)),
+            Event::Negated { .. } => add("negated"),
+            Event::Equipped { .. } => add("equipped"),
+            Event::ToHand { .. } => add("back to the hand"),
+            _ => {}
+        }
+    }
+    add(match duel.question().map(|question| &question.ask) {
+        Some(Ask::AttackTarget(_)) => "asked for a new target",
+        Some(Ask::Answer(_)) if duel.chain().is_empty() => "asked in a window",
+        Some(Ask::Answer(_)) => "asked in a chain",
+        Some(Ask::Target(_)) => "asked for a target",
+        Some(Ask::Card(_)) => "asked for a card",
+        _ => "played on",
+    });
     if duel.outcome().is_some() {
         let no_life = [Side::A, Side::B].iter().any(|&side| duel[side].life == 0);
         add(if no_life { "won by life points" } else { "won by empty deck" });
@@ -304,19 +493,25 @@ fn count(events: &[Event], played: Move, duel: &Duel, seen: &mut BTreeMap<&str, 
 
 fn different_table(duel: &Duel, question: &Question) -> Option<String> {
     let phase = match duel.phase() {
+        Phase::Draw => 0,
         Phase::Main1 => 2,
         Phase::Battle => 3,
         Phase::Main2 => 4,
         Phase::End => 5,
     };
-    let here = (duel.turn(), duel.active() as usize, phase, duel.active() as usize, duel.outcome());
+    let here = (duel.turn(), duel.active() as usize, phase, duel.asked() as usize, duel.outcome());
     let there = (question.turn, question.active, question.phase, question.seat, None);
     if here != there {
         return Some(format!("turn, player, phase, who is asked, result\n  original {there:?}\n  here     {here:?}"));
     }
+    let chain: Vec<u16> = duel.chain().iter().map(|link| link.by.card.id).collect();
+    if chain != question.chain {
+        return Some(format!("chain\n  original {:?}\n  here     {chain:?}", question.chain));
+    }
     (0..2).find_map(|player| {
-        let (here, there) = (table_of(duel, player), &question.players[player]);
-        (here != *there).then(|| format!("player {player}\n  original {there:?}\n  here     {here:?}"))
+        let (here, there) = (table_of(duel, player).parts(), question.players[player].parts());
+        let part = there.iter().zip(&here).find(|(there, here)| there != here);
+        part.map(|(there, here)| format!("player {player}\n  original {there}\n  here     {here}"))
     })
 }
 
@@ -325,10 +520,28 @@ fn offered(question: &Question) -> BTreeSet<Choice> {
 }
 
 /// The same choices the original would offer, worked out from the legal moves.
-fn possible(moves: &[Move], picking: &Option<Picking>, question: &Question) -> BTreeSet<Choice> {
+fn possible(duel: &Duel, moves: &[Move], picking: &Option<Picking>, said_yes: bool, question: &Question) -> BTreeSet<Choice> {
     let me = question.seat;
     let choice = |verb: &str, whose, place, number| (verb.to_string(), whose, place, number);
     let mut possible = BTreeSet::new();
+    if let Some(asked) = duel.question() {
+        let spot = |spot| write_spot("card", spot);
+        let card = |(number, card): (usize, &Card)| choice("pick", card.owner as usize, 0, number);
+        match &asked.ask {
+            Ask::Answer(spots) if said_yes => possible.extend(spots.iter().map(|&spot| write_spot("activate", spot))),
+            Ask::Answer(_) => possible.extend([choice("no", me, 0, 0), choice("yes", me, 0, 1)]),
+            Ask::Target(choices) => possible.extend(choices.iter().enumerate().map(|(number, picked)| match picked {
+                Picked::Card(picked) => card((number, picked)),
+                Picked::Spot(picked) => spot(*picked),
+                Picked::Position(_) => unreachable!("a position as a target"),
+            })),
+            Ask::AttackTarget(spots) => possible.extend(spots.iter().map(|&picked| spot(picked))),
+            Ask::Discard => possible.extend((0..duel[asked.side].hand.len()).map(|hand| choice("card", me, 11, hand))),
+            Ask::Card(cards) => possible.extend(cards.iter().enumerate().map(card)),
+            Ask::Position(_) => possible.extend([choice("attack-position", me, 0, 0), choice("defense-positio", me, 0, 1)]),
+        }
+        return possible;
+    }
     match (question.kind.as_str(), picking) {
         ("dialog", Some(p)) if p.verb != "attack" => possible.extend([choice("no", me, 0, 0), choice("yes", me, 0, 1)]),
         ("card", Some(p)) => {
@@ -342,21 +555,18 @@ fn possible(moves: &[Move], picking: &Option<Picking>, question: &Question) -> B
                     Move::Set { hand, .. } => choice("set", me, 11, hand),
                     Move::FlipSummon { zone } => choice("flip", me, 0, zone),
                     Move::ChangePosition { zone } => {
-                        let in_attack = question.players[me].monsters[zone].is_some_and(|m| m.1 == Position::Attack);
+                        let in_attack = question.players[me].monsters[zone].as_ref().is_some_and(|m| m.position == Position::Attack);
                         choice(if in_attack { "defense" } else { "offense" }, me, 0, zone)
                     }
                     Move::Attack { zone, .. } => choice("attack", me, 0, zone),
                     Move::BeginBattle => choice("battle", me, 0, 0),
                     Move::EndBattle => choice("main2", me, 0, 0),
                     Move::EndTurn => choice("end", me, 0, 0),
-                    Move::Discard { .. } => continue,
+                    Move::Activate { spot } => write_spot("activate", spot),
+                    Move::Discard { .. } | Move::Choose(_) | Move::Pass => continue,
                 });
             }
         }
-        ("card", None) => possible.extend(moves.iter().filter_map(|a_move| match *a_move {
-            Move::Discard { hand } => Some(choice("card", me, 11, hand)),
-            _ => None,
-        })),
         _ => {}
     }
     possible

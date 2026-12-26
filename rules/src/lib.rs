@@ -1,7 +1,7 @@
 //! The rules of a duel, without a window or graphics.
 //!
 //! ```text
-//! let mut duel = Duel::new(cards, decks, Side::A);
+//! let mut duel = Duel::new(cards, decks, Side::A, Random::new(1));
 //! let moves = duel.legal_moves();
 //! duel.play(moves[0])?;
 //! for event in duel.take_events() { .. }
@@ -9,12 +9,21 @@
 
 mod battle;
 mod card;
+mod cards;
+mod chain;
 mod duel;
+mod effect;
 mod moves;
+mod question;
 mod random;
+mod table;
 mod turn;
 
-pub use card::{Card, CardId, CardTable, Stats};
-pub use duel::{Duel, Event, Monster, Outcome, Phase, Player, Position, Side, HAND_LIMIT, START_HAND, START_LIFE, ZONES};
+pub use card::{Attribute, Card, CardId, CardInfo, CardTable, Kind, Race, Spell, Stats, Trap};
+pub use chain::Link;
+pub use duel::{Duel, Event, Monster, Outcome, Phase, Player, Position, Side, SpellCard, HAND_LIMIT, START_HAND, START_LIFE, ZONES};
+pub use effect::{How, Moment, Rules, Target, Use};
 pub use moves::{IllegalMove, Move, Tributes};
+pub use question::{Ask, Choice, Question};
 pub use random::Random;
+pub use table::{Spot, Zone};

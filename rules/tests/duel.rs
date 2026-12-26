@@ -7,17 +7,17 @@ const FIVE: CardId = 3; // one tribute
 const SEVEN: CardId = 4; // two tributes
 
 fn cards() -> CardTable {
-    let card = |level, attack, defense| Stats { level, attack, defense };
+    let card = |level, attack, defense| CardInfo::new("", Kind::Monster(Stats { level, attack, defense, ..Stats::default() }));
     CardTable::new(vec![card(4, 1000, 1000), card(4, 1800, 1000), card(1, 0, 2000), card(5, 2000, 1500), card(7, 2500, 2100)])
 }
 
 /// Each deck is 40 cards, the given ones on top and small monsters below.
 fn duel(tops: [&[CardId]; 2]) -> Duel {
-    let deck = |owner: u8| {
+    let deck = |owner: Side| {
         let ids = tops[owner as usize].iter().copied().chain(std::iter::repeat(SMALL)).take(40);
-        ids.enumerate().map(|(i, id)| Card { serial: i as u8 * 2 + owner, id }).collect()
+        ids.enumerate().map(|(i, id)| Card { serial: i as u8 * 2 + owner as u8, id, owner }).collect()
     };
-    Duel::new(cards(), [deck(0), deck(1)], Side::A)
+    Duel::new(cards(), [deck(Side::A), deck(Side::B)], Side::A, Random::new(1))
 }
 
 fn summon(hand: usize) -> Move {
@@ -94,7 +94,7 @@ fn fights() {
 
 #[test]
 fn a_set_monster_is_turned_up_by_an_attack() {
-    assert_eq!(fight(WALL, set, STRONG)[Side::A].monsters[0].unwrap().position, Position::Defense);
+    assert_eq!(fight(WALL, set, STRONG)[Side::A].monsters[0].as_ref().unwrap().position, Position::Defense);
 }
 
 #[test]
@@ -108,7 +108,7 @@ fn big_monsters_need_tributes() {
     assert!(duel.play(Move::Summon { hand: seven, tributes: Tributes::Two(0, 0) }).is_err());
     let five = in_hand(&duel, FIVE);
     play(&mut duel, &[Move::Summon { hand: five, tributes: Tributes::One(0) }]);
-    assert_eq!(duel[Side::A].monsters[0].unwrap().card.id, FIVE);
+    assert_eq!(duel[Side::A].monsters[0].as_ref().unwrap().card.id, FIVE);
     assert_eq!(graves(&duel), [1, 0]);
     pass(&mut duel);
     pass(&mut duel);
@@ -118,7 +118,7 @@ fn big_monsters_need_tributes() {
     pass(&mut duel);
     let seven = in_hand(&duel, SEVEN);
     play(&mut duel, &[Move::Summon { hand: seven, tributes: Tributes::Two(1, 0) }]);
-    assert_eq!(duel[Side::A].monsters[1].unwrap().card.id, SEVEN);
+    assert_eq!(duel[Side::A].monsters[1].as_ref().unwrap().card.id, SEVEN);
     assert_eq!(duel[Side::A].occupied().count(), 1);
 }
 
