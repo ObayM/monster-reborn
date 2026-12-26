@@ -1,4 +1,5 @@
 use crate::battle::FightStep;
+use crate::card::Card;
 use crate::duel::{Duel, Event, Outcome, Phase, Side, HAND_LIMIT};
 use crate::effect::{Duty, Effect, Moment, Use, EFFECT};
 use crate::question::{Ask, Then};
@@ -6,7 +7,7 @@ use crate::table::{Spot, Zone};
 use crate::ties::PlayerMark;
 
 /// The order of a card's duty, and where it lies.
-pub(crate) type DutyPlace = (u8, usize);
+type DutyPlace = (u8, usize);
 
 /// What comes next in the turn once everything else is done.
 #[derive(Clone)]
@@ -56,6 +57,16 @@ const RETURN: Duty = Duty {
         }
     },
 };
+
+/// An effect that's left for the end of the turn.
+#[derive(Clone)]
+pub(crate) struct Later {
+    /// where among the duties
+    order: DutyPlace,
+    /// its player doesn't have to wait that long
+    pub can_start_now: bool,
+    pub by: Use,
+}
 
 /// What a card left for the end of the turn starts then.
 const LATER: Duty = Duty { order: 0, in_graveyard: false, run: |duel, by| duel.queue(by.clone()) };
@@ -149,14 +160,23 @@ impl Duel {
             _ => None,
         });
         let give_back = stolen.map(|card| ((RETURN.order, 0), Use::new(card, self.active, None, &EFFECT), &RETURN));
-        let later = self.later.iter().filter(|_| phase == Phase::End).map(|(place, by)| (*place, by.clone(), &LATER));
+        let later = self.later.iter().filter(|_| phase == Phase::End).map(|later| (later.order, later.by.clone(), &LATER));
         duties.chain(doom).chain(give_back).chain(later).filter(|(place, ..)| Some(*place) > last).min_by_key(|(place, ..)| *place)
     }
 
-    /// This starts at the end of the turn, only once for the same card. The place is among the duties.
-    pub fn start_later(&mut self, by: &Use, place: (u8, usize), effect: &'static Effect) {
-        self.later.retain(|(other, later)| *other != place || later.user != by.user);
-        self.later.push((place, Use::new(by.card, by.user, None, effect)));
+    /// This starts at the end of the turn. Two of the same card do that only once.
+    pub fn start_later(&mut self, by: &Use, order: (u8, usize), can_start_now: bool, effect: &'static Effect) {
+        let by = Use { is_power: can_start_now, ..Use::new(by.card, by.user, None, effect) };
+        self.later.retain(|later| (later.by.card.id, later.by.user) != (by.card.id, by.user));
+        self.later.push(Later { order, can_start_now, by });
+        self.later.sort_by_key(|later| later.order);
+    }
+
+    pub(crate) fn start_now(&mut self, card: Card) {
+        if let Some(place) = self.later.iter().position(|later| later.by.card == card) {
+            let later = self.later.remove(place);
+            self.queue(later.by);
+        }
     }
 
     /// What follows by itself from how the table looks: cards that stop working, equips that don't fit any more,

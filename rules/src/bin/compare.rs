@@ -212,7 +212,7 @@ fn split_duels(text: &str) -> Vec<Recorded> {
             "A" => {
                 question.answer = Some(read_choice(rest));
                 // here any card with the number of a monster's zone stands for that monster
-                if question.kind == "card" && question.text.contains("Ancient Lamp") {
+                if question.kind == "card" && ["Ancient Lamp", "As a replacement"].iter().any(|text| question.text.contains(text)) {
                     question.choices.iter_mut().chain(&mut question.answer).for_each(|choice| choice.2 = 0);
                 }
             }
@@ -423,6 +423,8 @@ fn compare(
                     "battle" => Some(Move::BeginBattle),
                     "main2" => Some(Move::EndBattle),
                     "end" => Some(Move::EndTurn),
+                    // clicking on the graveyard
+                    "activate" if answer.2 == 14 => moves.iter().copied().find(|a_move| matches!(a_move, Move::StartNow { .. })),
                     "activate" => Some(Move::Activate { spot: read_spot(answer.1, answer.2, number) }),
                     _ => return fail(format!("unknown move {verb}")),
                 };
@@ -633,6 +635,7 @@ fn possible(duel: &Duel, moves: &[Move], picking: &Option<Picking>, said_yes: bo
                     Move::EndBattle => choice("main2", me, 0, 0),
                     Move::EndTurn => choice("end", me, 0, 0),
                     Move::Activate { spot } => write_spot("activate", spot),
+                    Move::StartNow { .. } => choice("activate", me, 14, 0),
                     Move::Discard { .. } | Move::Choose(_) | Move::Pass => continue,
                 });
             }

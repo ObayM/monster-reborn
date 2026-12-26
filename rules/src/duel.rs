@@ -6,7 +6,7 @@ use crate::question::Question;
 use crate::random::Random;
 use crate::table::{Spot, State};
 use crate::ties::{PlayerMark, Tie};
-use crate::turn::{DutyPlace, Step};
+use crate::turn::{Later, Step};
 use std::collections::VecDeque;
 use std::ops::{Index, IndexMut};
 
@@ -289,7 +289,7 @@ pub struct Duel {
     pub(crate) fight: Option<Fight>,
     /// cards that don't work until the turn ends
     /// effects that start at the end of this turn
-    pub(crate) later: Vec<(DutyPlace, Use)>,
+    pub(crate) later: Vec<Later>,
     pub(crate) negated_today: Vec<fn(&Duel, Spot) -> bool>,
     pub(crate) last_number: u32,
     /// until the turn ends, what would add to a monster takes away and the other way round

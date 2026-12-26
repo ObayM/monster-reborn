@@ -72,6 +72,10 @@ pub enum Move {
     Activate {
         spot: Spot,
     },
+    /// an effect that's left for the end of the turn
+    StartNow {
+        card: Card,
+    },
     Discard {
         hand: usize,
     },
@@ -132,6 +136,8 @@ impl Duel {
         let table = (0..ZONES).map(Zone::Monster).chain((0..ZONES).map(Zone::Spell)).chain([Zone::Field]);
         let usable = hand.chain(table).map(|zone| Spot { side, zone }).filter(|&spot| self.usable(side, spot).is_some());
         moves.extend(usable.map(|spot| Move::Activate { spot }));
+        let left = self.later.iter().filter(|later| later.can_start_now && self.can_use(&later.by));
+        moves.extend(left.map(|later| Move::StartNow { card: later.by.card }));
         if self.phase == Phase::Battle {
             for zone in (0..ZONES).filter(|&zone| self.can_declare_attack(Spot::monster(side, zone))) {
                 let attacker = Spot::monster(side, zone);
@@ -260,6 +266,7 @@ impl Duel {
                 Move::EndBattle => self.leave_battle(),
                 Move::EndTurn => self.begin_end_phase(),
                 Move::Activate { spot } => self.use_card(side, spot),
+                Move::StartNow { card } => self.start_now(card),
                 Move::Discard { .. } | Move::Choose(_) | Move::Pass => {}
             }
         }

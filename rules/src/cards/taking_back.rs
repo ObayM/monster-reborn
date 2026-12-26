@@ -5,15 +5,15 @@ use crate::effect::{used, Cost, Effect, Rules, Use, EFFECT, NOTHING};
 
 /// Monsters that were beaten in battle come back when the turn ends.
 pub const CARDS: Cards = &[
-    ("Lady Panther", gives_itself(Effect { run: |duel, by| duel.start_later(by, (13, 1), &TO_DECK_TOP), ..EFFECT })),
-    ("Crimson Sentry", gives_itself(Effect { run: |duel, by| duel.start_later(by, (13, 2), &TO_DECK_BOTTOM), ..EFFECT })),
-    ("The Forgiving Maiden", gives_itself(Effect { run: |duel, by| duel.start_later(by, (13, 4), &TO_HAND), ..EFFECT })),
+    ("Lady Panther", gives_itself(Effect { run: |duel, by| duel.start_later(by, (13, 1), true, &TO_DECK_TOP), ..EFFECT })),
+    ("Crimson Sentry", gives_itself(Effect { run: |duel, by| duel.start_later(by, (13, 2), true, &TO_DECK_BOTTOM), ..EFFECT })),
+    ("The Forgiving Maiden", gives_itself(Effect { run: |duel, by| duel.start_later(by, (13, 4), true, &TO_HAND), ..EFFECT })),
     (
         "Monster Reincarnation",
         used(Effect {
             can_use: |duel, _| !duel.working().any(|spot| duel.rules_at(spot).is_some_and(|rules| rules.empties_graveyards)),
             cost: Cost::DiscardOne(|duel, card| duel.kind(card).is_monster()),
-            run: |duel, by| duel.start_later(by, (12, 0), &TO_HAND),
+            run: |duel, by| duel.start_later(by, (12, 0), false, &TO_HAND),
             ..EFFECT
         }),
     ),

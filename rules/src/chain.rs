@@ -394,7 +394,7 @@ impl Duel {
             ChainStep::Pay(i) => {
                 self.picking_for = i;
                 let by = self.chain[i].by.clone();
-                if by.spot.is_none() {
+                if by.spot.is_none() && !by.is_power {
                     self.show_in_graveyard(by.card);
                 }
                 if let Some(state) = self.own_state(&by) {
