@@ -7,6 +7,7 @@ mod against_cards;
 mod against_summons;
 mod boosting;
 mod control;
+mod costly_attacks;
 mod decks;
 mod destroying;
 mod destroying_spells;
@@ -51,6 +52,7 @@ const ALL: &[Cards] = &[
     against_summons::CARDS,
     boosting::CARDS,
     control::CARDS,
+    costly_attacks::CARDS,
     decks::CARDS,
     destroying::CARDS,
     destroying_spells::CARDS,
