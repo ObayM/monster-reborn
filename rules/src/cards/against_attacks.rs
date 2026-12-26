@@ -1,5 +1,5 @@
 use super::Cards;
-use crate::duel::{Duel, Position, Side};
+use crate::duel::{Duel, Side};
 use crate::effect::{used, Effect, Moment, EFFECT};
 use crate::table::Spot;
 
@@ -16,5 +16,5 @@ pub const CARDS: Cards = &[(
 )];
 
 fn is_attacking(duel: &Duel, spot: Spot, side: Side) -> bool {
-    spot.side == side && duel.monster(spot).is_some_and(|monster| monster.position == Position::Attack)
+    spot.side == side && duel.monster(spot).is_some_and(|monster| monster.position.is_attack())
 }

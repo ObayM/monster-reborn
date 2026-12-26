@@ -236,7 +236,7 @@ fn read_table(line: &str) -> Table {
             "2" => Position::Attack,
             "3" => Position::Defense,
             "1" => Position::Set,
-            other => panic!("position {other}"),
+            _ => Position::SetInAttack,
         };
         let is_locked = u32::from_str_radix(fields[3], 16).unwrap() >> 17 & 1 == 1;
         Some(Monster {
@@ -571,7 +571,7 @@ fn possible(duel: &Duel, moves: &[Move], picking: &Option<Picking>, said_yes: bo
                     Move::Set { hand, .. } => choice("set", me, 11, hand),
                     Move::FlipSummon { zone } => choice("flip", me, 0, zone),
                     Move::ChangePosition { zone } => {
-                        let in_attack = question.players[me].monsters[zone].as_ref().is_some_and(|m| m.position == Position::Attack);
+                        let in_attack = question.players[me].monsters[zone].as_ref().is_some_and(|m| m.position.is_attack());
                         choice(if in_attack { "defense" } else { "offense" }, me, 0, zone)
                     }
                     Move::Attack { zone, .. } => choice("attack", me, 0, zone),

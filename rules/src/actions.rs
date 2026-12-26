@@ -137,8 +137,8 @@ impl Duel {
 
     /// Turns a face-down monster up without changing its position, and its flip effect starts.
     pub fn flip_up(&mut self, spot: Spot) {
-        if let Some(card) = self.card_at(spot).filter(|_| self.monster(spot).is_some_and(|monster| monster.position == Position::Set)) {
-            self.turn_up(spot, Position::Defense);
+        if let Some(card) = self.card_at(spot).filter(|_| self.monster(spot).is_some() && !self.is_face_up(spot)) {
+            self.turn_up_as_it_lies(spot);
             self.trigger(On::Flip, card, spot.side, Some(spot));
         }
     }
@@ -151,16 +151,26 @@ impl Duel {
         }
     }
 
-    /// Switches a face-up monster between attack and defense position.
+    pub(crate) fn turn_up_as_it_lies(&mut self, spot: Spot) {
+        if let Some(position) = self.monster(spot).map(|monster| monster.position.face_up()) {
+            self.turn_up(spot, position);
+        }
+    }
+
+    /// Switches a monster between attack and defense position.
     pub fn change_position(&mut self, spot: Spot) {
         let Some(monster) = self.monster_mut(spot) else { return };
-        let (position, on) = match monster.position {
-            Position::Attack => (Position::Defense, On::ToDefense),
-            _ => (Position::Attack, On::ToAttack),
+        let position = match monster.position {
+            Position::Attack => Position::Defense,
+            Position::Defense => Position::Attack,
+            Position::Set => Position::SetInAttack,
+            Position::SetInAttack => Position::Set,
         };
         monster.position = position;
         let card = monster.card;
         self.events.push(Event::ChangedPosition { spot, position });
-        self.trigger(on, card, spot.side, Some(spot));
+        if position.is_face_up() {
+            self.trigger(if position.is_attack() { On::ToAttack } else { On::ToDefense }, card, spot.side, Some(spot));
+        }
     }
 }

@@ -1,5 +1,5 @@
 use crate::card::Card;
-use crate::duel::{Duel, Event, Monster, Phase, Position, Side, ZONES};
+use crate::duel::{Duel, Event, Monster, Phase, Side, ZONES};
 use crate::effect::{Act, Moment, On};
 use crate::question::{Ask, Then};
 use crate::table::{Leaving, Spot, Zone};
@@ -35,7 +35,7 @@ enum FightStep {
 
 impl Duel {
     fn can_attack(&self, spot: Spot) -> bool {
-        self.monster(spot).is_some_and(|m| m.position == Position::Attack && !m.has_attacked) && self.allows(Act::Attack(spot))
+        self.monster(spot).is_some_and(|m| m.position.is_attack() && !m.has_attacked) && self.allows(Act::Attack(spot))
     }
 
     pub(crate) fn can_declare_attack(&self, spot: Spot) -> bool {
@@ -90,7 +90,7 @@ impl Duel {
         let target = fight.target.map(|(spot, _)| spot);
         if let Some(spot) = target.filter(|&spot| !self.is_face_up(spot)) {
             fight.was_set = true;
-            self.turn_up(spot, Position::Defense);
+            self.turn_up_as_it_lies(spot);
         }
         self.happened(Moment::Met { attacker, target });
         fight.step = FightStep::Compare;
@@ -141,7 +141,7 @@ impl Duel {
     }
 
     fn is_defending(&self, spot: Spot) -> bool {
-        self.monster(spot).is_some_and(|monster| monster.position != Position::Attack)
+        self.monster(spot).is_some_and(|monster| !monster.position.is_attack())
     }
 
     fn battle_damage(&mut self, side: Side, amount: u16) {

@@ -45,6 +45,22 @@ pub enum Position {
     Defense,
     /// face down, in defense position
     Set,
+    /// face down, but still in attack position
+    SetInAttack,
+}
+
+impl Position {
+    pub fn is_face_up(self) -> bool {
+        matches!(self, Position::Attack | Position::Defense)
+    }
+
+    pub fn is_attack(self) -> bool {
+        matches!(self, Position::Attack | Position::SetInAttack)
+    }
+
+    pub fn face_up(self) -> Position {
+        if self.is_attack() { Position::Attack } else { Position::Defense }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

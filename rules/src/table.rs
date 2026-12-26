@@ -1,5 +1,5 @@
 use crate::card::{Card, Kind, Spell};
-use crate::duel::{Duel, Event, Monster, Position, Side, SpellCard, ZONES};
+use crate::duel::{Duel, Event, Monster, Side, SpellCard, ZONES};
 use crate::effect::{Moment, Nature, On, Use};
 use crate::ties::Tie;
 
@@ -94,7 +94,7 @@ impl Duel {
     }
 
     pub fn is_face_up(&self, spot: Spot) -> bool {
-        self.monster(spot).is_some_and(|monster| monster.position != Position::Set) || self.spell(spot).is_some_and(|spell| spell.face_up)
+        self.monster(spot).is_some_and(|monster| monster.position.is_face_up()) || self.spell(spot).is_some_and(|spell| spell.face_up)
     }
 
     /// Every place on the table, the turn player's first.

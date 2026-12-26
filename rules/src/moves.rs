@@ -125,7 +125,12 @@ impl Duel {
         }
         for (zone, monster) in self[side].occupied() {
             if !monster.position_locked && self.allows(Act::ChangePosition(Spot::monster(side, zone))) {
-                moves.push(if monster.position == Position::Set { Move::FlipSummon { zone } } else { Move::ChangePosition { zone } });
+                if !monster.position.is_face_up() {
+                    moves.push(Move::FlipSummon { zone });
+                }
+                if monster.position != Position::Set {
+                    moves.push(Move::ChangePosition { zone });
+                }
             }
         }
         if self.can_battle(side) {
