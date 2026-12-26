@@ -235,6 +235,7 @@ impl Duel {
                 }
             }
             ChainStep::AskFirst => {
+                self.settle();
                 self.ask_answer(self.chain[self.chain.len() - 1].by.user.other());
                 ChainStep::AskSecond
             }
@@ -253,6 +254,7 @@ impl Duel {
             }
             ChainStep::Finish => {
                 self.finish_link();
+                self.settle();
                 if self.chain.is_empty() {
                     ChainStep::End
                 } else {
