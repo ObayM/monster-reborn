@@ -18,6 +18,7 @@ const REBORN: CardId = 14;
 const POT: CardId = 15;
 const PROHIBITION: CardId = 16;
 const ORDER: CardId = 17;
+const PIECES: [CardId; 5] = [18, 19, 20, 21, 22];
 
 fn cards() -> CardTable {
     let monster = |name, attack, defense| {
@@ -48,6 +49,11 @@ fn cards() -> CardTable {
         spell("Pot of Greed", Spell::Normal),
         spell("Prohibition", Spell::Lasting),
         trap("Imperial Order", Trap::Lasting),
+        monster("Exodia the Forbidden One", 1000, 1000),
+        monster("Left Arm of the Forbidden One", 200, 300),
+        monster("Left Leg of the Forbidden One", 200, 300),
+        monster("Right Arm of the Forbidden One", 200, 300),
+        monster("Right Leg of the Forbidden One", 200, 300),
     ])
 }
 
@@ -345,4 +351,18 @@ fn a_named_card_that_came_while_prohibition_was_negated_is_spared() {
     assert!(plays(&duel, STRONG).is_empty());
     attack(&mut duel, 0, None);
     assert_eq!(duel[Side::B].life, 6200);
+}
+
+#[test]
+fn all_of_exodia_in_the_hand_wins() {
+    let [head, left_arm, left_leg, right_arm, right_leg] = PIECES;
+    let duel = duel([&[head, left_arm, left_leg, right_arm, right_leg], &[]]);
+    assert_eq!(duel.outcome(), Some(Outcome::Won(Side::A)));
+}
+
+#[test]
+fn a_part_of_exodia_isnt_enough() {
+    let [head, left_arm, left_leg, right_arm, _] = PIECES;
+    let duel = duel([&[head, left_arm, left_leg, right_arm, head], &[]]);
+    assert_eq!(duel.outcome(), None);
 }
