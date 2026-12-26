@@ -118,9 +118,6 @@ pub(crate) fn rules_of(name: &str) -> &'static Rules {
     known.map_or(&NOTHING, |(_, rules)| rules)
 }
 
-/// The monster is its own price.
-const ITSELF: Cost = Cost::Other(|duel, by| by.spot.into_iter().for_each(|spot| duel.tribute(spot)));
-
 fn cannot_attack_now(duel: &mut Duel, spot: Spot) {
     if let Some(card) = duel.card_at(spot) {
         duel.mark(&Use::new(card, spot.side, Some(spot), &EFFECT), spot, Change::NoAttack);

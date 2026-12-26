@@ -2,7 +2,7 @@
 use super::names::is_named;
 use super::removing::pays_with_monsters;
 use super::reviving::can_bring_back;
-use super::{cannot_attack_now, Cards, ITSELF};
+use super::{cannot_attack_now, duty, Cards, ITSELF};
 use crate::card::{Attribute, Card, Kind, Race};
 use crate::duel::{Duel, Event, Phase, Position, Side};
 use crate::effect::{Act, Cost, Duty, Effect, Fits, On, OwnSummon, Rules, SpecialOnly, Targets, Use, COMES_OUT, EFFECT, NOTHING};
@@ -202,14 +202,10 @@ const fn turns_one<const ORDER: u8>() -> Option<Duty> {
         },
         ..EFFECT
     };
-    Some(Duty {
-        order: ORDER,
-        in_graveyard: false,
-        run: |duel, by| {
-            if by.user != duel.active() {
-                duel.queue(Use::new(by.card, by.user, by.spot, &TURNS_ONE));
-            }
-        },
+    duty(ORDER, |duel, by| {
+        if by.user != duel.active() {
+            duel.queue(Use::new(by.card, by.user, by.spot, &TURNS_ONE));
+        }
     })
 }
 

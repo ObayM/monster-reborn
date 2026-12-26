@@ -2,7 +2,7 @@
 use super::equips::{anyone, equip, PUT_ON};
 use super::names::is_named;
 use super::own_summons::{anything, can_take, comes_out_for, comes_out_paying, take_from_graveyard};
-use super::Cards;
+use super::{duty, works_in_own_turn, Cards};
 use crate::card::{Attribute, Card, Race};
 use crate::duel::Duel;
 use crate::effect::{Cost, Duty, Effect, Equip, Moment, On, Rules, Targets, Use, EFFECT, NOTHING};
@@ -96,15 +96,10 @@ pub const CARDS: Cards = &[
                     sticks: true,
                     change: |_, _, _| Change::Base(0, 2000),
                 }),
-                end: Some(Duty {
-                    order: 3,
-                    in_graveyard: false,
-                    run: |duel, by| {
-                        let counts = by.user == duel.active() && by.spot.is_some_and(|spot| duel.works(spot));
-                        if let Some(state) = duel.own_state(by).filter(|_| counts) {
-                            state.turns += 1;
-                        }
-                    },
+                end: duty(3, |duel, by| {
+                    if let Some(state) = works_in_own_turn(duel, by).and_then(|spot| duel.state_mut(spot)) {
+                        state.turns += 1;
+                    }
                 }),
                 ..NOTHING
             }),

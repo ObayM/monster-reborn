@@ -1,9 +1,9 @@
 use super::destroying::destroy_all;
 use super::names::same_name;
-use super::{cannot_attack_now, Cards};
+use super::{cannot_attack_now, duty, Cards};
 use crate::card::Card;
 use crate::duel::{Duel, Event};
-use crate::effect::{used, Act, Cost, Duty, Effect, How, Moment, Rules, Target, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{used, Act, Cost, Effect, How, Moment, Rules, Target, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
 
 pub const CARDS: Cards = &[
@@ -68,15 +68,11 @@ pub const CARDS: Cards = &[
     (
         "Infinite Dismissal",
         Rules {
-            end: Some(Duty {
-                order: 15,
-                in_graveyard: false,
-                run: |duel, _| {
-                    duel.destroy_where(|duel, spot| {
-                        let is_new = duel.monster(spot).is_some_and(|monster| monster.was_summoned_now && monster.position.is_face_up());
-                        is_new && duel.stats(spot).level <= 3
-                    });
-                },
+            end: duty(15, |duel, _| {
+                duel.destroy_where(|duel, spot| {
+                    let is_new = duel.monster(spot).is_some_and(|monster| monster.was_summoned_now && monster.position.is_face_up());
+                    is_new && duel.stats(spot).level <= 3
+                });
             }),
             ..used(EFFECT)
         },

@@ -1,5 +1,5 @@
 use super::destroying::is_set_monster;
-use super::{duty, was_flipped, works_in_own_turn, Cards};
+use super::{duty, was_flipped, works_in_own_turn, Cards, ITSELF};
 use crate::duel::{Duel, Phase};
 use crate::effect::{on_flip, used, Act, Cost, Effect, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
@@ -31,7 +31,7 @@ pub const CARDS: Cards = &[
             power: Some(Effect {
                 in_standby: true,
                 can_use: |duel, by| by.user == duel.active() && by.spot.is_some_and(|spot| duel.can_tribute(spot)),
-                cost: TRIBUTE_ITSELF,
+                cost: ITSELF,
                 target: Targets::Each(&[is_weak, is_weak]),
                 run: |duel, by| {
                     let mut targets = duel.all_targets(by);
@@ -112,11 +112,9 @@ pub const CARDS: Cards = &[
     ),
 ];
 
-const TRIBUTE_ITSELF: Cost = Cost::Other(|duel, by| by.spot.into_iter().for_each(|spot| duel.tribute(spot)));
-
 const BLOW_UP: Effect = Effect {
     can_use: |duel, by| by.spot.is_some_and(|spot| duel.can_tribute(spot) && was_flipped(duel, spot)),
-    cost: TRIBUTE_ITSELF,
+    cost: ITSELF,
     run: |duel, by| {
         let monsters: Vec<Spot> = duel.monsters().filter(|spot| spot.side == by.user).collect();
         let attack: u32 = monsters.iter().map(|&spot| duel.stats(spot).attack as u32).sum();

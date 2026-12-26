@@ -1,10 +1,10 @@
 //! Tokens and the cards that make them.
 use super::names::counts_as;
 use super::own_strength::with_race;
-use super::Cards;
+use super::{duty, works_in_own_turn, Cards};
 use crate::card::Race;
 use crate::duel::{Duel, Position, ZONES};
-use crate::effect::{used, Act, Cost, Duty, Effect, Rules, Use, EFFECT, NOTHING};
+use crate::effect::{used, Act, Cost, Effect, Rules, Use, EFFECT, NOTHING};
 use crate::fighting::{Fighting, PLAIN};
 use crate::ties::PlayerMark;
 use crate::worth::Change;
@@ -45,15 +45,10 @@ pub const CARDS: Cards = &[
         "Jam Breeding Machine",
         Rules {
             forbids: Some(|_, own, act| act == Act::NormalSummon(own.side) || act == Act::SpecialSummon(own.side)),
-            standby: Some(Duty {
-                order: 23,
-                in_graveyard: false,
-                run: |duel, by| {
-                    let works = by.spot.is_some_and(|spot| duel.works(spot));
-                    if works && by.user == duel.active() && duel.allows(Act::SummonToken(by.user)) {
-                        duel.summon_token(by.user, "Slime Token", Position::Attack);
-                    }
-                },
+            standby: duty(23, |duel, by| {
+                if works_in_own_turn(duel, by).is_some() && duel.allows(Act::SummonToken(by.user)) {
+                    duel.summon_token(by.user, "Slime Token", Position::Attack);
+                }
             }),
             ..used(EFFECT)
         },
@@ -71,17 +66,13 @@ pub const CARDS: Cards = &[
                 },
                 ..PLAIN
             },
-            end: Some(Duty {
-                order: 14,
-                in_graveyard: false,
-                run: |duel, by| {
-                    let Some(spot) = by.spot.filter(|&spot| duel.remembered(spot) == Some(by.card)) else { return };
-                    duel.forget(spot, by.card);
-                    if duel.works(spot) && duel.can_special_summon(by.user) {
-                        duel.summon_token(by.user, "Insect Monster Token", Position::Attack);
-                    }
-                    duel.go_on_with_duty();
-                },
+            end: duty(14, |duel, by| {
+                let Some(spot) = by.spot.filter(|&spot| duel.remembered(spot) == Some(by.card)) else { return };
+                duel.forget(spot, by.card);
+                if duel.works(spot) && duel.can_special_summon(by.user) {
+                    duel.summon_token(by.user, "Insect Monster Token", Position::Attack);
+                }
+                duel.go_on_with_duty();
             }),
             ..NOTHING
         },
