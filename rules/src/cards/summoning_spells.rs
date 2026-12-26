@@ -1,9 +1,9 @@
-//! Spells that bring monsters out of the hand or the deck.
+//! Spells and traps that bring monsters out of the hand or the deck.
 use super::names::{counts_as, is_named};
 use super::Cards;
 use crate::card::{Card, Race};
-use crate::duel::{Duel, Position};
-use crate::effect::{used, Act, Cost, Effect, Use, EFFECT};
+use crate::duel::{Duel, Phase, Position};
+use crate::effect::{used, Act, Cost, Effect, Moment, Rules, Use, EFFECT};
 use crate::table::{Spot, Zone};
 use crate::ties::PlayerMark;
 
@@ -26,9 +26,7 @@ pub const CARDS: Cards = &[
     (
         "Dark Magic Curtain",
         used(Effect {
-            can_use: |duel, by| {
-                duel.can_special_summon(by.user) && !duel[by.user].got_monster && dark_magician(duel, by).is_some()
-            },
+            can_use: |duel, by| duel.can_special_summon(by.user) && !duel[by.user].got_monster && dark_magician(duel, by).is_some(),
             cost: Cost::Other(|duel, by| {
                 let half = duel[by.user].life / 2;
                 duel.lose_life(by.user, half);
@@ -82,6 +80,27 @@ pub const CARDS: Cards = &[
         }),
     ),
     (
+        "Ultimate Offering",
+        Rules {
+            power: Some(Effect {
+                can_use: |duel, by| {
+                    let is_time = if by.user == duel.active() {
+                        matches!(duel.phase(), Phase::Main1 | Phase::Main2)
+                    } else {
+                        duel.phase() == Phase::Battle
+                    };
+                    is_time && !duel.normal_summons(by.user).is_empty()
+                },
+                cost: Cost::Life(500),
+                run: summon_one_more,
+                ..EFFECT
+            }),
+            fits: |moment| *moment == Moment::BattleEnds,
+            ..used(Effect { can_use: |duel, by| duel[by.user].life > 500, cost: Cost::PowerNow, run: summon_one_more, ..EFFECT })
+        },
+    ),
+    ("Last Will", used(Effect { run: |duel, by| duel.allow_today(by, &CALL_WEAK), ..EFFECT })),
+    (
         "Chosen One",
         used(Effect {
             can_use: |duel, by| {
@@ -98,6 +117,29 @@ pub const CARDS: Cards = &[
         }),
     ),
 ];
+
+const CALL_WEAK: Effect = Effect {
+    can_use: |duel, by| duel[by.user].lost_monster && duel.can_special_summon(by.user) && !weak_in_deck(duel, by).is_empty(),
+    run: |duel, by| {
+        if duel.can_special_summon(by.user) {
+            let weak = weak_in_deck(duel, by);
+            // the original doesn't shuffle here
+            duel.ask_card(by.user, by, weak, |duel, by, card| duel.ask_to_summon(by.user, by, card, Position::Defense));
+        }
+    },
+    ..EFFECT
+};
+
+fn summon_one_more(duel: &mut Duel, by: &Use) {
+    if duel.is_there(by) && !duel.is_in_fight() {
+        duel.ask_to_summon_one(by.user);
+    }
+}
+
+fn weak_in_deck(duel: &Duel, by: &Use) -> Vec<Card> {
+    let is_weak = |card: &Card| duel.is_summonable(by.user, *card) && duel.printed(*card).attack <= 1500;
+    duel[by.user].deck.iter().copied().filter(is_weak).collect()
+}
 
 /// Insects in the deck one level above this tribute.
 fn next_insects(duel: &Duel, by: &Use, tribute: Card) -> Vec<Card> {

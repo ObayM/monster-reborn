@@ -1,6 +1,6 @@
 use super::destroying::{is_face_up, opponents_monster};
 use super::names::is_toon;
-use super::{upkeep, Cards};
+use super::{tribute_or_lose, upkeep, Cards};
 use crate::card::Race;
 use crate::duel::Duel;
 use crate::effect::{on_flip, used, Act, Cost, Duty, Effect, Rules, Targets, Use, EFFECT, NOTHING};
@@ -20,6 +20,7 @@ pub const CARDS: Cards = &[
             ..used(EFFECT)
         },
     ),
+    ("Majestic Mech - Ohka", Rules { standby: Some(Duty { order: 100, in_graveyard: false, run: tribute_or_lose }), ..NOTHING }),
     (
         "Swords of Revealing Light",
         Rules {

@@ -58,11 +58,16 @@ const RETURN: Duty = Duty {
     },
 };
 
-/// An effect that's left for the end of the turn.
+/// Something a card still does later, even when it's gone.
 #[derive(Clone)]
 pub(crate) struct Later {
+    /// None if it only happens when its player starts it this turn
+    phase: Option<Phase>,
+    /// so many turns after this one
+    turns: u8,
     /// where among the duties
     order: DutyPlace,
+    duty: &'static Duty,
     /// its player doesn't have to wait that long
     pub can_start_now: bool,
     pub by: Use,
@@ -160,7 +165,8 @@ impl Duel {
             _ => None,
         });
         let give_back = stolen.map(|card| ((RETURN.order, 0), Use::new(card, self.active, None, &EFFECT), &RETURN));
-        let later = self.later.iter().filter(|_| phase == Phase::End).map(|later| (later.order, later.by.clone(), &LATER));
+        let is_due = |later: &&Later| later.phase == Some(phase) && later.turns == 0;
+        let later = self.later.iter().filter(is_due).map(|later| (later.order, later.by.clone(), later.duty));
         duties.chain(doom).chain(give_back).chain(later).filter(|(place, ..)| Some(*place) > last).min_by_key(|(place, ..)| *place)
     }
 
@@ -168,8 +174,23 @@ impl Duel {
     pub fn start_later(&mut self, by: &Use, order: (u8, usize), can_start_now: bool, effect: &'static Effect) {
         let by = Use { is_power: can_start_now, ..Use::new(by.card, by.user, None, effect) };
         self.later.retain(|later| (later.by.card.id, later.by.user) != (by.card.id, by.user));
-        self.later.push(Later { order, can_start_now, by });
+        self.later.push(Later { phase: Some(Phase::End), turns: 0, order, duty: &LATER, can_start_now, by });
         self.later.sort_by_key(|later| later.order);
+    }
+
+    /// The card does this in that phase, so many turns after this one. For each player only the first of the same card does it.
+    pub fn do_later(&mut self, by: &Use, phase: Phase, turns: u8, duty: &'static Duty) {
+        if !self.later.iter().any(|later| (later.by.card.id, later.by.user) == (by.card.id, by.user)) {
+            let order = (duty.order, by.user as usize);
+            self.later.push(Later { phase: Some(phase), turns, order, duty, can_start_now: false, by: by.clone() });
+        }
+    }
+
+    /// Its player can start this once until the turn ends.
+    pub fn allow_today(&mut self, by: &Use, effect: &'static Effect) {
+        self.later.retain(|later| (later.by.card.id, later.by.user) != (by.card.id, by.user));
+        let by = Use { is_power: true, ..Use::new(by.card, by.user, None, effect) };
+        self.later.push(Later { phase: None, turns: 0, order: (0, 0), duty: &LATER, can_start_now: true, by });
     }
 
     pub(crate) fn start_now(&mut self, card: Card) {
@@ -285,7 +306,7 @@ impl Duel {
         self.is_reversed = false;
         self.negated_today.clear();
         self.lost_monsters.clear();
-        self.later.clear();
+        self.later.retain_mut(|later| later.turns.checked_sub(1).map(|left| later.turns = left).is_some());
         self.active = next;
         self.turn += 1;
         self.begin_turn();

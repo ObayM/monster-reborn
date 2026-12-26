@@ -144,6 +144,7 @@ impl Duel {
             None => true,
             Some(Moment::Attack { .. }) => true,
             Some(Moment::EndPhase) => by.user != self.active,
+            Some(Moment::BattleEnds) if by.user == self.active => false,
             Some(Moment::DrawPhaseOver) => by.user != self.active && matches!(kind, Kind::Trap(_)),
             Some(Moment::Summoned { .. }) if kind.is_monster() => true,
             Some(moment) => (self.rules(by.card).fits)(&moment),

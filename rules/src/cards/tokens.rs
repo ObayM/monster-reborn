@@ -88,8 +88,7 @@ pub const CARDS: Cards = &[
 ];
 
 fn has_room_for_sheep(duel: &Duel, by: &Use) -> bool {
-    let free = duel[by.user].monsters.iter().filter(|zone| zone.is_none()).count();
-    free >= 4 && duel.allows(Act::SpecialSummon(by.user)) && !duel[by.user].got_monster
+    duel.free_zones(by.user).count() >= 4 && duel.allows(Act::SpecialSummon(by.user)) && !duel[by.user].got_monster
 }
 
 fn summon_tokens(duel: &mut Duel, by: &Use, name: &str, count: usize) {

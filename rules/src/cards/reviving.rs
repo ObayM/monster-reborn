@@ -1,12 +1,52 @@
 //! Monsters that come back from the graveyard, and cards that wait for that.
+use super::after_fights::starts;
 use super::Cards;
 use crate::card::Card;
-use crate::duel::{Duel, Event, Position, Side};
-use crate::effect::{used, Act, Cost, Effect, How, Moment, On, Rules, Settling, Targets, Use, EFFECT, NOTHING};
+use crate::duel::{Duel, Event, Phase, Position, Side};
+use crate::effect::{used, Act, Cost, Duty, Effect, How, Moment, On, Rules, Settling, Targets, Use, EFFECT, NOTHING};
+use crate::fighting::{Fighting, PLAIN};
 use crate::question::Choice;
 use crate::table::{Leaving, Spot};
 
 pub const CARDS: Cards = &[
+    (
+        "Revival Jam",
+        starts(&[(
+            On::BeatenInBattle,
+            Effect {
+                can_use: |duel, by| duel[by.user].life > 1000,
+                cost: Cost::Other(|duel, by| {
+                    if duel[by.user].life <= 1000 {
+                        return duel.not_paid();
+                    }
+                    duel.ask_yes_or_no(by.user, by, |duel, by, yes| {
+                        if yes {
+                            duel.lose_life(by.user, 1000);
+                            let turns = if by.user == duel.active() { 2 } else { 1 };
+                            duel.do_later(by, Phase::Standby, turns, &COME_BACK);
+                        }
+                        duel.not_paid();
+                    });
+                }),
+                ..EFFECT
+            },
+        )]),
+    ),
+    (
+        "Brain Crusher",
+        Rules {
+            fighting: Fighting {
+                at_the_end: |duel, me, other| {
+                    if other.is_beaten {
+                        let beaten = Use { targets: vec![other.card.into()], ..me.as_use() };
+                        duel.do_later(&beaten, Phase::Battle, 0, &CALL_BEATEN);
+                    }
+                },
+                ..PLAIN
+            },
+            ..NOTHING
+        },
+    ),
     (
         "The Shallow Grave",
         used(Effect {
@@ -170,6 +210,42 @@ fn pick_own(duel: &mut Duel, by: &Use, side: Side, is_first: bool) {
 }
 
 /// What they picked, as far as they can summon it. The turn player's comes first.
+const COME_BACK: Duty = Duty {
+    order: 22,
+    in_graveyard: true,
+    run: |duel, by| {
+        if duel.can_special_summon(by.user) && duel.is_in_graveyard(by.card) {
+            duel.special_summon(by.user, by.card, Position::Defense);
+        }
+    },
+};
+
+const CALL_BEATEN: Duty =
+    Duty { order: 11, in_graveyard: false, run: |duel, by| duel.queue(Use { spot: None, effect: &BRING_BEATEN, ..by.clone() }) };
+
+const BRING_BEATEN: Effect = Effect {
+    can_use: |duel, by| beaten_one(duel, by).is_some(),
+    cost: Cost::Other(|duel, by| {
+        duel.ask_yes_or_no(by.user, by, |duel, _, yes| {
+            if !yes {
+                duel.not_paid();
+            }
+        });
+    }),
+    run: |duel, by| {
+        if let Some(card) = beaten_one(duel, by) {
+            duel.revive(by, card);
+        }
+    },
+    ..EFFECT
+};
+
+fn beaten_one(duel: &Duel, by: &Use) -> Option<Card> {
+    let card = by.targets.first()?.card;
+    let can_come = duel.can_special_summon(by.user) && duel.is_in_graveyard(card) && duel.is_revivable(by.user, card);
+    can_come.then_some(card)
+}
+
 fn picked_by_both(duel: &Duel, by: &Use) -> Vec<(Side, Card)> {
     let picked = [duel.active(), duel.active().other()].into_iter().filter(|&side| duel.allows(Act::SpecialSummon(side)));
     picked.filter_map(|side| Some((side, by.targets.iter().map(|target| target.card).find(|card| card.owner == side)?))).collect()

@@ -108,7 +108,7 @@ impl Duel {
 
     /// Summons a new token with this name, if there's room.
     pub fn summon_token(&mut self, side: Side, name: &str, position: Position) {
-        let (Some(zone), Some(id)) = (self[side].free_zone(), self.cards.ids().find(|&id| self.cards.info(id).name == name)) else { return };
+        let (Some(zone), Some(id)) = (self.free_zone(side), self.cards.ids().find(|&id| self.cards.info(id).name == name)) else { return };
         let serial = self[side].last_serial.wrapping_add(2);
         self[side].last_serial = serial;
         self.put_monster(Spot::monster(side, zone), Card { serial, id, owner: side }, position, How::Special, false);

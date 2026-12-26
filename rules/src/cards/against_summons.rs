@@ -3,10 +3,25 @@ use super::names::same_name;
 use super::{cannot_attack_now, Cards};
 use crate::card::Card;
 use crate::duel::{Duel, Event};
-use crate::effect::{used, Act, Duty, Effect, How, Moment, Rules, Target, Targets, Use, EFFECT};
+use crate::effect::{used, Act, Cost, Duty, Effect, How, Moment, Rules, Target, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
 
 pub const CARDS: Cards = &[
+    (
+        "Vanity's Fiend",
+        Rules {
+            forbids: Some(|_, _, act| matches!(act, Act::SpecialSummon(_) | Act::SummonToken(_))),
+            power: Some(Effect {
+                can_use: |duel, by| {
+                    let goes_nowhere = duel.working().any(|spot| duel.rules_at(spot).is_some_and(|rules| rules.empties_graveyards));
+                    !duel[by.user].hand.is_empty() && !goes_nowhere
+                },
+                cost: Cost::Other(|duel, by| duel.discard_at_random(by.user)),
+                ..destroy_all(|duel, _, spot| duel.monster(spot).is_some_and(|monster| monster.was_special_summoned))
+            }),
+            ..NOTHING
+        },
+    ),
     ("Trap Hole", trap_hole(|duel, by| newcomer(duel, by).is_some_and(|spot| duel.stats(spot).attack >= 1000))),
     ("Eatgaboon", trap_hole(|duel, by| newcomer(duel, by).is_some_and(|spot| duel.stats(spot).attack <= 500))),
     ("House of Adhesive Tape", trap_hole(|duel, by| newcomer(duel, by).is_some_and(|spot| duel.stats(spot).defense <= 500))),

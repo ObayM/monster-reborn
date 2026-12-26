@@ -227,7 +227,8 @@ fn split_duels(text: &str) -> Vec<Recorded> {
 fn only_last_picks(duel: &mut Recorded) {
     let mut questions: Vec<Question> = Vec::new();
     for question in duel.questions.drain(..) {
-        let is_same = question.text.starts_with("Select one card from the list") && question.choices.iter().any(|choice| choice.0 == "done");
+        let is_same =
+            question.text.starts_with("Select one card from the list") && question.choices.iter().any(|choice| choice.0 == "done");
         match questions.last_mut().filter(|_| is_same) {
             Some(first) => {
                 first.answer = question.answer.filter(|answer| answer.0 == "pick").or(first.answer.take());
@@ -342,6 +343,15 @@ fn read_spot(whose: usize, place: usize, number: usize) -> Spot {
     Spot { side: side(whose), zone }
 }
 
+/// Where the player clicks to start what this card left for later: the deck or the graveyard.
+fn pile_for(duel: &Duel, card: Card) -> usize {
+    if duel.name(card) == "Last Will" {
+        13
+    } else {
+        14
+    }
+}
+
 fn write_spot(what: &str, spot: Spot) -> Choice {
     let (place, number) = match spot.zone {
         Zone::Monster(number) => (0, number),
@@ -422,13 +432,13 @@ fn compare(
         }
         let Some(answer) = &question.answer else { return Ok(false) };
         let chosen = match (question.kind.as_str(), answer.0.as_str()) {
-            _ if duel.question().is_some() => answer_to(&duel, answer, &mut said_yes),
+            _ if duel.question().is_some() && !is_like_menu(&duel) => answer_to(&duel, answer, &mut said_yes),
             // when a card draws the attack to one monster, the original doesn't ask
             ("menu", "attack") if duel.drawn_to(read_spot(answer.1, answer.2, answer.3)).len() == 1 => {
                 let target = duel.drawn_to(read_spot(answer.1, answer.2, answer.3))[0].monster_zone();
                 Some(Move::Attack { zone: answer.3, target })
             }
-            ("menu", verb) => {
+            ("menu", verb) | ("card", verb @ ("summon" | "set")) => {
                 let number = answer.3;
                 let simple = match verb {
                     "summon" => Some(Move::Summon { hand: number, tributes: Tributes::None }),
@@ -441,8 +451,10 @@ fn compare(
                     "battle" => Some(Move::BeginBattle),
                     "main2" => Some(Move::EndBattle),
                     "end" => Some(Move::EndTurn),
-                    // clicking on the graveyard
-                    "activate" if answer.2 == 14 => moves.iter().copied().find(|a_move| matches!(a_move, Move::StartNow { .. })),
+                    // clicking on a deck or a graveyard
+                    "activate" if answer.2 > 11 => {
+                        moves.iter().copied().find(|a_move| matches!(a_move, Move::StartNow { card } if pile_for(&duel, *card) == answer.2))
+                    }
                     "activate" => Some(Move::Activate { spot: read_spot(answer.1, answer.2, number) }),
                     _ => return fail(format!("unknown move {verb}")),
                 };
@@ -508,6 +520,11 @@ fn is_unused(duel: &Duel, named: &Move) -> bool {
         let on_table = monsters.chain(spells.iter().flatten().map(|spell| spell.card));
         [hand, deck, graveyard, removed, fusions].concat().into_iter().chain(on_table).all(|card| card.id != *id)
     })
+}
+
+/// Some cards let their player do one of the things a turn's menu offers.
+fn is_like_menu(duel: &Duel) -> bool {
+    duel.question().is_some_and(|question| matches!(question.ask, Ask::Summon(_)))
 }
 
 /// The answer to a question of the duel, if the original doesn't still have to ask for the card.
@@ -620,7 +637,7 @@ fn possible(duel: &Duel, moves: &[Move], picking: &Option<Picking>, said_yes: bo
     let me = question.seat;
     let choice = |verb: &str, whose, place, number| (verb.to_string(), whose, place, number);
     let mut possible = BTreeSet::new();
-    if let Some(asked) = duel.question() {
+    if let Some(asked) = duel.question().filter(|_| !is_like_menu(duel)) {
         let spot = |spot| write_spot("card", spot);
         let card = |(number, card): (usize, &Card)| choice("pick", card.owner as usize, 0, number);
         match &asked.ask {
@@ -632,6 +649,7 @@ fn possible(duel: &Duel, moves: &[Move], picking: &Option<Picking>, said_yes: bo
                 _ => None,
             })),
             Ask::AttackTarget(spots) | Ask::Tribute(spots) => possible.extend(spots.iter().map(|&picked| spot(picked))),
+            Ask::Summon(_) => {}
             Ask::Discard => possible.extend(moves.iter().filter_map(|a_move| match a_move {
                 Move::Discard { hand } => Some(choice("card", me, 11, *hand)),
                 _ => None,
@@ -658,7 +676,7 @@ fn possible(duel: &Duel, moves: &[Move], picking: &Option<Picking>, said_yes: bo
         ("card", Some(p)) if p.verb != "attack" || p.free.is_none() => {
             possible.extend(moves.iter().filter_map(|a_move| p.next_pick(a_move)?).map(|spot| write_spot("card", spot)));
         }
-        ("menu", _) => {
+        ("menu", _) | ("card", None) => {
             for a_move in moves {
                 possible.insert(match *a_move {
                     Move::Summon { hand, .. } => choice("summon", me, 11, hand),
@@ -674,7 +692,7 @@ fn possible(duel: &Duel, moves: &[Move], picking: &Option<Picking>, said_yes: bo
                     Move::EndBattle => choice("main2", me, 0, 0),
                     Move::EndTurn => choice("end", me, 0, 0),
                     Move::Activate { spot } => write_spot("activate", spot),
-                    Move::StartNow { .. } => choice("activate", me, 14, 0),
+                    Move::StartNow { card } => choice("activate", me, pile_for(duel, card), 0),
                     Move::Discard { .. } | Move::Choose(_) | Move::Pass => continue,
                 });
             }

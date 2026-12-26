@@ -110,6 +110,7 @@ impl Duel {
                     choices.iter().map(|&choice| Move::Choose(choice)).chain(pass).collect()
                 }
                 Ask::AttackTarget(spots) => spots.iter().map(|&spot| Move::Choose(Choice::Spot(spot))).chain([Move::Pass]).collect(),
+                Ask::Summon(summons) => summons.clone(),
                 Ask::Discard => {
                     let is_cost = matches!(question.then, Then::Pay(_));
                     let hand = self[question.side].hand.iter().enumerate();
@@ -181,22 +182,14 @@ impl Duel {
     }
 
     fn add_summons(&self, side: Side, moves: &mut Vec<Move>) {
+        if !self[side].has_summoned {
+            moves.extend(self.normal_summons(side));
+        }
         for (hand, &card) in self[side].hand.iter().enumerate() {
-            let (Kind::Monster(stats), true) = (self.kind(card), self.can_play(side, card)) else { continue };
-            let rules = self.rules(card);
-            if !self[side].has_summoned && rules.special_only.is_none() && self.allows(Act::Play(card)) {
-                let can_summon = self.allows(Act::NormalSummon(side));
-                let can_set = can_summon || self.allows(Act::FaceDown);
-                let fits = |spot| self.can_tribute(spot) && self.allows(Act::TributeForSummon(spot));
-                for tributes in self.tribute_choices(side, stats.tributes_needed(), |_, spot| fits(spot)) {
-                    moves.extend(can_summon.then_some(Move::Summon { hand, tributes }));
-                    moves.extend(can_set.then_some(Move::Set { hand, tributes }));
-                }
-                let is_free = stats.tributes_needed() > 0 && rules.needs_no_tributes.is_some_and(|free| free(self, side));
-                if is_free && can_summon && self.free_zone(side).is_some() {
-                    moves.push(Move::Summon { hand, tributes: Tributes::None });
-                }
+            if !self.kind(card).is_monster() || !self.can_play(side, card) {
+                continue;
             }
+            let rules = self.rules(card);
             if let Some(own) =
                 rules.summons_itself.filter(|_| self.allows(Act::SpecialSummon(side)) && self.allows(Act::SummonItself(card)))
             {
@@ -211,6 +204,30 @@ impl Duel {
                 }
             }
         }
+    }
+
+    /// Summoning or setting monsters from the hand, whether or not their player did that already this turn.
+    pub fn normal_summons(&self, side: Side) -> Vec<Move> {
+        let mut moves = Vec::new();
+        let can_summon = self.allows(Act::NormalSummon(side));
+        let can_set = can_summon || self.allows(Act::FaceDown);
+        let fits = |_, spot| self.can_tribute(spot) && self.allows(Act::TributeForSummon(spot));
+        for (hand, &card) in self[side].hand.iter().enumerate() {
+            let rules = self.rules(card);
+            let Kind::Monster(stats) = self.kind(card) else { continue };
+            if rules.special_only.is_some() || !self.can_play(side, card) || !self.allows(Act::Play(card)) {
+                continue;
+            }
+            for tributes in self.tribute_choices(side, stats.tributes_needed(), fits) {
+                moves.extend(can_summon.then_some(Move::Summon { hand, tributes }));
+                moves.extend(can_set.then_some(Move::Set { hand, tributes }));
+            }
+            let is_free = stats.tributes_needed() > 0 && rules.needs_no_tributes.is_some_and(|free| free(self, side));
+            if is_free && can_summon && self.free_zone(side).is_some() {
+                moves.push(Move::Summon { hand, tributes: Tributes::None });
+            }
+        }
+        moves
     }
 
     fn using_hand(&self, side: Side, card: Card) -> Use {
@@ -305,6 +322,8 @@ impl Duel {
             (Then::Go(then), Move::Choose(choice)) => then(self, choice),
             (Then::Go(then), Move::Pass) => then(self, Choice::No),
             (Then::Go(then), Move::Discard { hand }) => then(self, Choice::Spot(Spot { side, zone: Zone::Hand(hand) })),
+            (Then::Summon, Move::Summon { hand, tributes }) => self.normal_summon(side, hand, tributes, Position::Attack),
+            (Then::Summon, Move::Set { hand, tributes }) => self.normal_summon(side, hand, tributes, Position::Set),
             (Then::AttackTarget, Move::Choose(Choice::Spot(target))) => self.aim(Some(target)),
             (Then::AttackTarget, _) => self.give_up_attack(),
             _ => {}
@@ -314,8 +333,12 @@ impl Duel {
     fn summon(&mut self, hand: usize, tributes: Tributes, position: Position) {
         let side = self.active;
         self[side].has_summoned = true;
+        self.normal_summon(side, hand, tributes, position);
+    }
+
+    fn normal_summon(&mut self, side: Side, hand: usize, tributes: Tributes, position: Position) {
         self.pay_toll(side);
-        self.summon_from_hand(hand, tributes, position, How::Normal);
+        self.summon_from_hand(side, hand, tributes, position, How::Normal);
     }
 
     fn summon_itself(&mut self, hand: usize, tributes: Tributes, position: Position) {
@@ -324,12 +347,11 @@ impl Duel {
         self.pay_toll(self.active);
         match self.rules(card).summons_itself.and_then(|own| own.pay) {
             Some(pay) => pay(self, &self.using_hand(self.active, card), position),
-            None => self.summon_from_hand(hand, tributes, position, How::Special),
+            None => self.summon_from_hand(self.active, hand, tributes, position, How::Special),
         }
     }
 
-    fn summon_from_hand(&mut self, hand: usize, tributes: Tributes, position: Position, how: How) {
-        let side = self.active;
+    fn summon_from_hand(&mut self, side: Side, hand: usize, tributes: Tributes, position: Position, how: How) {
         let Some(zone) = self.zone_after(side, tributes) else { return };
         let card = self[side].hand.remove(hand);
         for spot in tributes.spots() {

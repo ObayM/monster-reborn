@@ -37,16 +37,17 @@ mod removing;
 mod returning;
 mod reviving;
 mod summoning;
-mod taking_back;
-mod turning_aside;
 mod summoning_spells;
+mod taking_back;
 mod tokens;
+mod turning_aside;
 mod when_summoned;
 mod winning;
 
 use crate::duel::Duel;
 use crate::effect::{Duty, Rules, Use, EFFECT, NOTHING};
 use crate::fighting::Fighter;
+use crate::question::{Ask, Choice};
 use crate::table::Spot;
 use crate::worth::Change;
 
@@ -124,6 +125,25 @@ fn pay_or_lose<const COST: u16>(duel: &mut Duel, by: &Use) {
         } else {
             duel.destroy(&[spot]);
         }
+    });
+}
+
+/// The same with one of their other monsters.
+fn tribute_or_lose(duel: &mut Duel, by: &Use) {
+    let Some(spot) = by.spot.filter(|_| by.user == duel.active()) else { return };
+    let others: Vec<Spot> = duel.possible_tributes(by.user).into_iter().filter(|&other| other != spot).collect();
+    if others.is_empty() {
+        return duel.destroy(&[spot]);
+    }
+    duel.ask_yes_or_no(by.user, by, move |duel, by, yes| {
+        if !yes {
+            return duel.destroy(&[spot]);
+        }
+        duel.ask_for(by.user, by, Ask::Tribute(others.clone()), |duel, _, choice| {
+            if let Choice::Spot(other) = choice {
+                duel.tribute(other);
+            }
+        });
     });
 }
 

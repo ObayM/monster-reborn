@@ -1,6 +1,7 @@
 use crate::card::{Attribute, Card, CardId, Race};
 use crate::duel::{Duel, Event, Position, Side};
 use crate::effect::{Cost, Use};
+use crate::moves::Move;
 use crate::table::{Spot, Zone};
 use std::sync::Arc;
 
@@ -24,6 +25,8 @@ pub enum Ask {
     AttackTarget(Vec<Spot>),
     /// discard a card of the hand
     Discard,
+    /// one of these summons, or setting a monster
+    Summon(Vec<Move>),
     /// pick one of these cards
     Card(Vec<Card>),
     /// pick one more of these cards
@@ -91,6 +94,7 @@ pub(crate) enum Then {
     MoreTargets,
     AttackTarget,
     HandLimit,
+    Summon,
     Go(Answered),
 }
 
@@ -171,6 +175,14 @@ impl Duel {
                 duel.ask_discard(side, by, count - 1, then.clone());
             }
         });
+    }
+
+    /// Lets a player summon or set a monster from the hand, even if they did that already this turn.
+    pub fn ask_to_summon_one(&mut self, side: Side) {
+        let summons = self.normal_summons(side);
+        if !summons.is_empty() {
+            self.ask(side, Ask::Summon(summons), Then::Summon);
+        }
     }
 
     /// Lets a player pick a card of a hand. If it isn't their own it's shuffled then.
