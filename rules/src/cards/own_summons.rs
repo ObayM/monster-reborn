@@ -213,14 +213,14 @@ pub(super) fn can_take(duel: &Duel, by: &Use, count: usize, fits: Takes) -> bool
     let has_enough = if pays_with_monsters(duel, by) {
         on_table(duel, by, fits).len() >= count
     } else {
-        duel.free_zone(by.user).is_some() && in_graveyard(duel, by, fits, &[]).len() >= count
+        duel.free_zone(by.user).is_some() && in_graveyard(duel, by, fits).len() >= count
     };
     has_enough && duel.allows(Act::RemoveBuried(by.user))
 }
 
-fn in_graveyard(duel: &Duel, by: &Use, fits: Takes, without: &[Card]) -> Vec<Card> {
+fn in_graveyard(duel: &Duel, by: &Use, fits: Takes) -> Vec<Card> {
     let can_go = |card: &Card| match duel.kind(*card) {
-        Kind::Monster(stats) => fits(duel, by, stats.race, stats.attribute) && !without.contains(card),
+        Kind::Monster(stats) => fits(duel, by, stats.race, stats.attribute),
         _ => false,
     };
     duel[by.user].graveyard.iter().copied().filter(can_go).collect()
@@ -233,10 +233,12 @@ fn on_table(duel: &Duel, by: &Use, fits: Takes) -> Vec<Spot> {
 /// They go out of the duel for it.
 pub(super) fn take_from_graveyard(duel: &mut Duel, by: &Use, position: Position, count: usize, fits: Takes) {
     if pays_with_monsters(duel, by) {
-        take_from_table(duel, by, position, count, fits);
-    } else {
-        take_more(duel, by, position, count, fits, Vec::new());
+        return take_from_table(duel, by, position, count, fits);
     }
+    duel.ask_cards(by.user, by, in_graveyard(duel, by, fits), count, false, move |duel, by, picked| {
+        picked.into_iter().for_each(|card| duel.remove(card));
+        duel.special_summon(by.user, by.card, position);
+    });
 }
 
 fn take_from_table(duel: &mut Duel, by: &Use, position: Position, count: usize, fits: Takes) {
@@ -246,17 +248,6 @@ fn take_from_table(duel: &mut Duel, by: &Use, position: Position, count: usize, 
     duel.ask_spot(by.user, by, on_table(duel, by, fits), move |duel, by, spot| {
         duel.remove_at(spot);
         take_from_table(duel, by, position, count - 1, fits);
-    });
-}
-
-fn take_more(duel: &mut Duel, by: &Use, position: Position, count: usize, fits: Takes, picked: Vec<Card>) {
-    if picked.len() == count {
-        picked.into_iter().for_each(|card| duel.remove(card));
-        return duel.special_summon(by.user, by.card, position);
-    }
-    duel.ask_card(by.user, by, in_graveyard(duel, by, fits, &picked), move |duel, by, card| {
-        let picked = picked.iter().copied().chain([card]).collect();
-        take_more(duel, by, position, count, fits, picked);
     });
 }
 

@@ -370,14 +370,7 @@ impl Duel {
         };
         along.retain(|other| !later.contains(other));
         self.mark_leaving(&[&[spot], &along[..]].concat());
-        let mut monster = None;
-        if let Zone::Monster(zone) = spot.zone {
-            monster = self[spot.side].monsters[zone].take();
-        } else {
-            if let Some(slot) = self.spell_slot(spot) {
-                *slot = None;
-            }
-        }
+        let monster = self.monster(spot).cloned();
         self.put_away(spot, card, monster, why, later);
         for other in along {
             self.take_off_table(other, Leaving::Destroyed, later);
@@ -404,7 +397,15 @@ impl Duel {
         self.settle_negation();
     }
 
-    /// The rest of a card leaving the table, once its place is empty.
+    fn empty(&mut self, spot: Spot) {
+        if let Zone::Monster(zone) = spot.zone {
+            self[spot.side].monsters[zone] = None;
+        } else if let Some(slot) = self.spell_slot(spot) {
+            *slot = None;
+        }
+    }
+
+    /// Sends a card from the table where it goes. What it does then still finds it in its place.
     pub(crate) fn put_away(&mut self, spot: Spot, card: Card, monster: Option<Monster>, why: Leaving, later: &[Spot]) {
         self.untie(spot);
         let is_buried = match why {
@@ -431,8 +432,9 @@ impl Duel {
             }
         };
         if is_buried {
+            let is_open = monster.as_ref().is_some_and(|monster| monster.position.is_face_up());
             let is_lost = why == Leaving::DestroyedInBattle || why == Leaving::Destroyed && self.is_done_to(card.owner);
-            if is_lost && spot.side == card.owner && spot.monster_zone().is_some() {
+            if is_open && is_lost && spot.side == card.owner {
                 self.lost_monsters.push(card);
             }
             let was_spent = monster.as_ref().is_some_and(|monster| monster.state.is_spent);
@@ -455,6 +457,7 @@ impl Duel {
                 self.happened(Moment::LeftTable { card, from: spot, by, is_buried });
             }
         }
+        self.empty(spot);
         for tie in monster.into_iter().flat_map(|monster| monster.ties) {
             let gone = match tie {
                 Tie::Equip(equip) => equip,
