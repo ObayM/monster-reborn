@@ -1,6 +1,6 @@
 use super::against_cards::other_targets;
 use super::destroying::own_monster;
-use super::names::is_named;
+use super::names::{is_named, is_token};
 use super::Cards;
 use crate::card::Card;
 use crate::duel::{Duel, Phase, Position};
@@ -35,13 +35,11 @@ pub const CARDS: Cards = &[
             can_use: |duel, by| {
                 let has_room = duel[by.user].monsters.iter().filter(|monster| monster.is_none()).count() >= 2;
                 let is_attacked = by.user != duel.active() && duel.phase() == Phase::Battle;
-                let can_hide = duel.monsters().any(|spot| is_open_to(duel, by, spot));
-                is_attacked && can_hide && has_room && decoys(duel, by).len() >= 2 && duel.allows(Act::SpecialSummon(by.user))
+                is_attacked && !hideable(duel, by).is_empty() && has_room && decoys(duel, by).len() >= 2 && duel.allows(Act::SpecialSummon(by.user))
             },
             run: |duel, by| {
                 if (by.effect.can_use)(duel, by) {
-                    let own = duel.monsters().filter(|&spot| is_open_to(duel, by, spot)).collect();
-                    duel.ask_spot(by.user, by, own, |duel, by, spot| {
+                    duel.ask_spot(by.user, by, hideable(duel, by), |duel, by, spot| {
                         duel.ask_cards(by.user, by, decoys(duel, by), 2, false, move |duel, by, picked| hide(duel, by, spot, picked));
                     });
                 }
@@ -78,6 +76,10 @@ const ATTACK_THE_JAM: Effect = Effect {
 
 fn is_other_jam(duel: &Duel, by: &Use, spot: Spot) -> bool {
     own_monster(duel, by, spot) && is_named(duel, spot, "Revival Jam") && attacked(by) != Some(spot)
+}
+
+fn hideable(duel: &Duel, by: &Use) -> Vec<Spot> {
+    duel.monsters().filter(|&spot| is_open_to(duel, by, spot) && !is_token(duel, spot)).collect()
 }
 
 fn decoys(duel: &Duel, by: &Use) -> Vec<Card> {

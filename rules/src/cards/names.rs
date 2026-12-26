@@ -23,6 +23,10 @@ pub fn counts_as(duel: &Duel, spot: Spot, name: &str) -> bool {
     NAMESAKES.iter().any(is_any)
 }
 
+pub fn is_token(duel: &Duel, spot: Spot) -> bool {
+    duel.card_at(spot).is_some_and(|card| duel.rules(card).is_token)
+}
+
 pub fn is_named(duel: &Duel, spot: Spot, name: &str) -> bool {
     duel.card_at(spot).is_some_and(|card| duel.name(card) == name)
 }

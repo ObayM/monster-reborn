@@ -1,5 +1,5 @@
 use super::destroying::{is_face_up, opponents_monster};
-use super::names::is_named;
+use super::names::{is_named, is_token};
 use super::Cards;
 use crate::card::Race;
 use crate::duel::{Duel, Position};
@@ -38,7 +38,7 @@ pub const CARDS: Cards = &[
         used(Effect {
             can_use: |duel, _| duel.allows(Act::FaceDown),
             cost: Cost::Discard(2),
-            target: Targets::OnTable(|duel, _, spot| duel.monster(spot).is_some() && duel.is_face_up(spot)),
+            target: Targets::OnTable(|duel, _, spot| duel.monster(spot).is_some() && duel.is_face_up(spot) && !is_token(duel, spot)),
             run: |duel, by| {
                 if let Some(target) = duel.target(by).filter(|_| duel.allows(Act::FaceDown)) {
                     duel.turn_down(target);
