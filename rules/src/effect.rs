@@ -47,8 +47,10 @@ pub struct Rules {
     pub shields: bool,
     /// whether the card at the second spot is destroyed when the one at the first leaves the table
     pub takes_along: Option<TakesAlong>,
-    /// how the monster it's tied to has to leave the table for this card to be destroyed too
-    pub goes_with_monster: &'static [Leaving],
+    /// what it does to the monsters it's tied to
+    pub tied_change: Option<fn(&Duel, Spot, Spot) -> Change>,
+    /// how the card it's tied to has to leave the table for this one to be destroyed too
+    pub goes_with: &'static [Leaving],
     /// a normal spell or trap that isn't used up at once
     pub stays: bool,
     /// a monster that can't be summoned or set the normal way
@@ -108,7 +110,8 @@ pub const NOTHING: Rules = Rules {
     toll: None,
     shields: false,
     takes_along: None,
-    goes_with_monster: &[],
+    tied_change: None,
+    goes_with: &[],
     stays: false,
     special_only: None,
     needs_no_tributes: None,
@@ -182,6 +185,9 @@ pub enum On {
     /// the other player lost life points in a fight with it
     DealtDamage,
     OwnMonsterDealtDamage,
+    /// a card on the table, when the other player's monster attacks or they draw
+    OpponentAttacks,
+    OpponentDrew,
     /// the opponent's card makes its owner discard it, or sends it from the deck to the graveyard
     Discarded,
     DiscardedFromDeck,

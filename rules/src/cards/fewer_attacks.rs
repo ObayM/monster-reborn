@@ -21,7 +21,7 @@ pub const CARDS: Cards = &[
         "Spellbinding Circle",
         Rules {
             forbids: Some(|duel, from, act| matches!(act, Act::ChangePosition(spot) if duel.tied(from) == Some(spot))),
-            goes_with_monster: &[Leaving::Destroyed, Leaving::DestroyedInBattle, Leaving::Negated],
+            goes_with: &[Leaving::Destroyed, Leaving::DestroyedInBattle, Leaving::Negated],
             ..used(Effect {
                 target: Targets::OnTable(opponents_monster),
                 run: |duel, by| duel.target(by).into_iter().for_each(|target| duel.hold_down(by, target)),
@@ -33,7 +33,7 @@ pub const CARDS: Cards = &[
         "Shadow Spell",
         Rules {
             forbids: Some(|duel, from, act| matches!(act, Act::Attack(spot) | Act::ChangePosition(spot) if duel.tied(from) == Some(spot))),
-            goes_with_monster: Leaving::ANY,
+            goes_with: Leaving::ANY,
             change: Some(|duel, from, spot| if duel.tied(from) == Some(spot) { Change::Add(-700, 0) } else { Change::Nothing }),
             fits: |moment| matches!(moment, Moment::Met { .. }),
             ..used(Effect {

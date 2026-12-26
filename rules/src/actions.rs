@@ -1,5 +1,5 @@
 use crate::card::{Card, Kind, Stats};
-use crate::duel::{Duel, Event, Monster, Position, Side, ZONES};
+use crate::duel::{Duel, Event, Monster, Position, Side};
 use crate::effect::{Act, How, Moment, On, Use};
 use crate::question::{Ask, Choice};
 use crate::table::{Spot, Zone};
@@ -120,17 +120,11 @@ impl Duel {
         let state = self.new_state();
         let is_special = how == How::Special;
         let monster = Monster {
-            card,
-            position,
-            home: spot.side,
             was_special_summoned: is_special,
             was_revived,
             was_summoned_now: !is_special,
             position_locked: true,
-            has_attacked: false,
-            more_attacks: 0,
-            ties: Vec::new(),
-            state,
+            ..Monster::new(card, spot.side, position, state)
         };
         self[spot.side].monsters[zone] = Some(monster);
         self[spot.side].got_monster |= is_special;
@@ -223,6 +217,7 @@ impl Duel {
             Tie::Mark(mark) => matches!(mark.change, Change::Control(_)),
             Tie::Card(_) | Tie::Remembered(_) => false,
         });
+        monster.turns_left = None;
         monster.state.turns = 0;
         monster.state.is_spent &= !has_flip;
         let card = monster.card;
@@ -266,7 +261,8 @@ impl Duel {
 
     /// The monsters a player could give up.
     pub fn possible_tributes(&self, side: Side) -> Vec<Spot> {
-        (0..ZONES).map(|zone| Spot::monster(side, zone)).filter(|&spot| self.can_tribute(spot)).collect()
+        let is_available = |&spot: &Spot| spot.side == side || self.is_marked(spot, Change::TributeFor(side));
+        self.monsters().filter(|spot| is_available(spot) && self.can_tribute(*spot)).collect()
     }
 
     /// Has a player give up a monster, if they can.

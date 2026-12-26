@@ -57,6 +57,8 @@ pub enum PlayerMark {
     SafeInBattle,
     /// they can't summon a monster, only set it
     NoSummons,
+    /// they can't have a battle phase
+    NoBattle,
     /// they can have another battle phase
     OneMoreBattle,
     /// they took this card from the other player's graveyard. It hurts them when they use it, and goes back when the turn ends
@@ -173,12 +175,18 @@ impl Duel {
         self.players.iter_mut().flat_map(|player| player.monsters.iter_mut().flatten())
     }
 
-    /// The card being used works on this monster from now on.
+    /// The card being used works on this one from now on.
     pub fn tie(&mut self, by: &Use, spot: Spot) {
         let Some(from) = by.spot.filter(|_| self.is_there(by)) else { return };
         if let Some(monster) = self.monster_mut(spot) {
             monster.ties.push(Tie::Card(from));
+        } else if let Some(state) = self.state_mut(from) {
+            state.tied_to = Some(spot);
         }
+    }
+
+    pub fn is_tied(&self, from: Spot, monster: Spot) -> bool {
+        self.monster(monster).is_some_and(|monster| monster.ties.contains(&Tie::Card(from)))
     }
 
     /// The monster the card in this place works on.
@@ -218,6 +226,13 @@ impl Duel {
     /// The monster is destroyed when the battle phase ends.
     pub fn doom_after_battle(&mut self, by: &Use, spot: Spot) {
         self.leave_mark(by, spot, Change::Nothing, Some(0), Some(Phase::Battle));
+    }
+
+    /// The monster is destroyed after so many turns of whoever has it, or sooner if that's settled already.
+    pub fn doom_after_turns(&mut self, spot: Spot, turns: u8) {
+        if let Some(monster) = self.monster_mut(spot) {
+            monster.turns_left = Some(monster.turns_left.map_or(turns, |left| left.min(turns)));
+        }
     }
 
     fn leave_mark(&mut self, by: &Use, spot: Spot, change: Change, turns: Option<u8>, doom: Option<Phase>) {
@@ -261,6 +276,7 @@ impl Duel {
             }
             Act::ChangePosition(spot) if self.has_mark(spot.side, PlayerMark::NoTurning) => return true,
             Act::ChangePosition(spot) => (spot, Change::NoTurning),
+            Act::UseZone(zone) => return self.is_kept_free(zone),
             Act::BattleDamage(side) => return self.has_mark(side, PlayerMark::SafeInBattle),
             _ => return false,
         };
@@ -289,6 +305,17 @@ impl Duel {
     /// Whether it's destroyed at the end of the current phase.
     pub(crate) fn is_doomed(&self, spot: Spot) -> bool {
         self.marks(spot).any(|mark| mark.doom == Some(self.phase))
+    }
+
+    /// One turn less for the monster here. Whether that was the last one.
+    pub(crate) fn has_no_turns_left(&mut self, spot: Spot) -> bool {
+        if self.phase != Phase::End || spot.side != self.active {
+            return false;
+        }
+        let Some(monster) = self.monster_mut(spot) else { return false };
+        monster.turns_left = monster.turns_left.map(|left| left - 1);
+        let is_over = monster.turns_left.take_if(|left| *left == 0).is_some();
+        is_over && !self.is_turn_skipped
     }
 
     /// The marks that don't last longer than this turn go.
@@ -413,7 +440,7 @@ impl Duel {
     fn moved(&mut self, moves: &[(Spot, Spot)]) {
         for monster in self.every_monster() {
             for tie in &mut monster.ties {
-                if let Tie::Hold(from) = tie {
+                if let Tie::Hold(from) | Tie::Card(from) = tie {
                     *from = moves.iter().find(|(old, _)| old == from).map_or(*from, |&(_, new)| new);
                 }
             }

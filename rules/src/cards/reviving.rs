@@ -124,7 +124,7 @@ pub const CARDS: Cards = &[
                 let was_working = duel.state(own).is_some_and(|state| !state.in_use && !state.negated);
                 was_working && duel.tied(own) == Some(other)
             }),
-            goes_with_monster: &[Leaving::Destroyed, Leaving::DestroyedInBattle],
+            goes_with: &[Leaving::Destroyed, Leaving::DestroyedInBattle],
             ..used(Effect {
                 can_use: |duel, by| duel.can_special_summon(by.user),
                 target: Targets::InGraveyard(|duel, by, card| card.owner == by.user && duel.is_revivable(by.user, card)),

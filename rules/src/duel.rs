@@ -4,7 +4,7 @@ use crate::chain::{ChainStep, Link, Window};
 use crate::effect::{How, Moment, Use};
 use crate::question::Question;
 use crate::random::Random;
-use crate::table::{Spot, State};
+use crate::table::{Away, Spot, State};
 use crate::ties::{PlayerMark, Tie};
 use crate::turn::{Later, Skip, Step};
 use std::collections::VecDeque;
@@ -85,9 +85,31 @@ pub struct Monster {
     pub has_attacked: bool,
     /// how often it can attack in this battle phase after the next time
     pub more_attacks: u8,
+    /// after so many turns of whoever has it it's destroyed
+    pub turns_left: Option<u8>,
     /// the oldest first
     pub ties: Vec<Tie>,
     pub state: State,
+}
+
+impl Monster {
+    /// Lies there without having been summoned.
+    pub(crate) fn new(card: Card, home: Side, position: Position, state: State) -> Self {
+        Monster {
+            card,
+            position,
+            home,
+            was_special_summoned: false,
+            was_revived: false,
+            was_summoned_now: false,
+            position_locked: false,
+            has_attacked: false,
+            more_attacks: 0,
+            turns_left: None,
+            ties: Vec::new(),
+            state,
+        }
+    }
 }
 
 /// A spell or trap on the table.
@@ -121,6 +143,8 @@ pub struct Player {
     pub spells: [Option<SpellCard>; ZONES],
     pub field: Option<SpellCard>,
     pub has_summoned: bool,
+    /// they did something in the first main phase
+    pub has_acted: bool,
     /// a monster came out face up or was special summoned this turn
     pub got_monster: bool,
     /// one of their own monsters went from their side of the table to the graveyard this turn
@@ -288,6 +312,10 @@ pub struct Duel {
     pub(crate) turn: u16,
     pub(crate) phase: Phase,
     pub(crate) is_turn_skipped: bool,
+    /// spells and traps can't be used or set until this player's draw phase from this turn on
+    pub(crate) locked_until: Option<(Side, u16)>,
+    /// monsters that come back to the same place later
+    pub(crate) away: Vec<Away>,
     pub(crate) outcome: Option<Outcome>,
     pub(crate) events: Vec<Event>,
     pub(crate) random: Random,
@@ -353,6 +381,8 @@ impl Duel {
             turn: 0,
             phase: Phase::Draw,
             is_turn_skipped: false,
+            locked_until: None,
+            away: Vec::new(),
             outcome: None,
             events: Vec::new(),
             random,

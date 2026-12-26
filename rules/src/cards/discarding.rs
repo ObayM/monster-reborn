@@ -90,6 +90,7 @@ pub const CARDS: Cards = &[
                         has_spells = true;
                     }
                 }
+                duel.trigger_all(On::OpponentDrew, side.other(), Some(Moment::Drew(side)));
                 duel.together(|duel| {
                     if !has_spells {
                         duel.happened(Moment::Drew(side));

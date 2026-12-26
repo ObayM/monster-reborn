@@ -57,6 +57,8 @@ pub struct State {
     pub option: usize,
     pub zones: [Option<Spot>; 2],
     pub named: Option<CardId>,
+    /// the spell or trap it works on
+    pub tied_to: Option<Spot>,
     /// whose monster it was put on
     pub put_on: Option<Side>,
     /// the card that put this one on a monster, which doesn't have to be an equip card
@@ -84,6 +86,14 @@ pub enum Leaving {
     ToOtherDeck,
     /// out of the duel
     Removed,
+}
+
+/// A monster that's out of the duel for a while.
+#[derive(Clone, Copy)]
+pub(crate) struct Away {
+    card: Card,
+    spot: Spot,
+    position: Position,
 }
 
 impl Leaving {
@@ -332,6 +342,35 @@ impl Duel {
         self.take_all_off_table(&[spot], Leaving::Removed);
     }
 
+    /// The same for a monster that comes back later. Its zone stays free for it.
+    pub fn send_away(&mut self, spot: Spot) {
+        let Some(away) = self.monster(spot).map(|monster| Away { card: monster.card, spot, position: monster.position }) else { return };
+        self.remove_at(spot);
+        self.away.retain(|other| other.card != away.card);
+        self.away.push(away);
+    }
+
+    fn is_kept_away(&self, away: &Away) -> bool {
+        self[away.card.owner].removed.contains(&away.card)
+    }
+
+    pub(crate) fn is_kept_free(&self, zone: Spot) -> bool {
+        self.away.iter().any(|away| away.spot == zone && self.is_kept_away(away))
+    }
+
+    /// It lies as it did before. That's no summon.
+    pub fn come_back(&mut self, card: Card) {
+        let Some(place) = self.away.iter().position(|away| away.card == card) else { return };
+        let away = self.away.remove(place);
+        if !self.is_kept_away(&away) || !self.leave_pile(card) {
+            return;
+        }
+        if let Zone::Monster(zone) = away.spot.zone {
+            let state = self.new_state();
+            self[away.spot.side].monsters[zone] = Some(Monster::new(card, away.spot.side, away.position, state));
+        }
+    }
+
     fn take_all_off_table(&mut self, spots: &[Spot], why: Leaving) {
         let spots: Vec<Spot> = spots.iter().copied().filter(|&spot| self.can_leave(spot, why)).collect();
         if spots.is_empty() {
@@ -484,18 +523,25 @@ impl Duel {
         for tie in monster.into_iter().flat_map(|monster| monster.ties) {
             let gone = match tie {
                 Tie::Equip(equip) => equip,
-                Tie::Card(card) | Tie::Hold(card) if self.goes_with_monster(card, why) => card,
+                Tie::Card(card) | Tie::Hold(card) if self.goes_with(card, why) => card,
                 _ => continue,
             };
             if !later.contains(&gone) {
                 self.take_off_table(gone, Leaving::Destroyed, later);
             }
         }
+        for tied in self.spells().filter(|&other| self.state(other).is_some_and(|state| state.tied_to == Some(spot))).collect::<Vec<_>>() {
+            if self.goes_with(tied, why) && !later.contains(&tied) {
+                self.take_off_table(tied, Leaving::Destroyed, later);
+            } else if let Some(state) = self.state_mut(tied) {
+                state.tied_to = None;
+            }
+        }
     }
 
-    fn goes_with_monster(&self, spot: Spot, why: Leaving) -> bool {
+    fn goes_with(&self, spot: Spot, why: Leaving) -> bool {
         let is_negated = self.state(spot).is_none_or(|state| state.negated);
-        !is_negated && self.rules_at(spot).is_some_and(|rules| rules.goes_with_monster.contains(&why))
+        !is_negated && self.rules_at(spot).is_some_and(|rules| rules.goes_with.contains(&why))
     }
 
     /// Shows what happened, to the cards that wait for it too.
@@ -530,9 +576,22 @@ impl Duel {
 
     /// Starts what the card does when this happens to it.
     pub(crate) fn trigger(&mut self, on: On, card: Card, user: Side, spot: Option<Spot>) {
+        self.trigger_by(on, card, user, spot, None);
+    }
+
+    /// Starts what the cards of this player on the table do when this happens.
+    pub(crate) fn trigger_all(&mut self, on: On, side: Side, moment: Option<Moment>) {
+        for spot in self.working().filter(|spot| spot.side == side).collect::<Vec<_>>() {
+            if let Some(card) = self.card_at(spot) {
+                self.trigger_by(on, card, side, Some(spot), moment);
+            }
+        }
+    }
+
+    fn trigger_by(&mut self, on: On, card: Card, user: Side, spot: Option<Spot>, moment: Option<Moment>) {
         let is_power = spot.is_some_and(|spot| self.spell(spot).is_some());
         for (_, effect) in self.rules(card).on.iter().filter(|(when, _)| *when == on) {
-            self.queue(Use { is_power, ..Use::new(card, user, spot, effect) });
+            self.queue(Use { is_power, moment, ..Use::new(card, user, spot, effect) });
         }
     }
 }

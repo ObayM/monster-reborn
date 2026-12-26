@@ -11,6 +11,7 @@ impl Duel {
             for _ in 0..count {
                 self.draw(side);
             }
+            self.trigger_all(On::OpponentDrew, side.other(), Some(Moment::Drew(side)));
             self.happened(Moment::Drew(side));
         }
     }
@@ -259,6 +260,14 @@ impl Duel {
     pub fn graveyard_to_deck_bottom(&mut self, card: Card) {
         if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) {
             self[card.owner].deck.push_back(card);
+        }
+    }
+
+    /// This player gets a card back that's out of the duel.
+    pub fn removed_to_hand(&mut self, side: Side, card: Card) {
+        if self[card.owner].removed.contains(&card) && self.leave_pile(card) {
+            self[side].hand.push(card);
+            self.events.push(Event::ToHand { side, card });
         }
     }
 

@@ -40,11 +40,13 @@ const DOOM: Duty = Duty {
     order: 6,
     in_graveyard: false,
     run: |duel, _| {
-        let doomed: Vec<Spot> = duel.monsters().filter(|&spot| duel.is_doomed(spot)).collect();
-        for spot in doomed {
-            // after a battle that's the opponent's doing
-            duel.duty_of = Some(if duel.phase == Phase::Battle { spot.side.other() } else { spot.side });
-            duel.destroy(&[spot]);
+        for spot in duel.monsters().collect::<Vec<_>>() {
+            let is_over = duel.has_no_turns_left(spot);
+            if is_over || duel.is_doomed(spot) {
+                // after a battle or when its turns are over that's the opponent's doing
+                duel.duty_of = Some(if is_over || duel.phase == Phase::Battle { spot.side.other() } else { spot.side });
+                duel.destroy(&[spot]);
+            }
         }
     },
 };
@@ -115,6 +117,7 @@ impl Duel {
     fn run_step(&mut self, step: Step) {
         match step {
             Step::Draw => {
+                self.locked_until = self.locked_until.filter(|&(side, turn)| side != self.active || turn > self.turn);
                 self.draw_cards(self.active, 1);
                 self.step = Some(Step::EndDraw);
             }
@@ -175,7 +178,8 @@ impl Duel {
             let user = spot.map_or(card.owner, |spot| spot.side);
             (duty.in_graveyard == spot.is_none()).then(|| ((duty.order, place), Use::new(card, user, spot, &EFFECT), duty))
         });
-        let doomed = self.monsters().find(|&spot| self.is_doomed(spot));
+        let has_turns = |spot| phase == Phase::End && self.monster(spot).is_some_and(|monster| monster.turns_left.is_some());
+        let doomed = self.monsters().find(|&spot| self.is_doomed(spot) || has_turns(spot));
         let doom = doomed.and_then(|spot| Some(((DOOM.order, 0), Use::new(self.card_at(spot)?, spot.side, Some(spot), &EFFECT), &DOOM)));
         let stolen = self.players.iter().flat_map(|player| &player.marks).find_map(|&(mark, _)| match mark {
             PlayerMark::Stole(card) if phase == Phase::End => Some(card),
@@ -307,6 +311,11 @@ impl Duel {
         self.step = Some(if is_skipped { Step::BeginStandby } else { Step::Draw });
     }
 
+    /// Nobody can use or set spells and traps by themselves until this player's next draw phase.
+    pub fn lock_spells(&mut self, until: Side) {
+        self.locked_until = Some((until, self.turn + if until == self.active { 2 } else { 1 }));
+    }
+
     pub fn is_turn_skipped(&self) -> bool {
         self.is_turn_skipped
     }
@@ -342,6 +351,7 @@ impl Duel {
         let are_spells_ready = [Side::A, Side::B].map(|side| side == next || self.allows(Act::UseAtOnce));
         for (player, are_spells_ready) in self.players.iter_mut().zip(are_spells_ready) {
             player.has_summoned = false;
+            player.has_acted = false;
             player.fallen.clear();
             player.lost.clear();
             player.got_monster = false;

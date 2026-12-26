@@ -107,7 +107,8 @@ impl Duel {
 
     /// Nobody attacks in the very first turn.
     pub(crate) fn can_battle(&self, side: Side) -> bool {
-        self.phase == Phase::Main1 && self.turn > 0 && (0..ZONES).any(|zone| self.can_declare_attack(Spot::monster(side, zone)))
+        let can_begin = self.phase == Phase::Main1 && self.turn > 0 && !self.has_mark(side, PlayerMark::NoBattle);
+        can_begin && (0..ZONES).any(|zone| self.can_declare_attack(Spot::monster(side, zone)))
     }
 
     pub(crate) fn begin_battle(&mut self) {
@@ -216,7 +217,9 @@ impl Duel {
                 }
                 let target = self.fight().and_then(|fight| fight.target).map(|target| target.spot);
                 self.events.push(Event::Attacked { attacker, target });
-                self.happened(Moment::Attack { attacker, target });
+                let moment = Moment::Attack { attacker, target };
+                self.trigger_all(On::OpponentAttacks, attacker.side.other(), Some(moment));
+                self.happened(moment);
                 FightStep::Meet
             }
             FightStep::Meet => {
@@ -480,12 +483,7 @@ impl Duel {
         self.lose_life(side, amount);
         if by.side() != side {
             self.trigger(On::DealtDamage, by.card, by.side(), Some(by.spot));
-            let working: Vec<Spot> = self.working().filter(|spot| spot.side == by.side()).collect();
-            for spot in working {
-                if let Some(card) = self.card_at(spot) {
-                    self.trigger(On::OwnMonsterDealtDamage, card, spot.side, Some(spot));
-                }
-            }
+            self.trigger_all(On::OwnMonsterDealtDamage, by.side(), None);
         }
         self.happened(Moment::BattleDamage(side));
     }

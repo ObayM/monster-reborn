@@ -33,6 +33,8 @@ pub enum Change {
     DestroysAttackers,
     /// it fights for this player
     Control(Side),
+    /// this player can give it up as if it were theirs
+    TributeFor(Side),
     /// it has this attribute instead
     Attribute(Attribute),
 }
@@ -56,6 +58,7 @@ impl Worth {
         match change {
             Change::Nothing
             | Change::Control(_)
+            | Change::TributeFor(_)
             | Change::Attribute(_)
             | Change::NoAttack
             | Change::NoTurning
@@ -166,6 +169,9 @@ impl Duel {
             Tie::Equip(equip) if self.works(equip) && self.card_at(equip).is_some_and(|card| !self.ignores(spot, card)) => {
                 self.rules_at(equip).and_then(|rules| rules.equip).map_or(Change::Nothing, |rule| (rule.change)(self, equip, spot))
             }
+            Tie::Card(from) if self.state(from).is_some_and(|state| !state.negated) => {
+                self.rules_at(from).and_then(|rules| rules.tied_change).map_or(Change::Nothing, |change| change(self, from, spot))
+            }
             _ => Change::Nothing,
         }
     }
@@ -195,7 +201,7 @@ impl Duel {
                 (race, newest) = (made, since);
             }
         }
-        for tie in &monster.ties {
+        for tie in monster.ties.iter().filter(|tie| !matches!(tie, Tie::Card(_))) {
             if let Change::Attribute(new) = self.change_by(tie, spot) {
                 attribute = new;
             }

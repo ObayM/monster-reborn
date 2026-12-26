@@ -449,8 +449,8 @@ impl Duel {
                 if let Some(link) = self.chain.last_mut() {
                     link.is_working = true;
                 }
-                if let Some(link) = self.chain.last().filter(|link| !link.is_idle && (link.by.effect.always_runs || !self.is_stopped(link)))
-                {
+                let runs = |link: &&Link| !link.is_idle && !link.is_negated && (link.by.effect.always_runs || !self.is_stopped(link));
+                if let Some(link) = self.chain.last().filter(runs) {
                     let by = link.by.clone();
                     (by.effect.run)(self, &by);
                 }

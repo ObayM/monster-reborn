@@ -142,7 +142,9 @@ impl Duel {
         let side = self.active;
         let hand = (0..self[side].hand.len()).map(Zone::Hand);
         let table = (0..ZONES).map(Zone::Monster).chain((0..ZONES).map(Zone::Spell)).chain([Zone::Field]);
-        let usable = hand.chain(table).map(|zone| Spot { side, zone }).filter(|&spot| self.usable(side, spot).is_some());
+        let is_locked = |card| self.locked_until.is_some() && !self.kind(card).is_monster();
+        let can_use = |spot: &Spot| self.usable(side, *spot).is_some_and(|by| !is_locked(by.card));
+        let usable = hand.chain(table).map(|zone| Spot { side, zone }).filter(can_use);
         moves.extend(usable.map(|spot| Move::Activate { spot }));
         let left = self.later.iter().filter(|later| later.can_start_now && self.can_use(&later.by));
         moves.extend(left.map(|later| Move::StartNow { card: later.by.card }));
@@ -161,7 +163,7 @@ impl Duel {
         self.add_summons(side, &mut moves);
         for (hand, &card) in self[side].hand.iter().enumerate() {
             let can_set = self.spell_room(side, card).is_some() && self.can_play(side, card) && self.allows(Act::Play(card));
-            if !self.kind(card).is_monster() && can_set {
+            if !self.kind(card).is_monster() && can_set && !is_locked(card) {
                 moves.push(Move::Set { hand, tributes: Tributes::None });
             }
         }
@@ -196,7 +198,7 @@ impl Duel {
             {
                 let by = self.using_hand(side, card);
                 if (own.can)(self, &by) {
-                    let fits = |i: usize, spot| self.can_tribute(spot) && own.tributes[i](self, &by, spot);
+                    let fits = |i: usize, spot| own.tributes[i](self, &by, spot);
                     let choices =
                         if own.pay.is_some() { vec![Tributes::None] } else { self.tribute_choices(side, own.tributes.len(), fits) };
                     moves.extend(choices.into_iter().flat_map(|tributes| {
@@ -212,7 +214,7 @@ impl Duel {
         let mut moves = Vec::new();
         let can_summon = self.allows(Act::NormalSummon(side));
         let can_set = can_summon || self.allows(Act::FaceDown);
-        let fits = |_, spot| self.can_tribute(spot) && self.allows(Act::TributeForSummon(spot));
+        let fits = |_, spot| self.allows(Act::TributeForSummon(spot));
         for (hand, &card) in self[side].hand.iter().enumerate() {
             let rules = self.rules(card);
             let Kind::Monster(stats) = self.kind(card) else { continue };
@@ -239,7 +241,7 @@ impl Duel {
     fn tribute_choices(&self, side: Side, count: usize, fits: impl Fn(usize, Spot) -> bool) -> Vec<Tributes> {
         let mut choices = vec![Tributes::None];
         for i in 0..count {
-            let spots: Vec<Spot> = (0..ZONES).map(|zone| Spot::monster(side, zone)).filter(|&spot| fits(i, spot)).collect();
+            let spots: Vec<Spot> = self.possible_tributes(side).into_iter().filter(|&spot| fits(i, spot)).collect();
             choices = choices.iter().flat_map(|picked| spots.iter().filter_map(|&spot| picked.and(spot))).collect();
         }
         choices.retain(|tributes| self.zone_after(side, *tributes).is_some());
@@ -297,6 +299,7 @@ impl Duel {
                 Move::StartNow { card } => self.start_now(card),
                 Move::Discard { .. } | Move::Choose(_) | Move::Pass => {}
             }
+            self[side].has_acted |= self.phase == Phase::Main1;
         }
         self.run();
         Ok(())
