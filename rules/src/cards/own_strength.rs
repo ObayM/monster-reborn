@@ -1,5 +1,5 @@
 use super::names::{is_named, same_name};
-use super::Cards;
+use super::{weaken_winner, Cards};
 use crate::card::{Card, Race};
 use crate::duel::{Duel, Position, Side};
 use crate::effect::{on_flip, used, Effect, Moment, Rules, EFFECT, NOTHING};
@@ -79,14 +79,7 @@ pub const CARDS: Cards = &[
                     Change::Nothing
                 }
             }),
-            fighting: Fighting {
-                at_the_end: |duel, me, other| {
-                    if me.is_beaten && !other.is_beaten {
-                        duel.mark_for_good(&me.as_use(), other.spot, Change::Add(-500, -500));
-                    }
-                },
-                ..PLAIN
-            },
+            fighting: Fighting { at_the_end: weaken_winner, ..PLAIN },
             ..on_flip(Effect {
                 run: |duel, by| {
                     if let Some(state) = duel.own_state(by) {

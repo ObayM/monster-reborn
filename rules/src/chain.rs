@@ -324,9 +324,11 @@ impl Duel {
     pub(crate) fn run_chain(&mut self, step: ChainStep) {
         let next = match step {
             ChainStep::Pay(i) => {
-                self.show_in_graveyard(self.chain[i].by.card);
                 self.picking_for = i;
                 let by = self.chain[i].by.clone();
+                if by.spot.is_none() {
+                    self.show_in_graveyard(by.card);
+                }
                 if let Some(state) = self.own_state(&by) {
                     state.was_used = true;
                 }
