@@ -129,6 +129,9 @@ impl Duel {
     pub(crate) fn summoned(&mut self, spot: Spot, how: How) {
         let Some(card) = self.card_at(spot) else { return };
         self.note(Event::Summoned { spot, card, how });
+        if self.card_at(spot) != Some(card) {
+            return;
+        }
         self.happened(Moment::Summoned { spot, card, how });
         if how != How::Special {
             self.trigger(On::NormalSummoned, card, spot.side, Some(spot));
