@@ -405,9 +405,11 @@ impl Duel {
             spell.face_up = true;
             spell.state.since = since;
         }
-        // the original forgets by now what happened, and a card that needs that is stuck on the table
+        // the original forgets by now what happened, and a card that needs that is stuck on the table. The next one is
+        // used without paying or picking targets for it
         if self.moments.is_empty() && by.moment.take().is_some() && !self.can_use(&by) {
             self.set_in_use(&by, true);
+            self.stuck += 1;
             self.chain_step = Some(ChainStep::AskFirst);
             return;
         }
@@ -415,7 +417,8 @@ impl Duel {
         if self.chain_step.is_some() {
             self.set_in_use(&by, true);
             self.chain.push(Link::new(by));
-            self.chain_step = Some(ChainStep::Pay(self.chain.len() - 1));
+            self.chain_step = Some(if self.stuck > 0 { ChainStep::AskFirst } else { ChainStep::Pay(self.chain.len() - 1) });
+            self.stuck = self.stuck.saturating_sub(1);
         } else {
             self.set_in_use(&by, true);
             self.waiting.push(by);
@@ -445,6 +448,7 @@ impl Duel {
         let count = self.waiting.len().min(LONGEST);
         self.chain = self.waiting.drain(..count).map(Link::new).collect();
         self.chain_step = Some(ChainStep::Pay(0));
+        self.stuck = 0;
     }
 
     pub(crate) fn run_chain(&mut self, step: ChainStep) {

@@ -44,7 +44,7 @@ pub struct Rules {
     pub ignores_spells: Option<fn(&Duel, Spot) -> bool>,
     /// a spell that can be used on monsters like that, though it does nothing to them. So can equip cards
     pub tries_all: bool,
-    /// while it lies face down, some cards used on it turn it up instead and do nothing. See `Duel::reach_target`
+    /// while it lies face down, some cards used on it turn it up instead and do nothing. See `Duel::is_turned_away`
     pub turns_away: bool,
     /// what can't be done while the card at this spot works
     pub forbids: Option<fn(&Duel, Spot, Act) -> bool>,
@@ -594,10 +594,18 @@ impl Duel {
 
     /// Where the target lies, unless it turns the card that's being used away.
     pub fn reach_target(&mut self, by: &Use) -> Option<Spot> {
-        let target = self.target(by)?;
+        if self.is_turned_away(by) {
+            return None;
+        }
+        self.target(by)
+    }
+
+    /// Whether a face-down monster turns up instead of being the target. The card then does nothing.
+    pub fn is_turned_away(&mut self, by: &Use) -> bool {
+        let Some(target) = self.target(by) else { return false };
         let turns_away = self.rules_at(target).is_some_and(|rules| rules.turns_away) && !self.is_face_up(target);
         if !turns_away || !self.card_at(target).is_some_and(|card| self.allows(Act::Use(card))) {
-            return Some(target);
+            return false;
         }
         if !self.is_defending(target) {
             self.switch_to(target, Position::Set);
@@ -606,7 +614,7 @@ impl Duel {
         if let Some(link) = self.chain.last_mut() {
             (link.is_negated, link.is_destroyed, link.is_used_up) = (true, true, true);
         }
-        None
+        true
     }
 
     /// Fusion and ritual monsters are all like that.

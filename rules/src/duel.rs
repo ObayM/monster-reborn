@@ -333,6 +333,8 @@ pub struct Duel {
     pub(crate) chain: Vec<Link>,
     pub(crate) chain_step: Option<ChainStep>,
     pub(crate) picking_for: usize,
+    /// cards that couldn't join this chain and are still to be made up for
+    pub(crate) stuck: usize,
     /// cards of the chain that leave the table when it's over
     pub(crate) used_up: Vec<(Spot, Card)>,
     pub(crate) fight: Option<Fight>,
@@ -402,6 +404,7 @@ impl Duel {
             chain: Vec::new(),
             chain_step: None,
             picking_for: 0,
+            stuck: 0,
             used_up: Vec::new(),
             fight: None,
             arriving: None,

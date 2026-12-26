@@ -17,6 +17,9 @@ pub const CARDS: Cards = &[
             target: Targets::OnTable(opponents_monster),
             always_runs: true,
             run: |duel, by| {
+                if duel.is_turned_away(by) {
+                    return;
+                }
                 duel.mark_player(by.user, PlayerMark::NoBattle, 0);
                 if let Some(target) = duel.target(by).filter(|_| !duel.is_stopped_now()) {
                     duel.mark(by, target, Change::TributeFor(by.user));

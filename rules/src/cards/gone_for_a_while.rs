@@ -12,7 +12,7 @@ pub const CARDS: Cards = &[
         used(Effect {
             target: Targets::OnTable(own_monster),
             run: |duel, by| {
-                let Some(target) = duel.target(by) else { return };
+                let Some(target) = duel.reach_target(by) else { return };
                 let turns = match duel.phase() {
                     _ if by.user != duel.active() => 1,
                     Phase::Draw => 0,
