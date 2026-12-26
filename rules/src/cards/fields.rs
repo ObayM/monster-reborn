@@ -2,7 +2,7 @@ use super::names::is_named;
 use super::Cards;
 use crate::card::{Attribute, Race};
 use crate::duel::{Duel, Side};
-use crate::effect::{used, Act, Effect, Rules, EFFECT};
+use crate::effect::{used, Act, Effect, Rules, EFFECT, NOTHING};
 use crate::table::{Spot, Zone};
 use crate::worth::Change;
 
@@ -32,6 +32,11 @@ pub const CARDS: Cards = &[
             ..used(Effect { can_use: |duel, _| is_terrain(duel, "Umi"), ..EFFECT })
         },
     ),
+    ("Divine Dragon Aquabizarre", IGNORES_SPELLS),
+    (
+        "The Legendary Fisherman",
+        Rules { forbids: Some(|duel, own, act| act == Act::BeAttacked(own) && is_terrain(duel, "Umi")), ..IGNORES_SPELLS },
+    ),
     (
         "Yami",
         field(|duel, _, spot| match duel.race(spot) {
@@ -48,6 +53,8 @@ pub const CARDS: Cards = &[
     ("The Seal of Orichalcos", field(|duel, _, spot| drives(duel, spot, Attribute::Dark))),
     ("Chorus of Sanctuary", field(|duel, _, spot| if duel.is_defending(spot) { Change::Add(0, 500) } else { Change::Nothing })),
 ];
+
+const IGNORES_SPELLS: Rules = Rules { ignores_spells: Some(|duel, _| is_terrain(duel, "Umi")), ..NOTHING };
 
 /// There's only one field card for both players, so the other player's goes.
 const fn field(change: fn(&Duel, Spot, Spot) -> Change) -> Rules {

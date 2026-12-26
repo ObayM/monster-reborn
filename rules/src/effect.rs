@@ -35,6 +35,8 @@ pub struct Rules {
     pub makes: Option<Makes>,
     /// whether the card at the second spot doesn't work because of the one at the first
     pub negates: Option<fn(&Duel, Spot, Spot) -> bool>,
+    /// whether spells do nothing to this monster
+    pub ignores_spells: Option<fn(&Duel, Spot) -> bool>,
     /// what can't be done while the card at this spot works
     pub forbids: Option<fn(&Duel, Spot, Act) -> bool>,
     /// what it does whenever a monster attacks while it works: where the card lies, and the attacker
@@ -96,6 +98,7 @@ pub const NOTHING: Rules = Rules {
     change: None,
     makes: None,
     negates: None,
+    ignores_spells: None,
     forbids: None,
     toll: None,
     shields: false,
@@ -211,6 +214,8 @@ pub struct Equip {
 pub enum Act {
     /// not even going on with an attack that was already declared
     Attack(Spot),
+    /// after another monster of its player did
+    AttackToo,
     DeclareAttack(Spot),
     /// without that the monster is no target, and doesn't protect its player either
     BeAttacked(Spot),
@@ -557,10 +562,29 @@ impl Duel {
 
     /// Whether no card on the table forbids this.
     pub fn allows(&self, act: Act) -> bool {
-        !self.marks_forbid(act)
-            && !self
-                .working()
-                .any(|from| self.rules_at(from).and_then(|rules| rules.forbids).is_some_and(|forbids| forbids(self, from, act)))
+        let is_beyond = |from| match act {
+            Act::Attack(spot) | Act::DeclareAttack(spot) => self.card_at(from).is_some_and(|card| self.ignores(spot, card)),
+            _ => false,
+        };
+        let forbids = |from| self.rules_at(from).and_then(|rules| rules.forbids).is_some_and(|forbids| forbids(self, from, act));
+        let is_no_target = matches!(act, Act::Target(spot, card) if self.ignores(spot, card));
+        !is_no_target && !self.marks_forbid(act) && !self.working().any(|from| forbids(from) && !is_beyond(from))
+    }
+
+    /// Whether spells do nothing to the monster here.
+    pub fn ignores_spells(&self, spot: Spot) -> bool {
+        let ignores = self.rules_at(spot).and_then(|rules| rules.ignores_spells);
+        ignores.is_some_and(|ignores| self.is_face_up(spot) && self.state(spot).is_some_and(|state| !state.negated) && ignores(self, spot))
+    }
+
+    /// Whether this card does nothing to the monster here.
+    pub(crate) fn ignores(&self, spot: Spot, card: Card) -> bool {
+        matches!(self.kind(card), Kind::Spell(_)) && self.ignores_spells(spot)
+    }
+
+    /// Whether what happens now is done by a card that does nothing to the monster here.
+    pub(crate) fn is_out_of_reach(&self, spot: Spot) -> bool {
+        self.duty_of.is_none() && self.working_link().is_some_and(|link| self.ignores(spot, link.by.card))
     }
 }
 

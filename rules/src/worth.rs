@@ -1,4 +1,4 @@
-use crate::card::{Attribute, Race, Stats};
+use crate::card::{Attribute, Kind, Race, Stats};
 use crate::duel::{Duel, Side};
 use crate::table::{Spot, Zone};
 use crate::ties::Tie;
@@ -112,7 +112,7 @@ impl Duel {
         }
         // the field card counts among the marks, in the order they came
         let mut field = None;
-        for from in self.working() {
+        for from in self.working().filter(|&from| self.card_at(from).is_some_and(|card| !self.ignores(spot, card))) {
             let Some(change) = self.rules_at(from).and_then(|rules| rules.change) else { continue };
             let change = change(self, from, spot);
             if from.zone == Zone::Field {
@@ -154,8 +154,12 @@ impl Duel {
     /// What an equip card or a mark does to the monster it's on.
     pub(crate) fn change_by(&self, tie: &Tie, spot: Spot) -> Change {
         match *tie {
+            Tie::Mark(mark) if matches!(mark.change, Change::Control(_)) && self.ignores_spells(spot) => {
+                let is_spell = matches!(self.cards.info(mark.by).kind, Kind::Spell(_));
+                if is_spell { Change::Nothing } else { mark.change }
+            }
             Tie::Mark(mark) => mark.change,
-            Tie::Equip(equip) if self.works(equip) => {
+            Tie::Equip(equip) if self.works(equip) && self.card_at(equip).is_some_and(|card| !self.ignores(spot, card)) => {
                 self.rules_at(equip).and_then(|rules| rules.equip).map_or(Change::Nothing, |rule| (rule.change)(self, equip, spot))
             }
             _ => Change::Nothing,

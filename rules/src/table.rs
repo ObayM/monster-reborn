@@ -59,8 +59,6 @@ pub struct State {
     pub named: Option<CardId>,
     /// whose monster it was put on
     pub put_on: Option<Side>,
-    /// the card it has to remember
-    pub noted: Option<Card>,
     /// the card that put this one on a monster, which doesn't have to be an equip card
     pub laid_by: Option<Card>,
     /// which card was put down first, the older ones have a lower number
@@ -389,6 +387,9 @@ impl Duel {
     /// A card that was used already goes to the graveyard when the chain is over, nowhere else.
     fn can_leave(&self, spot: Spot, why: Leaving) -> bool {
         self.card_at(spot).is_some_and(|card| {
+            if why != Leaving::Tributed && self.is_out_of_reach(spot) {
+                return false;
+            }
             !matches!(why, Leaving::ToHand | Leaving::ToDeck | Leaving::Removed) || !self.used_up.contains(&(spot, card))
         })
     }

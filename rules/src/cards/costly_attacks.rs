@@ -11,10 +11,16 @@ pub const CARDS: Cards = &[
     (
         "Archfiend Interceptor",
         Rules {
-            toll: Some(|duel, _, attacker| duel.lose_life(attacker.side, 500)),
-            forbids: Some(
-                |duel, own, act| matches!(act, Act::DeclareAttack(spot) if duel[spot.side].life <= own_price(duel, spot) + 500 * same_at_work(duel, own)),
-            ),
+            // the original lets monsters that ignore spells off as well
+            toll: Some(|duel, _, attacker| {
+                if !duel.ignores_spells(attacker) {
+                    duel.lose_life(attacker.side, 500);
+                }
+            }),
+            forbids: Some(|duel, own, act| {
+                let is_dear = |spot: Spot| duel[spot.side].life <= own_price(duel, spot) + 500 * same_at_work(duel, own);
+                matches!(act, Act::DeclareAttack(spot) if is_dear(spot) && !duel.ignores_spells(spot))
+            }),
             ..NOTHING
         },
     ),

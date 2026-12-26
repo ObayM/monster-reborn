@@ -219,6 +219,9 @@ impl Duel {
     }
 
     fn leave_mark(&mut self, by: &Use, spot: Spot, change: Change, turns: Option<u8>, doom: Option<Phase>) {
+        if self.ignores(spot, by.card) {
+            return;
+        }
         let since = self.next_number();
         if let Some(monster) = self.monster_mut(spot) {
             monster.ties.push(Tie::Mark(Mark { by: by.card.id, change, turns, doom, only_in_battle: false, since }));

@@ -71,7 +71,8 @@ impl Duel {
             Position::Defense => !monster.has_attacked && self.rules(monster.card).fighting.also_from_defense,
             _ => false,
         };
-        self.monster(spot).is_some_and(is_ready) && self.allows(Act::Attack(spot))
+        let is_first = self.first_attacker.is_none_or(|first| self.card_at(spot) == Some(first));
+        self.monster(spot).is_some_and(is_ready) && self.allows(Act::Attack(spot)) && (is_first || self.allows(Act::AttackToo))
     }
 
     pub(crate) fn can_declare_attack(&self, spot: Spot) -> bool {
@@ -96,7 +97,8 @@ impl Duel {
     pub fn drawn_to(&self, attacker: Spot) -> Vec<Spot> {
         let draws =
             |from: Spot, spot| self.rules_at(from).and_then(|rules| rules.draws_attack).is_some_and(|draws| draws(self, from, spot));
-        self.opposing(attacker).filter(|&spot| self.working().any(|from| draws(from, spot))).collect()
+        let can_draw = |from| self.card_at(from).is_some_and(|card| !self.ignores(attacker, card));
+        self.opposing(attacker).filter(|&spot| self.working().any(|from| draws(from, spot) && can_draw(from))).collect()
     }
 
     fn opposing(&self, attacker: Spot) -> impl Iterator<Item = Spot> + '_ {
@@ -141,6 +143,7 @@ impl Duel {
     /// What follows on the battle phase.
     pub(crate) fn after_battle(&mut self) {
         self.drop_battle_marks();
+        self.first_attacker = None;
         if self.take_mark(self.active, PlayerMark::OneMoreBattle) {
             self.begin_battle();
         } else {
@@ -197,6 +200,7 @@ impl Duel {
                 if !self.goes_on(FightStep::Toll) {
                     return;
                 }
+                self.first_attacker = self.first_attacker.or(self.card_at(attacker));
                 for from in self.working().collect::<Vec<_>>() {
                     if let Some(toll) = self.rules_at(from).and_then(|rules| rules.toll) {
                         toll(self, from, attacker);

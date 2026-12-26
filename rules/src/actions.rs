@@ -194,7 +194,7 @@ impl Duel {
 
     /// Turns a monster face down as it lies. It forgets most of what was done to it.
     pub fn turn_down(&mut self, spot: Spot) {
-        let Some(monster) = self.monster(spot).filter(|monster| monster.position.is_face_up()) else { return };
+        let Some(monster) = self.monster(spot).filter(|monster| monster.position.is_face_up() && !self.is_out_of_reach(spot)) else { return };
         let has_flip = self.rules(monster.card).flip.is_some();
         let Some(monster) = self.monster_mut(spot) else { return };
         monster.position = if monster.position.is_attack() { Position::SetInAttack } else { Position::Set };
@@ -226,6 +226,9 @@ impl Duel {
 
     /// Lays a monster the other way. This doesn't start a flip effect.
     pub fn switch_to(&mut self, spot: Spot, position: Position) {
+        if self.is_out_of_reach(spot) {
+            return;
+        }
         let Some(monster) = self.monster_mut(spot) else { return };
         monster.position = position;
         let card = monster.card;

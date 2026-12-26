@@ -308,6 +308,8 @@ pub struct Duel {
     pub(crate) revivable: Vec<Card>,
     /// whose card does what it does in this phase right now
     pub(crate) duty_of: Option<Side>,
+    /// the first monster that attacked in this battle phase
+    pub(crate) first_attacker: Option<Card>,
     /// monsters their owners lost to the other player this turn, in battle or to a card
     pub(crate) lost_monsters: Vec<Card>,
     /// cards that the one in a place leaves alone because they were there before it
@@ -358,6 +360,7 @@ impl Duel {
             is_reversed: false,
             revivable: Vec::new(),
             duty_of: None,
+            first_attacker: None,
             lost_monsters: Vec::new(),
             spared: Vec::new(),
         };

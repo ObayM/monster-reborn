@@ -2,7 +2,7 @@ use super::destroying::opponents_monster;
 use super::Cards;
 use crate::card::Race;
 use crate::duel::Duel;
-use crate::effect::{used, Act, Duty, Effect, Moment, Rules, Targets, EFFECT};
+use crate::effect::{used, Act, Effect, Moment, Rules, Targets, EFFECT};
 use crate::table::{Leaving, Spot};
 use crate::worth::Change;
 
@@ -43,36 +43,12 @@ pub const CARDS: Cards = &[
             })
         },
     ),
-    (
-        "The Dark Door",
-        Rules {
-            toll: Some(|duel, from, attacker| {
-                let card = duel.card_at(attacker);
-                if let Some(state) = duel.state_mut(from) {
-                    state.noted = card;
-                }
-            }),
-            forbids: Some(|duel, from, act| {
-                let first = duel.state(from).and_then(|state| state.noted);
-                matches!(act, Act::Attack(spot) if first.is_some() && first != duel.card_at(spot))
-            }),
-            battle_end: Some(Duty {
-                order: 7,
-                in_graveyard: false,
-                run: |duel, by| {
-                    if let Some(state) = duel.own_state(by) {
-                        state.noted = None;
-                    }
-                },
-            }),
-            ..used(EFFECT)
-        },
-    ),
+    ("The Dark Door", Rules { forbids: Some(|_, _, act| act == Act::AttackToo), ..used(EFFECT) }),
     (
         "Gravekeeper's Servant",
         Rules {
             toll: Some(|duel, from, attacker| {
-                if attacker.side != from.side {
+                if attacker.side != from.side && !duel.ignores_spells(attacker) {
                     duel.discard_from_deck(attacker.side, 1);
                 }
             }),
