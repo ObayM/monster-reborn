@@ -1,10 +1,10 @@
-use super::Cards;
 use crate::card::Card;
 use crate::duel::Duel;
 use crate::effect::{on_flip, used, Act, Cost, Effect, On, Rules, Target, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
 use crate::ties::PlayerMark;
 use crate::worth::Change;
+use super::Cards;
 
 pub const CARDS: Cards = &[
     ("Dark Magician of Chaos", Rules { empties_graveyards: true, ..NOTHING }),
@@ -230,7 +230,7 @@ fn remove_own_monsters(duel: &mut Duel, by: &Use, removed: usize, most: usize) {
     }
 }
 
-fn pays_with_monsters(duel: &Duel, by: &Use) -> bool {
+pub fn pays_with_monsters(duel: &Duel, by: &Use) -> bool {
     duel.has_mark(by.user, PlayerMark::PaysWithMonsters)
 }
 

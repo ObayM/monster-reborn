@@ -1,14 +1,15 @@
 //! Monsters that come out of the hand on their own, and what they do besides.
-use super::names::is_named;
-use super::reviving::can_bring_back;
-use super::{cannot_attack_now, Cards};
-use crate::card::Card;
+use crate::card::{Attribute, Card, Kind, Race};
 use crate::duel::{Duel, Event, Phase, Position, Side};
 use crate::effect::{Act, Cost, Duty, Effect, Fits, On, OwnSummon, Rules, SpecialOnly, Targets, Use, COMES_OUT, EFFECT, NOTHING};
 use crate::fighting::{Fighting, PLAIN};
 use crate::question::{Ask, Choice};
 use crate::table::{Spot, Zone};
 use crate::worth::Change;
+use super::names::is_named;
+use super::removing::pays_with_monsters;
+use super::reviving::can_bring_back;
+use super::{cannot_attack_now, Cards};
 
 pub const CARDS: Cards = &[
     (
@@ -173,8 +174,8 @@ const fn takes_from_graveyard<const COUNT: usize>() -> Rules {
     )
 }
 
-fn same_attribute(duel: &Duel, by: &Use, card: Card) -> bool {
-    duel.printed(card).attribute == duel.printed(by.card).attribute
+fn same_attribute(duel: &Duel, by: &Use, _: Race, attribute: Attribute) -> bool {
+    attribute == duel.printed(by.card).attribute
 }
 
 fn in_battle(duel: &Duel, is_its_turn: bool) -> Change {
@@ -205,21 +206,47 @@ const fn turns_one<const ORDER: u8>() -> Option<Duty> {
     })
 }
 
-type Takes = fn(&Duel, &Use, Card) -> bool;
+type Takes = fn(&Duel, &Use, Race, Attribute) -> bool;
 
 /// Whether it can come out for so many monsters that fit, out of its player's graveyard.
 pub(super) fn can_take(duel: &Duel, by: &Use, count: usize, fits: Takes) -> bool {
-    duel.free_zone(by.user).is_some() && in_graveyard(duel, by, fits, &[]).len() >= count
+    let has_enough = if pays_with_monsters(duel, by) {
+        on_table(duel, by, fits).len() >= count
+    } else {
+        duel.free_zone(by.user).is_some() && in_graveyard(duel, by, fits, &[]).len() >= count
+    };
+    has_enough && duel.allows(Act::RemoveBuried(by.user))
 }
 
 fn in_graveyard(duel: &Duel, by: &Use, fits: Takes, without: &[Card]) -> Vec<Card> {
-    let can_go = |card: &Card| duel.kind(*card).is_monster() && fits(duel, by, *card) && !without.contains(card);
+    let can_go = |card: &Card| match duel.kind(*card) {
+        Kind::Monster(stats) => fits(duel, by, stats.race, stats.attribute) && !without.contains(card),
+        _ => false,
+    };
     duel[by.user].graveyard.iter().copied().filter(can_go).collect()
+}
+
+fn on_table(duel: &Duel, by: &Use, fits: Takes) -> Vec<Spot> {
+    duel.monsters().filter(|&spot| spot.side == by.user && fits(duel, by, duel.race(spot), duel.attribute(spot))).collect()
 }
 
 /// They go out of the duel for it.
 pub(super) fn take_from_graveyard(duel: &mut Duel, by: &Use, position: Position, count: usize, fits: Takes) {
-    take_more(duel, by, position, count, fits, Vec::new());
+    if pays_with_monsters(duel, by) {
+        take_from_table(duel, by, position, count, fits);
+    } else {
+        take_more(duel, by, position, count, fits, Vec::new());
+    }
+}
+
+fn take_from_table(duel: &mut Duel, by: &Use, position: Position, count: usize, fits: Takes) {
+    if count == 0 {
+        return duel.special_summon(by.user, by.card, position);
+    }
+    duel.ask_spot(by.user, by, on_table(duel, by, fits), move |duel, by, spot| {
+        duel.remove_at(spot);
+        take_from_table(duel, by, position, count - 1, fits);
+    });
 }
 
 fn take_more(duel: &mut Duel, by: &Use, position: Position, count: usize, fits: Takes, picked: Vec<Card>) {

@@ -1,14 +1,14 @@
 //! Monsters (and a mask) that end up on other monsters like equip cards.
-use super::equips::{anyone, equip};
-use super::names::is_named;
-use super::own_summons::{anything, can_take, comes_out_for, comes_out_paying, take_from_graveyard};
-use super::Cards;
-use crate::card::{Card, Race};
+use crate::card::{Attribute, Card, Race};
 use crate::duel::Duel;
 use crate::effect::{Cost, Duty, Effect, Equip, Moment, On, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::fighting::{Fighting, PLAIN};
 use crate::table::Spot;
 use crate::worth::Change;
+use super::Cards;
+use super::equips::{anyone, equip};
+use super::names::is_named;
+use super::own_summons::{anything, can_take, comes_out_for, comes_out_paying, take_from_graveyard};
 
 pub const CARDS: Cards = &[
     (
@@ -217,8 +217,8 @@ const TAKES_OVER: Effect = Effect {
     ..EFFECT
 };
 
-fn is_fiend(duel: &Duel, _: &Use, card: Card) -> bool {
-    duel.printed(card).race == Race::Fiend
+fn is_fiend(_: &Duel, _: &Use, race: Race, _: Attribute) -> bool {
+    race == Race::Fiend
 }
 
 fn mask_in_deck(duel: &Duel, by: &Use) -> Option<Card> {
