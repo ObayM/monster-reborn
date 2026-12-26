@@ -66,24 +66,7 @@ pub const CARDS: Cards = &[
         "Lord of D.",
         Rules { forbids: Some(|duel, _, act| matches!(act, Act::Target(spot, _) if is_face_up(duel, spot, Race::Dragon))), ..NOTHING },
     ),
-    (
-        "Dark-Eyes Illusionist",
-        on_flip(Effect {
-            can_use: |duel, by| !holdable(duel, by).is_empty(),
-            // nothing is picked when it was beaten before
-            target: Targets::Ask(|duel, by| {
-                if duel.is_there(by) {
-                    duel.ask_target_of(by, holdable(duel, by));
-                }
-            }),
-            run: |duel, by| {
-                if let Some(target) = duel.target(by) {
-                    duel.hold_down(by, target);
-                }
-            },
-            ..EFFECT
-        }),
-    ),
+    ("Dark-Eyes Illusionist", on_flip(HOLDS_ONE)),
     (
         "Mesmeric Control",
         used(Effect {
@@ -112,6 +95,23 @@ pub const CARDS: Cards = &[
         },
     ),
 ];
+
+/// The monster picked for it can't attack while this one is out.
+pub const HOLDS_ONE: Effect = Effect {
+    can_use: |duel, by| !holdable(duel, by).is_empty(),
+    // nothing is picked when it was beaten before
+    target: Targets::Ask(|duel, by| {
+        if duel.is_there(by) {
+            duel.ask_target_of(by, holdable(duel, by));
+        }
+    }),
+    run: |duel, by| {
+        if let Some(target) = duel.target(by) {
+            duel.hold_down(by, target);
+        }
+    },
+    ..EFFECT
+};
 
 fn holdable(duel: &Duel, by: &Use) -> Vec<Spot> {
     duel.monsters().filter(|&spot| opponents_monster(duel, by, spot) && duel.allows(Act::Target(spot, by.card))).collect()

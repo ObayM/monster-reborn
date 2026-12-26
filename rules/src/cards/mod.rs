@@ -33,6 +33,7 @@ mod positions;
 mod put_on_monsters;
 mod removing;
 mod returning;
+mod reviving;
 mod summoning;
 mod when_summoned;
 mod winning;
@@ -78,6 +79,7 @@ const ALL: &[Cards] = &[
     put_on_monsters::CARDS,
     removing::CARDS,
     returning::CARDS,
+    reviving::CARDS,
     summoning::CARDS,
     when_summoned::CARDS,
     winning::CARDS,

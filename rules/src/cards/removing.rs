@@ -160,7 +160,7 @@ const fn remove_buried(target: Targets, can_use: fn(&Duel, &Use) -> bool) -> Eff
                 return duel.all_targets(by).into_iter().for_each(|spot| duel.remove_at(spot));
             }
             for target in by.targets.iter().rev() {
-                if duel[target.card.owner].graveyard.contains(&target.card) {
+                if duel.is_in_graveyard(target.card) {
                     duel.remove(target.card);
                 }
             }

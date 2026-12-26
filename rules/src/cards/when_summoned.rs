@@ -1,9 +1,11 @@
 //! Monsters that do something when a monster is summoned, mostly themselves.
 use super::destroying::destroy_one;
+use super::lasting::HOLDS_ONE;
 use super::Cards;
 use crate::card::Race;
 use crate::duel::Event;
 use crate::effect::{Effect, How, On, Rules, Targets, EFFECT, NOTHING};
+use crate::fighting::{Fighting, PLAIN};
 use crate::worth::Change;
 
 pub const CARDS: Cards = &[
@@ -32,6 +34,7 @@ pub const CARDS: Cards = &[
             ..NOTHING
         },
     ),
+    ("Blizzard Dragon", Rules { on: &[(On::NormalSummoned, HOLDS_ONE)], ..NOTHING }),
     (
         "Dark Magician Knight",
         Rules {
@@ -68,6 +71,7 @@ pub const CARDS: Cards = &[
                     duel.change_position(own);
                 }
             }),
+            fighting: Fighting { also_from_defense: true, ..PLAIN },
             ..NOTHING
         },
     ),
@@ -75,12 +79,7 @@ pub const CARDS: Cards = &[
         "Jenis, Lightsworn Mender",
         Rules {
             watches: Some(|duel, own, event| {
-                let spot = match event {
-                    Event::Summoned { spot, how: How::Normal | How::Flip, .. } => spot,
-                    Event::Set { spot, .. } if duel.monster(spot).is_some_and(|monster| !monster.was_special_summoned) => spot,
-                    _ => return,
-                };
-                if spot != own {
+                if matches!(event, Event::Summoned { spot, how: How::Normal | How::Flip, .. } if spot != own) {
                     duel.gain_life(own.side, 500);
                 }
             }),

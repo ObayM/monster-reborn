@@ -2,7 +2,7 @@ use super::equips::{anyone, equip, PUT_ON};
 use super::Cards;
 use crate::card::Card;
 use crate::duel::{Duel, Position};
-use crate::effect::{used, Act, Cost, Effect, Rules, Settling, Targets, Use, EFFECT};
+use crate::effect::{used, Cost, Effect, Rules, Settling, Targets, Use, EFFECT};
 use crate::table::{Leaving, Spot};
 use crate::worth::Change;
 
@@ -32,7 +32,7 @@ pub const CARDS: Cards = &[
         "Premature Burial",
         Rules {
             activate: Some(Effect {
-                can_use: |duel, by| duel[by.user].free_zone().is_some() && duel.allows(Act::SpecialSummon(by.user)),
+                can_use: |duel, by| duel.can_special_summon(by.user),
                 cost: Cost::Life(800),
                 target: Targets::InGraveyard(|duel, by, card| card.owner == by.user && duel.is_revivable(by.user, card)),
                 run: |duel, by| {
@@ -51,13 +51,12 @@ pub const CARDS: Cards = &[
 /// The monster comes back in attack position with this card on it. If it can't the card is used up.
 fn bring_back_with(duel: &mut Duel, by: &Use, own: Spot) {
     let is_stopped = duel.chain().last().is_some_and(|link| duel.is_stopped(link));
-    let can_come = !is_stopped && duel[by.user].free_zone().is_some() && duel.allows(Act::SpecialSummon(by.user));
-    let card = by.targets.first().map(|target| target.card).filter(|card| can_come && duel[by.user].graveyard.contains(card));
+    let can_come = !is_stopped && duel.can_special_summon(by.user);
+    let card = by.targets.first().map(|target| target.card).filter(|&card| can_come && duel.is_in_graveyard(card));
     let Some(card) = card else { return duel.use_up() };
     duel.together(|duel| {
         duel.special_summon(by.user, card, Position::Attack);
-        let monster = duel.monsters().find(|&spot| duel.card_at(spot) == Some(card));
-        if let Some(monster) = monster {
+        if let Some(monster) = duel.where_is(card) {
             duel.attach(own, monster);
         }
     });

@@ -66,7 +66,12 @@ impl Duel {
     }
 
     pub(crate) fn can_attack(&self, spot: Spot) -> bool {
-        self.monster(spot).is_some_and(|m| m.position == Position::Attack && !m.has_attacked) && self.allows(Act::Attack(spot))
+        let is_ready = |monster: &Monster| match monster.position {
+            Position::Attack => !monster.has_attacked,
+            Position::Defense => !monster.has_attacked && self.rules(monster.card).fighting.also_from_defense,
+            _ => false,
+        };
+        self.monster(spot).is_some_and(is_ready) && self.allows(Act::Attack(spot))
     }
 
     pub(crate) fn can_declare_attack(&self, spot: Spot) -> bool {

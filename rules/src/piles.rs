@@ -150,6 +150,10 @@ impl Duel {
         self.who_acts().is_some_and(|user| user != side)
     }
 
+    pub fn is_in_graveyard(&self, card: Card) -> bool {
+        self[card.owner].graveyard.contains(&card)
+    }
+
     /// Puts a card that's nowhere now into its owner's graveyard. Whether it got there.
     pub(crate) fn bury(&mut self, card: Card) -> bool {
         if self.working().any(|spot| self.rules_at(spot).is_some_and(|rules| rules.empties_graveyards)) {
@@ -203,13 +207,13 @@ impl Duel {
     }
 
     pub fn graveyard_to_hand(&mut self, card: Card) {
-        if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) {
+        if self.is_in_graveyard(card) && self.leave_pile(card) {
             self.add_to_hand(card.owner, card);
         }
     }
 
     pub fn graveyard_to_deck_top(&mut self, card: Card) {
-        if self[card.owner].graveyard.contains(&card) && self.leave_pile(card) {
+        if self.is_in_graveyard(card) && self.leave_pile(card) {
             self.add_to_deck_top(card);
         }
     }

@@ -12,7 +12,7 @@ pub const CARDS: Cards = &[
     (
         "Michizure",
         Rules {
-            fits: |moment| matches!(moment, Moment::LeftTable { .. } | Moment::DestroyedInBattle(_)),
+            fits: |moment| matches!(moment, Moment::LeftTable { .. } | Moment::DestroyedInBattle { .. }),
             ..used(Effect { can_use: lost_monster, ..destroy_one(|duel, _, spot| duel.monster(spot).is_some()) })
         },
     ),
@@ -35,7 +35,7 @@ fn lost_spell(by: &Use) -> Option<Card> {
 fn lost_monster(duel: &Duel, by: &Use) -> bool {
     let lost = match by.moment {
         Some(Moment::LeftTable { card, from, is_buried: true, .. }) if matches!(from.zone, Zone::Monster(_)) => card,
-        Some(Moment::DestroyedInBattle(card)) if duel[card.owner].graveyard.contains(&card) => card,
+        Some(Moment::DestroyedInBattle { card, .. }) if duel.is_in_graveyard(card) => card,
         _ => return false,
     };
     lost.owner == by.user && duel.kind(lost).is_monster()

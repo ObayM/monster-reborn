@@ -62,11 +62,11 @@ pub const CARDS: Cards = &[
     ),
 ];
 
-const fn starts(on: &'static [(On, Effect)]) -> Rules {
+pub const fn starts(on: &'static [(On, Effect)]) -> Rules {
     Rules { on, ..NOTHING }
 }
 
-const fn does(run: fn(&mut Duel, &Use)) -> Effect {
+pub const fn does(run: fn(&mut Duel, &Use)) -> Effect {
     Effect { run, ..EFFECT }
 }
 

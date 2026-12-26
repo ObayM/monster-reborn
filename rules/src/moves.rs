@@ -318,7 +318,7 @@ impl Duel {
         for spot in tributes.spots() {
             self.tribute(spot);
         }
-        self.put_monster(Spot::monster(side, zone), card, position, how);
+        self.put_monster(Spot::monster(side, zone), card, position, how, false);
     }
 
     pub(crate) fn set_spell(&mut self, side: Side, hand: usize) {

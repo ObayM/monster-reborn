@@ -43,6 +43,8 @@ pub struct Rules {
     pub shields: bool,
     /// whether the card at the second spot is destroyed when the one at the first leaves the table
     pub takes_along: Option<TakesAlong>,
+    /// how the monster it's tied to has to leave the table for this card to be destroyed too
+    pub goes_with_monster: &'static [Leaving],
     /// a normal spell or trap that isn't used up at once
     pub stays: bool,
     /// a monster that can't be summoned or set the normal way
@@ -96,6 +98,7 @@ pub const NOTHING: Rules = Rules {
     toll: None,
     shields: false,
     takes_along: None,
+    goes_with_monster: &[],
     stays: false,
     special_only: None,
     needs_no_tributes: None,
@@ -396,7 +399,11 @@ pub enum Moment {
     BattleDamage(Side),
     Damage(Side),
     GainedLife(Side),
-    DestroyedInBattle(Card),
+    DestroyedInBattle {
+        card: Card,
+        from: Spot,
+        position: Position,
+    },
     LeftTable {
         card: Card,
         from: Spot,
@@ -416,7 +423,7 @@ pub enum Moment {
 
 impl Moment {
     pub(crate) fn is_of_fight(&self) -> bool {
-        matches!(self, Moment::Met { .. } | Moment::Compared { .. } | Moment::BattleDamage(_) | Moment::DestroyedInBattle(_))
+        matches!(self, Moment::Met { .. } | Moment::Compared { .. } | Moment::BattleDamage(_) | Moment::DestroyedInBattle { .. })
     }
 }
 
@@ -472,7 +479,7 @@ impl Duel {
         by.spot.is_some_and(|spot| self.card_at(spot) == Some(by.card))
     }
 
-    /// What's remembered about the card that's being used.
+    /// What's remembered about the card that's being used, also when it was just beaten in the fight going on.
     pub fn own_state(&mut self, by: &Use) -> Option<&mut State> {
         let spot = by.spot?;
         if self.is_there(by) {

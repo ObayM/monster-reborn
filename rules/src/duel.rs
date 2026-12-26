@@ -76,6 +76,8 @@ pub struct Monster {
     pub home: Side,
     /// also face down
     pub was_special_summoned: bool,
+    /// it came out of a graveyard
+    pub was_revived: bool,
     /// normal summoned, set or flip summoned this turn
     pub was_summoned_now: bool,
     /// these only until the turn ends

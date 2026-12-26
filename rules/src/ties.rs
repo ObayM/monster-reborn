@@ -11,6 +11,8 @@ pub enum Tie {
     Equip(Spot),
     /// the place of a monster that keeps this one from attacking
     Hold(Spot),
+    /// the place of a spell or trap that works on it without being an equip card
+    Card(Spot),
     Mark(Mark),
     /// a card this monster has something to do with later
     Remembered(Card),
@@ -20,7 +22,7 @@ impl Tie {
     /// The place of the card it needs, if any.
     fn needs(self) -> Option<Spot> {
         match self {
-            Tie::Equip(spot) | Tie::Hold(spot) => Some(spot),
+            Tie::Equip(spot) | Tie::Hold(spot) | Tie::Card(spot) => Some(spot),
             Tie::Mark(_) | Tie::Remembered(_) => None,
         }
     }
@@ -150,6 +152,19 @@ impl Duel {
 
     fn every_monster(&mut self) -> impl Iterator<Item = &mut Monster> {
         self.players.iter_mut().flat_map(|player| player.monsters.iter_mut().flatten())
+    }
+
+    /// The card being used works on this monster from now on.
+    pub fn tie(&mut self, by: &Use, spot: Spot) {
+        let Some(from) = by.spot.filter(|_| self.is_there(by)) else { return };
+        if let Some(monster) = self.monster_mut(spot) {
+            monster.ties.push(Tie::Card(from));
+        }
+    }
+
+    /// The monster the card in this place works on.
+    pub fn tied(&self, from: Spot) -> Option<Spot> {
+        self.monsters().find(|&spot| self.monster(spot).is_some_and(|monster| monster.ties.contains(&Tie::Card(from))))
     }
 
     /// This monster can't attack while the one being used is out.

@@ -1,5 +1,5 @@
 use crate::card::{Attribute, Card, Kind, Race, Spell, Trap};
-use crate::duel::{Duel, Event, Monster, Side, SpellCard, ZONES};
+use crate::duel::{Duel, Event, Monster, Position, Side, SpellCard, ZONES};
 use crate::effect::{Moment, On, Use};
 use crate::ties::Tie;
 
@@ -121,6 +121,11 @@ impl Duel {
             Zone::Monster(_) => self.monster(spot).map(|monster| monster.card),
             _ => self.spell(spot).map(|spell| spell.card),
         }
+    }
+
+    /// Where this card lies on the table.
+    pub fn where_is(&self, card: Card) -> Option<Spot> {
+        self.table().find(|&spot| self.card_at(spot) == Some(card))
     }
 
     pub fn is_face_up(&self, spot: Spot) -> bool {
@@ -391,20 +396,29 @@ impl Duel {
                 if is_buried {
                     self.trigger(On::BeatenInBattle, card, card.owner, None);
                 }
-                self.happened(Moment::DestroyedInBattle(card));
+                let position = monster.as_ref().map_or(Position::Attack, |monster| monster.position);
+                self.happened(Moment::DestroyedInBattle { card, from: spot, position });
             }
             _ => {
                 let by = self.who_acts().unwrap_or(spot.side);
                 self.happened(Moment::LeftTable { card, from: spot, by, is_buried });
             }
         }
-        for tie in monster.map(|monster| monster.ties).unwrap_or_default() {
-            if let Tie::Equip(equip) = tie {
-                if !later.contains(&equip) {
-                    self.take_off_table(equip, Leaving::Destroyed, later);
-                }
+        for tie in monster.into_iter().flat_map(|monster| monster.ties) {
+            let gone = match tie {
+                Tie::Equip(equip) => equip,
+                Tie::Card(card) if self.goes_with_monster(card, why) => card,
+                _ => continue,
+            };
+            if !later.contains(&gone) {
+                self.take_off_table(gone, Leaving::Destroyed, later);
             }
         }
+    }
+
+    fn goes_with_monster(&self, spot: Spot, why: Leaving) -> bool {
+        let is_negated = self.state(spot).is_none_or(|state| state.negated);
+        !is_negated && self.rules_at(spot).is_some_and(|rules| rules.goes_with_monster.contains(&why))
     }
 
     /// Shows what happened, to the cards that wait for it too.

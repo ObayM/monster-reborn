@@ -11,6 +11,8 @@ pub struct Fighting {
     pub directly: fn(&Duel, Spot) -> bool,
     /// whether it can attack the monster at the second spot
     pub can_fight: fn(&Duel, Spot, Spot) -> bool,
+    /// it can attack while it lies in defense position
+    pub also_from_defense: bool,
     /// what its player pays for every attack: life points or a tribute
     pub cost: Cost,
     /// how many attacks it has in a battle phase
@@ -30,6 +32,7 @@ pub struct Fighting {
 pub const PLAIN: Fighting = Fighting {
     directly: |_, _| false,
     can_fight: |_, _, _| true,
+    also_from_defense: false,
     cost: Cost::Free,
     attacks: 1,
     pierces: false,

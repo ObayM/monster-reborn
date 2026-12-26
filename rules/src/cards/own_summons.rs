@@ -1,5 +1,6 @@
 //! Monsters that come out of the hand on their own, and what they do besides.
 use super::names::is_named;
+use super::reviving::can_bring_back;
 use super::{cannot_attack_now, Cards};
 use crate::card::Card;
 use crate::duel::{Duel, Event, Phase, Position, Side, ZONES};
@@ -107,7 +108,7 @@ pub const CARDS: Cards = &[
                 cost: Cost::Tribute(1, |_, by, spot| by.spot == Some(spot)),
                 run: |duel, by| {
                     if free_zones(duel, by.user) >= 3 && can_revive_magnets(duel, by.user) {
-                        duel.hold();
+                        duel.all_at_once();
                         revive_magnets(duel, by, MAGNETS);
                     }
                 },
@@ -234,10 +235,10 @@ fn take_more(duel: &mut Duel, by: &Use, position: Position, count: usize, fits: 
 
 /// After Gilasaurus came out by itself the other player can bring a monster back.
 const LETS_REVIVE: Effect = Effect {
-    can_use: |duel, by| !duel.own_revivable(by.user.other()).is_empty(),
+    can_use: |duel, by| can_bring_back(duel, by.user.other()),
     run: |duel, by| {
         let side = by.user.other();
-        if !duel.own_revivable(side).is_empty() {
+        if can_bring_back(duel, side) {
             duel.ask_yes_or_no(side, by, move |duel, by, yes| {
                 if yes {
                     duel.ask_card(side, by, duel.own_revivable(side), move |duel, by, card| {

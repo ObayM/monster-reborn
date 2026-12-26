@@ -89,7 +89,7 @@ impl Duel {
     }
 
     /// The rest of what the card does counts as happening at the same time, even with questions in between.
-    pub fn hold(&mut self) {
+    pub fn all_at_once(&mut self) {
         self.is_together += 1;
         self.moments.clear();
         self.window = None;
@@ -271,7 +271,7 @@ impl Duel {
     pub fn has_just_left(&self, card: Card) -> bool {
         self.moments
             .iter()
-            .any(|moment| matches!(moment, Moment::LeftTable { card: left, .. } | Moment::DestroyedInBattle(left) if left.id == card.id))
+            .any(|moment| matches!(moment, Moment::LeftTable { card: left, .. } | Moment::DestroyedInBattle { card: left, .. } if left.id == card.id))
     }
 
     /// The effect that's being paid for doesn't happen.

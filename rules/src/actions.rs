@@ -47,7 +47,7 @@ impl Duel {
     pub fn summon_from_deck(&mut self, by: &Use, fits: impl Fn(Stats) -> bool) {
         let mut found = self.monsters_in_deck(by.user, fits);
         found.retain(|&card| self.is_summonable(by.user, card));
-        if found.is_empty() || self[by.user].free_zone().is_none() || !self.allows(Act::SpecialSummon(by.user)) {
+        if found.is_empty() || !self.can_special_summon(by.user) {
             return;
         }
         self.ask_yes_or_no(by.user, by, move |duel, by, yes| {
@@ -67,7 +67,7 @@ impl Duel {
 
     /// Brings a monster back to this player's side, in the position they pick.
     pub fn revive(&mut self, by: &Use, card: Card) {
-        if self[card.owner].graveyard.contains(&card) {
+        if self.is_in_graveyard(card) {
             self.ask_to_summon(by.user, by, card, Position::Defense);
         }
     }
@@ -79,23 +79,26 @@ impl Duel {
         }
     }
 
-    /// The monsters in a player's own graveyard that can come back to them now.
+    /// Whether there's room and nothing forbids it.
+    pub fn can_special_summon(&self, side: Side) -> bool {
+        self[side].free_zone().is_some() && self.allows(Act::SpecialSummon(side))
+    }
+
+    /// The monsters in a player's own graveyard that can come back to them.
     pub fn own_revivable(&self, side: Side) -> Vec<Card> {
-        if self[side].free_zone().is_none() || !self.allows(Act::SpecialSummon(side)) {
-            return Vec::new();
-        }
         self[side].graveyard.iter().copied().filter(|&card| self.is_revivable(side, card)).collect()
     }
 
     /// Summons a monster from the hand, the deck or a pile, if there's room.
     pub fn special_summon(&mut self, side: Side, card: Card, position: Position) {
         let Some(zone) = self[side].free_zone() else { return };
+        let was_revived = self.is_in_graveyard(card);
         if self.leave_pile(card) {
-            self.put_monster(Spot { side, zone: Zone::Monster(zone) }, card, position, How::Special);
+            self.put_monster(Spot::monster(side, zone), card, position, How::Special, was_revived);
         }
     }
 
-    pub(crate) fn put_monster(&mut self, spot: Spot, card: Card, position: Position, how: How) {
+    pub(crate) fn put_monster(&mut self, spot: Spot, card: Card, position: Position, how: How, was_revived: bool) {
         let Zone::Monster(zone) = spot.zone else { return };
         let position = if position.is_face_up() || self.allows(Act::FaceDown) { position } else { position.face_up() };
         let state = self.new_state();
@@ -105,6 +108,7 @@ impl Duel {
             position,
             home: spot.side,
             was_special_summoned: is_special,
+            was_revived,
             was_summoned_now: !is_special,
             position_locked: true,
             has_attacked: false,
@@ -187,7 +191,7 @@ impl Duel {
         monster.ties.retain(|tie| match tie {
             Tie::Equip(_) | Tie::Hold(_) => true,
             Tie::Mark(mark) => matches!(mark.change, Change::Control(_)),
-            Tie::Remembered(_) => false,
+            Tie::Card(_) | Tie::Remembered(_) => false,
         });
         monster.state.turns = 0;
         monster.state.is_spent &= !has_flip;
