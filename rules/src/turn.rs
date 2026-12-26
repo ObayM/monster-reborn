@@ -1,4 +1,4 @@
-use crate::battle::Fight;
+use crate::battle::FightStep;
 use crate::duel::{Duel, Event, Outcome, Phase, Side, HAND_LIMIT};
 use crate::effect::{Duty, Moment, Use, EFFECT};
 use crate::question::{Ask, Then};
@@ -12,9 +12,10 @@ type DutyPlace = (u8, usize);
 pub(crate) enum Step {
     Draw,
     BeginStandby,
-    /// what cards do in the standby or end phase: the place in the order of the one that was last
+    /// what cards do in the standby phase, at the end of the battle or in the end phase: the place in the order of the one that was last
     Duties(Option<DutyPlace>),
-    Fight(Fight),
+    Fight(FightStep),
+    EndBattle,
     HandLimit,
 }
 
@@ -65,9 +66,14 @@ impl Duel {
                     (duty.run)(self, &by);
                 }
                 None if self.phase == Phase::Standby => self.begin_phase(Phase::Main1),
+                None if self.phase == Phase::Battle => self.begin_phase(Phase::Main2),
                 None => self.step = Some(Step::HandLimit),
             },
-            Step::Fight(fight) => self.fight(fight),
+            Step::Fight(step) => self.run_fight(step),
+            Step::EndBattle => {
+                self.happened(Moment::BattleEnds);
+                self.step = Some(Step::Duties(None));
+            }
             Step::HandLimit => {
                 if self[self.active].hand.len() > HAND_LIMIT {
                     self.step = Some(Step::HandLimit);
@@ -87,7 +93,12 @@ impl Duel {
         let duties = cards.filter_map(|(place, (spot, card))| {
             let card = card?;
             let rules = self.rules(card);
-            let duty = if phase == Phase::End { &rules.end } else { &rules.standby }.as_ref()?;
+            let duty = match phase {
+                Phase::Standby => &rules.standby,
+                Phase::Battle => &rules.battle_end,
+                _ => &rules.end,
+            };
+            let duty = duty.as_ref()?;
             let user = spot.map_or(card.owner, |spot| spot.side);
             (duty.in_graveyard == spot.is_none()).then(|| ((duty.order, place), Use::new(card, user, spot, &EFFECT), duty))
         });
@@ -163,6 +174,7 @@ impl Duel {
                 monster.position_locked = false;
                 monster.has_attacked = false;
                 monster.state.was_used = false;
+                monster.state.has_fought = false;
             }
             for spell in player.spells.iter_mut().chain([&mut player.field]).flatten() {
                 spell.ready |= !spell.face_up;

@@ -1,4 +1,3 @@
-use crate::battle::Fight;
 use crate::card::{Card, Race};
 use crate::duel::{Duel, Position, Side};
 use crate::effect::{Cost, Use};
@@ -75,7 +74,7 @@ pub(crate) enum Then {
     Option,
     /// whether to pick one more target
     MoreTargets,
-    AttackTarget(Fight),
+    AttackTarget,
     HandLimit,
     Go(Answered),
 }

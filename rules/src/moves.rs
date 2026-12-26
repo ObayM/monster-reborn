@@ -110,9 +110,10 @@ impl Duel {
         moves.extend(usable.map(|spot| Move::Activate { spot }));
         if self.phase == Phase::Battle {
             for zone in (0..ZONES).filter(|&zone| self.can_declare_attack(Spot::monster(side, zone))) {
-                if self[side.other()].has_monsters() {
-                    moves.extend(self[side.other()].occupied().map(|(target, _)| Move::Attack { zone, target: Some(target) }));
-                } else {
+                let attacker = Spot::monster(side, zone);
+                let targets = (0..ZONES).filter(|&target| self.can_be_attacked(Spot::monster(side.other(), target)));
+                moves.extend(targets.map(|target| Move::Attack { zone, target: Some(target) }));
+                if self.attacks_directly(attacker) {
                     moves.push(Move::Attack { zone, target: None });
                 }
             }
@@ -191,15 +192,12 @@ impl Duel {
                     self.lock_position(Spot::monster(side, zone));
                     self.change_position(Spot::monster(side, zone));
                 }
-                Move::BeginBattle => self.begin_phase(Phase::Battle),
+                Move::BeginBattle => self.begin_battle(),
                 Move::Attack { zone, target } => {
                     let target = target.map(|target| Spot::monster(side.other(), target));
                     self.attack(Spot::monster(side, zone), target);
                 }
-                Move::EndBattle => {
-                    self.begin_phase(Phase::Main2);
-                    self.happened(Moment::BattleEnds);
-                }
+                Move::EndBattle => self.end_battle(),
                 Move::EndTurn => self.begin_end_phase(),
                 Move::Activate { spot } => self.use_card(side, spot),
                 Move::Discard { .. } | Move::Choose(_) | Move::Pass => {}
@@ -228,8 +226,8 @@ impl Duel {
             (Then::Option, Move::Choose(Choice::Option(option))) => self.chain[self.picking_for].by.option = option,
             (Then::MoreTargets, Move::Choose(choice)) => self.pick_more_targets(choice == Choice::Yes),
             (Then::Go(then), Move::Choose(choice)) => then(self, choice),
-            (Then::AttackTarget(fight), Move::Choose(Choice::Spot(target))) => self.attack(fight.attacker, Some(target)),
-            (Then::AttackTarget(fight), _) => self.mark_attacked(fight.attacker),
+            (Then::AttackTarget, Move::Choose(Choice::Spot(target))) => self.aim(Some(target)),
+            (Then::AttackTarget, _) => self.give_up_attack(),
             _ => {}
         }
     }

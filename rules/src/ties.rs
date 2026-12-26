@@ -1,6 +1,6 @@
 use crate::card::CardId;
 use crate::duel::{Duel, Event, Side};
-use crate::effect::Use;
+use crate::effect::{Act, Use};
 use crate::table::{Spot, Zone};
 use crate::worth::Change;
 
@@ -77,6 +77,11 @@ impl Duel {
         self.leave_mark(by, spot, change, None, false);
     }
 
+    /// The effect of this card stays on the monster for so many more turns after this one.
+    pub fn mark_for_turns(&mut self, by: &Use, spot: Spot, change: Change, turns: u8) {
+        self.leave_mark(by, spot, change, Some(turns), false);
+    }
+
     /// The effect of this card stays on the monster until the turn ends and it's destroyed.
     pub fn mark_and_doom(&mut self, by: &Use, spot: Spot, change: Change) {
         self.leave_mark(by, spot, change, Some(0), true);
@@ -87,6 +92,16 @@ impl Duel {
         if let Some(monster) = self.monster_mut(spot) {
             monster.ties.push(Tie::Mark(Mark { by: by.card.id, change, turns, is_doomed, since }));
         }
+    }
+
+    /// Whether something that was done to the monster forbids this.
+    pub(crate) fn marks_forbid(&self, act: Act) -> bool {
+        let (spot, forbidden) = match act {
+            Act::Attack(spot) => (spot, Change::NoAttack),
+            Act::ChangePosition(spot) => (spot, Change::NoTurning),
+            _ => return false,
+        };
+        self.monster(spot).is_some_and(|monster| monster.ties.iter().any(|tie| matches!(tie, Tie::Mark(mark) if mark.change == forbidden)))
     }
 
     pub(crate) fn is_doomed(&self, spot: Spot) -> bool {

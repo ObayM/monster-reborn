@@ -1,6 +1,7 @@
 use crate::card::{Attribute, Card, Kind, Race, Stats};
 use crate::chain::Link;
 use crate::duel::{Duel, Event, Side};
+use crate::fighting::{Fighting, PLAIN};
 use crate::question::Choice;
 use crate::table::{Leaving, Spot, State};
 use crate::worth::Change;
@@ -16,8 +17,11 @@ pub struct Rules {
     pub flip: Option<Effect>,
     /// what starts by itself when something else happens to it
     pub on: &'static [(On, Effect)],
-    /// in the standby phase, and in the end phase before cards are discarded
+    /// how it fights
+    pub fighting: Fighting,
+    /// in the standby phase, when the battle phase ends, and in the end phase before cards are discarded
     pub standby: Option<Duty>,
+    pub battle_end: Option<Duty>,
     pub end: Option<Duty>,
     /// for equip cards
     pub equip: Option<Equip>,
@@ -31,6 +35,10 @@ pub struct Rules {
     pub negates: Option<fn(&Duel, Spot, Spot) -> bool>,
     /// what can't be done while the card at this spot works
     pub forbids: Option<fn(&Duel, Spot, Act) -> bool>,
+    /// what it does whenever a monster attacks while it works: where the card lies, and the attacker
+    pub toll: Option<fn(&mut Duel, Spot, Spot)>,
+    /// discarding it from the hand stops the damage its player takes when they're attacked
+    pub shields: bool,
     /// a normal spell or trap that isn't used up at once
     pub stays: bool,
     /// whether to ask about this card after a summon and the like. After an attack every card counts
@@ -44,7 +52,9 @@ pub const NOTHING: Rules = Rules {
     power: None,
     flip: None,
     on: &[],
+    fighting: PLAIN,
     standby: None,
+    battle_end: None,
     end: None,
     equip: None,
     own_change: None,
@@ -52,6 +62,8 @@ pub const NOTHING: Rules = Rules {
     makes: None,
     negates: None,
     forbids: None,
+    toll: None,
+    shields: false,
     stays: false,
     fits: |_| false,
 };
@@ -78,6 +90,13 @@ pub enum On {
     /// it comes to the graveyard from anywhere
     Buried,
     BeatenInBattle,
+    /// the other player's monster attacks it, and it's face up now
+    Attacked,
+    /// it attacked or was attacked and the damage is dealt, even when it's beaten
+    Fought,
+    /// the other player lost life points in a fight with it
+    DealtDamage,
+    OwnMonsterDealtDamage,
 }
 
 /// Something a card does every turn while it's face up. Cards with a lower order go first, those with the same
@@ -112,6 +131,8 @@ pub enum Act {
     /// not even going on with an attack that was already declared
     Attack(Spot),
     DeclareAttack(Spot),
+    /// without that the monster is no target, and doesn't protect its player either
+    BeAttacked(Spot),
     ChangePosition(Spot),
     Tribute(Spot),
     /// picking this card for the effect of the other one
@@ -335,7 +356,10 @@ impl Duel {
 
     /// Whether no card on the table forbids this.
     pub fn allows(&self, act: Act) -> bool {
-        !self.working().any(|from| self.rules_at(from).and_then(|rules| rules.forbids).is_some_and(|forbids| forbids(self, from, act)))
+        !self.marks_forbid(act)
+            && !self
+                .working()
+                .any(|from| self.rules_at(from).and_then(|rules| rules.forbids).is_some_and(|forbids| forbids(self, from, act)))
     }
 }
 

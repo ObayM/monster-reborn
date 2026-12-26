@@ -155,7 +155,7 @@ impl Duel {
         if self.speed(&by) < enough {
             return None;
         }
-        let can_use = |by: &Use| (!self.in_fight || self.works_in_fight(by)) && self.can_use(by);
+        let can_use = |by: &Use| (!self.is_in_fight() || self.works_in_fight(by)) && self.can_use(by);
         if self.moments.is_empty() {
             return can_use(&by).then_some(by);
         }
@@ -190,7 +190,7 @@ impl Duel {
         }
     }
 
-    fn can_pay(&self, by: &Use, cost: Cost) -> bool {
+    pub(crate) fn can_pay(&self, by: &Use, cost: Cost) -> bool {
         let from_hand = matches!(by.spot, Some(Spot { zone: Zone::Hand(_), .. }));
         match cost {
             Cost::Free => true,
@@ -242,7 +242,7 @@ impl Duel {
     }
 
     /// The monsters that can be given up for a card.
-    fn tributes(&self, by: &Use, cost: Cost) -> Vec<Spot> {
+    pub(crate) fn tributes(&self, by: &Use, cost: Cost) -> Vec<Spot> {
         match cost {
             Cost::Offer(cost) => self.tributes(by, *cost),
             Cost::Tribute(_, fits) => self.possible_tributes(by.user).into_iter().filter(|&spot| fits(self, by, spot)).collect(),

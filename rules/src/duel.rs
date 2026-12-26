@@ -1,3 +1,4 @@
+use crate::battle::Fight;
 use crate::card::{Card, CardTable};
 use crate::chain::{ChainStep, Link, Window};
 use crate::effect::{How, Moment, Use};
@@ -76,6 +77,8 @@ pub struct Monster {
     /// both only until the turn ends
     pub position_locked: bool,
     pub has_attacked: bool,
+    /// how often it can attack in this battle phase after the next time
+    pub more_attacks: u8,
     /// the oldest first
     pub ties: Vec<Tie>,
     pub state: State,
@@ -256,8 +259,7 @@ pub struct Duel {
     pub(crate) picking_for: usize,
     /// cards of the chain that leave the table when it's over
     pub(crate) used_up: Vec<(Spot, Card)>,
-    /// from the hit to the end of a fight only counter traps and cards that fit the moment can be used
-    pub(crate) in_fight: bool,
+    pub(crate) fight: Option<Fight>,
     pub(crate) last_number: u32,
     /// until the turn ends, what would add to a monster takes away and the other way round
     pub(crate) is_reversed: bool,
@@ -299,7 +301,7 @@ impl Duel {
             chain_step: None,
             picking_for: 0,
             used_up: Vec::new(),
-            in_fight: false,
+            fight: None,
             last_number: 0,
             is_reversed: false,
         };

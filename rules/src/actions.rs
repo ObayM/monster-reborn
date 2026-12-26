@@ -133,7 +133,16 @@ impl Duel {
     pub(crate) fn put_monster(&mut self, spot: Spot, card: Card, position: Position, how: How) {
         let Zone::Monster(zone) = spot.zone else { return };
         let state = self.new_state();
-        let monster = Monster { card, position, home: spot.side, position_locked: true, has_attacked: false, ties: Vec::new(), state };
+        let monster = Monster {
+            card,
+            position,
+            home: spot.side,
+            position_locked: true,
+            has_attacked: false,
+            more_attacks: 0,
+            ties: Vec::new(),
+            state,
+        };
         self[spot.side].monsters[zone] = Some(monster);
         if position == Position::Set {
             self.events.push(Event::Set { spot, card });

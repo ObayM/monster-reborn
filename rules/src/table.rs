@@ -33,6 +33,8 @@ pub struct State {
     pub in_use: bool,
     /// its effect was already used this turn
     pub was_used: bool,
+    /// it attacked this turn and got as far as the fight
+    pub has_fought: bool,
     /// how many turns it has counted
     pub turns: u8,
     /// what was picked for it

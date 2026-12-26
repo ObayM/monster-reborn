@@ -325,6 +325,8 @@ struct Picking {
     verb: String,
     from: usize,
     picked: Vec<usize>,
+    /// whether to go past the other player's monsters
+    asks_directly: bool,
 }
 
 impl Picking {
@@ -383,7 +385,8 @@ fn compare(
                     "set" => Some(Move::Set { hand: number, tributes: Tributes::None }),
                     "flip" => Some(Move::FlipSummon { zone: number }),
                     "defense" | "offense" => Some(Move::ChangePosition { zone: number }),
-                    "attack" => Some(Move::Attack { zone: number, target: None }),
+                    "attack" if !has_target(&moves, number) => Some(Move::Attack { zone: number, target: None }),
+                    "attack" => None,
                     "battle" => Some(Move::BeginBattle),
                     "main2" => Some(Move::EndBattle),
                     "end" => Some(Move::EndTurn),
@@ -391,10 +394,15 @@ fn compare(
                     _ => return fail(format!("unknown move {verb}")),
                 };
                 simple.filter(|a_move| moves.contains(a_move)).or_else(|| {
-                    picking = Some(Picking { verb: verb.into(), from: number, picked: Vec::new() });
+                    let asks_directly = verb == "attack" && moves.contains(&Move::Attack { zone: number, target: None });
+                    picking = Some(Picking { verb: verb.into(), from: number, picked: Vec::new(), asks_directly });
                     None
                 })
             }
+            ("dialog", what) if picking.as_ref().is_some_and(|p| p.asks_directly) => picking.as_mut().and_then(|p| {
+                p.asks_directly = false;
+                (what == "yes").then_some(Move::Attack { zone: p.from, target: None })
+            }),
             ("dialog", "yes") => {
                 if let Some(picking) = &mut picking {
                     picking.picked.clear();
@@ -438,6 +446,10 @@ fn compare(
         return Err(format!("the end\n  original {:?}\n  here     {here:?}", (outcome, life, turn)));
     }
     Ok(true)
+}
+
+fn has_target(moves: &[Move], attacker: usize) -> bool {
+    moves.iter().any(|a_move| matches!(a_move, Move::Attack { zone, target: Some(_) } if *zone == attacker))
 }
 
 /// The answer to a question of the duel, if the original doesn't still have to ask for the card.
@@ -563,8 +575,8 @@ fn possible(duel: &Duel, moves: &[Move], picking: &Option<Picking>, said_yes: bo
         return possible;
     }
     match (question.kind.as_str(), picking) {
-        ("dialog", Some(p)) if p.verb != "attack" => possible.extend([choice("no", me, 0, 0), choice("yes", me, 0, 1)]),
-        ("card", Some(p)) => {
+        ("dialog", Some(p)) if p.verb != "attack" || p.asks_directly => possible.extend([choice("no", me, 0, 0), choice("yes", me, 0, 1)]),
+        ("card", Some(p)) if !p.asks_directly => {
             let whose = if p.verb == "attack" { 1 - me } else { me };
             possible.extend(moves.iter().filter_map(|a_move| p.next_pick(a_move)?).map(|zone| choice("card", whose, 0, zone)));
         }

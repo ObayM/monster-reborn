@@ -1,45 +1,78 @@
 use crate::card::Card;
-use crate::duel::{Duel, Event, Monster, Phase, Side, ZONES};
-use crate::effect::{Act, Moment};
-use crate::question::{Ask, Then};
+use crate::duel::{Duel, Event, Monster, Phase, Position, Side, ZONES};
+use crate::effect::{Act, Cost, Moment, On, Use};
+use crate::fighting::Fighter;
+use crate::question::{Ask, Choice, Then};
 use crate::table::{Leaving, Spot, Zone};
 use crate::turn::Step;
+use std::sync::Arc;
 
-/// An attack from its declaration to its end.
+/// An attack from the moment the player picks it to its end.
 #[derive(Clone)]
-pub(crate) struct Fight {
-    step: FightStep,
-    pub(crate) attacker: Spot,
-    attacking: Card,
+pub struct Fight {
+    pub attacker: Fighter,
     /// None goes at the other player
-    target: Option<(Spot, Card)>,
-    /// how many monsters the other player had then
-    monsters: usize,
+    pub target: Option<Fighter>,
+    /// what the other player loses when it goes at them
+    direct_damage: u16,
+    /// how many monsters the other player had, and how many of them could be attacked
+    others: (usize, usize),
+    /// where it goes on with another target
+    again_from: FightStep,
+    /// both monsters met. Until the end only counter traps and cards that fit the moment can be used
+    pub has_begun: bool,
     /// the target was face down
-    was_set: bool,
-    /// the attack, and what stands against it
-    strength: (u16, u16),
-    /// they're off the table but not in the graveyard until flip effects had their turn
-    beaten: Vec<(Spot, Monster)>,
+    pub was_set: bool,
+    /// they're off the table but not in the graveyard until everything else had its turn
+    pub(crate) beaten: Vec<(Spot, Monster)>,
 }
 
-/// Before all but the first step both players can use cards that fit.
-#[derive(Clone, Copy)]
-enum FightStep {
-    /// see whether the attack still goes on, and turn the target up
+/// Before each of them cards can work and be used.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum FightStep {
+    Pay,
+    /// what other cards take for an attack
+    Toll,
+    Declare,
+    /// turn the target up
     Meet,
     Compare,
+    Result,
+    /// a card in the hand can stop the damage
+    Shield,
     Damage,
-    Finish,
+    /// what both monsters do now, and the target's flip effect
+    AfterDamage,
+    AtTheEnd,
+    Destroy,
+    End,
 }
 
 impl Duel {
+    /// The attack that's going on.
+    pub fn fight(&self) -> Option<&Fight> {
+        self.fight.as_ref()
+    }
+
+    /// The attack that was declared, until both monsters meet.
+    pub fn declared_attack(&self) -> Option<&Fight> {
+        self.fight().filter(|fight| !fight.has_begun)
+    }
+
+    pub(crate) fn is_in_fight(&self) -> bool {
+        self.fight().is_some_and(|fight| fight.has_begun)
+    }
+
     fn can_attack(&self, spot: Spot) -> bool {
-        self.monster(spot).is_some_and(|m| m.position.is_attack() && !m.has_attacked) && self.allows(Act::Attack(spot))
+        self.monster(spot).is_some_and(|m| m.position == Position::Attack && !m.has_attacked) && self.allows(Act::Attack(spot))
     }
 
     pub(crate) fn can_declare_attack(&self, spot: Spot) -> bool {
-        self.can_attack(spot) && self.allows(Act::DeclareAttack(spot))
+        self.can_attack(spot) && self.allows(Act::DeclareAttack(spot)) && self.can_pay_for_attack(spot)
+    }
+
+    fn can_pay_for_attack(&self, spot: Spot) -> bool {
+        self.fighter(spot, true).is_some_and(|fighter| self.can_pay(&fighter.as_use(), self.rules(fighter.card).fighting.cost))
     }
 
     /// Nobody attacks in the very first turn.
@@ -47,119 +80,377 @@ impl Duel {
         self.phase == Phase::Main1 && self.turn > 0 && (0..ZONES).any(|zone| self.can_declare_attack(Spot::monster(side, zone)))
     }
 
+    pub(crate) fn begin_battle(&mut self) {
+        self.begin_phase(Phase::Battle);
+        for zone in 0..ZONES {
+            let spot = Spot::monster(self.active, zone);
+            let attacks = self.rules_at(spot).map_or(1, |rules| rules.fighting.attacks);
+            if let Some(monster) = self.monster_mut(spot) {
+                monster.more_attacks = attacks - 1;
+            }
+        }
+    }
+
+    /// Even in the middle of an attack.
+    pub fn end_battle(&mut self) {
+        self.fight = None;
+        self.step = Some(Step::EndBattle);
+    }
+
+    /// The monsters this one can attack.
+    pub(crate) fn attackable(&self, attacker: Spot) -> Vec<Spot> {
+        (0..ZONES).map(|zone| Spot::monster(attacker.side.other(), zone)).filter(|&spot| self.can_be_attacked(spot)).collect()
+    }
+
+    pub(crate) fn can_be_attacked(&self, spot: Spot) -> bool {
+        self.monster(spot).is_some() && self.allows(Act::BeAttacked(spot))
+    }
+
+    /// Whether it can go at the other player.
+    pub(crate) fn attacks_directly(&self, attacker: Spot) -> bool {
+        self.attackable(attacker).is_empty() || self.rules_at(attacker).is_some_and(|rules| (rules.fighting.directly)(self, attacker))
+    }
+
+    fn others(&self, attacker: Spot) -> (usize, usize) {
+        (self[attacker.side.other()].occupied().count(), self.attackable(attacker).len())
+    }
+
     /// Without a target the attack goes at the other player.
     pub(crate) fn attack(&mut self, attacker: Spot, target: Option<Spot>) {
-        let Some(attacking) = self.card_at(attacker) else { return };
-        let target = target.and_then(|spot| Some((spot, self.card_at(spot)?)));
-        let monsters = self[attacker.side.other()].occupied().count();
-        self.events.push(Event::Attacked { attacker, target: target.map(|(spot, _)| spot) });
-        self.happened(Moment::Attack { attacker, target: target.map(|(spot, _)| spot) });
-        let step = FightStep::Meet;
-        self.step =
-            Some(Step::Fight(Fight { step, attacker, attacking, target, monsters, was_set: false, strength: (0, 0), beaten: Vec::new() }));
-    }
-
-    pub(crate) fn fight(&mut self, fight: Fight) {
-        match fight.step {
-            FightStep::Meet => self.meet(fight),
-            FightStep::Compare => self.compare(fight),
-            FightStep::Damage => self.deal_damage(fight),
-            FightStep::Finish => self.finish_fight(fight),
-        }
-    }
-
-    /// After both players had their say about the attack.
-    fn meet(&mut self, mut fight: Fight) {
-        let attacker = fight.attacker;
-        if self.card_at(attacker) != Some(fight.attacking) {
-            return;
-        }
-        if !self.can_attack(attacker) {
-            return self.mark_attacked(attacker);
-        }
-        let other = attacker.side.other();
-        let monsters: Vec<Spot> = (0..ZONES).map(|zone| Spot::monster(other, zone)).filter(|&spot| self.monster(spot).is_some()).collect();
-        if monsters.len() != fight.monsters || fight.target.is_some_and(|(spot, card)| self.card_at(spot) != Some(card)) {
-            if monsters.is_empty() {
-                return self.attack(attacker, None);
-            }
-            return self.ask(attacker.side, Ask::AttackTarget(monsters), Then::AttackTarget(fight));
-        }
-        self.in_fight = true;
-        self.mark_attacked(attacker);
-        let target = fight.target.map(|(spot, _)| spot);
-        if let Some(spot) = target.filter(|&spot| !self.is_face_up(spot)) {
-            fight.was_set = true;
-            self.turn_up_as_it_lies(spot);
-        }
-        self.happened(Moment::Met { attacker, target });
-        fight.step = FightStep::Compare;
-        self.step = Some(Step::Fight(fight));
-    }
-
-    fn compare(&mut self, mut fight: Fight) {
-        let attack = self.stats(fight.attacker).attack;
-        let opposing = fight.target.map_or(0, |(target, _)| {
-            let stats = self.stats(target);
-            if self.is_defending(target) {
-                stats.defense
-            } else {
-                stats.attack
-            }
+        let Some(fighter) = self.fighter(attacker, true) else { return };
+        self.fight = Some(Fight {
+            attacker: fighter,
+            target: target.and_then(|spot| self.fighter(spot, false)),
+            direct_damage: 0,
+            others: self.others(attacker),
+            again_from: FightStep::Toll,
+            has_begun: false,
+            was_set: false,
+            beaten: Vec::new(),
         });
-        fight.strength = (attack, opposing);
-        self.happened(Moment::Compared { attack, opposing });
-        fight.step = FightStep::Damage;
-        self.step = Some(Step::Fight(fight));
+        self.step = Some(Step::Fight(FightStep::Pay));
     }
 
-    fn deal_damage(&mut self, mut fight: Fight) {
-        let (attack, opposing) = fight.strength;
-        fight.step = FightStep::Finish;
-        let Some((target, card)) = fight.target else {
-            self.battle_damage(fight.attacker.side.other(), attack);
-            self.step = Some(Step::Fight(fight));
+    pub(crate) fn run_fight(&mut self, step: FightStep) {
+        let Some(fight) = &self.fight else { return };
+        let Fighter { spot: attacker, card, .. } = fight.attacker;
+        let next = match step {
+            FightStep::Pay => {
+                let by = fight.attacker.as_use();
+                self.pay_for_attack(&by, self.rules(card).fighting.cost);
+                FightStep::Toll
+            }
+            FightStep::Toll => {
+                if !self.goes_on(FightStep::Toll) {
+                    return;
+                }
+                for from in self.working().collect::<Vec<_>>() {
+                    if let Some(toll) = self.rules_at(from).and_then(|rules| rules.toll) {
+                        toll(self, from, attacker);
+                    }
+                }
+                FightStep::Declare
+            }
+            FightStep::Declare => {
+                let others = self.others(attacker);
+                self.change_fight(|fight| fight.others = others);
+                if !self.goes_on(FightStep::Declare) {
+                    return;
+                }
+                let target = self.fight().and_then(|fight| fight.target).map(|target| target.spot);
+                self.events.push(Event::Attacked { attacker, target });
+                self.happened(Moment::Attack { attacker, target });
+                FightStep::Meet
+            }
+            FightStep::Meet => {
+                if !self.goes_on(FightStep::Declare) {
+                    return;
+                }
+                self.meet();
+                self.happened_when_met();
+                FightStep::Compare
+            }
+            FightStep::Compare => {
+                let (attack, opposing) = self.compare();
+                self.happened(Moment::Compared { attack, opposing });
+                FightStep::Result
+            }
+            FightStep::Result => {
+                self.work_out_result();
+                FightStep::Shield
+            }
+            FightStep::Shield => {
+                self.offer_shield();
+                FightStep::Damage
+            }
+            FightStep::Damage => {
+                self.deal_damage();
+                FightStep::AfterDamage
+            }
+            FightStep::AfterDamage => {
+                self.after_damage();
+                FightStep::AtTheEnd
+            }
+            FightStep::AtTheEnd => {
+                self.both_do(|duel, me, other| (duel.rules(me.card).fighting.at_the_end)(duel, me, other));
+                FightStep::Destroy
+            }
+            FightStep::Destroy => {
+                self.destroy_beaten();
+                FightStep::End
+            }
+            FightStep::End => {
+                self.fight = None;
+                return;
+            }
+        };
+        self.step = Some(Step::Fight(next));
+    }
+
+    fn change_fight(&mut self, change: impl FnOnce(&mut Fight)) {
+        if let Some(fight) = &mut self.fight {
+            change(fight);
+        }
+    }
+
+    fn call_off_attack(&mut self, attacker: Spot) {
+        self.mark_attacked(attacker);
+        self.fight = None;
+        self.step = None;
+    }
+
+    fn pay_for_attack(&mut self, by: &Use, cost: Cost) {
+        match cost {
+            Cost::Life(amount) => self.lose_life(by.user, amount),
+            Cost::Tribute(..) => {
+                let paid = Then::Go(Arc::new(|duel, choice| {
+                    if let Choice::Spot(spot) = choice {
+                        duel.together(|duel| duel.take_off_table(spot, Leaving::Tributed, &[]));
+                    }
+                }));
+                self.ask(by.user, Ask::Tribute(self.tributes(by, cost)), paid);
+            }
+            _ => {}
+        }
+    }
+
+    /// Whether the attack goes on as it is. It's called off when the attacker is gone or can't attack any more, and
+    /// needs another target when the monsters on the other side changed.
+    fn goes_on(&mut self, step: FightStep) -> bool {
+        let Some(Fight { attacker, target, others, .. }) = self.fight.clone() else { return false };
+        if !self.is_still_there(&attacker) {
+            self.fight = None;
+            return false;
+        }
+        let spot = attacker.spot;
+        if !self.can_attack(spot) {
+            self.call_off_attack(spot);
+            return false;
+        }
+        let is_good = target.map_or_else(|| self.attacks_directly(spot), |target| self.is_still_there(&target));
+        if is_good && self.others(spot) == others {
+            return true;
+        }
+        self.change_fight(|fight| fight.again_from = step);
+        self.pick_target(attacker);
+        false
+    }
+
+    fn pick_target(&mut self, attacker: Fighter) {
+        let targets = self.attackable(attacker.spot);
+        if targets.is_empty() {
+            self.aim(None);
+        } else if self.attacks_directly(attacker.spot) {
+            let answered = move |duel: &mut Duel, choice| match choice {
+                Choice::Yes => duel.aim(None),
+                _ => duel.ask(attacker.side(), Ask::AttackTarget(targets.clone()), Then::AttackTarget),
+            };
+            self.ask(attacker.side(), Ask::YesOrNo(attacker.card), Then::Go(Arc::new(answered)));
+        } else {
+            self.ask(attacker.side(), Ask::AttackTarget(targets), Then::AttackTarget);
+        }
+    }
+
+    /// The attack goes on with this target.
+    pub(crate) fn aim(&mut self, target: Option<Spot>) {
+        let Some(fight) = &self.fight else { return };
+        let (others, step) = (self.others(fight.attacker.spot), fight.again_from);
+        let target = target.and_then(|spot| self.fighter(spot, false));
+        self.change_fight(|fight| (fight.target, fight.others) = (target, others));
+        self.step = Some(Step::Fight(step));
+    }
+
+    /// The player doesn't want any of the new targets.
+    pub(crate) fn give_up_attack(&mut self) {
+        if let Some(fight) = &self.fight {
+            self.call_off_attack(fight.attacker.spot);
+        }
+    }
+
+    /// An effect turns the attack to another monster. Everything up to the damage happens at once.
+    pub fn redirect_attack(&mut self, target: Spot) {
+        let Some(target) = self.fighter(target, false) else { return };
+        self.change_fight(|fight| fight.target = Some(target));
+        self.meet();
+        self.compare();
+        self.work_out_result();
+        self.deal_damage();
+        self.step = Some(Step::Fight(FightStep::AfterDamage));
+    }
+
+    fn meet(&mut self) {
+        let Some(Fight { attacker, target, .. }) = self.fight.clone() else { return };
+        self.mark_attacked(attacker.spot);
+        if let Some(state) = self.state_mut(attacker.spot) {
+            state.has_fought = true;
+        }
+        let was_set = target.is_some_and(|target| !self.is_face_up(target.spot));
+        if let Some(target) = target.filter(|_| was_set) {
+            self.turn_up_as_it_lies(target.spot);
+        }
+        self.change_fight(|fight| (fight.has_begun, fight.was_set) = (true, was_set));
+    }
+
+    fn happened_when_met(&mut self) {
+        let Some(Fight { attacker, target, .. }) = self.fight.clone() else { return };
+        if let Some(target) = target {
+            self.trigger(On::Attacked, target.card, target.side(), Some(target.spot));
+        }
+        self.happened(Moment::Met { attacker: attacker.spot, target: target.map(|target| target.spot) });
+    }
+
+    /// Works out what the attack and the monster against it are worth.
+    fn compare(&mut self) -> (u16, u16) {
+        let Some(mut fight) = self.fight.take() else { return (0, 0) };
+        let attacker = fight.attacker;
+        self.measure(&mut fight.attacker, fight.target.as_ref());
+        if let Some(target) = &mut fight.target {
+            self.measure(target, Some(&attacker));
+        }
+        let strength = (fight.attacker.attack, fight.target.map_or(0, |target| target.opposing()));
+        self.fight = Some(fight);
+        strength
+    }
+
+    /// Who is beaten and what it costs. Beaten monsters leave the table right away.
+    fn work_out_result(&mut self) {
+        let Some(mut fight) = self.fight.take() else { return };
+        let attacker = &mut fight.attacker;
+        let (attack, opposing) = (attacker.attack, fight.target.map_or(0, |target| target.opposing()));
+        let Some(target) = &mut fight.target else {
+            fight.direct_damage = attack;
+            self.fight = Some(fight);
             return;
         };
-        let in_defense = self.is_defending(target);
-        let attacker_loses = !in_defense && attack <= opposing && opposing > 0;
-        let target_loses = attack > opposing || !in_defense && attack == opposing && attack > 0;
-        for (spot, loses) in [(fight.attacker, attacker_loses), (target, target_loses)] {
-            if let (Zone::Monster(zone), true) = (spot.zone, loses) {
-                fight.beaten.extend(self[spot.side].monsters[zone].take().map(|monster| (spot, monster)));
+        attacker.is_beaten = !target.is_defending && attack <= opposing && opposing > 0;
+        target.is_beaten = attack > opposing || !target.is_defending && attack == opposing && attack > 0;
+        attacker.damage = opposing.saturating_sub(attack);
+        if !target.is_defending || self.rules(attacker.card).fighting.pierces {
+            target.damage = attack.saturating_sub(opposing);
+        }
+        (self.rules(attacker.card).fighting.result)(self, attacker, target);
+        (self.rules(target.card).fighting.result)(self, target, attacker);
+        for fighter in [attacker, target] {
+            if let (Zone::Monster(zone), true) = (fighter.spot.zone, fighter.is_beaten) {
+                fight.beaten.extend(self[fighter.side()].monsters[zone].take().map(|monster| (fighter.spot, monster)));
             }
         }
-        if attack > opposing && !in_defense {
-            self.battle_damage(target.side, attack - opposing);
-        } else if opposing > attack {
-            self.battle_damage(fight.attacker.side, opposing - attack);
-        }
-        if fight.was_set {
-            self.start_flip_effect(card, target);
-        }
-        self.step = Some(Step::Fight(fight));
+        self.fight = Some(fight);
     }
 
-    fn battle_damage(&mut self, side: Side, amount: u16) {
-        if amount > 0 {
-            self.lose_life(side, amount);
-            self.happened(Moment::BattleDamage(side));
+    /// A player who is about to lose life points in the other one's attack can stop it with a card from the hand.
+    fn offer_shield(&mut self) {
+        let Some(fight) = &self.fight else { return };
+        let side = fight.attacker.side().other();
+        let is_shield = |duel: &Duel, card: &Card| duel.rules(*card).shields && duel.allows(Act::Use(*card));
+        if fight.target.map_or(fight.direct_damage, |target| target.damage) == 0 {
+            return;
         }
+        let Some(&card) = self[side].hand.iter().find(|card| is_shield(self, card)) else { return };
+        let answered = move |duel: &mut Duel, choice| {
+            if choice == Choice::Yes {
+                if let Some(place) = duel[side].hand.iter().position(|&other| other == card) {
+                    duel.discard(side, place);
+                }
+                duel.change_fight(|fight| match &mut fight.target {
+                    Some(target) => target.damage = 0,
+                    None => fight.direct_damage = 0,
+                });
+            }
+        };
+        self.ask(side, Ask::YesOrNo(card), Then::Go(Arc::new(answered)));
     }
 
-    fn finish_fight(&mut self, fight: Fight) {
+    fn deal_damage(&mut self) {
+        let Some(Fight { attacker, target, direct_damage, .. }) = self.fight.clone() else { return };
         self.together(|duel| {
-            for (spot, monster) in fight.beaten {
+            if let Some(target) = target {
+                duel.battle_damage(attacker.side(), attacker.damage, &target);
+            }
+            let damage = target.map_or(direct_damage, |target| target.damage);
+            duel.battle_damage(attacker.side().other(), damage, &attacker);
+        });
+    }
+
+    fn battle_damage(&mut self, side: Side, amount: u16, by: &Fighter) {
+        if amount == 0 {
+            return;
+        }
+        self.lose_life(side, amount);
+        if by.side() != side {
+            self.trigger(On::DealtDamage, by.card, by.side(), Some(by.spot));
+            let working: Vec<Spot> = self.working().filter(|spot| spot.side == by.side()).collect();
+            for spot in working {
+                if let Some(card) = self.card_at(spot) {
+                    self.trigger(On::OwnMonsterDealtDamage, card, spot.side, Some(spot));
+                }
+            }
+        }
+        self.happened(Moment::BattleDamage(side));
+    }
+
+    fn after_damage(&mut self) {
+        self.both_do(|duel, me, other| {
+            (duel.rules(me.card).fighting.after_damage)(duel, me, other);
+            duel.trigger(On::Fought, me.card, me.side(), Some(me.spot));
+        });
+        let flipped = self.fight().and_then(|fight| fight.target.filter(|_| fight.was_set));
+        if let Some(target) = flipped {
+            self.start_flip_effect(target.card, target.spot);
+        }
+    }
+
+    /// First the attacker, then the target. Nothing in an attack on a player.
+    fn both_do(&mut self, act: impl Fn(&mut Duel, &Fighter, &Fighter)) {
+        if let Some(Fight { attacker, target: Some(target), .. }) = self.fight.clone() {
+            act(self, &attacker, &target);
+            act(self, &target, &attacker);
+        }
+    }
+
+    fn destroy_beaten(&mut self) {
+        let Some(fight) = &mut self.fight else { return };
+        let beaten = std::mem::take(&mut fight.beaten);
+        let fighters = [Some(fight.attacker), fight.target];
+        self.together(|duel| {
+            for (spot, monster) in beaten {
                 duel.put_away(spot, monster.card, monster.ties, Leaving::DestroyedInBattle, &[]);
             }
+            for fighter in fighters.into_iter().flatten().filter(|fighter| fighter.is_doomed) {
+                if duel.is_still_there(&fighter) {
+                    duel.destroy(&[fighter.spot]);
+                }
+            }
         });
-        self.in_fight = false;
     }
 
     pub(crate) fn mark_attacked(&mut self, spot: Spot) {
         if let Some(monster) = self.monster_mut(spot) {
-            monster.has_attacked = true;
             monster.position_locked = true;
+            match monster.more_attacks.checked_sub(1) {
+                Some(left) => monster.more_attacks = left,
+                None => monster.has_attacked = true,
+            }
         }
     }
 }

@@ -24,6 +24,10 @@ pub enum Change {
     Swap,
     /// half the attack, rounded up, after everything else
     HalveAttack,
+    HalveDefense,
+    /// it can't attack, or change its position by itself
+    NoAttack,
+    NoTurning,
     /// it fights for this player
     Control(Side),
 }
@@ -35,14 +39,17 @@ struct Worth {
     defense: i32,
     more_attack: i32,
     more_defense: i32,
+    /// added after everything else
+    on_top: (i32, i32),
     is_swapped: bool,
     halvings: u32,
+    defense_halvings: u32,
 }
 
 impl Worth {
     fn apply(&mut self, change: Change) {
         match change {
-            Change::Nothing | Change::Control(_) => {}
+            Change::Nothing | Change::Control(_) | Change::NoAttack | Change::NoTurning => {}
             Change::Add(attack, defense) => {
                 self.more_attack += attack;
                 self.more_defense += defense;
@@ -55,6 +62,7 @@ impl Worth {
             Change::HalveSoFar => self.apply(Change::Attack((self.attack + self.more_attack + 1).div_euclid(2))),
             Change::Swap => self.is_swapped = !self.is_swapped,
             Change::HalveAttack => self.halvings += 1,
+            Change::HalveDefense => self.defense_halvings += 1,
         }
     }
 
@@ -66,17 +74,22 @@ impl Worth {
             (self.more_attack, self.more_defense) = (-self.more_attack, -self.more_defense);
         }
         let limit = |points: i32| points.clamp(0, u16::MAX as i32) as u16;
-        let mut attack = limit(self.attack + self.more_attack);
-        for _ in 0..self.halvings {
-            attack = attack.div_ceil(2);
-        }
-        (attack, limit(self.defense + self.more_defense))
+        let halve = |points: u16, times| (0..times).fold(points, |points, _| points.div_ceil(2));
+        let (more_attack, more_defense) = if is_reversed { (-self.on_top.0, -self.on_top.1) } else { self.on_top };
+        let attack = limit(limit(self.attack + self.more_attack) as i32 + more_attack);
+        let defense = limit(limit(self.defense + self.more_defense) as i32 + more_defense);
+        (halve(attack, self.halvings), halve(defense, self.defense_halvings))
     }
 }
 
 impl Duel {
     /// What a monster on the table is worth now, with everything other cards do to it.
     pub fn stats(&self, spot: Spot) -> Stats {
+        self.stats_with(spot, Change::Nothing)
+    }
+
+    /// With this on top of everything else.
+    pub(crate) fn stats_with(&self, spot: Spot, on_top: Change) -> Stats {
         let Some(monster) = self.monster(spot) else { return Stats::default() };
         let mut stats = self.printed(monster.card);
         if !self.is_face_up(spot) {
@@ -108,6 +121,10 @@ impl Duel {
         }
         if let Some((_, change)) = field {
             worth.apply(change);
+        }
+        match on_top {
+            Change::Add(attack, defense) => worth.on_top = (attack, defense),
+            other => worth.apply(other),
         }
         (stats.attack, stats.defense) = worth.total(self.is_reversed);
         stats
