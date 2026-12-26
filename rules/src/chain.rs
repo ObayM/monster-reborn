@@ -383,7 +383,14 @@ impl Duel {
 
     /// Turns the card up or lays it on the table, and puts it on the chain.
     pub(crate) fn use_card(&mut self, side: Side, spot: Spot) {
-        let Some(mut by) = self.usable(side, spot) else { return };
+        if let Some(by) = self.usable(side, spot) {
+            self.use_at_once(by);
+        }
+    }
+
+    /// Without looking again whether it's allowed.
+    pub(crate) fn use_at_once(&mut self, mut by: Use) {
+        let (Some(spot), side) = (by.spot, by.user) else { return };
         if let Zone::Hand(hand) = spot.zone {
             if self.kind(by.card).is_monster() && self.rules(by.card).as_equip.is_none() {
                 self.pay_toll(side);

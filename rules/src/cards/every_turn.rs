@@ -25,12 +25,17 @@ pub const CARDS: Cards = &[
                 order: 6,
                 in_graveyard: true,
                 run: |duel, by| {
-                    if by.user == duel.active() && duel.allows(Act::Use(by.card)) {
-                        duel.put_off(by.clone(), true, |duel, by| {
-                            duel.show_in_graveyard(by.card);
-                            duel.gain_life(by.user, 200);
-                        });
+                    if by.user != duel.active() {
+                        return;
                     }
+                    let copies =
+                        duel[by.user].graveyard.iter().copied().filter(|card| card.id == by.card.id && duel.allows(Act::Use(*card)));
+                    for copy in copies.collect::<Vec<_>>() {
+                        duel.show_in_graveyard(copy);
+                        duel.gain_life(by.user, 200);
+                    }
+                    duel.skip_other_duties();
+                    duel.put_off(by.clone(), true, |_, _| {});
                 },
             }),
             ..NOTHING
@@ -157,10 +162,13 @@ fn roll_for_levels(duel: &mut Duel, by: &Use) {
     let rolled = duel.roll(6) as u8 + 1;
     let is_hit = |&spot: &Spot| duel.is_face_up(spot) && duel.monster(spot).is_some_and(|it| duel.printed(it.card).level.min(6) == rolled);
     let hit: Vec<Spot> = duel.monsters().filter(is_hit).collect();
-    if !hit.is_empty() {
-        let targets = hit.into_iter().filter_map(|spot| Some(Target { card: duel.card_at(spot)?, spot: Some(spot) })).collect();
-        duel.put_off(Use { targets, ..by.clone() }, true, |duel, by| duel.destroy(&duel.all_targets(by)));
+    let hit_before = duel.put_off_spots();
+    if !hit_before.is_empty() {
+        duel.leave_unanswered();
     }
+    let is_new = hit.iter().any(|spot| !hit_before.contains(spot));
+    let targets = hit.into_iter().filter_map(|spot| Some(Target { card: duel.card_at(spot)?, spot: Some(spot) })).collect();
+    duel.put_off(Use { targets, ..by.clone() }, is_new, |duel, by| duel.destroy(&duel.all_targets(by)));
 }
 
 const GO_OVER: Effect = Effect {

@@ -139,10 +139,12 @@ fn offer_only_this(duel: &mut Duel, by: &Use) {
 }
 
 fn ask_to_use(duel: &mut Duel, by: &Use, is_last: bool) {
-    let Some(spot) = by.spot.filter(|&spot| duel.usable(by.user, spot).is_some()) else { return };
-    duel.ask_yes_or_no(by.user, by, move |duel, by, yes| {
+    let Some(by) = by.spot.and_then(|spot| duel.usable(by.user, spot)) else { return };
+    duel.ask_yes_or_no(by.user, &by, move |duel, by, yes| {
         if yes {
-            duel.use_card(by.user, spot);
+            if duel.is_there(by) {
+                duel.use_at_once(by.clone());
+            }
             duel.go_on_with_duty();
         } else if is_last {
             duel.skip_other_duties();

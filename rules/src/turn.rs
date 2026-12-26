@@ -1,5 +1,6 @@
 use crate::battle::FightStep;
 use crate::card::{Card, Kind};
+use crate::chain::Window;
 use crate::duel::{Duel, Event, Outcome, Phase, Side, HAND_LIMIT};
 use crate::effect::{Act, Duty, Effect, Moment, Use, EFFECT};
 use crate::question::{Ask, Then};
@@ -129,13 +130,13 @@ impl Duel {
                 self.run_chain(step);
             } else if !self.waiting.is_empty() {
                 self.begin_chain();
-            } else if let Some(window) = self.window {
+            } else if let Some(window) = self.open_window() {
                 self.ask_window(window);
             } else if let Some(arrival) = self.arriving.take() {
                 self.has_arrived(arrival);
             } else {
                 self.settle();
-                if self.window.is_some() || !self.waiting.is_empty() {
+                if self.open_window().is_some() || !self.waiting.is_empty() {
                     continue;
                 }
                 match self.step.take() {
@@ -144,6 +145,10 @@ impl Duel {
                 }
             }
         }
+    }
+
+    fn open_window(&self) -> Option<Window> {
+        self.window.filter(|_| self.put_off.is_empty())
     }
 
     fn run_step(&mut self, step: Step) {
@@ -165,7 +170,7 @@ impl Duel {
             Step::Duties(last) => match self.next_duty(self.phase, last) {
                 next if !self.put_off.is_empty() && next.as_ref().is_none_or(|((order, _), ..)| *order >= UPKEEP) => {
                     self.step = Some(Step::Duties(Some((UPKEEP - 1, usize::MAX))));
-                    self.do_what_was_put_off();
+                    self.do_what_was_put_off(Vec::new());
                 }
                 Some((place, by, duty)) => {
                     self.step = Some(Step::Duties(Some(place)));
@@ -173,12 +178,13 @@ impl Duel {
                         self.later.remove(done);
                     }
                     self.duty_of = Some(by.user);
-                    let (events, put_off) = (self.events.len(), self.put_off.len());
+                    let (events, put_off, earlier) = (self.events.len(), self.put_off.len(), self.moments.clone());
                     (duty.run)(self, &by);
                     self.duty_of = None;
                     let has_done_something = self.events.len() > events || self.question.is_some() || !self.waiting.is_empty();
                     if has_done_something && self.put_off.len() == put_off {
-                        self.do_what_was_put_off();
+                        let last = if self.moments == earlier { Vec::new() } else { self.moments.clone() };
+                        self.do_what_was_put_off(last);
                     }
                 }
                 None if self.phase == Phase::Battle => self.after_battle(),
@@ -263,20 +269,34 @@ impl Duel {
         }
     }
 
-    /// This only happens after the next card that does something in this phase, until then the others see the table as it is.
+    /// This only happens after the next card that does something in this phase. Until then the others see the table as it is and
+    /// nobody can answer.
     pub fn put_off(&mut self, by: Use, can_be_answered: bool, run: fn(&mut Duel, &Use)) {
         self.put_off.push(PutOff { by, can_be_answered, run });
     }
 
-    /// What the last card did is what can be answered.
-    fn do_what_was_put_off(&mut self) {
-        let last = std::mem::take(&mut self.moments);
-        for PutOff { by, run, .. } in std::mem::take(&mut self.put_off) {
+    pub fn put_off_spots(&self) -> Vec<Spot> {
+        self.put_off.iter().flat_map(|it| &it.by.targets).filter_map(|target| target.spot).collect()
+    }
+
+    /// Nobody gets to answer what happened or was put off so far.
+    pub fn leave_unanswered(&mut self) {
+        self.put_off.iter_mut().for_each(|it| it.can_be_answered = false);
+        self.moments.clear();
+    }
+
+    fn do_what_was_put_off(&mut self, last: Vec<Moment>) {
+        for PutOff { by, can_be_answered, run } in std::mem::take(&mut self.put_off) {
+            let before = self.moments.clone();
             run(self, &by);
+            if !can_be_answered {
+                self.moments = before;
+            }
         }
         if !last.is_empty() {
             self.moments = last;
         }
+        self.window = self.window.filter(|_| !self.moments.is_empty());
     }
 
     /// The other cards that do the same don't have their turn any more.
