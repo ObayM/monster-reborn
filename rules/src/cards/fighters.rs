@@ -14,6 +14,16 @@ pub const CARDS: Cards = &[
     ("Sonic Shooter", goes_past_monsters()),
     ("Submarineroid", goes_past_monsters()),
     ("Wattgiraffe", goes_past_monsters()),
+    (
+        "Drillago",
+        fights(Fighting {
+            directly: |duel, me| {
+                let lets_it_pass = |spot| matches!(duel.attribute(spot), Attribute::Water | Attribute::Fire | Attribute::Earth);
+                duel.monsters().filter(|&spot| spot.side != me.side && duel.is_face_up(spot)).all(lets_it_pass)
+            },
+            ..PLAIN
+        }),
+    ),
     ("Chthonian Emperor Dragon", fights(Fighting { attacks: 2, ..PLAIN })),
     ("Dark Driceratops", fights(Fighting { pierces: true, ..PLAIN })),
     ("Panther Warrior", fights(Fighting { cost: Cost::Tribute(1, |_, by, spot| by.spot != Some(spot)), ..PLAIN })),

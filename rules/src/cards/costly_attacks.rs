@@ -1,3 +1,4 @@
+use super::fighters::fights;
 use super::Cards;
 use crate::duel::Duel;
 use crate::effect::{Act, Cost, Rules, NOTHING};
@@ -6,7 +7,7 @@ use crate::table::Spot;
 
 /// Life points for attacking.
 pub const CARDS: Cards = &[
-    ("Dark Elf", Rules { fighting: Fighting { cost: Cost::Life(1000), ..PLAIN }, ..NOTHING }),
+    ("Dark Elf", fights(Fighting { cost: Cost::Life(1000), ..PLAIN })),
     (
         "Archfiend Interceptor",
         Rules {
