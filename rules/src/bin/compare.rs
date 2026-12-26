@@ -202,7 +202,13 @@ fn split_duels(text: &str) -> Vec<Recorded> {
                 question.choices = words[1..].iter().map(|word| read_choice(word)).collect();
             }
             "T" => question.text = rest.into(),
-            "A" => question.answer = Some(read_choice(rest)),
+            "A" => {
+                question.answer = Some(read_choice(rest));
+                // here any card with the number of a monster's zone stands for that monster
+                if question.kind == "card" && question.text.contains("Ancient Lamp") {
+                    question.choices.iter_mut().chain(&mut question.answer).for_each(|choice| choice.2 = 0);
+                }
+            }
             _ => {}
         }
     }
