@@ -1,7 +1,7 @@
 use super::Cards;
 use crate::card::Race;
 use crate::duel::{Duel, Side};
-use crate::effect::{used, Cost, Effect, Moment, Rules, Targets, Use, EFFECT, NOTHING};
+use crate::effect::{used, Act, Cost, Effect, Equip, Moment, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
 use crate::worth::Change;
 
@@ -28,6 +28,53 @@ pub const CARDS: Cards = &[
         }),
     ),
     ("Reverse Trap", boost(Effect { run: |duel, _| duel.reverse_changes(), ..EFFECT })),
+    (
+        "Riryoku",
+        used(Effect {
+            target: Targets::Each(&[face_up_monster, face_up_monster]),
+            run: |duel, by| {
+                let targets: Vec<Spot> = duel.all_targets(by).into_iter().filter(|&spot| duel.is_face_up(spot)).collect();
+                if let [weakened, helped] = targets[..] {
+                    let half = duel.stats(weakened).attack.div_ceil(2) as i32 / 5 * 5;
+                    duel.mark(by, weakened, Change::Attack(half));
+                    duel.mark(by, helped, Change::AddBase(half));
+                }
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Kunai with Chain",
+        Rules {
+            stays: true,
+            equip: Some(Equip { fits: |_, own, spot| spot.side == own.side, sticks: false, change: |_, _, _| Change::Add(500, 0) }),
+            ..boost(Effect {
+                can_use: |duel, by| attacker(duel, by).is_some() || !own_monsters(duel, by).is_empty(),
+                target: Targets::Ask(|duel, by| match (attacker(duel, by).is_some(), own_monsters(duel, by)) {
+                    (true, own) if own.is_empty() => {}
+                    (true, own) => {
+                        duel.ask_option(by.user, by, 3, move |duel, by, option| {
+                            duel.pick_option(option);
+                            if option != ONLY_DEFENSE {
+                                duel.pick_target(by, &own);
+                            }
+                        });
+                    }
+                    (false, own) => {
+                        duel.pick_option(ONLY_EQUIP);
+                        duel.pick_target(by, &own);
+                    }
+                }),
+                run: |duel, by| {
+                    if let Some(spot) = attacker(duel, by).filter(|_| by.option != ONLY_EQUIP) {
+                        duel.change_position(spot);
+                    }
+                    duel.equip(by);
+                },
+                ..EFFECT
+            })
+        },
+    ),
     (
         "Shield & Sword",
         used(Effect {
@@ -99,8 +146,26 @@ const fn boost(effect: Effect) -> Rules {
     Rules { fits: |moment| matches!(moment, Moment::Met { .. }), ..used(effect) }
 }
 
-const FACE_UP_MONSTER: Effect =
-    Effect { target: Targets::OnTable(|duel, _, spot| duel.monster(spot).is_some() && duel.is_face_up(spot)), ..EFFECT };
+const FACE_UP_MONSTER: Effect = Effect { target: Targets::OnTable(face_up_monster), ..EFFECT };
+
+fn face_up_monster(duel: &Duel, _: &Use, spot: Spot) -> bool {
+    duel.monster(spot).is_some() && duel.is_face_up(spot)
+}
+
+/// What Kunai with Chain can do. The first is also what's left when there's nothing to equip it to.
+const ONLY_DEFENSE: usize = 0;
+const ONLY_EQUIP: usize = 1;
+
+/// The other player's monster that's attacking.
+fn attacker(duel: &Duel, by: &Use) -> Option<Spot> {
+    let Some(Moment::Attack { attacker, .. }) = by.moment else { return None };
+    let fits = attacker.side != by.user && duel.monster(attacker).is_some_and(|monster| monster.position.is_attack());
+    (fits && duel.allows(Act::Target(attacker, by.card))).then_some(attacker)
+}
+
+fn own_monsters(duel: &Duel, by: &Use) -> Vec<Spot> {
+    face_up(duel, by.user).into_iter().filter(|&spot| duel.allows(Act::Target(spot, by.card))).collect()
+}
 
 fn mark_target(duel: &mut Duel, by: &Use, change: Change) {
     if let Some(target) = duel.target(by).filter(|&target| duel.is_face_up(target)) {

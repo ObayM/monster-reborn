@@ -1,6 +1,9 @@
+use super::destroying::is_set_monster;
 use super::Cards;
-use crate::duel::Event;
-use crate::effect::{used, Cost, Duty, Effect, Rules, Settling, Targets, EFFECT, NOTHING};
+use crate::card::{Frame, Kind};
+use crate::duel::{Duel, Event};
+use crate::effect::{on_flip, used, Act, Cost, Duty, Effect, Moment, Rules, Settling, Targets, EFFECT, NOTHING};
+use crate::table::Spot;
 
 pub const CARDS: Cards = &[
     ("Mooyan Curry", used(Effect { target: Targets::Player, ..heal::<200>() })),
@@ -20,6 +23,25 @@ pub const CARDS: Cards = &[
         }),
     ),
     ("Gift of The Mystical Elf", used(Effect { run: |duel, by| duel.gain_life(by.user, duel.monsters().count() as u16 * 300), ..EFFECT })),
+    (
+        "Sebek's Blessing",
+        Rules {
+            fits: |moment| matches!(moment, Moment::BattleDamage(_)),
+            ..used(Effect {
+                can_use: |duel, by| {
+                    let is_hit = matches!(by.moment, Some(Moment::BattleDamage(_)));
+                    let attacker = duel.fight().filter(|fight| fight.target.is_none()).map(|fight| fight.attacker.spot);
+                    let fits = |spot: Spot| spot.side == by.user && duel.card_at(spot).is_some() && duel.allows(Act::Target(spot, by.card));
+                    is_hit && attacker.is_some_and(fits)
+                },
+                run: |duel, by| {
+                    let damage = duel.fight().map_or(0, |fight| fight.direct_damage);
+                    duel.gain_life(by.user, damage);
+                },
+                ..EFFECT
+            })
+        },
+    ),
     ("Hysteric Fairy", Rules { power: Some(Effect { cost: ANY_TWO, run: |duel, by| duel.gain_life(by.user, 1000), ..EFFECT }), ..NOTHING }),
     (
         "Restructer Revolution",
@@ -90,6 +112,57 @@ pub const CARDS: Cards = &[
             ..EFFECT
         }),
     ),
+    (
+        "Bowganian",
+        on_flip(Effect {
+            run: |duel, by| {
+                let spells = duel.spells().filter(|spot| spot.side != by.user).count();
+                duel.damage(by.user.other(), spells as u16 * 500);
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Needle Ball",
+        on_flip(Effect {
+            can_use: |duel, by| duel[by.user].life > 2000,
+            cost: Cost::Offer(&Cost::Life(2000)),
+            run: |duel, by| duel.damage(by.user.other(), 1000),
+            ..EFFECT
+        }),
+    ),
+    (
+        "Ring of Destruction",
+        used(Effect {
+            target: Targets::OnTable(|duel, _, spot| duel.monster(spot).is_some() && duel.is_face_up(spot)),
+            run: |duel, by| {
+                let Some(target) = duel.target(by).filter(|&target| duel.is_face_up(target)) else { return };
+                let attack = duel.stats(target).attack;
+                duel.together(|duel| {
+                    duel.destroy(&[target]);
+                    duel.damage(by.user.other(), attack);
+                    duel.lose_life(by.user, attack);
+                    duel.happened(Moment::Damage(target.side));
+                });
+            },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Ceasefire",
+        used(Effect {
+            can_use: |duel, _| duel.monsters().any(|spot| is_set_monster(duel, spot) || has_effect(duel, spot)),
+            run: |duel, by| {
+                for side in [by.user.other(), by.user] {
+                    let set: Vec<Spot> = duel.monsters().filter(|&spot| spot.side == side && is_set_monster(duel, spot)).collect();
+                    set.into_iter().for_each(|spot| duel.turn_up_as_it_lies(spot));
+                }
+                let monsters = duel.monsters().filter(|&spot| has_effect(duel, spot)).count();
+                duel.damage(by.user.other(), monsters as u16 * 500);
+            },
+            ..EFFECT
+        }),
+    ),
     ("Cannon Soldier", Rules { power: Some(Effect { cost: ANY, run: |duel, by| duel.damage(by.user.other(), 500), ..EFFECT }), ..NOTHING }),
     (
         "Super Conductor Tyranno",
@@ -121,4 +194,12 @@ const fn heal<const AMOUNT: u16>() -> Effect {
 
 const fn burn<const AMOUNT: u16>() -> Effect {
     Effect { target: Targets::Opponent, run: |duel, by| duel.damage(by.player, AMOUNT), ..EFFECT }
+}
+
+/// Of the fusion and ritual monsters only these count as effect monsters.
+fn has_effect(duel: &Duel, spot: Spot) -> bool {
+    const ALSO: [&str; 4] =
+        ["Relinquished", "Thousand-Eyes Restrict", "Chimera the Flying Mythical Beast", "The Last Warrior from Another Planet"];
+    let Some(card) = duel.card_at(spot).filter(|_| duel.is_face_up(spot)) else { return false };
+    matches!(duel.kind(card), Kind::Monster(stats) if stats.frame == Frame::Effect) || ALSO.contains(&duel.name(card))
 }

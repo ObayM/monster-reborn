@@ -45,6 +45,8 @@ pub struct State {
     pub has_fought: bool,
     /// it's on its way off the table
     pub leaving: bool,
+    /// it did what it only does once while it's out
+    pub is_spent: bool,
     /// how many turns it has counted
     pub turns: u8,
     /// how often what it waits for has happened, for each player
@@ -60,8 +62,8 @@ pub struct State {
 }
 
 /// Why a card leaves the table.
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Leaving {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Leaving {
     Destroyed,
     DestroyedInBattle,
     /// destroyed by the card that negated it, so it doesn't even do what it does when it leaves
@@ -268,7 +270,12 @@ impl Duel {
     /// Takes a card off the table and destroys the cards equipped to it. Those among `later` have their own turn.
     pub(crate) fn take_off_table(&mut self, spot: Spot, why: Leaving, later: &[Spot]) {
         let Some(card) = self.card_at(spot).filter(|_| self.can_leave(spot, why)) else { return };
-        self.mark_leaving(&[spot]);
+        let mut along: Vec<Spot> = match self.rules(card).takes_along {
+            Some(takes_along) => self.table().filter(|&other| other != spot && takes_along(self, spot, other, why)).collect(),
+            None => Vec::new(),
+        };
+        along.retain(|other| !later.contains(other));
+        self.mark_leaving(&[&[spot], &along[..]].concat());
         let mut ties = Vec::new();
         if let Zone::Monster(zone) = spot.zone {
             ties = self[spot.side].monsters[zone].take().map(|monster| monster.ties).unwrap_or_default();
@@ -279,6 +286,9 @@ impl Duel {
             }
         }
         self.put_away(spot, card, ties, why, later);
+        for other in along {
+            self.take_off_table(other, Leaving::Destroyed, later);
+        }
     }
 
     /// A card that was used already goes to the graveyard when the chain is over, nowhere else.

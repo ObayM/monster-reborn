@@ -1,7 +1,7 @@
-use super::names::counts_as;
+use super::names::{counts_as, is_named};
 use super::Cards;
 use crate::card::Race;
-use crate::duel::Duel;
+use crate::duel::{Duel, Position};
 use crate::effect::{on_flip, used, Cost, Effect, Fits, On, Rules, Targets, Use, EFFECT, NOTHING};
 use crate::table::Spot;
 
@@ -27,6 +27,26 @@ pub const CARDS: Cards = &[
     ),
     ("Tribute to The Doomed", used(Effect { cost: Cost::Discard(1), ..destroy_one(|duel, _, spot| duel.monster(spot).is_some()) })),
     ("Final Destiny", used(Effect { cost: Cost::Discard(5), ..destroy_all(|duel, _, spot| duel.card_at(spot).is_some()) })),
+    (
+        "Acid Trap Hole",
+        used(Effect {
+            target: Targets::OnTable(|duel, _, spot| is_set_monster(duel, spot)),
+            run: |duel, by| {
+                let Some(target) = duel.target(by).filter(|&target| is_set_monster(duel, target)) else { return };
+                if is_named(duel, target, "The Immortal of Thunder") || is_named(duel, target, "Spear Cretin") {
+                    duel.flip_at_once(target);
+                } else {
+                    duel.flip_up(target);
+                }
+                if duel.stats(target).defense > 2000 {
+                    duel.turn_down(target);
+                } else {
+                    duel.destroy(&[target]);
+                }
+            },
+            ..EFFECT
+        }),
+    ),
     (
         "Two-Pronged Attack",
         used(Effect {
@@ -125,6 +145,10 @@ fn own_monster(duel: &Duel, by: &Use, spot: Spot) -> bool {
 
 pub fn opponents_monster(duel: &Duel, by: &Use, spot: Spot) -> bool {
     spot.side != by.user && duel.monster(spot).is_some()
+}
+
+pub fn is_set_monster(duel: &Duel, spot: Spot) -> bool {
+    duel.monster(spot).is_some_and(|monster| monster.position == Position::Set)
 }
 
 fn is_face_up(duel: &Duel, spot: Spot, race: Race) -> bool {

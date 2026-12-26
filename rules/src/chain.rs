@@ -471,6 +471,16 @@ impl Duel {
         }
     }
 
+    /// For cards that decide on their own what they ask about: a target among these.
+    pub fn pick_target(&mut self, by: &Use, spots: &[Spot]) {
+        let choices = spots.iter().map(|&spot| Choice::Spot(spot)).collect();
+        self.ask(by.user, Ask::Target(choices), Then::Target { can_pass: false });
+    }
+
+    pub fn pick_option(&mut self, option: usize) {
+        self.chain[self.picking_for].by.option = option;
+    }
+
     fn ask_target(&mut self, by: &Use) {
         let choices: Vec<Choice> = self.targets(by).into_iter().map(Choice::from).collect();
         if !choices.is_empty() {

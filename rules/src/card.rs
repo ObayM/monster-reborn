@@ -83,9 +83,20 @@ impl Race {
     };
 }
 
+/// What kind of monster card it is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Frame {
+    #[default]
+    Normal,
+    Effect,
+    Fusion,
+    Ritual,
+}
+
 /// What a monster is worth. On the table other cards can change it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Stats {
+    pub frame: Frame,
     pub race: Race,
     pub attribute: Attribute,
     pub level: u8,

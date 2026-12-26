@@ -1,7 +1,8 @@
+use super::names::is_named;
 use super::Cards;
 use crate::card::{Attribute, Race};
-use crate::duel::Duel;
-use crate::effect::{used, Effect, Rules, EFFECT};
+use crate::duel::{Duel, Side};
+use crate::effect::{used, Act, Effect, Rules, EFFECT};
 use crate::table::{Spot, Zone};
 use crate::worth::Change;
 
@@ -12,11 +13,24 @@ pub const CARDS: Cards = &[
     ("Sogen", field(|duel, _, spot| helps(duel, spot, &[Race::Warrior, Race::BeastWarrior]))),
     (
         "Umi",
-        field(|duel, _, spot| match duel.race(spot) {
-            Race::Fish | Race::SeaSerpent | Race::Thunder | Race::Aqua => Change::Add(200, 200),
-            Race::Machine | Race::Pyro => Change::Add(-200, -200),
-            _ => Change::Nothing,
-        }),
+        Rules {
+            takes_along: Some(|duel, own, other, _| {
+                let is_replaced = duel.is_face_up(Spot { side: own.side.other(), zone: Zone::Field });
+                duel.is_face_up(own) && !is_replaced && is_tornado_wall(duel, other)
+            }),
+            ..field(|duel, _, spot| match duel.race(spot) {
+                Race::Fish | Race::SeaSerpent | Race::Thunder | Race::Aqua => Change::Add(200, 200),
+                Race::Machine | Race::Pyro => Change::Add(-200, -200),
+                _ => Change::Nothing,
+            })
+        },
+    ),
+    (
+        "Tornado Wall",
+        Rules {
+            forbids: Some(|duel, own, act| act == Act::BattleDamage(own.side) && is_terrain(duel, "Umi")),
+            ..used(Effect { can_use: |duel, _| is_terrain(duel, "Umi"), ..EFFECT })
+        },
     ),
     (
         "Yami",
@@ -42,7 +56,11 @@ const fn field(change: fn(&Duel, Spot, Spot) -> Change) -> Rules {
         run: |duel, by| {
             let other = Spot { side: by.user.other(), zone: Zone::Field };
             if duel.is_there(by) && duel.is_face_up(other) {
+                let was_umi = is_named(duel, other, "Umi");
                 duel.destroy(&[other]);
+                if was_umi && duel.name(by.card) != "Umi" {
+                    duel.destroy_where(is_tornado_wall);
+                }
             }
             let now = duel.next_number();
             if let Some(state) = duel.own_state(by) {
@@ -52,6 +70,18 @@ const fn field(change: fn(&Duel, Spot, Spot) -> Change) -> Rules {
         ..EFFECT
     };
     Rules { change: Some(change), ..used(effect) }
+}
+
+/// Whether this field card makes the terrain now, even if another card keeps it from working.
+pub fn is_terrain(duel: &Duel, name: &str) -> bool {
+    let fields = [Side::A, Side::B].map(|side| Spot { side, zone: Zone::Field });
+    let is_out = |spot| duel.is_face_up(spot) && duel.state(spot).is_some_and(|state| !state.in_use);
+    fields.into_iter().any(|spot| is_out(spot) && is_named(duel, spot, name))
+}
+
+fn is_tornado_wall(duel: &Duel, spot: Spot) -> bool {
+    let works = duel.is_face_up(spot) && duel.state(spot).is_some_and(|state| !state.negated);
+    works && is_named(duel, spot, "Tornado Wall")
 }
 
 fn helps(duel: &Duel, spot: Spot, races: &[Race]) -> Change {

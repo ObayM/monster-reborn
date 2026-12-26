@@ -1,5 +1,7 @@
+use super::names::is_toon;
 use super::{upkeep, Cards};
-use crate::effect::{used, Act, Duty, Effect, Rules, Targets, EFFECT};
+use crate::effect::{used, Act, Cost, Duty, Effect, Rules, Targets, EFFECT};
+use crate::table::Leaving;
 
 pub const CARDS: Cards = &[
     (
@@ -41,6 +43,15 @@ pub const CARDS: Cards = &[
                 },
                 ..EFFECT
             })
+        },
+    ),
+    (
+        "Toon World",
+        Rules {
+            takes_along: Some(|duel, _, other, why| {
+                why != Leaving::ToHand && is_toon(duel, other) && duel.state(other).is_some_and(|state| !state.negated)
+            }),
+            ..used(Effect { cost: Cost::Life(1000), ..EFFECT })
         },
     ),
     (

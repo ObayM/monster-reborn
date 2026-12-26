@@ -30,3 +30,9 @@ pub fn is_named(duel: &Duel, spot: Spot, name: &str) -> bool {
 pub fn is_harpie(duel: &Duel, spot: Spot) -> bool {
     ["Harpie Lady", "Cyber Harpie Lady", "Harpie Lady Sisters"].iter().any(|name| is_named(duel, spot, name))
 }
+
+/// Whether a toon monster lies face up here.
+pub fn is_toon(duel: &Duel, spot: Spot) -> bool {
+    const TOONS: [&str; 4] = ["Toon Dark Magician Girl", "Toon Gemini Elf", "Toon Summoned Skull", "Blue-Eyes Toon Dragon"];
+    duel.is_face_up(spot) && TOONS.iter().any(|name| is_named(duel, spot, name))
+}

@@ -14,7 +14,7 @@ pub struct Fight {
     /// None goes at the other player
     pub target: Option<Fighter>,
     /// what the other player loses when it goes at them
-    direct_damage: u16,
+    pub direct_damage: u16,
     /// how many monsters the other player had, and how many of them could be attacked
     others: (usize, usize),
     /// where it goes on with another target
@@ -360,7 +360,7 @@ impl Duel {
         let attacker = &mut fight.attacker;
         let (attack, opposing) = (attacker.attack, fight.target.map_or(0, |target| target.opposing()));
         let Some(target) = &mut fight.target else {
-            fight.direct_damage = attack;
+            fight.direct_damage = if self.allows(Act::BattleDamage(attacker.side().other())) { attack } else { 0 };
             self.fight = Some(fight);
             return;
         };
@@ -373,6 +373,9 @@ impl Duel {
         (self.rules(attacker.card).fighting.result)(self, attacker, target);
         (self.rules(target.card).fighting.result)(self, target, attacker);
         for fighter in [attacker, target] {
+            if !self.allows(Act::BattleDamage(fighter.side())) {
+                fighter.damage = 0;
+            }
             if let (Zone::Monster(zone), true) = (fighter.spot.zone, fighter.is_beaten) {
                 fight.beaten.extend(self[fighter.side()].monsters[zone].take().map(|monster| (fighter.spot, monster)));
             }

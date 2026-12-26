@@ -276,7 +276,7 @@ impl Duel {
             (Then::Target { .. }, Move::Choose(choice)) => self.target_picked(choice),
             (Then::Target { .. }, _) => self.offer_targets(),
             (Then::Player, Move::Choose(Choice::Player(player))) => self.chain[self.picking_for].by.player = player,
-            (Then::Option, Move::Choose(Choice::Option(option))) => self.chain[self.picking_for].by.option = option,
+            (Then::Option, Move::Choose(Choice::Option(option))) => self.pick_option(option),
             (Then::MoreTargets, Move::Choose(choice)) => self.pick_more_targets(choice == Choice::Yes),
             (Then::Go(then), Move::Choose(choice)) => then(self, choice),
             (Then::Go(then), Move::Discard { hand }) => then(self, Choice::Spot(Spot { side, zone: Zone::Hand(hand) })),

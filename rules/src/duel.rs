@@ -182,6 +182,10 @@ pub enum Event {
         card: Card,
         position: Position,
     },
+    TurnedDown {
+        spot: Spot,
+        card: Card,
+    },
     ChangedPosition {
         spot: Spot,
         position: Position,

@@ -19,9 +19,12 @@ const POT: CardId = 15;
 
 fn cards() -> CardTable {
     let monster = |name, attack, defense| {
-        CardInfo::new(name, Kind::Monster(Stats { level: 4, attack, defense, race: Race::Fiend, attribute: Attribute::Light }))
+        CardInfo::new(
+            name,
+            Kind::Monster(Stats { frame: Frame::Normal, level: 4, attack, defense, race: Race::Fiend, attribute: Attribute::Light }),
+        )
     };
-    let strong = Stats { level: 4, attack: 1800, defense: 1000, race: Race::Dragon, attribute: Attribute::Dark };
+    let strong = Stats { frame: Frame::Normal, level: 4, attack: 1800, defense: 1000, race: Race::Dragon, attribute: Attribute::Dark };
     let spell = |name, kind| CardInfo::new(name, Kind::Spell(kind));
     let trap = |name, kind| CardInfo::new(name, Kind::Trap(kind));
     CardTable::new(vec![

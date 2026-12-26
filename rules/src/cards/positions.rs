@@ -1,7 +1,7 @@
 use super::destroying::opponents_monster;
 use super::Cards;
 use crate::duel::Position;
-use crate::effect::{on_flip, used, Effect, Targets, EFFECT};
+use crate::effect::{on_flip, used, Cost, Effect, Targets, EFFECT};
 
 pub const CARDS: Cards = &[
     (
@@ -42,6 +42,14 @@ pub const CARDS: Cards = &[
                     duel.start_flip_effect(by.targets[0].card, target);
                 }
             },
+            ..EFFECT
+        }),
+    ),
+    (
+        "Seal of the Ancients",
+        used(Effect {
+            can_use: |duel, by| duel.table().any(|spot| spot.side != by.user && duel.card_at(spot).is_some() && !duel.is_face_up(spot)),
+            cost: Cost::Life(1000),
             ..EFFECT
         }),
     ),

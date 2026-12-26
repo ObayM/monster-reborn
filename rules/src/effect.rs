@@ -39,6 +39,8 @@ pub struct Rules {
     pub toll: Option<fn(&mut Duel, Spot, Spot)>,
     /// discarding it from the hand stops the damage its player takes when they're attacked
     pub shields: bool,
+    /// whether the card at the second spot is destroyed when the one at the first leaves the table
+    pub takes_along: Option<TakesAlong>,
     /// a normal spell or trap that isn't used up at once
     pub stays: bool,
     /// a monster that can't be summoned or set the normal way
@@ -60,7 +62,12 @@ pub struct Rules {
     pub empties_graveyards: bool,
 }
 
+<<<<<<< HEAD
 pub type Makes = fn(&Duel, Spot, Spot) -> Option<Race>;
+=======
+pub type TakesAlong = fn(&Duel, Spot, Spot, Leaving) -> bool;
+pub type Makes = fn(&Duel, Spot, Spot) -> Option<Nature>;
+>>>>>>> 6c5c7a39 (damage that depends on the duel, cards that take others along, turning monsters down)
 
 pub const NOTHING: Rules = Rules {
     activate: None,
@@ -79,6 +86,7 @@ pub const NOTHING: Rules = Rules {
     forbids: None,
     toll: None,
     shields: false,
+    takes_along: None,
     stays: false,
     special_only: None,
     needs_no_tributes: None,
@@ -198,6 +206,8 @@ pub enum Act {
     NormalSummon(Side),
     SpecialSummon(Side),
     Use(Card),
+    /// damage to this player in battle
+    BattleDamage(Side),
 }
 
 /// Something that goes on the chain.

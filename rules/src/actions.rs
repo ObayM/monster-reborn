@@ -3,6 +3,8 @@ use crate::duel::{Duel, Event, Monster, Position, Side, ZONES};
 use crate::effect::{Act, How, Moment, On, Use};
 use crate::question::{Ask, Choice};
 use crate::table::{Leaving, Spot, Zone};
+use crate::ties::Tie;
+use crate::worth::Change;
 
 /// What cards do to the duel.
 impl Duel {
@@ -122,6 +124,14 @@ impl Duel {
         }
     }
 
+    /// Its flip effect doesn't wait for its own chain.
+    pub fn flip_at_once(&mut self, spot: Spot) {
+        self.turn_up_as_it_lies(spot);
+        if let Some((card, effect)) = self.card_at(spot).and_then(|card| Some((card, self.rules(card).flip.as_ref()?))) {
+            (effect.run)(self, &Use::new(card, spot.side, Some(spot), effect));
+        }
+    }
+
     pub(crate) fn turn_up(&mut self, spot: Spot, position: Position) {
         if let Some(monster) = self.monster_mut(spot) {
             monster.position = position;
@@ -134,6 +144,20 @@ impl Duel {
         if let Some(position) = self.monster(spot).map(|monster| monster.position.face_up()) {
             self.turn_up(spot, position);
         }
+    }
+
+    /// Turns a monster face down as it lies. It forgets most of what was done to it.
+    pub fn turn_down(&mut self, spot: Spot) {
+        let Some(monster) = self.monster(spot).filter(|monster| monster.position.is_face_up()) else { return };
+        let has_flip = self.rules(monster.card).flip.is_some();
+        let Some(monster) = self.monster_mut(spot) else { return };
+        monster.position = if monster.position.is_attack() { Position::SetInAttack } else { Position::Set };
+        monster.ties.retain(|tie| !matches!(tie, Tie::Mark(mark) if !matches!(mark.change, Change::Control(_))));
+        monster.state.turns = 0;
+        monster.state.is_spent &= !has_flip;
+        let card = monster.card;
+        self.events.push(Event::TurnedDown { spot, card });
+        self.happened(Moment::Set(spot));
     }
 
     /// Switches a monster between attack and defense position.

@@ -2,7 +2,8 @@ use super::names::{is_named, same_name};
 use super::Cards;
 use crate::card::{Card, Race};
 use crate::duel::{Duel, Position, Side};
-use crate::effect::{used, Moment, Rules, EFFECT, NOTHING};
+use crate::effect::{on_flip, used, Effect, Moment, Rules, EFFECT, NOTHING};
+use crate::fighting::{Fighting, PLAIN};
 use crate::table::Spot;
 use crate::worth::Change;
 
@@ -63,6 +64,35 @@ pub const CARDS: Cards = &[
                 }
             }),
             ..NOTHING
+        },
+    ),
+    (
+        "Slate Warrior",
+        Rules {
+            own_change: Some(|duel, spot| {
+                let is_stopped = duel.monsters().any(|other| duel.is_face_up(other) && is_named(duel, other, "Harpie Lady 2"));
+                if duel.state(spot).is_some_and(|state| state.is_spent) && !is_stopped {
+                    Change::Add(500, 500)
+                } else {
+                    Change::Nothing
+                }
+            }),
+            fighting: Fighting {
+                at_the_end: |duel, me, other| {
+                    if me.is_beaten && !other.is_beaten {
+                        duel.mark_for_good(&me.as_use(), other.spot, Change::Add(-500, -500));
+                    }
+                },
+                ..PLAIN
+            },
+            ..on_flip(Effect {
+                run: |duel, by| {
+                    if let Some(state) = duel.own_state(by) {
+                        state.is_spent = true;
+                    }
+                },
+                ..EFFECT
+            })
         },
     ),
     (

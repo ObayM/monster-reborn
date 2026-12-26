@@ -169,6 +169,14 @@ impl Duel {
         });
     }
 
+    pub fn ask_option(&mut self, side: Side, by: &Use, count: usize, then: impl Fn(&mut Duel, &Use, usize) + Send + Sync + 'static) {
+        self.ask_for(side, by, Ask::Option(by.card, count), move |duel, by, choice| {
+            if let Choice::Option(option) = choice {
+                then(duel, by, option);
+            }
+        });
+    }
+
     pub fn ask_race(&mut self, side: Side, by: &Use, then: impl Fn(&mut Duel, &Use, Race) + Send + Sync + 'static) {
         self.ask_for(side, by, Ask::Race, move |duel, by, choice| {
             if let Choice::Race(race) = choice {

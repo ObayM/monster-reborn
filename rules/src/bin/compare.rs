@@ -2,7 +2,7 @@
 //! checks at every question that the table and everything that can be done are the same.
 
 use rules::{
-    Ask, Attribute, Card, CardInfo, CardTable, Choice as Picked, Deck, Duel, Event, How, Kind, Move, Outcome, Phase, Position, Race,
+    Ask, Attribute, Card, CardInfo, CardTable, Choice as Picked, Deck, Duel, Event, Frame, How, Kind, Move, Outcome, Phase, Position, Race,
     Random, Side, Spell, Spot, Stats, Trap, Tributes, Zone,
 };
 use std::collections::{BTreeMap, BTreeSet};
@@ -51,6 +51,7 @@ fn read_name(name: &[u8]) -> String {
 }
 
 fn card_kind(p: u32) -> Kind {
+    use Frame::*;
     let (icon, race) = (p >> 17 & 7, p >> 20 & 31);
     match race {
         21 => Kind::Trap(match icon {
@@ -67,6 +68,7 @@ fn card_kind(p: u32) -> Kind {
             _ => Spell::Normal,
         }),
         _ => Kind::Monster(Stats {
+            frame: [Normal, Effect, Fusion, Ritual][(p >> 18 & 3) as usize],
             race: Race::ALL.get((race as usize).wrapping_sub(1)).copied().unwrap_or_default(),
             attribute: Attribute::ALL.get((p >> 29).wrapping_sub(1) as usize).copied().unwrap_or_default(),
             level: (p >> 25 & 15) as u8,
