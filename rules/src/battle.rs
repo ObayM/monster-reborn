@@ -5,6 +5,7 @@ use crate::fighting::{Fighter, PLAIN};
 use crate::question::{Ask, Choice, Then};
 use crate::table::{Leaving, Spot, Zone};
 use crate::turn::Step;
+use crate::worth::Change;
 use std::sync::Arc;
 
 /// An attack from the moment the player picks it to its end.
@@ -457,10 +458,14 @@ impl Duel {
     fn destroy_beaten(&mut self) {
         let Some(fight) = &mut self.fight else { return };
         let beaten = std::mem::take(&mut fight.beaten);
-        let fighters = [Some(fight.attacker), fight.target];
+        let mut fighters = [Some(fight.attacker), fight.target];
         self.together(|duel| {
             for (spot, monster) in beaten {
                 duel.put_away(spot, monster.card, monster.ties, Leaving::DestroyedInBattle, &[]);
+            }
+            let [attacker, target] = &mut fighters;
+            if let (Some(attacker), Some(target)) = (attacker, target) {
+                attacker.is_doomed |= duel.is_marked(target.spot, Change::DestroysAttackers);
             }
             for fighter in fighters.into_iter().flatten().filter(|fighter| fighter.is_doomed) {
                 if duel.is_still_there(&fighter) {
@@ -468,6 +473,27 @@ impl Duel {
                 }
             }
         });
+    }
+
+    /// Both monsters are out of the duel, also when they were beaten.
+    pub fn remove_fighters(&mut self) {
+        let Some(fight) = &mut self.fight else { return };
+        let mut beaten = std::mem::take(&mut fight.beaten);
+        for fighter in [Some(fight.attacker), fight.target].into_iter().flatten() {
+            self.together(|duel| match beaten.iter().position(|(spot, _)| *spot == fighter.spot) {
+                Some(place) => {
+                    let (spot, monster) = beaten.remove(place);
+                    duel.put_away(spot, monster.card, monster.ties, Leaving::Removed, &[]);
+                }
+                None if duel.is_still_there(&fighter) => duel.take_off_table(fighter.spot, Leaving::Removed, &[]),
+                None => {}
+            });
+        }
+    }
+
+    /// The attack going on is worth nothing.
+    pub fn void_attack(&mut self) {
+        self.change_fight(|fight| fight.attacker.attack = 0);
     }
 
     pub(crate) fn mark_attacked(&mut self, spot: Spot) {

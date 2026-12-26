@@ -150,6 +150,12 @@ impl Duel {
         }
     }
 
+    pub fn deck_to_top(&mut self, side: Side, card: Card) {
+        if self.leave_pile(card) {
+            self[side].deck.push_front(card);
+        }
+    }
+
     pub fn graveyard_into_deck(&mut self, side: Side) {
         let graveyard = std::mem::take(&mut self[side].graveyard);
         self[side].deck.extend(graveyard);

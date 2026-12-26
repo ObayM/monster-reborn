@@ -41,6 +41,8 @@ pub struct State {
     pub in_use: bool,
     /// its effect was already used this turn
     pub was_used: bool,
+    /// it did what it can only do once
+    pub is_spent: bool,
     /// it attacked this turn and got as far as the fight
     pub has_fought: bool,
     /// it's on its way off the table
@@ -57,6 +59,8 @@ pub struct State {
     pub option: usize,
     /// whose monster it was put on
     pub put_on: Option<Side>,
+    /// the card it has to remember
+    pub noted: Option<Card>,
     /// which card was put down first, the older ones have a lower number
     pub since: u32,
 }

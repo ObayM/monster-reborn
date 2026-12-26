@@ -1,6 +1,7 @@
 //! What every card does, by its name. Cards that aren't in here do nothing.
 
 mod about_equips;
+mod after_fights;
 mod against_attacks;
 mod against_cards;
 mod against_summons;
@@ -11,7 +12,9 @@ mod destroying;
 mod destroying_spells;
 mod discarding;
 mod equips;
+mod fewer_attacks;
 mod fields;
+mod fighters;
 mod getting_cards;
 mod graveyard;
 mod hands;
@@ -39,6 +42,7 @@ type Cards = &'static [(&'static str, Rules)];
 
 const ALL: &[Cards] = &[
     about_equips::CARDS,
+    after_fights::CARDS,
     against_attacks::CARDS,
     against_cards::CARDS,
     against_summons::CARDS,
@@ -49,7 +53,9 @@ const ALL: &[Cards] = &[
     destroying_spells::CARDS,
     discarding::CARDS,
     equips::CARDS,
+    fewer_attacks::CARDS,
     fields::CARDS,
+    fighters::CARDS,
     getting_cards::CARDS,
     graveyard::CARDS,
     hands::CARDS,

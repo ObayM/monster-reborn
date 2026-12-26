@@ -1,5 +1,6 @@
 use crate::card::{Card, Frame, Kind};
 use crate::duel::Duel;
+use crate::effect::Use;
 use crate::table::Spot;
 
 /// Cards that count as the same one.
@@ -42,4 +43,9 @@ pub fn has_effect(duel: &Duel, card: Card) -> bool {
     const ALSO: [&str; 4] =
         ["Relinquished", "Thousand-Eyes Restrict", "Chimera the Flying Mythical Beast", "The Last Warrior from Another Planet"];
     matches!(duel.kind(card), Kind::Monster(stats) if stats.frame == Frame::Effect) || ALSO.contains(&duel.name(card))
+}
+
+/// How many more of the card being used lie in its player's graveyard.
+pub fn copies_in_graveyard(duel: &Duel, by: &Use) -> usize {
+    duel[by.user].graveyard.iter().filter(|card| card.id == by.card.id).count()
 }

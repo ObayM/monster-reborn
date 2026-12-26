@@ -138,11 +138,20 @@ impl Duel {
             Act::ChangePosition(spot) => (spot, Change::NoTurning),
             _ => return false,
         };
-        self.monster(spot).is_some_and(|monster| monster.ties.iter().any(|tie| matches!(tie, Tie::Mark(mark) if mark.change == forbidden)))
+        self.is_marked(spot, forbidden)
+    }
+
+    pub(crate) fn is_marked(&self, spot: Spot, change: Change) -> bool {
+        self.marks(spot).any(|mark| mark.change == change)
+    }
+
+    fn marks(&self, spot: Spot) -> impl Iterator<Item = &Mark> {
+        let ties = self.monster(spot).into_iter().flat_map(|monster| &monster.ties);
+        ties.filter_map(|tie| if let Tie::Mark(mark) = tie { Some(mark) } else { None })
     }
 
     pub(crate) fn is_doomed(&self, spot: Spot) -> bool {
-        self.monster(spot).is_some_and(|monster| monster.ties.iter().any(|tie| matches!(tie, Tie::Mark(mark) if mark.is_doomed)))
+        self.marks(spot).any(|mark| mark.is_doomed)
     }
 
     /// The marks that don't last longer than this turn go.
@@ -213,9 +222,14 @@ impl Duel {
 
     /// The player who uses this card gets the monster until the turn ends.
     pub fn take_control(&mut self, by: &Use, spot: Spot) {
+        self.take_control_for_turns(by, spot, 0);
+    }
+
+    /// The same for so many more turns after this one.
+    pub fn take_control_for_turns(&mut self, by: &Use, spot: Spot, turns: u8) {
         if let Some(monster) = self.monster_mut(spot) {
             monster.ties.retain(|tie| !matches!(tie, Tie::Mark(mark) if mark.by == by.card.id));
         }
-        self.mark(by, spot, Change::Control(by.user));
+        self.mark_for_turns(by, spot, Change::Control(by.user), turns);
     }
 }

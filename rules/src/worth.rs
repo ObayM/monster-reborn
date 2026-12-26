@@ -27,6 +27,8 @@ pub enum Change {
     /// it can't attack, or change its position by itself
     NoAttack,
     NoTurning,
+    /// whoever attacks it is destroyed when the fight is over
+    DestroysAttackers,
     /// it fights for this player
     Control(Side),
     /// it has this attribute instead
@@ -50,7 +52,7 @@ struct Worth {
 impl Worth {
     fn apply(&mut self, change: Change) {
         match change {
-            Change::Nothing | Change::Control(_) | Change::Attribute(_) | Change::NoAttack | Change::NoTurning => {}
+            Change::Nothing | Change::Control(_) | Change::Attribute(_) | Change::NoAttack | Change::NoTurning | Change::DestroysAttackers => {}
             Change::Add(attack, defense) => {
                 self.more_attack += attack;
                 self.more_defense += defense;

@@ -200,7 +200,7 @@ impl Duel {
     }
 
     fn works_in_fight(&self, by: &Use) -> bool {
-        self.kind(by.card) == Kind::Trap(Trap::Counter) || by.moment.is_some_and(|moment| (self.rules(by.card).fits)(&moment))
+        self.kind(by.card) == Kind::Trap(Trap::Counter) || by.moment.is_some_and(|moment| moment.is_of_fight() && (self.rules(by.card).fits)(&moment))
     }
 
     pub(crate) fn can_use(&self, by: &Use) -> bool {

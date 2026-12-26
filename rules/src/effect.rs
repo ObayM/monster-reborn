@@ -398,6 +398,12 @@ pub enum Moment {
     Equipped,
 }
 
+impl Moment {
+    pub(crate) fn is_of_fight(&self) -> bool {
+        matches!(self, Moment::Met { .. } | Moment::Compared { .. } | Moment::BattleDamage(_) | Moment::DestroyedInBattle(_))
+    }
+}
+
 /// What a card can look at to decide something.
 impl Duel {
     pub fn kind(&self, card: Card) -> Kind {
